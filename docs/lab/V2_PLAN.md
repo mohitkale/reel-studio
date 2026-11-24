@@ -262,3 +262,23 @@ storyboard, with no custom code, and a viewer can follow it with the sound off (
 | M3        | Phase 3        | S1E01 from `series.json` and an outline                       |
 | M4        | Phase 4        | Two-character stickman pilot, about 2 minutes                 |
 | M5        | Phases 5 and 6 | One episode of each type made end to end through MCP          |
+
+## Progress
+
+### M1 (looks and compositions): first cut done
+
+- New `glimpse` theme: Bebas Neue, DM Sans and Instrument Serif bundled (OFL-1.1), an
+  `aurora` stage (two soft glows, a dot grid, a vignette; gradients only), glowing headlines,
+  dark glass panels and a gradient-edged peak card.
+- Themes can weight the director's layouts. The new frameless `hero` layout is given only to
+  text-only scenes, whose headlines pack into short lines and may grow to 20% of the frame
+  height (26% in 16:9). Themes without weights keep the classic director exactly.
+- Frame lint counts gradient-filled panels as filled.
+- TLS storyboard: every frame check passes in 16:9; in 9:16 two hero title cards measure
+  0.42 and 0.44 against the 0.45 fill threshold (a tall, narrow title cannot cover as much of
+  the safe area as a card box).
+- Draft render of the 16:9 TLS storyboard: 103 s for `glimpse` against 153 s for
+  `midnight-tech` (an earlier commit message said 128 s; that run used the wrong theme).
+  Standard quality with voice: 724 s for 81 s of video.
+- Not yet: the other v0.8 looks, `split-band`, `asymmetric` and `full-bleed` layouts, and
+  kicker labels. They move to the next M1 pass or fold into M2.
