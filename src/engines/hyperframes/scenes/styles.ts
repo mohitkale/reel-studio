@@ -53,12 +53,13 @@ export const SCENE_STYLES = `
   .sc-define-term { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: ${px(0.09)}; line-height: 1; font-weight: 400; overflow-wrap: normal; word-break: normal; }
   .sc-define-meaning { margin: 0; font-size: ${px(0.04)}; font-weight: 600; line-height: 1.28; }
 
-  .sc-term { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: ${px(0.016)}; overflow: hidden; background: #0a0d14; border: 2px solid color-mix(in srgb, #fff 16%, transparent); text-align: left; }
+  .sc-term { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: ${px(0.016)}; overflow: hidden; background: #0a0d14; border: 2px solid color-mix(in srgb, #fff 16%, transparent); text-align: left; container-type: inline-size; }
   .sc-term-bar { flex: none; display: flex; align-items: center; gap: ${px(0.008)}; padding: ${px(0.014)} ${px(0.018)}; background: #161b26; color: #fff; font-size: ${px(0.03)}; font-weight: 700; }
   .sc-term-bar i { width: ${px(0.016)}; height: ${px(0.016)}; border-radius: 50%; background: #ff5f57; }
   .sc-term-bar i:nth-child(2) { background: #febc2e; }
   .sc-term-bar i:nth-child(3) { background: #28c840; margin-right: ${px(0.01)}; }
-  .sc-term-body { margin: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: ${px(0.008)}; padding: ${px(0.02)} ${px(0.022)}; font-family: "Geist Mono", "JetBrains Mono", ui-monospace, monospace; font-size: ${px(0.027)}; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sc-term-body { margin: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: ${px(0.008)}; padding: ${px(0.02)} ${px(0.022)}; font-family: "Geist Mono", "JetBrains Mono", ui-monospace, monospace; font-size: clamp(${px(0.017)}, calc((100cqi - 2 * ${px(0.022)}) / (var(--term-cols, 28) * 0.62)), ${px(0.027)}); line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+  .sc-term-line { padding-left: 2ch; text-indent: -2ch; }
   .sc-term-line.sc-out { opacity: .78; }
 
   .sc-flow { display: grid; grid-template-columns: 1fr; gap: ${px(0.01)}; width: 100%; align-items: stretch; }
