@@ -17,11 +17,9 @@ export function hyperframesBrandFont(value: string): string {
     .split(",")
     .map((family) => family.trim().replace(/["']/g, ""));
   const aliases: Record<string, string> = {
-    "DM Sans": "Inter",
     Poppins: "Inter",
     Roboto: "Inter",
     Georgia: "EB Garamond",
-    "Instrument Serif": "EB Garamond",
     Anton: "Archivo Black",
     Impact: "Archivo Black",
   };
@@ -32,6 +30,9 @@ export function hyperframesBrandFont(value: string): string {
     "EB Garamond",
     "Archivo Black",
     "JetBrains Mono",
+    "Bebas Neue",
+    "DM Sans",
+    "Instrument Serif",
   ]);
   for (const candidate of candidates) {
     const family = aliases[candidate] ?? candidate;
@@ -55,11 +56,11 @@ export function localizeHyperframesRenderFonts(
         property +
         families
           .replace(
-            /Instrument Serif|Libre Baskerville|Playfair Display|Georgia|Times New Roman/g,
+            /Libre Baskerville|Playfair Display|Georgia|Times New Roman/g,
             "EB Garamond",
           )
           .replace(
-            /DM Sans|Poppins|Libre Franklin|Roboto|Montserrat|Open Sans|Segoe UI/g,
+            /Poppins|Libre Franklin|Roboto|Montserrat|Open Sans|Segoe UI/g,
             "Inter",
           )
           .replace(/SFMono-Regular|Menlo|Monaco|Consolas/g, "Geist Mono")

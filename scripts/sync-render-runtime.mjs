@@ -14,6 +14,9 @@ const groups = [
   ["@fontsource/inter", ["400.css", "700.css"]],
   ["@fontsource/archivo-black", ["400.css"]],
   ["@fontsource/jetbrains-mono", ["400.css", "700.css"]],
+  ["@fontsource/bebas-neue", ["400.css"]],
+  ["@fontsource/dm-sans", ["400.css", "500.css", "700.css"]],
+  ["@fontsource/instrument-serif", ["400.css", "400-italic.css"]],
 ];
 const rules = [];
 const files = new Set();

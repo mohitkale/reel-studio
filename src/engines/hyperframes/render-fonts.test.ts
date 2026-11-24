@@ -40,7 +40,8 @@ it("normalizes legacy font declarations without changing authored copy or script
   const html =
     '<style>.quote{font-family:"Instrument Serif",Georgia,serif}</style><p style="font-family: Impact">Georgia has Impact</p><script>const Impact = "Georgia";</script>';
   const result = localizeHyperframesRenderFonts(html);
-  expect(result).toContain('font-family:"EB Garamond",EB Garamond,serif');
+  // Instrument Serif is bundled now, so it stays; Georgia still maps to EB Garamond.
+  expect(result).toContain('font-family:"Instrument Serif",EB Garamond,serif');
   expect(result).toContain('style="font-family: Archivo Black"');
   expect(result).toContain("Georgia has Impact");
   expect(result).toContain('const Impact = "Georgia"');
@@ -56,7 +57,9 @@ it("maps the condensed display fonts a caption style names to the bundled heavy 
 });
 
 it("resolves legacy brand fonts and freezes unknown host-dependent faces", () => {
-  expect(hyperframesBrandFont("DM Sans, Arial")).toBe("Inter");
+  expect(hyperframesBrandFont("DM Sans, Arial")).toBe("DM Sans");
+  expect(hyperframesBrandFont("Poppins, Arial")).toBe("Inter");
+  expect(hyperframesBrandFont("Bebas Neue")).toBe("Bebas Neue");
   expect(hyperframesBrandFont("Georgia, serif")).toBe("EB Garamond");
   expect(hyperframesBrandFont("Missing Custom Font, Arial")).toBe("Geist");
 });

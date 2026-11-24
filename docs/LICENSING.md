@@ -41,9 +41,9 @@ Therefore this runtime is not wholly Apache-2.0 or wholly OSI open source.
 Reel Studio's own MIT license does not relicense dependencies or model weights.
 
 The bundled browser/render runtime in `public/reel-runtime/` also bundles Geist,
-Geist Mono, Inter, EB Garamond, Archivo Black and JetBrains Mono under OFL-1.1.
+Geist Mono, Inter, EB Garamond, Archivo Black, JetBrains Mono, Bebas Neue, DM Sans and Instrument Serif under OFL-1.1.
 Their complete notices accompany the assets; the manifest records installed
-source versions and checksums. Themes use only these families: Bold Pop (Archivo Black, Inter), Clean Minimal (Geist), Midnight Tech (JetBrains Mono, Inter), Editorial Paper (EB Garamond, Geist), Neon (Archivo Black, Inter), Warm Documentary (EB Garamond, Inter), Corporate Blue (Inter), Playful Pastel (Inter), Mono Brutalist (JetBrains Mono) and Cinematic (Geist, EB Garamond). Font aliases are rendered by genuine bundled
+source versions and checksums. Themes use only these families: Bold Pop (Archivo Black, Inter), Clean Minimal (Geist), Midnight Tech (JetBrains Mono, Inter), Editorial Paper (EB Garamond, Geist), Neon (Archivo Black, Inter), Warm Documentary (EB Garamond, Inter), Corporate Blue (Inter), Playful Pastel (Inter), Mono Brutalist (JetBrains Mono), Cinematic (Geist, EB Garamond) and Glimpse (Bebas Neue, DM Sans). Font aliases are rendered by genuine bundled
 faces, rather than relabeling a sans font as a serif. See [export fidelity](archive/guides/EXPORT_FIDELITY.md).
 
 ## Local / permissive runtime dependencies (selected)
