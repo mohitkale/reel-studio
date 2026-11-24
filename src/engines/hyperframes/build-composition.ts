@@ -1088,6 +1088,16 @@ function forcedArrangement(): 1 | 2 | 3 | undefined {
   return value === "1" ? 1 : value === "2" ? 2 : value === "3" ? 3 : undefined;
 }
 
+/**
+ * Characters per headline line in a frameless hero scene: short lines let the
+ * type grow tall instead of running edge to edge at a modest size.
+ */
+function heroLineChars(width: number, height: number): number {
+  if (height > width * 1.2) return 12;
+  if (width > height * 1.2) return 22;
+  return 14;
+}
+
 export function buildHyperframesCompositionHtml(
   props: ReelProps,
   opts: {
@@ -1147,6 +1157,7 @@ export function buildHyperframesCompositionHtml(
           themeBackground: theme.background,
           reduceMotion: props.tokens.reduceMotion,
           forceArrange: forcedArrangement(),
+          layoutWeights: theme.layouts,
         })
       : null;
   // Accent rotation: this video leads with the theme's second accent.
@@ -1412,6 +1423,10 @@ export function buildHyperframesCompositionHtml(
           tokens,
           innerHtml: sceneInnerHtml(scene, tokens),
           mediaUrl: framedUrl,
+          heroLineChars:
+            look?.scenes[props.scenes.indexOf(scene)]?.layout === "hero"
+              ? heroLineChars(width, height)
+              : undefined,
         })}
       </section>`);
   }

@@ -176,3 +176,50 @@ describe("arrangements", () => {
     expect(plain.scenes.every((s) => [1, 2, 3].includes(s.arrange))).toBe(true);
   });
 });
+
+describe("weighted layouts (themes that set layout weights)", () => {
+  const TEXT_ONLY = new Set([
+    "hf-opener",
+    "hf-statement",
+    "hf-quote",
+    "hf-cta",
+    "hf-kinetic-text",
+    "hf-definition",
+  ]);
+  const weights = { hero: 0.5, panel: 0.3, band: 0.2 } as const;
+
+  it("leaves the classic director unchanged for a theme without weights", () => {
+    for (const seed of ["alpha", "beta", "gamma"]) {
+      expect(planLook({ ...base, seed })).toEqual(
+        planLook({ ...base, seed, layoutWeights: undefined }),
+      );
+    }
+  });
+
+  it("gives frameless hero type only to text-only scenes", () => {
+    for (const seed of ["alpha", "beta", "gamma", "delta"]) {
+      const plan = planLook({ ...base, seed, layoutWeights: weights });
+      plan.scenes.forEach((look, i) => {
+        if (look.layout === "hero")
+          expect(TEXT_ONLY.has(TEMPLATES[i]!)).toBe(true);
+      });
+    }
+  });
+
+  it("uses hero on the opening peak and never repeats a layout back to back", () => {
+    for (const seed of ["alpha", "beta", "gamma", "delta"]) {
+      const plan = planLook({ ...base, seed, layoutWeights: weights });
+      expect(plan.scenes[0]!.layout).toBe("hero");
+      for (let i = 1; i < plan.scenes.length; i++)
+        expect(plan.scenes[i]!.layout).not.toBe(plan.scenes[i - 1]!.layout);
+    }
+  });
+
+  it("only uses the layouts the theme weights, the same way for the same seed", () => {
+    const plan = planLook({ ...base, seed: "alpha", layoutWeights: weights });
+    for (const look of plan.scenes) expect(look.layout).not.toBe("open");
+    expect(
+      planLook({ ...base, seed: "alpha", layoutWeights: weights }),
+    ).toEqual(plan);
+  });
+});

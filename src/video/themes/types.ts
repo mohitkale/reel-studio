@@ -9,10 +9,17 @@ import type { CaptionStyleId } from "@/lib/caption-style";
 
 /** Fonts that ship in the frozen render runtime (all OFL-1.1, see docs/LICENSING.md). */
 export type BundledFont =
-  "Geist" | "Inter" | "EB Garamond" | "Archivo Black" | "JetBrains Mono";
+  | "Geist"
+  | "Inter"
+  | "EB Garamond"
+  | "Archivo Black"
+  | "JetBrains Mono"
+  | "Bebas Neue"
+  | "DM Sans"
+  | "Instrument Serif";
 
 export type BackgroundTreatment =
-  "flat" | "grid" | "paper" | "glow" | "blocks" | "blobs" | "cinema";
+  "flat" | "grid" | "paper" | "glow" | "blocks" | "blobs" | "cinema" | "aurora";
 
 export type MotionPersonality =
   "snappy" | "smooth" | "punchy" | "calm" | "bouncy" | "hard" | "slow";
@@ -46,4 +53,14 @@ export interface Theme {
   captionStyle: CaptionStyleId;
   /** Free-text music vibe the music picker can use. */
   musicMood: string;
+  /**
+   * How often the director uses each scene layout, as relative weights. A theme
+   * without weights keeps the classic director (outlined card first).
+   */
+  layouts?: LayoutWeights;
 }
+
+/** Scene layouts: `hero` is frameless type at large scale, the others are card variants. */
+export type LayoutVariant = "panel" | "open" | "band" | "hero";
+
+export type LayoutWeights = Partial<Record<LayoutVariant, number>>;

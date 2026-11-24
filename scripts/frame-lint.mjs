@@ -205,8 +205,10 @@ async function measureInPage(safe, png, sceneId) {
   root.querySelectorAll("div,span,li,section").forEach((el) => {
     if (decorative(el) || inCaption(el) || el.children.length > 6) return;
     const s = getComputedStyle(el);
+    // A panel painted with a gradient is as visible as one with a flat colour.
     const solid =
       rgba(s.backgroundColor).a > 0.2 ||
+      /gradient\(/.test(s.backgroundImage) ||
       (parseFloat(s.borderTopWidth) > 0 && rgba(s.borderTopColor).a > 0.3);
     if (!solid || visible(el) < 0.3) return;
     const r = el.getBoundingClientRect();
