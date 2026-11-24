@@ -1,0 +1,264 @@
+# Reel Studio v2.0 plan: a series studio
+
+v2.0 turns Reel Studio from "one idea, one video" into **a studio for whole series**. You
+describe the series once, outline each episode, and Claude (through MCP) writes a storyboard
+that is mostly data. Everything that repeats from episode to episode is generated rather than
+rewritten. Two kinds of series share one engine:
+
+- **Faceless explainer series**, in the style of the Glimpse web series (two seasons, 20
+  episodes): diagrams, boards, phone UI, charts and a cinematic look, with narration.
+- **Stickman character series**: a recurring cast who explain tech and non-tech topics through
+  short, light-hearted skits with dialogue, gestures and props.
+
+Finished videos go to YouTube as unlisted uploads and are shared on Viva Engage as links,
+which avoids Viva Engage's 5 GB storage limit.
+
+## Ground rules (unchanged from v1)
+
+1. **Open source and local.** No paid service is needed. Voice is Kokoro; rendering is
+   HyperFrames in headless Chrome plus FFmpeg. Cloud providers stay optional.
+2. **CPU only.** CSS, SVG, Canvas 2D and GSAP in the default path. WebGL is allowed only in
+   `custom` scenes, never in built-in components (headless Chrome on a CPU falls back to
+   SwiftShader). Render time per video second must not grow by more than 20% over v1.1.
+3. **Deterministic.** The same storyboard and seed always give the same video. Every effect is
+   a pure function of time and works when the renderer seeks to any frame.
+4. **The storyboard is data.** The AI writes JSON validated by a schema. Code is written only
+   for the few signature scenes that no component covers.
+
+## Why v2.0
+
+### What we measured in v1.1
+
+- One 9-scene TLS storyboard went through the browser, the CLI and MCP. All three gave nearly
+  the same video: the storyboard decides the content, the director decides the look.
+- The director only chooses between three card layouts (outlined card, colour wash,
+  accent-edged card, in `scenes/arrangements.ts`). Every scene is a box in the top 55% of a
+  9:16 frame, and the bottom 40% is empty.
+- v0.8.0 looked more premium because each of its six presets had its own art direction:
+  frameless type at large scale (`120 → 180`), soft colour fields, an editorial serif look and
+  a cinematic photo treatment. Those presets are still in `src/engines/hyperframes/presets/`,
+  but storyboard videos never use them.
+- A render takes about 10 to 12 seconds per video second at standard quality on the
+  maintainer's laptop, and the one worker runs one job at a time.
+
+### What we learned from Glimpse
+
+| Measure                                   | Glimpse (two seasons)                                                                                                                                                |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Episodes                                  | 20, plus 2 trailers; about 6 minutes each                                                                                                                            |
+| Scene files                               | 344, each 150 to 300 lines of hand-written HTML and JS                                                                                                               |
+| Recurring series formats (same each time) | About 160 (45%): sting 20, cold open 20, app moment 20, call to action 20, end card 20, recap 19, cliffhanger 19, puzzle 12, map 7                                   |
+| Topic scenes                              | About 180, built from roughly 15 recurring visual patterns                                                                                                           |
+| Shared kit already parameterised          | Series sting, notification banner, procedural phone, skyline, iceberg                                                                                                |
+| Data already structured                   | `narration.json` (lines per scene), `timeline.json` (line timings), `sfx/sNN.json` (`[time, sound, gain]` cues), `episode.json` (series mark and on-screen counters) |
+| WebGL                                     | 31 of 344 scenes                                                                                                                                                     |
+
+So at least half of every episode repeats, and most of the rest follows a handful of visual
+patterns. That half should be generated, not rewritten. The 15 visual patterns are:
+boards and columns, flow and architecture diagrams, sequence diagrams, charts with count-ups,
+phone screens and notifications, pricing tiers, comparison cards, people and role maps, maps,
+timelines, checklists, code and terminal, quote and callout cards, big-number moments, and
+the iceberg or layered reveal.
+
+## The model
+
+```
+series.json  ─┐
+              ├─▶  planner  ─▶  storyboard.json (v2)  ─▶  render  ─▶  MP4 + posting kit
+outline.md   ─┘     │                  ▲                                  │
+                    └─ Claude via MCP ─┘                                  ▼
+                       (narration, component                       YouTube (unlisted)
+                        choice and data only)                      + Viva Engage post
+```
+
+### `series.json`: written once per series
+
+- `kind`: `"faceless"` or `"stickman"`.
+- `look`: one art direction (see Phase 1), format (16:9 or 9:16), fonts, palette.
+- `voice`: the narrator voice, or each cast member's voice for stickman.
+- `cast` (stickman): characters, each with a name, colour, voice, personality notes for the
+  writer, and a catchphrase.
+- `sets` (stickman): reusable backdrops (office, server room, coffee shop, street).
+- `formats`: the recurring scenes and their defaults, such as the sting, cold open, recap,
+  cliffhanger, call to action and end card, or for stickman the intro gag and sign-off.
+- `hud`: persistent on-screen counters (Glimpse's DAY and WAITLIST) with their starting values.
+- `music`: the mood table, which maps each scene's mood to a bundled track style.
+
+### Storyboard v2
+
+Storyboard v2 is a superset of v1: every v1 storyboard stays valid. New fields:
+
+- `series` and `episode`: link to a series file and give the episode number and title. The
+  planner then fills the recurring formats; the storyboard only overrides them (for example
+  the recap's three points, or the cliffhanger line).
+- **Beat cues** on any scene: `"cues": [{ "on": "API gateway", "do": "reveal", "target": 2 }]`.
+  The element appears on the spoken word, using the word timings the voice step already
+  measures. Without voice, the estimated timing is used.
+- `sfx` per cue: a sound on every visual event, as in Glimpse's cue files.
+- `hud` changes: `"hud": { "WAITLIST": 2400 }` animates the counter at that scene.
+- New scene types: the component library (Phase 2), `skit` (Phase 4) and `custom` (Phase 3).
+
+## Phases
+
+Each phase ends with something usable, in this order.
+
+### Phase 1: Looks and compositions
+
+The biggest visual gain, and the base every later phase builds on.
+
+- New layout families for the director: `hero-type` (frameless headline at 2 to 3 times the
+  usual scale), `split-band` (headline band and visual band), `asymmetric` (off-centre, with a
+  large numeral or icon), `full-bleed` (picture or illustration edge to edge, type on a scrim)
+  and `card`, kept for about one scene in four.
+- A layout grid for 9:16 that always uses the full height, and a 16:9 cinematic grid (Glimpse
+  is 16:9). Captions get a fixed band in both.
+- **Looks** a storyboard or series can ask for: bring back the v0.8 art directions
+  (`creator-punch`, `editorial`, `cinematic`, `data-story`, `developer`), and add a `glimpse`
+  look modelled on the series: dark gradient fields, mono kicker labels, Bebas headlines, an
+  Instrument Serif italic for asides, and glowing outlined panels. Each look sets its own type
+  scale, layout weights, backgrounds and transition personality.
+- Background systems that cost little on a CPU: soft colour fields, gradient meshes, film
+  grain and vignette.
+
+Done when the TLS storyboard's contact sheet in the `glimpse` and `developer` looks is clearly
+better than v1.1's, at no more than +20% render time.
+
+### Phase 2: The component library and beat sync
+
+- Build the 15 Glimpse patterns as data-driven scene types, porting the Glimpse kit
+  (`glimpse-series/kit/js`) where it already exists:
+  `board`, `architecture`, `sequence`, `chart` (with count-up), `phone`, `notification`,
+  `pricing`, `compare`, `roles`, `map`, `timeline`, `checklist`, `code` and `terminal`
+  (type-on, then highlight the line being spoken), `callout` and `layers` (iceberg).
+- Beat cues: elements, connectors (drawn as SVG strokes) and packets moving along paths all
+  start on the spoken word.
+- Sound cues tied to the same events, from the bundled effects set.
+- Kinetic type by default for hooks and statements.
+
+Done when one Glimpse episode (S1E01 "The Napkin") rebuilt as a storyboard covers at least 12
+of its 17 scenes with components alone.
+
+### Phase 3: The series layer and the planner
+
+- `series.json` and the recurring formats: sting, cold open, recap, cliffhanger, call to
+  action, end card and puzzle letter, plus the HUD counters.
+- The **planner**: given `series.json` and an outline (the shape of Glimpse's `EP.md`), it
+  fills every recurring scene and leaves the topic scenes as briefs for the writer.
+- A `custom` scene type: a HyperFrames sub-composition written in the Glimpse scene contract
+  (scoped ids, `draw(t)`, safe zones). It is the outlet for signature moments, and it reuses
+  the existing import path for HyperFrames blocks.
+- Continuity: transitions that match on a shared element, a slow camera across the episode,
+  and a recurring motif.
+- Chapters for long episodes, which already render in reusable sections.
+
+Done when S1E01 is rebuilt from `series.json`, an outline and one storyboard, with at most
+three `custom` scenes, and the writing step takes under 15 minutes of Claude time.
+
+### Phase 4: Stickman series
+
+- **Rig:** an SVG stickman with a head and torso and jointed arms and legs (shoulder, elbow,
+  hip, knee), drawn with clean strokes so it renders fast. Keeps the existing presenter parts:
+  12 mouth shapes timed to phonemes, blinks, raised brows on a question.
+- **Pose library**, each a set of joint angles blended in and out: stand, point, wave, shrug,
+  think, facepalm, type, walk, run, jump, celebrate, fall over, sit, hold an object.
+- **Expressions:** neutral, happy, confused, shocked, smug, worried, angry.
+- **Props and sets** in SVG: laptop, phone, server rack, padlock, cloud, database, whiteboard,
+  coffee cup, desk; and backdrops for office, server room, coffee shop, street and stage.
+- **The `skit` scene type:**
+  ```json
+  {
+    "type": "skit",
+    "set": "office",
+    "cast": ["bob", "ana"],
+    "lines": [
+      {
+        "who": "ana",
+        "say": "Why is the site down again?",
+        "do": [{ "on": "down", "pose": "facepalm" }]
+      },
+      {
+        "who": "bob",
+        "say": "No idea. It works on my machine.",
+        "do": [{ "on": "No idea", "pose": "shrug" }]
+      }
+    ],
+    "props": [{ "id": "server", "at": "right", "on": "machine", "do": "smoke" }]
+  }
+  ```
+  Each line is spoken in its character's voice, the mouth moves only for the speaker, and
+  others react (look at the speaker, idle breathing).
+- Skits mix with explainer scenes: a character can walk on and point at a diagram.
+- Light-hearted beats: entrances and exits, a few comic sound effects, and a "freeze and label"
+  moment for jargon (the frame freezes and the term is defined on screen).
+
+Done when a 2-minute, two-character stickman episode on a tech topic renders from one
+storyboard, with no custom code, and a viewer can follow it with the sound off (captions on).
+
+### Phase 5: Claude and MCP as the main way in
+
+- MCP tools for series: `create_series`, `plan_episode` (outline in, storyboard draft out),
+  `create_episode`, plus series-aware `review_video` and `revise_video`.
+- Make `review_video`'s frame check work without voice (it reported "unavailable" in v1.1),
+  and add checks for: content filling less than 70% of the safe area, text wrapping in the
+  middle of a word, text colliding with captions, and scenes where nothing moves for more
+  than 2 seconds.
+- Fix the gaps found in v1.1's MCP run:
+  - `create_video` and `revise_video` stop waiting after 10 minutes, so return a job
+    immediately and report progress;
+  - `revise_video` should update the same project, not create a new one;
+  - edits beyond headlines should still reuse unchanged render sections.
+- An MCP prompt per series type, so Claude has the rules and the component catalogue in one
+  short read.
+
+### Phase 6: Publishing
+
+- An export preset for YouTube: a high-quality master (YouTube re-encodes it anyway), chapters
+  in the description, and a 1280×720 thumbnail. These already exist in v1.1's posting folder.
+- Optional uploader, off by default: the YouTube Data API with your own OAuth sign-in, upload
+  as `unlisted`, return the link.
+- A Viva Engage post draft per episode: hook line, three takeaways, the YouTube link, hashtags.
+- The video file stays local; nothing is published without an explicit action.
+
+## Quality and test plan
+
+- **Golden set:** the TLS storyboard, three Glimpse episodes converted to storyboards (S1E01,
+  S1E03, S2E05) and one stickman pilot. Rendered on every visual change, with contact sheets
+  compared side by side.
+- Existing unit and scene tests keep passing; every new component gets a scene sheet in all
+  formats and a seek test (same frame at any seek order).
+- Track per episode: render time, share of scenes generated from formats, share from
+  components, number of `custom` scenes, and Claude time spent writing.
+
+## Measures of success
+
+| Measure                          | Glimpse today                           | v2.0 target                                       |
+| -------------------------------- | --------------------------------------- | ------------------------------------------------- |
+| Hand-written code per episode    | 17 scene files, about 3,000 lines       | At most 3 `custom` scenes                         |
+| Recurring scenes written by hand | About half of every episode             | None: generated from `series.json`                |
+| Writing an episode               | Several agents and review rounds        | One storyboard from an outline, then one revision |
+| Changing a line                  | Edit code, re-render the whole episode  | Edit JSON, re-render only the changed sections    |
+| Where the video lives            | Viva Engage (150 to 250 MB per episode) | YouTube unlisted, shared as a link                |
+
+## Risks
+
+- **Ceiling of templates.** Components will not match the best hand-made Glimpse scenes. The
+  `custom` scene type is the outlet; the library grows from whatever custom scenes keep
+  repeating.
+- **Render time.** More motion and longer episodes cost CPU time. Section reuse, draft
+  previews and the +20% budget keep it in check; three episodes can render in parallel on a
+  machine with enough cores.
+- **Stickman animation quality.** Poses blended by joint angles can look stiff. Easing,
+  overshoot and small secondary motion (head bob, follow-through) are part of Phase 4, not
+  polish for later.
+- **Schema growth.** Storyboard v2 stays a superset of v1, and the MCP prompts list only what
+  each series type needs, so the writer's context stays small.
+
+## Order and milestones
+
+| Milestone | Contents       | Proof                                                         |
+| --------- | -------------- | ------------------------------------------------------------- |
+| M1        | Phase 1        | TLS storyboard in `glimpse` and `developer` looks             |
+| M2        | Phase 2        | S1E01 as a storyboard, at least 12 of 17 scenes by components |
+| M3        | Phase 3        | S1E01 from `series.json` and an outline                       |
+| M4        | Phase 4        | Two-character stickman pilot, about 2 minutes                 |
+| M5        | Phases 5 and 6 | One episode of each type made end to end through MCP          |
