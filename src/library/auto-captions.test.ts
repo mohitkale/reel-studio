@@ -1,7 +1,45 @@
 import { describe, expect, it } from "vitest";
 
-import { buildAutoCaptionTrack } from "./auto-captions";
+import { buildAutoCaptionTrack, estimatedCaptionTake } from "./auto-captions";
 import { contactSheetTimes } from "./contact-sheet";
+
+describe("estimatedCaptionTake", () => {
+  it("gives a video with narration off estimated captions of every scene", () => {
+    const timeline = [
+      {
+        sceneId: "a",
+        startFrame: 0,
+        durationFrames: 90,
+        text: "First scene says hello to you.",
+      },
+      {
+        sceneId: "b",
+        startFrame: 90,
+        durationFrames: 60,
+        text: "Then the second one closes.",
+      },
+    ];
+    const silent = estimatedCaptionTake({
+      scriptId: "s",
+      fps: 30,
+      totalFrames: 150,
+      timeline,
+    });
+    const track = buildAutoCaptionTrack({ scriptId: "s", take: silent });
+
+    expect(silent.isPlaceholder).toBe(true);
+    expect(silent.audioUrl).toBe("");
+    expect(track?.timingSource).toBe("estimated");
+    expect(track?.cues.map((cue) => cue.text).join(" ")).toBe(
+      "First scene says hello to you. Then the second one closes.",
+    );
+    expect(track?.cues.at(-1)?.endFrame).toBeLessThanOrEqual(150);
+    // Same input, same track: a retried job must not change the captions.
+    expect(buildAutoCaptionTrack({ scriptId: "s", take: silent })).toEqual(
+      track,
+    );
+  });
+});
 
 const take = (timeline: unknown[]) =>
   ({

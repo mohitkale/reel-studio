@@ -8,7 +8,10 @@ import { serverDefaultTokens } from "@/lib/brand-defaults";
 import { dimsFor } from "@/lib/orientation";
 import { resolveReelTimeline } from "@/lib/reel-timeline";
 import { resolveSpokenText } from "@/lib/spoken-text";
-import { buildAutoCaptionTrack } from "@/library/auto-captions";
+import {
+  buildAutoCaptionTrack,
+  estimatedCaptionTake,
+} from "@/library/auto-captions";
 import { enrichScenePlan } from "@/library/enrich-scene-plan";
 import { getProductionPreset } from "@/production/presets";
 import { CAPTION_STYLE_PRESETS } from "@/lib/caption-style";
@@ -74,13 +77,8 @@ export function storyboardToReelProps(storyboard: Storyboard): StoryboardReel {
     scriptId: "frame-check",
     presetId: preset.id,
     style: theme ? CAPTION_STYLE_PRESETS[theme.captionStyle] : undefined,
-    take: {
-      id: "estimated",
+    take: estimatedCaptionTake({
       scriptId: "frame-check",
-      label: null,
-      providerId: "estimate",
-      voiceId: "estimate",
-      modelId: null,
       fps,
       totalFrames: resolved.totalFrames,
       timeline: resolved.timeline.map((beat, index) => ({
@@ -89,11 +87,7 @@ export function storyboardToReelProps(storyboard: Storyboard): StoryboardReel {
         durationFrames: beat.durationFrames,
         text: resolveSpokenText(scenes[index]!),
       })),
-      audioUrl: "",
-      isPlaceholder: true,
-      source: "oneshot",
-      createdAt: "2026-01-01T00:00:00.000Z",
-    },
+    }),
   });
 
   const props: ReelProps = {
