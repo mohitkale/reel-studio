@@ -4,6 +4,7 @@
  * `npm run setup -- --voice`.
  */
 import {
+  copyVoiceModelFrom,
   downloadVoiceModel,
   getVoiceModelStatus,
 } from "../src/library/voice-model";
@@ -12,6 +13,21 @@ async function main(): Promise<void> {
   const before = await getVoiceModelStatus();
   if (before.cached) {
     console.log(`✓ Voice model already on this machine: ${before.location}`);
+    return;
+  }
+  // A machine that cannot reach the model host can point at a copy it already
+  // has, in the environment or in .env.local.
+  try {
+    process.loadEnvFile(".env.local");
+  } catch {
+    // No .env.local: the environment alone decides.
+  }
+  const source = process.env.KOKORO_MODEL_SOURCE_DIR?.trim();
+  if (source) {
+    await copyVoiceModelFrom(source);
+    console.log(
+      `✓ Voice model copied from ${source} to ${before.location}. Narration now runs fully offline.`,
+    );
     return;
   }
   console.log(

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { KOKORO_MODEL_ID } from "@/providers/voice/kokoro";
 import {
+  copyVoiceModelFrom,
   downloadVoiceModel,
   getVoiceModelStatus,
   KOKORO_MODEL_FILES,
@@ -131,6 +132,29 @@ describe("guided voice model download", () => {
       /checksum/,
     );
     writeFileSync(path.join(cacheDir, "x"), "");
+    expect((await getVoiceModelStatus(cacheDir)).cached).toBe(false);
+  });
+
+  it("copies the model from a local folder without touching the network", async () => {
+    const source = mkdtempSync(path.join(tmpdir(), "vm-src-"));
+    for (const [file, data] of Object.entries(FILES)) {
+      mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+      writeFileSync(path.join(source, file), data);
+    }
+    const cacheDir = mkdtempSync(path.join(tmpdir(), "vm-"));
+    const status = await copyVoiceModelFrom(source, cacheDir);
+    expect(status.cached).toBe(true);
+    for (const [file, data] of Object.entries(FILES))
+      expect(readFileSync(path.join(cacheDir, file)).equals(data)).toBe(true);
+  });
+
+  it("names the missing files when the local folder is incomplete", async () => {
+    const source = mkdtempSync(path.join(tmpdir(), "vm-src-"));
+    writeFileSync(path.join(source, "config.json"), "{}");
+    const cacheDir = mkdtempSync(path.join(tmpdir(), "vm-"));
+    await expect(copyVoiceModelFrom(source, cacheDir)).rejects.toThrow(
+      /onnx\/model_quantized\.onnx/,
+    );
     expect((await getVoiceModelStatus(cacheDir)).cached).toBe(false);
   });
 });

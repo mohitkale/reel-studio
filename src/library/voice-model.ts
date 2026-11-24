@@ -8,6 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import {
+  copyFileSync,
   createReadStream,
   createWriteStream,
   existsSync,
@@ -173,6 +174,33 @@ export async function downloadVoiceModel(
     done += file.size;
   }
   return getVoiceModelStatus(cacheDir);
+}
+
+/**
+ * Copy the model from a folder already on this computer instead of the model
+ * host, for offline machines and networks that block the host's download CDN.
+ * The folder holds the same files in the same layout ({@link KOKORO_MODEL_FILES}).
+ * Files already in the cache are kept; only missing ones are copied.
+ */
+export async function copyVoiceModelFrom(
+  sourceDir: string,
+  cacheDir?: string,
+): Promise<VoiceModelStatus> {
+  const target = cacheDir ?? (await voiceModelCacheDir());
+  const missing = KOKORO_MODEL_FILES.filter(
+    (file) => !existsSync(path.join(sourceDir, file)),
+  );
+  if (missing.length > 0)
+    throw new Error(
+      `${sourceDir} is missing ${missing.join(", ")}; it needs ${KOKORO_MODEL_FILES.join(", ")}`,
+    );
+  for (const file of KOKORO_MODEL_FILES) {
+    const to = path.join(target, file);
+    if (existsSync(to)) continue;
+    mkdirSync(path.dirname(to), { recursive: true });
+    copyFileSync(path.join(sourceDir, file), to);
+  }
+  return getVoiceModelStatus(target);
 }
 
 async function verify(file: string, remote: RemoteFile): Promise<boolean> {
