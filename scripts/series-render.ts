@@ -131,8 +131,18 @@ async function main(): Promise<void> {
   const worker = spawn(
     process.execPath,
     ["scripts/hyperframes-render-worker.mjs", dir, out, "30", quality],
-    { stdio: ["ignore", "pipe", "inherit"] },
+    { stdio: ["ignore", "pipe", "pipe"] },
   );
+  // A scene script that throws still renders (as empty frames), so page
+  // errors fail the run instead of passing silently.
+  const pageErrors = new Set<string>();
+  worker.stderr.on("data", (chunk: Buffer) => {
+    process.stderr.write(chunk);
+    for (const line of chunk.toString().split("\n")) {
+      const m = /\[Browser:PAGEERROR\]\s*(.*)/.exec(line);
+      if (m?.[1]) pageErrors.add(m[1].trim());
+    }
+  });
   let last = -1;
   worker.stdout.on("data", (chunk: Buffer) => {
     for (const line of chunk.toString().split("\n")) {
@@ -147,6 +157,12 @@ async function main(): Promise<void> {
     }
   });
   worker.on("exit", (code) => {
+    if (code === 0 && pageErrors.size > 0) {
+      console.error(
+        `\nA scene script failed in the browser, so some frames are wrong:\n${[...pageErrors].map((e) => `  - ${e}`).join("\n")}`,
+      );
+      process.exit(1);
+    }
     if (code === 0) {
       console.log(`${out} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
       // An episode that opens on a thumbnail card ships that frame as its thumbnail.

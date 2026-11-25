@@ -77,14 +77,14 @@
       e,
       p,
     ) => `${e.label ? `<div class="${p}-glabel mono" style="left:${e.labelX != null ? e.labelX : 140}px;top:${e.labelY != null ? e.labelY : 132}px">${esc(e.label)}</div>` : ""}
-      ${(e.items || []).map((it, i) => `<div class="${p}-gv" data-i="${i}" style="left:${it.x - 85}px;top:${it.y - 48}px"><div class="${p}-gi">${window.ICON ? ICON(it.icon || "post", 54, 1.6) : ""}${e.cracked === false ? "" : `<svg class="${p}-crack" width="96" height="96" viewBox="0 0 96 96"><path d="" fill="none" stroke="#1b1d24" stroke-width="3"/></svg>`}</div><div class="${p}-gn mono">${esc(it.name)}</div></div>`).join("")}`,
+      ${(e.items || []).map((it, i) => `<div class="${p}-gv" data-i="${i}" style="left:${it.x - 85}px;top:${it.y - 48}px"><div class="${p}-gi">${window.ICON ? ICON(it.icon || "post", 54, 1.6) : ""}${e.cracked === false ? "" : `<svg class="${p}-crack" width="96" height="96" viewBox="0 0 96 96"><path d="" fill="none" stroke="rgba(10,10,14,0.85)" stroke-width="3"/><path d="" fill="none" stroke="rgba(200,200,210,0.35)" stroke-width="1" transform="translate(2,0)"/></svg>`}</div><div class="${p}-gn mono">${esc(it.name)}</div></div>`).join("")}`,
     code: (
       e,
       p,
     ) => `<div class="${p}-code" style="width:${e.w || 600}px;height:${e.h || 430}px">
         <div class="${p}-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="${p}-fn code">${esc(e.file || "")}</span></div>
         <div class="${p}-lines code">${(e.lines || []).map((l, i) => `<div><span class="${p}-n">${i + 1}</span>${highlight(l)}</div>`).join("")}</div>
-        ${e.status ? `<div class="${p}-ok mono"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${color(e.status.color, "#3ddc84")}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>${esc(e.status.text)}</div>` : ""}
+        ${e.status ? `<div class="${p}-ok mono"${e.status.color ? ` style="border-color:${color(e.status.color)};color:${color(e.status.color)};background:transparent"` : ""}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${color(e.status.color, "#3ddc84")}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>${esc(e.status.text)}</div>` : ""}
         <div class="${p}-dim"></div>${e.strike ? `<div class="${p}-strike"></div>` : ""}
       </div>`,
     counter: (e, p) =>
@@ -136,7 +136,7 @@
     .${p}-stamp { position: absolute; left: 50%; padding: 6px 18px 2px; border: 5px solid #d62436; border-radius: 10px; color: #d62436; font-size: 44px; white-space: nowrap; letter-spacing: 0.06em; opacity: 0;
       background: rgba(248,236,226,0.94); box-shadow: 0 4px 14px rgba(120,20,30,0.25); -webkit-mask-image: repeating-linear-gradient(115deg, #000 0px, #000 7px, rgba(0,0,0,0.7) 8px, #000 10px); }
     .${p}-gv { position: absolute; width: 170px; height: 160px; display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
-    .${p}-gi { position: relative; width: 96px; height: 96px; border-radius: 26px; background: linear-gradient(145deg, #5a5e6a, #343743); border: 2px solid #6d7282; display: flex; align-items: center; justify-content: center; color: #22252d; filter: grayscale(1); }
+    .${p}-gi { position: relative; width: 96px; height: 96px; border-radius: 26px; background: linear-gradient(145deg, #5a5e6a, #343743); border: 2px solid #6d7282; display: flex; align-items: center; justify-content: center; color: #b4b9c6; box-shadow: 0 14px 30px rgba(0,0,0,0.6); }
     .${p}-crack { position: absolute; inset: 0; }
     .${p}-gn { font-size: 22px; color: #c4bab0; white-space: nowrap; letter-spacing: 0.12em; }
     .${p}-glabel { position: absolute; font-size: 24px; color: #a59a8e; opacity: 0; white-space: nowrap; }
@@ -147,7 +147,7 @@
     .${p}-lines { padding: 18px 24px; font-size: 22px; line-height: 36px; white-space: pre; color: #c9d1e6; }
     .${p}-lines .k { color: #c792ea; } .${p}-lines .f { color: #82aaff; } .${p}-lines .s { color: #c3e88d; } .${p}-lines .c { color: #5c6680; }
     .${p}-n { color: #4b536a; display: inline-block; width: 34px; }
-    .${p}-ok { position: absolute; right: 22px; bottom: 20px; height: 54px; padding: 0 22px; border-radius: 27px; background: rgba(61,220,132,0.14); border: 2px solid #3ddc84; color: #8ff0b9; display: flex; align-items: center; gap: 10px; font-size: 20px; }
+    .${p}-ok { position: absolute; right: 22px; bottom: 20px; height: 54px; padding: 0 22px; border-radius: 27px; background: rgba(61,220,132,0.14); border: 2px solid #3ddc84; color: #8ff0b9; display: flex; align-items: center; gap: 12px; font-size: 24px; white-space: nowrap; }
     .${p}-dim { position: absolute; inset: 0; background: rgba(6,7,12,0); }
     .${p}-strike { position: absolute; left: 30px; top: 205px; width: 540px; height: 10px; border-radius: 5px; background: #ff4d5e; box-shadow: 0 0 24px rgba(255,77,94,0.8); transform-origin: 0 50%; transform: rotate(-14deg) scaleX(0); }
     .${p}-counter { height: 64px; padding: 0 26px; border-radius: 32px; background: rgba(13,16,24,0.88); border: 2px solid #22d3ee; display: flex; align-items: center; gap: 14px; color: #bfeff8; font-size: 22px; white-space: nowrap; }
@@ -233,16 +233,23 @@
         .filter((x) => x.e.layer !== "world")
         .map(place)
         .join("")}<div class="${p}-blk" id="${p}-blk"></div>`;
+    // A grid's label is a screen caption: it sits above the vignette even when
+    // the tiles move with the camera.
+    const shadeTop = root.querySelector(`#${p}-blk`);
+    root.querySelectorAll(`#${p}-world .${p}-glabel`).forEach((label) => {
+      label.dataset.owner = label.closest(`.${p}-el`).id;
+      root.insertBefore(label, shadeTop);
+    });
 
     // cracks on icon tiles (seeded, so the same every render)
-    root.querySelectorAll(`.${p}-crack path`).forEach((path) => {
+    root.querySelectorAll(`.${p}-crack`).forEach((svg) => {
       let d = "M48 4",
         px = 48;
       for (let k = 1; k <= 5; k++) {
         px += (r() - 0.5) * 26;
         d += ` L${px.toFixed(0)} ${k * 18}`;
       }
-      path.setAttribute("d", d);
+      svg.querySelectorAll("path").forEach((path) => path.setAttribute("d", d));
     });
 
     // motes for sets with ambience
@@ -325,7 +332,18 @@
       if (e.type === "icon-grid") {
         sub.tiles = Array.from(node.querySelectorAll(`.${p}-gv`));
         sub.tilt = sub.tiles.map(() => (r() - 0.5) * 16);
-        sub.label = node.querySelector(`.${p}-glabel`);
+        sub.label =
+          node.querySelector(`.${p}-glabel`) ||
+          root.querySelector(`[data-owner="${x.id}"]`);
+        // dim part of the grid (default: the right half) when something else takes that side
+        if (e.dim) {
+          sub.dimT = T(e.dim.at, null);
+          sub.dimAmount = e.dim.amount != null ? e.dim.amount : 0.85;
+          const fromX = e.dim.fromX != null ? e.dim.fromX : 960;
+          sub.dimmed = (e.items || []).map((it, i) =>
+            e.dim.items ? e.dim.items.includes(i) : it.x >= fromX,
+          );
+        }
       }
       if (e.type === "code") {
         sub.ok = node.querySelector(`.${p}-ok`);
@@ -395,11 +413,18 @@
         if (sub.tiles) {
           sub.tiles.forEach((g, i) => {
             const k = tw(t, tIn + i * 0.16, tIn + i * 0.16 + 0.5);
-            g.style.opacity = (k * 0.9).toFixed(3);
+            const dk =
+              sub.dimT != null && sub.dimmed[i]
+                ? 1 - sub.dimAmount * tw(t, sub.dimT - 0.2, sub.dimT + 0.4)
+                : 1;
+            g.style.opacity = (k * 0.9 * dk).toFixed(3);
             g.style.transform = `translate(0px,${((1 - k) * -24 + 3 * Math.sin(t * 0.8 + i)).toFixed(1)}px) scale(${(0.9 + 0.1 * k).toFixed(3)}) rotate(${sub.tilt[i].toFixed(2)}deg)`;
           });
           if (sub.label)
-            sub.label.style.opacity = tw(t, tIn + 0.3, tIn + 0.9).toFixed(3);
+            sub.label.style.opacity = (
+              tw(t, tIn + 0.3, tIn + 0.9) *
+              (1 - o)
+            ).toFixed(3);
         }
         if (sub.ok) {
           const k = tw(t, sub.okT, sub.okT + 0.35, E.outBack);

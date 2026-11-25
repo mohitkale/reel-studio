@@ -102,6 +102,18 @@ export const elementSchema = z.discriminatedUnion("type", [
       .min(1)
       .max(30),
     cracked: z.boolean().optional(),
+    /**
+     * Fade part of the grid back when something else takes that side of the
+     * frame: the tiles at x >= fromX (default 960), or the listed item indexes.
+     */
+    dim: z
+      .object({
+        at: anchorSchema,
+        fromX: z.number().optional(),
+        items: z.array(z.number().int().min(0)).max(30).optional(),
+        amount: z.number().min(0).max(1).optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,

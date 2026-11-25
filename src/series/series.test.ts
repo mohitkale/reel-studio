@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
 import { formatComposition } from "./formats";
+import { writeSeriesProject } from "./project";
 import { episodeSchema, type SeriesEpisode } from "./schema";
 import {
   lineBounds,
@@ -171,6 +183,63 @@ describe("thumbnail card", () => {
       data: { ...card.data, expression: "zany" },
     })!;
     expect(odd).toContain('fill="#0b0d14" stroke'); // the default (shock) mouth
+  });
+
+  it("shows an uploaded cover instead of the generated card", () => {
+    const html = formatComposition({
+      ...card,
+      data: { ...card.data, imageSrc: 'assets/cover/s00-cover.jpg"x' },
+    })!;
+    expect(html).toContain('src="assets/cover/s00-cover.jpg&quot;x"');
+    expect(html).not.toContain("MOST APPS");
+    expect(html).not.toContain('ICON("post"');
+    expect(html).toMatch(/tl\.to\("#s00-card"[^)]*\}, HOLD\)/);
+  });
+
+  it("copies the cover next to the project and rejects other file types", () => {
+    const work = mkdtempSync(path.join(os.tmpdir(), "series-cover-"));
+    writeFileSync(path.join(work, "cover.png"), "png");
+    writeFileSync(path.join(work, "cover.svg"), "<svg/>");
+    mkdirSync(path.join(work, "scenes"));
+    writeFileSync(
+      path.join(work, "scenes", "s02-cold.html"),
+      "<template></template>",
+    );
+    const episode = episodeSchema.parse({
+      ...base,
+      scenes: [
+        { ...card, data: { ...card.data, image: "cover.png" } },
+        ...base.scenes,
+      ],
+    });
+    const timeline = {
+      total: 2,
+      scenes: [{ id: "s00", slug: "thumb", start: 0, dur: 2, lines: [] }],
+    };
+    const out = path.join(work, "project");
+    writeSeriesProject({ episode, timeline, episodeDir: work, dir: out });
+    expect(existsSync(path.join(out, "assets", "cover", "s00-cover.png"))).toBe(
+      true,
+    );
+    expect(
+      readFileSync(path.join(out, "compositions", "s00-thumb.html"), "utf8"),
+    ).toContain('src="assets/cover/s00-cover.png"');
+    const svg = episodeSchema.parse({
+      ...base,
+      scenes: [
+        { ...card, data: { ...card.data, image: "cover.svg" } },
+        ...base.scenes,
+      ],
+    });
+    expect(() =>
+      writeSeriesProject({
+        episode: svg,
+        timeline,
+        episodeDir: work,
+        dir: out,
+      }),
+    ).toThrow(/\.jpg, \.png or \.webp/);
+    rmSync(work, { recursive: true, force: true });
   });
 });
 

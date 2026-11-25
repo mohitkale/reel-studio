@@ -7,6 +7,7 @@
  */
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -52,6 +53,38 @@ export interface SeriesProjectInput {
   audioPath?: string;
 }
 
+const COVER_TYPES = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+
+/**
+ * A thumbnail card can show the creator's own cover image (`data.image`, a path
+ * relative to the episode file, or absolute) instead of the generated card.
+ * The image is copied into the project and the card points at the copy.
+ */
+function withCover(
+  scene: SeriesEpisode["scenes"][number],
+  episodeDir: string,
+  dir: string,
+): SeriesEpisode["scenes"][number] {
+  const image = scene.data.image;
+  if (scene.format !== "thumb" || typeof image !== "string" || !image)
+    return scene;
+  const source = path.resolve(episodeDir, image);
+  const ext = path.extname(source).toLowerCase();
+  if (!COVER_TYPES.has(ext))
+    throw new Error(
+      `Scene ${scene.id}: the cover image must be .jpg, .png or .webp (got "${image}")`,
+    );
+  if (!existsSync(source))
+    throw new Error(`Scene ${scene.id}: cover image not found: ${source}`);
+  mkdirSync(path.join(dir, "assets", "cover"), { recursive: true });
+  const name = `${scene.id}-cover${ext}`;
+  copyFileSync(source, path.join(dir, "assets", "cover", name));
+  return {
+    ...scene,
+    data: { ...scene.data, imageSrc: `assets/cover/${name}` },
+  };
+}
+
 export function writeSeriesProject(input: SeriesProjectInput): string {
   const { episode, timeline, dir } = input;
   const cfg = episodeConfig(episode.episode);
@@ -79,7 +112,9 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       "compositions",
       `${scene.id}-${scene.slug}.html`,
     );
-    const generated = formatComposition(scene);
+    const generated = formatComposition(
+      withCover(scene, input.episodeDir, dir),
+    );
     if (generated !== null) writeFileSync(file, generated);
     else copyFileSync(path.resolve(input.episodeDir, scene.src!), file);
   }

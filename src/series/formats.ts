@@ -163,7 +163,9 @@ function expressiveBot(expression: Expression, color: string): string {
  *   kicker: "GLIMPSE · S1 E01", badge: "0 LINES OF CODE",
  *   expression: "shock" | "smug" | "worry" | "angry" | "happy",
  *   icon: "server" (a series icon beside the character), accent: "#ffd60a",
- *   glow: "#ff4d5e", hold: 1.2 (seconds before the punch-out)
+ *   glow: "#ff4d5e", hold: 1.2 (seconds before the punch-out),
+ *   image: "cover.jpg" (optional: the creator's own thumbnail, relative to the
+ *     episode file; it fills the frame instead of the generated card)
  * }
  */
 function thumb(scene: SeriesScene): string {
@@ -204,6 +206,18 @@ function thumb(scene: SeriesScene): string {
     .join("");
   const kicker = text(d, "kicker");
   const badge = text(d, "badge");
+  // The project writer copies an uploaded cover in and sets imageSrc.
+  const cover = text(d, "imageSrc");
+  const card = cover
+    ? `<img id="${id}-cover" src="${escapeHtml(cover)}" alt="" style="position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover" />`
+    : `<div id="${id}-cool"></div>
+      <div id="${id}-hot"></div>
+      <div id="${id}-rays">${Array.from({ length: 9 }, (_, i) => `<i style="transform: rotate(${-180 + i * 40}deg)"></i>`).join("")}</div>
+      <div id="${id}-bot">${expressiveBot(expression, text(d, "color", "#4f8cff"))}</div>
+      ${icon ? `<div id="${id}-prop"></div>` : ""}
+      <div id="${id}-head">${lineHtml}</div>
+      ${kicker ? `<div id="${id}-kick">${escapeHtml(kicker)}</div>` : ""}
+      ${badge ? `<div id="${id}-badge">${escapeHtml(badge)}</div>` : ""}`;
   return `<!doctype html>
 <html><head><meta charset="UTF-8" /></head>
 <body>
@@ -233,21 +247,14 @@ function thumb(scene: SeriesScene): string {
   </style>
   <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080">
     <div id="${id}-card">
-      <div id="${id}-cool"></div>
-      <div id="${id}-hot"></div>
-      <div id="${id}-rays">${Array.from({ length: 9 }, (_, i) => `<i style="transform: rotate(${-180 + i * 40}deg)"></i>`).join("")}</div>
-      <div id="${id}-bot">${expressiveBot(expression, text(d, "color", "#4f8cff"))}</div>
-      ${icon ? `<div id="${id}-prop"></div>` : ""}
-      <div id="${id}-head">${lineHtml}</div>
-      ${kicker ? `<div id="${id}-kick">${escapeHtml(kicker)}</div>` : ""}
-      ${badge ? `<div id="${id}-badge">${escapeHtml(badge)}</div>` : ""}
+      ${card}
     </div>
     <div id="${id}-flash"></div>
   </div>
   <script>
     (() => {
       const ID = ${jsString(id)}, { DUR } = KIT.scene(ID);
-      ${icon ? `document.querySelector("#${id}-prop").innerHTML = ICON(${jsString(icon)}, 150, 1.8);` : ""}
+      ${icon && !cover ? `document.querySelector("#${id}-prop").innerHTML = ICON(${jsString(icon)}, 150, 1.8);` : ""}
       const tl = gsap.timeline({ paused: true });
       // Frame 0 is the finished thumbnail; the punch-out starts after the hold.
       const HOLD = Math.min(${hold}, Math.max(0.2, DUR - 0.3));
