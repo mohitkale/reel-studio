@@ -282,3 +282,41 @@ storyboard, with no custom code, and a viewer can follow it with the sound off (
   Standard quality with voice: 724 s for 81 s of video.
 - Not yet: the other v0.8 looks, `split-band`, `asymmetric` and `full-bleed` layouts, and
   kicker labels. They move to the next M1 pass or fold into M2.
+
+### Quality fixes (after M1)
+
+- Voice: narration was upsampled from 24 kHz to 44.1 kHz by linear interpolation, leaving a
+  hiss above 12.5 kHz at -22 dB against the voice. A band-limited (Kaiser-windowed sinc)
+  resampler brings it to -83 dB. The server uses the full-precision Kokoro model when it is
+  installed, as the Glimpse pipeline does.
+- Fonts: un-aliasing DM Sans in M1 changed the body font of every theme (older compositions
+  say "DM Sans" and mean Inter). The bundled faces are now `DMSans` and `InstrumentSerif`.
+- Glimpse text: no wide glow on headlines, series-sized captions, and the `high` export
+  quality (CRF 15, as the Glimpse masters use).
+
+## Direction change: a Glimpse series engine, not a skin
+
+The goal is now explicit: every Glimpse episode generated from JSON, looking and sounding
+the same as the hand-made ones. M1 showed that a theme on the generic engine cannot get
+there: that engine places one card or one stack of type in a region and fits the text to
+it, while Glimpse scenes are art-directed 1920 by 1080 compositions whose every element is
+placed and timed to the spoken line.
+
+So from M2 on, the series path renders with **Glimpse's own kit and scene contract**:
+
+1. **Series engine.** A new composition builder for `series` storyboards that reuses the
+   Glimpse kit (`kit.js`, `series.js`, `glimpse.js`, `root.js`): the root timeline with the
+   colour glows, grain, series mark, HUD counters and captions, and one sub-composition per
+   scene. Generic storyboards keep the existing engine.
+2. **Voice and timing like the series.** Kokoro `af_heart` at the series speed, each line
+   timed (`timeline.json` shape), scene lead and tail, and cues that fire on a line or a word.
+3. **Templates made from the real scenes.** Each recurring format (sting, cold open, recap,
+   cliffhanger, call to action, end card, app moment, iceberg, map) and each common topic
+   pattern becomes a parameterised template derived from the Glimpse compositions that
+   already use it, filled from the storyboard's data.
+4. **Parity tests.** For a slice of a real episode, render the original and the JSON version
+   and compare frames side by side at the same times. Short slices only (6 to 10 scenes, 30
+   to 40 seconds) while iterating.
+
+Parity is reached format by format, starting with S1E01's sting, cold open and the scenes
+that recur in every episode, then the topic patterns, until whole episodes rebuild.
