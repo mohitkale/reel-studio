@@ -1,0 +1,257 @@
+/**
+ * Voice a series episode the way the series does: local Kokoro, one voice, and
+ * the timing the scene compositions are written against.
+ *
+ * Flow (the default): each scene is read in one take so the intonation runs on
+ * naturally between lines; line times come from matching the take's pauses to
+ * where each line, read on its own, says they should fall. Without flow, each
+ * line is its own take, joined with a gap. Takes are cached by text, voice and
+ * speed, so re-voicing an edited episode only synthesises the changed scenes.
+ *
+ * Writes the episode timeline (the shape the series kit reads) and one voice
+ * track at Kokoro's native 24 kHz.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { parseWav, pcmToWav } from "@/lib/wav";
+import type { SeriesEpisode, SeriesTimeline } from "./schema";
+
+export const SERIES_VOICE_RATE = 24000;
+const LEAD = 0.5;
+const GAP = 0.5;
+const TAIL = 0.6;
+/** Expected silence between two lines inside one take, in seconds. */
+const LINE_PAUSE = 0.45;
+/** kokoro-js truncates past 510 phoneme tokens; keep each take well inside it. */
+const MAX_TAKE_CHARS = 320;
+
+export type Synthesize = (text: string) => Promise<Float32Array>;
+
+/** 16-bit mono WAV of a take. */
+export function monoWav(
+  samples: Float32Array,
+  rate = SERIES_VOICE_RATE,
+): Buffer {
+  const pcm = Buffer.alloc(samples.length * 2);
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]!));
+    pcm.writeInt16LE(Math.round(v < 0 ? v * 0x8000 : v * 0x7fff), i * 2);
+  }
+  return pcmToWav(pcm, { sampleRate: rate, channels: 1, bitsPerSample: 16 });
+}
+
+function readMono16(buf: Buffer): Float32Array {
+  const info = parseWav(buf);
+  const out = new Float32Array(info.dataLength / 2);
+  for (let i = 0; i < out.length; i++)
+    out[i] = buf.readInt16LE(info.dataOffset + i * 2) / 32768;
+  return out;
+}
+
+/** Trim leading and trailing silence, keeping 10 ms before and 25 ms after. */
+function trimSilence(a: Float32Array): Float32Array {
+  let first = -1;
+  let last = -1;
+  for (let i = 0; i < a.length; i++)
+    if (Math.abs(a[i]!) > 0.004) {
+      if (first < 0) first = i;
+      last = i;
+    }
+  if (first < 0) return a;
+  return a.slice(Math.max(0, first - 240), Math.min(a.length, last + 600));
+}
+
+/** Sentence groups short enough for one Kokoro pass each. */
+export function splitForKokoro(text: string, max = MAX_TAKE_CHARS): string[] {
+  if (text.length <= max) return [text];
+  const sentences = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [text];
+  const groups: string[] = [];
+  let current = "";
+  for (const sentence of sentences) {
+    if (current && (current + sentence).length > max) {
+      groups.push(current.trim());
+      current = "";
+    }
+    current += sentence;
+  }
+  if (current.trim()) groups.push(current.trim());
+  return groups;
+}
+
+function concat(parts: Float32Array[]): Float32Array {
+  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+/** Quiet stretches of at least 50 ms, inside the take (not at its edges), in seconds. */
+export function quietRuns(
+  a: Float32Array,
+  rate = SERIES_VOICE_RATE,
+): Array<[number, number]> {
+  const hop = Math.floor(0.01 * rate);
+  const n = Math.floor(a.length / hop);
+  const rms = Array.from({ length: n }, (_, i) => {
+    let sum = 0;
+    for (let k = i * hop; k < (i + 1) * hop; k++) sum += a[k]! * a[k]!;
+    return Math.sqrt(sum / hop);
+  });
+  const sorted = [...rms].sort((x, y) => x - y);
+  const p90 =
+    sorted[
+      Math.min(sorted.length - 1, Math.floor(0.9 * (sorted.length - 1)))
+    ] ?? 0;
+  const threshold = Math.max(0.006, 0.06 * p90);
+  const runs: Array<[number, number]> = [];
+  for (let i = 0; i < n;) {
+    if (rms[i]! < threshold) {
+      let j = i;
+      while (j < n && rms[j]! < threshold) j++;
+      if (j - i >= 5 && i > 0 && j < n) runs.push([i * 0.01, j * 0.01]);
+      i = j;
+    } else i++;
+  }
+  return runs;
+}
+
+/**
+ * Where each line of a flowing take ends and the next begins: the pause
+ * nearest to where the lines, voiced alone, say the boundary should be.
+ */
+export function lineBounds(
+  take: Float32Array,
+  soloSeconds: number[],
+  rate = SERIES_VOICE_RATE,
+): Array<[number, number]> {
+  const d = take.length / rate;
+  const scale =
+    d /
+    (soloSeconds.reduce((a, b) => a + b, 0) +
+      LINE_PAUSE * (soloSeconds.length - 1));
+  const runs = quietRuns(take, rate).filter(([a, b]) => b - a >= 0.12);
+  const bounds: Array<[number, number]> = [];
+  let after = 0;
+  for (let n = 0; n < soloSeconds.length - 1; n++) {
+    const expected =
+      scale *
+      (soloSeconds.slice(0, n + 1).reduce((a, b) => a + b, 0) +
+        LINE_PAUSE * n +
+        LINE_PAUSE / 2);
+    const candidates = runs.filter(
+      ([a, b]) => a > after + 0.2 && Math.abs((a + b) / 2 - expected) < 0.9,
+    );
+    const run = candidates.length
+      ? candidates.reduce((best, r) =>
+          Math.abs((r[0] + r[1]) / 2 - expected) - (r[1] - r[0]) <
+          Math.abs((best[0] + best[1]) / 2 - expected) - (best[1] - best[0])
+            ? r
+            : best,
+        )
+      : ([expected - 0.05, expected + 0.05] as [number, number]);
+    bounds.push(run);
+    after = run[1];
+  }
+  return bounds;
+}
+
+/** A synthesiser that caches every take on disk, keyed by text, voice and speed. */
+export function cachedSynth(
+  synth: (text: string) => Promise<Float32Array>,
+  key: string,
+  cacheDir = path.join(os.homedir(), ".cache", "reel-studio", "series-vo"),
+): Synthesize {
+  mkdirSync(cacheDir, { recursive: true });
+  return async (text) => {
+    const hash = createHash("sha256")
+      .update(`${text}|${key}`)
+      .digest("hex")
+      .slice(0, 32);
+    const file = path.join(cacheDir, `${hash}.wav`);
+    if (existsSync(file)) return readMono16(readFileSync(file));
+    const parts: Float32Array[] = [];
+    for (const group of splitForKokoro(text))
+      parts.push(trimSilence(await synth(group)));
+    const audio = concat(parts);
+    writeFileSync(file, monoWav(audio));
+    return audio;
+  };
+}
+
+export interface SeriesVoiceResult {
+  timeline: SeriesTimeline;
+  /** The whole episode's narration at 24 kHz. */
+  voice: Float32Array;
+}
+
+export async function voiceEpisode(
+  episode: SeriesEpisode,
+  tts: Synthesize,
+  options: { flow?: (sceneId: string) => boolean } = {},
+): Promise<SeriesVoiceResult> {
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const say = (line: { text: string; say?: string }) => line.say ?? line.text;
+  const clips: Array<[number, Float32Array]> = [];
+  const scenes: SeriesTimeline["scenes"] = [];
+  let t = 0;
+  for (const scene of episode.scenes) {
+    const s0 = t;
+    const lines: SeriesTimeline["scenes"][number]["lines"] = [];
+    let cur = s0 + (scene.lines.length ? (scene.lead ?? LEAD) : 0);
+    const flow = options.flow
+      ? options.flow(scene.id)
+      : scene.data.flow !== false;
+    if (scene.lines.length && flow) {
+      const take = await tts(scene.lines.map(say).join(" "));
+      const d = take.length / SERIES_VOICE_RATE;
+      const solo: number[] = [];
+      for (const line of scene.lines)
+        solo.push((await tts(say(line))).length / SERIES_VOICE_RATE);
+      const bounds = lineBounds(take, solo);
+      let start = 0;
+      scene.lines.forEach((line, n) => {
+        const end = n < bounds.length ? bounds[n]![0] : d;
+        lines.push({
+          n,
+          text: line.text,
+          start: r3(cur + start),
+          end: r3(cur + end),
+        });
+        if (n < bounds.length) start = bounds[n]![1];
+      });
+      clips.push([cur, take]);
+      cur += d;
+    } else {
+      const gap = typeof scene.data.gap === "number" ? scene.data.gap : GAP;
+      for (const [n, line] of scene.lines.entries()) {
+        const take = await tts(say(line));
+        const d = take.length / SERIES_VOICE_RATE;
+        clips.push([cur, take]);
+        lines.push({ n, text: line.text, start: r3(cur), end: r3(cur + d) });
+        cur += d + (n < scene.lines.length - 1 ? gap : 0);
+      }
+    }
+    const end = cur + (scene.tail ?? TAIL);
+    scenes.push({
+      id: scene.id,
+      slug: scene.slug,
+      start: r3(s0),
+      dur: r3(end - s0),
+      lines,
+    });
+    t = end;
+  }
+  const voice = new Float32Array(Math.ceil((t + 0.2) * SERIES_VOICE_RATE));
+  for (const [start, take] of clips) {
+    const i = Math.round(start * SERIES_VOICE_RATE);
+    for (let k = 0; k < take.length && i + k < voice.length; k++)
+      voice[i + k]! += take[k]!;
+  }
+  return { timeline: { total: r3(t), scenes }, voice };
+}

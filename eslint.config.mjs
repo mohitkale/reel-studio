@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     // Exact third-party runtime bytes are verified against the asset manifest.
     "public/reel-runtime/gsap.min.js",
     "vendor/phonemizer/engine.js",
+    // The vendored series kit stays byte-identical to the series it renders.
+    "src/series/glimpse/kit/js/**",
     ".artifacts/**",
     "media/**",
     "out/**",

@@ -46,6 +46,13 @@ Their complete notices accompany the assets; the manifest records installed
 source versions and checksums. Themes use only these families: Bold Pop (Archivo Black, Inter), Clean Minimal (Geist), Midnight Tech (JetBrains Mono, Inter), Editorial Paper (EB Garamond, Geist), Neon (Archivo Black, Inter), Warm Documentary (EB Garamond, Inter), Corporate Blue (Inter), Playful Pastel (Inter), Mono Brutalist (JetBrains Mono), Cinematic (Geist, EB Garamond) and Glimpse (Bebas Neue, DM Sans). Font aliases are rendered by genuine bundled
 faces, rather than relabeling a sans font as a serif. See [export fidelity](archive/guides/EXPORT_FIDELITY.md).
 
+## Series kit
+
+The Glimpse series kit in `src/series/glimpse/kit/` (its JavaScript is the series
+author's own work, MIT) bundles Bebas Neue, Caveat, Archivo Black, JetBrains Mono,
+Instrument Serif and DM Sans font files under the SIL Open Font License 1.1, copied
+unchanged from the series so its episodes render as they were made.
+
 ## Local / permissive runtime dependencies (selected)
 
 These are commonly used with Reel Studio and are generally permissive. Confirm

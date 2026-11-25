@@ -320,3 +320,22 @@ So from M2 on, the series path renders with **Glimpse's own kit and scene contra
 
 Parity is reached format by format, starting with S1E01's sting, cold open and the scenes
 that recur in every episode, then the topic patterns, until whole episodes rebuild.
+
+### M2, slice 1: S1E01 sting and cold open
+
+- Series engine (`src/series/`): the episode schema, the vendored Glimpse kit (unchanged),
+  the project writer (a port of the series build step), generated `sting` and `end` formats,
+  custom scenes, and series voicing (flow takes, line boundaries from pauses, cached takes).
+  `node --import tsx scripts/series-render.ts <episode.json> -o out.mp4`.
+- Measured how much each recurring format really repeats across episodes: sting 96% and end
+  card 100% of lines shared; call to action 61%; iceberg 60%; map 48%; app moment 40%;
+  recap 38%; cliffhanger 27%; cold open 18%. Only the sting and end card are true templates;
+  the rest are written per episode, so they stay `custom` scenes (or become components where
+  patterns repeat).
+- Parity, 27.6 s slice (sting from JSON, cold open as a custom scene):
+  - with the original timing and mix: SSIM 0.985 to 0.996 per 3 s, worst frame 0.978;
+  - voiced by Reel Studio (Kokoro fp32, native 24 kHz): every line within 0.3 s of the
+    original, scene 23.35 s against 23.20 s, Whisper transcript word for word, SSIM 0.95 to
+    0.996 (events follow the new line times).
+- Not yet: the series music and sound-effect score (the slice has voice only), and the
+  episode outline planner.
