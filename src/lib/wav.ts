@@ -167,6 +167,61 @@ export function resampleLinear(
   return out;
 }
 
+/** Zeroth-order modified Bessel function of the first kind (for the Kaiser window). */
+function besselI0(x: number): number {
+  let sum = 1;
+  let term = 1;
+  const q = (x * x) / 4;
+  for (let k = 1; k < 32; k++) {
+    term *= q / (k * k);
+    sum += term;
+    if (term < sum * 1e-12) break;
+  }
+  return sum;
+}
+
+/**
+ * Band-limited resampling: a Kaiser-windowed sinc low-pass at the lower of the
+ * two Nyquist frequencies. Linear interpolation from 24 kHz speech to 44.1 kHz
+ * leaves mirror images above 12 kHz about 20 dB under the voice, which is heard
+ * as a metallic hiss; this keeps them more than 70 dB down. Deterministic and
+ * dependency-free.
+ */
+export function resampleSinc(
+  input: Float32Array,
+  srcRate: number,
+  dstRate: number,
+  halfTaps = 32,
+): Float32Array {
+  if (srcRate === dstRate || input.length === 0) return input;
+  const ratio = srcRate / dstRate;
+  const outLength = Math.max(1, Math.round(input.length / ratio));
+  const out = new Float32Array(outLength);
+  // Cut a little below the lower Nyquist so the transition band stays inside it.
+  const cutoff = 0.94 * Math.min(1, dstRate / srcRate);
+  const beta = 8.6;
+  const norm = besselI0(beta);
+  const span = halfTaps / cutoff;
+  for (let i = 0; i < outLength; i++) {
+    const center = i * ratio;
+    const first = Math.max(0, Math.ceil(center - span));
+    const last = Math.min(input.length - 1, Math.floor(center + span));
+    let acc = 0;
+    let weight = 0;
+    for (let j = first; j <= last; j++) {
+      const t = (j - center) * cutoff;
+      const w = t / halfTaps;
+      if (w <= -1 || w >= 1) continue;
+      const sinc = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+      const k = (besselI0(beta * Math.sqrt(1 - w * w)) / norm) * sinc;
+      acc += input[j]! * k;
+      weight += k;
+    }
+    out[i] = weight !== 0 ? acc / weight : 0;
+  }
+  return out;
+}
+
 function pcm16ToFloat(pcm: Buffer, channels: number): Float32Array {
   const frames = Math.floor(pcm.length / (2 * channels));
   const out = new Float32Array(frames);

@@ -194,7 +194,12 @@ export async function copyVoiceModelFrom(
     throw new Error(
       `${sourceDir} is missing ${missing.join(", ")}; it needs ${KOKORO_MODEL_FILES.join(", ")}`,
     );
-  for (const file of KOKORO_MODEL_FILES) {
+  // The full-precision model is optional; when the folder has it, narration uses it.
+  const optional = KOKORO_FULL_PRECISION_FILE;
+  const files = existsSync(path.join(sourceDir, optional))
+    ? [...KOKORO_MODEL_FILES, optional]
+    : KOKORO_MODEL_FILES;
+  for (const file of files) {
     const to = path.join(target, file);
     if (existsSync(to)) continue;
     mkdirSync(path.dirname(to), { recursive: true });
@@ -202,6 +207,9 @@ export async function copyVoiceModelFrom(
   }
   return getVoiceModelStatus(target);
 }
+
+/** Optional full-precision model (about 325 MB); the server prefers it when present. */
+export const KOKORO_FULL_PRECISION_FILE = "onnx/model.onnx";
 
 async function verify(file: string, remote: RemoteFile): Promise<boolean> {
   if (remote.size > 0 && statSync(file).size !== remote.size) return false;
