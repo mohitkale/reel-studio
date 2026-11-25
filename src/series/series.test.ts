@@ -217,3 +217,52 @@ describe("episode sound cues", () => {
     expect(cues[1]!.t).toBeCloseTo(word, 3);
   });
 });
+
+describe("compose scenes (no scene code)", () => {
+  const scene = {
+    id: "s02",
+    slug: "cold",
+    format: "compose",
+    lines: [{ text: "One line." }],
+    compose: {
+      set: { type: "desk" },
+      camera: [{ zoom: 1 }, { at: { line: 0 }, zoom: 1.4, focus: [960, 500] }],
+      elements: [
+        {
+          type: "note",
+          layer: "world",
+          x: 560,
+          y: 240,
+          title: "big app idea!!",
+          items: ["1. Problem: ???"],
+          stamps: [
+            { text: "NOBODY </script> HAS", at: { line: 0, word: "line" } },
+          ],
+        },
+        { type: "slam", text: "NO CODE TODAY.", in: { line: 0, at: "end" } },
+      ],
+    },
+  };
+
+  it("validates a compose scene and renders it as data handed to the runtime", () => {
+    const ep = episodeSchema.parse({ ...base, scenes: [scene] });
+    const html = formatComposition(ep.scenes[0]!)!;
+    expect(html).toContain('<div id="s02-stage"');
+    expect(html).toContain('COMPOSE("s02", {');
+    // The spec is data: text cannot close the script.
+    expect(html).not.toContain("NOBODY </script>");
+    expect(html).toContain("\u003c/script>");
+  });
+
+  it("rejects an unknown element type and a compose scene without its data", () => {
+    const bad = {
+      ...scene,
+      compose: { elements: [{ type: "laser", text: "x" }] },
+    };
+    expect(() => episodeSchema.parse({ ...base, scenes: [bad] })).toThrow();
+    const empty = { id: "s02", slug: "cold", format: "compose" };
+    expect(() => episodeSchema.parse({ ...base, scenes: [empty] })).toThrow(
+      /needs compose/,
+    );
+  });
+});

@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S1 · E01 · The Napkin",
+    "markFrom": "s02",
+    "noCaps": [],
+    "hud": [
+      {
+        "label": "DAY",
+        "keys": [["s02", 0]]
+      },
+      {
+        "label": "WAITLIST",
+        "keys": [["s02", 0]]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "lines": ["MOST APPS", "DIE BEFORE", "THE FIRST LINE"],
+        "highlight": ["DIE"],
+        "kicker": "GLIMPSE · S1 E01",
+        "badge": "0 LINES OF CODE",
+        "expression": "shock",
+        "icon": "post",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": {
+        "kicker": "S1 · E01",
+        "sub": "THE NAPKIN"
+      },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": []
+    },
+    {
+      "id": "s02",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Here's something nobody tells you about building an app."
+        },
+        {
+          "text": "Most apps that fail don't fail because of bad code."
+        },
+        {
+          "text": "They fail right here, on the napkin, before a single line is ever written."
+        },
+        {
+          "text": "They solve a problem nobody has, for people who never asked, with a plan that only works in someone's head."
+        },
+        {
+          "text": "So in this episode, we won't write any code at all. We'll do the part that decides everything else."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "sfx": [
+        [3.12, "whoosh", 0.5],
+        [5.44, "bell", 0.5],
+        [8.4, "pop", 0.5],
+        [12.08, "stamp", 0.9],
+        [13.52, "stamp", 0.9],
+        [15.13, "stamp", 0.9],
+        [18.17, "whoosh", 0.5],
+        [19.5, "stamp", 1],
+        [22.4, "bell", 0.6]
+      ],
+      "compose": {
+        "set": {
+          "type": "desk",
+          "cup": {
+            "x": 1490,
+            "y": 760
+          },
+          "pen": {
+            "x": 1130,
+            "y": 280
+          }
+        },
+        "cameraAnchor": [820, 500],
+        "camera": [
+          {
+            "zoom": 1,
+            "focus": [820, 500]
+          },
+          {
+            "at": {
+              "line": 2
+            },
+            "zoom": 1.42,
+            "focus": [960, 500],
+            "dur": 1.4
+          },
+          {
+            "at": {
+              "line": 4,
+              "offset": -0.2
+            },
+            "zoom": 0.78,
+            "focus": [600, 410],
+            "dur": 1.1
+          }
+        ],
+        "elements": [
+          {
+            "type": "icon-grid",
+            "layer": "world",
+            "label": "The app graveyard",
+            "labelX": 140,
+            "labelY": 132,
+            "in": {
+              "line": 0,
+              "offset": 0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "name": "SNAPLY",
+                "icon": "photos",
+                "x": 200,
+                "y": 240
+              },
+              {
+                "name": "FETCHR",
+                "icon": "order",
+                "x": 410,
+                "y": 310
+              },
+              {
+                "name": "MEOWLY",
+                "icon": "chat",
+                "x": 190,
+                "y": 470
+              },
+              {
+                "name": "GRUBBO",
+                "icon": "money",
+                "x": 400,
+                "y": 540
+              },
+              {
+                "name": "HOOTR",
+                "icon": "stream",
+                "x": 200,
+                "y": 700
+              },
+              {
+                "name": "DOODL",
+                "icon": "post",
+                "x": 400,
+                "y": 760
+              },
+              {
+                "name": "QUIPPO",
+                "icon": "chat",
+                "x": 1270,
+                "y": 250
+              },
+              {
+                "name": "TASKO",
+                "icon": "clock",
+                "x": 1490,
+                "y": 220
+              },
+              {
+                "name": "BLIPZ",
+                "icon": "like",
+                "x": 1700,
+                "y": 300
+              },
+              {
+                "name": "ZAPCAM",
+                "icon": "photos",
+                "x": 1290,
+                "y": 560
+              },
+              {
+                "name": "NOMNOM",
+                "icon": "order",
+                "x": 1510,
+                "y": 630
+              },
+              {
+                "name": "LOOPY",
+                "icon": "pay",
+                "x": 1720,
+                "y": 560
+              }
+            ]
+          },
+          {
+            "type": "note",
+            "layer": "world",
+            "x": 560,
+            "y": 240,
+            "rotate": -3,
+            "title": "big app idea!!",
+            "items": [
+              "1. Problem: ???",
+              "2. Users: everyone!",
+              "3. Plan: it goes viral"
+            ],
+            "stamps": [
+              {
+                "text": "PROBLEM NOBODY HAS",
+                "at": {
+                  "line": 3,
+                  "word": "nobody"
+                }
+              },
+              {
+                "text": "USERS WHO NEVER ASKED",
+                "at": {
+                  "line": 3,
+                  "word": "never asked"
+                }
+              },
+              {
+                "text": "PLAN ONLY IN YOUR HEAD",
+                "at": {
+                  "line": 3,
+                  "word": "only works"
+                }
+              }
+            ]
+          },
+          {
+            "type": "code",
+            "x": 1180,
+            "y": 200,
+            "file": "share.js",
+            "lines": [
+              "async function sharePhoto(user, photo) {",
+              "  const post = createPost(user, photo);",
+              "  await upload(post.image);",
+              "  notifyFriends(user.friends, post);",
+              "  return post;",
+              "}",
+              "// tests: 42 passed · lint: clean"
+            ],
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "out": {
+              "line": 2
+            },
+            "back": {
+              "line": 4,
+              "word": "we won't",
+              "offset": -0.1
+            },
+            "backScale": 0.94,
+            "status": {
+              "text": "Code: fine",
+              "at": {
+                "line": 1,
+                "word": "bad code",
+                "offset": 0.1
+              }
+            },
+            "strike": {
+              "at": {
+                "line": 4,
+                "word": "any code"
+              }
+            }
+          },
+          {
+            "type": "counter",
+            "x": 1400,
+            "y": 440,
+            "label": "Lines of code",
+            "value": 0,
+            "in": {
+              "line": 2,
+              "word": "before a single"
+            },
+            "out": {
+              "line": 3,
+              "word": "nobody",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "aside",
+            "x": 130,
+            "y": 430,
+            "kicker": "Where apps really fail",
+            "text": "On the napkin.\nBefore any code.",
+            "arrow": {
+              "x": 250,
+              "y": 115
+            },
+            "enter": "left",
+            "in": {
+              "line": 2,
+              "word": "right here"
+            },
+            "out": {
+              "line": 3,
+              "word": "nobody",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "slam",
+            "x": 1105,
+            "y": 330,
+            "w": 560,
+            "rotate": -7,
+            "text": "NO CODE TODAY.",
+            "in": {
+              "line": 4,
+              "word": "at all",
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "roadmap",
+            "x": 190,
+            "y": 712,
+            "title": "This episode · the part that decides everything",
+            "steps": ["IDEA", "RESEARCH", "VALIDATE", "PLAN", "BLUEPRINT"],
+            "in": {
+              "line": 4,
+              "word": "We'll do",
+              "offset": -0.1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "drone",
+        "scene": "s02",
+        "gain": 0.9
+      },
+      {
+        "type": "riser",
+        "scene": "s02",
+        "from": "end",
+        "length": 3,
+        "gain": 0.5,
+        "notes": [50, 76]
+      }
+    ]
+  }
+}

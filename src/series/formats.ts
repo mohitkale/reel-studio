@@ -262,10 +262,35 @@ function thumb(scene: SeriesScene): string {
 `;
 }
 
+/**
+ * A scene written as data: the compose runtime builds and animates it from the
+ * scene's backdrop, camera and elements.
+ */
+function compose(scene: SeriesScene): string {
+  const id = scene.id;
+  return `<!doctype html>
+<html><head><meta charset="UTF-8" /></head>
+<body>
+<template>
+  <style>
+    #${id}-root { position: absolute; inset: 0; overflow: hidden; background: #07050a; }
+  </style>
+  <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
+  <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div></div>
+  <script>
+    COMPOSE(${jsString(id)}, ${JSON.stringify(scene.compose ?? {}).replace(/</g, "\\u003c")});
+  </script>
+</template>
+</body>
+</html>
+`;
+}
+
 /** The composition for a generated format, or null for a custom scene. */
 export function formatComposition(scene: SeriesScene): string | null {
   if (scene.format === "thumb") return thumb(scene);
   if (scene.format === "sting") return sting(scene);
   if (scene.format === "end") return end(scene);
+  if (scene.format === "compose") return compose(scene);
   return null;
 }

@@ -353,3 +353,16 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   with highlighted words, the series bot with an expression, a prop icon, a sticker badge,
   a hot glow), held about 1.2 s and punched out into the next scene on a whoosh. The render
   saves that frame as `<video>.thumbnail.jpg` (1280 by 720).
+
+### M2, slice 3: no-code scenes (`compose`)
+
+- A scene can be pure JSON: `"format": "compose"` with a backdrop (`set`: `desk`, `dark`),
+  camera keyframes, and elements (`note` with `stamps`, `icon-grid`, `code`, `counter`,
+  `aside`, `slam`, `roadmap`, `text`) placed in 1920 by 1080 pixels and timed to a spoken
+  line or word. `src/series/compose/runtime.js` builds and animates them; the schema
+  (`src/series/compose/schema.ts`) validates every element.
+- S1E01's cold open is rebuilt with no HTML: `examples/series/glimpse-s1e01-opening.json`
+  (thumbnail card, sting and cold open). It matches the original frames closely; the
+  graveyard tiles are flatter and the code panel's status pill needs a check.
+- HyperFrames drops a scene root's id when it inlines the scene, so compose renders into a
+  `#<id>-stage` child.

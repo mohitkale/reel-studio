@@ -6,6 +6,8 @@
  */
 import { z } from "zod";
 
+import { composeSchema } from "./compose/schema";
+
 const sceneId = z
   .string()
   .regex(/^s\d{2}$/, 'Scene ids are "s01", "s02" and so on');
@@ -17,7 +19,7 @@ export const lineSchema = z.object({
   say: z.string().min(1).max(600).optional(),
 });
 
-const formatSchema = z.enum(["thumb", "sting", "end", "custom"]);
+const formatSchema = z.enum(["thumb", "sting", "end", "compose", "custom"]);
 
 /** Sound effects the series synth can play on a visual event. */
 export const sfxTypeSchema = z.enum([
@@ -63,6 +65,8 @@ export const sceneSchema = z
     format: formatSchema,
     /** custom: the scene composition, relative to the episode file. */
     src: z.string().min(1).optional(),
+    /** compose: the scene as data (backdrop, camera and elements); no scene code. */
+    compose: composeSchema.optional(),
     /** Data a series format fills itself from (for example the sting's kicker and subtitle). */
     data: z.record(z.string(), z.unknown()).default({}),
     /** Seconds of silence before the first line and after the last. */
@@ -82,6 +86,11 @@ export const sceneSchema = z
   .superRefine((scene, ctx) => {
     if (scene.format === "custom" && !scene.src)
       ctx.addIssue({ code: "custom", message: "A custom scene needs src" });
+    if (scene.format === "compose" && !scene.compose)
+      ctx.addIssue({
+        code: "custom",
+        message: "A compose scene needs compose",
+      });
   });
 
 const hudSchema = z.object({
