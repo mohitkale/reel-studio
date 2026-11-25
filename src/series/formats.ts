@@ -102,8 +102,169 @@ function end(scene: SeriesScene): string {
 `;
 }
 
+export const THUMB_EXPRESSIONS = [
+  "shock",
+  "smug",
+  "worry",
+  "angry",
+  "happy",
+] as const;
+type Expression = (typeof THUMB_EXPRESSIONS)[number];
+
+/**
+ * The series bot drawn large with a readable expression: brows, eyes and
+ * mouth carry the emotion at thumbnail size. viewBox 0 0 100 100, as KIT.bot.
+ */
+function expressiveBot(expression: Expression, color: string): string {
+  const brows: Record<Expression, string> = {
+    shock: `<path d="M28 24 Q37 15 46 22" /><path d="M54 22 Q63 15 72 24" />`,
+    smug: `<path d="M28 27 L46 27" /><path d="M54 24 Q63 15 72 21" />`,
+    worry: `<path d="M28 27 Q37 26 46 20" /><path d="M54 20 Q63 26 72 27" />`,
+    angry: `<path d="M28 21 L46 29" /><path d="M54 29 L72 21" />`,
+    happy: `<path d="M29 24 Q37 19 45 23" /><path d="M55 23 Q63 19 71 24" />`,
+  };
+  const eyes: Record<Expression, string> = {
+    shock: `<circle cx="38" cy="45" r="9" fill="#fff"/><circle cx="62" cy="45" r="9" fill="#fff"/><circle cx="38" cy="46" r="3.6" fill="#0b0d14"/><circle cx="62" cy="46" r="3.6" fill="#0b0d14"/>`,
+    smug: `<path d="M30 46 Q38 41 46 46" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 46 Q62 41 70 46" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    worry: `<ellipse cx="38" cy="46" rx="6" ry="8" fill="${color}"/><ellipse cx="62" cy="46" rx="6" ry="8" fill="${color}"/><circle cx="40" cy="43" r="2" fill="#fff"/><circle cx="64" cy="43" r="2" fill="#fff"/>`,
+    angry: `<ellipse cx="38" cy="47" rx="6" ry="6.5" fill="${color}"/><ellipse cx="62" cy="47" rx="6" ry="6.5" fill="${color}"/>`,
+    happy: `<path d="M31 48 Q38 39 45 48" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 48 Q62 39 69 48" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  };
+  const mouths: Record<Expression, string> = {
+    shock: `<ellipse cx="50" cy="66" rx="7.5" ry="9" fill="#0b0d14" stroke="${color}" stroke-width="3.5"/>`,
+    smug: `<path d="M40 64 Q52 70 62 60" stroke="${color}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+    worry: `<path d="M38 67 Q44 62 50 66 Q56 70 62 65" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    angry: `<rect x="38" y="61" width="24" height="9" rx="3" fill="#0b0d14" stroke="${color}" stroke-width="3.5"/><path d="M44 61v9M50 61v9M56 61v9" stroke="${color}" stroke-width="2"/>`,
+    happy: `<path d="M36 60 Q50 76 64 60 Z" fill="#0b0d14" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>`,
+  };
+  const sweat =
+    expression === "shock" || expression === "worry"
+      ? `<path d="M80 26 Q86 36 80 40 Q74 36 80 26 Z" fill="#7cd3ff" opacity="0.9"/>`
+      : "";
+  return `<svg viewBox="0 0 100 100" style="overflow:visible" width="100%" height="100%">
+    <line x1="50" y1="18" x2="50" y2="7" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="6" r="4.5" fill="${color}"/>
+    <rect x="6" y="40" width="7" height="16" rx="3.5" fill="${color}" opacity="0.8"/><rect x="87" y="40" width="7" height="16" rx="3.5" fill="${color}" opacity="0.8"/>
+    <rect x="12" y="18" width="76" height="64" rx="22" fill="#121624" stroke="${color}" stroke-width="4.5"/>
+    <rect x="21" y="28" width="58" height="44" rx="15" fill="${color}" fill-opacity="0.14"/>
+    <g fill="none" stroke="#f2f3f7" stroke-width="4" stroke-linecap="round">${brows[expression]}</g>
+    ${eyes[expression]}${mouths[expression]}${sweat}
+  </svg>`;
+}
+
+/**
+ * The scroll-stopping first frame: a thumbnail card that is complete on frame
+ * 0 (no fade in), holds, then punches into the next scene. Big condensed type
+ * with highlighted words, an expressive character and an optional prop icon,
+ * a sticker badge and a hot glow. The same frame becomes the video thumbnail.
+ *
+ * data: {
+ *   lines: ["MOST APPS", "DIE HERE"]  (1 to 3 short lines),
+ *   highlight: ["DIE"]                 (words drawn in the accent colour),
+ *   kicker: "GLIMPSE · S1 E01", badge: "0 LINES OF CODE",
+ *   expression: "shock" | "smug" | "worry" | "angry" | "happy",
+ *   icon: "server" (a series icon beside the character), accent: "#ffd60a",
+ *   glow: "#ff4d5e", hold: 1.2 (seconds before the punch-out)
+ * }
+ */
+function thumb(scene: SeriesScene): string {
+  const id = scene.id;
+  const d = scene.data;
+  const lines = (Array.isArray(d.lines) ? d.lines : [])
+    .filter((l): l is string => typeof l === "string")
+    .slice(0, 3);
+  const highlight = new Set(
+    (Array.isArray(d.highlight) ? d.highlight : [])
+      .filter((w): w is string => typeof w === "string")
+      .map((w) => w.toUpperCase()),
+  );
+  const accent = text(d, "accent", "#ffd60a");
+  const glow = text(d, "glow", "#ff4d5e");
+  const expression = THUMB_EXPRESSIONS.includes(d.expression as Expression)
+    ? (d.expression as Expression)
+    : "shock";
+  const icon = text(d, "icon");
+  const hold =
+    typeof d.hold === "number" && Number.isFinite(d.hold) ? d.hold : 1.2;
+  const longest = Math.max(1, ...lines.map((l) => l.length));
+  // Bebas runs about 0.42 em per character: fill ~1150 px, never past 280 px.
+  const size = Math.round(Math.min(280, 1150 / (longest * 0.42)));
+  const lineHtml = lines
+    .map(
+      (line) =>
+        `<div class="${id}-tl">${line
+          .toUpperCase()
+          .split(/(\s+)/)
+          .map((word) =>
+            highlight.has(word.replace(/[^\p{L}\p{N}]/gu, ""))
+              ? `<span class="${id}-hl">${escapeHtml(word)}</span>`
+              : escapeHtml(word),
+          )
+          .join("")}</div>`,
+    )
+    .join("");
+  const kicker = text(d, "kicker");
+  const badge = text(d, "badge");
+  return `<!doctype html>
+<html><head><meta charset="UTF-8" /></head>
+<body>
+<template>
+  <style>
+    #${id}-root { position: absolute; inset: 0; overflow: hidden; background: #07080d; }
+    #${id}-card { position: absolute; inset: 0; transform-origin: 960px 540px; }
+    #${id}-hot { position: absolute; left: 1060px; top: 40px; width: 1100px; height: 1100px; border-radius: 50%;
+      background: radial-gradient(circle, ${glow} 0%, color-mix(in srgb, ${glow} 45%, transparent) 30%, transparent 66%); opacity: 0.75; }
+    #${id}-cool { position: absolute; left: -400px; top: -300px; width: 1300px; height: 1000px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,140,255,0.22), transparent 65%); }
+    #${id}-rays { position: absolute; left: 1580px; top: 560px; width: 0; height: 0; }
+    #${id}-rays i { position: absolute; left: 0; top: -3px; width: 900px; height: 6px; transform-origin: 0 50%;
+      background: linear-gradient(90deg, color-mix(in srgb, ${glow} 55%, transparent), transparent); }
+    #${id}-head { position: absolute; left: 96px; top: 0; height: 1080px; width: 1180px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+    .${id}-tl { font-family: "Bebas Neue", sans-serif; font-size: ${size}px; line-height: 0.92; letter-spacing: 0.01em; color: #fff; white-space: nowrap;
+      text-shadow: 0 6px 0 #000, 0 12px 40px rgba(0,0,0,0.85); -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+    .${id}-hl { color: ${accent}; text-shadow: 0 6px 0 #000, 0 0 60px color-mix(in srgb, ${accent} 55%, transparent); }
+    #${id}-kick { position: absolute; left: 96px; top: 70px; height: 56px; padding: 0 24px; border-radius: 28px; background: #fff; color: #07080d;
+      display: flex; align-items: center; font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: 24px; letter-spacing: 0.16em; }
+    #${id}-bot { position: absolute; left: 1250px; top: 270px; width: 600px; height: 600px; transform: rotate(-6deg); filter: drop-shadow(0 30px 40px rgba(0,0,0,0.7)); }
+    #${id}-prop { position: absolute; left: 1220px; top: 700px; width: 230px; height: 230px; border-radius: 44px; background: #121624; border: 4px solid ${accent};
+      color: ${accent}; display: flex; align-items: center; justify-content: center; transform: rotate(-10deg); box-shadow: 0 24px 50px rgba(0,0,0,0.7); }
+    #${id}-badge { position: absolute; left: 1290px; top: 112px; padding: 14px 30px 8px; background: ${glow}; color: #fff; border: 5px solid #fff; border-radius: 14px;
+      font-family: "Bebas Neue", sans-serif; font-size: 64px; letter-spacing: 0.03em; white-space: nowrap; transform: rotate(7deg); box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
+    #${id}-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  </style>
+  <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080">
+    <div id="${id}-card">
+      <div id="${id}-cool"></div>
+      <div id="${id}-hot"></div>
+      <div id="${id}-rays">${Array.from({ length: 9 }, (_, i) => `<i style="transform: rotate(${-180 + i * 40}deg)"></i>`).join("")}</div>
+      <div id="${id}-bot">${expressiveBot(expression, text(d, "color", "#4f8cff"))}</div>
+      ${icon ? `<div id="${id}-prop"></div>` : ""}
+      <div id="${id}-head">${lineHtml}</div>
+      ${kicker ? `<div id="${id}-kick">${escapeHtml(kicker)}</div>` : ""}
+      ${badge ? `<div id="${id}-badge">${escapeHtml(badge)}</div>` : ""}
+    </div>
+    <div id="${id}-flash"></div>
+  </div>
+  <script>
+    (() => {
+      const ID = ${jsString(id)}, { DUR } = KIT.scene(ID);
+      ${icon ? `document.querySelector("#${id}-prop").innerHTML = ICON(${jsString(icon)}, 150, 1.8);` : ""}
+      const tl = gsap.timeline({ paused: true });
+      // Frame 0 is the finished thumbnail; the punch-out starts after the hold.
+      const HOLD = Math.min(${hold}, Math.max(0.2, DUR - 0.3));
+      tl.to("#${id}-card", { scale: 1.12, duration: DUR - HOLD, ease: "power3.in" }, HOLD);
+      tl.fromTo("#${id}-flash", { opacity: 0 }, { opacity: 0.9, duration: DUR - HOLD, ease: "power2.in" }, HOLD);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
+</body>
+</html>
+`;
+}
+
 /** The composition for a generated format, or null for a custom scene. */
 export function formatComposition(scene: SeriesScene): string | null {
+  if (scene.format === "thumb") return thumb(scene);
   if (scene.format === "sting") return sting(scene);
   if (scene.format === "end") return end(scene);
   return null;

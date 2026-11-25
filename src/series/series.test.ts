@@ -132,3 +132,88 @@ describe("series voice", () => {
     );
   });
 });
+
+describe("thumbnail card", () => {
+  const card = episodeSchema.parse({
+    ...base,
+    scenes: [
+      {
+        id: "s00",
+        slug: "thumb",
+        format: "thumb",
+        data: {
+          lines: ["Most apps", "die here"],
+          highlight: ["die"],
+          badge: "0 LINES <of> CODE",
+          expression: "angry",
+          icon: "post",
+        },
+      },
+      ...base.scenes,
+    ],
+  }).scenes[0]!;
+
+  it("draws the whole card on frame 0 and only animates after the hold", () => {
+    const html = formatComposition(card)!;
+    expect(html).toContain('<span class="s00-hl">DIE</span>');
+    expect(html).toContain("MOST APPS");
+    // Nothing starts hidden: the headline has no opacity rule, and the only tween starts at HOLD.
+    expect(html).not.toMatch(/#s00-head {[^}]*opacity/);
+    expect(html).toMatch(/tl\.to\("#s00-card"[^)]*\}, HOLD\)/);
+    expect(html).toContain('ICON("post"');
+  });
+
+  it("escapes the card's text and falls back to a known expression", () => {
+    const html = formatComposition(card)!;
+    expect(html).toContain("0 LINES &lt;of&gt; CODE");
+    const odd = formatComposition({
+      ...card,
+      data: { ...card.data, expression: "zany" },
+    })!;
+    expect(odd).toContain('fill="#0b0d14" stroke'); // the default (shock) mouth
+  });
+});
+
+describe("episode sound cues", () => {
+  const ep = episodeSchema.parse({
+    ...base,
+    scenes: [
+      base.scenes[0],
+      {
+        ...base.scenes[1],
+        sfx: [
+          [0.5, "pop", 0.4],
+          [1.0, "whoosh", 0.5],
+          [0.2, "stamp", 0.9],
+          { line: 1, word: "second", type: "bell" },
+        ],
+      },
+    ],
+  });
+  const timeline = {
+    total: 10,
+    scenes: [
+      { id: "s01", slug: "sting", start: 0, dur: 4, lines: [] },
+      {
+        id: "s02",
+        slug: "cold",
+        start: 4,
+        dur: 6,
+        lines: [
+          { n: 0, text: "First line here.", start: 4.5, end: 6 },
+          { n: 1, text: "And a second one.", start: 6.5, end: 8.2 },
+        ],
+      },
+    ],
+  };
+
+  it("puts cues on the episode clock, anchors words to where they are spoken and keeps the strongest", async () => {
+    const { episodeCues } = await import("./score");
+    const cues = episodeCues(ep, timeline);
+    // The quiet pop is dropped; the stamp outranks the whoosh 0.8 s from it.
+    expect(cues.map((c) => c.type)).toEqual(["stamp", "bell"]);
+    expect(cues[0]!.t).toBeCloseTo(4.2, 3);
+    const word = 6.5 + ("And a second one.".indexOf("second") / 17) * 1.7;
+    expect(cues[1]!.t).toBeCloseTo(word, 3);
+  });
+});

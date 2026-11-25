@@ -17,7 +17,44 @@ export const lineSchema = z.object({
   say: z.string().min(1).max(600).optional(),
 });
 
-const formatSchema = z.enum(["sting", "end", "custom"]);
+const formatSchema = z.enum(["thumb", "sting", "end", "custom"]);
+
+/** Sound effects the series synth can play on a visual event. */
+export const sfxTypeSchema = z.enum([
+  "whoosh",
+  "swoosh-down",
+  "pop",
+  "notif",
+  "stamp",
+  "cash",
+  "flip",
+  "impact",
+  "bell",
+  "chime",
+  "type",
+]);
+
+/**
+ * A sound on a visual event: [seconds into the scene, type, gain, duration] as
+ * the series cue files write it, or anchored to a spoken line or word so it
+ * stays on the beat when the voice timing changes.
+ */
+export const sfxCueSchema = z.union([
+  z.tuple([
+    z.number().min(0),
+    sfxTypeSchema,
+    z.number().min(0).max(2).optional(),
+    z.number().min(0).max(10).optional(),
+  ]),
+  z.object({
+    line: z.number().int().min(0),
+    word: z.string().min(1).optional(),
+    offset: z.number().min(-5).max(10).default(0),
+    type: sfxTypeSchema,
+    gain: z.number().min(0).max(2).default(1),
+    dur: z.number().min(0).max(10).default(0.5),
+  }),
+]);
 
 export const sceneSchema = z
   .object({
@@ -32,6 +69,15 @@ export const sceneSchema = z
     lead: z.number().min(0).max(10).default(0.5),
     tail: z.number().min(0).max(30).default(0.7),
     lines: z.array(lineSchema).max(40).default([]),
+    /** Music for this scene: groove level 0 to 3, chord progression and pad level. */
+    mood: z
+      .object({
+        level: z.number().int().min(0).max(3).default(0),
+        progression: z.enum(["Am", "dark", "warm"]).default("Am"),
+        pad: z.number().min(0).max(1.5).default(0.6),
+      })
+      .optional(),
+    sfx: z.array(sfxCueSchema).max(60).default([]),
   })
   .superRefine((scene, ctx) => {
     if (scene.format === "custom" && !scene.src)
@@ -78,6 +124,35 @@ export const episodeSchema = z
         speed: z.number().min(0.7).max(1.3).default(1.04),
       })
       .default({ voiceId: "af_heart", speed: 1.04 }),
+    /** The episode score: tempo, levels, and story moments over the scene moods. */
+    score: z
+      .object({
+        bpm: z.number().min(60).max(180).default(100),
+        musicVolume: z.number().min(0).max(2).default(0.42),
+        sfxVolume: z.number().min(0).max(2).default(0.62),
+        moments: z
+          .array(
+            z.object({
+              type: z.enum(["drone", "riser", "motif", "braam"]),
+              scene: sceneId,
+              /** Where: a line of the scene, or from the scene start; "end" counts back from its end. */
+              line: z.number().int().min(0).optional(),
+              from: z.enum(["start", "end"]).default("start"),
+              offset: z.number().min(-30).max(60).default(0),
+              /** Seconds the moment lasts (drone and riser); the drone defaults to its whole scene. */
+              length: z.number().min(0.1).max(120).optional(),
+              gain: z.number().min(0).max(2).default(0.7),
+              style: z.enum(["box", "broken", "low", "big"]).optional(),
+              notes: z
+                .array(z.number().int().min(12).max(108))
+                .max(6)
+                .optional(),
+            }),
+          )
+          .max(60)
+          .default([]),
+      })
+      .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
     scenes: z.array(sceneSchema).min(1).max(40),
   })
   .superRefine((ep, ctx) => {
@@ -90,6 +165,7 @@ export const episodeSchema = z
       ...ep.episode.noCaps,
       ...ep.episode.hud.flatMap((h) => h.keys.map((k) => k[0])),
       ...Object.keys(ep.episode.glows ?? {}),
+      ...ep.score.moments.map((m) => m.scene),
     ].filter((r): r is string => Boolean(r));
     for (const ref of refs)
       if (!ids.has(ref))

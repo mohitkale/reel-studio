@@ -16,3 +16,4 @@ docs/prompts/podcast-writer.md
 
 # Vendored series kit: kept byte-identical to the series it renders.
 src/series/glimpse/kit/js/
+src/series/glimpse/kit/tools/

@@ -22,6 +22,7 @@ const eslintConfig = defineConfig([
     "vendor/phonemizer/engine.js",
     // The vendored series kit stays byte-identical to the series it renders.
     "src/series/glimpse/kit/js/**",
+    "src/series/glimpse/kit/tools/**",
     ".artifacts/**",
     "media/**",
     "out/**",

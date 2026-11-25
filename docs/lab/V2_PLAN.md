@@ -339,3 +339,17 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
     0.996 (events follow the new line times).
 - Not yet: the series music and sound-effect score (the slice has voice only), and the
   episode outline planner.
+
+### M2, slice 2: score and the thumbnail card
+
+- Score from JSON (`src/series/score.ts`): the series synth (`kit/tools/audio.mjs`, vendored
+  unchanged) plays a bed from each scene's `mood`, the episode's `score.moments` (drone,
+  riser, motif, braam), the series sting and end card, and each scene's `sfx` cues (seconds
+  into the scene as the series cue files write them, or anchored to a line or a word). The
+  series mix ducks only the music under the voice and normalises to -16 LUFS.
+  On the S1E01 slice: -16.3 LUFS against the original's -16.2, the same loudness range and
+  peak, and a music envelope that correlates 0.998 with the original.
+- `thumb` format: a scroll-stopping first frame, complete on frame 0 (big condensed claim
+  with highlighted words, the series bot with an expression, a prop icon, a sticker badge,
+  a hot glow), held about 1.2 s and punched out into the next scene on a whoosh. The render
+  saves that frame as `<video>.thumbnail.jpg` (1280 by 720).
