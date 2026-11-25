@@ -717,12 +717,12 @@
     css: (p) => `
       .${p}-rc { position: relative; padding: 28px 34px 40px; background: #f4f1ea; color: #1a1c24; box-shadow: 0 30px 70px rgba(0,0,0,0.55);
         -webkit-mask-image: linear-gradient(#000, #000), conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0); -webkit-mask-size: 100% calc(100% - 14px), 28px 14px; -webkit-mask-position: top, bottom; -webkit-mask-repeat: no-repeat, repeat-x; }
-      .${p}-rk { text-align: center; font-size: 22px; letter-spacing: 0.16em; color: #6d6a62; }
+      .${p}-rck { text-align: center; font-size: 22px; letter-spacing: 0.16em; color: #6d6a62; }
       .${p}-ru { text-align: center; font-size: 76px; margin-top: 14px; }
       .${p}-rl { display: flex; justify-content: space-between; font-size: 26px; margin-top: 14px; white-space: nowrap; }
       .${p}-rt { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 16px; border-top: 2px dashed #9a958a; font-size: 50px; }`,
     markup: (e, p, h) =>
-      `<div class="${p}-rc" style="width:${e.w || 460}px">${e.kicker ? `<div class="${p}-rk mono">${h.esc(e.kicker)}</div>` : ""}${e.title ? `<div class="${p}-ru bebas">${h.esc(e.title)}</div>` : ""}
+      `<div class="${p}-rc" style="width:${e.w || 460}px">${e.kicker ? `<div class="${p}-rck mono">${h.esc(e.kicker)}</div>` : ""}${e.title ? `<div class="${p}-ru bebas">${h.esc(e.title)}</div>` : ""}
         ${(e.items || []).map((it) => `<div class="${p}-rl code"><span>${h.esc(it.label)}</span><span>${h.esc(it.value)}</span></div>`).join("")}
         ${e.total ? `<div class="${p}-rt bebas"><span>${h.esc(e.total.label)}</span><span style="color:${h.color(e.total.color, "#d62436")}">${h.esc(e.total.value)}</span></div>` : ""}</div>`,
     setup: (node, e, c) => {
@@ -920,6 +920,8 @@
       )
       .join("");
   let COLOR = (c, f) => c || f;
+  const glowCss = (p) =>
+    `.${p}-glw { position: absolute; border-radius: 50%; filter: blur(120px); }`;
   window.COMPOSE_SETS = {
     /** A dark night backdrop with a tinted centre, optional grid, vertical lines and colour glows. */
     night: (p, o, color) => {
@@ -934,7 +936,7 @@
         css: `
           .${p}-grd { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 60px 60px; -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 30%, transparent 100%); }
           .${p}-lns { position: absolute; left: -100px; top: 0; width: 2120px; height: 1080px; background: repeating-linear-gradient(90deg, rgba(255,210,160,0.025) 0px, rgba(255,210,160,0.025) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 120px); }
-          .${p}-glw { position: absolute; border-radius: 50%; filter: blur(120px); }`,
+          ${glowCss(p)}`,
         bg: `radial-gradient(ellipse 80% 75% at 50% 45%, ${a} 0%, ${b} 56%, #05060b 100%)`,
         ambience: false,
       };
@@ -949,7 +951,7 @@
         css: `
           .${p}-bpg { position: absolute; inset: 0; background-image: linear-gradient(rgba(34,211,238,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.10) 1px, transparent 1px); background-size: 48px 48px; }
           .${p}-bpm { position: absolute; inset: 0; background-image: linear-gradient(rgba(34,211,238,0.16) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(34,211,238,0.16) 1.5px, transparent 1.5px); background-size: 240px 240px; }
-          .${p}-glw { position: absolute; border-radius: 50%; filter: blur(120px); }`,
+          ${glowCss(p)}`,
         bg: "radial-gradient(ellipse 85% 75% at 50% 45%, #10305c 0%, #0a2147 42%, #061430 78%, #040c1f 100%)",
         ambience: false,
       };
