@@ -15,8 +15,9 @@ export type BundledFont =
   | "Archivo Black"
   | "JetBrains Mono"
   | "Bebas Neue"
-  | "DM Sans"
-  | "Instrument Serif";
+  // Bundled as "DMSans" and "InstrumentSerif": "DM Sans" in older compositions means Inter.
+  | "DMSans"
+  | "InstrumentSerif";
 
 export type BackgroundTreatment =
   "flat" | "grid" | "paper" | "glow" | "blocks" | "blobs" | "cinema" | "aurora";

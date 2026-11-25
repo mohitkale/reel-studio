@@ -32,7 +32,7 @@ export const glimpse: Theme = {
     accentSecondary: "#A78BFF",
     accentForeground: "#0B0B12",
   },
-  fonts: { heading: "Bebas Neue", body: "DM Sans" },
+  fonts: { heading: "Bebas Neue", body: "DMSans" },
   type: { weight: 400, tracking: 0.02, uppercase: true },
   shape: { radius: 22, stroke: 2 },
   background: "aurora",

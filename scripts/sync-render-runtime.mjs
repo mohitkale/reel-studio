@@ -53,6 +53,10 @@ for (const [name, sheets] of groups) {
           )
           .replaceAll("Geist Variable", "Geist")
           .replaceAll("Geist Mono Variable", "Geist Mono")
+          // Own names: older compositions say "DM Sans" and "Instrument Serif"
+          // and are meant to render as Inter and EB Garamond.
+          .replaceAll("'DM Sans'", "DMSans")
+          .replaceAll("'Instrument Serif'", "InstrumentSerif")
           .replace("font-display: swap", "font-display: block"),
       );
     }

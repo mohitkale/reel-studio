@@ -17,9 +17,11 @@ export function hyperframesBrandFont(value: string): string {
     .split(",")
     .map((family) => family.trim().replace(/["']/g, ""));
   const aliases: Record<string, string> = {
+    "DM Sans": "Inter",
     Poppins: "Inter",
     Roboto: "Inter",
     Georgia: "EB Garamond",
+    "Instrument Serif": "EB Garamond",
     Anton: "Archivo Black",
     Impact: "Archivo Black",
   };
@@ -30,9 +32,11 @@ export function hyperframesBrandFont(value: string): string {
     "EB Garamond",
     "Archivo Black",
     "JetBrains Mono",
+    // Bundled under their own names so the legacy rewrites above (DM Sans to
+    // Inter, Instrument Serif to EB Garamond) keep every older look unchanged.
     "Bebas Neue",
-    "DM Sans",
-    "Instrument Serif",
+    "DMSans",
+    "InstrumentSerif",
   ]);
   for (const candidate of candidates) {
     const family = aliases[candidate] ?? candidate;
@@ -56,11 +60,11 @@ export function localizeHyperframesRenderFonts(
         property +
         families
           .replace(
-            /Libre Baskerville|Playfair Display|Georgia|Times New Roman/g,
+            /Instrument Serif|Libre Baskerville|Playfair Display|Georgia|Times New Roman/g,
             "EB Garamond",
           )
           .replace(
-            /Poppins|Libre Franklin|Roboto|Montserrat|Open Sans|Segoe UI/g,
+            /DM Sans|Poppins|Libre Franklin|Roboto|Montserrat|Open Sans|Segoe UI/g,
             "Inter",
           )
           .replace(/SFMono-Regular|Menlo|Monaco|Consolas/g, "Geist Mono")

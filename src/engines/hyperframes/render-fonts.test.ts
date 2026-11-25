@@ -40,8 +40,7 @@ it("normalizes legacy font declarations without changing authored copy or script
   const html =
     '<style>.quote{font-family:"Instrument Serif",Georgia,serif}</style><p style="font-family: Impact">Georgia has Impact</p><script>const Impact = "Georgia";</script>';
   const result = localizeHyperframesRenderFonts(html);
-  // Instrument Serif is bundled now, so it stays; Georgia still maps to EB Garamond.
-  expect(result).toContain('font-family:"Instrument Serif",EB Garamond,serif');
+  expect(result).toContain('font-family:"EB Garamond",EB Garamond,serif');
   expect(result).toContain('style="font-family: Archivo Black"');
   expect(result).toContain("Georgia has Impact");
   expect(result).toContain('const Impact = "Georgia"');
@@ -57,9 +56,7 @@ it("maps the condensed display fonts a caption style names to the bundled heavy 
 });
 
 it("resolves legacy brand fonts and freezes unknown host-dependent faces", () => {
-  expect(hyperframesBrandFont("DM Sans, Arial")).toBe("DM Sans");
-  expect(hyperframesBrandFont("Poppins, Arial")).toBe("Inter");
-  expect(hyperframesBrandFont("Bebas Neue")).toBe("Bebas Neue");
+  expect(hyperframesBrandFont("DM Sans, Arial")).toBe("Inter");
   expect(hyperframesBrandFont("Georgia, serif")).toBe("EB Garamond");
   expect(hyperframesBrandFont("Missing Custom Font, Arial")).toBe("Geist");
 });
@@ -81,4 +78,14 @@ it("localizes the OS fallback that otherwise triggers a compiler font fetch", ()
   );
   expect(html).toContain('font-family:Geist,"Inter",sans-serif');
   expect(html).toContain("Segoe UI copy");
+});
+
+it("keeps the bundled Glimpse faces, under their own names, while legacy names still map", () => {
+  expect(hyperframesBrandFont("DMSans")).toBe("DMSans");
+  expect(hyperframesBrandFont("Bebas Neue")).toBe("Bebas Neue");
+  expect(hyperframesBrandFont("DM Sans")).toBe("Inter");
+  const result = localizeHyperframesRenderFonts(
+    "<style>.a{font-family:DMSans,InstrumentSerif}</style>",
+  );
+  expect(result).toContain("font-family:DMSans,InstrumentSerif");
 });
