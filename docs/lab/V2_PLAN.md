@@ -387,3 +387,18 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   drafting intro and wire packets, s12 building with crane, s16 hub lines and light cone.
 - Tests: every element type must appear in a demo or the S1E01 episode, and no two elements
   may define the same CSS class (two clashes were found that way).
+
+### M2, slice 5: S1E01 timing, loudness and text fit
+
+- Voice pace: the series was voiced with kokoro_onnx, which cuts a scene's phonemes into the
+  longest batches under 510 at punctuation; Kokoro picks its speaking style from each batch's
+  length. Our 320-character cut made long scenes about 2 s slower each (the episode ran 15 s
+  long). The voicing now ports that batching exactly (`phonemesOf`, `splitPhonemes`): the
+  episode is 362.2 s against the original's 360.8 s plus the 1.6 s thumbnail card.
+- Loudness: the producer's audio pass left the export 0.9 dB under the mix with hotter peaks;
+  the series CLI now muxes the finished mix itself (-16.1 LUFS, -1.3 dBTP).
+- Text: the runtime shrinks nowrap text wider than its box once the series fonts are in.
+  `npm run series:text-check -- <projectDir>` loads each compose scene, steps through its lines
+  and reports text that overflows, straddles another element's edge, shows through a
+  see-through box, or overlaps other text (deliberate overlays are marked `overlay`). All of
+  S1E01 passes.

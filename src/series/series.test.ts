@@ -401,3 +401,16 @@ describe("compose runtime CSS", () => {
     expect(twice).toEqual([]);
   });
 });
+
+describe("series voicing batches (kokoro_onnx port)", () => {
+  it("cuts phonemes only at punctuation into batches under 510", async () => {
+    const { splitPhonemes, phonemesOf } = await import("./voice");
+    const clause = "a".repeat(200);
+    const batches = splitPhonemes(`${clause}, ${clause}. ${clause}; end`);
+    expect(batches).toEqual([`${clause}, ${clause}.`, `${clause}; end`]);
+    expect(batches.every((b) => b.length < 510)).toBe(true);
+    // punctuation stays between phonemized runs, and Kokoro's symbol fixes apply
+    const ph = await phonemesOf("Hi, there.", async (t) => `[${t.trim()}r]`);
+    expect(ph).toBe("[Hiɹ], [theɹeɹ].");
+  });
+});

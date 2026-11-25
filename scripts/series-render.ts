@@ -11,6 +11,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
+  renameSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -21,7 +22,14 @@ import path from "node:path";
 
 import { episodeSchema, timelineSchema } from "../src/series/schema";
 import { writeSeriesProject } from "../src/series/project";
-import { cachedSynth, monoWav, voiceEpisode } from "../src/series/voice";
+import {
+  cachedSynth,
+  monoWav,
+  joinTakes,
+  phonemesOf,
+  splitPhonemes,
+  voiceEpisode,
+} from "../src/series/voice";
 import { mixEpisode, scoreEpisode } from "../src/series/score";
 import { voiceModelCacheDir } from "../src/library/voice-model";
 
@@ -67,11 +75,31 @@ async function main(): Promise<void> {
       { dtype: fp32 ? "fp32" : "q8" },
     );
     const { voiceId, speed } = episode.voice;
+    // Voice each take the way the series did (kokoro_onnx): phonemize the whole text, cut the
+    // phonemes into batches of at most 510 at punctuation, and speak each batch.
+    const { phonemize } = await import("phonemizer");
     const synth = cachedSynth(
-      async (text) =>
-        (await tts.generate(text, { voice: voiceId as "af_heart", speed }))
-          .audio,
-      `${voiceId}|${speed}|${fp32 ? "fp32" : "q8"}`,
+      async (text) => {
+        const phonemes = await phonemesOf(text, async (t) =>
+          (await phonemize(t, "en-us")).join(" "),
+        );
+        const parts: Float32Array[] = [];
+        for (const batch of splitPhonemes(phonemes)) {
+          const { input_ids } = tts.tokenizer(batch, { truncation: true });
+          parts.push(
+            (
+              await tts.generate_from_ids(input_ids, {
+                voice: voiceId as "af_heart",
+                speed,
+              })
+            ).audio,
+          );
+        }
+        return joinTakes(parts);
+      },
+      `${voiceId}|${speed}|${fp32 ? "fp32" : "q8"}|kokoro-onnx-batches`,
+      undefined,
+      (text) => [text],
     );
     const voicingStarted = Date.now();
     const voiced = await voiceEpisode(episode, synth);
@@ -162,6 +190,37 @@ async function main(): Promise<void> {
       process.exit(1);
     }
     if (code === 0) {
+      // The producer's own audio pass leaves the mix about 0.9 dB quieter; ship the
+      // finished mix itself (already at -16 LUFS, -1.5 dBTP), encoded once.
+      if (audioPath && existsSync(audioPath)) {
+        const muxed = `${out}.mux.mp4`;
+        execFileSync("ffmpeg", [
+          "-v",
+          "error",
+          "-y",
+          "-i",
+          out,
+          "-i",
+          audioPath,
+          "-map",
+          "0:v",
+          "-map",
+          "1:a",
+          "-c:v",
+          "copy",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "192k",
+          "-ar",
+          "48000",
+          "-shortest",
+          "-movflags",
+          "+faststart",
+          muxed,
+        ]);
+        renameSync(muxed, out);
+      }
       console.log(`${out} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
       // An episode that opens on a thumbnail card ships that frame as its thumbnail.
       if (episode.scenes[0]?.format === "thumb") {

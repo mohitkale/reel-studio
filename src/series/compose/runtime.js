@@ -249,7 +249,7 @@
       // a per-element index for ids inside element markup (gradients, clip paths)
       x.e.__i = x.i;
       const g = origin(x.e);
-      return `<div class="${p}-el" id="${x.id}" style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
+      return `<div class="${p}-el" id="${x.id}"${x.e.overlay || (x.e.overlay !== false && (x.e.type === "slam" || (x.e.type === "badge" && x.e.style !== "cta" && x.e.overlay))) ? " data-overlay" : ""} style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
     root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${els
       .filter((x) => x.e.layer === "world")
@@ -556,7 +556,52 @@
       };
     });
 
+    // Text fits its box: once the fonts are in, any text-only box whose content is
+    // wider than the box shrinks its type until it fits (never below 55%).
+    let fitted = false;
+    // Ask for the series faces now: a face nothing has used yet is not "loading",
+    // so waiting on the font status alone could measure with a fallback face.
+    let fontsIn = !document.fonts;
+    if (document.fonts)
+      Promise.all(
+        [
+          '400 40px "Bebas Neue"',
+          '500 24px "JetBrains Mono"',
+          'italic 400 40px "Instrument Serif"',
+          '700 40px "Caveat"',
+          '400 40px "Archivo Black"',
+          '400 24px "DM Sans"',
+          '600 24px "DM Sans"',
+          '700 24px "DM Sans"',
+        ].map((f) => document.fonts.load(f)),
+      ).then(
+        () => (fontsIn = true),
+        () => (fontsIn = true),
+      );
+    const fitText = () => {
+      // wait for the fonts, and for the scene to be laid out (a hidden scene measures 0)
+      if (fitted || !fontsIn || !root.offsetWidth) return;
+      fitted = true;
+      root.querySelectorAll("*").forEach((el) => {
+        if (
+          !el.firstChild ||
+          el.querySelector("div, svg, ul, img, canvas") ||
+          !el.textContent.trim() ||
+          getComputedStyle(el).whiteSpace !== "nowrap"
+        )
+          return;
+        const box = el.clientWidth,
+          need = el.scrollWidth;
+        if (box > 0 && need > box + 1) {
+          const size = parseFloat(getComputedStyle(el).fontSize);
+          // a little under the box: glyphs (a period, an italic) overhang their advance width
+          el.style.fontSize = `${Math.max(size * 0.55, (size * box * 0.94) / need).toFixed(1)}px`;
+        }
+      });
+    };
+
     const draw = (t) => {
+      fitText();
       root.style.visibility = t >= DUR - 0.01 ? "hidden" : "visible";
       // camera: ease between keyframes, a slow breathing drift, and a shake on each stamp
       let zoom = 1,

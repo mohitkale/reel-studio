@@ -78,6 +78,11 @@ const base = {
   /** A short bump with a glow on a beat (or several). */
   pulse: z.union([anchorSchema, z.array(anchorSchema).max(12)]).optional(),
   pulseColor: z.string().max(10).optional(),
+  /**
+   * Drawn over other things on purpose (a stamp, a big "?", a pill on a box's edge):
+   * the text check does not flag it. Slams are overlays unless set to false.
+   */
+  overlay: z.boolean().optional(),
   /** Bob gently up and down (true, or the height in pixels). */
   float: z.union([z.boolean(), z.number().min(1).max(60)]).optional(),
 };

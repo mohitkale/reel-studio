@@ -81,6 +81,61 @@ export function splitForKokoro(text: string, max = MAX_TAKE_CHARS): string[] {
   return groups;
 }
 
+/** Punctuation kept as is between phonemized runs (kokoro-js's own pattern). */
+const PUNCTUATION = /(\s*[;:,.!?¡¿—…"«»“”(){}[\]]+\s*)+/g;
+
+/**
+ * The phonemes of a text as Kokoro reads them: runs of words phonemized (with
+ * stress marks), punctuation kept between them.
+ */
+export async function phonemesOf(
+  text: string,
+  phonemize: (text: string) => Promise<string>,
+): Promise<string> {
+  let out = "";
+  let at = 0;
+  for (const m of text.matchAll(PUNCTUATION)) {
+    if (m.index! > at) out += await phonemize(text.slice(at, m.index));
+    out += m[0];
+    at = m.index! + m[0].length;
+  }
+  if (at < text.length) out += await phonemize(text.slice(at));
+  // the symbol fixes Kokoro applies before tokenising
+  return out
+    .replace(/ʲ/g, "j")
+    .replace(/r/g, "ɹ")
+    .replace(/x/g, "k")
+    .replace(/ɬ/g, "l")
+    .trim();
+}
+
+/**
+ * Batches of at most 510 phonemes, cut only at punctuation: a port of
+ * kokoro_onnx's _split_phonemes, which voiced the series. Kokoro picks its
+ * speaking style from each batch's length, so cutting differently (say at a
+ * fixed number of characters) changes the pace of the whole take.
+ */
+export function splitPhonemes(phonemes: string, max = 510): string[] {
+  const batches: string[] = [];
+  let current = "";
+  for (const raw of phonemes.split(/([.,!?;])/)) {
+    const part = raw.trim();
+    if (!part) continue;
+    if (current.length + part.length + 1 >= max) {
+      batches.push(current.trim());
+      current = part;
+    } else if (".,!?;".includes(part)) current += part;
+    else current += (current ? " " : "") + part;
+  }
+  if (current) batches.push(current.trim());
+  return batches;
+}
+
+/** Trim each part's edges and join them, as the series' voicing did per batch. */
+export function joinTakes(parts: Float32Array[]): Float32Array {
+  return concat(parts.map(trimSilence));
+}
+
 function concat(parts: Float32Array[]): Float32Array {
   const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
@@ -166,6 +221,8 @@ export function cachedSynth(
   synth: (text: string) => Promise<Float32Array>,
   key: string,
   cacheDir = path.join(os.homedir(), ".cache", "reel-studio", "series-vo"),
+  /** How a long text is cut into Kokoro passes (default: by characters). */
+  split: (text: string) => Promise<string[]> | string[] = splitForKokoro,
 ): Synthesize {
   mkdirSync(cacheDir, { recursive: true });
   return async (text) => {
@@ -176,7 +233,7 @@ export function cachedSynth(
     const file = path.join(cacheDir, `${hash}.wav`);
     if (existsSync(file)) return readMono16(readFileSync(file));
     const parts: Float32Array[] = [];
-    for (const group of splitForKokoro(text))
+    for (const group of await split(text))
       parts.push(trimSilence(await synth(group)));
     const audio = concat(parts);
     writeFileSync(file, monoWav(audio));

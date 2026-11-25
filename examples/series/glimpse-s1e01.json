@@ -741,7 +741,8 @@
               "line": 2,
               "word": "guess",
               "offset": -0.05
-            }
+            },
+            "overlay": true
           },
           {
             "type": "cards",
@@ -1818,7 +1819,7 @@
             "stops": [
               {
                 "label": "← Slow",
-                "pos": 0,
+                "pos": 0.1,
                 "at": {
                   "line": 4,
                   "offset": -0.05
@@ -1826,7 +1827,7 @@
               },
               {
                 "label": "Fast →",
-                "pos": 1,
+                "pos": 0.9,
                 "at": {
                   "line": 4,
                   "offset": 0.5
@@ -2969,7 +2970,7 @@
           {
             "type": "gauge",
             "x": 610,
-            "y": 195,
+            "y": 165,
             "value": 75,
             "r": 310,
             "from": "NOISE",
@@ -3096,8 +3097,8 @@
             "in": 0.55,
             "out": {
               "line": 0,
-              "at": "end",
-              "offset": 0.15
+              "word": "Deciding",
+              "offset": -0.2
             }
           },
           {
@@ -3110,7 +3111,8 @@
             "in": 0.6,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3124,7 +3126,8 @@
             "in": 1.2,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3138,7 +3141,8 @@
             "in": 0.8,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3152,7 +3156,8 @@
             "in": 1.5,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3166,7 +3171,8 @@
             "in": 0.7,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3180,7 +3186,8 @@
             "in": 1.1,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3194,7 +3201,8 @@
             "in": 1.3,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3208,7 +3216,8 @@
             "in": 0.65,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3222,7 +3231,8 @@
             "in": 1,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3236,7 +3246,8 @@
             "in": 1.4,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3250,7 +3261,8 @@
             "in": 0.9,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3264,7 +3276,8 @@
             "in": 0.75,
             "out": {
               "line": 0,
-              "at": "end"
+              "word": "Deciding",
+              "offset": -0.3
             },
             "float": 10
           },
@@ -3558,7 +3571,8 @@
               "word": "minimum",
               "offset": 0.3
             },
-            "pulseColor": "gold"
+            "pulseColor": "gold",
+            "overlay": true
           }
         ]
       }
@@ -4135,7 +4149,7 @@
             "size": 58,
             "color": "gradient",
             "x": 1190,
-            "y": 820,
+            "y": 846,
             "w": 520,
             "align": "right",
             "enter": "rise",
@@ -4235,7 +4249,7 @@
           {
             "type": "text",
             "x": 520,
-            "y": 300,
+            "y": 250,
             "w": 420,
             "align": "center",
             "font": "display",
@@ -4258,7 +4272,7 @@
           {
             "type": "text",
             "x": 980,
-            "y": 300,
+            "y": 250,
             "w": 420,
             "align": "center",
             "font": "display",
@@ -4839,6 +4853,7 @@
             "color": "#8a90a2",
             "size": 34,
             "text": "vanity",
+            "overlay": true,
             "in": {
               "line": 3,
               "word": "vanity",
@@ -5158,7 +5173,7 @@
           {
             "type": "text",
             "x": 760,
-            "y": 700,
+            "y": 716,
             "w": 400,
             "align": "center",
             "font": "mono",
@@ -5572,7 +5587,7 @@
           {
             "type": "text",
             "x": 720,
-            "y": 670,
+            "y": 680,
             "w": 480,
             "align": "center",
             "font": "mono",
@@ -5723,7 +5738,7 @@
           {
             "type": "text",
             "x": 0,
-            "y": 330,
+            "y": 306,
             "w": 1920,
             "align": "center",
             "font": "mono",
@@ -5767,7 +5782,7 @@
           {
             "type": "text",
             "x": 0,
-            "y": 612,
+            "y": 652,
             "w": 1920,
             "align": "center",
             "font": "serif",
@@ -6526,6 +6541,7 @@
             "color": "alarm",
             "size": 20,
             "text": "! ALERT · SLOW",
+            "overlay": true,
             "enter": "pop",
             "in": {
               "line": 6,
@@ -7232,8 +7248,8 @@
           },
           {
             "type": "text",
-            "x": 370,
-            "y": 780,
+            "x": 210,
+            "y": 790,
             "font": "mono",
             "size": 22,
             "color": "gold",
@@ -7242,11 +7258,13 @@
               "line": 3,
               "word": "design for today",
               "offset": -0.1
-            }
+            },
+            "w": 130,
+            "align": "right"
           },
           {
             "type": "text",
-            "x": 320,
+            "x": 170,
             "y": 470,
             "font": "mono",
             "size": 22,
@@ -7256,7 +7274,9 @@
               "line": 3,
               "word": "leaving room",
               "offset": 0.3
-            }
+            },
+            "w": 170,
+            "align": "right"
           },
           {
             "type": "text",
@@ -7618,7 +7638,7 @@
           {
             "type": "stat",
             "x": 1335,
-            "y": 480,
+            "y": 535,
             "size": 205,
             "from": 1,
             "value": 6,
@@ -7807,7 +7827,7 @@
           {
             "type": "text",
             "x": 0,
-            "y": 290,
+            "y": 270,
             "w": 1920,
             "align": "center",
             "font": "mono",
@@ -7823,7 +7843,7 @@
           {
             "type": "title",
             "x": 0,
-            "y": 336,
+            "y": 345,
             "size": 230,
             "color": "gradient",
             "text": "$1 BILLION",
@@ -7843,7 +7863,7 @@
           {
             "type": "badge",
             "x": 640,
-            "y": 560,
+            "y": 612,
             "text": "April 2012 · acquired by Facebook",
             "size": 24,
             "color": "paper",
@@ -7856,7 +7876,7 @@
           {
             "type": "people",
             "x": 512,
-            "y": 636,
+            "y": 676,
             "count": 13,
             "cols": 13,
             "size": 56,
@@ -7871,8 +7891,8 @@
           },
           {
             "type": "title",
-            "x": 0,
-            "y": 724,
+            "x": -170,
+            "y": 760,
             "size": 76,
             "text": "13 EMPLOYEES",
             "enter": "rise",
@@ -7884,10 +7904,9 @@
           },
           {
             "type": "text",
-            "x": 0,
-            "y": 806,
-            "w": 1920,
-            "align": "center",
+            "x": 1000,
+            "y": 778,
+            "align": "left",
             "font": "serif",
             "size": 44,
             "color": "#c9ccd8",
@@ -8482,7 +8501,7 @@
             "size": 22,
             "color": "#c9ccd8",
             "x": 438,
-            "y": 388,
+            "y": 400,
             "text": "5 features · ≈ 6 weeks",
             "enter": "rise",
             "in": {
@@ -8497,7 +8516,7 @@
             "size": 22,
             "color": "#c9ccd8",
             "x": 1178,
-            "y": 388,
+            "y": 400,
             "text": "15 features · ≈ 6 months",
             "enter": "rise",
             "in": {
@@ -9390,6 +9409,7 @@
           },
           {
             "type": "slam",
+            "overlay": true,
             "text": "BUILD #1",
             "size": 30,
             "color": "alarm",
@@ -9409,6 +9429,7 @@
           },
           {
             "type": "slam",
+            "overlay": true,
             "text": "BUILD #2",
             "size": 30,
             "color": "alarm",
@@ -9428,6 +9449,7 @@
           },
           {
             "type": "slam",
+            "overlay": true,
             "text": "BUILD #3",
             "size": 30,
             "color": "alarm",
