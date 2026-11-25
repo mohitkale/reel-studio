@@ -12,6 +12,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { formatComposition } from "./formats";
+import { elementSchema } from "./compose/schema";
 import { writeSeriesProject } from "./project";
 import { episodeSchema, type SeriesEpisode } from "./schema";
 import {
@@ -337,29 +338,29 @@ describe("compose scenes (no scene code)", () => {
 });
 
 describe("compose element library", () => {
-  it("accepts the demo episode, which uses every element and backdrop", () => {
-    const demo = JSON.parse(
-      readFileSync("examples/series/glimpse-elements-demo.json", "utf8"),
-    );
-    const ep = episodeSchema.parse(demo);
+  it("has a demo episode for every element type and backdrop", () => {
+    const eps = [
+      "examples/series/glimpse-elements-demo.json",
+      "examples/series/glimpse-elements-demo-2.json",
+    ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
+    const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(
-      ep.scenes.flatMap((s) => (s.compose?.elements ?? []).map((e) => e.type)),
+      scenes.flatMap((s) => (s.compose?.elements ?? []).map((e) => e.type)),
     );
-    for (const t of [
-      "title",
-      "kicker",
-      "quote",
-      "phone",
-      "bars",
-      "stat",
-      "cards",
-      "board",
-      "diagram",
-      "browser",
-      "list",
-    ])
-      expect(types).toContain(t);
-    const sets = new Set(ep.scenes.map((s) => s.compose?.set.type));
+    const known = elementSchema.options.map((o) => o.shape.type.value);
+    const builtIn = [
+      "note",
+      "icon-grid",
+      "code",
+      "counter",
+      "aside",
+      "slam",
+      "roadmap",
+      "text",
+    ];
+    for (const t of known.filter((k) => !builtIn.includes(k)))
+      expect(types, `no demo uses "${t}"`).toContain(t);
+    const sets = new Set(scenes.map((s) => s.compose?.set.type));
     expect(sets).toContain("night");
     expect(sets).toContain("blueprint");
   });
@@ -384,5 +385,18 @@ describe("compose element library", () => {
         scenes: [scene({ type: "diagram", nodes: [{ text: "API" }] })],
       }),
     ).toThrow();
+  });
+});
+
+describe("compose runtime CSS", () => {
+  it("never defines the same element class twice (a clash restyles another element)", () => {
+    const css = ["elements.js", "runtime.js"]
+      .map((f) => readFileSync(path.join("src/series/compose", f), "utf8"))
+      .join("\n");
+    const names = [...css.matchAll(/\.\$\{p\}-([a-z0-9]+)\s*\{/g)].map(
+      (m) => m[1],
+    );
+    const twice = names.filter((n, i) => names.indexOf(n) !== i);
+    expect(twice).toEqual([]);
   });
 });

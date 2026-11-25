@@ -56,7 +56,9 @@ const base = {
   /** Bring the element back after it left (it re-enters from where it went). */
   back: anchorSchema.optional(),
   backScale: z.number().min(0.2).max(3).optional(),
-  enter: z.enum(["fade", "rise", "pop", "slam", "slide", "left"]).optional(),
+  enter: z
+    .enum(["fade", "rise", "pop", "slam", "slide", "left", "drop"])
+    .optional(),
 };
 
 const short = z.string().min(1).max(80);
@@ -247,8 +249,13 @@ export const elementSchema = z.discriminatedUnion("type", [
       .array(
         z.object({
           label: z.string().max(20),
-          value: z.number().min(0),
+          value: z.number().min(0).default(0),
           color: colorSchema.optional(),
+          /** A stacked bar: its parts, bottom first (the value is their sum). */
+          segments: z
+            .array(z.object({ value: z.number().min(0), color: colorSchema }))
+            .max(8)
+            .optional(),
           /** Shown once the count-up ends, e.g. "$1.8k". */
           display: z.string().max(12).optional(),
         }),
@@ -403,6 +410,187 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .min(1)
       .max(10),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("people"),
+    count: z.number().int().min(1).max(60).optional(),
+    cols: z.number().int().min(1).max(20).optional(),
+    size: z.number().min(30).max(300).optional(),
+    gap: z.number().min(0).max(200).optional(),
+    mood: z.enum(["smile", "neutral", "sad"]).optional(),
+    /** Moods repeated across the grid, e.g. ["smile", "neutral", "neutral"]. */
+    moods: z
+      .array(z.enum(["smile", "neutral", "sad"]))
+      .max(60)
+      .optional(),
+    seed: z.number().int().optional(),
+    step: z.number().min(0).max(2).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("notes"),
+    step: z.number().min(0).max(3).optional(),
+    items: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(30),
+          x: z.number(),
+          y: z.number(),
+          color: colorSchema.optional(),
+          rotate: z.number().min(-45).max(45).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(30),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("line-chart"),
+    values: z.array(z.number()).min(2).max(200),
+    labels: z.array(z.string().max(16)).max(12).optional(),
+    title: short.optional(),
+    titleColor: colorSchema.optional(),
+    color: colorSchema.optional(),
+    w: z.number().min(100).max(1800).optional(),
+    h: z.number().min(50).max(900).optional(),
+    min: z.number().optional(),
+    max: z.number().optional(),
+    area: z.boolean().optional(),
+    /** When the line reaches its last point. */
+    until: anchorSchema.optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("dots"),
+    count: z.number().int().min(1).max(2000).optional(),
+    cols: z.number().int().min(1).max(100).optional(),
+    size: z.number().min(2).max(60).optional(),
+    gap: z.number().min(0).max(40).optional(),
+    color: colorSchema.optional(),
+    /** The share of dots lit at the end, 0 to 1. */
+    fill: z.number().min(0).max(1).optional(),
+    until: anchorSchema.optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("timeline"),
+    w: z.number().min(100).max(1800).optional(),
+    color: colorSchema.optional(),
+    stops: z
+      .array(
+        z.object({
+          label: z.string().min(1).max(20),
+          /** Where on the axis, 0 to 1 (default: evenly spaced). */
+          pos: z.number().min(0).max(1).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(2)
+      .max(10),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("receipt"),
+    w: z.number().min(200).max(1000).optional(),
+    kicker: z.string().max(40).optional(),
+    title: z.string().max(30).optional(),
+    items: z
+      .array(z.object({ label: z.string().max(30), value: z.string().max(16) }))
+      .max(10)
+      .optional(),
+    total: z
+      .object({
+        label: z.string().max(20),
+        value: z.string().max(16),
+        color: colorSchema.optional(),
+      })
+      .optional(),
+    printDur: z.number().min(0.1).max(6).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("ticket"),
+    w: z.number().min(300).max(1800).optional(),
+    h: z.number().min(100).max(1000).optional(),
+    gap: z.number().min(40).max(160).optional(),
+    tag: z.string().max(30).optional(),
+    lines: z
+      .array(
+        z.object({
+          /** Printed grey before the typed text ("As a"). */
+          pre: z.string().max(30).optional(),
+          text: z.string().max(60),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("checklist"),
+    title: short.optional(),
+    color: colorSchema.optional(),
+    w: z.number().min(200).max(1800).optional(),
+    step: z.number().min(0).max(3).optional(),
+    items: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(60),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("badge"),
+    text: z.string().min(1).max(60),
+    style: z.enum(["pill", "circle", "cta"]).optional(),
+    color: colorSchema.optional(),
+    size: z.number().min(10).max(80).optional(),
+    icon: z.string().max(30).optional(),
+    dot: z.boolean().optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("notification"),
+    app: z.string().max(30).optional(),
+    title: z.string().min(1).max(60),
+    body: z.string().max(80).optional(),
+    when: z.string().max(12).optional(),
+    icon: z
+      .enum(["glimpse", "store", "sms", "bank", "alert", "cloud"])
+      .optional(),
+    tone: z.string().max(20).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("app-phone"),
+    /** The series app's screens: a wireframe, the hi-fi design, the live feed, reels or the store page. */
+    screen: z.enum(["wire", "hifi", "feed", "reels", "store"]).optional(),
+    scale: z.number().min(0.3).max(3).optional(),
+    seed: z.number().int().optional(),
+    likes: z.string().max(12).optional(),
+    live: z.boolean().optional(),
+    glitch: z.boolean().optional(),
+    button: z.enum(["big", "small"]).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("iceberg"),
+    w: z.number().min(200).max(1920).optional(),
+    /** Up to five layer labels, top to bottom. */
+    labels: z.array(z.string().min(1).max(30)).max(5).optional(),
+    reveal: z.array(anchorSchema).max(5).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("skyline"),
+    seed: z.number().int().optional(),
   }),
   z.object({
     ...base,

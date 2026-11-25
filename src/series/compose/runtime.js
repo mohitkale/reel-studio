@@ -239,6 +239,8 @@
     document.head.appendChild(style);
     root.style.background = set.bg;
     const place = (x) => {
+      // a per-element index for ids inside element markup (gradients, clip paths)
+      x.e.__i = x.i;
       const g = origin(x.e);
       return `<div class="${p}-el" id="${x.id}" style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
@@ -424,6 +426,8 @@
           tf += ` scale(${(0.7 + 0.3 * tw(t, tIn, tIn + 0.4, E.outBack)).toFixed(3)})`;
         else if (enter === "slam")
           tf += ` scale(${(2.1 - 1.1 * a).toFixed(3)})`;
+        else if (enter === "drop")
+          tf += ` translateY(${((1 - a) * -60).toFixed(1)}px)`;
         else if (enter === "left")
           tf += ` translateX(${((1 - a) * -40).toFixed(1)}px)`;
         if (back != null && t >= back && e.backScale)

@@ -1,0 +1,563 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · Demo · More building blocks",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": { "bpm": 100, "moments": [] },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.2,
+      "data": {
+        "lines": ["$40 OR", "$12,000?"],
+        "highlight": ["$12,000?"],
+        "kicker": "GLIMPSE · DEMO 2",
+        "badge": "SAME APP",
+        "expression": "worry",
+        "icon": "money",
+        "hold": 0.9
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "research",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.5,
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "lines": [
+        { "text": "We talked to twenty people about sharing photos." },
+        { "text": "Half said it takes too long. The rest said it looks dull." }
+      ],
+      "sfx": [
+        { "line": 1, "word": "too long", "type": "pop", "gain": 0.5 },
+        { "line": 1, "word": "dull", "type": "pop", "gain": 0.5 }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "navy" },
+        "elements": [
+          {
+            "type": "kicker",
+            "x": 140,
+            "y": 120,
+            "label": "20 CONVERSATIONS",
+            "text": "later…"
+          },
+          {
+            "type": "people",
+            "x": 150,
+            "y": 230,
+            "count": 20,
+            "cols": 5,
+            "size": 108,
+            "in": { "line": 0, "word": "twenty" }
+          },
+          {
+            "type": "badge",
+            "x": 1060,
+            "y": 200,
+            "text": "TOO SLOW",
+            "color": "alarm",
+            "in": { "line": 1, "word": "too long", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "x": 1460,
+            "y": 200,
+            "text": "LOOKS DULL",
+            "color": "#4f8cff",
+            "in": { "line": 1, "word": "dull", "offset": -0.3 }
+          },
+          {
+            "type": "notes",
+            "items": [
+              {
+                "text": "took 10 min",
+                "x": 950,
+                "y": 300,
+                "at": { "line": 1, "word": "Half" }
+              },
+              {
+                "text": "so slow!",
+                "x": 1110,
+                "y": 330,
+                "at": { "line": 1, "word": "takes" }
+              },
+              {
+                "text": "upload stuck",
+                "x": 990,
+                "y": 440,
+                "at": { "line": 1, "word": "too" }
+              },
+              {
+                "text": "gave up",
+                "x": 1160,
+                "y": 480,
+                "at": { "line": 1, "word": "long" }
+              },
+              {
+                "text": "boring pics",
+                "x": 1400,
+                "y": 300,
+                "at": { "line": 1, "word": "rest" }
+              },
+              {
+                "text": "dull colours",
+                "x": 1570,
+                "y": 340,
+                "at": { "line": 1, "word": "said it looks" }
+              },
+              {
+                "text": "meh filters",
+                "x": 1440,
+                "y": 450,
+                "at": { "line": 1, "word": "looks" }
+              },
+              {
+                "text": "so grey",
+                "x": 1610,
+                "y": 490,
+                "at": { "line": 1, "word": "dull" }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "waitlist",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "mood": { "level": 2, "progression": "warm", "pad": 0.6 },
+      "lines": [
+        { "text": "Then we put up a waitlist." },
+        {
+          "text": "Two weeks later, eight hundred and fifty people had signed up."
+        }
+      ],
+      "sfx": [
+        { "line": 0, "word": "waitlist", "type": "notif", "gain": 0.6 },
+        { "line": 1, "word": "signed", "type": "cash", "gain": 0.6 }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet",
+          "glows": [{ "x": 1000, "y": 300, "color": "sun", "opacity": 0.1 }]
+        },
+        "elements": [
+          {
+            "type": "notification",
+            "x": 580,
+            "y": 90,
+            "app": "Glimpse",
+            "title": "New sign-up on the waitlist",
+            "body": "maya@… joined · #1",
+            "in": { "line": 0, "word": "waitlist" },
+            "out": { "line": 1, "offset": 0.4 }
+          },
+          {
+            "type": "line-chart",
+            "x": 160,
+            "y": 300,
+            "w": 1000,
+            "h": 380,
+            "title": "Waitlist sign-ups",
+            "values": [
+              0, 12, 30, 41, 70, 96, 140, 180, 260, 320, 430, 520, 640, 760, 850
+            ],
+            "labels": ["DAY 1", "DAY 7", "DAY 14"],
+            "in": { "line": 1 },
+            "until": { "line": 1, "word": "signed" }
+          },
+          {
+            "type": "stat",
+            "x": 1300,
+            "y": 380,
+            "value": 850,
+            "label": "IN 14 DAYS",
+            "size": 200,
+            "in": { "line": 1, "word": "eight" },
+            "countDur": 2.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "story",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "lines": [
+        { "text": "Each feature becomes a short story from the user's side." },
+        { "text": "And a checklist that says when it's done." }
+      ],
+      "sfx": [
+        { "line": 0, "word": "story", "type": "type", "gain": 0.4 },
+        { "line": 1, "word": "checklist", "type": "pop", "gain": 0.5 }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "blue",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "x": 160,
+            "y": 110,
+            "label": "USER STORY",
+            "text": "written from the user's point of view"
+          },
+          {
+            "type": "ticket",
+            "x": 400,
+            "y": 190,
+            "w": 1130,
+            "tag": "STORY #01",
+            "in": { "line": 0, "word": "feature" },
+            "lines": [
+              {
+                "pre": "As a",
+                "text": "new user,",
+                "at": { "line": 0, "word": "short" }
+              },
+              {
+                "pre": "I want to",
+                "text": "sign up in under a minute,",
+                "at": { "line": 0, "word": "from" }
+              },
+              {
+                "pre": "so that",
+                "text": "I can start sharing right away.",
+                "at": { "line": 0, "word": "user's" }
+              }
+            ]
+          },
+          {
+            "type": "checklist",
+            "x": 400,
+            "y": 560,
+            "w": 1130,
+            "title": "ACCEPTANCE CRITERIA",
+            "in": { "line": 1 },
+            "items": [
+              {
+                "text": "Sign-up takes under 60 seconds",
+                "at": { "line": 1, "word": "checklist" }
+              },
+              {
+                "text": "Works with email or phone number",
+                "at": { "line": 1, "word": "says" }
+              },
+              {
+                "text": "Shows a welcome feed right after",
+                "at": { "line": 1, "word": "done" }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "cost",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "mood": { "level": 2, "progression": "dark", "pad": 0.6 },
+      "lines": [
+        {
+          "text": "At a thousand users, the cloud bill is about forty dollars."
+        },
+        { "text": "At a million, it can pass twelve thousand a month." }
+      ],
+      "sfx": [
+        { "line": 0, "word": "bill", "type": "type", "gain": 0.4 },
+        { "line": 1, "word": "twelve", "type": "impact", "gain": 0.6 }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "ink" },
+        "elements": [
+          {
+            "type": "receipt",
+            "x": 160,
+            "y": 200,
+            "w": 460,
+            "kicker": "MONTHLY CLOUD BILL",
+            "title": "1,000 USERS",
+            "in": { "line": 0, "word": "cloud" },
+            "items": [
+              { "label": "Servers", "value": "$18" },
+              { "label": "Database", "value": "$12" },
+              { "label": "Photo storage", "value": "$6" },
+              { "label": "CDN / transfer", "value": "$4" }
+            ],
+            "total": { "label": "TOTAL", "value": "$40" }
+          },
+          {
+            "type": "bars",
+            "x": 760,
+            "y": 120,
+            "w": 1000,
+            "h": 560,
+            "title": "Grows with every photo and user",
+            "baseColor": "#2a3042",
+            "in": { "line": 1 },
+            "step": 0.35,
+            "items": [
+              {
+                "label": "1K",
+                "segments": [
+                  { "value": 20, "color": "#4f8cff" },
+                  { "value": 20, "color": "pink" }
+                ],
+                "display": "$40"
+              },
+              {
+                "label": "10K",
+                "segments": [
+                  { "value": 120, "color": "#4f8cff" },
+                  { "value": 130, "color": "pink" }
+                ],
+                "display": "$250"
+              },
+              {
+                "label": "100K",
+                "segments": [
+                  { "value": 700, "color": "#4f8cff" },
+                  { "value": 600, "color": "pink" },
+                  { "value": 500, "color": "cyan" }
+                ],
+                "display": "$1.8K"
+              },
+              {
+                "label": "1M",
+                "segments": [
+                  { "value": 4000, "color": "#4f8cff" },
+                  { "value": 3500, "color": "pink" },
+                  { "value": 3000, "color": "cyan" },
+                  { "value": 1500, "color": "violet" }
+                ],
+                "display": "$12K+"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "dayone",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "mood": { "level": 2, "progression": "warm", "pad": 0.6 },
+      "lines": [
+        {
+          "text": "Instagram signed up twenty five thousand people on day one."
+        }
+      ],
+      "sfx": [{ "line": 0, "word": "day one", "type": "impact", "gain": 0.6 }],
+      "compose": {
+        "set": { "type": "night", "tint": "rose" },
+        "elements": [
+          {
+            "type": "title",
+            "y": 90,
+            "text": "How Instagram did it",
+            "highlight": ["INSTAGRAM"],
+            "accent": "pink",
+            "size": 90
+          },
+          {
+            "type": "stat",
+            "x": 240,
+            "y": 260,
+            "value": 25000,
+            "label": "SIGNED UP · DAY ONE",
+            "color": "pink",
+            "size": 180,
+            "in": { "line": 0, "word": "signed" },
+            "countDur": 2
+          },
+          {
+            "type": "dots",
+            "x": 1000,
+            "y": 280,
+            "count": 400,
+            "cols": 40,
+            "size": 12,
+            "gap": 6,
+            "color": "pink",
+            "in": { "line": 0, "word": "signed" },
+            "until": { "line": 0, "at": "end" }
+          },
+          {
+            "type": "timeline",
+            "x": 360,
+            "y": 820,
+            "w": 1200,
+            "in": { "line": 0 },
+            "stops": [
+              { "label": "OCT 2010", "at": { "line": 0, "word": "signed" } },
+              {
+                "label": "DEC 2010",
+                "pos": 0.33,
+                "at": { "line": 0, "word": "people" }
+              },
+              { "label": "APR 2011", "at": { "line": 0, "at": "end" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 2, "progression": "warm", "pad": 0.6 },
+      "lines": [
+        {
+          "text": "Launch fast with five features, or wait and polish fifteen?"
+        },
+        { "text": "Answer in the comments." }
+      ],
+      "sfx": [
+        { "line": 0, "word": "or", "type": "impact", "gain": 0.6 },
+        { "line": 1, "word": "Answer", "type": "chime", "gain": 0.5 }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet",
+          "glows": [
+            { "x": 0, "y": 300, "color": "sun", "opacity": 0.14 },
+            { "x": 1100, "y": 300, "color": "violet", "opacity": 0.14 }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "y": 90,
+            "text": "Your call",
+            "color": "sun",
+            "size": 150
+          },
+          {
+            "type": "cards",
+            "x": 300,
+            "y": 330,
+            "w": 560,
+            "h": 330,
+            "gap": 200,
+            "items": [
+              {
+                "title": "LAUNCH FAST",
+                "kicker": "5 FEATURES · 6 WEEKS",
+                "letter": "A",
+                "color": "alarm",
+                "bullets": [
+                  "Sign up, post a photo",
+                  "Follow friends, feed, like"
+                ],
+                "note": "like a food truck",
+                "at": { "line": 0, "word": "Launch" }
+              },
+              {
+                "title": "WAIT · POLISH",
+                "kicker": "15 FEATURES · 6 MONTHS",
+                "letter": "B",
+                "color": "violet",
+                "bullets": [
+                  "Stories, filters, video",
+                  "Search, explore, badges"
+                ],
+                "note": "like a fine restaurant",
+                "at": { "line": 0, "word": "wait" }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "x": 910,
+            "y": 445,
+            "style": "circle",
+            "text": "VS",
+            "in": { "line": 0, "word": "or" }
+          },
+          {
+            "type": "badge",
+            "x": 700,
+            "y": 740,
+            "style": "cta",
+            "text": "Answer in the comments: A or B?",
+            "in": { "line": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 1, "progression": "dark", "pad": 0.7 },
+      "lines": [
+        {
+          "text": "The app is the tip. Under the water: servers, photos, payments and security."
+        }
+      ],
+      "sfx": [
+        { "line": 0, "word": "Under", "type": "swoosh-down", "gain": 0.5 }
+      ],
+      "compose": {
+        "set": { "type": "blueprint" },
+        "elements": [
+          {
+            "type": "app-phone",
+            "x": 110,
+            "y": 160,
+            "screen": "feed",
+            "seed": 2,
+            "live": true,
+            "scale": 1.15,
+            "in": { "line": 0 }
+          },
+          {
+            "type": "iceberg",
+            "x": 560,
+            "y": 70,
+            "w": 1100,
+            "labels": ["SERVERS", "PHOTOS & VIDEOS", "PAYMENTS", "SECURITY"],
+            "in": { "line": 0 },
+            "reveal": [
+              { "line": 0, "word": "servers" },
+              { "line": 0, "word": "photos" },
+              { "line": 0, "word": "payments" },
+              { "line": 0, "word": "security" }
+            ]
+          },
+          { "type": "skyline", "y": 860, "seed": 9, "in": { "line": 0 } }
+        ]
+      }
+    }
+  ]
+}
