@@ -76,11 +76,9 @@ async function main(): Promise<void> {
     const voicingStarted = Date.now();
     const voiced = await voiceEpisode(episode, synth);
     timeline = voiced.timeline;
+    // Kept with the project, so episodes that share a folder do not overwrite each other.
     writeFileSync(
-      path.join(
-        path.dirname(path.resolve(episodeFile)),
-        "timeline.voiced.json",
-      ),
+      path.join(dir, "timeline.voiced.json"),
       JSON.stringify(timeline, null, 1),
     );
     const voicePath = path.join(dir, "voice.wav");

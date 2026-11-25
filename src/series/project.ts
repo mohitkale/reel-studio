@@ -20,7 +20,10 @@ import type { SeriesEpisode, SeriesTimeline } from "./schema";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
-const COMPOSE_RUNTIME = path.resolve("src/series/compose/runtime.js");
+/** The compose element library, then the runtime that places and times it. */
+const COMPOSE_FILES = ["elements.js", "runtime.js"].map((f) =>
+  path.resolve("src/series/compose", f),
+);
 
 /** The episode settings the root timeline reads (`window.EPISODE`). */
 function episodeConfig(episode: SeriesEpisode["episode"]) {
@@ -99,7 +102,10 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       );
   }
   copyFileSync(GSAP_FILE, path.join(dir, "_kit", "gsap.min.js"));
-  copyFileSync(COMPOSE_RUNTIME, path.join(dir, "_kit", "compose.js"));
+  writeFileSync(
+    path.join(dir, "_kit", "compose.js"),
+    COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
+  );
   writeFileSync(
     path.join(dir, "_kit", "timeline.js"),
     `window.TIMELINE = ${JSON.stringify(timeline)};\nwindow.EPISODE = ${JSON.stringify(cfg)};\n`,

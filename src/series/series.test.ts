@@ -335,3 +335,54 @@ describe("compose scenes (no scene code)", () => {
     );
   });
 });
+
+describe("compose element library", () => {
+  it("accepts the demo episode, which uses every element and backdrop", () => {
+    const demo = JSON.parse(
+      readFileSync("examples/series/glimpse-elements-demo.json", "utf8"),
+    );
+    const ep = episodeSchema.parse(demo);
+    const types = new Set(
+      ep.scenes.flatMap((s) => (s.compose?.elements ?? []).map((e) => e.type)),
+    );
+    for (const t of [
+      "title",
+      "kicker",
+      "quote",
+      "phone",
+      "bars",
+      "stat",
+      "cards",
+      "board",
+      "diagram",
+      "browser",
+      "list",
+    ])
+      expect(types).toContain(t);
+    const sets = new Set(ep.scenes.map((s) => s.compose?.set.type));
+    expect(sets).toContain("night");
+    expect(sets).toContain("blueprint");
+  });
+
+  it("rejects a bar chart with no bars and a diagram box without a position", () => {
+    const scene = (element: unknown) => ({
+      id: "s02",
+      slug: "x",
+      format: "compose",
+      lines: [{ text: "One line." }],
+      compose: { elements: [element] },
+    });
+    expect(() =>
+      episodeSchema.parse({
+        ...base,
+        scenes: [scene({ type: "bars", items: [] })],
+      }),
+    ).toThrow();
+    expect(() =>
+      episodeSchema.parse({
+        ...base,
+        scenes: [scene({ type: "diagram", nodes: [{ text: "API" }] })],
+      }),
+    ).toThrow();
+  });
+});

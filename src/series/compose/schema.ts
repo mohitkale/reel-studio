@@ -170,6 +170,242 @@ export const elementSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     ...base,
+    type: z.literal("title"),
+    text: z.string().min(1).max(120),
+    size: z.number().min(24).max(400).optional(),
+    w: z.number().min(100).max(1920).optional(),
+    align: z.enum(["left", "center", "right"]).optional(),
+    color: colorSchema.optional(),
+    /** Words drawn in the accent colour. */
+    highlight: z.array(z.string().min(1)).max(10).optional(),
+    accent: colorSchema.optional(),
+    /** Words struck through with a red line, drawn at strikeAt. */
+    strike: z.array(z.string().min(1)).max(5).optional(),
+    strikeAt: anchorSchema.optional(),
+    strikeColor: colorSchema.optional(),
+    kicker: short.optional(),
+    kickerColor: colorSchema.optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("kicker"),
+    label: short,
+    text: z.string().max(120).optional(),
+    color: colorSchema.optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("quote"),
+    text: z.string().min(1).max(200),
+    by: short.optional(),
+    w: z.number().min(200).max(1800).optional(),
+    tail: z.enum(["left", "center", "right"]).optional(),
+    size: z.number().min(20).max(200).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("phone"),
+    title: z.string().max(30).optional(),
+    badge: z.union([z.string().max(4), z.number()]).optional(),
+    label: short.optional(),
+    labelColor: colorSchema.optional(),
+    color: colorSchema.optional(),
+    theme: z.enum(["warm", "cool"]).optional(),
+    rowGap: z.number().min(50).max(120).optional(),
+    items: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(24),
+          color: colorSchema.optional(),
+          count: z.union([z.string().max(4), z.number()]).optional(),
+        }),
+      )
+      .max(8)
+      .default([]),
+    /** Light one row up and dim the rest. */
+    highlight: z
+      .object({
+        item: z.number().int().min(0),
+        at: anchorSchema,
+        color: colorSchema.optional(),
+      })
+      .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("bars"),
+    title: short.optional(),
+    titleColor: colorSchema.optional(),
+    w: z.number().min(200).max(1800).optional(),
+    h: z.number().min(100).max(800).optional(),
+    max: z.number().positive().optional(),
+    unit: z.string().max(6).optional(),
+    barWidth: z.number().min(10).max(300).optional(),
+    baseColor: z.string().max(30).optional(),
+    step: z.number().min(0).max(3).optional(),
+    items: z
+      .array(
+        z.object({
+          label: z.string().max(20),
+          value: z.number().min(0),
+          color: colorSchema.optional(),
+          /** Shown once the count-up ends, e.g. "$1.8k". */
+          display: z.string().max(12).optional(),
+        }),
+      )
+      .min(1)
+      .max(12),
+    highlight: z
+      .object({ item: z.number().int().min(0), at: anchorSchema })
+      .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("stat"),
+    value: z.number(),
+    from: z.number().optional(),
+    decimals: z.number().int().min(0).max(3).optional(),
+    prefix: z.string().max(6).optional(),
+    suffix: z.string().max(12).optional(),
+    label: short.optional(),
+    labelColor: colorSchema.optional(),
+    note: z.string().max(120).optional(),
+    size: z.number().min(40).max(500).optional(),
+    color: colorSchema.optional(),
+    align: z.enum(["left", "center", "right"]).optional(),
+    countDur: z.number().min(0.1).max(10).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("cards"),
+    cols: z.number().int().min(1).max(6).optional(),
+    w: z.number().min(150).max(1800).optional(),
+    h: z.number().min(80).max(900).optional(),
+    gap: z.number().min(0).max(400).optional(),
+    step: z.number().min(0).max(3).optional(),
+    items: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(40),
+          sub: z.string().max(80).optional(),
+          note: z.string().max(80).optional(),
+          kicker: z.string().max(40).optional(),
+          tag: z.string().max(20).optional(),
+          icon: z.string().max(30).optional(),
+          /** A big letter badge instead of an icon ("A", "B"). */
+          letter: z.string().max(2).optional(),
+          color: colorSchema.optional(),
+          bullets: z.array(z.string().max(60)).max(8).optional(),
+          x: z.number().optional(),
+          y: z.number().optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(12),
+    highlight: z
+      .object({ item: z.number().int().min(0), at: anchorSchema })
+      .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("board"),
+    w: z.number().min(400).max(1900).optional(),
+    h: z.number().min(100).max(900).optional(),
+    poolY: z.number().optional(),
+    poolW: z.number().min(200).max(1900).optional(),
+    /** Chips with no column fade away once sorting is done (default true). */
+    fadeUnsorted: z.boolean().optional(),
+    columns: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(20),
+          label: z.string().max(20).optional(),
+          color: colorSchema.optional(),
+          /** When the column appears; also when its chips move in, unless a chip has its own at. */
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(6),
+    chips: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(30),
+          col: z.number().int().min(0).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(40),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("diagram"),
+    style: z.enum(["blueprint", "dark"]).optional(),
+    step: z.number().min(0).max(3).optional(),
+    nodes: z
+      .array(
+        z.object({
+          id: z.string().max(30).optional(),
+          text: z.string().min(1).max(30),
+          sub: z.string().max(60).optional(),
+          icon: z.string().max(30).optional(),
+          x: z.number(),
+          y: z.number(),
+          w: z.number().min(60).max(1800).optional(),
+          color: colorSchema.optional(),
+          mono: z.boolean().optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(40),
+    links: z
+      .array(
+        z.object({
+          from: z.string().min(1),
+          to: z.string().min(1),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(60)
+      .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("browser"),
+    w: z.number().min(400).max(1800).optional(),
+    h: z.number().min(300).max(1000).optional(),
+    url: z.string().max(60).optional(),
+    icon: z.string().max(30).optional(),
+    color: colorSchema.optional(),
+    title: z.string().max(40).optional(),
+    text: z.string().max(80).optional(),
+    input: z.string().max(40).optional(),
+    button: z.string().max(30).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("list"),
+    w: z.number().min(200).max(1800).optional(),
+    gap: z.number().min(40).max(200).optional(),
+    step: z.number().min(0).max(3).optional(),
+    items: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(30),
+          text: z.string().max(80).optional(),
+          tag: z.string().max(24).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
+  z.object({
+    ...base,
     type: z.literal("text"),
     text: z.string().min(1).max(300),
     font: z.enum(["display", "serif", "mono", "hand"]).optional(),
@@ -184,7 +420,24 @@ export const composeSchema = z.object({
   /** The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen) or "dark". */
   set: z
     .object({
-      type: z.enum(["desk", "dark"]),
+      type: z.enum(["desk", "dark", "night", "blueprint"]),
+      /** night: the centre colour (navy, blue, violet, warm, green, rose, ink or #hex). */
+      tint: z.string().max(10).optional(),
+      grid: z.boolean().optional(),
+      lines: z.boolean().optional(),
+      glows: z
+        .array(
+          z.object({
+            x: z.number(),
+            y: z.number(),
+            w: z.number().optional(),
+            h: z.number().optional(),
+            color: colorSchema.optional(),
+            opacity: z.number().min(0).max(1).optional(),
+          }),
+        )
+        .max(6)
+        .optional(),
       cup: z
         .union([z.literal(false), z.object({ x: z.number(), y: z.number() })])
         .optional(),

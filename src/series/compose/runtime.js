@@ -169,8 +169,18 @@
 
   // Elements whose parts are laid out in frame pixels themselves sit at the origin.
   const ABSOLUTE = new Set(["roadmap", "icon-grid"]);
+  // Element plug-ins from elements.js (loaded first).
+  const XT = () => window.COMPOSE_ELEMENTS || {};
+  const HELP = {
+    esc,
+    color,
+    icon: (k, px, sw) =>
+      window.ICON
+        ? ICON(k, px || 32, sw || 1.8) || ICON("post", px || 32, sw || 1.8)
+        : "",
+  };
   const origin = (e) =>
-    ABSOLUTE.has(e.type)
+    ABSOLUTE.has(e.type) || (XT()[e.type] && XT()[e.type].absolute)
       ? { x: 0, y: 0, rotate: 0 }
       : { x: e.x || 0, y: e.y || 0, rotate: e.rotate || 0 };
 
@@ -208,24 +218,31 @@
       return fallback;
     };
 
-    const set = (SETS[spec.set && spec.set.type] || SETS.dark)(
-      p,
-      spec.set || {},
-    );
+    const setType = spec.set && spec.set.type;
+    const set = (
+      SETS[setType] ||
+      (window.COMPOSE_SETS || {})[setType] ||
+      SETS.dark
+    )(p, spec.set || {}, color);
     const els = (spec.elements || []).map((e, i) => ({
       e,
       i,
       id: `${p}-e${i}`,
     }));
     const style = document.createElement("style");
-    style.textContent = CSS(p) + set.css;
+    style.textContent =
+      CSS(p) +
+      Object.values(XT())
+        .map((x) => (x.css ? x.css(p) : ""))
+        .join("") +
+      set.css;
     document.head.appendChild(style);
     root.style.background = set.bg;
     const place = (x) => {
       const g = origin(x.e);
-      return `<div class="${p}-el" id="${x.id}" style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : ""}</div>`;
+      return `<div class="${p}-el" id="${x.id}" style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
-    root.innerHTML = `<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${els
+    root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${els
       .filter((x) => x.e.layer === "world")
       .map(place)
       .join("")}</div>
@@ -304,8 +321,10 @@
       const back = e.back ? T(e.back, null) : null;
       const g = origin(e),
         baseT = `translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)`;
+      const ext = XT()[e.type];
       const enter =
         e.enter ||
+        (ext && ext.enter) ||
         (e.type === "slam"
           ? "slam"
           : e.type === "counter"
@@ -368,6 +387,22 @@
       }
       if (e.type === "counter" && e.to != null)
         sub.count = node.querySelector("b");
+      const update =
+        ext && ext.setup
+          ? ext.setup(node, e, {
+              T,
+              tw,
+              E,
+              K,
+              r,
+              DUR,
+              tIn,
+              tOut,
+              p,
+              color,
+              shake: (s0) => shakes.push(s0),
+            })
+          : null;
 
       return (t) => {
         // visibility: in, out, and an optional return ("back")
@@ -460,6 +495,7 @@
             Math.max(1, sub.times.length - 1);
           sub.fill.style.transform = `scaleX(${fp.toFixed(4)})`;
         }
+        if (update) update(t, vis);
         if (sub.count)
           sub.count.textContent = K.fmt(
             K.count(t, tIn, e.countDur || 1.2, e.to),
