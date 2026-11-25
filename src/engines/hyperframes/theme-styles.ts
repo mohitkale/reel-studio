@@ -12,8 +12,8 @@ const FALLBACK: Record<BundledFont, string> = {
   "Archivo Black": "Impact, sans-serif",
   "JetBrains Mono": "ui-monospace, monospace",
   "Bebas Neue": "Impact, sans-serif",
-  "DM Sans": "ui-sans-serif, system-ui, sans-serif",
-  "Instrument Serif": "Georgia, serif",
+  DMSans: "ui-sans-serif, system-ui, sans-serif",
+  InstrumentSerif: "Georgia, serif",
 };
 
 /** Custom properties for the composition root. */
@@ -142,9 +142,22 @@ export const THEME_STYLES = `
 
   /* Glimpse: glowing headlines and dark glass panels with a faint edge; the
      peak card wears the series gradient as its border. */
+  /* Crisp type: a tight dark shadow only. The glow is kept for emphasised
+     words, as the series uses it on numbers and key symbols, not on every line. */
   #root[data-theme="glimpse"] .fx-stack .fx-line-inner {
-    text-shadow: 0 0 calc(var(--frame-h, 1920px) * 0.03) color-mix(in srgb, var(--fx-c) 45%, transparent);
+    text-shadow: 0 2px 6px rgba(0,0,0,.55);
     line-height: 1.02;
+  }
+  #root[data-theme="glimpse"] .fx-stack .em {
+    text-shadow: 0 0 calc(var(--frame-h, 1920px) * 0.035) color-mix(in srgb, var(--fx-c) 55%, transparent);
+  }
+  /* Series captions: 3.5% of the frame height, semibold, no box, a tight dark shadow. */
+  #root[data-theme="glimpse"] .rs-subtitle > span {
+    font-family: DMSans, ui-sans-serif, system-ui, sans-serif !important;
+    font-size: calc(var(--frame-h, 1920px) * 0.035) !important;
+    font-weight: 600 !important; background: none !important; padding: 0 !important;
+    color: #f6f7fb !important; letter-spacing: 0.005em !important; line-height: 1.25 !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,.9), 0 0 calc(var(--frame-h, 1920px) * 0.022) rgba(0,0,0,.85) !important;
   }
   /* Bebas is tall and condensed: stack its lines tightly, as a title card would. */
   #root[data-theme="glimpse"] .fx-stack { gap: 0.02em 0.28em !important; }
