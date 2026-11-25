@@ -342,6 +342,7 @@ describe("compose element library", () => {
     const eps = [
       "examples/series/glimpse-elements-demo.json",
       "examples/series/glimpse-elements-demo-2.json",
+      "examples/series/glimpse-s1e01.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(

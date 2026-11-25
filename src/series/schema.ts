@@ -142,7 +142,7 @@ export const episodeSchema = z
         moments: z
           .array(
             z.object({
-              type: z.enum(["drone", "riser", "motif", "braam"]),
+              type: z.enum(["drone", "riser", "motif", "braam", "groove"]),
               scene: sceneId,
               /** Where: a line of the scene, or from the scene start; "end" counts back from its end. */
               line: z.number().int().min(0).optional(),
@@ -150,6 +150,14 @@ export const episodeSchema = z
               offset: z.number().min(-30).max(60).default(0),
               /** Seconds the moment lasts (drone and riser); the drone defaults to its whole scene. */
               length: z.number().min(0.1).max(120).optional(),
+              /** Or: the moment lasts until this line of the same scene starts (plus toOffset). */
+              toLine: z.number().int().min(0).optional(),
+              toOffset: z.number().min(-30).max(30).default(0),
+              /** Groove level 1 to 3 (groove moments). */
+              level: z.number().int().min(1).max(3).optional(),
+              /** Drone fade in and out, in seconds. */
+              attack: z.number().min(0).max(10).optional(),
+              release: z.number().min(0).max(10).optional(),
               gain: z.number().min(0).max(2).default(0.7),
               style: z.enum(["box", "broken", "low", "big"]).optional(),
               notes: z

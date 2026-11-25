@@ -187,22 +187,39 @@ export async function scoreEpisode(
     });
     for (const m of moments) {
       const t = momentTime(m);
+      const sc = scene(m.scene);
+      const until =
+        m.toLine !== undefined && sc.lines[m.toLine]
+          ? sc.lines[m.toLine]!.start + m.toOffset
+          : undefined;
       if (m.type === "drone")
         A.drone(
           t,
-          m.length ? t + m.length : end(m.scene),
+          until ?? (m.length ? t + m.length : end(m.scene)),
           m.notes?.[0] ?? 33,
           m.gain,
-          1.5,
-          0.6,
+          m.attack ?? 1.5,
+          m.release ?? 0.6,
         );
-      else if (m.type === "riser") {
+      else if (m.type === "groove") {
+        const s = episode.scenes.find((x) => x.id === m.scene);
+        A.groove(
+          bpm,
+          t,
+          until ?? (m.length ? t + m.length : end(m.scene) - 0.05),
+          m.level ?? 3,
+          A.PROG[s?.mood?.progression ?? "Am"],
+          m.gain,
+        );
+      } else if (m.type === "riser") {
         const length = m.length ?? 3;
         // A riser named from the end of its scene builds up to that point.
         const [t0, t1] =
-          m.from === "end" && m.line === undefined
-            ? [t - length, t]
-            : [t, t + length];
+          until !== undefined
+            ? [t, until]
+            : m.from === "end" && m.line === undefined
+              ? [t - length, t]
+              : [t, t + length];
         A.riser(t0, t1, m.gain, m.notes?.[0] ?? 50, m.notes?.[1] ?? 76);
       } else if (m.type === "motif") A.motif(t, m.style ?? "box", m.gain);
       else A.braam(t, m.notes ?? [33, 45], m.length ?? 2.4, m.gain);

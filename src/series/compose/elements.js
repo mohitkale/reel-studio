@@ -27,13 +27,13 @@
           if (st.has(k))
             return `<s style="color:${h.color(e.strikeColor, "#ff4d5e")}">${h.esc(w)}<i></i></s>`;
           if (hl.has(k))
-            return `<em style="color:${h.color(e.accent, "#ffc857")}">${h.esc(w)}</em>`;
+            return `<em style="${h.ink(e.accent, "#ffc857")}">${h.esc(w)}</em>`;
           return h.esc(w);
         })
         .join("");
       return `<div style="width:${e.w || 1920}px;text-align:${e.align || "center"}">
         ${e.kicker ? `<div class="${p}-tkick mono" style="color:${h.color(e.kickerColor, "#ffc857")}">${h.esc(e.kicker)}</div>` : ""}
-        <div class="${p}-title bebas" style="font-size:${e.size || 110}px;color:${h.color(e.color, "#f2f3f7")}">${words.replace(/\n/g, "<br>")}</div></div>`;
+        <div class="${p}-title bebas" style="font-size:${e.size || 110}px;${h.ink(e.color, "#f2f3f7")}">${words.replace(/\n/g, "<br>")}</div></div>`;
     },
     setup: (node, e, c) => {
       const bars = Array.from(node.querySelectorAll("s i"));
@@ -102,14 +102,13 @@
       const hi = e.highlight ? c.T(e.highlight.at, null) : null;
       const hiItem = e.highlight ? e.highlight.item : -1;
       const hiColor = c.color(e.highlight && e.highlight.color, "#ff5c8a");
+      // each row arrives on its own cue, or in turn after the phone
+      const rowT = (e.items || []).map((it, i) =>
+        c.T(it.at, stagger(c, i, 0.1) + 0.2),
+      );
       return (t) =>
         rows.forEach((row, i) => {
-          const k = c.tw(
-            t,
-            stagger(c, i, 0.1) + 0.2,
-            stagger(c, i, 0.1) + 0.6,
-            c.E.outExpo,
-          );
+          const k = c.tw(t, rowT[i], rowT[i] + 0.4, c.E.outExpo);
           const h = hi != null ? c.tw(t, hi, hi + 0.35, c.E.out3) : 0;
           const lit = i === hiItem;
           row.style.opacity = (k * (lit ? 1 : 1 - 0.65 * h)).toFixed(3);
@@ -165,7 +164,9 @@
           const lit = e.highlight && e.highlight.item === i;
           const dim = hi != null && !lit ? 1 - 0.6 * c.tw(t, hi, hi + 0.4) : 1;
           b.style.opacity = dim.toFixed(3);
-          vals[i].style.opacity = (c.tw(t, s, s + 0.3) * dim).toFixed(3);
+          vals[i].style.opacity = (
+            e.showValues === false ? 0 : c.tw(t, s, s + 0.3) * dim
+          ).toFixed(3);
           const v = e.items[i].segments
             ? e.items[i].segments.reduce((a, g) => a + g.value, 0)
             : e.items[i].value;
@@ -188,7 +189,7 @@
       .${p}-sn { line-height: 0.9; }
       .${p}-ss { margin-top: 16px; font-size: 40px; color: #c9ccd8; }`,
     markup: (e, p, h) =>
-      `<div class="${p}-stat" style="text-align:${e.align || "left"}">${e.label ? `<div class="${p}-sk mono" style="color:${h.color(e.labelColor, "#ffc857")}">${h.esc(e.label)}</div>` : ""}<div class="${p}-sn bebas" style="font-size:${e.size || 200}px;color:${h.color(e.color, "#f2f3f7")}">${h.esc(e.prefix || "")}<b style="font-weight:400">0</b>${h.esc(e.suffix || "")}</div>${e.note ? `<div class="${p}-ss serif">${h.esc(e.note)}</div>` : ""}</div>`,
+      `<div class="${p}-stat" style="text-align:${e.align || "left"}">${e.label ? `<div class="${p}-sk mono" style="color:${h.color(e.labelColor, "#ffc857")}">${h.esc(e.label)}</div>` : ""}<div class="${p}-sn bebas" style="font-size:${e.size || 200}px;${h.ink(e.color, "#f2f3f7")}">${h.esc(e.prefix || "")}<b style="font-weight:400">0</b>${h.esc(e.suffix || "")}</div>${e.note ? `<div class="${p}-ss serif">${h.esc(e.note)}</div>` : ""}</div>`,
     setup: (node, e, c) => {
       const b = node.querySelector("b");
       const dec = e.decimals || 0;
@@ -226,12 +227,12 @@
           const x = it.x != null ? it.x : col * (w + gap),
             y = it.y != null ? it.y : row * (ch + gap);
           const accent = h.color(it.color, "#ffc857");
-          const pad = it.icon || it.letter ? 106 : 28;
+          const pad = it.icon || it.letter ? (e.letterSize || 64) + 42 : 28;
           return `<div class="${p}-card" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${ch}px;padding-left:${pad}px">
-          ${it.letter ? `<div class="${p}-ci" style="background:${accent}">${h.esc(it.letter)}</div>` : it.icon ? `<div class="${p}-ci" style="background:color-mix(in srgb, ${accent} 16%, transparent);color:${accent};border:2px solid ${accent}">${h.icon(it.icon, 36)}</div>` : ""}
+          ${it.letter ? `<div class="${p}-ci" style="background:${accent}${e.letterSize ? `;width:${e.letterSize}px;height:${e.letterSize}px;font-size:${Math.round(e.letterSize * 0.66)}px;border-radius:${Math.round(e.letterSize * 0.28)}px` : ""}">${h.esc(it.letter)}</div>` : it.icon ? `<div class="${p}-ci" style="background:color-mix(in srgb, ${accent} 16%, transparent);color:${accent};border:2px solid ${accent}">${h.icon(it.icon, 36)}</div>` : ""}
           ${it.tag ? `<div class="${p}-ctag mono" style="color:${accent};border:1.5px solid ${accent}">${h.esc(it.tag)}</div>` : ""}
           ${it.kicker ? `<div class="mono" style="font-size:20px;color:#8a90a2;margin-bottom:10px">${h.esc(it.kicker)}</div>` : ""}
-          <div class="${p}-ct bebas" style="color:${accent}">${h.esc(it.title)}</div>
+          <div class="${p}-ct bebas" style="${h.ink(it.titleColor || e.titleColor || it.color, "#ffc857")}">${h.esc(it.title)}</div>
           ${it.sub ? `<div class="${p}-cs">${h.esc(it.sub)}</div>` : ""}
           ${it.bullets ? `<ul>${it.bullets.map((b) => `<li><i style="background:${accent}"></i>${h.esc(b)}</li>`).join("")}</ul>` : ""}
           ${it.note ? `<div class="${p}-cn serif">${h.esc(it.note)}</div>` : ""}
@@ -267,7 +268,11 @@
       .${p}-colh b { font-size: 52px; font-weight: 400; line-height: 1; }
       .${p}-colh span { font-size: 20px; color: #a9aec0; letter-spacing: 0.16em; }
       .${p}-chip { position: absolute; left: 0; top: 0; height: 50px; padding: 0 18px; border-radius: 12px; background: #1b2133; border: 2px solid #2f3650; display: flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 600; color: #e6e8f0; white-space: nowrap; opacity: 0; }
-      .${p}-chip i { width: 10px; height: 10px; border-radius: 50%; flex: none; }`,
+      .${p}-chip i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+      .${p}-chip.${p}-card2 { height: auto; display: block; padding: 12px 18px 10px 26px; border-radius: 14px; background: #f6f1e4; border: none; color: #1c1f2a; box-shadow: 0 14px 34px rgba(0,0,0,0.45); overflow: hidden; }
+      .${p}-chip.${p}-card2 i { position: absolute; left: 0; top: 0; bottom: 0; width: 9px; height: auto; border-radius: 0; }
+      .${p}-chip.${p}-card2 small { display: block; margin-top: 4px; font-size: 17px; color: #8a8270; letter-spacing: 0.16em; font-weight: 500; }
+      .${p}-colg { position: absolute; inset: -3px; border-radius: 26px; border: 3px solid; opacity: 0; }`,
     markup: (e, p, h) => {
       const cols = e.columns,
         n = cols.length;
@@ -282,13 +287,13 @@
         cols
           .map(
             (col, i) =>
-              `<div class="${p}-col" data-c="${i}" style="left:${L + i * (cw + gap)}px;top:${top}px;width:${cw}px;height:${H}px"><div class="${p}-colh"><b class="bebas" style="color:${h.color(col.color, "#3ddc84")}">${h.esc(col.title)}</b><span class="mono">${h.esc(col.label || "")}</span></div></div>`,
+              `<div class="${p}-col" data-c="${i}" style="left:${L + i * (cw + gap)}px;top:${top}px;width:${cw}px;height:${H}px"><div class="${p}-colh"><b class="bebas" style="color:${h.color(col.color, "#3ddc84")}">${h.esc(col.title)}</b><span class="mono">${h.esc(col.label || "")}</span></div><div class="${p}-colg" style="border-color:${h.color(col.color, "#3ddc84")};box-shadow:0 0 50px ${h.color(col.color, "#3ddc84")}"></div></div>`,
           )
           .join("") +
         e.chips
           .map(
             (ch, i) =>
-              `<div class="${p}-chip" data-i="${i}" data-pool="${pool}"><i style="background:${h.color(ch.color, h.color((cols[ch.col] || {}).color, "#4f8cff"))}"></i>${h.esc(ch.text)}</div>`,
+              `<div class="${p}-chip${e.chipStyle === "card" ? ` ${p}-card2` : ""}" data-i="${i}" data-pool="${pool}"${e.chipStyle === "card" && e.chipW ? ` style="width:${e.chipW}px"` : ""}><i style="background:${h.color(ch.color, h.color((cols[ch.col] || {}).color, "#4f8cff"))}"></i>${h.esc(ch.text)}${ch.sub ? `<small class="mono">${h.esc(ch.sub)}</small>` : ""}</div>`,
           )
           .join("")
       );
@@ -339,16 +344,26 @@
       order.forEach(({ i }) => {
         const ci = e.chips[i].col,
           k = filled[ci]++;
-        dest[i] = [L + ci * (cw + gap) + 22, top + 92 + k * 62];
+        dest[i] = [
+          L + ci * (cw + gap) + 22,
+          top + 92 + k * (e.chipStyle === "card" ? e.chipGap || 96 : 62),
+        ];
       });
       const sortT = e.chips.map(
         (_, i) => (order.find((o) => o.i === i) || {}).t,
       );
       const colT = cols.map((col, i) => c.T(col.at, c.tIn + 0.4 + i * 0.12));
+      const hiT = e.highlight ? c.T(e.highlight.at, null) : null;
+      const glows = colEls.map((el) => el.querySelector(`.${c.p}-colg`));
       return (t) => {
+        const hk = hiT != null ? c.tw(t, hiT, hiT + 0.4) : 0;
         colEls.forEach((el, i) => {
           const k = c.tw(t, colT[i], colT[i] + 0.5, c.E.outExpo);
-          el.style.opacity = k.toFixed(3);
+          const lit = e.highlight && e.highlight.col === i;
+          el.style.opacity = (
+            k * (lit || !e.highlight ? 1 : 1 - 0.6 * hk)
+          ).toFixed(3);
+          if (glows[i]) glows[i].style.opacity = (lit ? hk : 0).toFixed(3);
           el.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px)`;
         });
         chips.forEach((ch, i) => {
@@ -373,7 +388,13 @@
                   order[order.length - 1].t + 1,
                 )
               : 0;
-          ch.style.opacity = (a * (1 - 0.85 * gone)).toFixed(3);
+          const dimC =
+            e.highlight &&
+            e.chips[i].col != null &&
+            e.chips[i].col !== e.highlight.col
+              ? 1 - 0.6 * hk
+              : 1;
+          ch.style.opacity = (a * (1 - 0.85 * gone) * dimC).toFixed(3);
           ch.style.transform = `translate(${x.toFixed(1)}px,${(yy + (1 - a) * -20).toFixed(1)}px)`;
         });
       };
@@ -387,15 +408,24 @@
       .${p}-dn { position: absolute; height: 64px; padding: 0 20px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; white-space: nowrap; opacity: 0; }
       .${p}-dn small { display: block; font-size: 18px; opacity: 0.7; }
       .${p}-dsub { position: absolute; width: 260px; text-align: center; font-size: 24px; color: #9fdcf0; opacity: 0; }
-      .${p}-dsvg { position: absolute; left: 0; top: 0; overflow: visible; }`,
+      .${p}-dsvg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .${p}-dn > .${p}-dt { position: absolute; inset: -1px; border-radius: 8px; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); opacity: 0; }
+      .${p}-dn > .${p}-dx { position: relative; display: flex; align-items: center; gap: 12px; }
+      .${p}-dn > .${p}-dl { position: absolute; right: -15px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: #061430; border: 2px solid #ffc857; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .${p}-dfl { position: absolute; font-size: 20px; letter-spacing: 0.3em; color: #9beeff; white-space: nowrap; padding: 2px 14px; background: #061430; transform: translateX(-50%); opacity: 0; }`,
     markup: (e, p, h) => {
       const bp = e.style !== "dark";
+      const lock = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path data-sh d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+      const box = frameBox(e);
       return (
-        `<svg class="${p}-dsvg" width="1920" height="1080">${(e.links || []).map((_, i) => `<path data-l="${i}" fill="none" stroke="${bp ? "rgba(34,211,238,0.75)" : "rgba(255,255,255,0.35)"}" stroke-width="3" stroke-linecap="round"/>`).join("")}</svg>` +
+        `<svg class="${p}-dsvg" width="1920" height="1080">${box ? `<rect data-frame x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="none" stroke="rgba(155,238,255,0.55)" stroke-width="2" stroke-dasharray="10 9"/>` : ""}${(e.links || []).map((_, i) => `<path data-l="${i}" fill="none" stroke="${bp ? "rgba(34,211,238,0.75)" : "rgba(255,255,255,0.35)"}" stroke-width="3" stroke-linecap="round"/>`).join("")}</svg>` +
+        (box && e.frame.label
+          ? `<div class="${p}-dfl mono" style="left:${box.x + box.w / 2}px;top:${box.y + box.h - 14}px">${h.esc(e.frame.label)}</div>`
+          : "") +
         e.nodes
           .map(
             (n, i) =>
-              `<div class="${p}-dn ${n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w ? `width:${n.w}px;` : ""}${bp ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)` : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`}">${n.icon ? h.icon(n.icon, 28) : ""}${h.esc(n.text)}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || 200) / 2 - 130}px;top:${n.y + 74}px">${h.esc(n.sub)}</div>` : ""}`,
+              `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w ? `width:${n.w}px;` : ""}${n.h ? `height:${n.h}px;` : ""}${n.display ? `font-size:${n.size || 34}px;padding-top:4px;` : n.size ? `font-size:${n.size}px;` : ""}${bp ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)` : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`}"><i class="${p}-dt"></i><span class="${p}-dx">${n.icon ? h.icon(n.icon, 28) : ""}${h.esc(n.text)}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || 200) / 2 - 130}px;top:${n.y + 74}px">${h.esc(n.sub)}</div>` : ""}`,
           )
           .join("")
       );
@@ -434,7 +464,48 @@
         paths[i].setAttribute("stroke-dasharray", `${len}`);
         return { len, t: c.T(l.at, Math.max(nT[a], nT[b]) + 0.3) };
       });
+      // frame, padlocks that snap on, then open one by one into the gradient
+      const frame = node.querySelector("[data-frame]");
+      const flab = node.querySelector(`.${c.p}-dfl`);
+      let fLen = 0;
+      if (frame) {
+        fLen = frame.getTotalLength ? frame.getTotalLength() : 4000;
+        frame.style.strokeDasharray = `${fLen}`;
+      }
+      const fT = e.frame ? c.T(e.frame.at, Math.max(...nT) + 0.4) : 0;
+      const L = e.locks || null;
+      const lockT = L ? c.T(L.at, Math.max(...nT) + 0.5) : 0;
+      const openT = L && L.open != null ? c.T(L.open, null) : null;
+      const step = L ? (L.step != null ? L.step : 0.085) : 0;
+      const locks = nodes.map((n) => n.querySelector(`.${c.p}-dl`));
+      const tints = nodes.map((n) => n.querySelector(`.${c.p}-dt`));
       return (t) => {
+        if (frame) {
+          const k = c.tw(t, fT, fT + 1.2, c.E.io3);
+          frame.style.strokeDashoffset = (fLen * (1 - k)).toFixed(1);
+          if (k >= 1) frame.style.strokeDasharray = "10 9";
+          else frame.style.strokeDasharray = `${fLen}`;
+          if (flab) flab.style.opacity = c.tw(t, fT + 0.8, fT + 1.2).toFixed(3);
+        }
+        if (L)
+          nodes.forEach((n, i) => {
+            const on = c.tw(
+              t,
+              lockT + i * 0.04,
+              lockT + i * 0.04 + 0.25,
+              c.E.outBack,
+            );
+            const op =
+              openT != null
+                ? c.tw(t, openT + i * step, openT + i * step + 0.35, c.E.out3)
+                : 0;
+            if (locks[i]) {
+              locks[i].style.opacity = (Math.min(1, on) * (1 - op)).toFixed(3);
+              locks[i].style.transform =
+                `scale(${(1.6 - 0.6 * Math.min(1, on) + 0.4 * op).toFixed(3)}) rotate(${(op * 25).toFixed(1)}deg)`;
+            }
+            if (tints[i]) tints[i].style.opacity = op.toFixed(3);
+          });
         nodes.forEach((n, i) => {
           const k = c.tw(t, nT[i], nT[i] + 0.45, c.E.outExpo);
           n.style.opacity = k.toFixed(3);
@@ -453,6 +524,19 @@
       };
     },
   };
+
+  // The box around every node of a diagram, padded, for its dashed frame.
+  function frameBox(e) {
+    if (!e.frame) return null;
+    const pad = e.frame.pad != null ? e.frame.pad : 40;
+    const xs = e.nodes.map((n) => n.x),
+      ys = e.nodes.map((n) => n.y),
+      xe = e.nodes.map((n) => n.x + (n.w || 200)),
+      ye = e.nodes.map((n) => n.y + (n.h || 64));
+    const x = Math.min(...xs) - pad,
+      y = Math.min(...ys) - pad;
+    return { x, y, w: Math.max(...xe) + pad - x, h: Math.max(...ye) + pad - y };
+  }
 
   // A browser window with a simple landing page: logo, headline, line, email box and button.
   X.browser = {
@@ -506,6 +590,71 @@
   };
 
   // ---------- second batch ----------
+
+  // The series app's logo (the kit's gradient tile with its mark).
+  X.logo = {
+    enter: "pop",
+    markup: (e) => (window.GLIMPSE ? window.GLIMPSE.logo(e.size || 120) : ""),
+  };
+
+  // A semicircle gauge: a red-to-green arc fills and the needle swings to the value.
+  X.gauge = {
+    css: (p) =>
+      `.${p}-gval { position: absolute; font-size: 56px; color: #f2f3f7; white-space: nowrap; }`,
+    markup: (e, p, h) => {
+      const R = e.r || 310,
+        cx = R + 40,
+        cy = R + 40;
+      const pt = (a, rad) => [
+        cx + rad * Math.cos(Math.PI * (1 + a)),
+        cy + rad * Math.sin(Math.PI * (1 + a)),
+      ];
+      const arc = (rad) => {
+        const [x0, y0] = pt(0, rad),
+          [x1, y1] = pt(1, rad);
+        return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rad} ${rad} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      };
+      const ticks = Array.from({ length: 21 }, (_, k) => {
+        const a = Math.PI * (1 + k / 20),
+          r0 = R - 50,
+          r1 = R - (k % 5 ? 64 : 78);
+        return `<line x1="${(cx + r0 * Math.cos(a)).toFixed(1)}" y1="${(cy + r0 * Math.sin(a)).toFixed(1)}" x2="${(cx + r1 * Math.cos(a)).toFixed(1)}" y2="${(cy + r1 * Math.sin(a)).toFixed(1)}" stroke="#4a5068" stroke-width="${k % 5 ? 2 : 4}"/>`;
+      }).join("");
+      const id = `${p}-gg${e.__i}`;
+      return `<svg width="${2 * cx}" height="${cy + 70}" style="overflow:visible"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="0.5" stop-color="#ffc857"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
+        <path d="${arc(R)}" fill="none" stroke="#1e2232" stroke-width="54" stroke-linecap="round"/>
+        <path data-fill d="${arc(R)}" fill="none" stroke="url(#${id})" stroke-width="54" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+        ${ticks}
+        <text x="${cx - R}" y="${cy + 44}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.from || "NOISE")}</text>
+        <text x="${cx + R}" y="${cy + 44}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.to || "PROOF")}</text>
+        <g data-needle transform="translate(${cx} ${cy}) rotate(-90)"><path d="M-10 0 L0 -${R - 80} L10 0 Z" fill="#f2f3f7"/><circle r="22" fill="#f2f3f7"/><circle r="9" fill="#1e2232"/></g></svg>
+        ${e.showValue === false ? "" : `<div class="${p}-gval bebas" data-v style="left:${cx + R * 0.55}px;top:${cy - R * 0.95}px">0%</div>`}`;
+    },
+    setup: (node, e, c) => {
+      const R = e.r || 310,
+        cx = R + 40,
+        cy = R + 40;
+      const fill = node.querySelector("[data-fill]"),
+        needle = node.querySelector("[data-needle]"),
+        val = node.querySelector("[data-v]");
+      const until = c.T(e.until, c.tIn + 1.6);
+      return (t) => {
+        const k =
+          c.tw(t, c.tIn + 0.2, Math.max(c.tIn + 0.4, until), c.E.io3) *
+          (e.value / 100);
+        // a small settle wobble once it lands
+        const after = Math.max(0, t - until);
+        const wob =
+          t > until ? Math.sin(after * 9) * Math.exp(-after * 4) * 0.02 : 0;
+        fill.setAttribute("stroke-dashoffset", (100 - 100 * k).toFixed(2));
+        needle.setAttribute(
+          "transform",
+          `translate(${cx} ${cy}) rotate(${(-90 + 180 * (k + wob)).toFixed(2)})`,
+        );
+        if (val) val.textContent = `${Math.round(100 * k)}%`;
+      };
+    },
+  };
 
   // A grid of cartoon avatars (interviewees, users, a crowd), popping in one by one.
   const SKIN = [
@@ -821,7 +970,7 @@
           : e.style === "cta"
             ? `height:${size * 2.7}px;padding:0 ${size * 1.2}px;border-radius:${size * 1.35}px;background:linear-gradient(90deg, #c2410c, #be185d 55%, #6d28d9);color:#fff;font-size:${size * 1.25}px;font-weight:700;box-shadow:0 0 40px rgba(190,24,93,0.45)`
             : `height:${size * 2.1}px;padding:0 ${size * 0.9}px;border-radius:${size * 1.05}px;background:color-mix(in srgb, ${col} 14%, transparent);border:2px solid color-mix(in srgb, ${col} 70%, transparent);color:${col};font-size:${size}px;letter-spacing:0.14em`;
-      return `<div class="${p}-bd ${e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, size * 1.2) : ""}${h.esc(e.text)}</div>`;
+      return `<div class="${p}-bd ${e.font === "sans" ? "" : e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, size * 1.2) : ""}${h.esc(e.text)}</div>`;
     },
   };
 

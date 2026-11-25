@@ -41,6 +41,8 @@ const colorSchema = z.union([
     "gold",
     "paper",
     "warm",
+    /** The series' orange-pink-violet gradient (clipped type on text). */
+    "gradient",
   ]),
   z.string().regex(/^#[0-9a-fA-F]{6}$/),
 ]);
@@ -59,6 +61,25 @@ const base = {
   enter: z
     .enum(["fade", "rise", "pop", "slam", "slide", "left", "drop"])
     .optional(),
+  /** Glide to a new place (top-left, frame pixels), size or opacity on a beat; moves run in order. */
+  moves: z
+    .array(
+      z.object({
+        at: anchorSchema,
+        x: z.number().optional(),
+        y: z.number().optional(),
+        scale: z.number().min(0.05).max(5).optional(),
+        opacity: z.number().min(0).max(1).optional(),
+        dur: z.number().min(0.05).max(10).optional(),
+      }),
+    )
+    .max(8)
+    .optional(),
+  /** A short bump with a glow on a beat (or several). */
+  pulse: z.union([anchorSchema, z.array(anchorSchema).max(12)]).optional(),
+  pulseColor: z.string().max(10).optional(),
+  /** Bob gently up and down (true, or the height in pixels). */
+  float: z.union([z.boolean(), z.number().min(1).max(60)]).optional(),
 };
 
 const short = z.string().min(1).max(80);
@@ -71,6 +92,11 @@ export const elementSchema = z.discriminatedUnion("type", [
     h: z.number().min(100).max(1000).optional(),
     title: short.optional(),
     items: z.array(short).max(8).default([]),
+    /** Handwriting sizes and spacing, in pixels. */
+    titleSize: z.number().min(16).max(200).optional(),
+    itemSize: z.number().min(12).max(160).optional(),
+    itemTop: z.number().min(0).max(900).optional(),
+    itemGap: z.number().min(20).max(300).optional(),
     /** Rubber stamps slammed onto the note, each on its own beat. */
     stamps: z
       .array(
@@ -220,6 +246,8 @@ export const elementSchema = z.discriminatedUnion("type", [
           text: z.string().min(1).max(24),
           color: colorSchema.optional(),
           count: z.union([z.string().max(4), z.number()]).optional(),
+          /** When this row appears (default: in turn after the phone). */
+          at: anchorSchema.optional(),
         }),
       )
       .max(8)
@@ -236,6 +264,8 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("bars"),
+    /** false hides the numbers above the bars (e.g. when a stat shows the value). */
+    showValues: z.boolean().optional(),
     title: short.optional(),
     titleColor: colorSchema.optional(),
     w: z.number().min(200).max(1800).optional(),
@@ -285,6 +315,10 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("cards"),
+    /** Card titles in this colour (default: each card's colour). */
+    titleColor: colorSchema.optional(),
+    /** Size of the letter badge ("A", "B"), in pixels (default 64). */
+    letterSize: z.number().min(24).max(200).optional(),
     cols: z.number().int().min(1).max(6).optional(),
     w: z.number().min(150).max(1800).optional(),
     h: z.number().min(80).max(900).optional(),
@@ -301,6 +335,7 @@ export const elementSchema = z.discriminatedUnion("type", [
           icon: z.string().max(30).optional(),
           /** A big letter badge instead of an icon ("A", "B"). */
           letter: z.string().max(2).optional(),
+          titleColor: colorSchema.optional(),
           color: colorSchema.optional(),
           bullets: z.array(z.string().max(60)).max(8).optional(),
           x: z.number().optional(),
@@ -323,6 +358,14 @@ export const elementSchema = z.discriminatedUnion("type", [
     poolW: z.number().min(200).max(1900).optional(),
     /** Chips with no column fade away once sorting is done (default true). */
     fadeUnsorted: z.boolean().optional(),
+    /** "card": cream story cards with an optional sub line, instead of pills. */
+    chipStyle: z.enum(["pill", "card"]).optional(),
+    chipW: z.number().min(80).max(800).optional(),
+    chipGap: z.number().min(40).max(200).optional(),
+    /** Light one column up and dim the others. */
+    highlight: z
+      .object({ col: z.number().int().min(0), at: anchorSchema })
+      .optional(),
     columns: z
       .array(
         z.object({
@@ -339,6 +382,7 @@ export const elementSchema = z.discriminatedUnion("type", [
       .array(
         z.object({
           text: z.string().min(1).max(30),
+          sub: z.string().max(30).optional(),
           col: z.number().int().min(0).optional(),
           color: colorSchema.optional(),
           at: anchorSchema.optional(),
@@ -361,13 +405,33 @@ export const elementSchema = z.discriminatedUnion("type", [
           x: z.number(),
           y: z.number(),
           w: z.number().min(60).max(1800).optional(),
+          h: z.number().min(30).max(400).optional(),
           color: colorSchema.optional(),
           mono: z.boolean().optional(),
+          /** Big condensed type (Bebas) instead of mono. */
+          display: z.boolean().optional(),
+          size: z.number().min(10).max(120).optional(),
           at: anchorSchema.optional(),
         }),
       )
       .min(1)
       .max(40),
+    /** A dashed frame drawn around every box, with a label on its bottom edge. */
+    frame: z
+      .object({
+        label: z.string().max(40).optional(),
+        at: anchorSchema.optional(),
+        pad: z.number().min(0).max(200).optional(),
+      })
+      .optional(),
+    /** Padlocks snap onto every box at `at`; from `open` they open one by one and the box fills with the gradient. */
+    locks: z
+      .object({
+        at: anchorSchema.optional(),
+        open: anchorSchema.optional(),
+        step: z.number().min(0).max(2).optional(),
+      })
+      .optional(),
     links: z
       .array(
         z.object({
@@ -410,6 +474,22 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .min(1)
       .max(10),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("logo"),
+    size: z.number().min(16).max(600).optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("gauge"),
+    /** 0 to 100: where the needle lands. */
+    value: z.number().min(0).max(100),
+    r: z.number().min(60).max(600).optional(),
+    from: z.string().max(16).optional(),
+    to: z.string().max(16).optional(),
+    showValue: z.boolean().optional(),
+    until: anchorSchema.optional(),
   }),
   z.object({
     ...base,
@@ -548,6 +628,8 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("badge"),
+    /** "sans" for plain bold text instead of the mono label look. */
+    font: z.enum(["mono", "sans"]).optional(),
     text: z.string().min(1).max(60),
     style: z.enum(["pill", "circle", "cta"]).optional(),
     color: colorSchema.optional(),
@@ -612,6 +694,8 @@ export const composeSchema = z.object({
       /** night: the centre colour (navy, blue, violet, warm, green, rose, ink or #hex). */
       tint: z.string().max(10).optional(),
       grid: z.boolean().optional(),
+      /** desk: how dark the corner vignette is, 0 (none) to 1 (default). */
+      vignette: z.number().min(0).max(1).optional(),
       lines: z.boolean().optional(),
       glows: z
         .array(

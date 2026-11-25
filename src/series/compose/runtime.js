@@ -21,7 +21,13 @@
     paper: "#f2f3f7",
     warm: "#ffcf9a",
   };
-  const color = (c, fallback) => COLORS[c] || c || fallback;
+  // "gradient" is the series' orange-pink-violet: as text it is clipped type, elsewhere its pink.
+  const color = (c, fallback) =>
+    c === "gradient" ? "#ff5c8a" : COLORS[c] || c || fallback;
+  const ink = (c, fallback) =>
+    c === "gradient"
+      ? "background:linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);-webkit-background-clip:text;background-clip:text;color:transparent"
+      : `color:${color(c, fallback)}`;
 
   // ---------- backdrops ----------
   const SETS = {
@@ -95,7 +101,7 @@
     ) => `<div class="${p}-aside" style="width:${e.w || 380}px"><div class="${p}-ak mono" style="color:${color(e.color, "#ffcf9a")}">${esc(e.kicker || "")}</div><div class="${p}-at serif">${esc(e.text || "").replace(/\n/g, "<br>")}</div></div>
       ${e.arrow ? `<svg class="${p}-arrow" style="left:${e.arrow.x}px;top:${e.arrow.y}px" width="200" height="80" viewBox="0 0 200 80"><path d="M6 40 C60 10 120 70 186 38" fill="none" stroke="${color(e.color, "#ffcf9a")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="240" stroke-dashoffset="240"/><path d="M170 26 L188 38 L172 52" fill="none" stroke="${color(e.color, "#ffcf9a")}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}`,
     slam: (e, p) =>
-      `<div class="${p}-slam bebas" style="font-size:${e.size || 118}px;color:${color(e.color, "#ff5c6a")};border-color:${color(e.color, "#ff4d5e")};${e.w ? `width:${e.w}px;` : ""}">${esc(e.text)}</div>`,
+      `<div class="${p}-slam bebas" style="font-size:${e.size || 118}px;${ink(e.color, "#ff5c6a")};border-color:${color(e.color, "#ff4d5e")};${e.w ? `width:${e.w}px;` : ""}">${esc(e.text)}</div>`,
     roadmap: (
       e,
       p,
@@ -104,7 +110,7 @@
       <div class="${p}-rfill" style="left:${(e.x || 190) + 130}px;top:${(e.y || 712) + 43}px;width:${((e.steps || []).length - 1) * (e.gap || 320)}px"></div>
       ${(e.steps || []).map((s, i) => `<div class="${p}-rn" data-i="${i}" style="left:${(e.x || 190) + i * (e.gap || 320)}px;top:${e.y || 712}px"><div class="${p}-rg"></div><div class="${p}-rx"><span class="${p}-rk mono">0${i + 1}</span><span class="${p}-rw bebas">${esc(s)}</span></div></div>`).join("")}`,
     text: (e, p) =>
-      `<div class="${p}-text ${e.font === "serif" ? "serif" : e.font === "mono" ? "mono" : e.font === "hand" ? "hand" : "bebas"}" style="font-size:${e.size || 72}px;color:${color(e.color, "#f2f3f7")};${e.w ? `width:${e.w}px;` : ""}text-align:${e.align || "left"}">${esc(e.text || "").replace(/\n/g, "<br>")}</div>`,
+      `<div class="${p}-text ${e.font === "serif" ? "serif" : e.font === "mono" ? "mono" : e.font === "hand" ? "hand" : "bebas"}" style="font-size:${e.size || 72}px;${ink(e.color, "#f2f3f7")};${e.w ? `width:${e.w}px;` : ""}text-align:${e.align || "left"}">${esc(e.text || "").replace(/\n/g, "<br>")}</div>`,
   };
 
   // Plain code colouring for any C-like or Python snippet: keywords, calls, strings, comments.
@@ -174,6 +180,7 @@
   const HELP = {
     esc,
     color,
+    ink,
     icon: (k, px, sw) =>
       window.ICON
         ? ICON(k, px || 32, sw || 1.8) || ICON("post", px || 32, sw || 1.8)
@@ -406,6 +413,23 @@
             })
           : null;
 
+      // moves: glide to a new place, size or opacity on a beat (x, y are frame pixels)
+      const moves = (e.moves || []).map((m) => ({
+        t: T(m.at, 0),
+        dur: m.dur || 0.8,
+        x: m.x,
+        y: m.y,
+        scale: m.scale,
+        opacity: m.opacity,
+      }));
+      if (moves.some((m) => m.scale != null))
+        node.style.transformOrigin = "0 0";
+      const pulses = (
+        Array.isArray(e.pulse) ? e.pulse : e.pulse ? [e.pulse] : []
+      ).map((a) => T(a, 0));
+      const glowCol = color(e.pulseColor, "#ff5c8a");
+      const bob = e.float ? r() * 6.28 : 0;
+
       return (t) => {
         // visibility: in, out, and an optional return ("back")
         let a = tw(
@@ -418,6 +442,29 @@
         let vis = a * (1 - o);
         if (back != null && t >= back) vis = tw(t, back, back + 0.5, E.outExpo);
         let tf = baseT;
+        let mo = 1;
+        if (moves.length) {
+          let x = g.x,
+            y = g.y,
+            sc = 1;
+          moves.forEach((m) => {
+            const q = tw(t, m.t, m.t + m.dur, E.io3);
+            if (m.x != null) x += (m.x - x) * q;
+            if (m.y != null) y += (m.y - y) * q;
+            if (m.scale != null) sc += (m.scale - sc) * q;
+            if (m.opacity != null) mo += (m.opacity - mo) * q;
+          });
+          tf += ` translate(${(x - g.x).toFixed(1)}px,${(y - g.y).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+        }
+        if (e.float)
+          tf += ` translateY(${(Math.sin(t * 1.1 + bob) * (e.float === true ? 8 : e.float)).toFixed(1)}px)`;
+        let pk = 0;
+        pulses.forEach((p0) => {
+          pk = Math.max(pk, Math.sin(Math.PI * tw(t, p0, p0 + 0.5, E.lin)));
+        });
+        if (pk > 0) tf += ` scale(${(1 + 0.08 * pk).toFixed(4)})`;
+        node.style.filter =
+          pk > 0 ? `drop-shadow(0 0 ${(40 * pk).toFixed(0)}px ${glowCol})` : "";
         if (enter === "slide")
           tf += ` translateX(${((1 - a) * 700 + (back == null || t < back ? o * 760 : (1 - vis) * 700 - 80)).toFixed(1)}px)`;
         else if (enter === "rise")
@@ -436,6 +483,8 @@
           e.type === "note" || e.type === "icon-grid" || e.type === "roadmap"
             ? (e.type === "roadmap" ? vis : 1 - o).toFixed(3)
             : vis.toFixed(3);
+        if (mo !== 1)
+          node.style.opacity = (+node.style.opacity * mo).toFixed(3);
         node.style.transform =
           e.type === "roadmap"
             ? `translateY(${((1 - a) * 40).toFixed(1)}px)`
@@ -544,7 +593,10 @@
           0.08 * tw(t, 0, 1.2)
         ).toFixed(3);
       if (shade)
-        shade.style.opacity = (1 - 0.35 * push * (1 - pull)).toFixed(3);
+        shade.style.opacity = (
+          (1 - 0.35 * push * (1 - pull)) *
+          (spec.set && spec.set.vignette != null ? spec.set.vignette : 1)
+        ).toFixed(3);
       if (cup) cup.style.opacity = (1 - 0.85 * pull).toFixed(3);
       steams.forEach((st, i) => {
         const ph = (t * 0.35 + i / 3) % 1;

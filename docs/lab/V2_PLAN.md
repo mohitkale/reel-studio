@@ -366,3 +366,24 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   graveyard tiles are flatter and the code panel's status pill needs a check.
 - HyperFrames drops a scene root's id when it inlines the scene, so compose renders into a
   `#<id>-stage` child.
+
+### M2, slice 4: the compose element library and S1E01 from JSON
+
+- Parity polish on the cold open (tile colour, status pill, grid dimming, the grid label
+  above the vignette) and an optional uploaded cover on the thumbnail card (`data.image`).
+- Element library (`src/series/compose/elements.js`, plug-ins the runtime places and
+  times): title, kicker, quote, phone, bars (stacked, hidden values), stat, cards, board
+  (pool to columns, card chips, column highlight), diagram (links, frame, padlocks that open
+  into the gradient), browser, list, people, notes, line-chart, dots, timeline, receipt,
+  ticket, checklist, badge, gauge, logo, and wrappers for the kit's notification, app phone
+  screens, iceberg and skyline. Backdrops `night` (tinted, grid, lines, glows) and
+  `blueprint`. Any element can `moves` (glide, scale, fade on a beat), `pulse`, `float`, and
+  use the series gradient as a colour.
+- Score: `groove` moments and moments that run from one line to another (`toLine`).
+- All of S1E01 is JSON: `examples/series/glimpse-s1e01.json` (18 scenes, no scene code),
+  built scene by scene against the original render (frames compared at every spoken line).
+  Remaining differences are effects the library does not have yet: the s03 card flip and
+  pencil writing, s04 notes flying in, s05 scissors cut, s10 connectors with packets, s11
+  drafting intro and wire packets, s12 building with crane, s16 hub lines and light cone.
+- Tests: every element type must appear in a demo or the S1E01 episode, and no two elements
+  may define the same CSS class (two clashes were found that way).
