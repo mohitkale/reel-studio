@@ -63,7 +63,7 @@ Render tab shows the frames done, the frames per second and the time left.
 
 Frames are drawn with the graphics card when there is one, and each capture
 worker has its own Chrome. On a 32-second clip that halved frame capture against
-software drawing. Set `PRODUCER_BROWSER_GPU_MODE=software` or
+software drawing, and S1E02 (5:25 at 1080p) rendered in 14 minutes instead of 29. Set `PRODUCER_BROWSER_GPU_MODE=software` or
 `PRODUCER_ENABLE_BROWSER_POOL=true` to go back.
 
 Qualities:

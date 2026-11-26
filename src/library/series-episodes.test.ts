@@ -7,6 +7,7 @@ import {
   checkSeriesEpisode,
   estimateSeriesRenderLeft,
   SERIES_STAGE_SPAN,
+  seriesAfterCaptureSeconds,
   withStudioCover,
 } from "@/library/series-episodes";
 import { formatLeft, steadyEstimate } from "@/components/series/format";
@@ -125,25 +126,33 @@ describe("series render time left", () => {
     ).toBeNull();
   });
   it("extrapolates capture from the frames done so far, then encode and finish", () => {
-    // a quarter of the frames in 5 minutes: 15 more minutes of capture,
-    // encoding at 15% of the 20-minute capture, and 45 s to finish
+    // a quarter of S1E02's frames in 5 minutes: 15 more minutes of capture,
+    // then encoding and finishing by frame count (258 s for 9,738 frames)
+    const after = seriesAfterCaptureSeconds(9738, "standard");
+    expect(after).toBe(258);
+    expect(seriesAfterCaptureSeconds(9738, "preview")).toBe(132);
     const left = estimateSeriesRenderLeft(
-      { stage: "render", progress: 0.25, stageStartedAt: t0 },
+      {
+        stage: "render",
+        progress: 0.25,
+        stageStartedAt: t0,
+        afterCaptureSeconds: after,
+      },
       t0 + 300_000,
     )!;
-    expect(left).toBe(900 + 180 + 45);
-    // during encoding: what is left of 15% of the capture time
+    expect(left).toBe(900 + 258);
+    // a minute into encoding: the rest of it, then the finish
     expect(
       estimateSeriesRenderLeft(
         {
           stage: "encode",
           progress: 0,
           stageStartedAt: t0,
-          renderSeconds: 1500,
+          afterCaptureSeconds: after,
         },
         t0 + 60_000,
       ),
-    ).toBe(225 - 60 + 45);
+    ).toBe(258 - 15 - 60 + 15);
   });
   it("gives each stage its own part of the bar, in order", () => {
     let end = 0;
