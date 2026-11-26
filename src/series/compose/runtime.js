@@ -480,8 +480,9 @@
         if (back != null && t >= back && e.backScale)
           tf += ` scale(${e.backScale})`;
         node.style.opacity =
-          e.type === "note" || e.type === "icon-grid" || e.type === "roadmap"
-            ? (e.type === "roadmap" ? vis : 1 - o).toFixed(3)
+          // a note or icon grid with no `in` is on screen from the start; with one it fades in
+          (e.type === "note" || e.type === "icon-grid") && e.in == null
+            ? (1 - o).toFixed(3)
             : vis.toFixed(3);
         if (mo !== 1)
           node.style.opacity = (+node.style.opacity * mo).toFixed(3);
