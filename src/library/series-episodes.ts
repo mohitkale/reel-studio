@@ -1,0 +1,662 @@
+/**
+ * Series episodes in the studio: each one is a folder under media/series/<id>
+ * holding the episode JSON (the only input), an optional cover image, and the
+ * renders made from it. Renders run as durable `series_episode` production jobs
+ * on the worker, through the same path as `npm run series:render`.
+ */
+import { randomBytes } from "node:crypto";
+import { existsSync, promises as fs } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+import { episodeSchema, type SeriesEpisode } from "@/series/schema";
+import {
+  renderSeriesEpisode,
+  type SeriesRenderProgress,
+} from "@/library/series-render";
+import type { ClaimedProductionJob } from "@/production/jobs";
+import type { ProductionJobExecution } from "@/library/production-worker";
+import {
+  enqueueProductionJob,
+  getProductionJob,
+  upsertProductionJobStep,
+} from "@/library/repositories/production-jobs";
+import { createProgressWriter } from "@/library/progress-writer";
+import { ProviderError } from "@/providers/voice/types";
+
+export const SERIES_EPISODE_ID = /^ep_[a-z0-9]{10}$/;
+const ROOT = () => path.join(process.cwd(), "media", "series");
+const COVER_TYPES = [".jpg", ".jpeg", ".png", ".webp"] as const;
+
+export const seriesQualitySchema = z.enum(["draft", "standard", "high"]);
+
+export const seriesEpisodeJobInputSchema = z.object({
+  episodeId: z.string().regex(SERIES_EPISODE_ID),
+  quality: seriesQualitySchema.default("standard"),
+  /** The episode exactly as it was when the render was asked for. */
+  episode: z.unknown(),
+});
+
+const metaSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  /** The cover image file in the episode folder, if one was set. */
+  cover: z.string().nullable().default(null),
+  renders: z
+    .array(
+      z.object({
+        jobId: z.string(),
+        quality: seriesQualitySchema,
+        createdAt: z.string(),
+      }),
+    )
+    .default([]),
+});
+type Meta = z.infer<typeof metaSchema>;
+
+export interface SeriesIssue {
+  path: string;
+  message: string;
+}
+
+export interface SeriesEpisodeStats {
+  scenes: number;
+  lines: number;
+  words: number;
+  elements: number;
+  /** A rough length from the word count; the real one comes from the voice. */
+  estimatedSeconds: number;
+  formats: Record<string, number>;
+}
+
+export interface SeriesCheck {
+  ok: boolean;
+  issues: SeriesIssue[];
+  /** Things that render, but probably not as meant (a cue word not in its line). */
+  warnings: SeriesIssue[];
+  stats?: SeriesEpisodeStats;
+  episode?: SeriesEpisode;
+}
+
+function notFound(): never {
+  throw new ProviderError("Series episode not found", 404);
+}
+
+function dirOf(id: string): string {
+  if (!SERIES_EPISODE_ID.test(id)) notFound();
+  return path.join(ROOT(), id);
+}
+
+/** The public URL of a file in an episode folder (served by /media). */
+export function seriesMediaUrl(id: string, file: string): string {
+  return `/media/series/${id}/${file.split(path.sep).join("/")}`;
+}
+
+function stats(episode: SeriesEpisode): SeriesEpisodeStats {
+  const formats: Record<string, number> = {};
+  let lines = 0;
+  let words = 0;
+  let elements = 0;
+  let seconds = 0;
+  for (const scene of episode.scenes) {
+    formats[scene.format] = (formats[scene.format] ?? 0) + 1;
+    lines += scene.lines.length;
+    const w = scene.lines
+      .map((l) => (l.say ?? l.text).split(/\s+/).filter(Boolean).length)
+      .reduce((a, b) => a + b, 0);
+    words += w;
+    elements += scene.compose?.elements.length ?? 0;
+    // About 3 words a second at the series pace, plus the pauses around lines (within ~5% of the real voice).
+    seconds +=
+      (scene.lines.length ? scene.lead : 0) +
+      scene.tail +
+      w / (3 * episode.voice.speed) +
+      Math.max(0, scene.lines.length - 1) * 0.2;
+  }
+  return {
+    scenes: episode.scenes.length,
+    lines,
+    words,
+    elements,
+    estimatedSeconds: Math.round(seconds),
+    formats,
+  };
+}
+
+/**
+ * Cues that point at a spoken line or word the scene does not have. The
+ * runtime falls back (to the line's start, or the element's default time), so
+ * they render, just not on the intended beat.
+ */
+function cueWarnings(episode: SeriesEpisode): SeriesIssue[] {
+  const out: SeriesIssue[] = [];
+  episode.scenes.forEach((scene, n) => {
+    const walk = (v: unknown, at: string) => {
+      if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${at}.${i}`));
+      if (typeof v !== "object" || v === null) return;
+      const o = v as Record<string, unknown>;
+      if (typeof o.line === "number" && Number.isInteger(o.line)) {
+        const line = scene.lines[o.line];
+        if (!line)
+          out.push({
+            path: at,
+            message: `Scene ${scene.id}: a cue points at line ${o.line}, but the scene has ${scene.lines.length} line(s) (numbered from 0)`,
+          });
+        else if (typeof o.word === "string" && !line.text.includes(o.word))
+          out.push({
+            path: `${at}.word`,
+            message: `Scene ${scene.id}: "${o.word}" is not in line ${o.line} ("${line.text.slice(0, 60)}${line.text.length > 60 ? "…" : ""}"); the cue falls back to the line's start`,
+          });
+      }
+      for (const [k, x] of Object.entries(o)) walk(x, `${at}.${k}`);
+    };
+    walk(scene.compose, `scenes.${n}.compose`);
+    walk(scene.sfx, `scenes.${n}.sfx`);
+  });
+  return out.slice(0, 50);
+}
+
+/**
+ * Check an episode the way a render would read it. The studio takes JSON only:
+ * no custom (hand-written HTML) scenes, and a cover image comes from the cover
+ * upload, not from a file path in the JSON.
+ */
+export function checkSeriesEpisode(input: unknown): SeriesCheck {
+  const parsed = episodeSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      warnings: [],
+      issues: parsed.error.issues.slice(0, 50).map((i) => ({
+        path: i.path.join("."),
+        message: i.message,
+      })),
+    };
+  const episode = parsed.data;
+  const issues: SeriesIssue[] = [];
+  episode.scenes.forEach((scene, n) => {
+    if (scene.format === "custom")
+      issues.push({
+        path: `scenes.${n}.format`,
+        message: `Scene ${scene.id}: custom scenes need a hand-written HTML file; studio episodes are JSON only. Use "compose".`,
+      });
+    if (scene.format === "thumb" && scene.data.image !== undefined)
+      issues.push({
+        path: `scenes.${n}.data.image`,
+        message: `Scene ${scene.id}: set the cover with the cover upload instead of a file path.`,
+      });
+  });
+  return {
+    ok: !issues.length,
+    issues,
+    warnings: cueWarnings(episode),
+    stats: stats(episode),
+    episode,
+  };
+}
+
+async function readMeta(id: string): Promise<Meta> {
+  try {
+    return metaSchema.parse(
+      JSON.parse(await fs.readFile(path.join(dirOf(id), "meta.json"), "utf8")),
+    );
+  } catch (error) {
+    if (error instanceof ProviderError) throw error;
+    notFound();
+  }
+}
+
+async function writeMeta(meta: Meta): Promise<void> {
+  const file = path.join(dirOf(meta.id), "meta.json");
+  await fs.writeFile(`${file}.tmp`, JSON.stringify(meta, null, 2));
+  await fs.rename(`${file}.tmp`, file);
+}
+
+function nameOf(input: unknown, fallback: string): string {
+  const mark = (input as { episode?: { mark?: unknown } })?.episode?.mark;
+  return (typeof mark === "string" && mark.trim()) || fallback;
+}
+
+export interface SeriesEpisodeSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  coverUrl: string | null;
+  scenes: number;
+  estimatedSeconds: number | null;
+  valid: boolean;
+  latestVideoUrl: string | null;
+  latestThumbnailUrl: string | null;
+}
+
+export interface SeriesRenderView {
+  jobId: string;
+  quality: "draft" | "standard" | "high";
+  createdAt: string;
+  state: string;
+  stage: SeriesRenderProgress["stage"] | null;
+  /** 0..100 over the whole render. */
+  percent: number;
+  error: string | null;
+  videoUrl: string | null;
+  thumbnailUrl: string | null;
+  contactSheetUrl: string | null;
+  seconds: number | null;
+  durationSeconds: number | null;
+}
+
+/** How far through the whole render each stage starts, and how much it weighs. */
+const STAGE_SPAN: Record<SeriesRenderProgress["stage"], [number, number]> = {
+  voice: [0, 12],
+  score: [12, 3],
+  build: [15, 2],
+  render: [17, 80],
+  finish: [97, 3],
+};
+
+const detailSchema = z.object({
+  stage: z.enum(["voice", "score", "build", "render", "finish"]).optional(),
+  progress: z.number().optional(),
+  message: z.string().optional(),
+  video: z.string().optional(),
+  thumbnail: z.string().optional(),
+  contactSheet: z.string().optional(),
+  seconds: z.number().optional(),
+  durationSeconds: z.number().optional(),
+});
+
+async function renderView(
+  id: string,
+  r: Meta["renders"][number],
+): Promise<SeriesRenderView> {
+  const job = await getProductionJob(r.jobId);
+  const step = job?.steps.find((s) => s.key === "render_export");
+  const parsed = detailSchema.safeParse(
+    step?.detailJson ? JSON.parse(step.detailJson) : {},
+  );
+  const d = parsed.success ? parsed.data : {};
+  const span = d.stage ? STAGE_SPAN[d.stage] : null;
+  const done = job?.state === "succeeded";
+  const file = (f?: string) =>
+    f && existsSync(path.join(dirOf(id), f)) ? seriesMediaUrl(id, f) : null;
+  return {
+    jobId: r.jobId,
+    quality: r.quality,
+    createdAt: r.createdAt,
+    state: job?.state ?? "missing",
+    stage: d.stage ?? null,
+    percent: done
+      ? 100
+      : span
+        ? Math.round(span[0] + span[1] * (d.progress ?? 0))
+        : 0,
+    error: job?.error ?? null,
+    videoUrl: done ? file(d.video) : null,
+    thumbnailUrl: done ? file(d.thumbnail) : null,
+    contactSheetUrl: done ? file(d.contactSheet) : null,
+    seconds: d.seconds ?? null,
+    durationSeconds: d.durationSeconds ?? null,
+  };
+}
+
+export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
+  let ids: string[] = [];
+  try {
+    ids = (await fs.readdir(ROOT())).filter((d) => SERIES_EPISODE_ID.test(d));
+  } catch {
+    return [];
+  }
+  const rows = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const meta = await readMeta(id);
+        const raw = JSON.parse(
+          await fs.readFile(path.join(dirOf(id), "episode.json"), "utf8"),
+        );
+        const check = checkSeriesEpisode(raw);
+        let latest: SeriesRenderView | undefined;
+        for (const r of [...meta.renders].reverse()) {
+          const view = await renderView(id, r);
+          if (view.videoUrl) {
+            latest = view;
+            break;
+          }
+        }
+        return {
+          id,
+          name: meta.name,
+          createdAt: meta.createdAt,
+          updatedAt: meta.updatedAt,
+          coverUrl: meta.cover ? seriesMediaUrl(id, meta.cover) : null,
+          scenes: Array.isArray(raw?.scenes) ? raw.scenes.length : 0,
+          estimatedSeconds: check.stats?.estimatedSeconds ?? null,
+          valid: check.ok,
+          latestVideoUrl: latest?.videoUrl ?? null,
+          latestThumbnailUrl: latest?.thumbnailUrl ?? null,
+        } satisfies SeriesEpisodeSummary;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return rows
+    .filter((r): r is SeriesEpisodeSummary => r !== null)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export interface SeriesEpisodeDetail extends SeriesCheck {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  coverUrl: string | null;
+  /** The JSON exactly as saved. */
+  json: unknown;
+  renders: SeriesRenderView[];
+}
+
+export async function getSeriesEpisode(
+  id: string,
+): Promise<SeriesEpisodeDetail> {
+  const meta = await readMeta(id);
+  const json = JSON.parse(
+    await fs.readFile(path.join(dirOf(id), "episode.json"), "utf8"),
+  );
+  const check = checkSeriesEpisode(json);
+  const renders = await Promise.all(
+    [...meta.renders].reverse().map((r) => renderView(id, r)),
+  );
+  return {
+    id,
+    name: meta.name,
+    createdAt: meta.createdAt,
+    updatedAt: meta.updatedAt,
+    coverUrl: meta.cover ? seriesMediaUrl(id, meta.cover) : null,
+    json,
+    ok: check.ok,
+    issues: check.issues,
+    warnings: check.warnings,
+    stats: check.stats,
+    renders,
+  };
+}
+
+/**
+ * Save a new episode. Invalid JSON is saved too (so work in progress is never
+ * lost), but the response lists its issues and it cannot be rendered.
+ */
+export async function createSeriesEpisode(input: {
+  episode: unknown;
+  name?: string;
+}): Promise<SeriesEpisodeDetail> {
+  const id = `ep_${randomBytes(8).toString("hex").slice(0, 10)}`;
+  const dir = dirOf(id);
+  await fs.mkdir(dir, { recursive: true });
+  const now = new Date().toISOString();
+  await fs.writeFile(
+    path.join(dir, "episode.json"),
+    JSON.stringify(input.episode, null, 2),
+  );
+  await writeMeta({
+    id,
+    name: input.name?.trim() || nameOf(input.episode, "Untitled episode"),
+    createdAt: now,
+    updatedAt: now,
+    cover: null,
+    renders: [],
+  });
+  return getSeriesEpisode(id);
+}
+
+export async function updateSeriesEpisode(
+  id: string,
+  input: { episode?: unknown; name?: string },
+): Promise<SeriesEpisodeDetail> {
+  const meta = await readMeta(id);
+  if (input.episode !== undefined) {
+    const file = path.join(dirOf(id), "episode.json");
+    await fs.writeFile(`${file}.tmp`, JSON.stringify(input.episode, null, 2));
+    await fs.rename(`${file}.tmp`, file);
+  }
+  await writeMeta({
+    ...meta,
+    name: input.name?.trim() || meta.name,
+    updatedAt: new Date().toISOString(),
+  });
+  return getSeriesEpisode(id);
+}
+
+export async function deleteSeriesEpisode(id: string): Promise<void> {
+  await readMeta(id);
+  await fs.rm(dirOf(id), { recursive: true, force: true });
+}
+
+/** Set (or clear, with null) the episode's cover image: it replaces the thumbnail card as frame 0. */
+export async function setSeriesCover(
+  id: string,
+  image: { bytes: Buffer; ext: string } | null,
+): Promise<SeriesEpisodeDetail> {
+  const meta = await readMeta(id);
+  const dir = dirOf(id);
+  if (meta.cover) await fs.rm(path.join(dir, meta.cover), { force: true });
+  let cover: string | null = null;
+  if (image) {
+    const ext = image.ext.toLowerCase();
+    if (!(COVER_TYPES as readonly string[]).includes(ext))
+      throw new ProviderError(
+        "The cover must be a .jpg, .png or .webp image",
+        400,
+      );
+    if (image.bytes.length > 15 * 1024 * 1024)
+      throw new ProviderError("The cover image is larger than 15 MB", 400);
+    // A new name each time, so browsers do not show the old cover from cache.
+    cover = `cover-${Date.now().toString(36)}${ext}`;
+    await fs.writeFile(path.join(dir, cover), image.bytes);
+  }
+  await writeMeta({ ...meta, cover, updatedAt: new Date().toISOString() });
+  return getSeriesEpisode(id);
+}
+
+/** The episode as it renders: the uploaded cover goes on the thumbnail card (added when missing). */
+export function withStudioCover(
+  episode: SeriesEpisode,
+  cover: string | null,
+): SeriesEpisode {
+  if (!cover) return episode;
+  const scenes = [...episode.scenes];
+  if (scenes[0]?.format === "thumb")
+    scenes[0] = { ...scenes[0], data: { ...scenes[0].data, image: cover } };
+  else if (!scenes.some((s) => s.id === "s00"))
+    scenes.unshift({
+      id: "s00",
+      slug: "cover",
+      format: "thumb",
+      data: { image: cover },
+      lead: 0,
+      tail: 1.6,
+      lines: [],
+      sfx: [],
+    });
+  return { ...episode, scenes };
+}
+
+/** Queue a render of the episode as it is saved now. */
+export async function submitSeriesRender(
+  id: string,
+  quality: "draft" | "standard" | "high" = "standard",
+): Promise<SeriesRenderView> {
+  const meta = await readMeta(id);
+  const json = JSON.parse(
+    await fs.readFile(path.join(dirOf(id), "episode.json"), "utf8"),
+  );
+  const check = checkSeriesEpisode(json);
+  if (!check.ok)
+    throw new ProviderError(
+      `The episode has ${check.issues.length} issue(s) to fix before it can render: ${check.issues
+        .slice(0, 3)
+        .map((i) => `${i.path}: ${i.message}`)
+        .join("; ")}`,
+      400,
+    );
+  const busy = await Promise.all(
+    meta.renders.map((r) => getProductionJob(r.jobId)),
+  );
+  if (busy.some((j) => j && ["queued", "running"].includes(j.state)))
+    throw new ProviderError(
+      "This episode is already rendering; wait for it or cancel it first",
+      409,
+    );
+  const job = await enqueueProductionJob({
+    kind: "series_episode",
+    idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,
+    inputSnapshot: { episodeId: id, quality, episode: json },
+  });
+  const entry = { jobId: job.id, quality, createdAt: new Date().toISOString() };
+  // Re-read: the cover may have changed while the job was being queued.
+  const latest = await readMeta(id);
+  await writeMeta({
+    ...latest,
+    renders: [...latest.renders, entry].slice(-20),
+  });
+  return renderView(id, entry);
+}
+
+export async function getSeriesRender(
+  id: string,
+  jobId: string,
+): Promise<SeriesRenderView> {
+  const meta = await readMeta(id);
+  const entry = meta.renders.find((r) => r.jobId === jobId);
+  if (!entry) throw new ProviderError("Render not found", 404);
+  return renderView(id, entry);
+}
+
+/** The worker side of a series render: voice, score, build, export, thumbnail and contact sheet. */
+export async function executeSeriesEpisodeJob(
+  job: ClaimedProductionJob,
+  context: ProductionJobExecution,
+): Promise<void> {
+  const input = seriesEpisodeJobInputSchema.parse(job.inputSnapshot);
+  const dir = dirOf(input.episodeId);
+  const meta = await readMeta(input.episodeId);
+  const check = checkSeriesEpisode(input.episode);
+  if (!check.ok || !check.episode)
+    throw new Error(
+      `The episode is not valid: ${check.issues.map((i) => i.message).join("; ")}`,
+    );
+  const episode = withStudioCover(
+    check.episode,
+    meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
+  );
+  const writer = createProgressWriter<SeriesRenderProgress>((p) =>
+    upsertProductionJobStep(job.id, "render_export", {
+      state: "running",
+      progress:
+        (STAGE_SPAN[p.stage][0] + STAGE_SPAN[p.stage][1] * p.progress) / 100,
+      detail: p,
+      leaseOwner: job.leaseOwner,
+    }),
+  );
+  let stage = "";
+  const projectDir = path.join(dir, "work", job.id);
+  const out = path.join(dir, "renders", `${job.id}.mp4`);
+  try {
+    const done = await renderSeriesEpisode({
+      episode,
+      episodeDir: dir,
+      projectDir,
+      out,
+      quality: input.quality,
+      signal: context.signal,
+      onProgress: (p) => {
+        context.signal.throwIfAborted();
+        writer.push(p, p.stage !== stage);
+        stage = p.stage;
+      },
+    });
+    await writer.flush();
+    await writer.stop();
+    const rel = (f?: string) => (f ? path.relative(dir, f) : undefined);
+    await upsertProductionJobStep(job.id, "render_export", {
+      state: "succeeded",
+      progress: 1,
+      detail: {
+        stage: "finish",
+        progress: 1,
+        video: rel(done.video),
+        thumbnail: rel(done.thumbnail),
+        contactSheet: rel(done.contactSheet),
+        seconds: Math.round(done.seconds),
+        durationSeconds: Math.round(done.timeline.total * 10) / 10,
+      },
+      leaseOwner: job.leaseOwner,
+    });
+  } catch (error) {
+    // A failed or canceled render leaves no half-written video behind.
+    const base = out.replace(/\.mp4$/i, "");
+    await Promise.all(
+      [out, `${out}.mux.mp4`, `${base}.thumbnail.jpg`, `${base}.sheet.jpg`].map(
+        (f) => fs.rm(f, { force: true }),
+      ),
+    );
+    throw error;
+  } finally {
+    // The finished video keeps its own copy of everything; the build folder can go.
+    await fs.rm(projectDir, { recursive: true, force: true }).catch(() => {});
+    // ...and the work folder itself once no other build is in it.
+    await fs.rmdir(path.dirname(projectDir)).catch(() => {});
+    await writer.stop();
+  }
+}
+
+const EXAMPLES_DIR = () => path.join(process.cwd(), "examples", "series");
+
+export interface SeriesExample {
+  id: string;
+  name: string;
+  scenes: number;
+}
+
+/** The episode examples that ship with the studio (examples/series), to start from. */
+export async function listSeriesExamples(): Promise<SeriesExample[]> {
+  let files: string[] = [];
+  try {
+    files = (await fs.readdir(EXAMPLES_DIR())).filter((f) =>
+      f.endsWith(".json"),
+    );
+  } catch {
+    return [];
+  }
+  const rows = await Promise.all(
+    files.map(async (f) => {
+      try {
+        const json = JSON.parse(
+          await fs.readFile(path.join(EXAMPLES_DIR(), f), "utf8"),
+        );
+        if (json?.kind !== "series-episode") return null;
+        return {
+          id: f.replace(/\.json$/, ""),
+          name: nameOf(json, f),
+          scenes: Array.isArray(json.scenes) ? json.scenes.length : 0,
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return rows
+    .filter((r): r is SeriesExample => r !== null)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export async function readSeriesExample(id: string): Promise<unknown> {
+  const examples = await listSeriesExamples();
+  if (!examples.some((e) => e.id === id))
+    throw new ProviderError(`No series example called "${id}"`, 404);
+  return JSON.parse(
+    await fs.readFile(path.join(EXAMPLES_DIR(), `${id}.json`), "utf8"),
+  );
+}

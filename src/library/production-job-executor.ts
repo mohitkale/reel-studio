@@ -8,6 +8,7 @@ import {
 } from "@/library/audio-production-orchestrator";
 
 import { executeEditorVoiceJob } from "@/library/editor-jobs";
+import { executeSeriesEpisodeJob } from "@/library/series-episodes";
 
 export async function executeProductionJob(
   job: ClaimedProductionJob,
@@ -19,5 +20,7 @@ export async function executeProductionJob(
     return executeAudiogramProductionJob(job, context);
   if (job.kind === "audio") return executeAudioProductionJob(job, context);
   if (job.kind === "podcast") return executePodcastProductionJob(job, context);
+  if (job.kind === "series_episode")
+    return executeSeriesEpisodeJob(job, context);
   throw new Error(`Unsupported production kind: ${job.kind}`);
 }

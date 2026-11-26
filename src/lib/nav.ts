@@ -10,6 +10,7 @@ import {
   Settings,
   Sparkles,
   Film,
+  Tv,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +69,12 @@ export const proNavItems: NavItem[] = [
   create,
   library,
   podcasts,
+  {
+    title: "Series",
+    href: "/series",
+    icon: Tv,
+    description: "Whole episodes from one JSON file",
+  },
   {
     title: "Voiceovers",
     href: "/voiceovers",

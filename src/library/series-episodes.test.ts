@@ -1,0 +1,102 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import { episodeSchema } from "@/series/schema";
+import { checkSeriesEpisode, withStudioCover } from "@/library/series-episodes";
+
+const example = (name: string) =>
+  JSON.parse(readFileSync(`examples/series/${name}.json`, "utf8")) as Record<
+    string,
+    unknown
+  > & { scenes: Array<Record<string, unknown>> };
+
+describe("series episode check", () => {
+  it("passes every bundled example episode with no warnings", () => {
+    for (const name of [
+      "glimpse-elements-demo",
+      "glimpse-elements-demo-2",
+      "glimpse-s1e01",
+      "glimpse-s1e02",
+    ]) {
+      const check = checkSeriesEpisode(example(name));
+      expect(check.issues, name).toEqual([]);
+      expect(check.warnings, name).toEqual([]);
+      expect(check.ok).toBe(true);
+    }
+  });
+
+  it("estimates an episode's length within 5% of the voiced one", () => {
+    // S1E01 voices to 362.2 s and S1E02's original runs 323 s (+1.6 s thumbnail).
+    const e1 = checkSeriesEpisode(example("glimpse-s1e01")).stats!;
+    const e2 = checkSeriesEpisode(example("glimpse-s1e02")).stats!;
+    expect(Math.abs(e1.estimatedSeconds / 362.2 - 1)).toBeLessThan(0.05);
+    expect(Math.abs(e2.estimatedSeconds / 324.6 - 1)).toBeLessThan(0.05);
+    expect(e2.scenes).toBe(19);
+    expect(e2.formats).toMatchObject({ thumb: 1, sting: 1, end: 1 });
+  });
+
+  it("reports schema problems with their JSON path", () => {
+    const ep = example("glimpse-elements-demo");
+    ep.scenes[1]!.id = "intro";
+    const check = checkSeriesEpisode(ep);
+    expect(check.ok).toBe(false);
+    expect(check.issues.some((i) => i.path === "scenes.1.id")).toBe(true);
+  });
+
+  it("refuses hand-written HTML scenes and cover paths in the JSON", () => {
+    const ep = example("glimpse-elements-demo");
+    ep.scenes.push({
+      id: "s40",
+      slug: "custom",
+      format: "custom",
+      src: "../../secret.html",
+    });
+    ep.scenes[0]!.data = { lines: ["A"], image: "C:/Users/someone/photo.jpg" };
+    const check = checkSeriesEpisode(ep);
+    expect(check.ok).toBe(false);
+    expect(check.issues.map((i) => i.path)).toEqual(
+      expect.arrayContaining([
+        `scenes.${ep.scenes.length - 1}.format`,
+        "scenes.0.data.image",
+      ]),
+    );
+  });
+
+  it("warns about cues that point at a missing line or word", () => {
+    const ep = example("glimpse-elements-demo");
+    const n = ep.scenes.findIndex((s) => s.format === "compose");
+    const scene = ep.scenes[n] as {
+      compose: { elements: Array<Record<string, unknown>> };
+    };
+    scene.compose.elements[0]!.in = { line: 0, word: "zebra" };
+    scene.compose.elements[0]!.out = { line: 30 };
+    const check = checkSeriesEpisode(ep);
+    expect(check.ok).toBe(true);
+    expect(check.warnings.map((w) => w.path)).toEqual([
+      `scenes.${n}.compose.elements.0.in.word`,
+      `scenes.${n}.compose.elements.0.out`,
+    ]);
+  });
+});
+
+describe("series cover", () => {
+  it("puts the cover on the thumbnail card, or adds a card for it", () => {
+    const withThumb = episodeSchema.parse(example("glimpse-elements-demo"));
+    const covered = withStudioCover(withThumb, "cover-1.jpg");
+    expect(covered.scenes[0]!.format).toBe("thumb");
+    expect(covered.scenes[0]!.data.image).toBe("cover-1.jpg");
+    expect(covered.scenes).toHaveLength(withThumb.scenes.length);
+
+    const raw = example("glimpse-elements-demo");
+    raw.scenes = raw.scenes.filter((s) => s.format !== "thumb");
+    const noThumb = episodeSchema.parse(raw);
+    const added = withStudioCover(noThumb, "cover-1.jpg");
+    expect(added.scenes[0]).toMatchObject({
+      id: "s00",
+      format: "thumb",
+      data: { image: "cover-1.jpg" },
+    });
+    expect(withStudioCover(noThumb, null)).toBe(noThumb);
+  });
+});

@@ -402,3 +402,18 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   and reports text that overflows, straddles another element's edge, shows through a
   see-through box, or overlaps other text (deliberate overlays are marked `overlay`). All of
   S1E01 passes.
+
+### M2, slice 6: S1E02 from JSON, and series episodes in the studio and over MCP
+
+- `examples/series/glimpse-s1e02.json` is all of S1E02 (19 scenes, 388 elements), written from
+  the original episode with the existing element library; every scene passes the schema and the
+  text check. Its estimated length is 5:25 against the original's 5:23.
+- Step 5 (editor + MCP) is in: a **Series** page (`/series`, `/series/[id]`) to create an
+  episode from pasted or uploaded JSON or an example, edit scenes (narration, pauses, mood, SFX,
+  visuals), episode settings (mark, voice, volumes, HUD, music moments), the cover image, and the
+  raw JSON, with a live check (issues block a render, warnings such as a cue word missing from
+  its line do not). Renders run as `series_episode` production jobs on the worker, with progress,
+  cancel, the video, its thumbnail and a contact sheet. MCP has four default tools
+  (`get_series_episode`, `save_series_episode`, `set_series_cover`, `render_series_episode`) and
+  the resources `reel://series/guide`, `reel://series/schema`, `reel://series/example`. The CLI
+  and the job share `src/library/series-render.ts`. Guide: `docs/SERIES.md`.

@@ -1,0 +1,230 @@
+# Series episodes
+
+A series episode is one JSON file. Reel Studio turns it into a finished video on
+your computer: Kokoro voice, every scene, captions, music, sound effects, the
+thumbnail and the MP4. No AI runs at render time and nothing leaves the machine.
+The same JSON always gives the same video.
+
+The bundled examples are in `examples/series/`:
+
+- `glimpse-elements-demo.json` and `glimpse-elements-demo-2.json`: short demos of
+  every element type.
+- `glimpse-s1e01.json` and `glimpse-s1e02.json`: two full Glimpse episodes.
+
+## Three ways to make one
+
+**Dashboard.** Open **Series** (in the Pro menu, or from Create: "make a series
+episode from JSON"):
+
+1. **New episode**: paste or upload your JSON, or start from an example.
+2. Edit it:
+   - **Scenes**: narration lines, pauses, music mood, sound effects and each
+     scene's visuals.
+   - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
+     counters, music moments and an optional cover image.
+   - **JSON**: the whole file, to paste, load or download.
+3. The bar above the tabs checks the episode as you type and shows its estimated
+   length.
+4. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
+   contact sheet (one frame per scene) appear on the Render tab. You can leave
+   the page while it renders.
+
+**Claude, over MCP.** The default toolset has these tools:
+
+| Tool                    | What it does                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `get_series_episode`    | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                   |
+| `save_series_episode`   | Create or replace an episode, or start from an example. `checkOnly` validates without saving                        |
+| `set_series_cover`      | Set or clear the cover image from a file on this computer                                                           |
+| `render_series_episode` | Start a render. With `jobId`: its progress, then its links and the contact sheet image to review. `cancel` stops it |
+
+Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
+JSON Schema) and `reel://series/example` first. Ask for example: "write a
+40-second Glimpse episode about passkeys and render a draft".
+
+**Command line:**
+
+```
+npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4
+```
+
+Add `--build-only --project out/ep02` to voice and build the scenes without
+making a video. Then:
+
+- `npm run series:text-check -- out/ep02` finds text that is outside its box or
+  overlapping.
+- `npx hyperframes preview out/ep02` lets you scrub the episode in a browser.
+
+## How long a render takes
+
+The voice is cached per line, so a second render only re-voices the lines that
+changed. On an ordinary laptop CPU:
+
+- A 40-second draft takes a few minutes.
+- A 5–6 minute episode takes about 30–45 minutes at standard quality.
+
+`draft` renders at half size, which is good for checking timing. `high` uses the
+best encode.
+
+## The episode file
+
+```json
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S1 · E02 · Three Apps, One Product",
+    "markFrom": "s02",
+    "markTo": "s16",
+    "noCaps": ["s18"],
+    "hud": [
+      {
+        "label": "DAY",
+        "keys": [
+          ["s02", 32],
+          ["s04", 33]
+        ]
+      }
+    ]
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": { "bpm": 100, "moments": [] },
+  "scenes": []
+}
+```
+
+Episode fields:
+
+- **`episode.mark`** is the small series mark at the top left, shown from
+  `markFrom` to `markTo`.
+- **`noCaps`** lists scenes without captions.
+- **`hud`** holds up to four counters at the top right. Each key is
+  `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count
+  up between keys.
+- **`voice`** is any Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
+  `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
+- **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
+  `moments` are story beats over the scene moods:
+  - `drone`, `riser`, `braam`, `motif` (styles `box`, `broken`, `low`, `big`)
+    and `groove`.
+  - Each is placed by `scene`, optional `line`, `from` (`start` or `end`) and
+    `offset`.
+  - It lasts `length` seconds, or until `toLine` (plus `toOffset`).
+
+### Scenes
+
+Every scene has these fields:
+
+- **`id`** runs `s00`, `s01` and so on, and must be unique.
+- **`slug`** is a short name.
+- **`format`**:
+  - `thumb`: the thumbnail card, frame 0.
+  - `sting`: the series opener.
+  - `compose`: a scene built from elements.
+  - `end`: the closing card.
+- **`lines`** is the narration. Each `text` becomes a caption; use `say` for a
+  different pronunciation.
+- **`lead`** and **`tail`** are the seconds of silence before the first line and
+  after the last.
+- **`mood`** sets the music for the scene: `level` 0–3 for the groove,
+  `progression` (`Am`, `warm` or `dark`) and `pad`.
+- **`sfx`** holds the sound effects. Each one is either
+  `[seconds, type, gain, duration]` or `{ "line": 1, "word": "button", "type": "pop" }`.
+  - Types: `whoosh`, `swoosh-down`, `pop`, `notif`, `stamp`, `cash`, `flip`,
+    `impact`, `bell`, `chime`, `type`.
+- **`data`** fills the `thumb`, `sting` and `end` cards:
+  - thumb: `lines`, `highlight`, `kicker`, `badge`, `expression`, `icon`.
+  - sting: `kicker`, `sub`.
+  - end: `by`, `note`.
+- **`compose`** holds the visuals of a `compose` scene (below).
+
+The studio takes JSON only, so `custom` scenes (hand-written HTML files) are
+refused. A cover image is set with the cover upload: on the dashboard, or with
+`set_series_cover`. It replaces the thumbnail card as frame 0 and as the exported
+thumbnail. When the episode has no thumbnail card, one is added for the cover.
+
+### Compose scenes
+
+```json
+"compose": {
+  "set": { "type": "night", "tint": "violet", "grid": true },
+  "camera": [{ "zoom": 1 }, { "at": { "line": 2 }, "zoom": 1.3, "focus": [960, 500] }],
+  "elements": [
+    { "type": "kicker", "text": "OPTION TWO", "x": 160, "y": 140 },
+    { "type": "title", "text": "Build once, run everywhere", "x": 160, "y": 200,
+      "highlight": ["once"], "in": { "line": 0, "word": "Build" } }
+  ]
+}
+```
+
+**The frame** is 1920 × 1080. `x` and `y` place the top-left of an element.
+`"anchor": "center"` or `"right"` makes `x` the element's centre or right edge.
+Board, diagram, roadmap, icon grid and skyline lay out their own parts in frame
+pixels.
+
+**Timing.** `in`, `out` and `back` are anchors:
+
+- a number of seconds;
+- `{ "t": 2.5 }`;
+- `{ "end": -0.8 }`, counted back from the scene's end;
+- a spoken line, optionally a word in it:
+  `{ "line": 2, "word": "nobody", "offset": -0.1 }`.
+
+The word must be an exact part of that line's text. Use `"at": "end"` for the
+end of a line. To swap one group of elements for another, give the first group
+an `out` and the next group an `in` at the same beat.
+
+**Motion:**
+
+- `enter`: `fade`, `rise`, `pop`, `slam`, `slide`, `left` or `drop`.
+- `moves`: glide to a new `x`, `y`, `scale` or `opacity` on a beat.
+- `pulse`: a bump with a glow, on one beat or several (`pulseColor` sets the
+  glow).
+- `float`: a gentle bob.
+
+Elements with `layer: "world"` follow the camera keyframes. Mark deliberate
+overlaps (a stamp, a big "?") with `overlay: true`.
+
+**Backdrops** (`set.type`):
+
+- `desk`: a lamp-lit table with a cup and a pen.
+- `dark`.
+- `night`: `tint` is navy, blue, violet, warm, green, rose, ink or a hex
+  colour. It can add `grid`, `lines` and `glows`.
+- `blueprint`.
+
+**Colours:** `alarm`, `money`, `cyan`, `sun`, `pink`, `violet`, `gold`,
+`paper`, `warm`, `gradient` (the series' orange-to-violet type), or `#rrggbb`.
+
+**Icons:** `post`, `like`, `chat`, `pay`, `stream`, `order`, `server`, `store`,
+`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`.
+
+**Element types.** Every field of every type is in `reel://series/schema`, and
+`src/series/compose/schema.ts` documents them.
+
+| Group               | Types                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Words               | `title`, `kicker`, `text`, `quote`, `slam`, `badge`, `aside`                               |
+| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`           |
+| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid` |
+| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`   |
+| Diagrams and scenes | `diagram` (boxes, links, a dashed frame, padlocks), `iceberg`, `skyline`, `people`         |
+| Paper               | `receipt`, `ticket`                                                                        |
+| Brand               | `logo`                                                                                     |
+
+## Checking an episode
+
+The check bar, `save_series_episode` (with or without `checkOnly`) and saving
+all run the same validation. It reports each problem with its JSON path.
+
+- **Issues** break the schema, for example `scenes.1.id` when a scene id is not
+  `s` plus two digits. An episode with issues is still saved, so no work is
+  lost, but it cannot render until they are fixed.
+- **Warnings** still render, but probably not as meant. For example,
+  `scenes.4.compose.elements.2.in.word` means a cue word that is not in its
+  line, so the cue falls back to the line's start.
+
+A render fails, instead of shipping wrong frames, when a scene's script throws
+in the browser. To catch text that runs outside its box or overlaps other text,
+build the project and run `npm run series:text-check`.

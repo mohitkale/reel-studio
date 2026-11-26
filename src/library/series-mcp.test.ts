@@ -1,0 +1,241 @@
+// @vitest-environment node
+import { beforeEach, expect, it, vi } from "vitest";
+import { z } from "zod";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  del: vi.fn(),
+  binary: vi.fn(),
+}));
+vi.mock("../../mcp/src/client.js", () => ({
+  apiGet: mocks.get,
+  apiPost: mocks.post,
+  apiPut: mocks.put,
+  apiDelete: mocks.del,
+  apiGetBinary: mocks.binary,
+  absoluteUrl: (p: string) => `http://studio${p}`,
+  encode: encodeURIComponent,
+}));
+import {
+  registerSeriesResources,
+  registerSeriesTools,
+} from "../../mcp/src/series-tools";
+
+type Result = {
+  isError?: boolean;
+  content: Array<{ type: string; text?: string; data?: string }>;
+};
+type Handler = (args: unknown) => Promise<Result>;
+
+function tools() {
+  const map = new Map<
+    string,
+    {
+      config: { description: string; inputSchema: z.ZodRawShape };
+      run: Handler;
+    }
+  >();
+  registerSeriesTools({
+    registerTool: (name: string, config: never, run: Handler) =>
+      map.set(name, { config, run }),
+  } as unknown as McpServer);
+  return map;
+}
+const call = async (name: string, args: unknown) => {
+  const r = await tools().get(name)!.run(args);
+  return {
+    ...r,
+    data: JSON.parse(r.content[0]!.text!) as Record<string, unknown>,
+  };
+};
+
+const episode = {
+  id: "ep_abcdefghij",
+  name: "Demo",
+  ok: true,
+  issues: [],
+  warnings: [],
+  stats: { scenes: 7 },
+  coverUrl: null,
+  json: { scenes: [] },
+  renders: [],
+};
+const render = {
+  jobId: "job1",
+  state: "succeeded",
+  stage: "finish",
+  percent: 100,
+  error: null,
+  videoUrl: "/media/series/ep_abcdefghij/renders/job1.mp4",
+  thumbnailUrl: null,
+  contactSheetUrl: "/media/series/ep_abcdefghij/renders/job1.sheet.jpg",
+  durationSeconds: 44.1,
+  seconds: 300,
+};
+
+beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
+
+it("registers four short series tools", () => {
+  const map = tools();
+  expect([...map.keys()].sort()).toEqual([
+    "get_series_episode",
+    "render_series_episode",
+    "save_series_episode",
+    "set_series_cover",
+  ]);
+  const size = [...map.entries()].reduce(
+    (sum, [name, { config }]) =>
+      sum +
+      name.length +
+      config.description.length +
+      JSON.stringify(z.toJSONSchema(z.object(config.inputSchema))).length,
+    0,
+  );
+  expect(size / 4).toBeLessThan(1200);
+});
+
+it("save_series_episode creates, replaces, starts from an example or only checks", async () => {
+  mocks.post.mockResolvedValue({ episode });
+  const created = await call("save_series_episode", { episode: { a: 1 } });
+  expect(mocks.post).toHaveBeenCalledWith("/api/series-episodes", {
+    episode: { a: 1 },
+    example: undefined,
+    name: undefined,
+  });
+  expect(created.data).toMatchObject({
+    id: "ep_abcdefghij",
+    editor: "http://studio/series/ep_abcdefghij",
+    ok: true,
+  });
+  expect(created.data.episode).toBeUndefined();
+
+  mocks.put.mockResolvedValue({ episode });
+  await call("save_series_episode", { id: "ep_abcdefghij", episode: { b: 2 } });
+  expect(mocks.put).toHaveBeenCalledWith("/api/series-episodes/ep_abcdefghij", {
+    episode: { b: 2 },
+    name: undefined,
+  });
+
+  mocks.post.mockResolvedValue({
+    ok: false,
+    issues: [{ path: "x", message: "y" }],
+  });
+  const checked = await call("save_series_episode", {
+    episode: { c: 3 },
+    checkOnly: true,
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/check", {
+    episode: { c: 3 },
+  });
+  expect(checked.data.ok).toBe(false);
+
+  const both = await tools()
+    .get("save_series_episode")!
+    .run({ episode: {}, example: "glimpse-s1e02" });
+  expect(both.isError).toBe(true);
+});
+
+it("get_series_episode lists without an id and returns the JSON with one", async () => {
+  mocks.get.mockResolvedValueOnce({
+    episodes: [
+      {
+        id: "ep_abcdefghij",
+        name: "Demo",
+        valid: true,
+        scenes: 7,
+        estimatedSeconds: 44,
+        latestVideoUrl: render.videoUrl,
+      },
+    ],
+    examples: [{ id: "glimpse-s1e02" }],
+  });
+  const list = await call("get_series_episode", {});
+  expect(list.data).toMatchObject({
+    episodes: [{ ready: true, latestVideo: `http://studio${render.videoUrl}` }],
+    examples: [{ id: "glimpse-s1e02" }],
+  });
+  mocks.get.mockResolvedValueOnce({ episode });
+  const one = await call("get_series_episode", { id: "ep_abcdefghij" });
+  expect(one.data.episode).toEqual({ scenes: [] });
+});
+
+it("render_series_episode starts a render, then reports it with the contact sheet", async () => {
+  mocks.post.mockResolvedValueOnce({
+    render: {
+      ...render,
+      state: "queued",
+      percent: 0,
+      videoUrl: null,
+      contactSheetUrl: null,
+    },
+  });
+  const started = await call("render_series_episode", {
+    id: "ep_abcdefghij",
+    quality: "draft",
+  });
+  expect(mocks.post).toHaveBeenCalledWith(
+    "/api/series-episodes/ep_abcdefghij/renders",
+    { quality: "draft" },
+  );
+  expect(started.data).toMatchObject({ jobId: "job1", state: "queued" });
+  expect(started.content).toHaveLength(1);
+
+  mocks.get.mockResolvedValueOnce({ render });
+  mocks.binary.mockResolvedValueOnce(Buffer.from("jpeg"));
+  const done = await call("render_series_episode", {
+    id: "ep_abcdefghij",
+    jobId: "job1",
+  });
+  expect(mocks.get).toHaveBeenCalledWith(
+    "/api/series-episodes/ep_abcdefghij/renders/job1",
+  );
+  expect(done.data.video).toBe(`http://studio${render.videoUrl}`);
+  expect(done.content[1]).toMatchObject({
+    type: "image",
+    mimeType: "image/jpeg",
+  });
+
+  mocks.post.mockResolvedValueOnce({ id: "job1", state: "canceled" });
+  mocks.get.mockResolvedValueOnce({ render: { ...render, state: "canceled" } });
+  await call("render_series_episode", {
+    id: "ep_abcdefghij",
+    jobId: "job1",
+    cancel: true,
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/production-jobs/job1/cancel",
+    {},
+  );
+});
+
+it("serves the guide, the JSON Schema and an example as resources", async () => {
+  const resources = new Map<
+    string,
+    () => Promise<{ contents: Array<{ text: string }> }>
+  >();
+  registerSeriesResources({
+    registerResource: (
+      _name: string,
+      uri: string,
+      _meta: unknown,
+      read: (url: URL) => Promise<{ contents: Array<{ text: string }> }>,
+    ) => resources.set(uri, () => read(new URL(uri))),
+  } as unknown as McpServer);
+  expect([...resources.keys()]).toEqual([
+    "reel://series/guide",
+    "reel://series/schema",
+    "reel://series/example",
+  ]);
+  const guide = (await resources.get("reel://series/guide")!()).contents[0]!
+    .text;
+  expect(guide).toContain("save_series_episode");
+  const schema = JSON.parse(
+    (await resources.get("reel://series/schema")!()).contents[0]!.text,
+  ) as { properties: Record<string, unknown> };
+  expect(Object.keys(schema.properties)).toEqual(
+    expect.arrayContaining(["episode", "voice", "score", "scenes"]),
+  );
+});

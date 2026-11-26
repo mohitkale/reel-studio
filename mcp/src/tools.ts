@@ -1,6 +1,7 @@
 import { registerCoreTools } from "./core-tools.js";
 import { registerEditorialTools } from "./editorial-tools.js";
 import { registerResearchTools } from "./research-tools.js";
+import { registerSeriesTools } from "./series-tools.js";
 import { projectCreationRequestSchema } from "@/research/creation-request";
 import {
   factoryProfileRequestSchema,
@@ -104,6 +105,7 @@ export function registerTools(
   toolset: string | undefined = process.env.REEL_STUDIO_MCP_TOOLS,
 ): void {
   registerCoreTools(server);
+  registerSeriesTools(server);
   if (toolset !== "all") return;
   registerResearchTools(server);
   registerEditorialTools(server);

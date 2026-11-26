@@ -1,0 +1,313 @@
+/**
+ * Voice, score, build and render one series episode from its JSON: the one path
+ * shared by the `series:render` CLI and the studio's series render jobs.
+ * Everything runs locally (Kokoro voice, synthesized score, HyperFrames export).
+ */
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
+import { writeSeriesProject } from "@/series/project";
+import {
+  cachedSynth,
+  joinTakes,
+  monoWav,
+  phonemesOf,
+  splitPhonemes,
+  voiceEpisode,
+  type Synthesize,
+} from "@/series/voice";
+import { mixEpisode, scoreEpisode } from "@/series/score";
+import { voiceModelCacheDir } from "@/library/voice-model";
+import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
+
+export type SeriesRenderQuality = "draft" | "standard" | "high";
+
+export type SeriesRenderStage =
+  "voice" | "score" | "build" | "render" | "finish";
+
+export interface SeriesRenderProgress {
+  stage: SeriesRenderStage;
+  /** 0..1 within the stage. */
+  progress: number;
+  message?: string;
+}
+
+type KokoroGenerate = (
+  text: string,
+  voice: string,
+  speed: number,
+) => Promise<Float32Array>;
+
+let kokoro:
+  Promise<{ generate: KokoroGenerate; precision: string }> | undefined;
+
+/** The series voice: Kokoro phonemized and batched the way kokoro_onnx does, cached per text. */
+async function seriesSynth(
+  voiceId: string,
+  speed: number,
+): Promise<Synthesize> {
+  kokoro ??= (async () => {
+    const { KokoroTTS } = await import("kokoro-js");
+    const { env } = await import("@huggingface/transformers");
+    env.allowRemoteModels = false;
+    const fp32 = existsSync(
+      path.join(await voiceModelCacheDir(), "onnx", "model.onnx"),
+    );
+    const tts = await KokoroTTS.from_pretrained(
+      "onnx-community/Kokoro-82M-v1.0-ONNX",
+      { dtype: fp32 ? "fp32" : "q8" },
+    );
+    const { phonemize } = await import("phonemizer");
+    // The speaker and speed come per call; this holds only the loaded model.
+    const generate: KokoroGenerate = async (text, voice, rate) => {
+      const phonemes = await phonemesOf(text, async (t) =>
+        (await phonemize(t, "en-us")).join(" "),
+      );
+      const parts: Float32Array[] = [];
+      for (const batch of splitPhonemes(phonemes)) {
+        const { input_ids } = tts.tokenizer(batch, { truncation: true });
+        parts.push(
+          (
+            await tts.generate_from_ids(input_ids, {
+              voice: voice as "af_heart",
+              speed: rate,
+            })
+          ).audio,
+        );
+      }
+      return joinTakes(parts);
+    };
+    return { precision: fp32 ? "fp32" : "q8", generate };
+  })();
+  const { generate, precision } = await kokoro;
+  return cachedSynth(
+    (text) => generate(text, voiceId, speed),
+    `${voiceId}|${speed}|${precision}|kokoro-onnx-batches`,
+    undefined,
+    (text) => [text],
+  );
+}
+
+/** How many synth calls voicing the episode makes (one take per scene plus one per line). */
+function voiceCalls(episode: SeriesEpisode): number {
+  return episode.scenes.reduce(
+    (n, s) =>
+      n +
+      (s.lines.length ? s.lines.length + (s.data.flow !== false ? 1 : 0) : 0),
+    0,
+  );
+}
+
+export interface BuildSeriesEpisodeInput {
+  episode: SeriesEpisode;
+  /** Folder that relative paths in the episode (a cover image) resolve against. */
+  episodeDir: string;
+  /** Project folder to write; a temporary one when omitted. */
+  projectDir?: string;
+  /** Voice and score the episode (default); false writes a silent voice-only mix. */
+  score?: boolean;
+  /** An existing timing and mix instead of voicing (parity checks). */
+  timeline?: SeriesTimeline;
+  audioPath?: string;
+  onProgress?: (p: SeriesRenderProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface BuiltSeriesEpisode {
+  projectDir: string;
+  timeline: SeriesTimeline;
+  /** The finished mix (or the voice alone) played under the episode. */
+  audioPath?: string;
+  cues?: { kept: number; total: number };
+}
+
+/** Voice and score the episode, then write its HyperFrames project. No video yet. */
+export async function buildSeriesEpisode(
+  input: BuildSeriesEpisodeInput,
+): Promise<BuiltSeriesEpisode> {
+  const { episode, onProgress, signal } = input;
+  const dir =
+    input.projectDir ?? mkdtempSync(path.join(tmpdir(), "reel-series-"));
+  mkdirSync(dir, { recursive: true });
+  let timeline = input.timeline;
+  let audioPath = input.audioPath;
+  let cues: BuiltSeriesEpisode["cues"];
+  if (!timeline) {
+    onProgress?.({ stage: "voice", progress: 0, message: "Loading the voice" });
+    const synth = await seriesSynth(episode.voice.voiceId, episode.voice.speed);
+    const total = Math.max(1, voiceCalls(episode));
+    let done = 0;
+    const voiced = await voiceEpisode(episode, async (text) => {
+      signal?.throwIfAborted();
+      const audio = await synth(text);
+      done += 1;
+      onProgress?.({ stage: "voice", progress: Math.min(1, done / total) });
+      return audio;
+    });
+    timeline = voiced.timeline;
+    // Kept with the project, so episodes that share a folder do not overwrite each other.
+    writeFileSync(
+      path.join(dir, "timeline.voiced.json"),
+      JSON.stringify(timeline, null, 1),
+    );
+    const voicePath = path.join(dir, "voice.wav");
+    writeFileSync(voicePath, monoWav(voiced.voice));
+    if (audioPath === undefined && input.score !== false) {
+      signal?.throwIfAborted();
+      onProgress?.({ stage: "score", progress: 0, message: "Scoring" });
+      // The series bed, story moments, sting and sound effects under the voice.
+      const scored = await scoreEpisode(
+        episode,
+        timeline,
+        path.join(dir, "audio"),
+      );
+      audioPath = path.join(dir, "mix.wav");
+      mixEpisode({
+        voice: voicePath,
+        music: path.join(dir, "audio", "music.wav"),
+        sfx: path.join(dir, "audio", "sfx.wav"),
+        out: audioPath,
+        total: timeline.total,
+        musicVolume: episode.score.musicVolume,
+        sfxVolume: episode.score.sfxVolume,
+      });
+      cues = { kept: scored.kept, total: scored.cues };
+      onProgress?.({ stage: "score", progress: 1 });
+    }
+    audioPath ??= voicePath;
+  }
+  const ids = episode.scenes.map((s) => s.id).join(",");
+  if (timeline.scenes.map((s) => s.id).join(",") !== ids)
+    throw new Error(
+      `The timeline's scenes do not match the episode's (${ids}).`,
+    );
+  signal?.throwIfAborted();
+  onProgress?.({ stage: "build", progress: 0, message: "Building scenes" });
+  writeSeriesProject({
+    episode,
+    timeline,
+    episodeDir: input.episodeDir,
+    dir,
+    audioPath,
+  });
+  onProgress?.({ stage: "build", progress: 1 });
+  return { projectDir: dir, timeline, audioPath, cues };
+}
+
+export interface RenderedSeriesEpisode extends BuiltSeriesEpisode {
+  video: string;
+  /** The first frame as a JPEG when the episode opens on a thumbnail card. */
+  thumbnail?: string;
+  /** A sheet of one frame per scene, for review. */
+  contactSheet?: string;
+  seconds: number;
+}
+
+/** Build the episode and export it to an MP4 with its thumbnail and a contact sheet. */
+export async function renderSeriesEpisode(
+  input: BuildSeriesEpisodeInput & {
+    out: string;
+    quality?: SeriesRenderQuality;
+  },
+): Promise<RenderedSeriesEpisode> {
+  const started = Date.now();
+  const built = await buildSeriesEpisode(input);
+  const { onProgress } = input;
+  const out = path.resolve(input.out);
+  mkdirSync(path.dirname(out), { recursive: true });
+  onProgress?.({ stage: "render", progress: 0, message: "Rendering frames" });
+  // A scene script that throws still renders (as empty frames), so page errors fail the run.
+  const pageErrors = new Set<string>();
+  await renderHyperframesProjectDir({
+    projectDir: built.projectDir,
+    outputPath: out,
+    quality: input.quality ?? "standard",
+    onProgress: (pct) =>
+      onProgress?.({ stage: "render", progress: Math.min(1, pct) }),
+    onLog: (line) => {
+      const m = /\[Browser:PAGEERROR\]\s*(.*)/.exec(line);
+      if (m?.[1]) pageErrors.add(m[1].trim());
+    },
+  });
+  if (pageErrors.size)
+    throw new Error(
+      `A scene script failed in the browser, so some frames are wrong: ${[...pageErrors].slice(0, 5).join(" | ")}`,
+    );
+  onProgress?.({ stage: "finish", progress: 0, message: "Finishing" });
+  // The producer's own audio pass leaves the mix about 0.9 dB quieter; ship the
+  // finished mix itself (already at -16 LUFS, -1.5 dBTP), encoded once.
+  if (built.audioPath && existsSync(built.audioPath)) {
+    const muxed = `${out}.mux.mp4`;
+    execFileSync("ffmpeg", [
+      ...["-v", "error", "-y", "-i", out, "-i", built.audioPath],
+      ...["-map", "0:v", "-map", "1:a", "-c:v", "copy"],
+      ...["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"],
+      ...["-movflags", "+faststart", muxed],
+    ]);
+    renameSync(muxed, out);
+  }
+  const base = out.replace(/\.mp4$/i, "");
+  let thumbnail: string | undefined;
+  if (input.episode.scenes[0]?.format === "thumb") {
+    thumbnail = `${base}.thumbnail.jpg`;
+    execFileSync("ffmpeg", [
+      ...["-v", "error", "-y", "-i", out, "-frames:v", "1"],
+      ...["-vf", "scale=1280:720", "-q:v", "2", thumbnail],
+    ]);
+  }
+  const contactSheet = writeContactSheet(
+    out,
+    built.timeline,
+    `${base}.sheet.jpg`,
+  );
+  onProgress?.({ stage: "finish", progress: 1 });
+  return {
+    ...built,
+    video: out,
+    thumbnail,
+    contactSheet,
+    seconds: (Date.now() - started) / 1000,
+  };
+}
+
+/** One frame from the middle of each scene, four to a row, for a quick review. */
+export function writeContactSheet(
+  video: string,
+  timeline: SeriesTimeline,
+  out: string,
+): string | undefined {
+  const scenes = timeline.scenes.filter((s) => s.dur > 0.5);
+  if (!scenes.length) return undefined;
+  const tmp = mkdtempSync(path.join(tmpdir(), "reel-series-sheet-"));
+  try {
+    scenes.forEach((s, i) => {
+      const t = s.start + s.dur * (s.lines.length ? 0.55 : 0.5);
+      execFileSync("ffmpeg", [
+        ...["-v", "error", "-y", "-ss", t.toFixed(2), "-i", video],
+        ...["-frames:v", "1", "-vf", "scale=480:270"],
+        path.join(tmp, `f${String(i).padStart(3, "0")}.png`),
+      ]);
+    });
+    const cols = Math.min(4, scenes.length);
+    const rows = Math.ceil(scenes.length / cols);
+    execFileSync("ffmpeg", [
+      ...["-v", "error", "-y", "-i", path.join(tmp, "f%03d.png")],
+      ...["-vf", `tile=${cols}x${rows}`, "-frames:v", "1", "-q:v", "3", out],
+    ]);
+    return out;
+  } catch {
+    return undefined;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}

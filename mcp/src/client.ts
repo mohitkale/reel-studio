@@ -84,6 +84,7 @@ export const apiPatch = <T>(path: string, body?: unknown) =>
   request<T>("PATCH", path, body ?? {});
 export const apiPut = <T>(path: string, body?: unknown) =>
   request<T>("PUT", path, body ?? {});
+export const apiDelete = <T>(path: string) => request<T>("DELETE", path);
 
 /** GET an endpoint that returns plain text (e.g. an SRT/VTT subtitle file). */
 export async function apiGetText(path: string): Promise<string> {

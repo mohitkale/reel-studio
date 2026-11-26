@@ -209,6 +209,8 @@ async function runWorker(args: {
   quality: RenderQuality;
   sections?: { width: number; height: number; sectionSeconds: number };
   onProgress: (pct: number) => void;
+  /** Every non-empty line the worker writes to stderr. */
+  onLog?: (line: string) => void;
 }): Promise<void> {
   assertProductionActive();
   const scratch = `${args.projectDir}-sections`;
@@ -285,6 +287,7 @@ async function runWorker(args: {
       for (const line of text.split(/\r?\n/)) {
         const trimmed = line.trim();
         if (!trimmed) continue;
+        args.onLog?.(trimmed);
         if (trimmed.startsWith("HF_ERROR ")) {
           hfError = trimmed.slice("HF_ERROR ".length);
         }
@@ -320,6 +323,21 @@ async function runWorker(args: {
       }
     });
   });
+}
+
+/**
+ * Render a HyperFrames project folder that is already written (a series
+ * episode) to an MP4, through the same worker as every other export.
+ */
+export async function renderHyperframesProjectDir(args: {
+  projectDir: string;
+  outputPath: string;
+  quality: RenderQuality;
+  fps?: number;
+  onProgress: (pct: number) => void;
+  onLog?: (line: string) => void;
+}): Promise<void> {
+  return runWorker({ ...args, fps: args.fps ?? 30 });
 }
 
 /**

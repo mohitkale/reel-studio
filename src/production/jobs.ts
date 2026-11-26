@@ -34,6 +34,7 @@ export const enqueueProductionJobSchema = z.object({
     "audiogram",
     "batch",
     "editor_voice",
+    "series_episode",
   ]),
   idempotencyKey: z.string().min(8).max(240),
   inputSnapshot: z.unknown(),

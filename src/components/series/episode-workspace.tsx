@@ -1,0 +1,1323 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  CheckCircle2,
+  Copy,
+  Download,
+  ImagePlus,
+  Loader2,
+  Play,
+  Plus,
+  Save,
+  Square,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import {
+  useCancelSeriesRender,
+  useCheckSeriesEpisode,
+  useRenderSeriesEpisode,
+  useSaveSeriesEpisode,
+  useSeriesCover,
+  type SeriesQuality,
+} from "@/hooks/series-episodes";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import type {
+  SeriesEpisodeDetail,
+  SeriesRenderView,
+} from "@/library/series-episodes";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatSeconds } from "@/components/series/format";
+
+type Json = Record<string, unknown>;
+type Line = { text: string; say?: string };
+type Scene = Json & {
+  id: string;
+  slug: string;
+  format: string;
+  lines?: Line[];
+  lead?: number;
+  tail?: number;
+  mood?: { level?: number; progression?: string; pad?: number };
+  sfx?: unknown[];
+  compose?: unknown;
+  data?: Json;
+};
+type Draft = Json & {
+  scenes: Scene[];
+  episode?: Json;
+  voice?: Json;
+  score?: Json;
+};
+
+const FORMATS = ["thumb", "sting", "compose", "end"] as const;
+const SFX_TYPES = [
+  "whoosh",
+  "swoosh-down",
+  "pop",
+  "notif",
+  "stamp",
+  "cash",
+  "flip",
+  "impact",
+  "bell",
+  "chime",
+  "type",
+] as const;
+const VOICES = [
+  "af_heart",
+  "af_bella",
+  "am_michael",
+  "am_adam",
+  "bf_emma",
+  "bm_george",
+];
+const STAGES: Record<string, string> = {
+  voice: "Voicing the narration",
+  score: "Scoring music and sound",
+  build: "Building scenes",
+  render: "Rendering frames",
+  finish: "Mixing and finishing",
+};
+
+const isObject = (v: unknown): v is Json =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const asDraft = (v: unknown): Draft | null =>
+  isObject(v) && Array.isArray(v.scenes) ? (v as Draft) : null;
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const num = (v: string, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+/** A textarea that edits one JSON value; it applies when the text parses. */
+function JsonField({
+  label,
+  value,
+  onChange,
+  rows = 10,
+  hint,
+}: {
+  label: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  rows?: number;
+  hint?: string;
+}) {
+  const shown = React.useMemo(
+    () => (value === undefined ? "" : JSON.stringify(value, null, 2)),
+    [value],
+  );
+  const [text, setText] = React.useState(shown);
+  const [error, setError] = React.useState<string | null>(null);
+  // What this field last sent up: its own edits come back as `value` and must
+  // not reformat the text while typing; any other change replaces the text.
+  const [emitted, setEmitted] = React.useState(shown);
+  if (shown !== emitted) {
+    setEmitted(shown);
+    setText(shown);
+    setError(null);
+  }
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex items-center justify-between">
+        <Label>{label}</Label>
+        {error ? (
+          <span className="text-destructive text-xs">{error}</span>
+        ) : hint ? (
+          <span className="text-muted-foreground text-xs">{hint}</span>
+        ) : null}
+      </div>
+      <Textarea
+        value={text}
+        rows={rows}
+        spellCheck={false}
+        className="font-mono text-xs"
+        onChange={(e) => {
+          setText(e.target.value);
+          if (!e.target.value.trim()) {
+            setError(null);
+            setEmitted("");
+            onChange(undefined);
+            return;
+          }
+          try {
+            const parsed: unknown = JSON.parse(e.target.value);
+            setError(null);
+            setEmitted(JSON.stringify(parsed, null, 2));
+            onChange(parsed);
+          } catch (err) {
+            setError((err as Error).message.replace(/^JSON\.parse: /, ""));
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+function nextSceneId(scenes: Scene[]): string {
+  const used = new Set(scenes.map((s) => s.id));
+  for (let n = 1; n < 100; n += 1) {
+    const id = `s${String(n).padStart(2, "0")}`;
+    if (!used.has(id)) return id;
+  }
+  return "s99";
+}
+
+function SfxEditor({
+  cues,
+  onChange,
+}: {
+  cues: unknown[];
+  onChange: (cues: unknown[]) => void;
+}) {
+  const set = (i: number, cue: unknown) =>
+    onChange(cues.map((c, j) => (j === i ? cue : c)));
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between">
+        <Label>Sound effects</Label>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onChange([...cues, [1, "pop", 0.5]])}
+        >
+          <Plus className="size-3.5" />
+          Add cue
+        </Button>
+      </div>
+      {!cues.length && (
+        <p className="text-muted-foreground text-xs">No sound effects.</p>
+      )}
+      {cues.map((cue, i) => {
+        const tuple = Array.isArray(cue);
+        const c = tuple
+          ? {
+              at: Number(cue[0] ?? 0),
+              type: String(cue[1] ?? "pop"),
+              gain: Number(cue[2] ?? 1),
+            }
+          : isObject(cue)
+            ? {
+                at: Number(cue.offset ?? 0),
+                type: String(cue.type ?? "pop"),
+                gain: Number(cue.gain ?? 1),
+              }
+            : { at: 0, type: "pop", gain: 1 };
+        const write = (patch: Partial<typeof c>) => {
+          const next = { ...c, ...patch };
+          if (tuple)
+            set(i, [
+              next.at,
+              next.type,
+              next.gain,
+              ...(cue.length > 3 ? [cue[3]] : []),
+            ]);
+          else
+            set(i, {
+              ...(isObject(cue) ? cue : {}),
+              offset: next.at,
+              type: next.type,
+              gain: next.gain,
+            });
+        };
+        return (
+          <div key={i} className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground w-28 text-xs">
+              {tuple
+                ? "at second"
+                : isObject(cue)
+                  ? `line ${String(cue.line)}${cue.word ? ` "${String(cue.word)}"` : ""} +`
+                  : "cue"}
+            </span>
+            <Input
+              type="number"
+              step="0.05"
+              className="h-8 w-20"
+              value={c.at}
+              aria-label="Time"
+              onChange={(e) => write({ at: num(e.target.value, c.at) })}
+            />
+            <div className="w-36">
+              <NativeSelect
+                className="h-8"
+                value={c.type}
+                aria-label="Sound"
+                onChange={(e) => write({ type: e.target.value })}
+              >
+                {SFX_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <Input
+              type="number"
+              step="0.05"
+              min={0}
+              max={2}
+              className="h-8 w-20"
+              value={c.gain}
+              aria-label="Gain"
+              onChange={(e) => write({ gain: num(e.target.value, c.gain) })}
+            />
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8"
+              aria-label="Remove cue"
+              onClick={() => onChange(cues.filter((_, j) => j !== i))}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SceneForm({
+  scene,
+  onChange,
+}: {
+  scene: Scene;
+  onChange: (scene: Scene) => void;
+}) {
+  const lines = scene.lines ?? [];
+  const setLine = (i: number, line: Line | null) =>
+    onChange({
+      ...scene,
+      lines:
+        line === null
+          ? lines.filter((_, j) => j !== i)
+          : lines.map((l, j) => (j === i ? line : l)),
+    });
+  const mood = scene.mood ?? {};
+  return (
+    <div className="grid gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid gap-1.5">
+          <Label>Id</Label>
+          <Input value={scene.id} disabled />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="scene-slug">Name</Label>
+          <Input
+            id="scene-slug"
+            value={scene.slug}
+            onChange={(e) =>
+              onChange({
+                ...scene,
+                slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+              })
+            }
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="scene-format">Kind</Label>
+          <NativeSelect
+            id="scene-format"
+            value={scene.format}
+            onChange={(e) => onChange({ ...scene, format: e.target.value })}
+          >
+            {FORMATS.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+            {!FORMATS.includes(scene.format as (typeof FORMATS)[number]) && (
+              <option value={scene.format}>{scene.format}</option>
+            )}
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="scene-lead">Pause before (s)</Label>
+          <Input
+            id="scene-lead"
+            type="number"
+            step="0.1"
+            value={scene.lead ?? 0.5}
+            onChange={(e) =>
+              onChange({ ...scene, lead: num(e.target.value, 0.5) })
+            }
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="scene-tail">Pause after (s)</Label>
+          <Input
+            id="scene-tail"
+            type="number"
+            step="0.1"
+            value={scene.tail ?? 0.7}
+            onChange={(e) =>
+              onChange({ ...scene, tail: num(e.target.value, 0.7) })
+            }
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between">
+          <Label>Narration</Label>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              onChange({ ...scene, lines: [...lines, { text: "New line." }] })
+            }
+          >
+            <Plus className="size-3.5" />
+            Add line
+          </Button>
+        </div>
+        {!lines.length && (
+          <p className="text-muted-foreground text-xs">
+            No narration in this scene.
+          </p>
+        )}
+        {lines.map((line, i) => (
+          <div key={i} className="grid gap-1.5 rounded-lg border p-2">
+            <div className="flex items-start gap-2">
+              <span className="text-muted-foreground w-6 pt-2 text-xs">
+                {i}
+              </span>
+              <Textarea
+                rows={2}
+                value={line.text}
+                aria-label={`Line ${i} caption`}
+                onChange={(e) => setLine(i, { ...line, text: e.target.value })}
+              />
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8 shrink-0"
+                aria-label={`Remove line ${i}`}
+                onClick={() => setLine(i, null)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+            <div className="flex items-center gap-2 pl-8">
+              <span className="text-muted-foreground w-16 shrink-0 text-xs">
+                Spoken as
+              </span>
+              <Input
+                className="h-8 text-xs"
+                placeholder="Same as the caption (set to fix a pronunciation)"
+                value={line.say ?? ""}
+                onChange={(e) => {
+                  const { say: _say, ...rest } = line;
+                  void _say;
+                  setLine(
+                    i,
+                    e.target.value ? { ...rest, say: e.target.value } : rest,
+                  );
+                }}
+              />
+            </div>
+          </div>
+        ))}
+        {scene.format === "compose" && lines.length > 0 && (
+          <p className="text-muted-foreground text-xs">
+            Visual cues point at lines by number ({"{"} &quot;line&quot;: 1,
+            &quot;word&quot;: &quot;…&quot; {"}"}): keep the order when you
+            edit, and keep cue words in their line.
+          </p>
+        )}
+      </div>
+
+      {scene.lines?.length ? (
+        <div className="grid grid-cols-3 gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="mood-level">Music groove (0–3)</Label>
+            <NativeSelect
+              id="mood-level"
+              value={String(mood.level ?? 0)}
+              onChange={(e) =>
+                onChange({
+                  ...scene,
+                  mood: { ...mood, level: Number(e.target.value) },
+                })
+              }
+            >
+              {[0, 1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? "0 · pads only" : n}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="mood-prog">Chords</Label>
+            <NativeSelect
+              id="mood-prog"
+              value={mood.progression ?? "Am"}
+              onChange={(e) =>
+                onChange({
+                  ...scene,
+                  mood: { ...mood, progression: e.target.value },
+                })
+              }
+            >
+              <option value="Am">Am (neutral)</option>
+              <option value="warm">warm</option>
+              <option value="dark">dark</option>
+            </NativeSelect>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="mood-pad">Pad level</Label>
+            <Input
+              id="mood-pad"
+              type="number"
+              step="0.05"
+              min={0}
+              max={1.5}
+              value={mood.pad ?? 0.6}
+              onChange={(e) =>
+                onChange({
+                  ...scene,
+                  mood: { ...mood, pad: num(e.target.value, 0.6) },
+                })
+              }
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <SfxEditor
+        cues={scene.sfx ?? []}
+        onChange={(sfx) => onChange({ ...scene, sfx })}
+      />
+
+      {scene.format === "compose" ? (
+        <JsonField
+          label="Visuals (compose: backdrop, camera and elements)"
+          hint="Element types and fields: see the episode guide"
+          value={scene.compose}
+          rows={18}
+          onChange={(compose) => onChange({ ...scene, compose })}
+        />
+      ) : (
+        <JsonField
+          label={`Card data (${scene.format})`}
+          value={scene.data ?? {}}
+          rows={8}
+          onChange={(data) =>
+            onChange({ ...scene, data: isObject(data) ? data : {} })
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function ScenesTab({
+  draft,
+  setDraft,
+}: {
+  draft: Draft;
+  setDraft: (d: Draft) => void;
+}) {
+  const [selected, setSelected] = React.useState(0);
+  const scenes = draft.scenes;
+  const index = Math.min(selected, Math.max(0, scenes.length - 1));
+  const scene = scenes[index];
+  const setScenes = (next: Scene[], select?: number) => {
+    setDraft({ ...draft, scenes: next });
+    if (select !== undefined) setSelected(select);
+  };
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= scenes.length) return;
+    const next = [...scenes];
+    const [s] = next.splice(from, 1);
+    next.splice(to, 0, s!);
+    setScenes(next, to);
+  };
+  return (
+    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+      <div className="grid content-start gap-1.5">
+        {scenes.map((s, i) => (
+          <button
+            key={`${s.id}-${i}`}
+            type="button"
+            onClick={() => setSelected(i)}
+            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+              i === index
+                ? "border-primary bg-primary/5"
+                : "border-border hover:bg-muted/40"
+            }`}
+          >
+            <span className="font-mono text-xs">{s.id}</span>{" "}
+            <span className="font-medium">{s.slug}</span>
+            <span className="text-muted-foreground block text-xs">
+              {s.format}
+              {s.lines?.length ? ` · ${s.lines.length} lines` : ""}
+              {s.format === "compose" &&
+              isObject(s.compose) &&
+              Array.isArray(s.compose.elements)
+                ? ` · ${s.compose.elements.length} elements`
+                : ""}
+            </span>
+          </button>
+        ))}
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            setScenes(
+              [
+                ...scenes.slice(0, index + 1),
+                {
+                  id: nextSceneId(scenes),
+                  slug: "new-scene",
+                  format: "compose",
+                  lines: [{ text: "A new line." }],
+                  mood: { level: 1, progression: "Am", pad: 0.55 },
+                  sfx: [],
+                  compose: {
+                    set: { type: "dark" },
+                    elements: [
+                      { type: "title", text: "NEW SCENE", x: 160, y: 420 },
+                    ],
+                  },
+                },
+                ...scenes.slice(index + 1),
+              ],
+              index + 1,
+            )
+          }
+        >
+          <Plus className="size-3.5" />
+          Add scene after
+        </Button>
+      </div>
+      {scene ? (
+        <Card>
+          <CardContent className="grid gap-4 p-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="mr-auto text-sm font-semibold">
+                Scene {scene.id} · {scene.slug}
+              </h3>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => move(index, index - 1)}
+                disabled={index === 0}
+              >
+                <ArrowUp className="size-3.5" />
+                Up
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => move(index, index + 1)}
+                disabled={index === scenes.length - 1}
+              >
+                <ArrowDown className="size-3.5" />
+                Down
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setScenes(
+                    [
+                      ...scenes.slice(0, index + 1),
+                      { ...clone(scene), id: nextSceneId(scenes) },
+                      ...scenes.slice(index + 1),
+                    ],
+                    index + 1,
+                  )
+                }
+              >
+                <Copy className="size-3.5" />
+                Duplicate
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="hover:text-destructive"
+                onClick={() =>
+                  setScenes(
+                    scenes.filter((_, j) => j !== index),
+                    Math.max(0, index - 1),
+                  )
+                }
+              >
+                <Trash2 className="size-3.5" />
+                Delete
+              </Button>
+            </div>
+            <SceneForm
+              key={`${scene.id}-${index}`}
+              scene={scene}
+              onChange={(s) =>
+                setScenes(scenes.map((x, j) => (j === index ? s : x)))
+              }
+            />
+          </CardContent>
+        </Card>
+      ) : (
+        <p className="text-muted-foreground text-sm">No scenes yet.</p>
+      )}
+    </div>
+  );
+}
+
+function CoverPanel({ episode }: { episode: SeriesEpisodeDetail }) {
+  const cover = useSeriesCover(episode.id);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  return (
+    <div className="grid gap-2">
+      <Label>Cover image (optional)</Label>
+      <div className="flex gap-3">
+        <div className="bg-muted flex aspect-video w-48 shrink-0 items-center justify-center overflow-hidden rounded-lg border">
+          {episode.coverUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={episode.coverUrl}
+              alt="Cover"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-muted-foreground px-2 text-center text-xs">
+              No cover: the episode&apos;s thumbnail card is frame 0
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground max-w-sm text-xs">
+            Your own 16:9 image (1920×1080) replaces the thumbnail card as the
+            video&apos;s first frame and its exported thumbnail.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={cover.isPending}
+              onClick={() => fileRef.current?.click()}
+            >
+              {cover.isPending ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ImagePlus className="size-3.5" />
+              )}
+              Upload image
+            </Button>
+            {episode.coverUrl && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={cover.isPending}
+                onClick={() => cover.mutate(null)}
+              >
+                <Trash2 className="size-3.5" />
+                Remove
+              </Button>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file)
+                cover.mutate(file, {
+                  onError: (err) =>
+                    toast.error("Could not set the cover", {
+                      description: (err as Error).message,
+                    }),
+                });
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EpisodeTab({
+  draft,
+  setDraft,
+  episode,
+}: {
+  draft: Draft;
+  setDraft: (d: Draft) => void;
+  episode: SeriesEpisodeDetail;
+}) {
+  const ep = isObject(draft.episode) ? draft.episode : {};
+  const voice = isObject(draft.voice) ? draft.voice : {};
+  const score = isObject(draft.score) ? draft.score : {};
+  const setEp = (patch: Json) =>
+    setDraft({ ...draft, episode: { ...ep, ...patch } });
+  const setVoice = (patch: Json) =>
+    setDraft({ ...draft, voice: { ...voice, ...patch } });
+  const setScore = (patch: Json) =>
+    setDraft({ ...draft, score: { ...score, ...patch } });
+  return (
+    <div className="grid gap-5">
+      <CoverPanel episode={episode} />
+      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px]">
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-mark">Series mark (top left)</Label>
+          <Input
+            id="ep-mark"
+            value={typeof ep.mark === "string" ? ep.mark : ""}
+            onChange={(e) => setEp({ mark: e.target.value })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-from">Mark from</Label>
+          <Input
+            id="ep-from"
+            placeholder="s02"
+            value={typeof ep.markFrom === "string" ? ep.markFrom : ""}
+            onChange={(e) => setEp({ markFrom: e.target.value || undefined })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-to">Mark to</Label>
+          <Input
+            id="ep-to"
+            placeholder="s16"
+            value={typeof ep.markTo === "string" ? ep.markTo : ""}
+            onChange={(e) => setEp({ markTo: e.target.value || undefined })}
+          />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-voice">Voice</Label>
+          <NativeSelect
+            id="ep-voice"
+            value={
+              typeof voice.voiceId === "string" ? voice.voiceId : "af_heart"
+            }
+            onChange={(e) => setVoice({ voiceId: e.target.value })}
+          >
+            {[
+              ...new Set([
+                ...VOICES,
+                typeof voice.voiceId === "string" ? voice.voiceId : "af_heart",
+              ]),
+            ].map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-speed">Speed</Label>
+          <Input
+            id="ep-speed"
+            type="number"
+            step="0.01"
+            min={0.7}
+            max={1.3}
+            value={typeof voice.speed === "number" ? voice.speed : 1.04}
+            onChange={(e) => setVoice({ speed: num(e.target.value, 1.04) })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-music">Music volume</Label>
+          <Input
+            id="ep-music"
+            type="number"
+            step="0.02"
+            min={0}
+            max={2}
+            value={
+              typeof score.musicVolume === "number" ? score.musicVolume : 0.42
+            }
+            onChange={(e) =>
+              setScore({ musicVolume: num(e.target.value, 0.42) })
+            }
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-sfx">Sound effects volume</Label>
+          <Input
+            id="ep-sfx"
+            type="number"
+            step="0.02"
+            min={0}
+            max={2}
+            value={typeof score.sfxVolume === "number" ? score.sfxVolume : 0.62}
+            onChange={(e) => setScore({ sfxVolume: num(e.target.value, 0.62) })}
+          />
+        </div>
+      </div>
+      <JsonField
+        label="On-screen counters (HUD)"
+        hint='[{ "label": "DAY", "keys": [["s02", 32], ["s04", 33]] }]'
+        value={ep.hud ?? []}
+        rows={6}
+        onChange={(hud) => setEp({ hud })}
+      />
+      <JsonField
+        label="Music moments (drone, riser, braam, motif, groove)"
+        value={score.moments ?? []}
+        rows={10}
+        onChange={(moments) => setScore({ moments })}
+      />
+    </div>
+  );
+}
+
+function JsonTab({
+  draft,
+  setDraft,
+  name,
+}: {
+  draft: unknown;
+  setDraft: (d: unknown) => void;
+  name: string;
+}) {
+  const [text, setText] = React.useState(() => JSON.stringify(draft, null, 2));
+  const [error, setError] = React.useState<string | null>(null);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const apply = (value: string) => {
+    try {
+      setDraft(JSON.parse(value));
+      setError(null);
+      toast.success("JSON applied; save to keep it");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" onClick={() => apply(text)}>
+          Apply JSON
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => fileRef.current?.click()}
+        >
+          <Upload className="size-3.5" />
+          Load a .json file
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const blob = new Blob([JSON.stringify(draft, null, 2)], {
+              type: "application/json",
+            });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `${name.replace(/[^\w-]+/g, "-").toLowerCase() || "episode"}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }}
+        >
+          <Download className="size-3.5" />
+          Download
+        </Button>
+        {error && <span className="text-destructive text-xs">{error}</span>}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            const value = await file.text();
+            setText(value);
+            apply(value);
+          }}
+        />
+      </div>
+      <Textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        spellCheck={false}
+        className="h-[65vh] font-mono text-xs"
+        aria-label="Episode JSON"
+      />
+    </div>
+  );
+}
+
+function RenderRow({
+  render,
+  onCancel,
+  canceling,
+}: {
+  render: SeriesRenderView;
+  onCancel: () => void;
+  canceling: boolean;
+}) {
+  const active = ["queued", "running"].includes(render.state);
+  return (
+    <Card>
+      <CardContent className="grid gap-3 p-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Badge
+            variant={
+              render.state === "succeeded"
+                ? "secondary"
+                : render.state === "failed"
+                  ? "destructive"
+                  : "outline"
+            }
+          >
+            {render.state}
+          </Badge>
+          <span className="text-muted-foreground text-xs">
+            {render.quality} · {new Date(render.createdAt).toLocaleString()}
+            {render.durationSeconds
+              ? ` · ${formatSeconds(render.durationSeconds)} long`
+              : ""}
+            {render.seconds
+              ? ` · made in ${formatSeconds(render.seconds)}`
+              : ""}
+          </span>
+          {active && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              disabled={canceling}
+              onClick={onCancel}
+            >
+              <Square className="size-3.5" />
+              Cancel
+            </Button>
+          )}
+        </div>
+        {active && (
+          <div className="grid gap-1">
+            <div className="bg-muted h-2 overflow-hidden rounded-full">
+              <div
+                className="bg-primary h-full transition-all"
+                style={{ width: `${render.percent}%` }}
+              />
+            </div>
+            <span className="text-muted-foreground text-xs">
+              {render.state === "queued"
+                ? "Waiting for the worker"
+                : `${STAGES[render.stage ?? ""] ?? "Starting"} · ${render.percent}%`}
+            </span>
+          </div>
+        )}
+        {render.error && (
+          <p className="text-destructive text-xs break-words">{render.error}</p>
+        )}
+        {render.videoUrl && (
+          <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+            <video
+              src={render.videoUrl}
+              poster={render.thumbnailUrl ?? undefined}
+              controls
+              preload="metadata"
+              className="w-full rounded-lg bg-black"
+            />
+            <div className="grid content-start gap-2">
+              <Button asChild size="sm" variant="outline">
+                <a href={render.videoUrl} download>
+                  <Download className="size-3.5" />
+                  Download MP4
+                </a>
+              </Button>
+              {render.thumbnailUrl && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={render.thumbnailUrl} download>
+                    <Download className="size-3.5" />
+                    Download thumbnail
+                  </a>
+                </Button>
+              )}
+              {render.contactSheetUrl && (
+                <a
+                  href={render.contactSheetUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={render.contactSheetUrl}
+                    alt="One frame per scene"
+                    className="w-full rounded-md border"
+                  />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function RendersTab({
+  episode,
+  dirty,
+  saveFirst,
+}: {
+  episode: SeriesEpisodeDetail;
+  dirty: boolean;
+  saveFirst: () => Promise<boolean>;
+}) {
+  const [quality, setQuality] = React.useState<SeriesQuality>("standard");
+  const render = useRenderSeriesEpisode(episode.id);
+  const cancel = useCancelSeriesRender(episode.id);
+  const busy = episode.renders.some((r) =>
+    ["queued", "running"].includes(r.state),
+  );
+  return (
+    <div className="grid gap-4">
+      <Card>
+        <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          <div className="grid gap-1.5">
+            <Label htmlFor="render-quality">Quality</Label>
+            <div className="w-56">
+              <NativeSelect
+                id="render-quality"
+                value={quality}
+                onChange={(e) => setQuality(e.target.value as SeriesQuality)}
+              >
+                <option value="draft">Draft (half size, fastest)</option>
+                <option value="standard">Standard (1080p)</option>
+                <option value="high">High (1080p, best encode)</option>
+              </NativeSelect>
+            </div>
+          </div>
+          <Button
+            disabled={render.isPending || busy || !episode.ok}
+            onClick={async () => {
+              if (dirty && !(await saveFirst())) return;
+              render.mutate(quality, {
+                onSuccess: () => toast.success("Render started"),
+                onError: (e) =>
+                  toast.error("Could not start the render", {
+                    description: (e as Error).message,
+                  }),
+              });
+            }}
+          >
+            {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
+            {dirty ? "Save and render" : "Render video"}
+          </Button>
+          <p className="text-muted-foreground max-w-md text-xs">
+            Runs on this computer: Kokoro voice, music and sound effects, every
+            scene, captions, MP4 and thumbnail. A 5-minute episode takes about
+            30–45 minutes at standard quality. You can leave this page.
+          </p>
+        </CardContent>
+      </Card>
+      {!episode.ok && (
+        <p className="text-destructive text-sm">
+          Fix the issues above before rendering.
+        </p>
+      )}
+      {episode.renders.map((r) => (
+        <RenderRow
+          key={r.jobId}
+          render={r}
+          canceling={cancel.isPending}
+          onCancel={() => cancel.mutate(r.jobId)}
+        />
+      ))}
+      {!episode.renders.length && (
+        <p className="text-muted-foreground text-sm">No renders yet.</p>
+      )}
+    </div>
+  );
+}
+
+export function EpisodeWorkspace({
+  episode,
+}: {
+  episode: SeriesEpisodeDetail;
+}) {
+  const [draft, setDraftRaw] = React.useState<unknown>(() =>
+    clone(episode.json),
+  );
+  const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
+  const [name, setName] = React.useState(episode.name);
+  const [tab, setTab] = React.useState("scenes");
+  const save = useSaveSeriesEpisode(episode.id);
+  const check = useCheckSeriesEpisode();
+  const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
+  const setDraft = React.useCallback((d: unknown) => setDraftRaw(d), []);
+
+  // Check the draft as it changes, the same way a render reads it.
+  const debounced = useDebouncedValue(draft, 600);
+  const { mutate: runCheck } = check;
+  React.useEffect(() => {
+    runCheck(debounced);
+  }, [debounced, runCheck]);
+  const result = check.data ?? {
+    ok: episode.ok,
+    issues: episode.issues,
+    warnings: episode.warnings,
+    stats: episode.stats,
+  };
+
+  // Warn before leaving with unsaved changes.
+  React.useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const saveNow = React.useCallback(async () => {
+    try {
+      const next = await save.mutateAsync({ episode: draft, name });
+      setSaved(JSON.stringify(next.json));
+      toast.success(
+        next.ok ? "Saved" : `Saved, with ${next.issues.length} issue(s) to fix`,
+      );
+      return true;
+    } catch (e) {
+      toast.error("Could not save", { description: (e as Error).message });
+      return false;
+    }
+  }, [draft, name, save]);
+
+  const d = asDraft(draft);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild size="icon" variant="ghost" aria-label="Back to series">
+          <Link href="/series">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="h-9 max-w-xl text-base font-semibold"
+          aria-label="Episode name"
+        />
+        <div className="ml-auto flex items-center gap-2">
+          {dirty && (
+            <span className="text-muted-foreground text-xs">
+              Unsaved changes
+            </span>
+          )}
+          <Button onClick={saveNow} disabled={!dirty || save.isPending}>
+            {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+            Save
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="flex flex-wrap items-start gap-x-6 gap-y-2 p-3 text-sm">
+          {result.ok ? (
+            <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="size-4" />
+              Ready to render
+            </span>
+          ) : (
+            <span className="text-destructive flex items-center gap-1.5">
+              <AlertTriangle className="size-4" />
+              {result.issues.length} issue(s)
+            </span>
+          )}
+          {result.stats && (
+            <span className="text-muted-foreground">
+              {result.stats.scenes} scenes · {result.stats.lines} lines ·{" "}
+              {result.stats.words} words · {result.stats.elements} visual
+              elements · about {formatSeconds(result.stats.estimatedSeconds)}
+            </span>
+          )}
+          {!result.ok && (
+            <ul className="text-destructive w-full list-disc space-y-0.5 pl-5 text-xs">
+              {result.issues.slice(0, 12).map((i, n) => (
+                <li key={n}>
+                  <span className="font-mono">{i.path || "episode"}</span>:{" "}
+                  {i.message}
+                </li>
+              ))}
+              {result.issues.length > 12 && (
+                <li>…and {result.issues.length - 12} more</li>
+              )}
+            </ul>
+          )}
+          {result.warnings.length > 0 && (
+            <ul className="w-full list-disc space-y-0.5 pl-5 text-xs text-amber-600 dark:text-amber-400">
+              {result.warnings.slice(0, 8).map((i, n) => (
+                <li key={n}>
+                  <span className="font-mono">{i.path}</span>: {i.message}
+                </li>
+              ))}
+              {result.warnings.length > 8 && (
+                <li>…and {result.warnings.length - 8} more</li>
+              )}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="scenes">Scenes</TabsTrigger>
+          <TabsTrigger value="episode">Episode, voice &amp; cover</TabsTrigger>
+          <TabsTrigger value="json">JSON</TabsTrigger>
+          <TabsTrigger value="renders">
+            Render
+            {episode.renders.some((r) =>
+              ["queued", "running"].includes(r.state),
+            ) && <Loader2 className="ml-1 size-3 animate-spin" />}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="scenes" className="mt-4">
+          {d ? (
+            <ScenesTab draft={d} setDraft={setDraft} />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              This JSON has no scenes list. Fix it in the JSON tab.
+            </p>
+          )}
+        </TabsContent>
+        <TabsContent value="episode" className="mt-4">
+          {d ? (
+            <EpisodeTab draft={d} setDraft={setDraft} episode={episode} />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Fix the JSON in the JSON tab first.
+            </p>
+          )}
+        </TabsContent>
+        <TabsContent value="json" className="mt-4">
+          {/* Re-created each time the tab opens, so it shows the latest draft. */}
+          {tab === "json" && (
+            <JsonTab draft={draft} setDraft={setDraft} name={name} />
+          )}
+        </TabsContent>
+        <TabsContent value="renders" className="mt-4">
+          <RendersTab episode={episode} dirty={dirty} saveFirst={saveNow} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

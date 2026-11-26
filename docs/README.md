@@ -8,6 +8,7 @@ Start here.
 - [Getting started](GETTING_STARTED.md): requirements, install, configuration, upgrades.
 - [Creating videos](CREATING_VIDEOS.md): paths, presets, voice, captions, limits.
 - [Podcasts and audio](PODCASTS.md): dialogue, finishing, recordings, audiograms.
+- [Series episodes](SERIES.md): a whole episode (voice, scenes, music, sound effects, thumbnail) from one JSON file, in the dashboard, over MCP or from the command line.
 - [Local AI](LOCAL_AI.md): a storyboard writer on this computer, a voice range, images and recordings, all optional.
 - [Voice providers](VOICE_PROVIDERS.md): the voice gallery, languages, styles, cloning and how to add a voice model.
 - [MCP](MCP.md): drive Reel Studio from a coding agent.
