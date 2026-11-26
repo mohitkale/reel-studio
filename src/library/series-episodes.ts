@@ -246,6 +246,10 @@ export interface SeriesRenderView {
   contactSheetUrl: string | null;
   seconds: number | null;
   durationSeconds: number | null;
+  /** When the worker picked the render up (ISO), for the elapsed clock. */
+  startedAt: string | null;
+  /** Seconds left, once the frame rendering has gone far enough to judge its pace. */
+  etaSeconds: number | null;
 }
 
 /** How far through the whole render each stage starts, and how much it weighs. */
@@ -266,7 +270,32 @@ const detailSchema = z.object({
   contactSheet: z.string().optional(),
   seconds: z.number().optional(),
   durationSeconds: z.number().optional(),
+  /** Epoch ms when the current stage began. */
+  stageStartedAt: z.number().optional(),
 });
+
+/**
+ * Seconds left in a running render. Frame rendering is most of the time and runs
+ * at a steady pace, so the estimate waits until it is 3% done and extrapolates
+ * from it, plus a little for muxing, the thumbnail and the contact sheet.
+ * Voicing is cached per line, so earlier stages say nothing reliable.
+ */
+export function estimateSeriesRenderLeft(
+  d: { stage?: string; progress?: number; stageStartedAt?: number },
+  now: number,
+): number | null {
+  const k = d.progress ?? 0;
+  if (!d.stageStartedAt) return null;
+  const spent = Math.max(0, (now - d.stageStartedAt) / 1000);
+  if (d.stage === "render") {
+    if (k < 0.03 || spent < 5) return null;
+    const whole = spent / k;
+    return Math.round(whole * (1 - k) + Math.max(10, whole * 0.04));
+  }
+  if (d.stage === "finish")
+    return Math.max(1, Math.round(k < 1 ? 20 * (1 - k) : 1));
+  return null;
+}
 
 async function renderView(
   id: string,
@@ -299,6 +328,9 @@ async function renderView(
     contactSheetUrl: done ? file(d.contactSheet) : null,
     seconds: d.seconds ?? null,
     durationSeconds: d.durationSeconds ?? null,
+    startedAt: job?.startedAt?.toISOString() ?? null,
+    etaSeconds:
+      job?.state === "running" ? estimateSeriesRenderLeft(d, Date.now()) : null,
   };
 }
 
@@ -551,7 +583,9 @@ export async function executeSeriesEpisodeJob(
     check.episode,
     meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
   );
-  const writer = createProgressWriter<SeriesRenderProgress>((p) =>
+  const writer = createProgressWriter<
+    SeriesRenderProgress & { stageStartedAt: number }
+  >((p) =>
     upsertProductionJobStep(job.id, "render_export", {
       state: "running",
       progress:
@@ -561,6 +595,7 @@ export async function executeSeriesEpisodeJob(
     }),
   );
   let stage = "";
+  let stageStartedAt = Date.now();
   const projectDir = path.join(dir, "work", job.id);
   const out = path.join(dir, "renders", `${job.id}.mp4`);
   try {
@@ -573,8 +608,10 @@ export async function executeSeriesEpisodeJob(
       signal: context.signal,
       onProgress: (p) => {
         context.signal.throwIfAborted();
-        writer.push(p, p.stage !== stage);
+        const changed = p.stage !== stage;
+        if (changed) stageStartedAt = Date.now();
         stage = p.stage;
+        writer.push({ ...p, stageStartedAt }, changed);
       },
     });
     await writer.flush();

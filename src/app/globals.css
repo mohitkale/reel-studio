@@ -145,3 +145,52 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* A running progress bar: stripes drift across the filled part and a sheen sweeps over it. */
+@keyframes progress-stripes {
+  to {
+    background-position: 28px 0;
+  }
+}
+@keyframes progress-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.progress-live {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.18) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgb(255 255 255 / 0.18) 50%,
+    rgb(255 255 255 / 0.18) 75%,
+    transparent 75%
+  );
+  background-size: 28px 28px;
+  animation: progress-stripes 0.9s linear infinite;
+}
+.progress-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.35),
+    transparent
+  );
+  animation: progress-sheen 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-live,
+  .progress-live::after {
+    animation: none;
+  }
+}

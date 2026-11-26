@@ -42,7 +42,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatSeconds } from "@/components/series/format";
+import { formatLeft, formatSeconds } from "@/components/series/format";
 
 type Json = Record<string, unknown>;
 type Line = { text: string; say?: string };
@@ -964,6 +964,65 @@ function JsonTab({
   );
 }
 
+/** A ticking clock, so the elapsed time and time left move between polls. */
+function useNow(on: boolean) {
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    if (!on) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [on]);
+  return now;
+}
+
+function RenderProgress({ render }: { render: SeriesRenderView }) {
+  const running = render.state === "running";
+  const now = useNow(running);
+  // the estimate was made when the server answered; count it down until the next poll
+  const key = `${render.etaSeconds}|${render.percent}`;
+  const [eta, setEta] = React.useState({ key: "", at: 0 });
+  if (eta.key !== key) setEta({ key, at: now });
+  const elapsed = render.startedAt
+    ? Math.max(0, (now - new Date(render.startedAt).getTime()) / 1000)
+    : null;
+  const left =
+    render.etaSeconds != null
+      ? Math.max(1, render.etaSeconds - (now - eta.at) / 1000)
+      : null;
+  return (
+    <div className="grid gap-1.5">
+      <div
+        className="bg-muted h-3 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={render.percent}
+        aria-label="Render progress"
+      >
+        <div
+          className={`bg-primary h-full rounded-full transition-[width] duration-700 ease-out ${running ? "progress-live" : ""}`}
+          style={{ width: `${Math.max(running ? 3 : 0, render.percent)}%` }}
+        />
+      </div>
+      <div className="text-muted-foreground flex flex-wrap justify-between gap-x-4 text-xs">
+        <span>
+          {render.state === "queued"
+            ? "Waiting for the worker"
+            : `${STAGES[render.stage ?? ""] ?? "Starting"} · ${render.percent}%`}
+        </span>
+        {running && (
+          <span className="tabular-nums">
+            {elapsed != null && `${formatSeconds(elapsed)} elapsed · `}
+            {left != null
+              ? `about ${formatLeft(left)} left`
+              : "estimating time left…"}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RenderRow({
   render,
   onCancel,
@@ -1011,21 +1070,7 @@ function RenderRow({
             </Button>
           )}
         </div>
-        {active && (
-          <div className="grid gap-1">
-            <div className="bg-muted h-2 overflow-hidden rounded-full">
-              <div
-                className="bg-primary h-full transition-all"
-                style={{ width: `${render.percent}%` }}
-              />
-            </div>
-            <span className="text-muted-foreground text-xs">
-              {render.state === "queued"
-                ? "Waiting for the worker"
-                : `${STAGES[render.stage ?? ""] ?? "Starting"} · ${render.percent}%`}
-            </span>
-          </div>
-        )}
+        {active && <RenderProgress render={render} />}
         {render.error && (
           <p className="text-destructive text-xs break-words">{render.error}</p>
         )}

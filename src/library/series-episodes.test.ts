@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { episodeSchema } from "@/series/schema";
-import { checkSeriesEpisode, withStudioCover } from "@/library/series-episodes";
+import {
+  checkSeriesEpisode,
+  estimateSeriesRenderLeft,
+  withStudioCover,
+} from "@/library/series-episodes";
+import { formatLeft } from "@/components/series/format";
 
 const example = (name: string) =>
   JSON.parse(readFileSync(`examples/series/${name}.json`, "utf8")) as Record<
@@ -98,5 +103,37 @@ describe("series cover", () => {
       data: { image: "cover-1.jpg" },
     });
     expect(withStudioCover(noThumb, null)).toBe(noThumb);
+  });
+});
+
+describe("series render time left", () => {
+  const t0 = 1_000_000;
+  it("waits until frame rendering shows its pace", () => {
+    expect(
+      estimateSeriesRenderLeft(
+        { stage: "voice", progress: 0.9, stageStartedAt: t0 },
+        t0 + 60_000,
+      ),
+    ).toBeNull();
+    expect(
+      estimateSeriesRenderLeft(
+        { stage: "render", progress: 0.01, stageStartedAt: t0 },
+        t0 + 60_000,
+      ),
+    ).toBeNull();
+  });
+  it("extrapolates from the frames done so far, plus the finish", () => {
+    // a quarter of the frames in 5 minutes: 15 more minutes, plus 4% of 20 for the finish
+    const left = estimateSeriesRenderLeft(
+      { stage: "render", progress: 0.25, stageStartedAt: t0 },
+      t0 + 300_000,
+    )!;
+    expect(left).toBe(900 + 48);
+  });
+  it("rounds the time left so it does not look falsely exact", () => {
+    expect(formatLeft(948)).toBe("16 min");
+    expect(formatLeft(42)).toBe("40 s");
+    expect(formatLeft(2)).toBe("5 s");
+    expect(formatLeft(4000)).toBe("1 h 7 min");
   });
 });

@@ -68,6 +68,7 @@ interface RenderView {
   contactSheetUrl: string | null;
   durationSeconds: number | null;
   seconds: number | null;
+  etaSeconds?: number | null;
 }
 
 interface EpisodeDetail {
@@ -89,6 +90,7 @@ function renderSummary(r: RenderView) {
     state: r.state,
     stage: r.stage,
     percent: r.percent,
+    ...(r.etaSeconds != null ? { secondsLeft: r.etaSeconds } : {}),
     error: r.error,
     video: link(r.videoUrl),
     thumbnail: link(r.thumbnailUrl),
