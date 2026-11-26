@@ -7,6 +7,17 @@
 (function () {
   const X = (window.COMPOSE_ELEMENTS = window.COMPOSE_ELEMENTS || {});
   const stagger = (c, i, step) => c.tIn + i * (step == null ? 0.12 : step);
+  // Icons the series kit does not have, in its 24-unit stroke style (runtime's h.icon looks here first).
+  window.COMPOSE_ICONS = Object.assign(window.COMPOSE_ICONS || {}, {
+    // a phone with a pill-shaped camera cut-out
+    iphone: `<rect x="6.5" y="2" width="11" height="20" rx="2.8"/><rect x="10" y="4" width="4" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M10.5 19.2h3"/>`,
+    // the robot head of the open-source mobile platform
+    android: `<path d="M4.5 17a7.5 7.5 0 0 1 15 0Z"/><path d="M7.6 9.6 5.8 7M16.4 9.6 18.2 7"/><circle cx="9.3" cy="13.6" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="13.6" r="0.9" fill="currentColor" stroke="none"/>`,
+    // code brackets for the web
+    web: `<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.6 4.5l-3.2 15"/>`,
+    globe: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>`,
+    laptop: `<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>`,
+  });
 
   // Big condensed heading; words can be highlighted or struck through.
   X.title = {
@@ -216,6 +227,7 @@
       .${p}-card li i { width: 22px; height: 22px; border-radius: 50%; flex: none; }
       .${p}-card .${p}-cg { position: absolute; inset: -2px; border-radius: 26px; border: 3px solid; opacity: 0; }`,
     markup: (e, p, h) => {
+      const kickRow = e.items.some((it) => it.kicker);
       const cols = e.cols || e.items.length,
         w = e.w || 520,
         ch = e.h || 220,
@@ -231,7 +243,7 @@
           return `<div class="${p}-card" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;min-height:${ch}px;padding-left:${pad}px">
           ${it.letter ? `<div class="${p}-ci" style="background:${accent}${e.letterSize ? `;width:${e.letterSize}px;height:${e.letterSize}px;font-size:${Math.round(e.letterSize * 0.66)}px;border-radius:${Math.round(e.letterSize * 0.28)}px` : ""}">${h.esc(it.letter)}</div>` : it.icon ? `<div class="${p}-ci" style="background:color-mix(in srgb, ${accent} 16%, transparent);color:${accent};border:2px solid ${accent}">${h.icon(it.icon, 36)}</div>` : ""}
           ${it.tag ? `<div class="${p}-ctag mono" style="color:${accent};border:1.5px solid ${accent}">${h.esc(it.tag)}</div>` : ""}
-          ${it.kicker ? `<div class="mono" style="font-size:20px;color:#8a90a2;margin-bottom:10px">${h.esc(it.kicker)}</div>` : ""}
+          ${kickRow ? `<div class="mono" style="font-size:20px;line-height:1.2;height:24px;color:#8a90a2;margin-bottom:10px;white-space:nowrap">${it.kicker ? h.esc(it.kicker) : ""}</div>` : ""}
           <div class="${p}-ct bebas" style="${h.ink(it.titleColor || e.titleColor || it.color, "#ffc857")}">${h.esc(it.title)}</div>
           ${it.sub ? `<div class="${p}-cs">${h.esc(it.sub)}</div>` : ""}
           ${it.bullets ? `<ul>${it.bullets.map((b) => `<li><i style="background:${accent}"></i>${h.esc(b)}</li>`).join("")}</ul>` : ""}
@@ -425,7 +437,7 @@
         e.nodes
           .map(
             (n, i) =>
-              `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w ? `width:${n.w}px;` : ""}${n.h ? `height:${n.h}px;` : ""}${n.display ? `font-size:${n.size || 34}px;padding-top:4px;` : n.size ? `font-size:${n.size}px;` : ""}${bp ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)` : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`}"><i class="${p}-dt"></i><span class="${p}-dx">${n.icon ? h.icon(n.icon, 28) : ""}${h.esc(n.text)}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || 200) / 2 - 130}px;top:${n.y + 74}px">${h.esc(n.sub)}</div>` : ""}`,
+              `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w ? `width:${n.w}px;` : ""}${n.h ? `height:${n.h}px;` : ""}${n.display ? `font-size:${n.size || 34}px;padding-top:4px;` : n.size ? `font-size:${n.size}px;` : ""}${bp ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)` : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`}"><i class="${p}-dt"></i><span class="${p}-dx"${n.icon && !n.text.trim() ? ` style="color:${h.color(n.color, bp ? "#22d3ee" : "#f2f3f7")}"` : ""}>${n.icon ? (n.text.trim() ? h.icon(n.icon, 28) : h.icon(n.icon, Math.round(Math.min(n.w || 64, n.h || 64) * 0.72), 1.5)) : ""}${n.text.trim() ? h.esc(n.text) : ""}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || 200) / 2 - 130}px;top:${n.y + 74}px">${h.esc(n.sub)}</div>` : ""}`,
           )
           .join("")
       );
@@ -451,13 +463,17 @@
           B = nodes[b];
         const aw = A.offsetWidth || e.nodes[a].w || 200,
           bw = B.offsetWidth || e.nodes[b].w || 200;
+        const ah = A.offsetHeight || e.nodes[a].h || 64,
+          bh = B.offsetHeight || e.nodes[b].h || 64;
         const ax = e.nodes[a].x + aw / 2,
-          ay = e.nodes[a].y + (e.nodes[a].sub ? 112 : 64),
+          ay = e.nodes[a].y + ah + (e.nodes[a].sub ? 48 : 0),
           bx = e.nodes[b].x + bw / 2,
           by = e.nodes[b].y;
-        const flat = Math.abs(by - ay) < 40;
+        // side by side only when the two boxes share a row; otherwise a curve from bottom to top
+        const flat = by < ay - 4 && e.nodes[b].y + bh > e.nodes[a].y + 4;
+        const left = e.nodes[b].x < e.nodes[a].x;
         const d = flat
-          ? `M${e.nodes[a].x + aw} ${e.nodes[a].y + 32} L${e.nodes[b].x} ${e.nodes[b].y + 32}`
+          ? `M${left ? e.nodes[a].x : e.nodes[a].x + aw} ${e.nodes[a].y + ah / 2} L${left ? e.nodes[b].x + bw : e.nodes[b].x} ${e.nodes[b].y + bh / 2}`
           : `M${ax} ${ay} C${ax} ${(ay + by) / 2} ${bx} ${(ay + by) / 2} ${bx} ${by}`;
         paths[i].setAttribute("d", d);
         const len = paths[i].getTotalLength ? paths[i].getTotalLength() : 400;
@@ -478,6 +494,10 @@
       const openT = L && L.open != null ? c.T(L.open, null) : null;
       const step = L ? (L.step != null ? L.step : 0.085) : 0;
       const locks = nodes.map((n) => n.querySelector(`.${c.p}-dl`));
+      // a box with its own `open` opens on that beat; with no diagram-wide `open` the rest stay locked
+      const nOpen = e.nodes.map((n) =>
+        n.open != null ? c.T(n.open, null) : null,
+      );
       const tints = nodes.map((n) => n.querySelector(`.${c.p}-dt`));
       return (t) => {
         if (frame) {
@@ -495,10 +515,13 @@
               lockT + i * 0.04 + 0.25,
               c.E.outBack,
             );
-            const op =
-              openT != null
-                ? c.tw(t, openT + i * step, openT + i * step + 0.35, c.E.out3)
-                : 0;
+            const o0 =
+              nOpen[i] != null
+                ? nOpen[i]
+                : openT != null
+                  ? openT + i * step
+                  : null;
+            const op = o0 != null ? c.tw(t, o0, o0 + 0.35, c.E.out3) : 0;
             if (locks[i]) {
               locks[i].style.opacity = (Math.min(1, on) * (1 - op)).toFixed(3);
               locks[i].style.transform =
@@ -550,7 +573,7 @@
       .${p}-brb { height: 50px; display: flex; align-items: center; gap: 9px; padding: 0 20px; border-bottom: 1px solid #222838; }
       .${p}-brb i { width: 13px; height: 13px; border-radius: 50%; }
       .${p}-url { margin-left: 18px; height: 30px; padding: 0 16px; border-radius: 15px; background: #161b28; font-size: 18px; color: #8a90a2; display: flex; align-items: center; }
-      .${p}-pg { display: flex; flex-direction: column; align-items: center; padding-top: 60px; }
+      .${p}-pg { height: calc(100% - 50px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 32px 36px; }
       .${p}-lg { width: 96px; height: 96px; border-radius: 26px; display: flex; align-items: center; justify-content: center; color: #fff; }
       .${p}-h1 { margin-top: 28px; font-family: "Archivo Black", sans-serif; font-size: 76px; color: #f2f3f7; letter-spacing: -0.02em; }
       .${p}-h2 { margin-top: 10px; font-size: 34px; color: #c9ccd8; }
@@ -581,6 +604,18 @@
         .join(""),
     setup: (node, e, c) => {
       const rows = Array.from(node.querySelectorAll(`[data-i]`));
+      // a row never squeezes its tag against the edge: widen every row to the widest content
+      const need = Math.max(
+        ...rows.map((r) => {
+          const w = r.style.width;
+          r.style.width = "max-content";
+          const m = r.offsetWidth;
+          r.style.width = w;
+          return m;
+        }),
+      );
+      if (need > (e.w || 1300))
+        rows.forEach((r) => (r.style.width = `${need + 8}px`));
       const times = e.items.map((it, i) =>
         c.T(it.at, stagger(c, i, e.step != null ? e.step : 0.2)),
       );
@@ -977,13 +1012,15 @@
     markup: (e, p, h) => {
       const col = h.color(e.color, "#ffc857");
       const size = e.size || 24;
+      const blank = !String(e.text).trim();
+      const tint = e.style === "circle" && e.color;
       const style =
         e.style === "circle"
-          ? `width:${size * 4}px;height:${size * 4}px;border-radius:50%;background:#0e0c18;border:2px solid rgba(255,255,255,0.25);font-size:${size * 2}px;font-family:'Bebas Neue',sans-serif;padding-top:6px;color:#f2f3f7`
+          ? `box-sizing:border-box;width:${size * 4}px;height:${size * 4}px;border-radius:50%;background:${tint ? `color-mix(in srgb, ${col} 16%, #0e0c18)` : "#0e0c18"};border:2px solid ${tint ? `color-mix(in srgb, ${col} 70%, transparent)` : "rgba(255,255,255,0.25)"};font-size:${size * 2}px;font-family:'Bebas Neue',sans-serif;padding-top:${blank ? 0 : 6}px;color:${tint ? col : "#f2f3f7"}`
           : e.style === "cta"
             ? `height:${size * 2.7}px;padding:0 ${size * 1.2}px;border-radius:${size * 1.35}px;background:linear-gradient(90deg, #c2410c, #be185d 55%, #6d28d9);color:#fff;font-size:${size * 1.25}px;font-weight:700;box-shadow:0 0 40px rgba(190,24,93,0.45)`
             : `height:${size * 2.1}px;padding:0 ${size * 0.9}px;border-radius:${size * 1.05}px;background:color-mix(in srgb, ${col} 14%, transparent);border:2px solid color-mix(in srgb, ${col} 70%, transparent);color:${col};font-size:${size}px;letter-spacing:0.14em`;
-      return `<div class="${p}-bd ${e.font === "sans" ? "" : e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, size * 1.2) : ""}${h.esc(e.text)}</div>`;
+      return `<div class="${p}-bd ${e.font === "sans" ? "" : e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, e.style === "circle" && blank ? size * 2 : size * 1.2) : ""}${blank && e.icon ? "" : h.esc(e.text)}</div>`;
     },
   };
 

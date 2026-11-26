@@ -96,7 +96,7 @@
       {
         "type": "drone",
         "scene": "s17",
-        "gain": 1.0,
+        "gain": 1,
         "notes": [31],
         "attack": 0.8,
         "release": 0.5
@@ -2259,10 +2259,9 @@
           },
           {
             "type": "badge",
-            "style": "pill",
-            "font": "sans",
+            "style": "circle",
             "text": " ",
-            "size": 80,
+            "size": 40,
             "color": "#4f8cff",
             "x": 400,
             "anchor": "center",
@@ -2290,30 +2289,8 @@
                 "offset": 0.1
               }
             ],
-            "pulseColor": "#4f8cff"
-          },
-          {
-            "type": "text",
-            "font": "mono",
-            "size": 46,
-            "color": "#cfe0ff",
-            "w": 240,
-            "align": "center",
-            "x": 280,
-            "y": 394,
-            "text": "</>",
-            "enter": "pop",
-            "in": {
-              "line": 0,
-              "word": "Web",
-              "offset": -0.3
-            },
-            "out": {
-              "line": 3,
-              "word": "worldwide",
-              "offset": -0.35
-            },
-            "overlay": true
+            "pulseColor": "#4f8cff",
+            "icon": "web"
           },
           {
             "type": "text",
@@ -2402,10 +2379,9 @@
           },
           {
             "type": "badge",
-            "style": "pill",
-            "font": "sans",
+            "style": "circle",
             "text": " ",
-            "size": 80,
+            "size": 40,
             "color": "#f2f3f7",
             "x": 960,
             "anchor": "center",
@@ -2428,30 +2404,8 @@
                 "offset": 0.1
               }
             ],
-            "pulseColor": "#f2f3f7"
-          },
-          {
-            "type": "text",
-            "font": "mono",
-            "size": 90,
-            "color": "#f2f3f7",
-            "w": 240,
-            "align": "center",
-            "x": 840,
-            "y": 366,
-            "text": "▯",
-            "enter": "pop",
-            "in": {
-              "line": 0,
-              "word": "iPhone",
-              "offset": -0.3
-            },
-            "out": {
-              "line": 3,
-              "word": "worldwide",
-              "offset": -0.35
-            },
-            "overlay": true
+            "pulseColor": "#f2f3f7",
+            "icon": "iphone"
           },
           {
             "type": "text",
@@ -2519,10 +2473,9 @@
           },
           {
             "type": "badge",
-            "style": "pill",
-            "font": "sans",
+            "style": "circle",
             "text": " ",
-            "size": 80,
+            "size": 40,
             "color": "#3ddc84",
             "x": 1520,
             "anchor": "center",
@@ -2545,30 +2498,8 @@
                 "offset": 0.1
               }
             ],
-            "pulseColor": "#3ddc84"
-          },
-          {
-            "type": "text",
-            "font": "mono",
-            "size": 90,
-            "color": "#3ddc84",
-            "w": 240,
-            "align": "center",
-            "x": 1400,
-            "y": 366,
-            "text": "▯",
-            "enter": "pop",
-            "in": {
-              "line": 0,
-              "word": "Android",
-              "offset": -0.3
-            },
-            "out": {
-              "line": 3,
-              "word": "worldwide",
-              "offset": -0.35
-            },
-            "overlay": true
+            "pulseColor": "#3ddc84",
+            "icon": "android"
           },
           {
             "type": "text",
@@ -2860,7 +2791,7 @@
       },
       "sfx": [
         [0.5, "whoosh", 0.4],
-        [2.0, "impact", 0.6],
+        [2, "impact", 0.6],
         [5.2, "bell", 0.45],
         [8.4, "pop", 0.45],
         [11.6, "pop", 0.5],
@@ -3408,7 +3339,7 @@
         [5.2, "pop", 0.45],
         [6.7, "pop", 0.45],
         [9.9, "whoosh", 0.45],
-        [13.0, "swoosh-down", 0.4],
+        [13, "swoosh-down", 0.4],
         [14.7, "pop", 0.4],
         [17.6, "stamp", 0.7],
         [20.1, "pop", 0.5],
@@ -5413,7 +5344,7 @@
             "button": "Follow",
             "w": 400,
             "h": 500,
-            "x": 360,
+            "x": 300,
             "y": 240,
             "in": 0.4,
             "out": {
@@ -5453,7 +5384,7 @@
             "font": "mono",
             "size": 24,
             "color": "#8fb4ff",
-            "x": 360,
+            "x": 300,
             "y": 784,
             "w": 400,
             "align": "center",
@@ -5498,11 +5429,10 @@
           {
             "type": "badge",
             "text": "≠",
-            "font": "sans",
             "color": "alarm",
-            "size": 36,
-            "x": 795,
-            "y": 440,
+            "size": 22,
+            "x": 764,
+            "y": 400,
             "anchor": "center",
             "overlay": true,
             "in": {
@@ -5512,16 +5442,16 @@
             "out": {
               "line": 1,
               "offset": -0.2
-            }
+            },
+            "style": "circle"
           },
           {
             "type": "badge",
             "text": "≠",
-            "font": "sans",
             "color": "alarm",
-            "size": 36,
+            "size": 22,
             "x": 1160,
-            "y": 440,
+            "y": 400,
             "anchor": "center",
             "overlay": true,
             "in": {
@@ -5532,7 +5462,8 @@
             "out": {
               "line": 1,
               "offset": -0.2
-            }
+            },
+            "style": "circle"
           },
           {
             "type": "text",
@@ -6348,7 +6279,7 @@
         [0.4, "whoosh", 0.45],
         [2.4, "pop", 0.45],
         [4.78, "impact", 0.55],
-        [9.0, "pop", 0.5],
+        [9, "pop", 0.5],
         [11.95, "flip", 0.5],
         [13.45, "pop", 0.45],
         [15.5, "whoosh", 0.45],
@@ -6520,7 +6451,7 @@
             "in": {
               "line": 0,
               "word": "one in six",
-              "offset": 1.0
+              "offset": 1
             },
             "out": {
               "line": 1,
@@ -6933,7 +6864,7 @@
                   "offset": -1.5
                 },
                 "x": 1600,
-                "dur": 4.0
+                "dur": 4
               }
             ]
           }
@@ -7168,10 +7099,10 @@
             "font": "display",
             "size": 56,
             "color": "alarm",
-            "x": 1300,
+            "x": 1310,
             "y": 610,
             "w": 400,
-            "align": "center",
+            "align": "left",
             "enter": "fade",
             "in": {
               "line": 0,
@@ -7201,10 +7132,10 @@
             "font": "display",
             "size": 56,
             "color": "money",
-            "x": 1300,
+            "x": 1310,
             "y": 610,
             "w": 400,
-            "align": "center",
+            "align": "left",
             "enter": "pop",
             "in": {
               "line": 1,
@@ -7408,7 +7339,7 @@
             "pulse": {
               "line": 1,
               "word": "signal comes back",
-              "offset": 1.0
+              "offset": 1
             },
             "pulseColor": "money"
           },
@@ -9794,11 +9725,10 @@
         "set": {
           "type": "blueprint"
         },
-        "cameraAnchor": [960, 220],
         "camera": [
           {
-            "zoom": 1.2,
-            "focus": [960, 220]
+            "zoom": 0.74,
+            "focus": [960, 478]
           },
           {
             "at": {
@@ -9806,8 +9736,8 @@
               "word": "look",
               "offset": -0.4
             },
-            "zoom": 1.12,
-            "focus": [960, 170],
+            "zoom": 0.78,
+            "focus": [960, 460],
             "dur": 2.6
           }
         ],
@@ -9844,210 +9774,206 @@
             },
             "nodes": [
               {
-                "id": "h0",
-                "text": " ",
-                "x": 675,
-                "y": 208,
-                "w": 120,
-                "h": 30
+                "id": "a0",
+                "text": "WEB",
+                "display": true,
+                "size": 44,
+                "x": 600,
+                "y": 135,
+                "w": 200,
+                "h": 90,
+                "open": {
+                  "line": 0,
+                  "word": "top row",
+                  "offset": 0.05
+                }
               },
               {
-                "id": "h1",
-                "text": " ",
-                "x": 900,
-                "y": 208,
-                "w": 120,
-                "h": 30
+                "id": "a1",
+                "text": "IPHONE",
+                "display": true,
+                "size": 44,
+                "x": 860,
+                "y": 135,
+                "w": 200,
+                "h": 90,
+                "open": {
+                  "line": 0,
+                  "word": "top row",
+                  "offset": 0.22999999999999998
+                }
               },
               {
-                "id": "h2",
-                "text": " ",
-                "x": 1125,
-                "y": 208,
-                "w": 120,
-                "h": 30
+                "id": "a2",
+                "text": "ANDROID",
+                "display": true,
+                "size": 44,
+                "x": 1120,
+                "y": 135,
+                "w": 200,
+                "h": 90,
+                "open": {
+                  "line": 0,
+                  "word": "top row",
+                  "offset": 0.41
+                }
               },
               {
                 "id": "gw",
                 "text": "API GATEWAY",
-                "x": 610,
-                "y": 300,
-                "w": 700,
-                "h": 56,
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.26
-                }
+                "size": 44,
+                "x": 530,
+                "y": 270,
+                "w": 860
               },
               {
                 "id": "s0",
                 "text": "Accounts",
-                "x": 360,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.42
-                }
+                "size": 24,
+                "x": 206,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s1",
                 "text": "Posts",
-                "x": 534,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.445
-                }
+                "size": 24,
+                "x": 424,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s2",
                 "text": "Feed",
-                "x": 708,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.47
-                }
+                "size": 24,
+                "x": 642,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s3",
                 "text": "Photos",
-                "x": 882,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.495
-                }
+                "size": 24,
+                "x": 860,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s4",
                 "text": "Messages",
-                "x": 1056,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.52
-                }
+                "size": 24,
+                "x": 1078,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s5",
                 "text": "Notifications",
-                "x": 1230,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.545
-                }
+                "size": 24,
+                "x": 1296,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
                 "id": "s6",
                 "text": "Payments",
-                "x": 1404,
-                "y": 400,
-                "w": 156,
-                "h": 72,
                 "mono": false,
-                "size": 22,
-                "at": {
-                  "t": 0.57
-                }
+                "size": 24,
+                "x": 1514,
+                "y": 460,
+                "w": 200,
+                "h": 100
               },
               {
-                "id": "d0",
+                "id": "cache",
                 "text": "CACHE",
-                "x": 390,
-                "y": 520,
-                "w": 210,
-                "h": 66,
+                "icon": "clock",
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.58
-                }
+                "size": 38,
+                "x": 150,
+                "y": 630,
+                "w": 270,
+                "h": 100
               },
               {
-                "id": "d1",
+                "id": "db",
                 "text": "DATABASE",
-                "x": 622,
-                "y": 520,
-                "w": 210,
-                "h": 66,
+                "icon": "backup",
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.605
-                }
+                "size": 38,
+                "x": 470,
+                "y": 630,
+                "w": 290,
+                "h": 100
               },
               {
-                "id": "d2",
-                "text": "STORAGE",
-                "x": 854,
-                "y": 520,
-                "w": 210,
-                "h": 66,
+                "id": "st",
+                "text": "OBJECT STORAGE",
+                "icon": "server",
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.63
-                }
+                "size": 38,
+                "x": 810,
+                "y": 630,
+                "w": 300,
+                "h": 100
               },
               {
-                "id": "d3",
+                "id": "cdn",
                 "text": "CDN",
-                "x": 1086,
-                "y": 520,
-                "w": 210,
-                "h": 66,
+                "icon": "store",
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.655
-                }
+                "size": 38,
+                "x": 1160,
+                "y": 630,
+                "w": 290,
+                "h": 100
               },
               {
-                "id": "d4",
+                "id": "q",
                 "text": "QUEUE",
-                "x": 1318,
-                "y": 520,
-                "w": 210,
-                "h": 66,
+                "icon": "order",
                 "display": true,
-                "size": 34,
-                "at": {
-                  "t": 0.68
-                }
+                "size": 38,
+                "x": 1500,
+                "y": 630,
+                "w": 270,
+                "h": 100
+              },
+              {
+                "id": "logs",
+                "text": "LOGS & MONITORING",
+                "size": 20,
+                "color": "money",
+                "x": 650,
+                "y": 832,
+                "w": 620,
+                "h": 36
               }
             ],
             "links": [
               {
-                "from": "h0",
+                "from": "a0",
                 "to": "gw"
               },
               {
-                "from": "h1",
+                "from": "a1",
                 "to": "gw"
               },
               {
-                "from": "h2",
+                "from": "a2",
                 "to": "gw"
               },
               {
@@ -10080,117 +10006,47 @@
               },
               {
                 "from": "s0",
-                "to": "d1"
+                "to": "db"
               },
               {
                 "from": "s1",
-                "to": "d1"
-              },
-              {
-                "from": "s2",
-                "to": "d0"
-              },
-              {
-                "from": "s3",
-                "to": "d2"
+                "to": "db"
               },
               {
                 "from": "s4",
-                "to": "d1"
+                "to": "db"
+              },
+              {
+                "from": "s3",
+                "to": "st"
+              },
+              {
+                "from": "s2",
+                "to": "cache"
               },
               {
                 "from": "s5",
-                "to": "d4"
+                "to": "q"
               },
               {
                 "from": "s6",
-                "to": "d4"
+                "to": "q"
               }
             ],
             "frame": {
-              "label": "LOGS & MONITORING",
+              "x": 64,
+              "y": 108,
+              "w": 1792,
+              "h": 788,
               "at": {
                 "t": 0.7
-              },
-              "x": 330,
-              "y": 165,
-              "w": 1260,
-              "h": 470
+              }
             },
             "locks": {
               "at": {
                 "t": 0.75
               }
-            },
-            "moves": [
-              {
-                "at": {
-                  "line": 0,
-                  "word": "top row"
-                },
-                "opacity": 0.62,
-                "dur": 0.6
-              }
-            ]
-          },
-          {
-            "type": "diagram",
-            "layer": "world",
-            "style": "blueprint",
-            "step": 0.025,
-            "overlay": true,
-            "in": {
-              "t": 0.1
-            },
-            "nodes": [
-              {
-                "id": "a0",
-                "text": "WEB",
-                "x": 640,
-                "y": 190,
-                "w": 190,
-                "h": 66,
-                "display": true,
-                "size": 34
-              },
-              {
-                "id": "a1",
-                "text": "IPHONE",
-                "x": 865,
-                "y": 190,
-                "w": 190,
-                "h": 66,
-                "display": true,
-                "size": 34
-              },
-              {
-                "id": "a2",
-                "text": "ANDROID",
-                "x": 1090,
-                "y": 190,
-                "w": 190,
-                "h": 66,
-                "display": true,
-                "size": 34
-              }
-            ],
-            "locks": {
-              "at": {
-                "t": 0.7
-              },
-              "open": {
-                "line": 0,
-                "word": "top row",
-                "offset": 0.05
-              },
-              "step": 0.18
-            },
-            "pulse": {
-              "line": 0,
-              "word": "touch",
-              "offset": -0.1
-            },
-            "pulseColor": "pink"
+            }
           },
           {
             "type": "slam",
@@ -10198,8 +10054,8 @@
             "text": "✓ DONE · E02",
             "size": 36,
             "color": "money",
-            "x": 1302,
-            "y": 186,
+            "x": 1360,
+            "y": 150,
             "rotate": -4,
             "in": {
               "line": 0,
@@ -10245,7 +10101,7 @@
           },
           {
             "type": "text",
-            "x": 810,
+            "x": 830,
             "y": 818,
             "font": "mono",
             "size": 26,
@@ -10440,7 +10296,8 @@
                 "at": {
                   "line": 0,
                   "word": "three native"
-                }
+                },
+                "icon": "web"
               },
               {
                 "id": "ai",
@@ -10454,7 +10311,8 @@
                   "line": 0,
                   "word": "three native",
                   "offset": 0.12
-                }
+                },
+                "icon": "iphone"
               },
               {
                 "id": "aa",
@@ -10468,7 +10326,8 @@
                   "line": 0,
                   "word": "three native",
                   "offset": 0.24
-                }
+                },
+                "icon": "android"
               },
               {
                 "id": "c0",
@@ -10521,7 +10380,8 @@
                   "line": 0,
                   "word": "one shared",
                   "offset": 0.05
-                }
+                },
+                "icon": "web"
               },
               {
                 "id": "bi",
@@ -10535,7 +10395,8 @@
                   "line": 0,
                   "word": "one shared",
                   "offset": 0.15
-                }
+                },
+                "icon": "iphone"
               },
               {
                 "id": "ba",
@@ -10549,7 +10410,8 @@
                   "line": 0,
                   "word": "one shared",
                   "offset": 0.25
-                }
+                },
+                "icon": "android"
               }
             ],
             "links": [
@@ -10795,7 +10657,7 @@
             "out": {
               "line": 1,
               "word": "comments",
-              "offset": 3.0
+              "offset": 3
             }
           },
           {
@@ -10862,7 +10724,7 @@
             "out": {
               "line": 1,
               "word": "comments",
-              "offset": 4.0
+              "offset": 4
             }
           },
           {
@@ -11472,7 +11334,7 @@
             "size": 120,
             "value": 1000000,
             "color": "gradient",
-            "countDur": 2.0,
+            "countDur": 2,
             "enter": "fade",
             "in": {
               "line": 2,
@@ -11606,7 +11468,7 @@
       "slug": "end",
       "format": "end",
       "lead": 0.8,
-      "tail": 2.0,
+      "tail": 2,
       "lines": [
         {
           "text": "Created by Mohit."

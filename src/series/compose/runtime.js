@@ -181,10 +181,14 @@
     esc,
     color,
     ink,
-    icon: (k, px, sw) =>
-      window.ICON
+    icon: (k, px, sw) => {
+      const extra = window.COMPOSE_ICONS && window.COMPOSE_ICONS[k];
+      if (extra)
+        return `<svg width="${px || 32}" height="${px || 32}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 1.8}" stroke-linecap="round" stroke-linejoin="round">${extra}</svg>`;
+      return window.ICON
         ? ICON(k, px || 32, sw || 1.8) || ICON("post", px || 32, sw || 1.8)
-        : "",
+        : "";
+    },
   };
   const origin = (e) =>
     ABSOLUTE.has(e.type) || (XT()[e.type] && XT()[e.type].absolute)

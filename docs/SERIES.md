@@ -198,7 +198,16 @@ overlaps (a stamp, a big "?") with `overlay: true`.
 `paper`, `warm`, `gradient` (the series' orange-to-violet type), or `#rrggbb`.
 
 **Icons:** `post`, `like`, `chat`, `pay`, `stream`, `order`, `server`, `store`,
-`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`.
+`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`, and
+the devices `iphone`, `android`, `web`, `globe`, `laptop`. A round icon is a
+`badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
+`color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
+icon large and centred.
+
+**Reuse a layout by copying its data.** Every scene is built from the same
+elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
+copying that element's JSON. A diagram box can open its padlock on its own beat
+with `"open"`, so one episode can unlock just the boxes it decided.
 
 **Element types.** Every field of every type is in `reel://series/schema`, and
 `src/series/compose/schema.ts` documents them.

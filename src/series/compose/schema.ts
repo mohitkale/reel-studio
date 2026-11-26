@@ -419,6 +419,8 @@ export const elementSchema = z.discriminatedUnion("type", [
           display: z.boolean().optional(),
           size: z.number().min(10).max(120).optional(),
           at: anchorSchema.optional(),
+          /** This box's padlock opens on this beat, whatever `locks.open` says. */
+          open: anchorSchema.optional(),
         }),
       )
       .min(1)
