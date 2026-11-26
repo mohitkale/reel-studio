@@ -39,9 +39,9 @@ import {
 } from "@/library/series-episodes";
 
 /** The bundled episode a new plan continues from when none is named. */
-export const DEFAULT_PLAN_BASE = "glimpse-s1e02";
+export const DEFAULT_PLAN_BASE = "glimpse-s1e03";
 /** Finished episodes whose scenes teach the look (the examples in scene prompts). */
-const SCENE_LIBRARY = ["glimpse-s1e01", "glimpse-s1e02"];
+const SCENE_LIBRARY = ["glimpse-s1e01", "glimpse-s1e02", "glimpse-s1e03"];
 
 const planSchema = z.object({
   outline: z.string(),

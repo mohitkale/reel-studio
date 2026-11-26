@@ -42,7 +42,7 @@ function NewEpisodeDialog() {
   const create = useCreateSeriesEpisode();
   const plan = useStartSeriesPlan();
   const [open, setOpen] = React.useState(false);
-  const [continues, setContinues] = React.useState("glimpse-s1e02");
+  const [continues, setContinues] = React.useState("glimpse-s1e03");
   const [source, setSource] = React.useState<"paste" | string>("paste");
   const [text, setText] = React.useState("");
   const fileRef = React.useRef<HTMLInputElement>(null);

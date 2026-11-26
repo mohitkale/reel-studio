@@ -414,3 +414,23 @@ describe("series voicing batches (kokoro_onnx port)", () => {
     expect(ph).toBe("[Hiɹ], [theɹeɹ].");
   });
 });
+
+describe("compose code panel", () => {
+  // The runtime is a browser script; run its esc + highlight on their own.
+  const src = readFileSync("src/series/compose/runtime.js", "utf8");
+  const esc = /const esc = \(s\) =>[\s\S]*?;\n/.exec(src)![0];
+  const fn = /function highlight\(line\) \{[\s\S]*?\n  \}\n/.exec(src)![0];
+  const highlight = new Function(`${esc}${fn}return highlight;`)() as (
+    l: string,
+  ) => string;
+
+  it("colours strings that hold keywords without breaking the markup", () => {
+    const out = highlight('  "from": "you", class: 1');
+    expect(out).toBe(
+      '  <span class="s">"from"</span>: <span class="s">"you"</span>, <span class="k">class</span>: 1',
+    );
+    expect(highlight("await upload(post)")).toBe(
+      '<span class="k">await</span> <span class="f">upload</span>(post)',
+    );
+  });
+});

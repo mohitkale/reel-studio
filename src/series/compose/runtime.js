@@ -117,16 +117,17 @@
   function highlight(line) {
     const s = esc(line);
     if (/^\s*(\/\/|#)/.test(line)) return `<span class="c">${s}</span>`;
-    return s
-      .replace(/(&quot;|"|')(.*?)\1/g, '<span class="s">$1$2$1</span>')
-      .replace(
-        /\b(async|await|function|const|let|var|return|if|else|for|while|def|class|import|from|export|new|true|false|null)\b/g,
-        '<span class="k">$1</span>',
-      )
-      .replace(
-        /\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\()/g,
-        '<span class="f">$1</span>',
-      );
+    // One pass, so a later rule never rewrites markup an earlier one added
+    // (the keyword "class" inside <span class="s">, a keyword inside a string).
+    return s.replace(
+      /("|')(.*?)\1|\b(async|await|function|const|let|var|return|if|else|for|while|def|class|import|from|export|new|true|false|null)\b|\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\()/g,
+      (m, q, str, kw, fn) =>
+        q
+          ? `<span class="s">${m}</span>`
+          : kw
+            ? `<span class="k">${kw}</span>`
+            : `<span class="f">${fn}</span>`,
+    );
   }
 
   const CSS = (p) => `

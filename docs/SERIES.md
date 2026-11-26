@@ -9,7 +9,8 @@ The bundled examples are in `examples/series/`:
 
 - `glimpse-elements-demo.json` and `glimpse-elements-demo-2.json`: short demos of
   every element type.
-- `glimpse-s1e01.json` and `glimpse-s1e02.json`: two full Glimpse episodes.
+- `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
+  Glimpse episodes.
 
 ## Four ways to make one
 

@@ -27,7 +27,11 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), "reel-series-plan-"));
   mkdirSync(path.join(dir, "examples", "series"), { recursive: true });
   mkdirSync(path.join(dir, "docs"), { recursive: true });
-  for (const f of ["glimpse-s1e01.json", "glimpse-s1e02.json"])
+  for (const f of [
+    "glimpse-s1e01.json",
+    "glimpse-s1e02.json",
+    "glimpse-s1e03.json",
+  ])
     copyFileSync(
       path.join(repo, "examples", "series", f),
       path.join(dir, "examples", "series", f),
@@ -44,7 +48,10 @@ afterEach(() => {
 });
 
 it("plans an episode from an outline: script, then each scene's visuals", async () => {
-  const started = await planner.startSeriesPlan({ outline: OUTLINE });
+  const started = await planner.startSeriesPlan({
+    outline: OUTLINE,
+    from: "glimpse-s1e02",
+  });
   const id = started.episode.id;
   expect(started.episode).toMatchObject({
     name: "Glimpse · S1 · E03 · The Engine Room",
