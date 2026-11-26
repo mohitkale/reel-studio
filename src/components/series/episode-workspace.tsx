@@ -42,6 +42,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlanTab } from "@/components/series/plan-tab";
 import {
   formatLeft,
   formatSeconds,
@@ -1271,7 +1272,7 @@ export function EpisodeWorkspace({
   );
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
-  const [tab, setTab] = React.useState("scenes");
+  const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
   const save = useSaveSeriesEpisode(episode.id);
   const check = useCheckSeriesEpisode();
   const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
@@ -1390,6 +1391,7 @@ export function EpisodeWorkspace({
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
+          {episode.planned && <TabsTrigger value="plan">Plan</TabsTrigger>}
           <TabsTrigger value="scenes">Scenes</TabsTrigger>
           <TabsTrigger value="episode">Episode, voice &amp; cover</TabsTrigger>
           <TabsTrigger value="json">JSON</TabsTrigger>
@@ -1400,6 +1402,18 @@ export function EpisodeWorkspace({
             ) && <Loader2 className="ml-1 size-3 animate-spin" />}
           </TabsTrigger>
         </TabsList>
+        {episode.planned && (
+          <TabsContent value="plan" className="mt-4">
+            <PlanTab
+              episodeId={episode.id}
+              dirty={dirty}
+              onApplied={(json) => {
+                setDraftRaw(clone(json));
+                setSaved(JSON.stringify(json));
+              }}
+            />
+          </TabsContent>
+        )}
         <TabsContent value="scenes" className="mt-4">
           {d ? (
             <ScenesTab draft={d} setDraft={setDraft} />

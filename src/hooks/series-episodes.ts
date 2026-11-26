@@ -12,6 +12,14 @@ import type {
 } from "@/library/series-episodes";
 
 export type SeriesQuality = "preview" | "draft" | "standard" | "high";
+export type {
+  SeriesPlanResult,
+  SeriesPlanView,
+} from "@/library/series-planner";
+import type {
+  SeriesPlanResult,
+  SeriesPlanView,
+} from "@/library/series-planner";
 
 export function useSeriesEpisodes() {
   return useQuery({
@@ -141,4 +149,58 @@ export function useCancelSeriesRender(id: string) {
     onSuccess: () =>
       void qc.invalidateQueries({ queryKey: ["series-episode", id] }),
   });
+}
+
+/** The outline plan of an episode that has one. */
+export function useSeriesPlan(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["series-plan", id],
+    enabled: Boolean(id) && enabled,
+    queryFn: () =>
+      apiGet<{ plan: SeriesPlanView; scriptPrompt: string }>(
+        `/api/series-episodes/${id}/plan`,
+      ),
+  });
+}
+
+export function useStartSeriesPlan() {
+  const update = useEpisodeCache();
+  return useMutation({
+    mutationFn: (body: { outline: string; from?: string; name?: string }) =>
+      apiPost<{
+        episode: SeriesEpisodeDetail;
+        plan: SeriesPlanView;
+        prompt: string;
+      }>("/api/series-episodes/plan", body),
+    onSuccess: (r) => update(r.episode),
+  });
+}
+
+/** Apply a writer's reply: the script (no sceneId) or one scene's visuals. */
+export function useApplySeriesPlan(id: string) {
+  const update = useEpisodeCache();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { reply: string; sceneId?: string }) =>
+      body.sceneId
+        ? apiPost<SeriesPlanResult>(
+            `/api/series-episodes/${id}/plan/${body.sceneId}`,
+            { reply: body.reply },
+          )
+        : apiPost<SeriesPlanResult>(`/api/series-episodes/${id}/plan`, {
+            script: body.reply,
+          }),
+    onSuccess: (r) => {
+      if (r.episode) update(r.episode);
+      void qc.invalidateQueries({ queryKey: ["series-plan", id] });
+    },
+  });
+}
+
+export async function fetchSeriesScenePrompt(id: string, sceneId: string) {
+  return (
+    await apiGet<{ prompt: string }>(
+      `/api/series-episodes/${id}/plan/${sceneId}`,
+    )
+  ).prompt;
 }

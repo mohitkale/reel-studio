@@ -78,10 +78,11 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers four short series tools", () => {
+it("registers five short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "get_series_episode",
+    "plan_series_episode",
     "render_series_episode",
     "save_series_episode",
     "set_series_cover",
@@ -94,7 +95,7 @@ it("registers four short series tools", () => {
       JSON.stringify(z.toJSONSchema(z.object(config.inputSchema))).length,
     0,
   );
-  expect(size / 4).toBeLessThan(1200);
+  expect(size / 4 / map.size).toBeLessThan(300);
 });
 
 it("save_series_episode creates, replaces, starts from an example or only checks", async () => {

@@ -128,10 +128,40 @@ async function sheet(r: RenderView): Promise<ToolContent | undefined> {
 
 const TERMINAL = ["succeeded", "failed", "canceled", "missing"];
 
+interface PlanView {
+  step: "script" | "visuals" | "done";
+  title: string;
+  scenes: Array<{ id: string; slug: string; title: string; status: string }>;
+  remaining: number;
+}
+interface PlanResult {
+  ok: boolean;
+  issues: unknown[];
+  warnings: unknown[];
+  fix?: string;
+  plan?: PlanView;
+  episode?: EpisodeDetail;
+}
+
+/** What to do next with a plan, in one line for the agent. */
+function nextStep(id: string, plan: PlanView | undefined): string {
+  if (!plan) return "";
+  if (plan.step === "script")
+    return `Write the script JSON from the prompt, then call plan_series_episode with id "${id}" and script.`;
+  const draft = plan.scenes.find((s) => s.status === "draft");
+  return draft
+    ? `${plan.remaining} scene(s) still show a title card. Next: plan_series_episode with id "${id}" and sceneId "${draft.id}" to get its prompt, then again with reply.`
+    : `Every scene is written. Render it with render_series_episode (quality "preview" first).`;
+}
+
+const stringify = (v: unknown) =>
+  typeof v === "string" ? v : JSON.stringify(v);
+
 export const SERIES_INSTRUCTIONS =
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
-  "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet.";
+  "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
+  "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals).";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -213,6 +243,95 @@ export function registerSeriesTools(server: McpServer): void {
         { episode, example, name },
       );
       return json(summary(r.episode));
+    }),
+  );
+
+  server.registerTool(
+    "plan_series_episode",
+    {
+      description:
+        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. id + script applies your script JSON (every scene voiced, as a title card: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
+      inputSchema: {
+        outline: z.string().min(1).max(20_000).optional(),
+        from: z.string().min(1).max(80).optional(),
+        name: z.string().min(1).max(120).optional(),
+        id: episodeId.optional(),
+        script: z.unknown().optional(),
+        sceneId: z
+          .string()
+          .regex(/^s\d{2}$/)
+          .optional(),
+        reply: z.unknown().optional(),
+      },
+    },
+    guard(async ({ outline, from, name, id, script, sceneId, reply }) => {
+      if (!id) {
+        if (!outline) throw new Error("Give an outline to start, or an id.");
+        const r = await apiPost<{
+          episode: EpisodeDetail;
+          plan: PlanView;
+          prompt: string;
+        }>("/api/series-episodes/plan", { outline, from, name });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                id: r.episode.id,
+                editor: absoluteUrl(`/series/${r.episode.id}`),
+                next: nextStep(r.episode.id, r.plan),
+              }),
+            },
+            { type: "text", text: r.prompt },
+          ],
+        };
+      }
+      const base = `/api/series-episodes/${encode(id)}/plan`;
+      const result = (r: PlanResult) =>
+        json({
+          ok: r.ok,
+          issues: r.issues,
+          warnings: r.warnings,
+          ...(r.fix ? { fix: r.fix } : {}),
+          scenes: r.plan?.scenes.map((s) => `${s.id} ${s.slug}: ${s.status}`),
+          next: r.ok
+            ? nextStep(id, r.plan)
+            : "Fix the issues and send the corrected JSON again.",
+        });
+      if (script !== undefined)
+        return result(
+          await apiPost<PlanResult>(base, { script: stringify(script) }),
+        );
+      if (sceneId && reply !== undefined)
+        return result(
+          await apiPost<PlanResult>(`${base}/${encode(sceneId)}`, {
+            reply: stringify(reply),
+          }),
+        );
+      if (sceneId) {
+        const r = await apiGet<{ prompt: string }>(
+          `${base}/${encode(sceneId)}`,
+        );
+        return { content: [{ type: "text", text: r.prompt }] };
+      }
+      const r = await apiGet<{ plan: PlanView; scriptPrompt: string }>(base);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              step: r.plan.step,
+              scenes: r.plan.scenes.map(
+                (s) => `${s.id} ${s.slug}: ${s.status}`,
+              ),
+              next: nextStep(id, r.plan),
+            }),
+          },
+          ...(r.plan.step === "script"
+            ? [{ type: "text" as const, text: r.scriptPrompt }]
+            : []),
+        ],
+      };
     }),
   );
 

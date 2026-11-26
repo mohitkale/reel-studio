@@ -1,0 +1,298 @@
+"use client";
+
+import * as React from "react";
+import {
+  CheckCircle2,
+  ClipboardCopy,
+  Circle,
+  Loader2,
+  Wand2,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import {
+  fetchSeriesScenePrompt,
+  useApplySeriesPlan,
+  useSeriesPlan,
+  type SeriesPlanResult,
+} from "@/hooks/series-episodes";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+
+async function copy(text: string, what: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(`${what} copied`, {
+      description: "Paste it into your chat assistant and send.",
+    });
+  } catch {
+    toast.error("Could not copy to the clipboard");
+  }
+}
+
+/** A reply box: paste the assistant's answer, apply it, see what to fix. */
+function ReplyBox({
+  label,
+  disabled,
+  onApply,
+}: {
+  label: string;
+  disabled?: string;
+  onApply: (reply: string) => Promise<SeriesPlanResult>;
+}) {
+  const [reply, setReply] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [result, setResult] = React.useState<SeriesPlanResult | null>(null);
+  async function apply() {
+    setBusy(true);
+    try {
+      const r = await onApply(reply);
+      setResult(r);
+      if (r.ok) {
+        setReply("");
+        toast.success(
+          r.warnings.length
+            ? `Applied, with ${r.warnings.length} warning(s)`
+            : "Applied",
+        );
+      }
+    } catch (e) {
+      toast.error("Could not apply the reply", {
+        description: (e as Error).message,
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-2">
+      <Textarea
+        value={reply}
+        onChange={(e) => setReply(e.target.value)}
+        placeholder="Paste the assistant's whole reply here; text around the JSON is fine"
+        className="h-28 font-mono text-xs"
+        spellCheck={false}
+        aria-label={label}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          onClick={() => void apply()}
+          disabled={busy || !reply.trim() || Boolean(disabled)}
+        >
+          {busy ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Apply
+        </Button>
+        {disabled && (
+          <span className="text-muted-foreground text-xs">{disabled}</span>
+        )}
+        {result?.fix && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void copy(result.fix!, "Fix request")}
+          >
+            <ClipboardCopy />
+            Copy fix request
+          </Button>
+        )}
+      </div>
+      {result && !result.ok && (
+        <ul className="text-destructive list-disc space-y-0.5 pl-5 text-xs">
+          {result.issues.slice(0, 10).map((i, n) => (
+            <li key={n}>
+              <span className="font-mono">{i.path || "reply"}</span>:{" "}
+              {i.message}
+            </li>
+          ))}
+        </ul>
+      )}
+      {result?.ok && result.warnings.length > 0 && (
+        <ul className="list-disc space-y-0.5 pl-5 text-xs text-amber-600 dark:text-amber-400">
+          {result.warnings.slice(0, 8).map((i, n) => (
+            <li key={n}>
+              <span className="font-mono">{i.path}</span>: {i.message}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Writing an episode from its outline, in two steps, with any chat assistant:
+ * copy a prompt, paste the reply. The script voices every scene as a title card
+ * (a rough cut that already renders); then each scene gets its visuals.
+ */
+export function PlanTab({
+  episodeId,
+  dirty,
+  onApplied,
+}: {
+  episodeId: string;
+  dirty: boolean;
+  /** The saved episode JSON after a reply was applied. */
+  onApplied: (json: unknown) => void;
+}) {
+  const { data, isLoading, error } = useSeriesPlan(episodeId, true);
+  const apply = useApplySeriesPlan(episodeId);
+  const [open, setOpen] = React.useState<string | null>(null);
+  if (isLoading)
+    return <p className="text-muted-foreground text-sm">Loading the plan…</p>;
+  if (error || !data)
+    return (
+      <p className="text-destructive text-sm">
+        {(error as Error)?.message ?? "No plan"}
+      </p>
+    );
+  const { plan, scriptPrompt } = data;
+  const blocked = dirty ? "Save your edits first." : undefined;
+  const run = async (reply: string, sceneId?: string) => {
+    const r = await apply.mutateAsync({ reply, sceneId });
+    if (r.ok && r.episode) onApplied(r.episode.json);
+    return r;
+  };
+  const written = plan.scenes.length - plan.remaining;
+  const nextDraft = plan.scenes.find((s) => s.status === "draft");
+  return (
+    <div className="grid gap-4">
+      <Card>
+        <CardContent className="grid gap-3 p-4 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={plan.step === "script" ? "default" : "secondary"}>
+              1
+            </Badge>
+            <span className="font-medium">The script</span>
+            {plan.step !== "script" && (
+              <span className="text-muted-foreground flex items-center gap-1 text-xs">
+                <CheckCircle2 className="size-3.5 text-emerald-500" />
+                {plan.scenes.length} scenes voiced
+              </span>
+            )}
+          </div>
+          <p className="text-muted-foreground">
+            The prompt holds your outline, the series voice and the previous
+            episode. The reply is every scene&apos;s narration, title and visual
+            brief.
+            {plan.step === "script"
+              ? " Once applied, the episode renders as a rough cut: voice, music, captions and a title card per scene."
+              : " Applying a new script replaces every scene, including written visuals."}
+          </p>
+          <div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void copy(scriptPrompt, "Script prompt")}
+            >
+              <ClipboardCopy />
+              Copy script prompt
+            </Button>
+          </div>
+          {(plan.step === "script" || open === "script") && (
+            <ReplyBox
+              label="Script reply"
+              disabled={blocked}
+              onApply={(reply) => run(reply)}
+            />
+          )}
+          {plan.step !== "script" && open !== "script" && (
+            <button
+              type="button"
+              className="text-muted-foreground w-fit text-xs underline"
+              onClick={() => setOpen("script")}
+            >
+              Paste a new script instead
+            </button>
+          )}
+        </CardContent>
+      </Card>
+
+      {plan.step !== "script" && (
+        <Card>
+          <CardContent className="grid gap-3 p-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={plan.step === "visuals" ? "default" : "secondary"}
+              >
+                2
+              </Badge>
+              <span className="font-medium">Each scene&apos;s visuals</span>
+              <span className="text-muted-foreground text-xs">
+                {written} of {plan.scenes.length} written
+              </span>
+            </div>
+            <p className="text-muted-foreground">
+              Each prompt holds the scene&apos;s exact lines, its brief, every
+              element and two finished scenes like it. Scenes not written yet
+              render as their title card.
+            </p>
+            <ul className="divide-y rounded-lg border">
+              {plan.scenes.map((s) => (
+                <li key={s.id} className="grid gap-2 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {s.status === "written" ? (
+                      <CheckCircle2 className="size-4 text-emerald-500" />
+                    ) : (
+                      <Circle className="text-muted-foreground size-4" />
+                    )}
+                    <span className="font-mono text-xs">{s.id}</span>
+                    <span className="font-medium">{s.title}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {s.slug}
+                    </span>
+                    <div className="ml-auto flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          try {
+                            await copy(
+                              await fetchSeriesScenePrompt(episodeId, s.id),
+                              `${s.id} prompt`,
+                            );
+                            setOpen(s.id);
+                          } catch (e) {
+                            toast.error("Could not build the prompt", {
+                              description: (e as Error).message,
+                            });
+                          }
+                        }}
+                      >
+                        <ClipboardCopy />
+                        Copy prompt
+                      </Button>
+                      {open !== s.id && (
+                        <Button
+                          size="sm"
+                          variant={nextDraft?.id === s.id ? "default" : "ghost"}
+                          onClick={() => setOpen(s.id)}
+                        >
+                          {s.status === "written" ? "Replace" : "Paste reply"}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-muted-foreground text-xs">{s.brief}</p>
+                  {open === s.id && (
+                    <ReplyBox
+                      label={`${s.id} reply`}
+                      disabled={blocked}
+                      onApply={async (reply) => {
+                        const r = await run(reply, s.id);
+                        if (r.ok && !r.warnings.length) setOpen(null);
+                        return r;
+                      }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

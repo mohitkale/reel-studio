@@ -417,3 +417,22 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   (`get_series_episode`, `save_series_episode`, `set_series_cover`, `render_series_episode`) and
   the resources `reel://series/guide`, `reel://series/schema`, `reel://series/example`. The CLI
   and the job share `src/library/series-render.ts`. Guide: `docs/SERIES.md`.
+
+### Step 6: the outline planner
+
+- An outline (`src/series/outline.ts` reads Glimpse's `EP.md` shape: code, title, length,
+  topics, recap, call, cliffhanger, hidden letter, facts table) becomes an episode in two writing
+  steps, each one JSON reply from any writer (`src/series/plan.ts`,
+  `src/library/series-planner.ts`, `plan.json` beside the episode):
+  1. the script: narration, title and visual brief per scene; the planner adds the thumbnail,
+     sting, end card, mark, voice and HUD (carried from the previous episode) and a title card per
+     scene, so the rough cut renders;
+  2. each scene's visuals: the exact lines, the brief, the element catalogue generated from the
+     schema, the guide's compose section and the two most similar finished scenes.
+- Dashboard: **New episode → An outline** and the **Plan** tab (copy prompt, paste reply, fix
+  request). REST: `POST /api/series-episodes/plan`, `GET|POST /api/series-episodes/[id]/plan`,
+  `GET|POST /api/series-episodes/[id]/plan/[sceneId]`. MCP: `plan_series_episode`.
+- Tried on S1E03's real outline: the script (17 scenes, 872 words, estimated 5:17 against the
+  outline's 5:29) and one scene's visuals applied with no issues; the rough cut builds.
+- Not yet: running a configured AI provider (Gemini, OpenAI, a local model) automatically; its
+  structured call is shaped for Storyboard v1, so it needs a per-call JSON Schema first.

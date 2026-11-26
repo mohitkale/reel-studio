@@ -11,7 +11,43 @@ The bundled examples are in `examples/series/`:
   every element type.
 - `glimpse-s1e01.json` and `glimpse-s1e02.json`: two full Glimpse episodes.
 
-## Three ways to make one
+## Four ways to make one
+
+**From an outline, with any chat assistant.** Write a short outline (the shape of
+a Glimpse `EP.md`):
+
+```
+# S1E03 · The Engine Room · 5:29
+Covers: what happens in one tap, APIs (waiter analogy), cache (the fridge), queues ...
+Recap answers E02's call (most new teams pick one shared codebase).
+Your call: ship small many times a day, or one big release a month?
+Cliffhanger: 10,000 overnight sign-ups, 9,000 are bots.
+
+| Claim | Source |
+|---|---|
+| Deploys backend code 30–50 times a day | Instagram Engineering (2016) |
+```
+
+Only the title line is needed; free text works too. On **Series**, choose
+**New episode → An outline**, paste it and pick the episode it continues from
+(its voice, HUD counters, end card and style carry on). The episode opens on its
+**Plan** tab, which writes it in two steps. Each is a prompt to copy into any
+chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
+
+1. **The script.** The prompt holds your outline, the previous episode's
+   narration as a sample of the voice, its scene order and the target length
+   (about 2.75 words a second). The reply is every scene's narration, an
+   on-screen title and a visual brief. The studio adds the thumbnail card, the
+   sting, the end card, the series mark and the counters, and shows each scene
+   as a title card: the episode already renders as a rough cut.
+2. **Each scene's visuals.** Each prompt holds that scene's exact lines,
+   numbered, its brief, the scenes around it, every element and its fields, this
+   guide's compose section and the two finished scenes most like it. The reply
+   is the scene's `compose` JSON and its sound cues.
+
+A reply with problems is not applied: the tab lists them with their JSON paths
+and **Copy fix request** gives you a message to paste back. Over MCP,
+`plan_series_episode` runs the same steps for Claude.
 
 **Dashboard.** Open **Series** (in the Pro menu, or from Create: "make a series
 episode from JSON"):

@@ -10,6 +10,7 @@ import {
   useCreateSeriesEpisode,
   useDeleteSeriesEpisode,
   useSeriesEpisodes,
+  useStartSeriesPlan,
 } from "@/hooks/series-episodes";
 import { LISTING_GRID_6_CARDS } from "@/lib/listing-layout";
 import { Button } from "@/components/ui/button";
@@ -39,13 +40,35 @@ function NewEpisodeDialog() {
   const router = useRouter();
   const { data } = useSeriesEpisodes();
   const create = useCreateSeriesEpisode();
+  const plan = useStartSeriesPlan();
   const [open, setOpen] = React.useState(false);
+  const [continues, setContinues] = React.useState("glimpse-s1e02");
   const [source, setSource] = React.useState<"paste" | string>("paste");
   const [text, setText] = React.useState("");
   const fileRef = React.useRef<HTMLInputElement>(null);
   const examples = data?.examples ?? [];
 
   function submit() {
+    if (source === "outline") {
+      plan.mutate(
+        { outline: text, from: continues },
+        {
+          onSuccess: ({ episode }) => {
+            setOpen(false);
+            setText("");
+            toast.success("Planned from the outline", {
+              description: "Copy the script prompt on the Plan tab.",
+            });
+            router.push(`/series/${episode.id}`);
+          },
+          onError: (e) =>
+            toast.error("Could not plan the episode", {
+              description: (e as Error).message,
+            }),
+        },
+      );
+      return;
+    }
     let body: { episode?: unknown; example?: string };
     if (source === "paste") {
       try {
@@ -88,7 +111,8 @@ function NewEpisodeDialog() {
           <DialogTitle>New series episode</DialogTitle>
           <DialogDescription>
             An episode is one JSON file: scenes, narration, visuals, music and
-            sound effects. Paste or upload yours, or start from an example.
+            sound effects. Write it from an outline with any chat assistant,
+            paste or upload yours, or start from an example.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
@@ -98,6 +122,9 @@ function NewEpisodeDialog() {
             value={source}
             onChange={(e) => setSource(e.target.value)}
           >
+            <option value="outline">
+              An outline (written with a chat assistant)
+            </option>
             <option value="paste">My own JSON (paste or upload)</option>
             {examples.map((ex) => (
               <option key={ex.id} value={ex.id}>
@@ -106,6 +133,53 @@ function NewEpisodeDialog() {
             ))}
           </NativeSelect>
         </div>
+        {source === "outline" && (
+          <div className="grid gap-3">
+            <div className="grid gap-2">
+              <Label htmlFor="series-outline">Outline</Label>
+              <Textarea
+                id="series-outline"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={
+                  "# S1E03 · The Engine Room · 5:30\nCovers: what happens in one tap, APIs (a waiter), caches (the fridge)...\nYour call: ship small every day, or one big release a month?\nCliffhanger: 10,000 sign-ups overnight, 9,000 are bots."
+                }
+                className="h-48 text-sm"
+              />
+              <p className="text-muted-foreground text-xs">
+                A title line, then what it covers, the viewer&apos;s question,
+                the cliffhanger and any real facts with sources. Free text works
+                too.
+              </p>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="series-continues">Continues from</Label>
+              <NativeSelect
+                id="series-continues"
+                value={continues}
+                onChange={(e) => setContinues(e.target.value)}
+              >
+                {(data?.episodes ?? [])
+                  .filter((e) => e.valid)
+                  .map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                {examples
+                  .filter((ex) => /^glimpse-s\d+e\d+$/.test(ex.id))
+                  .map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      Example: {ex.name}
+                    </option>
+                  ))}
+              </NativeSelect>
+              <p className="text-muted-foreground text-xs">
+                Its voice, counters, end card and style carry on.
+              </p>
+            </div>
+          </div>
+        )}
         {source === "paste" && (
           <div className="grid gap-2">
             <div className="flex items-center justify-between">
@@ -146,9 +220,17 @@ function NewEpisodeDialog() {
           </DialogClose>
           <Button
             onClick={submit}
-            disabled={create.isPending || (source === "paste" && !text.trim())}
+            disabled={
+              create.isPending ||
+              plan.isPending ||
+              ((source === "paste" || source === "outline") && !text.trim())
+            }
           >
-            {create.isPending ? "Saving…" : "Create"}
+            {create.isPending || plan.isPending
+              ? "Saving…"
+              : source === "outline"
+                ? "Plan episode"
+                : "Create"}
           </Button>
         </DialogFooter>
       </DialogContent>

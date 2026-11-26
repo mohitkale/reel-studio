@@ -89,6 +89,10 @@ function notFound(): never {
   throw new ProviderError("Series episode not found", 404);
 }
 
+export function seriesEpisodeDir(id: string): string {
+  return dirOf(id);
+}
+
 function dirOf(id: string): string {
   if (!SERIES_EPISODE_ID.test(id)) notFound();
   return path.join(ROOT(), id);
@@ -454,6 +458,8 @@ export interface SeriesEpisodeDetail extends SeriesCheck {
   /** The JSON exactly as saved. */
   json: unknown;
   renders: SeriesRenderView[];
+  /** Planned from an outline: the Plan tab and plan_series_episode apply. */
+  planned: boolean;
 }
 
 export async function getSeriesEpisode(
@@ -479,6 +485,7 @@ export async function getSeriesEpisode(
     warnings: check.warnings,
     stats: check.stats,
     renders,
+    planned: existsSync(path.join(dirOf(id), "plan.json")),
   };
 }
 
