@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardCopy, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { ClipboardCopy, Loader2, Tv } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useReviewFields } from "@/hooks/ui-mode";
@@ -102,6 +103,21 @@ export function PasteStoryboard({
     }
   }
 
+  async function openAsEpisode(episode: Record<string, unknown>) {
+    setError(undefined);
+    setBusy(true);
+    try {
+      const saved = await apiPost<{ episode: { id: string } }>(
+        "/api/series-episodes",
+        { episode },
+      );
+      router.push(`/series/${saved.episode.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save the episode");
+      setBusy(false);
+    }
+  }
+
   async function onDrop(event: React.DragEvent) {
     event.preventDefault();
     const file = event.dataTransfer.files?.[0];
@@ -153,6 +169,29 @@ export function PasteStoryboard({
         <p role="alert" className="text-destructive">
           {result.extracted.reason}
         </p>
+      )}
+      {result?.seriesEpisode && (
+        <div role="status" className="space-y-2 rounded-lg border p-3">
+          <p>
+            This is a series episode, not a short-video storyboard. Episodes are
+            made on the{" "}
+            <Link href="/series" className="underline">
+              Series
+            </Link>{" "}
+            page, which voices, scores and renders them.
+          </p>
+          <Button
+            onClick={() => void openAsEpisode(result.seriesEpisode!)}
+            disabled={busy}
+          >
+            {busy ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Tv className="size-4" aria-hidden />
+            )}
+            Open it in Series
+          </Button>
+        </div>
       )}
       {errors.length > 0 && (
         <div role="alert" className="space-y-2">

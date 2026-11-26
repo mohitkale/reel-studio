@@ -55,6 +55,14 @@ describe("checkPasted and buildFixRequest", () => {
     expect(message).toContain("corrected JSON object only");
   });
 
+  it("spots a series episode instead of linting it as a storyboard", () => {
+    const result = checkPasted(
+      '{"version":1,"kind":"series-episode","series":"glimpse","scenes":[]}',
+    );
+    expect(result.seriesEpisode).toMatchObject({ kind: "series-episode" });
+    expect(result.lint).toBeUndefined();
+  });
+
   it("asks for a clean reply when nothing was found", () => {
     expect(buildFixRequest(checkPasted("no json here"))).toContain(
       "complete storyboard as one JSON object",
