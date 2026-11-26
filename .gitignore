@@ -68,3 +68,13 @@ next-env.d.ts
 
 # Generated demo media (npm run demo:assets)
 /dist/
+
+# Rendered videos, review frames and series build projects stay local
+# (episode renders go to /media or /out; the docs demos are the exception)
+/review/
+*.mp4
+*.mov
+*.webm
+!docs/assets/examples/*.mp4
+*.thumbnail.jpg
+*.sheet.jpg

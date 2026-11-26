@@ -295,6 +295,9 @@ all run the same validation. It reports each problem with its JSON path.
   `scenes.4.compose.elements.2.in.word` means a cue word that is not in its
   line, so the cue falls back to the line's start.
 
+`npm run series:check -- <episode.json>` runs the same validation from the command
+line, without the app.
+
 A render fails, instead of shipping wrong frames, when a scene's script throws
 in the browser. To catch text that runs outside its box or overlaps other text,
 build the project and run `npm run series:text-check`.
