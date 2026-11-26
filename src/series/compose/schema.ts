@@ -78,6 +78,8 @@ const base = {
   /** A short bump with a glow on a beat (or several). */
   pulse: z.union([anchorSchema, z.array(anchorSchema).max(12)]).optional(),
   pulseColor: z.string().max(10).optional(),
+  /** Which point of the element x is: its left edge (default), its centre or its right edge. */
+  anchor: z.enum(["left", "center", "right"]).optional(),
   /**
    * Drawn over other things on purpose (a stamp, a big "?", a pill on a box's edge):
    * the text check does not flag it. Slams are overlays unless set to false.
@@ -427,6 +429,11 @@ export const elementSchema = z.discriminatedUnion("type", [
         label: z.string().max(40).optional(),
         at: anchorSchema.optional(),
         pad: z.number().min(0).max(200).optional(),
+        /** An explicit rectangle (all four), e.g. to hold labels outside the boxes too. */
+        x: z.number().optional(),
+        y: z.number().optional(),
+        w: z.number().min(50).max(1920).optional(),
+        h: z.number().min(50).max(1080).optional(),
       })
       .optional(),
     /** Padlocks snap onto every box at `at`; from `open` they open one by one and the box fills with the gradient. */

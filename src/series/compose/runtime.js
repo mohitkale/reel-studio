@@ -26,7 +26,7 @@
     c === "gradient" ? "#ff5c8a" : COLORS[c] || c || fallback;
   const ink = (c, fallback) =>
     c === "gradient"
-      ? "background:linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);-webkit-background-clip:text;background-clip:text;color:transparent"
+      ? "background:linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0.1em 0.04em 0.22em;margin:-0.1em -0.04em -0.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone"
       : `color:${color(c, fallback)}`;
 
   // ---------- backdrops ----------
@@ -329,7 +329,7 @@
         tOut = e.out ? T(e.out, DUR) : DUR + 1;
       const back = e.back ? T(e.back, null) : null;
       const g = origin(e),
-        baseT = `translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)`;
+        baseT = `translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)${e.anchor === "center" ? " translateX(-50%)" : e.anchor === "right" ? " translateX(-100%)" : ""}`;
       const ext = XT()[e.type];
       const enter =
         e.enter ||

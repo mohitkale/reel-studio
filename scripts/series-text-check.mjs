@@ -51,10 +51,30 @@ function inspect() {
     memo.set(el, v);
     return v;
   };
+  // the glyphs' own boxes (not the padding a gradient span adds around its words)
   const textRect = (el) => {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    return r.getBoundingClientRect();
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let box = null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      const b = r.getBoundingClientRect();
+      box = box
+        ? {
+            left: Math.min(box.left, b.left),
+            top: Math.min(box.top, b.top),
+            right: Math.max(box.right, b.right),
+            bottom: Math.max(box.bottom, b.bottom),
+          }
+        : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    }
+    box = box || { left: 0, top: 0, right: 0, bottom: 0 };
+    return {
+      ...box,
+      width: box.right - box.left,
+      height: box.bottom - box.top,
+    };
   };
   const area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
   const inter = (a, b) => ({
@@ -75,6 +95,9 @@ function inspect() {
   const boxes = all.filter((el) => {
     if (vis(el) <= 0.35) return false;
     const cs = getComputedStyle(el);
+    // gradient type paints only its glyphs: it is text, not a box
+    if (cs.backgroundClip === "text" || cs.webkitBackgroundClip === "text")
+      return false;
     const solid =
       (cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
         cs.backgroundColor !== "transparent") ||
@@ -86,6 +109,9 @@ function inspect() {
     );
   });
   const issues = [];
+  const frames = Array.from(stage.querySelectorAll("[data-frame]")).filter(
+    (f) => vis(f) > 0.35,
+  );
   // the compose element a node belongs to (its wrapper's id ends in "c-e<index>")
   const owner = (el) => {
     for (let n = el; n; n = n.parentElement) if (/c-e\d+$/.test(n.id)) return n;
@@ -112,6 +138,33 @@ function inspect() {
       );
     const tr = textRect(t);
     if (area(tr) < 50) continue;
+    // clipped: an ancestor that hides overflow cuts the text (the scene's own frame excepted)
+    for (let n = t.parentElement; n && n !== stage; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const r = n.getBoundingClientRect();
+      const cut = Math.max(
+        r.left - tr.left,
+        tr.right - r.right,
+        r.top - tr.top,
+        tr.bottom - r.bottom,
+      );
+      if (cut > 2)
+        issues.push(
+          `clipped: "${label(t)}" is cut by ${Math.round(cut)}px at its box's edge`,
+        );
+      break;
+    }
+    // a diagram's dashed frame should hold what is near it, not run through it
+    if (!overlay(t) && !/-dfl\b/.test(t.className))
+      for (const f of frames) {
+        const r = f.getBoundingClientRect();
+        const i = inter(tr, r);
+        if (i.width > 0 && i.height > 0 && area(i) < area(tr) * 0.95)
+          issues.push(
+            `crosses frame: "${label(t)}" runs across a dashed frame's edge`,
+          );
+      }
     const mine = owner(t);
     if (overlay(t)) continue;
     for (const b of boxes) {

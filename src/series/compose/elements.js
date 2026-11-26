@@ -228,7 +228,7 @@
             y = it.y != null ? it.y : row * (ch + gap);
           const accent = h.color(it.color, "#ffc857");
           const pad = it.icon || it.letter ? (e.letterSize || 64) + 42 : 28;
-          return `<div class="${p}-card" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${ch}px;padding-left:${pad}px">
+          return `<div class="${p}-card" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;min-height:${ch}px;padding-left:${pad}px">
           ${it.letter ? `<div class="${p}-ci" style="background:${accent}${e.letterSize ? `;width:${e.letterSize}px;height:${e.letterSize}px;font-size:${Math.round(e.letterSize * 0.66)}px;border-radius:${Math.round(e.letterSize * 0.28)}px` : ""}">${h.esc(it.letter)}</div>` : it.icon ? `<div class="${p}-ci" style="background:color-mix(in srgb, ${accent} 16%, transparent);color:${accent};border:2px solid ${accent}">${h.icon(it.icon, 36)}</div>` : ""}
           ${it.tag ? `<div class="${p}-ctag mono" style="color:${accent};border:1.5px solid ${accent}">${h.esc(it.tag)}</div>` : ""}
           ${it.kicker ? `<div class="mono" style="font-size:20px;color:#8a90a2;margin-bottom:10px">${h.esc(it.kicker)}</div>` : ""}
@@ -528,6 +528,10 @@
   // The box around every node of a diagram, padded, for its dashed frame.
   function frameBox(e) {
     if (!e.frame) return null;
+    // an explicit rectangle wins: a frame meant to hold labels and notes as well as the boxes
+    const f = e.frame;
+    if (f.x != null && f.y != null && f.w != null && f.h != null)
+      return { x: f.x, y: f.y, w: f.w, h: f.h };
     const pad = e.frame.pad != null ? e.frame.pad : 40;
     const xs = e.nodes.map((n) => n.x),
       ys = e.nodes.map((n) => n.y),
@@ -621,14 +625,23 @@
         return `<line x1="${(cx + r0 * Math.cos(a)).toFixed(1)}" y1="${(cy + r0 * Math.sin(a)).toFixed(1)}" x2="${(cx + r1 * Math.cos(a)).toFixed(1)}" y2="${(cy + r1 * Math.sin(a)).toFixed(1)}" stroke="#4a5068" stroke-width="${k % 5 ? 2 : 4}"/>`;
       }).join("");
       const id = `${p}-gg${e.__i}`;
-      return `<svg width="${2 * cx}" height="${cy + 70}" style="overflow:visible"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="0.5" stop-color="#ffc857"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
+      return `<svg width="${2 * cx}" height="${cy + 90}" style="overflow:visible"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="0.5" stop-color="#ffc857"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
         <path d="${arc(R)}" fill="none" stroke="#1e2232" stroke-width="54" stroke-linecap="round"/>
         <path data-fill d="${arc(R)}" fill="none" stroke="url(#${id})" stroke-width="54" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
         ${ticks}
-        <text x="${cx - R}" y="${cy + 44}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.from || "NOISE")}</text>
-        <text x="${cx + R}" y="${cy + 44}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.to || "PROOF")}</text>
+        <text x="${cx - R}" y="${cy + 72}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.from || "NOISE")}</text>
+        <text x="${cx + R}" y="${cy + 72}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.to || "PROOF")}</text>
         <g data-needle transform="translate(${cx} ${cy}) rotate(-90)"><path d="M-10 0 L0 -${R - 80} L10 0 Z" fill="#f2f3f7"/><circle r="22" fill="#f2f3f7"/><circle r="9" fill="#1e2232"/></g></svg>
-        ${e.showValue === false ? "" : `<div class="${p}-gval bebas" data-v style="left:${cx + R * 0.55}px;top:${cy - R * 0.95}px">0%</div>`}`;
+        ${
+          e.showValue === false
+            ? ""
+            : (() => {
+                // the value sits just outside the arc, where the needle lands
+                const a = Math.PI * (1 + e.value / 100),
+                  vr = R + 80;
+                return `<div class="${p}-gval bebas" data-v style="left:${(cx + vr * Math.cos(a)).toFixed(0)}px;top:${(cy + vr * Math.sin(a)).toFixed(0)}px;transform:translate(-50%,-50%)">0%</div>`;
+              })()
+        }`;
     },
     setup: (node, e, c) => {
       const R = e.r || 310,

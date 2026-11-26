@@ -2848,8 +2848,8 @@
             "y": 300,
             "cols": 1,
             "w": 420,
-            "h": 120,
-            "gap": 50,
+            "h": 140,
+            "gap": 30,
             "in": {
               "line": 3,
               "word": "online communities",
@@ -2990,7 +2990,7 @@
             "text": "SIGNAL, NOT PROOF",
             "size": 120,
             "x": 0,
-            "y": 640,
+            "y": 668,
             "w": 1920,
             "highlight": ["SIGNAL"],
             "accent": "gradient",
@@ -3008,7 +3008,7 @@
             "size": 44,
             "color": "#c9ccd8",
             "x": 0,
-            "y": 780,
+            "y": 806,
             "w": 1920,
             "align": "center",
             "enter": "rise",
@@ -5479,44 +5479,34 @@
           },
           {
             "type": "badge",
-            "x": 830,
-            "y": 340,
+            "x": 960,
+            "y": 394,
+            "anchor": "center",
             "style": "circle",
-            "size": 65,
+            "size": 38,
             "text": " ",
             "in": {
               "line": 3,
               "word": "AI assistants",
               "offset": -0.2
-            },
-            "float": 6
+            }
           },
           {
             "type": "badge",
-            "x": 830,
-            "y": 340,
+            "x": 960,
+            "y": 386,
+            "anchor": "center",
             "style": "pill",
             "color": "#d97757",
             "size": 80,
-            "text": " ",
+            "text": "​",
             "enter": "pop",
             "in": {
               "line": 3,
               "word": "AI assistants",
               "offset": -0.2
             },
-            "float": 6,
-            "moves": [
-              {
-                "at": {
-                  "line": 3,
-                  "word": "AI assistants",
-                  "offset": -0.3
-                },
-                "scale": 1.55,
-                "dur": 0.05
-              }
-            ],
+            "overlay": true,
             "pulse": [
               {
                 "line": 3,
@@ -5540,12 +5530,13 @@
           },
           {
             "type": "text",
-            "x": 830,
-            "y": 370,
-            "w": 260,
+            "x": 960,
+            "y": 405,
+            "anchor": "center",
+            "w": 200,
             "align": "center",
             "font": "serif",
-            "size": 170,
+            "size": 110,
             "color": "#d97757",
             "text": "✳",
             "enter": "pop",
@@ -5554,7 +5545,7 @@
               "word": "AI assistants",
               "offset": -0.2
             },
-            "float": 6,
+            "overlay": true,
             "pulse": [
               {
                 "line": 3,
@@ -5729,7 +5720,7 @@
               "word": "wrapped",
               "offset": -0.3
             },
-            "zoom": 0.975,
+            "zoom": 1,
             "focus": [960, 500],
             "dur": 1.6
           }
@@ -5851,7 +5842,7 @@
             "type": "line-chart",
             "layer": "world",
             "x": 132,
-            "y": 780,
+            "y": 790,
             "w": 1656,
             "h": 80,
             "min": -80,
@@ -6377,7 +6368,10 @@
                 "word": "wrapped",
                 "offset": -0.1
               },
-              "pad": 12
+              "x": 64,
+              "y": 108,
+              "w": 1792,
+              "h": 788
             }
           },
           {
@@ -7116,11 +7110,11 @@
           },
           {
             "type": "badge",
-            "x": 270,
+            "x": 200,
             "y": 330,
             "text": "+ every photo",
             "icon": "photos",
-            "size": 26,
+            "size": 22,
             "color": "pink",
             "in": {
               "line": 2,
@@ -7135,11 +7129,11 @@
           },
           {
             "type": "badge",
-            "x": 560,
+            "x": 530,
             "y": 330,
             "text": "+ every video",
             "icon": "stream",
-            "size": 26,
+            "size": 22,
             "color": "pink",
             "in": {
               "line": 2,
@@ -7154,11 +7148,11 @@
           },
           {
             "type": "badge",
-            "x": 850,
+            "x": 860,
             "y": 330,
             "text": "+ every new user",
             "icon": "like",
-            "size": 26,
+            "size": 22,
             "color": "pink",
             "in": {
               "line": 2,
@@ -7446,7 +7440,7 @@
           },
           {
             "type": "badge",
-            "x": 790,
+            "x": 960,
             "y": 580,
             "text": "Real story · public sources",
             "size": 22,
@@ -7467,7 +7461,8 @@
                 "y": 222,
                 "dur": 0.7
               }
-            ]
+            ],
+            "anchor": "center"
           },
           {
             "type": "timeline",
@@ -7862,7 +7857,7 @@
           },
           {
             "type": "badge",
-            "x": 640,
+            "x": 960,
             "y": 612,
             "text": "April 2012 · acquired by Facebook",
             "size": 24,
@@ -7871,11 +7866,12 @@
               "line": 4,
               "word": "twenty twelve",
               "offset": -0.1
-            }
+            },
+            "anchor": "center"
           },
           {
             "type": "people",
-            "x": 512,
+            "x": 960,
             "y": 676,
             "count": 13,
             "cols": 13,
@@ -7887,7 +7883,8 @@
               "line": 4,
               "word": "thirteen",
               "offset": -0.1
-            }
+            },
+            "anchor": "center"
           },
           {
             "type": "title",
