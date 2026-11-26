@@ -188,7 +188,26 @@
   );
   animation: progress-sheen 1.8s ease-in-out infinite;
 }
+/* Before any progress: a soft sheen runs along the empty track. */
+.progress-waiting {
+  position: relative;
+  overflow: hidden;
+}
+.progress-waiting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--primary) 45%, transparent),
+    transparent
+  );
+  animation: progress-sheen 1.6s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
+  .progress-waiting::after,
   .progress-live,
   .progress-live::after {
     animation: none;

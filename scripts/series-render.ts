@@ -40,7 +40,7 @@ async function main(): Promise<void> {
   );
   const timelineFile = value("--timeline");
   const quality = (value("--quality") ?? "standard") as SeriesRenderQuality;
-  if (!["draft", "standard", "high"].includes(quality))
+  if (!["preview", "draft", "standard", "high"].includes(quality))
     throw new Error(`Unknown quality "${quality}"`);
   let shown = "";
   const onProgress = (p: SeriesRenderProgress) => {

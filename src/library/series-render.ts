@@ -30,16 +30,39 @@ import { mixEpisode, scoreEpisode } from "@/series/score";
 import { voiceModelCacheDir } from "@/library/voice-model";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
-export type SeriesRenderQuality = "draft" | "standard" | "high";
+/** `preview` is 720p for checking an episode; the others are 1080p. */
+export type SeriesRenderQuality = "preview" | "draft" | "standard" | "high";
 
+/** `render` is frame capture, nearly all of the time; `encode` writes the video. */
 export type SeriesRenderStage =
-  "voice" | "score" | "build" | "render" | "finish";
+  "voice" | "score" | "build" | "prepare" | "render" | "encode" | "finish";
+
+/**
+ * Producer settings for series renders, each overridable from the environment.
+ * The graphics card draws the frames when there is one ("auto" falls back to
+ * software), and each capture worker gets its own Chrome instead of sharing one
+ * compositor. Measured on a 32-second 1080p clip: capture 163 s → 70 s, with the
+ * same frames (45–47 dB PSNR, encoding noise).
+ */
+export function seriesProducerEnv(): Record<string, string> {
+  return {
+    PRODUCER_BROWSER_GPU_MODE: process.env.PRODUCER_BROWSER_GPU_MODE ?? "auto",
+    PRODUCER_ENABLE_BROWSER_POOL:
+      process.env.PRODUCER_ENABLE_BROWSER_POOL ?? "false",
+  };
+}
+
+/** Linear size of a preview against 1080p: 1280×720. */
+export const PREVIEW_SCALE = 2 / 3;
 
 export interface SeriesRenderProgress {
   stage: SeriesRenderStage;
   /** 0..1 within the stage. */
   progress: number;
   message?: string;
+  /** Frames captured so far and in all, while frames are rendering. */
+  frames?: number;
+  totalFrames?: number;
 }
 
 type KokoroGenerate = (
@@ -121,6 +144,8 @@ export interface BuildSeriesEpisodeInput {
   audioPath?: string;
   onProgress?: (p: SeriesRenderProgress) => void;
   signal?: AbortSignal;
+  /** Render the frame smaller (a preview); 1 is 1920×1080. */
+  scale?: number;
 }
 
 export interface BuiltSeriesEpisode {
@@ -199,6 +224,7 @@ export async function buildSeriesEpisode(
     episodeDir: input.episodeDir,
     dir,
     audioPath,
+    scale: input.scale,
   });
   onProgress?.({ stage: "build", progress: 1 });
   return { projectDir: dir, timeline, audioPath, cues };
@@ -221,22 +247,29 @@ export async function renderSeriesEpisode(
   },
 ): Promise<RenderedSeriesEpisode> {
   const started = Date.now();
-  const built = await buildSeriesEpisode(input);
+  const quality = input.quality ?? "standard";
+  const built = await buildSeriesEpisode({
+    ...input,
+    scale: quality === "preview" ? PREVIEW_SCALE : input.scale,
+  });
   const { onProgress } = input;
   const out = path.resolve(input.out);
   mkdirSync(path.dirname(out), { recursive: true });
-  onProgress?.({ stage: "render", progress: 0, message: "Rendering frames" });
+  onProgress?.({ stage: "prepare", progress: 0, message: "Preparing frames" });
   // A scene script that throws still renders (as empty frames), so page errors fail the run.
   const pageErrors = new Set<string>();
+  const track = renderProgressTracker((p) => onProgress?.(p));
   await renderHyperframesProjectDir({
     projectDir: built.projectDir,
     outputPath: out,
-    quality: input.quality ?? "standard",
-    onProgress: (pct) =>
-      onProgress?.({ stage: "render", progress: Math.min(1, pct) }),
+    // a preview is a smaller page with the quick encode
+    quality: quality === "preview" ? "draft" : quality,
+    onProgress: track.percent,
+    env: seriesProducerEnv(),
     onLog: (line) => {
       const m = /\[Browser:PAGEERROR\]\s*(.*)/.exec(line);
       if (m?.[1]) pageErrors.add(m[1].trim());
+      track.log(line);
     },
   });
   if (pageErrors.size)
@@ -277,6 +310,48 @@ export async function renderSeriesEpisode(
     thumbnail,
     contactSheet,
     seconds: (Date.now() - started) / 1000,
+  };
+}
+
+/**
+ * The HyperFrames producer reports 0–25% while it prepares, 25–80% while it
+ * captures frames and 80–100% while it encodes. Capture is nearly all of the
+ * time, so it gets its own stage, measured in frames when the log says so.
+ */
+export function renderProgressTracker(emit: (p: SeriesRenderProgress) => void) {
+  let frames = 0;
+  let total = 0;
+  let stage: SeriesRenderStage = "prepare";
+  const send = (next: SeriesRenderStage, progress: number) => {
+    // stages only move forward
+    const order = ["prepare", "render", "encode"];
+    if (order.indexOf(next) < order.indexOf(stage)) return;
+    stage = next;
+    const k = Math.max(0, Math.min(1, progress));
+    emit({
+      stage,
+      progress: k,
+      ...(stage === "render" && total
+        ? { frames: Math.round(k * total), totalFrames: total }
+        : {}),
+    });
+  };
+  return {
+    percent: (pct: number) => {
+      if (pct < 0.25) send("prepare", pct / 0.25);
+      else if (pct < 0.8) send("render", Math.max(frames, (pct - 0.25) / 0.55));
+      else send("encode", (pct - 0.8) / 0.2);
+    },
+    log: (line: string) => {
+      const done = /"framesCompleted":(\d+)/.exec(line);
+      const all = /"totalFrames":(\d+)/.exec(line);
+      if (all && +all[1]! > 0) total = +all[1]!;
+      if (done && total && +done[1]! > 0) {
+        frames = Math.max(frames, +done[1]! / total);
+        if (stage !== "encode") send("render", frames);
+      }
+      if (/"phase":"encode","status":"start"/.test(line)) send("encode", 0);
+    },
   };
 }
 

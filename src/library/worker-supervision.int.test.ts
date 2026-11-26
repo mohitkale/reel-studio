@@ -60,7 +60,8 @@ describe("process supervision", () => {
         "web",
         file,
       ],
-      worker: [...productionWorkerCommand("dev").slice(0, -1), entry],
+      worker: [...productionWorkerCommand().slice(0, -1), entry],
+      watch: [dir],
       graceMs: 1000,
     });
     try {
@@ -71,7 +72,7 @@ describe("process supervision", () => {
       await expect
         .poll(() => readFile(file, "utf8"), { timeout: 10000 })
         .toContain("after");
-      expect(productionWorkerCommand("start")).not.toContain("--watch");
+      expect(productionWorkerCommand()).not.toContain("--watch");
     } finally {
       runner.stop();
       await runner.done;
@@ -166,6 +167,54 @@ it("resets the worker crash budget after stable uptime", async () => {
     expect(
       (await readFile(file, "utf8")).match(/worker:.*:start/g),
     ).toHaveLength(3);
+  } finally {
+    runner.stop();
+    await runner.done;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+it("reloads the dev worker only for a real change, and never mid-job", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "reel-supervisor-busy-"));
+  const file = path.join(dir, "events");
+  const source = path.join(dir, "renderer.ts");
+  const release = path.join(dir, "release");
+  const entry = path.join(dir, "worker.mjs");
+  await writeFile(source, 'export const paint = "before";');
+  // a worker that says it is busy until the release file appears
+  await writeFile(
+    entry,
+    `import { appendFileSync, existsSync } from 'node:fs';
+     appendFileSync(${JSON.stringify(file)}, 'worker:' + process.pid + ':start\\n');
+     process.send({ busy: true });
+     const t = setInterval(() => {
+       if (existsSync(${JSON.stringify(release)})) { process.send({ busy: false }); clearInterval(t); }
+     }, 50);
+     setInterval(() => {}, 1000);`,
+  );
+  const runner = supervise({
+    web: [
+      process.execPath,
+      "scripts/fixtures/supervisor-child.mjs",
+      "web",
+      file,
+    ],
+    worker: [process.execPath, entry],
+    watch: [dir],
+    graceMs: 1000,
+  });
+  const starts = async () =>
+    ((await readFile(file, "utf8")).match(/worker:.*:start/g) ?? []).length;
+  try {
+    await expect.poll(starts, { timeout: 10000 }).toBe(1);
+    // saving the same contents is not a change
+    await writeFile(source, 'export const paint = "before";');
+    // a real change while the worker is busy waits for the job
+    await writeFile(source, 'export const paint = "after";');
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(await starts()).toBe(1);
+    await writeFile(release, "");
+    await expect.poll(starts, { timeout: 10000 }).toBe(2);
   } finally {
     runner.stop();
     await runner.done;

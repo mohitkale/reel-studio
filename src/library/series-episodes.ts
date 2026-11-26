@@ -28,7 +28,12 @@ export const SERIES_EPISODE_ID = /^ep_[a-z0-9]{10}$/;
 const ROOT = () => path.join(process.cwd(), "media", "series");
 const COVER_TYPES = [".jpg", ".jpeg", ".png", ".webp"] as const;
 
-export const seriesQualitySchema = z.enum(["draft", "standard", "high"]);
+export const seriesQualitySchema = z.enum([
+  "preview",
+  "draft",
+  "standard",
+  "high",
+]);
 
 export const seriesEpisodeJobInputSchema = z.object({
   episodeId: z.string().regex(SERIES_EPISODE_ID),
@@ -234,7 +239,7 @@ export interface SeriesEpisodeSummary {
 
 export interface SeriesRenderView {
   jobId: string;
-  quality: "draft" | "standard" | "high";
+  quality: z.infer<typeof seriesQualitySchema>;
   createdAt: string;
   state: string;
   stage: SeriesRenderProgress["stage"] | null;
@@ -250,19 +255,43 @@ export interface SeriesRenderView {
   startedAt: string | null;
   /** Seconds left, once the frame rendering has gone far enough to judge its pace. */
   etaSeconds: number | null;
+  /** Frames captured and in all, while frames render. */
+  frames: number | null;
+  totalFrames: number | null;
+  /** Frames captured per second, so far. */
+  fps: number | null;
 }
 
-/** How far through the whole render each stage starts, and how much it weighs. */
-const STAGE_SPAN: Record<SeriesRenderProgress["stage"], [number, number]> = {
-  voice: [0, 12],
-  score: [12, 3],
-  build: [15, 2],
-  render: [17, 80],
-  finish: [97, 3],
+/**
+ * Each stage's share of the bar, in the order they run, so the bar only moves
+ * forward and its length matches time: capturing frames is nearly all of a
+ * render (a 5-minute episode: about 25 minutes of capture, a few of the rest).
+ */
+export const SERIES_STAGE_SPAN: Record<
+  SeriesRenderProgress["stage"],
+  [number, number]
+> = {
+  voice: [0, 4],
+  score: [4, 1],
+  build: [5, 1],
+  prepare: [6, 2],
+  render: [8, 82],
+  encode: [90, 8],
+  finish: [98, 2],
 };
+const STAGE_SPAN = SERIES_STAGE_SPAN;
+
+/**
+ * Encoding takes about this share of the capture time; assembling, the audio mux,
+ * the thumbnail and the contact sheet add about 45 s (measured on short clips).
+ */
+const ENCODE_SHARE = 0.15;
+const FINISH_SECONDS = 45;
 
 const detailSchema = z.object({
-  stage: z.enum(["voice", "score", "build", "render", "finish"]).optional(),
+  stage: z
+    .enum(["voice", "score", "build", "prepare", "render", "encode", "finish"])
+    .optional(),
   progress: z.number().optional(),
   message: z.string().optional(),
   video: z.string().optional(),
@@ -272,28 +301,43 @@ const detailSchema = z.object({
   durationSeconds: z.number().optional(),
   /** Epoch ms when the current stage began. */
   stageStartedAt: z.number().optional(),
+  /** How long frame capture took, once it is done. */
+  renderSeconds: z.number().optional(),
+  frames: z.number().optional(),
+  totalFrames: z.number().optional(),
 });
 
 /**
- * Seconds left in a running render. Frame rendering is most of the time and runs
- * at a steady pace, so the estimate waits until it is 3% done and extrapolates
- * from it, plus a little for muxing, the thumbnail and the contact sheet.
- * Voicing is cached per line, so earlier stages say nothing reliable.
+ * Seconds left in a running render, from the pace of frame capture, which is
+ * nearly all of it: frames left at the rate so far, then encoding (a share of
+ * the capture time) and the finish. Nothing before capture has run long enough
+ * to tell (voicing is cached per line), so it waits for 2% of the frames.
  */
 export function estimateSeriesRenderLeft(
-  d: { stage?: string; progress?: number; stageStartedAt?: number },
+  d: {
+    stage?: string;
+    progress?: number;
+    stageStartedAt?: number;
+    renderSeconds?: number;
+  },
   now: number,
 ): number | null {
   const k = d.progress ?? 0;
   if (!d.stageStartedAt) return null;
   const spent = Math.max(0, (now - d.stageStartedAt) / 1000);
   if (d.stage === "render") {
-    if (k < 0.03 || spent < 5) return null;
-    const whole = spent / k;
-    return Math.round(whole * (1 - k) + Math.max(10, whole * 0.04));
+    if (k < 0.02 || spent < 20) return null;
+    const capture = spent / k;
+    return Math.round(
+      capture * (1 - k) + capture * ENCODE_SHARE + FINISH_SECONDS,
+    );
+  }
+  if (d.stage === "encode") {
+    const encode = (d.renderSeconds ?? spent / ENCODE_SHARE) * ENCODE_SHARE;
+    return Math.round(Math.max(10, encode - spent) + FINISH_SECONDS);
   }
   if (d.stage === "finish")
-    return Math.max(1, Math.round(k < 1 ? 20 * (1 - k) : 1));
+    return Math.max(5, Math.round(FINISH_SECONDS * (1 - k)));
   return null;
 }
 
@@ -331,6 +375,15 @@ async function renderView(
     startedAt: job?.startedAt?.toISOString() ?? null,
     etaSeconds:
       job?.state === "running" ? estimateSeriesRenderLeft(d, Date.now()) : null,
+    frames: d.stage === "render" ? (d.frames ?? null) : null,
+    totalFrames: d.stage === "render" ? (d.totalFrames ?? null) : null,
+    fps:
+      d.stage === "render" && d.frames && d.stageStartedAt
+        ? Math.round(
+            (d.frames / Math.max(1, (Date.now() - d.stageStartedAt) / 1000)) *
+              10,
+          ) / 10
+        : null,
   };
 }
 
@@ -518,7 +571,7 @@ export function withStudioCover(
 /** Queue a render of the episode as it is saved now. */
 export async function submitSeriesRender(
   id: string,
-  quality: "draft" | "standard" | "high" = "standard",
+  quality: z.infer<typeof seriesQualitySchema> = "standard",
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const json = JSON.parse(
@@ -584,7 +637,7 @@ export async function executeSeriesEpisodeJob(
     meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
   );
   const writer = createProgressWriter<
-    SeriesRenderProgress & { stageStartedAt: number }
+    SeriesRenderProgress & { stageStartedAt: number; renderSeconds?: number }
   >((p) =>
     upsertProductionJobStep(job.id, "render_export", {
       state: "running",
@@ -596,6 +649,7 @@ export async function executeSeriesEpisodeJob(
   );
   let stage = "";
   let stageStartedAt = Date.now();
+  let renderSeconds: number | undefined;
   const projectDir = path.join(dir, "work", job.id);
   const out = path.join(dir, "renders", `${job.id}.mp4`);
   try {
@@ -609,9 +663,13 @@ export async function executeSeriesEpisodeJob(
       onProgress: (p) => {
         context.signal.throwIfAborted();
         const changed = p.stage !== stage;
-        if (changed) stageStartedAt = Date.now();
+        if (changed) {
+          if (stage === "render")
+            renderSeconds = (Date.now() - stageStartedAt) / 1000;
+          stageStartedAt = Date.now();
+        }
         stage = p.stage;
-        writer.push({ ...p, stageStartedAt }, changed);
+        writer.push({ ...p, stageStartedAt, renderSeconds }, changed);
       },
     });
     await writer.flush();

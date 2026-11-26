@@ -211,6 +211,8 @@ async function runWorker(args: {
   onProgress: (pct: number) => void;
   /** Every non-empty line the worker writes to stderr. */
   onLog?: (line: string) => void;
+  /** Extra producer settings for this render (PRODUCER_*). */
+  env?: Record<string, string>;
 }): Promise<void> {
   assertProductionActive();
   const scratch = `${args.projectDir}-sections`;
@@ -261,8 +263,9 @@ async function runWorker(args: {
                     ),
                   }
                 : {}),
+              ...args.env,
             }
-          : process.env,
+          : { ...process.env, ...args.env },
         stdio: ["ignore", "pipe", "pipe"],
       },
     );
@@ -336,6 +339,7 @@ export async function renderHyperframesProjectDir(args: {
   fps?: number;
   onProgress: (pct: number) => void;
   onLog?: (line: string) => void;
+  env?: Record<string, string>;
 }): Promise<void> {
   return runWorker({ ...args, fps: args.fps ?? 30 });
 }

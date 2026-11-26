@@ -42,7 +42,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatLeft, formatSeconds } from "@/components/series/format";
+import {
+  formatLeft,
+  formatSeconds,
+  steadyEstimate,
+} from "@/components/series/format";
 
 type Json = Record<string, unknown>;
 type Line = { text: string; say?: string };
@@ -91,7 +95,9 @@ const STAGES: Record<string, string> = {
   voice: "Voicing the narration",
   score: "Scoring music and sound",
   build: "Building scenes",
+  prepare: "Preparing frames",
   render: "Rendering frames",
+  encode: "Encoding the video",
   finish: "Mixing and finishing",
 };
 
@@ -975,20 +981,47 @@ function useNow(on: boolean) {
   return now;
 }
 
+const QUALITY_LABEL: Record<string, string> = {
+  preview: "preview 720p",
+  draft: "draft 1080p",
+  standard: "standard 1080p",
+  high: "high 1080p",
+};
+
+/** "glimpse-s1-e02-three-apps-one-product" from the episode's name. */
+function fileBaseOf(name: string) {
+  return (
+    name
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "episode"
+  );
+}
+
 function RenderProgress({ render }: { render: SeriesRenderView }) {
   const running = render.state === "running";
   const now = useNow(running);
-  // the estimate was made when the server answered; count it down until the next poll
-  const key = `${render.etaSeconds}|${render.percent}`;
-  const [eta, setEta] = React.useState({ key: "", at: 0 });
-  if (eta.key !== key) setEta({ key, at: now });
+  const [eta, setEta] = React.useState<{
+    key: string;
+    at: number;
+    left: number | null;
+  }>({ key: "", at: 0, left: null });
+  const key = `${render.etaSeconds}|${render.percent}|${render.stage}`;
+  if (eta.key !== key) {
+    const shown = eta.left != null ? eta.left - (now - eta.at) / 1000 : null;
+    setEta({
+      key,
+      at: now,
+      left: steadyEstimate(shown, render.etaSeconds),
+    });
+  }
   const elapsed = render.startedAt
     ? Math.max(0, (now - new Date(render.startedAt).getTime()) / 1000)
     : null;
   const left =
-    render.etaSeconds != null
-      ? Math.max(1, render.etaSeconds - (now - eta.at) / 1000)
-      : null;
+    eta.left != null ? Math.max(1, eta.left - (now - eta.at) / 1000) : null;
   return (
     <div className="grid gap-1.5">
       <div
@@ -999,16 +1032,28 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
         aria-valuenow={render.percent}
         aria-label="Render progress"
       >
-        <div
-          className={`bg-primary h-full rounded-full transition-[width] duration-700 ease-out ${running ? "progress-live" : ""}`}
-          style={{ width: `${Math.max(running ? 3 : 0, render.percent)}%` }}
-        />
+        {render.percent > 0 ? (
+          <div
+            className={`bg-primary h-full rounded-full transition-[width] duration-700 ease-out ${running ? "progress-live" : ""}`}
+            style={{ width: `${render.percent}%` }}
+          />
+        ) : (
+          running && <div className="progress-waiting h-full w-full" />
+        )}
       </div>
       <div className="text-muted-foreground flex flex-wrap justify-between gap-x-4 text-xs">
         <span>
           {render.state === "queued"
             ? "Waiting for the worker"
             : `${STAGES[render.stage ?? ""] ?? "Starting"} · ${render.percent}%`}
+          {render.frames != null && render.totalFrames != null && (
+            <span className="tabular-nums">
+              {" "}
+              · {render.frames.toLocaleString()} /{" "}
+              {render.totalFrames.toLocaleString()} frames
+              {render.fps ? ` · ${render.fps} fps` : ""}
+            </span>
+          )}
         </span>
         {running && (
           <span className="tabular-nums">
@@ -1025,14 +1070,22 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
 
 function RenderRow({
   render,
+  version,
+  fileBase,
   onCancel,
   canceling,
 }: {
   render: SeriesRenderView;
+  /** 1 for the episode's first render. */
+  version: number;
+  /** The episode's name as a file name, for downloads. */
+  fileBase: string;
   onCancel: () => void;
   canceling: boolean;
 }) {
   const active = ["queued", "running"].includes(render.state);
+  const label = `Version ${version}`;
+  const file = `${fileBase}-v${version}-${render.quality}`;
   return (
     <Card>
       <CardContent className="grid gap-3 p-4">
@@ -1048,8 +1101,10 @@ function RenderRow({
           >
             {render.state}
           </Badge>
+          <span className="text-sm font-medium">{label}</span>
           <span className="text-muted-foreground text-xs">
-            {render.quality} · {new Date(render.createdAt).toLocaleString()}
+            {QUALITY_LABEL[render.quality] ?? render.quality} ·{" "}
+            {new Date(render.createdAt).toLocaleString()}
             {render.durationSeconds
               ? ` · ${formatSeconds(render.durationSeconds)} long`
               : ""}
@@ -1076,23 +1131,29 @@ function RenderRow({
         )}
         {render.videoUrl && (
           <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
-            <video
-              src={render.videoUrl}
-              poster={render.thumbnailUrl ?? undefined}
-              controls
-              preload="metadata"
-              className="w-full rounded-lg bg-black"
-            />
+            <figure className="grid gap-1.5">
+              <video
+                src={render.videoUrl}
+                poster={render.thumbnailUrl ?? undefined}
+                controls
+                preload="metadata"
+                className="w-full rounded-lg bg-black"
+              />
+              <figcaption className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
+                <span className="text-foreground font-medium">{label}</span>
+                <span>{file}.mp4</span>
+              </figcaption>
+            </figure>
             <div className="grid content-start gap-2">
               <Button asChild size="sm" variant="outline">
-                <a href={render.videoUrl} download>
+                <a href={render.videoUrl} download={`${file}.mp4`}>
                   <Download className="size-3.5" />
                   Download MP4
                 </a>
               </Button>
               {render.thumbnailUrl && (
                 <Button asChild size="sm" variant="outline">
-                  <a href={render.thumbnailUrl} download>
+                  <a href={render.thumbnailUrl} download={`${file}.jpg`}>
                     <Download className="size-3.5" />
                     Download thumbnail
                   </a>
@@ -1147,7 +1208,8 @@ function RendersTab({
                 value={quality}
                 onChange={(e) => setQuality(e.target.value as SeriesQuality)}
               >
-                <option value="draft">Draft (half size, fastest)</option>
+                <option value="preview">Preview (720p, smaller file)</option>
+                <option value="draft">Draft (1080p, quick encode)</option>
                 <option value="standard">Standard (1080p)</option>
                 <option value="high">High (1080p, best encode)</option>
               </NativeSelect>
@@ -1169,10 +1231,11 @@ function RendersTab({
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
             {dirty ? "Save and render" : "Render video"}
           </Button>
-          <p className="text-muted-foreground max-w-md text-xs">
+          <p className="text-muted-foreground min-w-64 flex-1 text-xs">
             Runs on this computer: Kokoro voice, music and sound effects, every
-            scene, captions, MP4 and thumbnail. A 5-minute episode takes about
-            30–45 minutes at standard quality. You can leave this page.
+            scene, captions, MP4 and thumbnail. Uses the graphics card when
+            there is one. A 720p preview is a smaller file for checking. You can
+            leave this page.
           </p>
         </CardContent>
       </Card>
@@ -1181,10 +1244,12 @@ function RendersTab({
           Fix the issues above before rendering.
         </p>
       )}
-      {episode.renders.map((r) => (
+      {episode.renders.map((r, i) => (
         <RenderRow
           key={r.jobId}
           render={r}
+          version={episode.renders.length - i}
+          fileBase={fileBaseOf(episode.name)}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
         />

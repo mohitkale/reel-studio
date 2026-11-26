@@ -18,6 +18,7 @@ import {
   registerStoryboardResources,
   SERVER_INSTRUCTIONS,
 } from "../../mcp/src/storyboard-resources";
+import { SERIES_INSTRUCTIONS } from "../../mcp/src/series-tools";
 
 function collect() {
   const resources = new Map<
@@ -97,7 +98,12 @@ it("offers the five prompts, each pointing at the guide and ending in create_vid
   ).toContain('"series": "Weekly"');
 });
 
-it("the server instructions are four sentences about the workflow", () => {
-  expect(SERVER_INSTRUCTIONS.split(". ").length).toBe(4);
+it("the server instructions are four sentences about the workflow, then the series one", () => {
+  expect(SERVER_INSTRUCTIONS.endsWith(SERIES_INSTRUCTIONS)).toBe(true);
+  expect(
+    SERVER_INSTRUCTIONS.slice(0, -SERIES_INSTRUCTIONS.length)
+      .trim()
+      .split(". "),
+  ).toHaveLength(4);
   expect(SERVER_INSTRUCTIONS).toContain("create_video");
 });

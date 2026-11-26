@@ -169,7 +169,7 @@ describe("series episode store", () => {
     expect(await getSeriesRender(id, render.jobId)).toMatchObject({
       state: "running",
       stage: "render",
-      percent: 57,
+      percent: 49,
       videoUrl: null,
     });
 

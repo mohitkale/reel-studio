@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { watch as watchFiles } from "node:fs";
 import { stopProcessTree } from "./process-tree.mjs";
 import { pathToFileURL } from "node:url";
 import {
@@ -39,18 +41,90 @@ export function nextServerFlags(flags, env = process.env) {
     : ["--hostname", env.REEL_BIND_HOST || "127.0.0.1", ...flags];
 }
 
-/** Next reloads web modules; the separate dev worker must reload its imports too. */
-export function productionWorkerCommand(mode) {
-  return [
-    process.execPath,
-    ...(mode === "dev" ? ["--watch", "--watch-preserve-output"] : []),
-    "--import",
-    "tsx",
-    "scripts/production-worker.ts",
-  ];
+/**
+ * The worker process. In development the supervisor reloads it when its source
+ * changes (see `watch`), rather than `node --watch`: that restarted the worker in
+ * the middle of a render, and on Windows it also fired when another process only
+ * compiled the same files.
+ */
+export function productionWorkerCommand() {
+  return [process.execPath, "--import", "tsx", "scripts/production-worker.ts"];
 }
 
-/** A failed web process stops the pair; worker crashes restart with bounded backoff. */
+/** Source the dev worker loads; a change to any of it reloads the worker. */
+export const DEV_WATCH_PATHS = ["src", "scripts", "prisma/schema.prisma"];
+
+const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|json|prisma)$/;
+const IGNORED =
+  /(?:^|[\\/])(?:node_modules|\.next|fixtures)(?:[\\/]|$)|\.test\.[jt]sx?$/;
+
+function fileHash(file) {
+  try {
+    return createHash("sha1").update(readFileSync(file)).digest("hex");
+  } catch {
+    return "missing";
+  }
+}
+
+/**
+ * Calls `onChange(file)` when a source file's contents really change. Editors
+ * and other processes fire watch events for saves without changes, timestamps
+ * and reads; those are ignored by comparing a hash of the contents.
+ */
+export function watchSource(paths, onChange) {
+  const known = new Map();
+  const watchers = [];
+  const check = (file) => {
+    if (!SOURCE_FILE.test(file) || IGNORED.test(file)) return;
+    const next = fileHash(file);
+    const before = known.get(file);
+    known.set(file, next);
+    // the first sighting only records a file, unless it is new since we started
+    if (before === undefined ? started && next !== "missing" : before !== next)
+      onChange(file);
+  };
+  let started = false;
+  const record = (dir) => {
+    let entries = [];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true, recursive: true });
+    } catch {
+      return;
+    }
+    for (const e of entries)
+      if (e.isFile()) {
+        const file = path.join(e.parentPath ?? e.path, e.name);
+        if (SOURCE_FILE.test(file) && !IGNORED.test(file))
+          known.set(file, fileHash(file));
+      }
+  };
+  for (const target of paths) {
+    const full = path.resolve(target);
+    if (!existsSync(full)) continue;
+    const isDir = !SOURCE_FILE.test(full);
+    if (isDir) record(full);
+    else known.set(full, fileHash(full));
+    try {
+      const w = watchFiles(full, { recursive: isDir }, (_event, name) =>
+        check(isDir && name ? path.join(full, String(name)) : full),
+      );
+      w.on("error", () => {});
+      watchers.push(w);
+    } catch {
+      // a platform without recursive watching runs without reloads
+    }
+  }
+  started = true;
+  return () => watchers.forEach((w) => w.close());
+}
+
+/**
+ * A failed web process stops the pair; worker crashes restart with bounded backoff.
+ * With `watch`, a change to the worker's source reloads it, but never while it
+ * reports a job in progress (it sends `{ busy }` over IPC): the reload waits for
+ * the job to finish, so a long render is never cut off by an edit.
+ * @param {{ web: string[], worker: string[], env?: NodeJS.ProcessEnv, restartMs?: number, graceMs?: number, maxRestarts?: number, stableMs?: number, watch?: string[] }} options
+ */
 export function supervise({
   web,
   worker,
@@ -59,9 +133,35 @@ export function supervise({
   graceMs = 10000,
   maxRestarts = 5,
   stableMs = 60_000,
+  watch = undefined,
 }) {
   const children = new Set();
   let stopping = false;
+  let workerChild;
+  let workerBusy = false;
+  let reloadPending = false;
+  let reloading = false;
+  const reload = () => {
+    if (stopping || reloading || !workerChild) return;
+    reloadPending = false;
+    reloading = true;
+    console.log("[supervisor] worker source changed, reloading the worker");
+    const child = workerChild;
+    void stopProcessTree(child, graceMs).catch((error) =>
+      console.error("[supervisor] reload stop failed", error),
+    );
+  };
+  const unwatch = watch
+    ? watchSource(watch, (file) => {
+        if (workerBusy) {
+          if (!reloadPending)
+            console.log(
+              `[supervisor] ${path.relative(process.cwd(), file)} changed; the worker reloads when its current job finishes`,
+            );
+          reloadPending = true;
+        } else reload();
+      })
+    : () => {};
   let cleanupPending = 0;
   let restartTimer;
   let restarts = 0;
@@ -79,6 +179,7 @@ export function supervise({
     stopping = true;
     exitCode = code;
     clearTimeout(restartTimer);
+    unwatch();
     for (const child of children) {
       cleanupPending += 1;
       void stopProcessTree(child, graceMs)
@@ -98,18 +199,36 @@ export function supervise({
     const startedAt = Date.now();
     const child = spawn(command[0], command.slice(1), {
       env,
-      stdio: "inherit",
+      stdio:
+        name === "worker"
+          ? ["inherit", "inherit", "inherit", "ipc"]
+          : "inherit",
       detached: process.platform !== "win32",
     });
     children.add(child);
+    if (name === "worker") {
+      workerChild = child;
+      workerBusy = false;
+      child.on("message", (m) => {
+        if (!m || typeof m !== "object" || !("busy" in m)) return;
+        workerBusy = Boolean(m.busy);
+        if (!workerBusy && reloadPending) reload();
+      });
+    }
     console.log(`[supervisor] ${name} started pid=${child.pid}`);
     child.once("error", (error) =>
       console.error(`[supervisor] ${name} spawn failed`, error),
     );
     child.once("close", (code, signal) => {
       children.delete(child);
+      if (child === workerChild) workerChild = undefined;
       console.log(`[supervisor] ${name} exited code=${code} signal=${signal}`);
       if (stopping) return finish();
+      if (name === "worker" && reloading) {
+        // a reload, not a crash: start the new worker straight away
+        reloading = false;
+        return launch("worker", worker);
+      }
       if (name === "worker" && Date.now() - startedAt >= stableMs) restarts = 0;
       if (name === "web" || restarts >= maxRestarts) return stop(code || 1);
       restarts += 1;
@@ -180,7 +299,8 @@ if (
       mode,
       ...nextServerFlags(flags),
     ],
-    worker: productionWorkerCommand(mode),
+    worker: productionWorkerCommand(),
+    watch: mode === "dev" ? DEV_WATCH_PATHS : undefined,
     env: {
       ...process.env,
       PATH: withInstalledTools(process.env.PATH, home),

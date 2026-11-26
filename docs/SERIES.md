@@ -58,13 +58,23 @@ making a video. Then:
 ## How long a render takes
 
 The voice is cached per line, so a second render only re-voices the lines that
-changed. On an ordinary laptop CPU:
+changed. Nearly all of a render is capturing frames (30 a second of video); the
+Render tab shows the frames done, the frames per second and the time left.
 
-- A 40-second draft takes a few minutes.
-- A 5–6 minute episode takes about 30–45 minutes at standard quality.
+Frames are drawn with the graphics card when there is one, and each capture
+worker has its own Chrome. On a 32-second clip that halved frame capture against
+software drawing. Set `PRODUCER_BROWSER_GPU_MODE=software` or
+`PRODUCER_ENABLE_BROWSER_POOL=true` to go back.
 
-`draft` renders at half size, which is good for checking timing. `high` uses the
-best encode.
+Qualities:
+
+- `preview`: 1280×720 with the quick encode, a smaller file for checking.
+- `draft`: 1080p with the quick encode.
+- `standard`: 1080p.
+- `high`: 1080p with the best encode.
+
+Every render is kept as a numbered version (Version 1, 2, …), and its downloads
+are named after the episode, the version and the quality.
 
 ## The episode file
 

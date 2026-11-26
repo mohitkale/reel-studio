@@ -11,7 +11,7 @@ import type {
   SeriesRenderView,
 } from "@/library/series-episodes";
 
-export type SeriesQuality = "draft" | "standard" | "high";
+export type SeriesQuality = "preview" | "draft" | "standard" | "high";
 
 export function useSeriesEpisodes() {
   return useQuery({

@@ -6,9 +6,11 @@ import { episodeSchema } from "@/series/schema";
 import {
   checkSeriesEpisode,
   estimateSeriesRenderLeft,
+  SERIES_STAGE_SPAN,
   withStudioCover,
 } from "@/library/series-episodes";
-import { formatLeft } from "@/components/series/format";
+import { formatLeft, steadyEstimate } from "@/components/series/format";
+import { renderProgressTracker } from "@/library/series-render";
 
 const example = (name: string) =>
   JSON.parse(readFileSync(`examples/series/${name}.json`, "utf8")) as Record<
@@ -122,13 +124,63 @@ describe("series render time left", () => {
       ),
     ).toBeNull();
   });
-  it("extrapolates from the frames done so far, plus the finish", () => {
-    // a quarter of the frames in 5 minutes: 15 more minutes, plus 4% of 20 for the finish
+  it("extrapolates capture from the frames done so far, then encode and finish", () => {
+    // a quarter of the frames in 5 minutes: 15 more minutes of capture,
+    // encoding at 15% of the 20-minute capture, and 45 s to finish
     const left = estimateSeriesRenderLeft(
       { stage: "render", progress: 0.25, stageStartedAt: t0 },
       t0 + 300_000,
     )!;
-    expect(left).toBe(900 + 48);
+    expect(left).toBe(900 + 180 + 45);
+    // during encoding: what is left of 15% of the capture time
+    expect(
+      estimateSeriesRenderLeft(
+        {
+          stage: "encode",
+          progress: 0,
+          stageStartedAt: t0,
+          renderSeconds: 1500,
+        },
+        t0 + 60_000,
+      ),
+    ).toBe(225 - 60 + 45);
+  });
+  it("gives each stage its own part of the bar, in order", () => {
+    let end = 0;
+    for (const [start, len] of Object.values(SERIES_STAGE_SPAN)) {
+      expect(start).toBe(end);
+      end = start + len;
+    }
+    expect(end).toBe(100);
+  });
+  it("follows the estimate down and ignores small rises", () => {
+    expect(steadyEstimate(null, 600)).toBe(600);
+    expect(steadyEstimate(600, 540)).toBe(540);
+    expect(steadyEstimate(600, 640)).toBe(600);
+    expect(steadyEstimate(600, 900)).toBe(900);
+  });
+  it("splits the producer's percent into prepare, frames and encode", () => {
+    const seen: Array<{ stage: string; progress: number; frames?: number }> =
+      [];
+    const track = renderProgressTracker((p) => seen.push(p));
+    track.percent(0.1);
+    track.log(
+      '{"phase":"capture_disk","totalFrames":1000,"framesCompleted":0}',
+    );
+    track.percent(0.25 + 0.55 * 0.5);
+    track.log('{"totalFrames":1000,"framesCompleted":600}');
+    track.percent(0.25 + 0.55 * 0.4); // an older percent never moves it back
+    track.percent(0.85);
+    expect(seen.map((p) => p.stage)).toEqual([
+      "prepare",
+      "render",
+      "render",
+      "render",
+      "encode",
+    ]);
+    expect(seen[1]).toMatchObject({ progress: 0.5, frames: 500 });
+    expect(seen[2]).toMatchObject({ progress: 0.6, frames: 600 });
+    expect(seen[3]!.progress).toBe(0.6);
   });
   it("rounds the time left so it does not look falsely exact", () => {
     expect(formatLeft(948)).toBe("16 min");

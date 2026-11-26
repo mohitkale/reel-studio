@@ -54,6 +54,8 @@ export interface SeriesProjectInput {
   dir: string;
   /** The finished audio mix to play under the episode, if any. */
   audioPath?: string;
+  /** Render the 1920×1080 stage smaller, as a whole (a 720p preview is 2/3). */
+  scale?: number;
 }
 
 const COVER_TYPES = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -90,6 +92,11 @@ function withCover(
 
 export function writeSeriesProject(input: SeriesProjectInput): string {
   const { episode, timeline, dir } = input;
+  // a preview renders the same 1920×1080 stage, scaled down as a whole
+  const scale =
+    input.scale && input.scale > 0 && input.scale < 1 ? input.scale : 1;
+  const W = Math.round(1920 * scale);
+  const H = Math.round(1080 * scale);
   const cfg = episodeConfig(episode.episode);
   const total = +(timeline.total + 0.05).toFixed(3);
 
@@ -151,7 +158,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
+    <meta name="viewport" content="width=${W}, height=${H}" />
     <script src="_kit/gsap.min.js"></script>
     <script src="_kit/timeline.js"></script>
     <script src="_kit/js/kit.js"></script>
@@ -174,7 +181,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
         --grad: linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: var(--ink); }
       #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: "DM Sans", sans-serif; font-weight: 500; }
       .abs { position: absolute; }
       .bebas { font-family: "Bebas Neue", sans-serif; font-weight: 400; line-height: 0.9; letter-spacing: 0.02em; }
@@ -203,7 +210,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}
       <div id="bg" class="clip" data-start="0" data-duration="${total}" data-track-index="0">
         <div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div>
       </div>
@@ -216,7 +223,7 @@ ${mounts}
         <div id="hud" class="mono">${hud}</div>
         <div id="cap-wrap"><div id="cap"></div></div>
       </div>
-${audio}    </div>
+${scale !== 1 ? "      </div>\n" : ""}${audio}    </div>
     <script>
 ${readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8")}
     </script>
