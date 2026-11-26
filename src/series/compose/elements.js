@@ -17,6 +17,18 @@
     web: `<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.6 4.5l-3.2 15"/>`,
     globe: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>`,
     laptop: `<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>`,
+    // identity and sign-in props
+    fingerprint: `<path d="M6.2 7.4A7.5 7.5 0 0 1 19.4 11"/><path d="M4.6 11.4a7.5 7.5 0 0 1 .5-2"/><path d="M8.6 20a11 11 0 0 1-2-6.6 5.4 5.4 0 0 1 10.8 0v.6"/><path d="M12 13.4c0 3.2.9 5.6 2.4 7.2"/><path d="M9.4 13.4a2.6 2.6 0 0 1 5.2 0c0 1.6.3 3 .9 4.2"/><path d="M19.6 14.6a14 14 0 0 1-.4 3.4"/>`,
+    key: `<circle cx="7.5" cy="12" r="4.5"/><path d="M12 12h9M18 12v3.5M21 12v2.5"/>`,
+    lock: `<rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/><path d="M12 16.4v2"/>`,
+    mail: `<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.6 6.5 8.4 6.6 8.4-6.6"/>`,
+    faceid: `<path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9 15.5a4.2 4.2 0 0 0 6 0"/>`,
+    // a hand-cranked meat grinder: hopper, drum, crank, outlet
+    grinder: `<path d="M6.5 3h9l-2.5 5h-4Z"/><rect x="5" y="8" width="13" height="6" rx="3"/><path d="M18 11h2.5v4M20.5 15h1.5M10 14v4M7 21h8l-1.5-3h-5Z"/>`,
+    bell: `<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3v2"/>`,
+    person: `<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>`,
+    // a hooded figure with a mask band: a thief or an attacker
+    thief: `<path d="M5 21a7 7 0 0 1 14 0"/><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0v1a5.5 5.5 0 0 1-11 0Z"/><path d="M6.8 10.6h10.4v2.6H6.8Z" fill="currentColor" stroke="none"/>`,
   });
 
   // Big condensed heading; words can be highlighted or struck through.

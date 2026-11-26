@@ -558,6 +558,320 @@
           { "type": "skyline", "y": 860, "seed": 9, "in": { "line": 0 } }
         ]
       }
+    },
+    {
+      "id": "s08",
+      "slug": "signin",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Sign-in props: a fingerprint, a face, a key and a lock, an email, a bell, a person, a thief, and a meat grinder for hashing."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "fingerprint",
+          "type": "pop",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#151d45"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Sign-in icons",
+            "text": "for any badge, card or diagram box",
+            "color": "cyan",
+            "x": 160,
+            "y": 140,
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "fingerprint",
+            "color": "cyan",
+            "size": 36,
+            "x": 120,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "fingerprint"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "faceid",
+            "color": "cyan",
+            "size": 36,
+            "x": 320,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "face"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "key",
+            "color": "gold",
+            "size": 36,
+            "x": 520,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "key"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "lock",
+            "color": "cyan",
+            "size": 36,
+            "x": 720,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "lock"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "#4f8cff",
+            "size": 36,
+            "x": 920,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "email"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bell",
+            "color": "gold",
+            "size": 36,
+            "x": 1120,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "bell"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "money",
+            "size": 36,
+            "x": 1320,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "person"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "thief",
+            "color": "alarm",
+            "size": 36,
+            "x": 1520,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "thief"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "grinder",
+            "color": "paper",
+            "size": 36,
+            "x": 1720,
+            "y": 430,
+            "in": {
+              "line": 0,
+              "word": "grinder"
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "fingerprint",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 100,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "fingerprint"
+            }
+          },
+          {
+            "type": "text",
+            "text": "faceid",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 300,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "face"
+            }
+          },
+          {
+            "type": "text",
+            "text": "key",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 500,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "key"
+            }
+          },
+          {
+            "type": "text",
+            "text": "lock",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 700,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "lock"
+            }
+          },
+          {
+            "type": "text",
+            "text": "mail",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 900,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "email"
+            }
+          },
+          {
+            "type": "text",
+            "text": "bell",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1100,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "bell"
+            }
+          },
+          {
+            "type": "text",
+            "text": "person",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1300,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "person"
+            }
+          },
+          {
+            "type": "text",
+            "text": "thief",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1500,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "thief"
+            }
+          },
+          {
+            "type": "text",
+            "text": "grinder",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1700,
+            "y": 600,
+            "w": 184,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "grinder"
+            }
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25
+      }
     }
   ]
 }

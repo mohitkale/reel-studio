@@ -259,8 +259,10 @@ overlaps (a stamp, a big "?") with `overlay: true`.
 `paper`, `warm`, `gradient` (the series' orange-to-violet type), or `#rrggbb`.
 
 **Icons:** `post`, `like`, `chat`, `pay`, `stream`, `order`, `server`, `store`,
-`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`, and
-the devices `iphone`, `android`, `web`, `globe`, `laptop`. A round icon is a
+`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`, the
+devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
+`fingerprint`, `faceid`, `key`, `lock`, `mail`, `bell`, `person`, `thief`,
+`grinder`. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
 icon large and centred.
