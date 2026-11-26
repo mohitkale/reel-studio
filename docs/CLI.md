@@ -45,6 +45,7 @@ A series episode JSON (see [Series episodes](SERIES.md)) renders without the app
 
 ```bash
 npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4 --quality draft
+npm run series:render -- examples/series/glimpse-s1e03.json -o out/ep03-check.mp4 --quality check
 npm run series:render -- examples/series/glimpse-s1e02.json --project out/ep02 --build-only
 npm run series:text-check -- out/ep02
 ```

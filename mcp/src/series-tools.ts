@@ -55,7 +55,7 @@ function guard<A>(fn: (args: A) => Promise<ToolResult>) {
 const episodeId = z
   .string()
   .regex(/^ep_[a-z0-9]{10}$/, 'An episode id looks like "ep_1a2b3c4d5e"');
-const quality = z.enum(["preview", "draft", "standard", "high"]);
+const quality = z.enum(["check", "preview", "draft", "standard", "high"]);
 
 interface RenderView {
   jobId: string;
@@ -370,7 +370,7 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=preview makes a smaller 720p file for checking) and return the jobId. With jobId: that render's progress, and once done its video, thumbnail and contact sheet image (one frame per scene) to review; cancel=true stops it. wait=true blocks up to waitSeconds.",
+        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. With jobId: that render's progress, and once done its video, thumbnail and contact sheet image (one frame per scene) to review; cancel=true stops it. wait=true blocks up to waitSeconds.",
       inputSchema: {
         id: episodeId,
         jobId: z.string().min(1).optional(),

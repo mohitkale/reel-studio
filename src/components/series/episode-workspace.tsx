@@ -983,6 +983,7 @@ function useNow(on: boolean) {
 }
 
 const QUALITY_LABEL: Record<string, string> = {
+  check: "check 360p",
   preview: "preview 720p",
   draft: "draft 1080p",
   standard: "standard 1080p",
@@ -1209,6 +1210,7 @@ function RendersTab({
                 value={quality}
                 onChange={(e) => setQuality(e.target.value as SeriesQuality)}
               >
+                <option value="check">Check (360p, fastest)</option>
                 <option value="preview">Preview (720p, smaller file)</option>
                 <option value="draft">Draft (1080p, quick encode)</option>
                 <option value="standard">Standard (1080p)</option>
@@ -1235,8 +1237,9 @@ function RendersTab({
           <p className="text-muted-foreground min-w-64 flex-1 text-xs">
             Runs on this computer: Kokoro voice, music and sound effects, every
             scene, captions, MP4 and thumbnail. Uses the graphics card when
-            there is one. A 720p preview is a smaller file for checking. You can
-            leave this page.
+            there is one. A 360p check is the fastest way to verify the JSON,
+            and a 720p preview is a smaller file for checking. You can leave
+            this page.
           </p>
         </CardContent>
       </Card>

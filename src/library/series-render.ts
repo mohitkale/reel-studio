@@ -30,8 +30,12 @@ import { mixEpisode, scoreEpisode } from "@/series/score";
 import { voiceModelCacheDir } from "@/library/voice-model";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
-/** `preview` is 720p for checking an episode; the others are 1080p. */
-export type SeriesRenderQuality = "preview" | "draft" | "standard" | "high";
+/**
+ * `check` is 360p for verifying the JSON fast, `preview` is 720p for checking
+ * an episode; the others are 1080p.
+ */
+export type SeriesRenderQuality =
+  "check" | "preview" | "draft" | "standard" | "high";
 
 /** `render` is frame capture, nearly all of the time; `encode` writes the video. */
 export type SeriesRenderStage =
@@ -54,6 +58,28 @@ export function seriesProducerEnv(): Record<string, string> {
 
 /** Linear size of a preview against 1080p: 1280×720. */
 export const PREVIEW_SCALE = 2 / 3;
+/** Linear size of a check render against 1080p: 640×360. */
+export const CHECK_SCALE = 1 / 3;
+/**
+ * Frames a second of a check render. Scenes, captions and cues are timed in
+ * seconds and the finished mix is muxed afterwards, so half the frames keep
+ * everything in sync.
+ */
+export const CHECK_FPS = 15;
+
+/** The stage scale, frame rate and producer encode each quality renders with. */
+export function seriesQualityFrame(quality: SeriesRenderQuality): {
+  scale: number;
+  fps: number;
+  encode: "draft" | "standard" | "high";
+} {
+  if (quality === "check")
+    return { scale: CHECK_SCALE, fps: CHECK_FPS, encode: "draft" };
+  // a preview is a smaller page with the quick encode
+  if (quality === "preview")
+    return { scale: PREVIEW_SCALE, fps: 30, encode: "draft" };
+  return { scale: 1, fps: 30, encode: quality };
+}
 
 export interface SeriesRenderProgress {
   stage: SeriesRenderStage;
@@ -248,9 +274,10 @@ export async function renderSeriesEpisode(
 ): Promise<RenderedSeriesEpisode> {
   const started = Date.now();
   const quality = input.quality ?? "standard";
+  const frame = seriesQualityFrame(quality);
   const built = await buildSeriesEpisode({
     ...input,
-    scale: quality === "preview" ? PREVIEW_SCALE : input.scale,
+    scale: frame.scale !== 1 ? frame.scale : input.scale,
   });
   const { onProgress } = input;
   const out = path.resolve(input.out);
@@ -262,8 +289,8 @@ export async function renderSeriesEpisode(
   await renderHyperframesProjectDir({
     projectDir: built.projectDir,
     outputPath: out,
-    // a preview is a smaller page with the quick encode
-    quality: quality === "preview" ? "draft" : quality,
+    quality: frame.encode,
+    fps: frame.fps,
     onProgress: track.percent,
     env: seriesProducerEnv(),
     onLog: (line) => {

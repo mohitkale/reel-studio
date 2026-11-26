@@ -14,6 +14,7 @@ import path from "node:path";
 import { formatComposition } from "./formats";
 import { elementSchema } from "./compose/schema";
 import { writeSeriesProject } from "./project";
+import { seriesQualityFrame } from "@/library/series-render";
 import { episodeSchema, type SeriesEpisode } from "./schema";
 import {
   lineBounds,
@@ -241,6 +242,52 @@ describe("thumbnail card", () => {
       }),
     ).toThrow(/\.jpg, \.png or \.webp/);
     rmSync(work, { recursive: true, force: true });
+  });
+
+  it("renders a check as the 1920×1080 stage scaled into a 640×360 page", () => {
+    const work = mkdtempSync(path.join(os.tmpdir(), "series-check-"));
+    const episode = episodeSchema.parse({
+      ...base,
+      episode: { mark: "Glimpse" },
+      scenes: [card],
+    });
+    const timeline = {
+      total: 2,
+      scenes: [{ id: "s00", slug: "thumb", start: 0, dur: 2, lines: [] }],
+    };
+    const out = path.join(work, "project");
+    writeSeriesProject({
+      episode,
+      timeline,
+      episodeDir: work,
+      dir: out,
+      scale: seriesQualityFrame("check").scale,
+    });
+    const html = readFileSync(path.join(out, "index.html"), "utf8");
+    expect(html).toContain('data-width="640" data-height="360"');
+    expect(html).toContain("transform: scale(0.3333");
+    expect(html).toContain("width: 1920px; height: 1080px");
+    rmSync(work, { recursive: true, force: true });
+  });
+});
+
+describe("render qualities", () => {
+  it("renders a check at 360p and half the frames, a preview at 720p", () => {
+    expect(seriesQualityFrame("check")).toEqual({
+      scale: 1 / 3,
+      fps: 15,
+      encode: "draft",
+    });
+    expect(seriesQualityFrame("preview")).toEqual({
+      scale: 2 / 3,
+      fps: 30,
+      encode: "draft",
+    });
+    expect(seriesQualityFrame("high")).toEqual({
+      scale: 1,
+      fps: 30,
+      encode: "high",
+    });
   });
 });
 

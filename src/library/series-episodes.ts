@@ -29,6 +29,7 @@ const ROOT = () => path.join(process.cwd(), "media", "series");
 const COVER_TYPES = [".jpg", ".jpeg", ".png", ".webp"] as const;
 
 export const seriesQualitySchema = z.enum([
+  "check",
   "preview",
   "draft",
   "standard",
@@ -289,15 +290,16 @@ const STAGE_SPAN = SERIES_STAGE_SPAN;
  * After capture: encoding and assembling take about 25 ms a frame at 1080p and
  * 12 ms at 720p, whatever the capture speed, plus about 15 s for the audio mux,
  * the thumbnail and the contact sheet. Measured: S1E02 (9,738 frames, 1080p)
- * encoded and assembled in 243 s; a 973-frame clip in 38 s.
+ * encoded and assembled in 243 s; a 973-frame clip in 38 s. A 360p check is
+ * mostly the audio pass: S1E03 at 15 fps (4,568 frames) took 59 s after capture.
  */
 export function seriesAfterCaptureSeconds(
   totalFrames: number,
   quality: string,
 ): number {
-  return Math.round(
-    FINISH_SECONDS + totalFrames * (quality === "preview" ? 0.012 : 0.025),
-  );
+  const perFrame =
+    quality === "check" ? 0.0095 : quality === "preview" ? 0.012 : 0.025;
+  return Math.round(FINISH_SECONDS + totalFrames * perFrame);
 }
 const FINISH_SECONDS = 15;
 

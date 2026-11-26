@@ -131,6 +131,7 @@ describe("series render time left", () => {
     const after = seriesAfterCaptureSeconds(9738, "standard");
     expect(after).toBe(258);
     expect(seriesAfterCaptureSeconds(9738, "preview")).toBe(132);
+    expect(seriesAfterCaptureSeconds(4568, "check")).toBe(58);
     const left = estimateSeriesRenderLeft(
       {
         stage: "render",

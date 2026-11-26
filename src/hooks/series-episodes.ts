@@ -11,7 +11,7 @@ import type {
   SeriesRenderView,
 } from "@/library/series-episodes";
 
-export type SeriesQuality = "preview" | "draft" | "standard" | "high";
+export type SeriesQuality = "check" | "preview" | "draft" | "standard" | "high";
 export type {
   SeriesPlanResult,
   SeriesPlanView,

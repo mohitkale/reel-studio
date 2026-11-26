@@ -103,8 +103,22 @@ worker has its own Chrome. On a 32-second clip that halved frame capture against
 software drawing, and S1E02 (5:25 at 1080p) rendered in 14 minutes instead of 29. Set `PRODUCER_BROWSER_GPU_MODE=software` or
 `PRODUCER_ENABLE_BROWSER_POOL=true` to go back.
 
+Measured on S1E03 (5:04) on the same machine:
+
+| Quality                | Frames | Capture | Whole render |
+| ---------------------- | ------ | ------- | ------------ |
+| `preview` (720p)       | 9,135  | ~250 s  | 7:04         |
+| 360p at 30 fps (tried) | 9,135  | 206 s   | 6:11         |
+| `check` (360p, 15 fps) | 4,568  | 117 s   | 4:10         |
+
+A smaller page alone saves little, because each frame costs about the same to
+seek and capture; halving the frames is what makes a check fast.
+
 Qualities:
 
+- `check`: 640×360 at 15 frames a second with the quick encode, the fastest
+  way to verify the JSON. Scenes, captions and sound keep their timing; only
+  motion is less smooth.
 - `preview`: 1280×720 with the quick encode, a smaller file for checking.
 - `draft`: 1080p with the quick encode.
 - `standard`: 1080p.

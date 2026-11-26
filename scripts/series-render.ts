@@ -2,7 +2,7 @@
  * Build and render one series episode from its JSON.
  *
  *   node --import tsx scripts/series-render.ts <episode.json> -o out.mp4
- *     [--timeline timeline.json] [--audio mix.wav] [--quality draft|standard|high]
+ *     [--timeline timeline.json] [--audio mix.wav] [--quality check|preview|draft|standard|high]
  *     [--project dir] [--build-only] [--no-score]
  *
  * --timeline and --audio supply an existing timing and mix (parity checks
@@ -40,7 +40,7 @@ async function main(): Promise<void> {
   );
   const timelineFile = value("--timeline");
   const quality = (value("--quality") ?? "standard") as SeriesRenderQuality;
-  if (!["preview", "draft", "standard", "high"].includes(quality))
+  if (!["check", "preview", "draft", "standard", "high"].includes(quality))
     throw new Error(`Unknown quality "${quality}"`);
   let shown = "";
   const onProgress = (p: SeriesRenderProgress) => {
