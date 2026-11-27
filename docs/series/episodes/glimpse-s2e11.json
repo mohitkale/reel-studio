@@ -5486,8 +5486,8 @@
             "kicker": "LIKE THE FUSE BOX AT HOME",
             "text": "one flip, and everything goes quiet",
             "color": "gold",
-            "w": 520,
-            "x": 1270,
+            "w": 440,
+            "x": 1400,
             "y": 690,
             "in": {
               "line": 1,
