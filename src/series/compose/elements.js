@@ -2204,9 +2204,33 @@
             })
             .join("")}</g>`
         : "";
+      // the passport: a lower orbit that draws round the berg, stamps landing along it one by one,
+      // and a Glimpse passport booklet at its left end
+      const pc = h.color(e.passport && e.passport.color, "#ffe7a8");
+      const PS = [
+        ["#ff9f43", "#ff9f43"],
+        ["#3ddc84", "#3ddc84"],
+        ["#ff4d5e", "#ff4d5e"],
+        ["#22d3ee", "#22d3ee"],
+      ];
+      const passport = e.passport
+        ? `<g data-pass style="opacity:0"><g transform="rotate(3 790 790)"><g style="filter:drop-shadow(0 0 12px ${pc})"><ellipse data-porbit cx="790" cy="790" rx="860" ry="150" pathLength="1" fill="none" stroke="${pc}" stroke-width="8"/></g>
+          <ellipse cx="790" cy="790" rx="860" ry="150" fill="none" stroke="${pc}" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="3 22"/>
+          ${Array.from({ length: 9 }, (_, i) => {
+            const a = Math.PI * (0.05 + (i / 8) * 0.95) + Math.PI * 0.0,
+              x = 790 + 860 * Math.cos(a + Math.PI * 0.0),
+              y = 790 + 150 * Math.sin(a);
+            const [c1] = PS[i % PS.length];
+            return `<g data-pst="${i}" data-x="${x.toFixed(0)}" data-y="${y.toFixed(0)}" style="opacity:0"><circle r="30" fill="#14101c" stroke="${c1}" stroke-width="6"/><circle r="17" fill="none" stroke="${c1}" stroke-width="3"/><path d="M0 -9 L3 -3 L9 -3 L4 1 L6 8 L0 4 L-6 8 L-4 1 L-9 -3 L-3 -3 Z" fill="${c1}"/></g>`;
+          }).join("")}</g>
+          <g data-pbook style="opacity:0"><g transform="translate(150 820) rotate(-9)"><rect x="-90" y="-120" width="180" height="240" rx="14" fill="url(#${q}-pbg)" stroke="#ffe3e6" stroke-width="4" style="filter:drop-shadow(0 12px 22px rgba(0,0,0,0.55))"/>
+            <circle cy="-30" r="44" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="5"/><path d="M0 -62 L8 -38 L32 -30 L8 -22 L0 2 L-8 -22 L-32 -30 L-8 -38 Z" fill="#fff" fill-opacity="0.9"/>
+            <text y="62" text-anchor="middle" font-family="Bebas Neue" font-size="40" letter-spacing="3" fill="#fff" style="opacity:1;white-space:normal">GLIMPSE</text><rect x="-22" y="86" width="44" height="14" rx="4" fill="#fff" fill-opacity="0.6"/></g></g>
+          <defs><linearGradient id="${q}-pbg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="0.55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#a78bff"/></linearGradient></defs></g>`
+        : "";
       const ext =
-        eye || core || meter
-          ? `<svg data-ext viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${eye}${core}${meter}</svg>`
+        eye || core || meter || passport
+          ? `<svg data-ext viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${eye}${core}${meter}${passport}</svg>`
           : "";
       return `<div class="${p}-ice" style="position:relative;width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}${ext}${armour}${twin}</div>`;
     },
@@ -2253,10 +2277,37 @@
           flip: c.T(e.meter.tags[i].at, meterAt + 1 + i * 0.2),
         }),
       );
+      const passG = node.querySelector("[data-pass]"),
+        passAt = e.passport ? c.T(e.passport.at, c.tIn + 0.5) : 0,
+        porbit = node.querySelector("[data-porbit]"),
+        pbook = node.querySelector("[data-pbook]"),
+        pstamps = Array.from(node.querySelectorAll("[data-pst]"));
       const times = labs.map((_, i) =>
         c.T(e.reveal && e.reveal[i], c.tIn + 0.8 + i * 0.6),
       );
       return (t) => {
+        if (passG) {
+          passG.style.opacity = c.tw(t, passAt, passAt + 0.3).toFixed(3);
+          porbit.setAttribute(
+            "stroke-dasharray",
+            `${c.tw(t, passAt, passAt + 1.2, c.E.io3).toFixed(4)} 1`,
+          );
+          const kb = c.tw(t, passAt + 0.2, passAt + 0.8, c.E.outBack);
+          pbook.style.opacity = Math.min(1, kb * 1.5).toFixed(3);
+          pbook.setAttribute(
+            "transform",
+            `translate(0 ${((1 - kb) * 50).toFixed(1)})`,
+          );
+          pstamps.forEach((g, i) => {
+            const a = passAt + 0.7 + i * 0.16,
+              k = c.tw(t, a, a + 0.25, c.E.outBack);
+            g.style.opacity = Math.min(1, k * 2).toFixed(3);
+            g.setAttribute(
+              "transform",
+              `translate(${g.dataset.x} ${g.dataset.y}) scale(${Math.max(0.001, k * (1 + 0.15 * Math.max(0, 1 - (t - a) * 4))).toFixed(3)})`,
+            );
+          });
+        }
         labs.forEach((l, i) => {
           const k = i < n ? c.tw(t, times[i], times[i] + 0.4) : 0;
           l.style.opacity = k.toFixed(3);
@@ -3794,6 +3845,181 @@
       return (t) => {
         const k = c.tw(t, at, at + 0.4, c.E.out3);
         band.style.clipPath = `inset(-30px calc(${((1 - k) * 100).toFixed(2)}% - ${(30 * k).toFixed(1)}px) -30px -30px)`;
+      };
+    },
+  };
+
+  // A round clock: ticks, a short hour hand and a long minute hand. It shows `from` ("12:00") and
+  // each step turns the hands forward to its `time` on its beat (the shortest way round, always
+  // forward); `label` sits on the face ("UTC") and `ring` adds a second glowing ring.
+  const clockMins = (s) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ""));
+    return m ? (+m[1] % 12) * 60 + +m[2] : 0;
+  };
+  X.clock = {
+    css: (p) => `.${p}-clk { position: relative; }`,
+    markup: (e, p, h) => {
+      const S = e.size || 360,
+        col = h.color(e.color, "#ffc857");
+      const ticks = Array.from({ length: 60 }, (_, i) => {
+        const a = (i * 6 * Math.PI) / 180,
+          big = i % 5 === 0,
+          r0 = big ? 80 : 88,
+          r1 = 94;
+        return `<line x1="${(100 + Math.sin(a) * r0).toFixed(1)}" y1="${(100 - Math.cos(a) * r0).toFixed(1)}" x2="${(100 + Math.sin(a) * r1).toFixed(1)}" y2="${(100 - Math.cos(a) * r1).toFixed(1)}" stroke="${big ? "#e6e8f0" : "#6b7496"}" stroke-width="${big ? 3 : 1.5}"/>`;
+      }).join("");
+      return `<div class="${p}-clk" style="width:${S}px;height:${S}px"><svg viewBox="0 0 200 200" width="${S}" height="${S}" style="overflow:visible">
+        ${e.ring ? `<circle cx="100" cy="100" r="108" fill="none" stroke="${col}" stroke-opacity="0.55" stroke-width="3" style="filter:drop-shadow(0 0 8px ${col})"/>` : ""}
+        <circle cx="100" cy="100" r="100" fill="#0d1120" stroke="${col}" stroke-width="4" style="filter:drop-shadow(0 0 10px ${col})"/>${ticks}
+        ${e.label ? `<text x="100" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="13" letter-spacing="3" fill="${col}">${h.esc(e.label)}</text>` : ""}
+        <line data-hh x1="100" y1="100" x2="100" y2="58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <line data-mh x1="100" y1="100" x2="100" y2="28" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="6" fill="#fff"/></svg></div>`;
+    },
+    setup: (node, e, c) => {
+      const hh = node.querySelector("[data-hh]"),
+        mh = node.querySelector("[data-mh]");
+      const start = clockMins(e.from || "12:00");
+      let cur = start;
+      const steps = (e.steps || []).map((s) => {
+        const diff = (((clockMins(s.time) - cur) % 720) + 720) % 720;
+        const k = {
+          at: c.T(s.at, c.tIn),
+          dur: s.dur || 1.2,
+          from: cur,
+          to: cur + diff,
+        };
+        cur += diff;
+        return k;
+      });
+      return (t) => {
+        let v = start;
+        steps.forEach((s) => {
+          v = s.from + (s.to - s.from) * c.tw(t, s.at, s.at + s.dur, c.E.io3);
+        });
+        hh.setAttribute(
+          "transform",
+          `rotate(${((v / 720) * 360).toFixed(2)} 100 100)`,
+        );
+        mh.setAttribute(
+          "transform",
+          `rotate(${((v * 6) % 360).toFixed(2)} 100 100)`,
+        );
+      };
+    },
+  };
+
+  // A QR code on a white card with orange corner brackets and a scan line that sweeps up and down
+  // from `scan`. Seeded, so the same code draws every render.
+  X.qr = {
+    markup: (e, p, h) => {
+      const S = e.size || 300,
+        N = 25,
+        r = seeded(e.seed || 7),
+        col = h.color(e.color, "#10131f");
+      const finder = (x, y) =>
+        x < 8 && y < 8
+          ? [0, 0]
+          : x >= N - 8 && y < 8
+            ? [N - 7, 0]
+            : x < 8 && y >= N - 8
+              ? [0, N - 7]
+              : null;
+      let rects = "";
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const f = finder(x, y);
+          let on;
+          if (f) {
+            const dx = x - f[0],
+              dy = y - f[1];
+            if (dx < 0 || dy < 0 || dx > 6 || dy > 6) on = false;
+            else
+              on =
+                dx === 0 ||
+                dy === 0 ||
+                dx === 6 ||
+                dy === 6 ||
+                (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+          } else on = r() > 0.5;
+          if (on)
+            rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+        }
+      const pad = S * 0.1,
+        q = S - pad * 2,
+        o = "#ff9f43";
+      const br = (x, y, sx, sy) =>
+        `<path d="M${x} ${y + sy * 34} V${y} H${x + sx * 34}" fill="none" stroke="${o}" stroke-width="6" stroke-linecap="round"/>`;
+      return `<div style="position:relative;width:${S}px;height:${S}px"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" style="position:absolute;left:0;top:0;overflow:visible">
+        <rect x="${pad * 0.5}" y="${pad * 0.5}" width="${S - pad}" height="${S - pad}" rx="10" fill="#f6f6f2"/>
+        <g transform="translate(${pad} ${pad}) scale(${(q / N).toFixed(4)})" fill="${col}">${rects}</g>
+        ${br(2, 2, 1, 1)}${br(S - 2, 2, -1, 1)}${br(2, S - 2, 1, -1)}${br(S - 2, S - 2, -1, -1)}
+        <g data-scan style="filter:drop-shadow(0 0 8px ${o})"><rect x="${pad * 0.5}" y="-3" width="${S - pad}" height="6" rx="3" fill="${o}"/></g></svg></div>`;
+    },
+    setup: (node, e, c) => {
+      const S = e.size || 300,
+        scan = node.querySelector("[data-scan]");
+      const at = c.T(e.scan, c.tIn + 0.4);
+      return (t) => {
+        const u = Math.max(0, t - at);
+        const ph = (u / 1.6) % 1;
+        const y =
+          S * 0.08 + S * 0.84 * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2));
+        scan.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
+        scan.style.opacity = c.tw(t, at, at + 0.2).toFixed(3);
+      };
+    },
+  };
+
+  // A formal paper letter: a letterhead (a record's disc, the sender, a department, a tag), a
+  // subject line, a highlighted `quote` line that sweeps in with a red underline, grey body lines,
+  // a scribbled signature and a round red `seal` that stamps down on its beat.
+  X.letter = {
+    css: (p) => `
+      .${p}-lt { position: relative; box-sizing: border-box; border-radius: 6px; background: linear-gradient(180deg, #f6efdf, #ece3cf); color: #2a2418; box-shadow: 0 40px 80px rgba(0,0,0,0.55); padding: 30px 44px 28px; overflow: visible; }
+      .${p}-lth { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; border-bottom: 2px solid rgba(60,45,20,0.25); }
+      .${p}-lth b { font-size: 20px; letter-spacing: 0.22em; font-weight: 500; }
+      .${p}-lth i { display: block; font-size: 24px; font-style: italic; color: #5a4e38; margin-top: 2px; }
+      .${p}-ltg { margin-left: auto; font-size: 17px; letter-spacing: 0.2em; color: #5a4e38; align-self: flex-start; }
+      .${p}-ltr { margin-top: 20px; font-family: "DM Sans", sans-serif; font-size: 24px; font-weight: 700; white-space: nowrap; }
+      .${p}-ltq { position: relative; margin-top: 18px; height: 72px; display: flex; align-items: center; padding: 0 14px; }
+      .${p}-ltq span { position: relative; font-size: 46px; color: #8a1020; white-space: nowrap; }
+      .${p}-ltb { height: 11px; border-radius: 6px; background: rgba(60,45,20,0.2); margin-top: 17px; }
+      .${p}-ltsig { position: absolute; left: 44px; bottom: 26px; }
+      .${p}-ltse { position: absolute; right: 40px; bottom: 22px; width: 118px; height: 118px; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 780,
+        H = e.h || 460,
+        n = e.lines != null ? e.lines : 4;
+      const disc = `<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#14110d"/><circle cx="32" cy="32" r="20" fill="none" stroke="#3a342a" stroke-width="2"/><circle cx="32" cy="32" r="11" fill="#d62436"/><circle cx="32" cy="32" r="3" fill="#f6efdf"/></svg>`;
+      const widths = [96, 88, 92, 70, 84, 60];
+      return `<div class="${p}-lt" style="width:${W}px;height:${H}px">
+        <div class="${p}-lth">${disc}<div><b class="mono">${h.esc(e.org || "RECORD LABEL")}</b><i class="serif">${h.esc(e.dept || "Legal Department")}</i></div><div class="${p}-ltg mono">${h.esc(e.tag || "FORMAL NOTICE")}</div></div>
+        ${e.re ? `<div class="${p}-ltr">${h.esc(e.re)}</div>` : ""}
+        ${e.quote ? `<div class="${p}-ltq"><i data-lq style="position:absolute;inset:0;border-radius:6px;background:rgba(214,36,54,0.13)"></i><span class="serif" data-lqt style="opacity:0">${h.esc(e.quote.text)}</span><u data-lqu style="position:absolute;left:14px;right:14px;bottom:6px;height:4px;border-radius:2px;background:#d62436;transform-origin:left;transform:scaleX(0)"></u></div>` : ""}
+        <div style="margin-top:6px">${Array.from({ length: n }, (_, i) => `<div class="${p}-ltb" style="width:${widths[i % widths.length]}%"></div>`).join("")}</div>
+        <svg class="${p}-ltsig" width="170" height="70" viewBox="0 0 170 70"><path d="M6 46 C 22 6, 38 6, 42 34 S 62 62, 78 30 S 100 6, 112 36 S 140 54, 164 24" fill="none" stroke="#243a8f" stroke-width="3" stroke-linecap="round"/><text x="6" y="66" font-family="JetBrains Mono" font-size="12" letter-spacing="2" fill="#5a4e38">${h.esc(e.sign || "FOR THE LABEL")}</text></svg>
+        ${e.seal != null ? `<svg class="${p}-ltse" data-ls viewBox="0 0 118 118" style="opacity:0"><circle cx="59" cy="59" r="55" fill="rgba(214,36,54,0.1)" stroke="#d62436" stroke-width="5"/><circle cx="59" cy="59" r="46" fill="none" stroke="#d62436" stroke-width="2" stroke-dasharray="3 5"/><circle cx="59" cy="59" r="30" fill="#14110d"/><circle cx="59" cy="59" r="19" fill="none" stroke="#3a342a" stroke-width="2"/><circle cx="59" cy="59" r="10" fill="#d62436"/><circle cx="59" cy="59" r="2.6" fill="#f6efdf"/></svg>` : ""}</div>`;
+    },
+    setup: (node, e, c) => {
+      const q = node.querySelector("[data-lq]"),
+        qt = node.querySelector("[data-lqt]"),
+        qu = node.querySelector("[data-lqu]"),
+        seal = node.querySelector("[data-ls]");
+      const qa = e.quote ? c.T(e.quote.at, c.tIn + 0.8) : 0;
+      const sa = e.seal != null ? c.T(e.seal, c.tIn + 1.5) : 0;
+      return (t) => {
+        if (q) {
+          const k = c.tw(t, qa, qa + 0.45, c.E.out3);
+          q.style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(2)}% 0 0)`;
+          qt.style.opacity = c.tw(t, qa + 0.15, qa + 0.45).toFixed(3);
+          qu.style.transform = `scaleX(${c.tw(t, qa + 0.4, qa + 0.8, c.E.out3).toFixed(3)})`;
+        }
+        if (seal) {
+          const k = c.tw(t, sa, sa + 0.22, c.E.in3);
+          seal.style.opacity = Math.min(1, k * 1.6).toFixed(3);
+          seal.style.transform = `rotate(${(-14 * (1 - k)).toFixed(1)}deg) scale(${(t < sa + 0.22 ? 2.2 - 1.2 * k : 1 + 0.03 * Math.sin((t - sa) * 3)).toFixed(3)})`;
+        }
       };
     },
   };

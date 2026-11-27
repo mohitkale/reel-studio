@@ -308,8 +308,9 @@ sparkline along its bottom.
 **The iceberg's armour.** Each episode adds a layer: `armour` (the keel
 plate), `twin` (its ghost berg placed by `x`), `eye` (a cyan band with an eye), `meter` (a gold orbit round
 the middle, a small gauge and price tags that flip from "$" to their `tags`
-text) and `core` (a vault at its heart that can `close`, with a cipher
-`ring`). A `photo` with `"subject": "wedding"` shows guests under an arch, and
+text), `core` (a vault at its heart that can `close`, with a cipher
+`ring`) and `passport` (a lower orbit of stamps with a Glimpse passport booklet).
+A `photo` with `"subject": "wedding"` shows guests under an arch, and
 `highlight` marks one of them.
 
 **Reuse a layout by copying its data.** Every scene is built from the same
@@ -331,6 +332,7 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst) |
 | Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)      |
 | Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                  |
+| Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)     |
 | Effects             | `crack` (a seeded hairline that shoots across on a beat)                                                             |
 | Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |

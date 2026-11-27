@@ -852,6 +852,10 @@ export const elementSchema = z.discriminatedUnion("type", [
         ring: z.boolean().optional(),
       })
       .optional(),
+    /** A passport: a lower orbit draws round the berg, stamps land along it one by one and a Glimpse passport booklet sits at its left end, from `at`. */
+    passport: z
+      .object({ at: anchorSchema, color: colorSchema.optional() })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -1358,6 +1362,64 @@ export const elementSchema = z.discriminatedUnion("type", [
     fill: z.number().min(0).max(1).optional(),
     radius: z.number().min(0).max(200).optional(),
     at: anchorSchema.optional(),
+  }),
+  /**
+   * A round clock: shows `from` ("12:00"), and each step turns its hands forward to `time`
+   * ("5:30") on its beat. `label` sits on the face ("UTC"); `ring` adds a second glowing ring.
+   */
+  z.object({
+    ...base,
+    type: z.literal("clock"),
+    /** Diameter in pixels (default 360). */
+    size: z.number().min(60).max(800).optional(),
+    color: colorSchema.optional(),
+    label: z.string().max(8).optional(),
+    from: z
+      .string()
+      .regex(/^\d{1,2}:\d{2}$/)
+      .optional(),
+    ring: z.boolean().optional(),
+    steps: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          time: z.string().regex(/^\d{1,2}:\d{2}$/),
+          dur: z.number().min(0.1).max(10).optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+  }),
+  /** A QR code (seeded) on a white card with orange corner brackets and a scan line that sweeps up and down from `scan`. */
+  z.object({
+    ...base,
+    type: z.literal("qr"),
+    /** Side in pixels (default 300). */
+    size: z.number().min(80).max(800).optional(),
+    seed: z.number().int().optional(),
+    color: colorSchema.optional(),
+    scan: anchorSchema.optional(),
+  }),
+  /**
+   * A formal paper letter: letterhead (`org`, `dept`, `tag`), a `re` subject line, a highlighted
+   * `quote` line that sweeps in with a red underline, grey body `lines`, a signature (`sign`) and a
+   * round red `seal` that stamps down on its beat.
+   */
+  z.object({
+    ...base,
+    type: z.literal("letter"),
+    w: z.number().min(300).max(1400).optional(),
+    h: z.number().min(200).max(900).optional(),
+    org: z.string().max(30).optional(),
+    dept: z.string().max(30).optional(),
+    tag: z.string().max(24).optional(),
+    re: z.string().max(60).optional(),
+    quote: z
+      .object({ text: z.string().min(1).max(40), at: anchorSchema.optional() })
+      .optional(),
+    lines: z.number().int().min(0).max(8).optional(),
+    sign: z.string().max(30).optional(),
+    seal: anchorSchema.optional(),
   }),
   z.object({
     ...base,
