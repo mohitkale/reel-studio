@@ -20,9 +20,12 @@ The format is in [Series episodes](../../SERIES.md).
 | S2E03 · The Region Went Dark         | [glimpse-s2e03.json](glimpse-s2e03.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E04 · The Bill                     | [glimpse-s2e04.json](glimpse-s2e04.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E05 · Trust                        | [glimpse-s2e05.json](glimpse-s2e05.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E06 · Going Global                 | [glimpse-s2e06.json](glimpse-s2e06.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E07 · Not Your Song                | [glimpse-s2e07.json](glimpse-s2e07.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E08 · The Feed That Knows You      | [glimpse-s2e08.json](glimpse-s2e08.json)                          | Rebuilt from the original; first pass, not rendered    |
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
-the **Series** page. Season 1 is complete. Season 2 has S2E01 to S2E05 and its trailer; S2E06 to S2E12 are not converted yet.
+the **Series** page. Season 1 is complete. Season 2 has S2E01 to S2E08 and its trailer; S2E09 to S2E12 are not converted yet.
 
 ## Render one
 
@@ -120,3 +123,25 @@ biggest first:
 ## S2E05 known gaps
 
 - In the s14 zoom, "NEW LAYER: THE VAULT" sits on the bright band and is hard to read.
+
+## S2E06 known gaps
+
+- Phones (s03, s06, s12, s15) use the plain `phone` element, not the original hi-fi app screens.
+- The sockets-and-plugs picture (s04) is a plain diagram; the passport book with a stamp (s12) is missing.
+- The newest-phone-vs-everyone-else picture (s08) is a dot waffle, not phone icons.
+- The Reels phone (s16) shows the generic landscape, not the dancing figure.
+- The English-vs-German button demo and the mirrored RTL layout (s05) are approximated.
+
+## S2E07 known gaps
+
+- No sheet-music or vinyl art inside the composition and recording cards (s04); the s07 note icons are small.
+- The rights-holder avatars and the "new to fingerprint" dashed arrow (s06) are missing.
+- The terms page (s08) is a note, not a printed document with a magnifier.
+- The dancing stick figure and the "Removed" phone (s03, s05) are missing.
+
+## S2E08 known gaps
+
+- The cloud-bubble art, stat ring cards and the original gauge cards are simplified.
+- The performer (s09) is drawn at 80% scale; the lens ring (s14) is smaller than the original.
+- Feeds lack the original's top and bottom fade in most scenes.
+- The original's grain, rim light and bokeh are not copied.
