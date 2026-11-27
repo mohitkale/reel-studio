@@ -236,6 +236,27 @@
       (window.COMPOSE_SETS || {})[setType] ||
       SETS.dark
     )(p, spec.set || {}, color);
+    // set.then: more backdrops that fade in over the first on beats ([{ at, dur, type, ...that set's fields }]),
+    // each stacked above the one before it (desk, dusk sea, desk again).
+    const layers = ((spec.set && spec.set.then) || []).map((o) => ({
+      o,
+      at: T(o.at, 0),
+      dur: o.dur || 1.2,
+      s: (SETS[o.type] || (window.COMPOSE_SETS || {})[o.type] || SETS.dark)(
+        p,
+        o,
+        color,
+      ),
+    }));
+    const layerWorld = layers
+      .map(
+        (l, k) =>
+          `<div data-layer="${k}" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0"><div style="position:absolute;left:-1600px;top:-1100px;width:5120px;height:3280px;background:${l.s.bg && l.s.bg !== "transparent" ? l.s.bg : "#05060b"}"></div>${l.s.under || ""}${l.s.world}</div>`,
+      )
+      .join("");
+    const screens = layers.length
+      ? `<div data-bgs="0">${set.screen}</div>${layers.map((l, k) => `<div data-bgs="${k + 1}">${l.s.screen}</div>`).join("")}`
+      : set.screen;
     const els = (spec.elements || []).map((e, i) => ({
       e,
       i,
@@ -247,7 +268,8 @@
       Object.values(XT())
         .map((x) => (x.css ? x.css(p) : ""))
         .join("") +
-      set.css;
+      set.css +
+      layers.map((l) => l.s.css).join("");
     document.head.appendChild(style);
     root.style.background = set.bg;
     const place = (x) => {
@@ -256,11 +278,11 @@
       const g = origin(x.e);
       return `<div class="${p}-el" id="${x.id}"${x.e.overlay || (x.e.overlay !== false && (x.e.type === "slam" || x.e.type === "highlight" || x.e.type === "confetti" || (x.e.type === "badge" && x.e.style !== "cta" && x.e.overlay))) ? " data-overlay" : ""} style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
-    root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${els
+    root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${layerWorld}${els
       .filter((x) => x.e.layer === "world")
       .map(place)
       .join("")}</div>
-      ${set.screen}${els
+      ${screens}${els
         .filter((x) => x.e.layer !== "world")
         .map(place)
         .join("")}<div class="${p}-blk" id="${p}-blk"></div>`;
@@ -304,6 +326,8 @@
     const lamp = root.querySelector(`.${p}-lamp`),
       shade = root.querySelector(`.${p}-shade`),
       cup = root.querySelector(`.${p}-cup`);
+    const layerEls = Array.from(root.querySelectorAll("[data-layer]")),
+      screenEls = Array.from(root.querySelectorAll("[data-bgs]"));
     const world = root.querySelector(`#${p}-world`),
       blk = root.querySelector(`#${p}-blk`);
     if (!world || !blk)
@@ -677,6 +701,16 @@
         ).toFixed(3);
         m.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${d.s.toFixed(2)})`;
       });
+      if (layers.length) {
+        const w = layers.map((l) => tw(t, l.at, l.at + l.dur, E.io3));
+        layerEls.forEach((el, k) => (el.style.opacity = w[k].toFixed(3)));
+        screenEls.forEach(
+          (el, k) =>
+            (el.style.opacity = (
+              (k ? w[k - 1] : 1) * (k < w.length ? 1 - w[k] : 1)
+            ).toFixed(3)),
+        );
+      }
       if (setUpdate) setUpdate(t);
       anims.forEach((f) => f(t));
       const fin = spec.fadeIn == null ? 0.6 : spec.fadeIn,

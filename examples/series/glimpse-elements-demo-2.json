@@ -8195,6 +8195,453 @@
           }
         ]
       }
+    },
+    {
+      "id": "s76",
+      "slug": "tower-call-letter",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "The call lasts twenty minutes. The offer comes that evening, subject to due diligence, and the buyer's tower keeps its lights on."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": { "type": "night", "tint": "#101326" },
+        "elements": [
+          {
+            "type": "call",
+            "x": 120,
+            "y": 190,
+            "name": "THE BUYER",
+            "ended": { "line": 0, "word": "twenty minutes", "offset": 0.4 },
+            "in": 0.2,
+            "enter": "rise"
+          },
+          {
+            "type": "tower",
+            "x": 1500,
+            "y": 280,
+            "in": 0.3,
+            "enter": "rise",
+            "label": "THE BUYER"
+          },
+          {
+            "type": "letter",
+            "x": 520,
+            "y": 260,
+            "w": 900,
+            "h": 520,
+            "org": "THE BUYER",
+            "tag": "OFFER · CONFIDENTIAL",
+            "lines": 0,
+            "sign": "FOR THE BUYER",
+            "amount": {
+              "text": "$1,200,000,000",
+              "accent": "Glimpse",
+              "size": 58
+            },
+            "quote": {
+              "text": "subject to due diligence",
+              "at": { "line": 0, "word": "subject to", "offset": -0.2 }
+            },
+            "nums": { "line": 0, "word": "subject to", "offset": 0.5 },
+            "in": { "line": 0, "word": "The offer", "offset": -0.3 },
+            "enter": "drop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s77",
+      "slug": "clipboard",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "The founder reads the list, one question at a time, and each one gets ticked off."
+        },
+        {
+          "text": "Two hundred and fourteen of them, on the founder's own copy."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": { "type": "night", "tint": "#0b1230", "grid": true },
+        "elements": [
+          {
+            "type": "clipboard",
+            "size": "full",
+            "x": 120,
+            "y": 170,
+            "items": [
+              {
+                "text": "Is the idea real?",
+                "tag": "S1E01 · THE NAPKIN",
+                "at": 0.6,
+                "tick": { "line": 0, "word": "ticked", "offset": -0.5 }
+              },
+              {
+                "text": "Does it work everywhere?",
+                "tag": "S1E02 · THREE APPS",
+                "at": { "line": 0, "word": "one question", "offset": 0 },
+                "tick": { "line": 0, "word": "ticked", "offset": 0.1 }
+              },
+              {
+                "text": "Can it survive growth?",
+                "tag": "S1E03 · ENGINE ROOM",
+                "at": { "line": 0, "word": "at a time", "offset": 0 },
+                "tick": { "line": 1, "word": "Two hundred", "offset": 0 }
+              }
+            ],
+            "copy": "FOUNDER'S COPY",
+            "copyAt": {
+              "line": 1,
+              "word": "founder's own copy",
+              "offset": -0.4
+            },
+            "in": 0.2,
+            "enter": "rise"
+          },
+          {
+            "type": "clipboard",
+            "x": 940,
+            "y": 260,
+            "count": {
+              "from": 0,
+              "value": 214,
+              "at": { "line": 1, "word": "Two hundred", "offset": -0.2 },
+              "until": { "line": 1, "word": "fourteen", "offset": 0.6 }
+            },
+            "items": [
+              {
+                "text": "Is the idea real?",
+                "at": 0.4,
+                "tick": { "line": 0, "word": "ticked", "offset": 0 }
+              },
+              {
+                "text": "Can we trust your AI?",
+                "at": { "line": 1, "word": "Two hundred", "offset": -0.2 },
+                "tick": { "line": 1, "word": "copy", "offset": 0 }
+              }
+            ],
+            "in": 0.4,
+            "enter": "fade"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s78",
+      "slug": "exhibit",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "Every question opens a drawer of evidence, one episode at a time."
+        },
+        { "text": "Each one raises a small model of what the team built." }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": { "type": "night", "tint": "#0a1630", "grid": true },
+        "elements": [
+          {
+            "type": "exhibit",
+            "x": 330,
+            "y": 270,
+            "scale": 1,
+            "gap": 60,
+            "items": [
+              {
+                "code": "S1E01",
+                "title": "THE NAPKIN",
+                "icon": "bulb",
+                "at": { "line": 0, "word": "drawer", "offset": -0.2 }
+              },
+              {
+                "code": "S1E02",
+                "title": "THREE APPS",
+                "icon": "iphone",
+                "at": { "line": 0, "word": "one episode", "offset": -0.2 }
+              },
+              {
+                "code": "S2E01",
+                "title": "REFUNDS",
+                "icon": "refund",
+                "at": { "line": 1, "word": "small model", "offset": -0.5 }
+              }
+            ],
+            "in": 0.2,
+            "overlay": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "s79",
+      "slug": "orchard",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "Buyers do not pay for this year's apples. They pay for the orchard: the users, how fast they grow, how often they come back, and the team that knows how to survive what comes next."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": {
+          "type": "night",
+          "tint": "#0c1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": 400,
+              "w": 1400,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "camera": [
+          { "zoom": 1 },
+          {
+            "at": { "line": 0, "word": "Buyers", "offset": -0.4 },
+            "zoom": 2.2,
+            "focus": [2522, 210],
+            "dur": 0.1
+          },
+          {
+            "at": { "line": 0, "word": "the orchard", "offset": -0.5 },
+            "zoom": 1,
+            "focus": [960, 540],
+            "dur": 1.4
+          }
+        ],
+        "elements": [
+          {
+            "type": "orchard",
+            "x": 0,
+            "y": 0,
+            "layer": "world",
+            "in": 0.2,
+            "basket": 0.3,
+            "apples": {
+              "line": 0,
+              "word": "this year's apples",
+              "offset": -0.3
+            },
+            "users": { "line": 0, "word": "the users", "offset": -0.2 },
+            "growth": {
+              "line": 0,
+              "word": "how fast they grow",
+              "offset": -0.2
+            },
+            "back": { "line": 0, "word": "come back", "offset": -0.4 },
+            "team": { "line": 0, "word": "the team", "offset": -0.4 },
+            "wind": { "line": 0, "word": "survive", "offset": -0.4 },
+            "signAt": { "line": 0, "word": "what comes next", "offset": -0.2 },
+            "pullback": { "line": 0, "word": "the orchard", "offset": -0.4 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s80",
+      "slug": "passport-tiles-glasses",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "A passport keeps its data where the law says. Behind every home screen sits an iceberg, and the buyer's security lead, in glasses, reads it twice."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": { "type": "night", "tint": "#0a1630", "grid": true },
+        "elements": [
+          {
+            "type": "passport",
+            "x": 110,
+            "y": 330,
+            "scale": 0.85,
+            "stamps": [
+              {
+                "text": "DATA STAYS HERE",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "where the law says",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "in": 0.2,
+            "enter": "rise"
+          },
+          {
+            "type": "tiles",
+            "x": 700,
+            "y": 170,
+            "scale": 0.9,
+            "glints": { "line": 0, "word": "iceberg", "offset": -0.3 },
+            "in": 0.3,
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person-glasses",
+            "color": "violet",
+            "size": 22,
+            "x": 1320,
+            "y": 330,
+            "in": { "line": 0, "word": "security lead", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "SECURITY LEAD · THE BUYER",
+            "style": "pill",
+            "color": "paper",
+            "size": 14,
+            "x": 1320,
+            "y": 520,
+            "in": { "line": 0, "word": "security lead", "offset": -0.1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s81",
+      "slug": "coin-pie",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "Every nine ninety nine is sliced: the store's cut, the card fees, the disputes, and what is left for Glimpse."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": { "type": "night", "tint": "#0e1428" },
+        "elements": [
+          {
+            "type": "coin",
+            "x": 540,
+            "y": 200,
+            "r": 170,
+            "text": "$9.99",
+            "slices": [
+              {
+                "label": "STORE CUT",
+                "value": 30,
+                "color": "gold",
+                "display": "30%",
+                "at": { "line": 0, "word": "store's cut", "offset": -0.1 },
+                "dx": 10
+              },
+              {
+                "label": "CARD FEES",
+                "value": 3,
+                "color": "cyan",
+                "display": "3%",
+                "at": { "line": 0, "word": "card fees", "offset": -0.1 },
+                "dx": 10,
+                "dy": -34
+              },
+              {
+                "label": "DISPUTES",
+                "value": 1,
+                "color": "alarm",
+                "display": "1%",
+                "at": { "line": 0, "word": "disputes", "offset": -0.1 },
+                "dx": 10,
+                "dy": 34
+              },
+              {
+                "label": "GLIMPSE",
+                "value": 66,
+                "color": "money",
+                "display": "66%",
+                "at": { "line": 0, "word": "what is left", "offset": -0.2 }
+              }
+            ],
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s82",
+      "slug": "backdrop-beats",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "lines": [
+        {
+          "text": "It starts at a desk, then the view drops to a dusk sea with an iceberg and its waterline, and ends back at the desk."
+        }
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "set": {
+          "type": "desk",
+          "cup": { "x": 1700, "y": 900 },
+          "pen": false,
+          "then": [
+            {
+              "at": { "line": 0, "word": "dusk sea", "offset": -0.5 },
+              "dur": 0.8,
+              "type": "sea",
+              "horizon": 432
+            },
+            {
+              "at": { "line": 0, "word": "back at the desk", "offset": -0.6 },
+              "dur": 0.8,
+              "type": "desk",
+              "cup": { "x": 1700, "y": 900 },
+              "pen": false
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 700,
+            "x": 610,
+            "y": 314,
+            "labels": [],
+            "water": true,
+            "in": { "line": 0, "word": "iceberg", "offset": -0.4 },
+            "enter": "fade",
+            "out": { "line": 0, "word": "back at the desk", "offset": -0.7 }
+          }
+        ]
+      }
     }
   ]
 }

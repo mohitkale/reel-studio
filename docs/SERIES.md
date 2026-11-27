@@ -397,6 +397,36 @@ product with a PRACTICE NIGHT chip, fake alarms and tickets sliding in as `items
 corridor with three doors, a generator room, a ward with monitors and four light switches that
 go off on `flips`).
 
+**The offer, the orchard and the due-diligence props (S2E12).** A `tower` is the buyer's
+tapered grey skyscraper (240 x 580) with an antenna, a blinking red tip lamp and flickering lit
+windows (`label` hangs a name under it). A `call` is a phone call that ends (320 x 640): the
+tower as its avatar, a `name`, a timer from `from` to `to` seconds (19:52 to 20:00) and, on
+`ended`, "CALL ENDED" and a greyed red button. A `letter` takes an `amount` ("$1,200,000,000",
+with `accent` for the gradient word) and `nums`: number dots 1, 2, 3, 4 pop under each word of
+its `quote`. A `clipboard` is the grey board with a metal clip: a count "n / 214" with a green
+bar (`count`: from, value, at, until) and its `items` questions, each with a checkbox that
+ticks on `tick`. `size` "mini" (460 x 250) shows one question at a time, "full" (640 x 740)
+lists every question with its `tag`; `copy` hangs a gold FOUNDER'S COPY chip. An `exhibit`
+is a row of labelled dark-glass drawers (`items` of `code`, `title`, `icon`, `at`) that slide
+open and pour a cone of cyan light, raising a miniature of the episode into the beam. An
+`orchard` is the night orchard in frame pixels (x 0, y 0): a basket of this year's apples, four
+trees (users, growth, coming back, the team) with saplings, three team avatars with a lantern,
+wind and a hanging price sign; its beats are `basket`, `apples`, `users`, `growth`, `back`,
+`team`, `wind`, `signAt` and `pullback`, and on `layer: "world"` the camera can push into the
+basket and pull back out (`focus` is where the centre point lands, so to look at a world point P
+at zoom z use `focus = [960, 540] - z * (P - [960, 540])`). A `passport` is the Glimpse booklet
+(sunset cover beside a page) that slams its `stamps` on their beats (default DATA STAYS HERE).
+`tiles` is a phone home screen of twelve app tiles, each with a small iceberg tip that glints on
+from `glints`. A `coin` is a gold coin with a price on its face sliced into a pie: each of its
+`slices` pulls out on `at` with a label (`dx`, `dy` nudge a label). The `person-glasses` icon
+is a face in glasses (a security lead). An `iceberg` with `"water": true` draws a clear water
+line across its waterline with a cool wash below.
+
+**Backdrop changes on a beat.** `set.then` lists more backdrops that fade in over the first, each
+above the one before: `"then": [{ "at": ..., "dur": 0.8, "type": "sea" }, { "at": ..., "type": "desk" }]`
+turns a desk into a dusk sea and back (`sea` takes a `horizon` y). Without `then` a scene keeps
+its one backdrop.
+
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
 copying that element's JSON. A diagram box can open its padlock on its own beat
@@ -422,6 +452,7 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                                |
 | Moderation          | `fake-video` (deepfake reel), `office`, `conveyor`, `balance`, `magnifier`                                               |
 | Agents and ops      | `agent` (loop ring), `regions` (main and standby), `logbook`, `pyramid`, `idbadge`, `sandbox`, `hospital`                |
+| Due diligence       | `tower`, `call`, `clipboard` (mini, full), `exhibit`, `orchard`, `passport`, `tiles`, `coin`                             |
 | Sound               | `waveform` (audio bars, match highlight)                                                                                 |
 | Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark)     |
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                                  |

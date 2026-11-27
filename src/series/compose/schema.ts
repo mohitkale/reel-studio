@@ -863,6 +863,8 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** Up to five layer labels, top to bottom. */
     labels: z.array(z.string().min(1).max(30)).max(5).optional(),
     reveal: z.array(anchorSchema).max(5).optional(),
+    /** Draw a clear water line across the berg (at its waterline) with a cool wash below it. */
+    water: z.boolean().optional(),
     /** A glowing armour plate bolted under the berg's keel (a shield in the middle), from this beat. */
     armour: z
       .object({ at: anchorSchema, color: colorSchema.optional() })
@@ -1586,6 +1588,16 @@ export const elementSchema = z.discriminatedUnion("type", [
     lines: z.number().int().min(0).max(8).optional(),
     sign: z.string().max(30).optional(),
     seal: anchorSchema.optional(),
+    /** A big serif figure under the letterhead ("$1,200,000,000 for Glimpse": `accent` takes the gradient). */
+    amount: z
+      .object({
+        text: z.string().min(1).max(30),
+        accent: z.string().max(20).optional(),
+        size: z.number().min(20).max(120).optional(),
+      })
+      .optional(),
+    /** Number dots 1, 2, 3... pop under each word of the `quote`, from this beat, 0.3 s apart. */
+    nums: anchorSchema.optional(),
   }),
   /**
    * A column of social-post cards (440 x 116, pitch 132): initials avatar, name, meta, a heart count
@@ -2346,6 +2358,182 @@ export const elementSchema = z.discriminatedUnion("type", [
     generatorAt: anchorSchema.optional(),
     alarm: anchorSchema.optional(),
   }),
+  /**
+   * The buyer's skyscraper: a tapered grey glass tower (`w` x `h`, default 240 x 580) with an antenna,
+   * a blinking red tip lamp and lit windows that flicker. `label` hangs a mono name under it.
+   */
+  z.object({
+    ...base,
+    type: z.literal("tower"),
+    w: z.number().min(80).max(600).optional(),
+    h: z.number().min(200).max(900).optional(),
+    seed: z.number().int().optional(),
+    flicker: z.boolean().optional(),
+    label: z.string().max(24).optional(),
+  }),
+  /**
+   * A phone call that ends (320 x 640): an avatar (the buyer's tower, or an icon name), a `name`, a
+   * timer that counts from `from` to `to` seconds (default 19:52 to 20:00) and, on `ended`, "CALL ENDED"
+   * (`endedLabel`), the status line `status` and a greyed red button.
+   */
+  z.object({
+    ...base,
+    type: z.literal("call"),
+    name: z.string().max(20).optional(),
+    avatar: z.string().max(20).optional(),
+    from: z.number().int().min(0).max(36000).optional(),
+    to: z.number().int().min(0).max(36000).optional(),
+    ended: anchorSchema.optional(),
+    endedLabel: z.string().max(20).optional(),
+    status: z.string().max(24).optional(),
+  }),
+  /**
+   * The due-diligence clipboard: a grey board with a metal clip, a count "n / total" with a green bar
+   * (`count`: from, value, at, until) and the question being asked, each `items` entry with a checkbox that
+   * ticks on `tick` (default 0.9 s after it appears). `size` "mini" (460 x 250, one question at a time) or
+   * "full" (640 x 740, every question as a row with its `tag`). `copy` hangs a gold chip (FOUNDER'S COPY).
+   */
+  z.object({
+    ...base,
+    type: z.literal("clipboard"),
+    size: z.enum(["mini", "full"]).optional(),
+    w: z.number().min(300).max(900).optional(),
+    h: z.number().min(180).max(900).optional(),
+    label: z.string().max(24).optional(),
+    total: z.number().int().min(1).max(9999).optional(),
+    count: z
+      .object({
+        from: z.number().min(0).optional(),
+        value: z.number().min(0).optional(),
+        at: anchorSchema.optional(),
+        until: anchorSchema.optional(),
+      })
+      .optional(),
+    items: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(40),
+          tag: z.string().max(40).optional(),
+          at: anchorSchema.optional(),
+          tick: anchorSchema.optional(),
+        }),
+      )
+      .max(12)
+      .optional(),
+    copy: z.string().max(24).optional(),
+    copyAt: anchorSchema.optional(),
+  }),
+  /**
+   * An exhibit: labelled dark-glass drawers (`items` side by side, 300 wide before `scale`, default 1.3)
+   * that slide open on each item's `at` and pour a cone of cyan light, raising a miniature of the episode
+   * (a tiny screen showing its `icon`) into the beam. The element's top-left is the top of the beams.
+   */
+  z.object({
+    ...base,
+    type: z.literal("exhibit"),
+    scale: z.number().min(0.4).max(2).optional(),
+    gap: z.number().min(0).max(900).optional(),
+    items: z
+      .array(
+        z.object({
+          code: z.string().min(1).max(10),
+          title: z.string().max(18).optional(),
+          icon: z.string().max(20).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(4),
+  }),
+  /**
+   * The orchard at night, in frame pixels (put it on `layer: "world"` to let the camera push into the
+   * basket and pull back): a basket of this year's apples (`basketLabel`), four trees `labels` (users,
+   * growth, coming back, the team), saplings, three team avatars with a lantern, wind and a hanging price
+   * sign (`sign`, `signSub`). Beats: `basket`, `users`, `growth`, `back`, `team`, `wind`, `signAt`,
+   * `pullback` (when the camera is back out and the other trees fill).
+   */
+  z.object({
+    ...base,
+    type: z.literal("orchard"),
+    ground: z.number().min(500).max(1000).optional(),
+    basketLabel: z.string().max(16).optional(),
+    labels: z
+      .array(z.tuple([z.string().max(20), z.string().max(26)]))
+      .length(4)
+      .optional(),
+    sign: z.string().max(16).optional(),
+    signSub: z.string().max(24).optional(),
+    signX: z.number().optional(),
+    signY: z.number().optional(),
+    basket: anchorSchema.optional(),
+    /** When the basket's apples pop in and its label shows (default 0.3 s after the basket). */
+    apples: anchorSchema.optional(),
+    users: anchorSchema.optional(),
+    growth: anchorSchema.optional(),
+    back: anchorSchema.optional(),
+    team: anchorSchema.optional(),
+    wind: anchorSchema.optional(),
+    signAt: anchorSchema.optional(),
+    pullback: anchorSchema.optional(),
+  }),
+  /**
+   * A Glimpse passport booklet (500 x 320): the sunset cover beside a page that collects stamps, each
+   * slammed down on its `at`. Default one stamp, DATA STAYS HERE.
+   */
+  z.object({
+    ...base,
+    type: z.literal("passport"),
+    scale: z.number().min(0.3).max(2).optional(),
+    stamps: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(20),
+          color: colorSchema.optional(),
+          rotate: z.number().min(-20).max(20).optional(),
+          size: z.number().min(16).max(44).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(3)
+      .optional(),
+  }),
+  /**
+   * A phone home screen (300 x 620): twelve app tiles, each with a small iceberg tip under it that
+   * glints on in turn from `glints`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("tiles"),
+    scale: z.number().min(0.3).max(2).optional(),
+    glints: anchorSchema.optional(),
+  }),
+  /**
+   * A gold coin with a price on its face, sliced into a pie: each of `slices` pulls out on its `at`,
+   * takes its colour and gets a label with its share. `r` is the coin radius (default 170); the element
+   * is 2r + 560 wide, so place it by its centre.
+   */
+  z.object({
+    ...base,
+    type: z.literal("coin"),
+    r: z.number().min(60).max(300).optional(),
+    text: z.string().max(10).optional(),
+    slices: z
+      .array(
+        z.object({
+          label: z.string().min(1).max(20),
+          value: z.number().min(0.1).max(100),
+          color: colorSchema.optional(),
+          display: z.string().max(10).optional(),
+          /** Nudge the label (frame pixels) when two small slices sit close together. */
+          dx: z.number().min(-300).max(300).optional(),
+          dy: z.number().min(-300).max(300).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(6)
+      .optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("text"),
@@ -2365,7 +2553,40 @@ export const composeSchema = z.object({
   /** The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen) or "dark". */
   set: z
     .object({
-      type: z.enum(["desk", "dark", "night", "blueprint"]),
+      type: z.enum(["desk", "dark", "night", "blueprint", "sea"]),
+      /** sea: the horizon's y (default 432). */
+      horizon: z.number().min(100).max(900).optional(),
+      /**
+       * More backdrops that fade in over this one on beats, each above the one before: [{ at, dur, type, ...}]
+       * (a desk, a dusk sea, the desk again). Each takes the fields of its own type; `sky` beats do not run.
+       */
+      then: z
+        .array(
+          z.object({
+            at: anchorSchema,
+            dur: z.number().min(0.1).max(10).optional(),
+            type: z.enum(["desk", "dark", "night", "blueprint", "sea"]),
+            tint: z.string().max(10).optional(),
+            grid: z.boolean().optional(),
+            lines: z.boolean().optional(),
+            horizon: z.number().min(100).max(900).optional(),
+            vignette: z.number().min(0).max(1).optional(),
+            cup: z
+              .union([
+                z.literal(false),
+                z.object({ x: z.number(), y: z.number() }),
+              ])
+              .optional(),
+            pen: z
+              .union([
+                z.literal(false),
+                z.object({ x: z.number(), y: z.number() }),
+              ])
+              .optional(),
+          }),
+        )
+        .max(4)
+        .optional(),
       /** night: the centre colour (navy, blue, violet, warm, green, rose, ink or #hex). */
       tint: z.string().max(10).optional(),
       grid: z.boolean().optional(),
