@@ -1488,6 +1488,147 @@
           }
         ]
       }
+    },
+    {
+      "id": "s12",
+      "slug": "shopfront",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 1, "progression": "warm", "pad": 0.6 },
+      "lines": [
+        {
+          "text": "A shopfront: a grand opening with its door closed, then open."
+        },
+        {
+          "text": "And a lit shop window between two dark neighbours, with a letter on its sign."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "#151238" },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Shopfront",
+            "text": "a sign, an awning, a window and a door",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "shopfront",
+            "name": "TRATTORIA",
+            "banner": "GRAND OPENING",
+            "awning": "stripes",
+            "window": "panes",
+            "door": "CLOSED",
+            "open": { "line": 0, "word": "then open" },
+            "light": { "line": 0, "word": "then open" },
+            "w": 760,
+            "h": 560,
+            "x": 580,
+            "y": 260,
+            "in": 0.3,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "shopfront",
+            "style": "dim",
+            "name": "PHOTO PRO",
+            "w": 440,
+            "h": 440,
+            "x": 80,
+            "y": 400,
+            "in": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "shopfront",
+            "name": "glimpse",
+            "sub": "PHOTO & REELS",
+            "letter": "G",
+            "door": "OPEN",
+            "w": 800,
+            "h": 540,
+            "x": 560,
+            "y": 300,
+            "in": { "line": 1, "word": "lit shop" }
+          },
+          {
+            "type": "shopfront",
+            "style": "dim",
+            "name": "SNAPLY",
+            "color": "money",
+            "w": 440,
+            "h": 400,
+            "x": 1400,
+            "y": 440,
+            "in": { "line": 1, "offset": -0.1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "launch-icons",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "lines": [
+        {
+          "text": "Launch props in an icon grid: a trophy, a gift, a flag, a bulb, a funnel, a calendar, an eye, a star, switches, a clipboard, a wall, a gate, a moon, a bank and an update, next to a person, a bell and a lock."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "#151d45" },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Launch icons",
+            "text": "in an icon grid, like every other icon",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "icon-grid",
+            "cracked": false,
+            "in": { "line": 0, "word": "Launch" },
+            "items": [
+              { "name": "trophy", "icon": "trophy", "x": 250, "y": 330 },
+              { "name": "gift", "icon": "gift", "x": 490, "y": 330 },
+              { "name": "flag", "icon": "flag", "x": 730, "y": 330 },
+              { "name": "bulb", "icon": "bulb", "x": 970, "y": 330 },
+              { "name": "funnel", "icon": "funnel", "x": 1210, "y": 330 },
+              { "name": "calendar", "icon": "calendar", "x": 1450, "y": 330 },
+              { "name": "eye", "icon": "eye", "x": 1690, "y": 330 },
+              { "name": "star", "icon": "star", "x": 250, "y": 520 },
+              { "name": "toggle", "icon": "toggle", "x": 490, "y": 520 },
+              {
+                "name": "toggle-off",
+                "icon": "toggle-off",
+                "x": 730,
+                "y": 520
+              },
+              { "name": "clipboard", "icon": "clipboard", "x": 970, "y": 520 },
+              { "name": "wall", "icon": "wall", "x": 1210, "y": 520 },
+              { "name": "gate", "icon": "gate", "x": 1450, "y": 520 },
+              { "name": "moon", "icon": "moon", "x": 1690, "y": 520 },
+              { "name": "bank", "icon": "bank", "x": 250, "y": 710 },
+              { "name": "update", "icon": "update", "x": 490, "y": 710 },
+              { "name": "person", "icon": "person", "x": 730, "y": 710 },
+              { "name": "bell", "icon": "bell", "x": 970, "y": 710 },
+              { "name": "lock", "icon": "lock", "x": 1210, "y": 710 }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

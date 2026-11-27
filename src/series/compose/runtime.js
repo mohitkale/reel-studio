@@ -83,7 +83,7 @@
       e,
       p,
     ) => `${e.label ? `<div class="${p}-glabel mono" style="left:${e.labelX != null ? e.labelX : 140}px;top:${e.labelY != null ? e.labelY : 132}px">${esc(e.label)}</div>` : ""}
-      ${(e.items || []).map((it, i) => `<div class="${p}-gv" data-i="${i}" style="left:${it.x - 85}px;top:${it.y - 48}px"><div class="${p}-gi">${window.ICON ? ICON(it.icon || "post", 54, 1.6) : ""}${e.cracked === false ? "" : `<svg class="${p}-crack" width="96" height="96" viewBox="0 0 96 96"><path d="" fill="none" stroke="rgba(10,10,14,0.85)" stroke-width="3"/><path d="" fill="none" stroke="rgba(200,200,210,0.35)" stroke-width="1" transform="translate(2,0)"/></svg>`}</div><div class="${p}-gn mono">${esc(it.name)}</div></div>`).join("")}`,
+      ${(e.items || []).map((it, i) => `<div class="${p}-gv" data-i="${i}" style="left:${it.x - 85}px;top:${it.y - 48}px"><div class="${p}-gi">${HELP.icon(it.icon || "post", 54, 1.6)}${e.cracked === false ? "" : `<svg class="${p}-crack" width="96" height="96" viewBox="0 0 96 96"><path d="" fill="none" stroke="rgba(10,10,14,0.85)" stroke-width="3"/><path d="" fill="none" stroke="rgba(200,200,210,0.35)" stroke-width="1" transform="translate(2,0)"/></svg>`}</div><div class="${p}-gn mono">${esc(it.name)}</div></div>`).join("")}`,
     code: (
       e,
       p,

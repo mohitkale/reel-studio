@@ -447,6 +447,14 @@ describe("compose runtime CSS", () => {
     const twice = names.filter((n, i) => names.indexOf(n) !== i);
     expect(twice).toEqual([]);
   });
+
+  it("draws icon-grid icons through the same lookup as every other icon", () => {
+    // COMPOSE_ICONS names (person, bell, lock) drew blank when the grid called the kit's ICON directly.
+    const src = readFileSync("src/series/compose/runtime.js", "utf8");
+    const grid = /"icon-grid": \([\s\S]*?\n {4}code:/.exec(src)![0];
+    expect(grid).toContain("HELP.icon(");
+    expect(grid).not.toMatch(/[^.]ICON\(/);
+  });
 });
 
 describe("series voicing batches (kokoro_onnx port)", () => {

@@ -779,6 +779,36 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** From this beat, a share of the land lights up in a wave from the first pin. */
     lights: anchorSchema.optional(),
   }),
+  /**
+   * A shopfront on a street: a fascia sign, an awning, a window and a door with a
+   * hanging sign. "dim" is a dark neighbouring shop.
+   */
+  z.object({
+    ...base,
+    type: z.literal("shopfront"),
+    w: z.number().min(300).max(1400).optional(),
+    h: z.number().min(240).max(900).optional(),
+    style: z.enum(["lit", "dim"]).optional(),
+    /** The name on the fascia, and a small mono line after it. */
+    name: z.string().max(30).optional(),
+    sub: z.string().max(30).optional(),
+    /** The fascia and outline colour of a "dim" shop. */
+    color: colorSchema.optional(),
+    /** One or two letters tucked on the fascia's right (a hidden letter). */
+    letter: z.string().max(2).optional(),
+    /** A ribbon above the shop ("GRAND OPENING"). */
+    banner: z.string().max(30).optional(),
+    /** "gradient" (default), "stripes" (pink and white) or "none". */
+    awning: z.enum(["gradient", "stripes", "none"]).optional(),
+    /** "photos": app screenshots in one big window (default); "panes": two paned windows, door in the middle. */
+    window: z.enum(["photos", "panes"]).optional(),
+    /** The window's warm light comes on here (default: lit from the start). */
+    light: anchorSchema.optional(),
+    /** The sign on the door ("CLOSED"); from `open` the door swings open and it reads `openText` ("OPEN"). */
+    door: z.string().max(12).optional(),
+    openText: z.string().max(12).optional(),
+    open: anchorSchema.optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("text"),

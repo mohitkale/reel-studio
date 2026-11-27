@@ -40,6 +40,23 @@
     pin: `<path d="M12 21.5s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.5-6.5 11.5Z"/><circle cx="12" cy="10" r="2.4"/>`,
     suitcase: `<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>`,
     film: `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/>`,
+    // launch-day props: a trophy, a gift, a flag, a bulb, a funnel, a calendar, an eye, a star, switches, a clipboard, a brick wall, a gate, a moon, a bank, an update arrow
+    trophy: `<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5v3.5h-5Z"/>`,
+    gift: `<rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9c2 0 5.5-.5 5.5-1.5S13.5 5.5 12 9Z"/>`,
+    flag: `<path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 13 0v9c-6 2-9-2-13 0"/>`,
+    bulb: `<path d="M9 17.5h6M10 21h4"/><path d="M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1 1.4-1 3h-5c0-1.6-.2-2.4-1-3Z"/>`,
+    funnel: `<path d="M3.5 4.5h17l-6.5 8v6.5l-4 2v-8.5Z"/>`,
+    calendar: `<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
+    eye: `<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>`,
+    star: `<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/>`,
+    toggle: `<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3" fill="currentColor" stroke="none"/>`,
+    "toggle-off": `<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="3"/>`,
+    clipboard: `<rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>`,
+    wall: `<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.6h18M9 4v5.3M15 4v5.3M6 9.3v5.3M12 9.3v5.3M18 9.3v5.3M9 14.6V20M15 14.6V20"/>`,
+    gate: `<path d="M3 21V8M21 21V8M3 8a9 9 0 0 1 18 0"/><path d="M7.5 21V5.2M12 21V3M16.5 21V5.2M3 21h18"/>`,
+    moon: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>`,
+    bank: `<path d="M3 9.5 12 4l9 5.5Z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>`,
+    update: `<path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/>`,
   });
 
   // Big condensed heading; words can be highlighted or struck through.
@@ -1487,6 +1504,138 @@
             (base[i] * (0.75 + 0.25 * Math.sin(t * 1.3 + ph[i]))).toFixed(2),
           );
         });
+    },
+  };
+
+  // A shopfront on a street: a fascia sign, an awning, a window and a door with a hanging sign.
+  // "lit" (default) glows warm; "dim" is a dark neighbour. The window shows app screenshots
+  // ("photos") or two paned windows either side of the door ("panes", a restaurant). The door
+  // can swing open on a beat as its sign flips (CLOSED -> OPEN); a small letter can hide on the fascia.
+  X.shopfront = {
+    enter: "rise",
+    css: (p) => `
+      .${p}-sfo { position: relative; }
+      .${p}-sfrb { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 66px; padding: 4px 56px 0; border-radius: 10px 10px 40px 40px / 10px 10px 18px 18px; background: linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff); color: #fff; font-size: 48px; letter-spacing: 0.04em; white-space: nowrap; display: flex; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+      .${p}-sfbd { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #1d1a46, #17143a); border: 3px solid #3a3580; border-bottom: none; }
+      .${p}-sffa { position: absolute; display: flex; align-items: center; gap: 16px; padding: 0 26px; border-radius: 16px; white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+      .${p}-sfnm { font-family: "DM Sans", sans-serif; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+      .${p}-sfsb { font-size: 22px; letter-spacing: 0.16em; color: #ffc857; padding-top: 6px; }
+      .${p}-sflt { margin-left: auto; line-height: 1.1; opacity: 0.85; }
+      .${p}-sfaw { position: absolute; }
+      .${p}-sfwn { position: absolute; border-radius: 10px; overflow: hidden; box-sizing: border-box; border: 8px solid #2c2860; background: #2c2760; }
+      .${p}-sfwl { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #ffdca3 0%, #ffb067 45%, #b9573a 100%); }
+      .${p}-sfph { position: absolute; border-radius: 12px; overflow: hidden; border: 3px solid #1a1840; box-shadow: 0 10px 20px rgba(0,0,0,0.35); }
+      .${p}-sfpn { position: absolute; inset: 0; background: linear-gradient(#2c2860, #2c2860) 50% 0 / 6px 100% no-repeat, linear-gradient(#2c2860, #2c2860) 0 50% / 100% 6px no-repeat; }
+      .${p}-sfdf { position: absolute; bottom: 0; background: #2a1d3a; border: 4px solid #3a3580; border-bottom: none; border-radius: 6px 6px 0 0; box-sizing: border-box; perspective: 900px; }
+      .${p}-sfdr { position: absolute; inset: 4px 4px 0 4px; background: #4a2e3e; border-radius: 4px 4px 0 0; transform-origin: 0 50%; }
+      .${p}-sfdg { position: absolute; left: 12%; right: 12%; top: 6%; height: 44%; border-radius: 6px; background: rgba(255,207,138,0.5); }
+      .${p}-sfdk { position: absolute; right: 10%; top: 56%; width: 14px; height: 14px; border-radius: 50%; background: #ffc857; }
+      .${p}-sfds { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: 6px 12px 3px; border-radius: 6px; background: #1a0f20; border: 2px solid #ffc857; color: #ffc857; font-size: 22px; letter-spacing: 0.12em; white-space: nowrap; }
+      .${p}-sfgl { position: absolute; left: 4%; right: 4%; height: 48px; border-radius: 50%; background: #ffb067; filter: blur(14px); }`,
+    markup: (e, p, h) => {
+      const W = e.w || 760,
+        H = e.h || 520,
+        dim = e.style === "dim";
+      const top = e.banner ? 96 : 0;
+      const body = H - top;
+      const faH = Math.round(Math.max(64, Math.min(110, body * 0.18)));
+      const faY = top + 28;
+      const awY = faY + faH + 18;
+      const awning = dim ? "none" : e.awning || "gradient";
+      const awH = awning === "none" ? 0 : 50;
+      const winY = awY + awH + (awning === "none" ? 6 : 34);
+      const winH = Math.max(80, H - winY - 40);
+      const panes = e.window === "panes" || dim;
+      const doorW = Math.round(Math.max(90, W * 0.2));
+      const doorH = Math.max(120, H - awY - awH - 26);
+      const doorX =
+        panes && !dim ? Math.round((W - doorW) / 2) : W - doorW - 36;
+      const id = `${p}s${e.__i}`;
+      const col = h.color(e.color, dim ? "#4f8cff" : "#ffc857");
+      // the awning: a sloped band (the series gradient, or candy stripes), then a row of scallops
+      const nS = Math.max(6, Math.round((W - 60) / 70));
+      const sw = (W - 60) / nS;
+      const stripes = awning === "stripes";
+      const stripe = (k) => (k % 2 ? "#ffffff" : "#ff5c8a");
+      const band = stripes
+        ? Array.from(
+            { length: nS },
+            (_, k) =>
+              `<path d="M${(20 + (k * (W - 40)) / nS).toFixed(1)} 0 H${(20 + ((k + 1) * (W - 40)) / nS).toFixed(1)} L${(30 + (k + 1) * sw).toFixed(1)} ${awH} H${(30 + k * sw).toFixed(1)} Z" fill="${stripe(k)}"/>`,
+          ).join("")
+        : `<path d="M20 0 H${W - 20} L${W - 30} ${awH} H30 Z" fill="url(#${id}g)"/>`;
+      const scallops = Array.from(
+        { length: nS },
+        (_, k) =>
+          `<path d="M${(30 + k * sw).toFixed(1)} ${awH} q${(sw / 2).toFixed(1)} 26 ${sw.toFixed(1)} 0" fill="${stripes ? stripe(k) : k % 2 ? "#ff5c8a" : "#ff9f43"}"/>`,
+      ).join("");
+      const aw =
+        awning === "none"
+          ? ""
+          : `<svg class="${p}-sfaw" style="left:0;top:${awY}px" width="${W}" height="${awH + 28}" viewBox="0 0 ${W} ${awH + 28}"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9f43"/><stop offset="0.55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#a78bff"/></linearGradient></defs>${band}${scallops}</svg>`;
+      // the window(s): warm light inside a lit shop, dull panes in a dim one
+      const win = (x, w, inner) =>
+        `<div class="${p}-sfwn" style="left:${x}px;top:${winY}px;width:${w}px;height:${winH}px">${dim ? "" : `<div class="${p}-sfwl" data-light></div>`}${inner}</div>`;
+      let windows = "";
+      if (dim) {
+        const ww = (W - 100) / 3;
+        windows = [0, 1, 2]
+          .map((k) =>
+            win(Math.round(40 + k * (ww + 10)), Math.round(ww - 10), ""),
+          )
+          .join("");
+      } else if (panes) {
+        const ww = Math.round(doorX - 70);
+        windows =
+          win(36, ww, `<div class="${p}-sfpn"></div>`) +
+          win(doorX + doorW + 34, ww, `<div class="${p}-sfpn"></div>`);
+      } else {
+        const ww = doorX - 36 - 30;
+        const n = 5,
+          gap = Math.round(ww * 0.035),
+          tw = Math.floor((ww - 16 - gap * (n + 1)) / n),
+          th = Math.round(Math.min(winH - 16 - 50, tw * 1.95));
+        const tiles = Array.from(
+          { length: n },
+          (_, k) =>
+            `<div class="${p}-sfph" style="left:${gap + k * (tw + gap)}px;top:${Math.round((winH - 16 - th) / 2)}px;width:${tw}px;height:${th}px">${window.GLIMPSE ? window.GLIMPSE.art([1, 2, 3, 0, 5][k], tw, th, `${id}a${k}`) : ""}</div>`,
+        ).join("");
+        windows = win(36, ww, tiles);
+      }
+      const door = dim
+        ? ""
+        : `<div class="${p}-sfdf" style="left:${doorX}px;width:${doorW}px;height:${doorH}px"><div class="${p}-sfdr" data-door><div class="${p}-sfdg"></div><div class="${p}-sfdk"></div>${e.door ? `<div class="${p}-sfds mono" data-sign>${h.esc(e.door)}</div><div class="${p}-sfds mono" data-sign2 style="opacity:0;color:#3ddc84;border-color:#3ddc84">${h.esc(e.openText || "OPEN")}</div>` : ""}</div></div>`;
+      const fascia = dim
+        ? `<div class="${p}-sffa" style="left:30px;top:${faY}px;width:${W - 60}px;height:${Math.round(faH * 0.7)}px;justify-content:center;background:#0e0c26;border:2px solid color-mix(in srgb, ${col} 50%, transparent)"><span class="mono" style="font-size:22px;letter-spacing:0.2em;color:${col};opacity:0.8">${h.esc(e.name || "")}</span></div>`
+        : `<div class="${p}-sffa" style="left:40px;top:${faY}px;width:${W - 80}px;height:${faH}px;background:linear-gradient(180deg, #1e1b48, #120f30);border:3px solid rgba(255,200,87,0.6);box-shadow:0 0 40px rgba(255,159,67,0.35)"><span class="${p}-sfnm" style="font-size:${Math.round(faH * 0.48)}px">${h.esc(e.name || "")}</span>${e.sub ? `<span class="${p}-sfsb mono">${h.esc(e.sub)}</span>` : ""}${e.letter ? `<span class="${p}-sflt serif" style="font-size:${Math.round(faH * 0.42)}px;${h.ink("gradient")}">${h.esc(e.letter)}</span>` : ""}</div>`;
+      return `<div class="${p}-sfo" style="width:${W}px;height:${H}px">
+        ${dim ? "" : `<div class="${p}-sfgl" data-glow style="top:${H - 26}px"></div>`}
+        <div class="${p}-sfbd" style="top:${top}px"></div>
+        ${e.banner ? `<div class="${p}-sfrb bebas">${h.esc(e.banner)}</div>` : ""}
+        ${fascia}${aw}${windows}${door}
+      </div>`;
+    },
+    setup: (node, e, c) => {
+      const lights = Array.from(node.querySelectorAll("[data-light]"));
+      const glow = node.querySelector("[data-glow]");
+      const door = node.querySelector("[data-door]");
+      const s1 = node.querySelector("[data-sign]");
+      const s2 = node.querySelector("[data-sign2]");
+      const lightAt = e.light != null ? c.T(e.light, c.tIn) : null;
+      const openAt = e.open != null ? c.T(e.open, c.tIn + 1) : null;
+      return (t) => {
+        const k = lightAt == null ? 1 : c.tw(t, lightAt, lightAt + 0.6);
+        lights.forEach((l) => (l.style.opacity = k.toFixed(3)));
+        if (glow) glow.style.opacity = (0.18 * k).toFixed(3);
+        if (openAt != null) {
+          const o = c.tw(t, openAt, openAt + 0.7, c.E.io3);
+          if (door)
+            door.style.transform = `rotateY(${(-62 * o).toFixed(2)}deg)`;
+          const f = c.tw(t, openAt - 0.1, openAt + 0.2);
+          if (s1) s1.style.opacity = (1 - f).toFixed(3);
+          if (s2) s2.style.opacity = f.toFixed(3);
+        }
+      };
     },
   };
 
