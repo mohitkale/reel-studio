@@ -23,9 +23,13 @@ The format is in [Series episodes](../../SERIES.md).
 | S2E06 · Going Global                 | [glimpse-s2e06.json](glimpse-s2e06.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E07 · Not Your Song                | [glimpse-s2e07.json](glimpse-s2e07.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E08 · The Feed That Knows You      | [glimpse-s2e08.json](glimpse-s2e08.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E09 · Hey Glimpse                  | [glimpse-s2e09.json](glimpse-s2e09.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E10 · Is This Even Real?           | [glimpse-s2e10.json](glimpse-s2e10.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E11 · The Night Shift              | [glimpse-s2e11.json](glimpse-s2e11.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E12 · The Offer                    | [glimpse-s2e12.json](glimpse-s2e12.json)                          | Rebuilt from the original; first pass, not rendered    |
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
-the **Series** page. Season 1 is complete. Season 2 has S2E01 to S2E08 and its trailer; S2E09 to S2E12 are not converted yet.
+the **Series** page. Season 1 is complete. Season 2 is complete: S2E01 to S2E12 and its trailer.
 
 ## Render one
 
@@ -145,3 +149,34 @@ biggest first:
 - The performer (s09) is drawn at 80% scale; the lens ring (s14) is smaller than the original.
 - Feeds lack the original's top and bottom fade in most scenes.
 - The original's grain, rim light and bokeh are not copied.
+
+## S2E09 known gaps
+
+- The diary book and clerk (s10), the airline ticket and intern avatar (s06) and the open and closed books (s07) are cards and icons.
+- The books pouring into the model (s04) and the token tiles streaming through it (s05) are packets and badges.
+- The ocean surface and sun glints (s13) are missing; the halo ring sits over the vault.
+- The crowd of ghost share-cards and the glitch frame (s15) are a faint grid of people and a crack line.
+- The 1,900 screenshots (s03) are dot grids, not flying cards.
+
+## S2E10 known gaps
+
+- No mini conveyor in s05 and s06; the score chips fall below the text minimum at that scale.
+- The pitch lines behind the referee (s09) and the "passing to a person" chat row (s02) are missing.
+- The "Altered or synthetic" sticker (s08) is a pill; the watchtower (s13) is small with a separate label.
+- No slow camera push or week-of-moons chip in s15.
+
+## S2E11 known gaps
+
+- No agent in s08, s11 and s14; the intern figure walking the corridor (s07) is absent.
+- The pyramid has no tier glow (s10); the sandbox has no ghost live phone (s09).
+- The breaker's main lever and lights are not synced to the original's exact beats (s13).
+- The nurse and babysitter illustrations (s14) and the full inbox window (s15) are simplified.
+
+## S2E12 known gaps
+
+- The `exhibit` is a drawer with a miniature, not the original's pedestal, and its miniature overlaps neighbours in s05.
+- The call dial ring animation and the tower's handoff between beats (s03) are simplified.
+- Backdrop changes (`set.then`, s17) do not run `sky` beats, and the desk lamp animates only on the first desk.
+- The security lead's face (s07) is icon-grade.
+- The ghost app-tile background and sparkles (s13) are missing.
+- Demo scenes s20, s42, s46 and s47 in `glimpse-elements-demo-2.json` still have text-check findings from earlier work.
