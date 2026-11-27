@@ -1,0 +1,5119 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E08 · The Feed That Knows You",
+    "markFrom": "s02",
+    "markTo": "s15",
+    "noCaps": ["s17"],
+    "hud": [
+      {
+        "label": "MONTHLY REVENUE",
+        "prefix": "$",
+        "keys": [
+          ["s02", 210000],
+          ["s07", 640000, 6],
+          ["s08", 470000, 12],
+          ["s12", 1150000, 7]
+        ]
+      },
+      {
+        "label": "FRIENDS' POSTS SEEN",
+        "suffix": "%",
+        "keys": [
+          ["s02", 50],
+          ["s05", 88, 21]
+        ]
+      }
+    ]
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 0,
+        "offset": 2.2,
+        "notes": [31, 43, 50],
+        "length": 2.6,
+        "gain": 0.9
+      },
+      {
+        "type": "riser",
+        "scene": "s03",
+        "line": 2,
+        "offset": -1,
+        "length": 1.8,
+        "gain": 0.45,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s04",
+        "line": 2,
+        "offset": 1,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "riser",
+        "scene": "s05",
+        "line": 2,
+        "offset": -1,
+        "length": 1.4,
+        "gain": 0.45,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s05",
+        "line": 2,
+        "offset": 5,
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s05",
+        "line": 2,
+        "offset": 5.3,
+        "style": "box",
+        "gain": 0.55
+      },
+      {
+        "type": "motif",
+        "scene": "s06",
+        "line": 1,
+        "offset": 7.2,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "line": 0,
+        "offset": -1,
+        "length": 2.2,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s07",
+        "line": 0,
+        "offset": 1.2,
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "braam",
+        "scene": "s08",
+        "line": 1,
+        "offset": 8.5,
+        "notes": [31, 43, 50],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s09",
+        "line": 1,
+        "offset": 8,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "braam",
+        "scene": "s10",
+        "line": 2,
+        "offset": 6,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "riser",
+        "scene": "s12",
+        "line": 0,
+        "offset": -1,
+        "toLine": 1,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s12",
+        "line": 1,
+        "offset": 0.6,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s12",
+        "line": 1,
+        "offset": 0.9,
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "type": "riser",
+        "scene": "s14",
+        "line": 0,
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s14",
+        "line": 0,
+        "offset": 2.4,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s14",
+        "line": 0,
+        "offset": 2.8,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "riser",
+        "scene": "s16",
+        "line": 1,
+        "offset": 0.5,
+        "toLine": 2,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "drone",
+        "scene": "s16",
+        "line": 1,
+        "notes": [31],
+        "gain": 1,
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "type": "braam",
+        "scene": "s16",
+        "line": 2,
+        "offset": 0.4,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "motif",
+        "scene": "s17",
+        "offset": 0.5,
+        "style": "box",
+        "gain": 0.7
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "lines": [],
+      "data": {
+        "lines": ["THE FEED", "THAT KNOWS YOU"],
+        "highlight": ["KNOWS YOU"],
+        "kicker": "GLIMPSE · S2 E08",
+        "badge": "SPENDING $790K · EARNING $210K",
+        "expression": "smug",
+        "icon": "eye",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": { "kicker": "S2 · E08", "sub": "THE FEED THAT KNOWS YOU" },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": [],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. A record label's letter, a trademark fight, and the app's first real music deals."
+        },
+        {
+          "text": "And I asked you. Pay for a big licensed library with all the hits, or royalty free tracks only?"
+        },
+        {
+          "text": "Most apps start royalty free, plus a handful of licensed hits, and add more licences once the money proves they pay for themselves."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 5,
+            "y": 680,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.22, "dur": 0.05 }]
+          },
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S2 · E07",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "receipt",
+            "x": 150,
+            "y": 220,
+            "rotate": -3,
+            "w": 520,
+            "kicker": "RECORD LABEL · LEGAL DEPARTMENT",
+            "title": "FORMAL NOTICE",
+            "items": [
+              { "label": "RE: A REEL BY @BIA.DANCES", "value": "" },
+              { "label": "THAT SONG IS OURS.", "value": "" }
+            ],
+            "total": {
+              "label": "SIGNED",
+              "value": "FOR THE LABEL",
+              "color": "alarm"
+            },
+            "printDur": 1.2,
+            "in": { "line": 0, "word": "record label", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "TRADEMARK FIGHT",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 760,
+            "y": 300,
+            "icon": "gavel",
+            "in": { "line": 0, "word": "trademark", "offset": -0.2 },
+            "enter": "slam",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "FIRST REAL MUSIC DEALS",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 760,
+            "y": 400,
+            "icon": "star",
+            "in": { "line": 0, "word": "first real music", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 140,
+            "in": { "line": 1, "word": "asked you", "offset": -0.1 },
+            "enter": "slam",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "title": "BIG LICENSED LIBRARY",
+                "sub": "all the hits, paid per play",
+                "letter": "A",
+                "color": "#d93a4a",
+                "at": { "line": 1, "word": "big licensed", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "stream",
+            "color": "alarm",
+            "size": 20,
+            "x": 300,
+            "y": 480,
+            "in": { "line": 1, "word": "all the hits", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "pay",
+            "color": "gold",
+            "size": 20,
+            "x": 430,
+            "y": 480,
+            "in": { "line": 1, "word": "all the hits", "offset": 0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "EVERY SONG · A COIN A PLAY",
+            "font": "mono",
+            "size": 18,
+            "color": "#ff9aa4",
+            "x": 300,
+            "y": 580,
+            "in": { "line": 1, "word": "all the hits", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 440,
+            "in": { "line": 1, "word": "royalty free", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "title": "ROYALTY-FREE ONLY",
+                "sub": "cheap · safe · no hits",
+                "letter": "B",
+                "color": "#0e9fb8",
+                "at": { "line": 1, "word": "royalty free", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "folder",
+            "color": "cyan",
+            "size": 20,
+            "x": 1065,
+            "y": 480,
+            "in": { "line": 1, "word": "royalty free", "offset": 0 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shield",
+            "color": "money",
+            "size": 20,
+            "x": 1195,
+            "y": 480,
+            "in": { "line": 1, "word": "royalty free", "offset": 0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "STOCK TRACKS · SAFE · NO HITS",
+            "font": "mono",
+            "size": 18,
+            "color": "#9beeff",
+            "x": 1065,
+            "y": 580,
+            "in": { "line": 1, "word": "only", "offset": 0 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "slam",
+            "text": "START ROYALTY-FREE + A FEW HITS",
+            "size": 84,
+            "w": 1500,
+            "color": "gold",
+            "rotate": -2,
+            "x": 210,
+            "y": 130,
+            "in": { "line": 2, "word": "start royalty", "offset": -0.2 }
+          },
+          {
+            "type": "line-chart",
+            "x": 240,
+            "y": 300,
+            "w": 1440,
+            "h": 300,
+            "title": "MOST APPS · THE LIBRARY GROWS WITH THE MONEY",
+            "titleColor": "#9beeff",
+            "color": "money",
+            "area": true,
+            "values": [10, 11, 12, 14, 16, 20, 24, 29, 34, 40, 46, 52],
+            "min": 0,
+            "max": 60,
+            "labels": ["ROYALTY-FREE", "+ A FEW HITS", "MORE LICENCES"],
+            "in": { "line": 2, "word": "start royalty", "offset": 0.2 },
+            "until": { "line": 2, "word": "pay for themselves", "offset": 0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "ROYALTY-FREE LIBRARY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 280,
+            "y": 690,
+            "in": { "line": 2, "word": "start royalty", "offset": 0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "+ A FEW HITS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 700,
+            "y": 540,
+            "icon": "stream",
+            "in": { "line": 2, "word": "handful", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "✓ ADD LICENCES AS REVENUE PROVES THEM",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1050,
+            "y": 690,
+            "in": { "line": 2, "word": "add more", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A NEW CAFÉ",
+            "text": "add a dish once the first ones sell.",
+            "color": "gold",
+            "w": 700,
+            "x": 160,
+            "y": 780,
+            "in": { "line": 2, "word": "money proves", "offset": -0.2 }
+          }
+        ]
+      },
+      "sfx": [
+        [0.3, "whoosh", 0.45],
+        [3, "stamp", 0.6],
+        [6.4, "stamp", 0.7],
+        [7.5, "impact", 0.6],
+        [8.75, "whoosh", 0.4],
+        [11.45, "whoosh", 0.4],
+        [14.1, "stamp", 0.8],
+        [17.5, "pop", 0.4],
+        [19.95, "bell", 0.5]
+      ]
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Glimpse now cost seven hundred and ninety thousand dollars a month to run. It earned two hundred and ten thousand.",
+          "say": "Glimpse now cost seven hundred and ninety thousand dollars a month to run. It earned two hundred and ten thousand."
+        },
+        {
+          "text": "Subscriptions alone were never going to close that gap. The investors wanted a business model that scales, and every big social app has found the same one."
+        },
+        {
+          "text": "A feed that knows you, and the ads inside it. So how does a feed decide what you see?"
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.7 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 600,
+              "w": 1300,
+              "h": 500,
+              "color": "#181a44",
+              "opacity": 0.5
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 7,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "progress",
+            "x": 130,
+            "y": 120,
+            "w": 1060,
+            "h": 54,
+            "max": 800000,
+            "value": 790000,
+            "until": { "line": 0, "word": "seven hundred", "offset": 1.2 },
+            "label": "GLIMPSE · EVERY MONTH · COSTS",
+            "prefix": "$",
+            "show": "header",
+            "color": "alarm",
+            "in": { "line": 0, "word": "seven hundred", "offset": -0.6 },
+            "out": { "line": 2, "offset": -0.3 },
+            "pair": {
+              "label": "GLIMPSE · EVERY MONTH · REVENUE",
+              "value": 210000,
+              "until": { "line": 0, "word": "two hundred", "offset": 1 },
+              "color": "money",
+              "in": { "line": 0, "word": "earned", "offset": -0.2 },
+              "marks": [
+                { "value": 790000, "label": "GAP · $580,000", "color": "alarm" }
+              ]
+            }
+          },
+          {
+            "type": "badge",
+            "text": "$9.99 · GLIMPSE PLUS SUBSCRIPTIONS",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 130,
+            "y": 540,
+            "icon": "money",
+            "in": { "line": 1, "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "✗ NEVER ENOUGH",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 130,
+            "y": 620,
+            "in": { "line": 1, "word": "never", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "CLOSE THE GAP",
+            "color": "alarm",
+            "x": 130,
+            "y": 700,
+            "in": { "line": 1, "word": "never", "offset": 0.4 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "INVESTORS WANT A MODEL THAT SCALES",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 700,
+            "y": 540,
+            "icon": "bank",
+            "in": { "line": 1, "word": "investors", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "A FEED THAT KNOWS YOU",
+            "size": 100,
+            "color": "paper",
+            "align": "left",
+            "x": 130,
+            "y": 180,
+            "highlight": ["KNOWS YOU"],
+            "accent": "cyan",
+            "in": { "line": 2, "word": "feed", "offset": -0.3 },
+            "enter": "rise",
+            "out": { "line": 2, "word": "So how", "offset": -0.2 }
+          },
+          {
+            "type": "title",
+            "text": "+ THE ADS INSIDE IT",
+            "size": 100,
+            "color": "paper",
+            "align": "left",
+            "x": 130,
+            "y": 300,
+            "highlight": ["ADS"],
+            "accent": "gold",
+            "in": { "line": 2, "word": "ads inside", "offset": -0.3 },
+            "enter": "rise",
+            "out": { "line": 2, "word": "So how", "offset": -0.2 }
+          },
+          {
+            "type": "feed",
+            "x": 1230,
+            "y": 130,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Jonah",
+                "at": { "line": 2, "word": "feed", "offset": -0.3 },
+                "ini": "JO",
+                "col": "#a78bff",
+                "meta": "3 min",
+                "likes": "49",
+                "seed": 30
+              },
+              {
+                "kind": "post",
+                "name": "Rina",
+                "at": { "line": 2, "word": "feed", "offset": -0.1 },
+                "ini": "RI",
+                "col": "#2fd1c5",
+                "meta": "5 min",
+                "likes": "86",
+                "seed": 33
+              },
+              {
+                "kind": "post",
+                "name": "Dev",
+                "at": { "line": 2, "word": "knows you", "offset": -0.2 },
+                "ini": "DE",
+                "col": "#ff9f43",
+                "meta": "7 min",
+                "likes": "33",
+                "seed": 36
+              },
+              {
+                "kind": "ad",
+                "name": "Sneaker shop",
+                "at": { "line": 2, "word": "ads inside", "offset": -0.2 },
+                "ini": "SN",
+                "col": "#ffc857",
+                "seed": 39,
+                "likes": "Shop now"
+              },
+              {
+                "kind": "post",
+                "name": "Sam",
+                "at": { "line": 2, "word": "ads inside", "offset": 0.2 },
+                "ini": "SA",
+                "col": "#7be07b",
+                "meta": "11 min",
+                "likes": "17",
+                "seed": 42
+              }
+            ],
+            "scale": 0.91,
+            "pitch": 121
+          },
+          {
+            "type": "text",
+            "text": "How does a feed decide what you see?",
+            "font": "serif",
+            "size": 62,
+            "color": "paper",
+            "x": 130,
+            "y": 330,
+            "w": 1000,
+            "in": { "line": 2, "word": "So how", "offset": 0 },
+            "enter": "rise"
+          }
+        ]
+      },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [2.59, "impact", 0.85],
+        [6.05, "pop", 0.45],
+        [8.4, "stamp", 0.5],
+        [13.1, "whoosh", 0.45],
+        [16.4, "whoosh", 0.5],
+        [17.85, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s04",
+      "slug": "chrono",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Glimpse started with the simplest feed there is. Newest posts first."
+        },
+        {
+          "text": "But follow three hundred people, and the newest post is rarely the best one. Your best friend's wedding photo sinks under forty memes posted after it."
+        },
+        {
+          "text": "The data was brutal. People were seeing only half of what their closest friends posted, and closing the app before they reached the rest."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 8,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "NEWEST FIRST",
+            "size": 130,
+            "color": "paper",
+            "align": "left",
+            "x": 140,
+            "y": 110,
+            "in": 0.3,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.2 },
+                "y": 90,
+                "opacity": 0.8,
+                "dur": 0.6
+              }
+            ],
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A PILE OF MAIL ON THE DOORMAT",
+            "text": "the last letter in sits on top.",
+            "color": "gold",
+            "w": 760,
+            "x": 140,
+            "y": 330,
+            "in": 1,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "paper",
+            "size": 18,
+            "x": 140,
+            "y": 500,
+            "in": 1.2,
+            "enter": "drop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "paper",
+            "size": 18,
+            "x": 270,
+            "y": 500,
+            "in": 1.45,
+            "enter": "drop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "paper",
+            "size": 18,
+            "x": 400,
+            "y": 500,
+            "in": 1.7,
+            "enter": "drop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "cyan",
+            "size": 18,
+            "x": 530,
+            "y": 500,
+            "in": { "line": 0, "word": "Newest posts", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "feed",
+            "x": 1250,
+            "y": 140,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Maya",
+                "at": 0.9,
+                "ini": "MA",
+                "col": "#4f8cff",
+                "meta": "1 min",
+                "likes": "41",
+                "seed": 30
+              },
+              {
+                "kind": "post",
+                "name": "Jonah",
+                "at": 1.9,
+                "ini": "JO",
+                "col": "#a78bff",
+                "meta": "2 min",
+                "likes": "17",
+                "seed": 33
+              },
+              {
+                "kind": "post",
+                "name": "Rina",
+                "at": { "line": 0, "word": "Newest posts", "offset": -0.1 },
+                "ini": "RI",
+                "col": "#2fd1c5",
+                "meta": "4 min",
+                "likes": "63",
+                "seed": 36
+              },
+              {
+                "kind": "post",
+                "name": "Dev",
+                "at": { "line": 0, "word": "Newest posts", "offset": 0.2 },
+                "ini": "DE",
+                "col": "#ff9f43",
+                "meta": "6 min",
+                "likes": "22",
+                "seed": 39
+              },
+              {
+                "kind": "post",
+                "name": "Luca",
+                "at": { "line": 0, "word": "Newest posts", "offset": 0.5 },
+                "ini": "LU",
+                "col": "#ff5c8a",
+                "meta": "9 min",
+                "likes": "48",
+                "seed": 42
+              }
+            ],
+            "scale": 0.91,
+            "pitch": 123,
+            "out": { "line": 1, "word": "wedding photo", "offset": -0.1 }
+          },
+          {
+            "type": "dots",
+            "x": 140,
+            "y": 380,
+            "count": 300,
+            "cols": 30,
+            "size": 12,
+            "gap": 7,
+            "color": "violet",
+            "fill": 1,
+            "until": { "line": 1, "word": "three hundred", "offset": 0.9 },
+            "in": { "line": 1, "word": "three hundred", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "300 PEOPLE",
+            "size": 74,
+            "color": "paper",
+            "align": "left",
+            "x": 140,
+            "y": 740,
+            "in": { "line": 1, "word": "three hundred", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "text",
+            "text": "YOU FOLLOW",
+            "font": "mono",
+            "size": 20,
+            "color": "#9aa0b2",
+            "x": 460,
+            "y": 775,
+            "in": { "line": 1, "word": "three hundred", "offset": 0.5 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "NEWEST ≠ BEST",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 720,
+            "y": 740,
+            "in": { "line": 1, "word": "rarely", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "photo",
+            "frame": "post",
+            "subject": "wedding",
+            "user": "Your best friend",
+            "w": 320,
+            "h": 250,
+            "x": 1380,
+            "y": 150,
+            "glow": "gold",
+            "in": { "line": 1, "word": "wedding photo", "offset": -0.2 },
+            "enter": "pop",
+            "moves": [
+              {
+                "at": { "line": 1, "word": "sinks", "offset": -0.1 },
+                "y": 760,
+                "opacity": 0.55,
+                "dur": 2.2
+              }
+            ],
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "counter",
+            "label": "NEWER POSTS",
+            "to": 40,
+            "value": 0,
+            "countDur": 2.4,
+            "color": "alarm",
+            "x": 1390,
+            "y": 420,
+            "in": { "line": 1, "word": "sinks", "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "♥ YOUR BEST FRIEND",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1010,
+            "y": 190,
+            "in": { "line": 1, "word": "wedding photo", "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "stat",
+            "value": 50,
+            "from": 0,
+            "suffix": "%",
+            "label": "THE DATA · CLOSE FRIENDS' POSTS SEEN",
+            "labelColor": "#9beeff",
+            "size": 210,
+            "color": "cyan",
+            "x": 140,
+            "y": 150,
+            "countDur": 1.2,
+            "in": { "line": 2, "word": "brutal", "offset": -0.3 },
+            "pulse": { "line": 2, "word": "only half", "offset": 0.1 },
+            "pulseColor": "#22d3ee"
+          },
+          {
+            "type": "title",
+            "text": "ONLY HALF",
+            "size": 120,
+            "color": "paper",
+            "align": "left",
+            "x": 140,
+            "y": 480,
+            "in": { "line": 2, "word": "only half", "offset": -0.1 },
+            "enter": "slam"
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "scale": 0.7,
+            "x": 1260,
+            "y": 120,
+            "in": { "line": 2, "word": "closest friends", "offset": -0.3 },
+            "enter": "rise",
+            "moves": [
+              {
+                "at": { "line": 2, "word": "closing the app", "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "✗ APP CLOSED",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 1380,
+            "y": 520,
+            "in": { "line": 2, "word": "closing the app", "offset": 0 },
+            "enter": "slam",
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "♥ STILL UNSEEN ↓",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1340,
+            "y": 840,
+            "in": { "line": 2, "word": "the rest", "offset": -0.2 },
+            "pulse": { "line": 2, "word": "the rest", "offset": 0.3 },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE LEAVING A PARTY EARLY",
+            "text": "before your best friend arrives.",
+            "color": "gold",
+            "w": 800,
+            "x": 140,
+            "y": 680,
+            "in": { "line": 2, "word": "closest friends", "offset": -0.2 }
+          }
+        ]
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [3.3, "pop", 0.4],
+        [5.4, "pop", 0.45],
+        [9.98, "pop", 0.5],
+        [11.5, "swoosh-down", 0.6],
+        [15.7, "impact", 0.6],
+        [18.5, "whoosh", 0.45]
+      ]
+    },
+    {
+      "id": "s05",
+      "slug": "rank",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So the team built a ranked feed. Instead of sorting by time, it sorts by a prediction."
+        },
+        {
+          "text": "For every post you could see, the app looks at signals. Who posted it, how often you talk to them, what you've liked before, and how fresh it is. Then it predicts how likely you are to like it, comment, or share it."
+        },
+        {
+          "text": "It's like a good waiter who remembers your usual order, and brings it before you ask. After the switch, people saw almost nine in ten of their friends' posts."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1200,
+              "h": 500,
+              "color": "cyan",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 9,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "RANKED FEED",
+            "size": 150,
+            "color": "paper",
+            "x": 0,
+            "y": 130,
+            "in": { "line": 0, "word": "ranked feed", "offset": -0.3 },
+            "enter": "slam",
+            "out": { "line": 1, "offset": 0.3 }
+          },
+          {
+            "type": "toggle",
+            "label": "Sort by prediction",
+            "sub": "was: sort by time",
+            "style": "card",
+            "w": 760,
+            "size": 34,
+            "color": "cyan",
+            "on": false,
+            "flips": [{ "line": 0, "word": "prediction", "offset": -0.1 }],
+            "x": 580,
+            "y": 420,
+            "in": { "line": 0, "word": "sorting by time", "offset": -0.2 },
+            "enter": "rise",
+            "out": { "line": 1, "offset": 0 }
+          },
+          {
+            "type": "kicker",
+            "label": "SIGNALS · CLUES THE APP ALREADY HAS",
+            "color": "cyan",
+            "x": 120,
+            "y": 280,
+            "in": { "line": 1, "word": "signals", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "out": { "line": 2, "offset": -0.3 },
+            "nodes": [
+              {
+                "id": "s1",
+                "text": "WHO POSTED",
+                "x": 120,
+                "y": 330,
+                "w": 340,
+                "h": 62,
+                "icon": "person",
+                "color": "cyan",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "Who posted", "offset": -0.2 }
+              },
+              {
+                "id": "s2",
+                "text": "HOW OFTEN YOU TALK",
+                "x": 120,
+                "y": 410,
+                "w": 340,
+                "h": 62,
+                "icon": "chat",
+                "color": "cyan",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "how often", "offset": -0.2 }
+              },
+              {
+                "id": "s3",
+                "text": "WHAT YOU LIKED",
+                "x": 120,
+                "y": 490,
+                "w": 340,
+                "h": 62,
+                "icon": "like",
+                "color": "cyan",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "what you've liked", "offset": -0.2 }
+              },
+              {
+                "id": "s4",
+                "text": "HOW FRESH IT IS",
+                "x": 120,
+                "y": 570,
+                "w": 340,
+                "h": 62,
+                "icon": "clock",
+                "color": "cyan",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "how fresh", "offset": -0.2 }
+              },
+              {
+                "id": "m",
+                "text": "MODEL",
+                "x": 640,
+                "y": 380,
+                "w": 260,
+                "h": 190,
+                "color": "cyan",
+                "display": true,
+                "size": 52,
+                "at": { "line": 1, "word": "predicts", "offset": -0.6 }
+              },
+              {
+                "id": "o1",
+                "text": "LIKE IT",
+                "x": 1080,
+                "y": 360,
+                "w": 250,
+                "h": 62,
+                "icon": "like",
+                "color": "money",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "to like it", "offset": -0.2 }
+              },
+              {
+                "id": "o2",
+                "text": "COMMENT",
+                "x": 1080,
+                "y": 440,
+                "w": 250,
+                "h": 62,
+                "icon": "chat",
+                "color": "money",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "comment", "offset": -0.2 }
+              },
+              {
+                "id": "o3",
+                "text": "SHARE",
+                "x": 1080,
+                "y": 520,
+                "w": 250,
+                "h": 62,
+                "icon": "post",
+                "color": "money",
+                "display": true,
+                "size": 30,
+                "at": { "line": 1, "word": "share it", "offset": -0.2 }
+              }
+            ],
+            "links": [
+              {
+                "from": "s1",
+                "to": "m",
+                "route": "side",
+                "at": { "line": 1, "word": "Who posted", "offset": 0 },
+                "packets": [
+                  { "at": { "line": 1, "word": "predicts", "offset": -0.4 } }
+                ]
+              },
+              {
+                "from": "s2",
+                "to": "m",
+                "route": "side",
+                "at": { "line": 1, "word": "how often", "offset": 0 },
+                "packets": [
+                  { "at": { "line": 1, "word": "predicts", "offset": -0.4 } }
+                ]
+              },
+              {
+                "from": "s3",
+                "to": "m",
+                "route": "side",
+                "at": { "line": 1, "word": "what you've liked", "offset": 0 },
+                "packets": [
+                  { "at": { "line": 1, "word": "predicts", "offset": -0.4 } }
+                ]
+              },
+              {
+                "from": "s4",
+                "to": "m",
+                "route": "side",
+                "at": { "line": 1, "word": "how fresh", "offset": 0 },
+                "packets": [
+                  { "at": { "line": 1, "word": "predicts", "offset": -0.4 } }
+                ]
+              },
+              {
+                "from": "m",
+                "to": "o1",
+                "route": "side",
+                "at": { "line": 1, "word": "to like it", "offset": 0 }
+              },
+              {
+                "from": "m",
+                "to": "o2",
+                "route": "side",
+                "at": { "line": 1, "word": "comment", "offset": 0 }
+              },
+              {
+                "from": "m",
+                "to": "o3",
+                "route": "side",
+                "at": { "line": 1, "word": "share it", "offset": 0 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "PREDICTS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 700,
+            "y": 600,
+            "in": { "line": 1, "word": "predicts", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "YOUR FEED · RANKED BY SCORE",
+            "color": "cyan",
+            "x": 90,
+            "y": 150,
+            "in": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "feed",
+            "x": 90,
+            "y": 200,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Maya",
+                "at": { "line": 2, "offset": -0.1 },
+                "ini": "MA",
+                "col": "#4f8cff",
+                "meta": "1 min",
+                "likes": "41",
+                "seed": 30,
+                "score": "0.41"
+              },
+              {
+                "kind": "meme",
+                "name": "Meme page",
+                "at": { "line": 2, "offset": -0.05 },
+                "meta": "2 min",
+                "likes": "9",
+                "score": "0.18"
+              },
+              {
+                "kind": "post",
+                "name": "Jonah",
+                "at": { "line": 2, "offset": 0 },
+                "ini": "JO",
+                "col": "#a78bff",
+                "meta": "4 min",
+                "likes": "17",
+                "seed": 36,
+                "score": "0.55"
+              },
+              {
+                "kind": "meme",
+                "name": "LOL daily",
+                "at": { "line": 2, "offset": 0.05 },
+                "meta": "6 min",
+                "likes": "5",
+                "score": "0.22"
+              },
+              {
+                "kind": "wed",
+                "name": "Your best friend",
+                "at": { "line": 2, "offset": 0.1 },
+                "ini": "AV",
+                "meta": "wedding day ♥",
+                "likes": "86",
+                "score": "0.92"
+              },
+              {
+                "kind": "post",
+                "name": "Rina",
+                "at": { "line": 2, "offset": 0.15 },
+                "ini": "RI",
+                "col": "#2fd1c5",
+                "meta": "9 min",
+                "likes": "63",
+                "seed": 45,
+                "score": "0.63"
+              }
+            ],
+            "scale": 0.9,
+            "pitch": 124,
+            "in": { "line": 2, "offset": -0.2 },
+            "reorder": [{ "at": { "line": 2, "offset": 0.25 }, "dur": 0.9 }]
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A GOOD WAITER",
+            "text": "who remembers your usual",
+            "color": "gold",
+            "w": 560,
+            "x": 900,
+            "y": 220,
+            "in": { "line": 2, "word": "waiter", "offset": -0.2 }
+          },
+          {
+            "type": "figure",
+            "variant": "waiter",
+            "x": 860,
+            "y": 360,
+            "in": { "line": 2, "word": "waiter", "offset": 0.1 },
+            "walk": {
+              "at": { "line": 2, "word": "waiter", "offset": 0.1 },
+              "dur": 1.5
+            },
+            "say": {
+              "text": "Your usual?",
+              "at": { "line": 2, "word": "usual order", "offset": -0.2 },
+              "x": 300,
+              "y": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "BEFORE YOU ASK",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1000,
+            "y": 700,
+            "in": { "line": 2, "word": "before you ask", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "stat",
+            "value": 88,
+            "from": 50,
+            "suffix": "%",
+            "label": "FRIENDS' POSTS SEEN",
+            "labelColor": "#9beeff",
+            "size": 150,
+            "color": "cyan",
+            "x": 1500,
+            "y": 230,
+            "countDur": 1.8,
+            "in": { "line": 2, "word": "After the switch", "offset": -0.3 },
+            "pulse": { "line": 2, "word": "nine in ten", "offset": 0 },
+            "pulseColor": "#22d3ee"
+          },
+          {
+            "type": "text",
+            "text": "almost nine in ten",
+            "font": "serif",
+            "size": 38,
+            "color": "#e6e8f0",
+            "x": 1500,
+            "y": 480,
+            "in": { "line": 2, "word": "nine in ten", "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "NEWEST FIRST: 50%",
+            "font": "mono",
+            "size": 18,
+            "color": "#8a90a2",
+            "x": 1500,
+            "y": 560,
+            "in": { "line": 2, "word": "nine in ten", "offset": 0.2 }
+          }
+        ]
+      },
+      "sfx": [
+        [1.55, "impact", 0.55],
+        [4.45, "flip", 0.45],
+        [7.8, "pop", 0.4],
+        [12.95, "pop", 0.35],
+        [16.7, "whoosh", 0.55],
+        [18.35, "pop", 0.35],
+        [22.86, "bell", 0.6]
+      ]
+    },
+    {
+      "id": "s06",
+      "slug": "recommend",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Then came the harder part. Showing you great posts from people you don't follow yet."
+        },
+        {
+          "text": "It works like a funnel. Millions of possible posts are cut to a few thousand that fit your interests, then a heavier model ranks a few hundred, and you see the top ten."
+        },
+        {
+          "text": "A brand new user is a blank page, so the app asks about interests and learns fast. And it always mixes in a few surprises, like a regular who tries one new dish, so your feed never shrinks into a bubble."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1200,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 11,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "badge",
+            "text": "FOLLOWING   |   FOR YOU",
+            "style": "pill",
+            "color": "pink",
+            "size": 22,
+            "x": 200,
+            "y": 130,
+            "in": 0.3,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "feed",
+            "x": 200,
+            "y": 220,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Aya · hikes",
+                "at": { "line": 0, "word": "great posts", "offset": -0.3 },
+                "ini": "AY",
+                "col": "#2fd1c5",
+                "meta": "not following",
+                "likes": "2.1k",
+                "seed": 30
+              },
+              {
+                "kind": "post",
+                "name": "Teo · ramen",
+                "at": { "line": 0, "word": "great posts", "offset": -0.1 },
+                "ini": "TE",
+                "col": "#ff9f43",
+                "meta": "not following",
+                "likes": "3.4k",
+                "seed": 33
+              },
+              {
+                "kind": "post",
+                "name": "Nia · dance",
+                "at": { "line": 0, "word": "don't follow", "offset": -0.4 },
+                "ini": "NI",
+                "col": "#ff5c8a",
+                "meta": "not following",
+                "likes": "4.7k",
+                "seed": 36
+              },
+              {
+                "kind": "post",
+                "name": "Bo · sketches",
+                "at": { "line": 0, "word": "don't follow", "offset": -0.1 },
+                "ini": "BO",
+                "col": "#a78bff",
+                "meta": "not following",
+                "likes": "6.0k",
+                "seed": 39
+              }
+            ],
+            "pitch": 112,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "title",
+            "text": "FOR YOU",
+            "size": 140,
+            "color": "paper",
+            "align": "left",
+            "x": 880,
+            "y": 160,
+            "in": { "line": 0, "word": "Showing you", "offset": -0.3 },
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "funnel",
+            "x": 260,
+            "y": 170,
+            "w": 1400,
+            "out": { "line": 2, "offset": -0.3 },
+            "stages": [
+              {
+                "text": "MILLIONS",
+                "sub": "every possible post",
+                "at": { "line": 1, "word": "Millions", "offset": -0.3 },
+                "keep": 90
+              },
+              {
+                "text": "A FEW THOUSAND",
+                "sub": "fit your interests",
+                "at": { "line": 1, "word": "few thousand", "offset": -0.3 },
+                "keep": 40
+              },
+              {
+                "text": "A FEW HUNDRED",
+                "sub": "a heavier model ranks",
+                "at": { "line": 1, "word": "heavier model", "offset": -0.3 },
+                "keep": 14
+              },
+              {
+                "text": "TOP 10",
+                "sub": "you see these",
+                "at": { "line": 1, "word": "top ten", "offset": -0.3 },
+                "keep": 5
+              }
+            ],
+            "drop": { "line": 1, "word": "Millions", "offset": -0.3 }
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE SIEVING FLOUR",
+            "text": "coarse first, then fine",
+            "color": "gold",
+            "w": 600,
+            "x": 140,
+            "y": 750,
+            "in": { "line": 1, "word": "heavier model", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 100,
+            "y": 200,
+            "w": 640,
+            "h": 470,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "NEW USER",
+                "sub": "a blank page",
+                "icon": "person",
+                "color": "paper",
+                "at": { "line": 2, "word": "blank page", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "What do you like?",
+            "font": "sans",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 140,
+            "y": 440,
+            "in": { "line": 2, "word": "asks about", "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "TRAVEL",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 140,
+            "y": 500,
+            "in": { "line": 2, "word": "asks about", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "FOOD",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 300,
+            "y": 500,
+            "in": { "line": 2, "word": "asks about", "offset": 0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "DANCE",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 430,
+            "y": 500,
+            "in": { "line": 2, "word": "asks about", "offset": 0.4 },
+            "enter": "pop"
+          },
+          {
+            "type": "progress",
+            "x": 130,
+            "y": 590,
+            "w": 560,
+            "h": 22,
+            "max": 100,
+            "value": 100,
+            "until": { "line": 2, "word": "learns fast", "offset": 0.4 },
+            "label": "LEARNING FROM EVERY TAP",
+            "show": "none",
+            "gradient": true,
+            "card": false,
+            "in": { "line": 2, "word": "asks about", "offset": 0.5 }
+          },
+          {
+            "type": "text",
+            "text": "FEED READY",
+            "font": "mono",
+            "size": 20,
+            "color": "#34d399",
+            "x": 140,
+            "y": 640,
+            "in": { "line": 2, "word": "learns fast", "offset": 0.5 }
+          },
+          {
+            "type": "feed",
+            "x": 1240,
+            "y": 200,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Aya · hikes",
+                "at": { "line": 2, "word": "learns fast", "offset": 0 },
+                "ini": "AY",
+                "col": "#2fd1c5",
+                "meta": "travel",
+                "likes": "3.2k",
+                "seed": 30,
+                "score": "0.94"
+              },
+              {
+                "kind": "post",
+                "name": "Teo · ramen",
+                "at": { "line": 2, "word": "learns fast", "offset": 0.15 },
+                "ini": "TE",
+                "col": "#ff9f43",
+                "meta": "food",
+                "likes": "4.2k",
+                "seed": 33,
+                "score": "0.91"
+              },
+              {
+                "kind": "wed",
+                "name": "New dish · injera",
+                "at": { "line": 2, "word": "surprises", "offset": -0.2 },
+                "ini": "IN",
+                "col": "#ffc857",
+                "meta": "a surprise",
+                "likes": "try it",
+                "score": "0.61"
+              },
+              {
+                "kind": "post",
+                "name": "Nia · dance",
+                "at": { "line": 2, "word": "learns fast", "offset": 0.3 },
+                "ini": "NI",
+                "col": "#ff5c8a",
+                "meta": "dance",
+                "likes": "5.2k",
+                "seed": 39,
+                "score": "0.88"
+              },
+              {
+                "kind": "post",
+                "name": "Juno · travel",
+                "at": { "line": 2, "word": "learns fast", "offset": 0.45 },
+                "ini": "JU",
+                "col": "#a78bff",
+                "meta": "travel",
+                "likes": "6.2k",
+                "seed": 42,
+                "score": "0.85"
+              }
+            ],
+            "scale": 0.95,
+            "pitch": 113,
+            "in": { "line": 2, "word": "learns fast", "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "A SURPRISE",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 1020,
+            "y": 538,
+            "dot": true,
+            "in": { "line": 2, "word": "surprises", "offset": 0.1 },
+            "overlay": true,
+            "pulse": { "line": 2, "word": "a regular", "offset": 0.3 },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "aside",
+            "kicker": "THE REGULAR WHO TRIES",
+            "text": "one new dish",
+            "color": "gold",
+            "w": 480,
+            "x": 760,
+            "y": 760,
+            "in": { "line": 2, "word": "a regular", "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "ring",
+            "color": "cyan",
+            "size": 80,
+            "x": 1350,
+            "y": 310,
+            "in": { "line": 2, "word": "bubble", "offset": -0.3 },
+            "overlay": true
+          },
+          {
+            "type": "kicker",
+            "label": "FILTER BUBBLE?",
+            "color": "cyan",
+            "x": 1400,
+            "y": 160,
+            "in": { "line": 2, "word": "bubble", "offset": -0.3 },
+            "overlay": true
+          }
+        ]
+      },
+      "sfx": [
+        [4.4, "whoosh", 0.35],
+        [12.4, "pop", 0.6],
+        [16.3, "pop", 0.4],
+        [20, "pop", 0.45],
+        [24.55, "pop", 0.5]
+      ]
+    },
+    {
+      "id": "s07",
+      "slug": "auction",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Now the money. Every few posts, there's a slot for an ad, and an auction decides who gets it, in a few milliseconds."
+        },
+        {
+          "text": "But the highest bid doesn't always win. The winner is the ad with the best total value, the bid, times how likely you are to act on it, plus how good the ad is."
+        },
+        {
+          "text": "It's like an auction house that also asks, will this buyer actually enjoy it? A boring ad has to pay much more to reach you."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 13,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "feed",
+            "x": 120,
+            "y": 150,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Maya",
+                "at": 0.3,
+                "ini": "MA",
+                "col": "#4f8cff",
+                "meta": "8 min",
+                "likes": "259",
+                "seed": 30
+              },
+              {
+                "kind": "meme",
+                "name": "meme page",
+                "at": 0.45,
+                "meta": "9 min",
+                "likes": "396"
+              },
+              {
+                "kind": "slot",
+                "at": { "line": 0, "word": "a slot for an ad", "offset": -0.4 }
+              },
+              {
+                "kind": "post",
+                "name": "Dev",
+                "at": 0.6,
+                "ini": "DE",
+                "col": "#ff9f43",
+                "meta": "11 min",
+                "likes": "670",
+                "seed": 39
+              },
+              {
+                "kind": "meme",
+                "name": "meme page",
+                "at": 0.75,
+                "meta": "12 min",
+                "likes": "807"
+              }
+            ],
+            "scale": 0.86,
+            "pitch": 120,
+            "out": { "line": 0, "word": "an auction decides", "offset": 0.2 }
+          },
+          {
+            "type": "title",
+            "text": "EVERY 5TH POST · AN AD",
+            "size": 92,
+            "color": "paper",
+            "align": "left",
+            "x": 900,
+            "y": 140,
+            "highlight": ["AN AD"],
+            "accent": "gold",
+            "in": { "line": 0, "word": "Every few posts", "offset": -0.3 },
+            "enter": "left",
+            "out": { "line": 0, "word": "an auction decides", "offset": 0.2 }
+          },
+          {
+            "type": "text",
+            "text": "one slot · many advertisers want it",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "x": 900,
+            "y": 260,
+            "in": { "line": 0, "word": "a slot for an ad", "offset": 0 },
+            "out": { "line": 0, "word": "an auction decides", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "DECIDED IN MILLISECONDS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 900,
+            "y": 340,
+            "icon": "stopwatch",
+            "in": { "line": 0, "word": "milliseconds", "offset": -0.5 },
+            "enter": "pop",
+            "out": { "line": 0, "word": "an auction decides", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "HIGHEST BID ≠ WINNER",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 960,
+            "y": 160,
+            "anchor": "center",
+            "in": { "line": 1, "word": "doesn't always win", "offset": -0.3 },
+            "enter": "slam",
+            "out": { "line": 1, "word": "best total value", "offset": -0.5 }
+          },
+          {
+            "type": "cards",
+            "x": 330,
+            "y": 250,
+            "w": 380,
+            "h": 250,
+            "gap": 40,
+            "cols": 3,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.3 },
+            "highlight": {
+              "item": 1,
+              "at": { "line": 1, "word": "best total value", "offset": 0.1 }
+            },
+            "items": [
+              {
+                "title": "SNEAKER SHOP",
+                "kicker": "BID",
+                "tag": "$4.00",
+                "icon": "store",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "an auction decides",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "COFFEE CO.",
+                "kicker": "BID",
+                "tag": "$2.50",
+                "icon": "pay",
+                "color": "sun",
+                "at": { "line": 0, "word": "an auction decides", "offset": 0.1 }
+              },
+              {
+                "title": "TRAVEL APP",
+                "kicker": "BID",
+                "tag": "$3.10",
+                "icon": "globe",
+                "color": "cyan",
+                "at": { "line": 0, "word": "an auction decides", "offset": 0.4 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "BID",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "x": 330,
+            "y": 140,
+            "in": { "line": 1, "word": "the bid,", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "×",
+            "style": "circle",
+            "size": 14,
+            "x": 480,
+            "y": 130,
+            "in": { "line": 1, "word": "how likely", "offset": -0.4 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "CHANCE YOU ACT",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 600,
+            "y": 140,
+            "in": { "line": 1, "word": "how likely", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "=",
+            "style": "circle",
+            "size": 14,
+            "x": 970,
+            "y": 130,
+            "in": { "line": 1, "word": "best total value", "offset": -0.5 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "TOTAL VALUE",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 1090,
+            "y": 140,
+            "in": { "line": 1, "word": "best total value", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "progress",
+            "x": 345,
+            "y": 400,
+            "w": 350,
+            "h": 12,
+            "max": 30,
+            "value": 8,
+            "until": { "line": 1, "word": "how likely", "offset": 0.8 },
+            "label": "CHANCE YOU ACT",
+            "show": "header",
+            "suffix": "%",
+            "color": "cyan",
+            "card": false,
+            "in": { "line": 1, "word": "how likely", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "progress",
+            "x": 765,
+            "y": 400,
+            "w": 350,
+            "h": 12,
+            "max": 30,
+            "value": 18,
+            "until": { "line": 1, "word": "how likely", "offset": 0.8 },
+            "label": "CHANCE YOU ACT",
+            "show": "header",
+            "suffix": "%",
+            "color": "cyan",
+            "card": false,
+            "in": { "line": 1, "word": "how likely", "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "progress",
+            "x": 1185,
+            "y": 400,
+            "w": 350,
+            "h": 12,
+            "max": 30,
+            "value": 6,
+            "until": { "line": 1, "word": "how likely", "offset": 0.8 },
+            "label": "CHANCE YOU ACT",
+            "show": "header",
+            "suffix": "%",
+            "color": "cyan",
+            "card": false,
+            "in": { "line": 1, "word": "how likely", "offset": 0.1 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "LIKE AN AUCTION HOUSE",
+            "color": "gold",
+            "x": 150,
+            "y": 160,
+            "in": { "line": 2, "word": "auction house", "offset": -0.3 }
+          },
+          {
+            "type": "figure",
+            "variant": "auctioneer",
+            "x": 140,
+            "y": 275,
+            "scale": 0.93,
+            "in": { "line": 2, "word": "auction house", "offset": -0.1 },
+            "hits": [
+              { "line": 2, "word": "auction house", "offset": 0 },
+              { "line": 2, "word": "A boring ad", "offset": -0.3 }
+            ],
+            "bidAt": { "line": 2, "word": "auction house", "offset": 0.2 },
+            "say": {
+              "text": "will this buyer\nactually enjoy it?",
+              "at": { "line": 2, "word": "will this buyer", "offset": -0.3 },
+              "x": 540,
+              "y": -135
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1050,
+            "y": 300,
+            "w": 650,
+            "h": 160,
+            "gap": 30,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "GOOD AD",
+                "sub": "people stop and tap",
+                "tag": "pays $1.00",
+                "icon": "star",
+                "color": "money",
+                "at": { "line": 2, "word": "will this buyer", "offset": 0.8 }
+              },
+              {
+                "title": "BORING AD",
+                "sub": "people scroll past",
+                "tag": "pays $3.00",
+                "icon": "trash",
+                "color": "gold",
+                "at": { "line": 2, "word": "A boring ad", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "PAY 3× MORE",
+            "size": 54,
+            "w": 340,
+            "color": "alarm",
+            "rotate": 7,
+            "x": 1480,
+            "y": 560,
+            "in": { "line": 2, "word": "much more", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "a dull ad pays more to reach you",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 1050,
+            "y": 780,
+            "in": { "line": 2, "word": "much more", "offset": 0.2 }
+          }
+        ]
+      },
+      "sfx": [
+        [2.65, "pop", 0.45],
+        [5.9, "pop", 0.4],
+        [7.45, "whoosh", 0.35],
+        [15.62, "stamp", 0.85],
+        [18.2, "pop", 0.4],
+        [21.85, "cash", 0.7]
+      ]
+    },
+    {
+      "id": "s08",
+      "slug": "consent",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Ads work better when they know what you did elsewhere. And that is where privacy pushed back."
+        },
+        {
+          "text": "Since April 2021, every iPhone app must ask before tracking you across other companies' apps and websites. Meta later estimated that change would cost it about ten billion dollars in a single year.",
+          "say": "Since April twenty twenty one, every iPhone app must ask before tracking you across other companies' apps and websites. Meta later estimated that change would cost it about ten billion dollars in a single year."
+        },
+        {
+          "text": "It's like a shop assistant asking, may I follow you to the other shops today? Most people say no. So Glimpse leaned on what happens inside its own app, and on ads that match the post you're looking at."
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.6 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 14,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "WHAT YOU DID ELSEWHERE",
+            "color": "#9aa0b2",
+            "x": 150,
+            "y": 150,
+            "in": 0.5,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "out": { "line": 1, "offset": -0.2 },
+            "nodes": [
+              {
+                "id": "g",
+                "text": "GLIMPSE",
+                "sub": "inside the app",
+                "x": 150,
+                "y": 300,
+                "w": 320,
+                "h": 260,
+                "icon": "photos",
+                "color": "pink",
+                "at": { "line": 0, "word": "know what you did", "offset": -0.4 }
+              },
+              {
+                "id": "a",
+                "text": "Shoe store site",
+                "sub": "looked at boots",
+                "x": 1100,
+                "y": 190,
+                "w": 560,
+                "h": 72,
+                "icon": "store",
+                "color": "gold",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.2 }
+              },
+              {
+                "id": "b",
+                "text": "Game app",
+                "sub": "played 40 min",
+                "x": 1100,
+                "y": 290,
+                "w": 560,
+                "h": 72,
+                "icon": "stream",
+                "color": "gold",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.4 }
+              },
+              {
+                "id": "c",
+                "text": "News site",
+                "sub": "read about travel",
+                "x": 1100,
+                "y": 390,
+                "w": 560,
+                "h": 72,
+                "icon": "post",
+                "color": "gold",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.6 }
+              },
+              {
+                "id": "d",
+                "text": "Food delivery app",
+                "sub": "ordered noodles",
+                "x": 1100,
+                "y": 490,
+                "w": 560,
+                "h": 72,
+                "icon": "order",
+                "color": "gold",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.8 }
+              }
+            ],
+            "links": [
+              {
+                "from": "g",
+                "to": "a",
+                "route": "side",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.2 },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "know what you did",
+                      "offset": 0.6
+                    },
+                    "color": "gold"
+                  }
+                ]
+              },
+              {
+                "from": "g",
+                "to": "b",
+                "route": "side",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.4 },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "know what you did",
+                      "offset": 0.8
+                    },
+                    "color": "gold"
+                  }
+                ]
+              },
+              {
+                "from": "g",
+                "to": "c",
+                "route": "side",
+                "at": {
+                  "line": 0,
+                  "word": "know what you did",
+                  "offset": 0.6000000000000001
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "know what you did",
+                      "offset": 1
+                    },
+                    "color": "gold"
+                  }
+                ]
+              },
+              {
+                "from": "g",
+                "to": "d",
+                "route": "side",
+                "at": { "line": 0, "word": "know what you did", "offset": 0.8 },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "know what you did",
+                      "offset": 1.2000000000000002
+                    },
+                    "color": "gold"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "YOU",
+            "style": "circle",
+            "color": "#4f8cff",
+            "size": 12,
+            "x": 1000,
+            "y": 620,
+            "in": { "line": 0, "word": "privacy pushed", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "Apple · App Tracking Transparency · since April 2021",
+            "style": "pill",
+            "color": "paper",
+            "size": 22,
+            "x": 130,
+            "y": 135,
+            "font": "sans",
+            "in": { "line": 1, "word": "Since April", "offset": -0.4 },
+            "enter": "left",
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "notification",
+            "app": "iPhone · App Tracking",
+            "title": "Allow “Glimpse” to track you across apps and sites?",
+            "body": "Ask App Not to Track  ·  Allow",
+            "when": "now",
+            "icon": "glimpse",
+            "x": 130,
+            "y": 330,
+            "in": { "line": 1, "word": "must ask", "offset": -0.4 },
+            "pulse": { "line": 1, "word": "websites", "offset": 0 },
+            "pulseColor": "#ffffff",
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "kicker",
+            "label": "META · ITS OWN ESTIMATE, FEB 2022",
+            "color": "alarm",
+            "x": 980,
+            "y": 300,
+            "in": { "line": 1, "word": "Meta later", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "stat",
+            "value": 10,
+            "from": 0,
+            "prefix": "~$",
+            "suffix": "B",
+            "label": "AD REVENUE LOST · ONE YEAR",
+            "labelColor": "#ff9aa4",
+            "size": 230,
+            "color": "alarm",
+            "x": 980,
+            "y": 350,
+            "countDur": 1.4,
+            "in": { "line": 1, "word": "ten billion", "offset": -0.6 },
+            "pulse": { "line": 1, "word": "ten billion", "offset": 0.3 },
+            "pulseColor": "#ff4d5e",
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "figure",
+            "variant": "shop",
+            "sign": "THE SHOP",
+            "x": 120,
+            "y": 204,
+            "scale": 1,
+            "in": { "line": 2, "word": "shop assistant", "offset": -0.5 },
+            "lean": {
+              "at": { "line": 2, "word": "may I follow", "offset": -0.3 },
+              "until": {
+                "line": 2,
+                "word": "Most people say no",
+                "offset": 0.3
+              }
+            },
+            "shake": { "line": 2, "word": "Most people say no", "offset": 0 },
+            "say": {
+              "text": "may I follow you to the\nother shops today?",
+              "at": { "line": 2, "word": "may I follow", "offset": -0.3 },
+              "x": 48,
+              "y": 125,
+              "size": 30
+            }
+          },
+          {
+            "type": "slam",
+            "text": "NO, THANKS",
+            "size": 56,
+            "w": 360,
+            "color": "alarm",
+            "rotate": -8,
+            "x": 640,
+            "y": 420,
+            "in": { "line": 2, "word": "Most people say no", "offset": -0.2 }
+          },
+          {
+            "type": "stat",
+            "value": 41,
+            "from": 0,
+            "suffix": "%",
+            "label": "ALLOW TRACKING · most people say no",
+            "labelColor": "#9beeff",
+            "note": "Glimpse iPhone users (illustrative)",
+            "size": 190,
+            "color": "cyan",
+            "x": 1010,
+            "y": 170,
+            "countDur": 1.2,
+            "in": { "line": 2, "word": "Most people say no", "offset": -0.4 }
+          },
+          {
+            "type": "cards",
+            "x": 960,
+            "y": 520,
+            "w": 780,
+            "h": 130,
+            "gap": 20,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "SIGNALS INSIDE GLIMPSE",
+                "sub": "what you like, follow and watch here",
+                "icon": "check",
+                "color": "money",
+                "at": { "line": 2, "word": "inside its own", "offset": -0.3 }
+              },
+              {
+                "title": "ADS THAT MATCH THE POST",
+                "sub": "a hiking photo → a boots ad",
+                "icon": "check",
+                "color": "money",
+                "at": { "line": 2, "word": "match the post", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like a shop assistant who wants to tag along",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 130,
+            "y": 760,
+            "in": { "line": 2, "word": "shop assistant", "offset": 0 }
+          }
+        ]
+      },
+      "sfx": [
+        [0.85, "whoosh", 0.35],
+        [3.75, "stamp", 0.6],
+        [7.12, "pop", 0.55],
+        [11.45, "pop", 0.4],
+        [14.8, "impact", 0.85],
+        [18.6, "pop", 0.4],
+        [23.6, "bell", 0.45]
+      ]
+    },
+    {
+      "id": "s09",
+      "slug": "creators",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And there's one group the whole feed depends on. Creators."
+        },
+        {
+          "text": "Without them there's nothing to rank and nothing to show ads next to. So Glimpse shares the money. YouTube famously gives creators fifty five percent of the ad revenue on long videos, and Glimpse matched it on Reels."
+        },
+        {
+          "text": "It's like a market that shares its takings with the best street performers, because they're why the crowd came. Payouts arrive monthly, after tax forms and fraud checks."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 400,
+              "w": 1000,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 15,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "CREATORS",
+            "size": 150,
+            "color": "paper",
+            "x": 0,
+            "y": 120,
+            "in": { "line": 0, "word": "Creators.", "offset": -0.4 },
+            "enter": "slam",
+            "out": { "line": 1, "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 190,
+            "y": 300,
+            "w": 290,
+            "h": 260,
+            "gap": 22,
+            "cols": 5,
+            "titleColor": "paper",
+            "letterSize": 100,
+            "out": { "line": 1, "offset": -0.3 },
+            "items": [
+              {
+                "title": "RAVI",
+                "kicker": "COOK",
+                "letter": "RA",
+                "color": "#ff9f43",
+                "at": { "line": 0, "word": "Creators.", "offset": 0 }
+              },
+              {
+                "title": "LEAH",
+                "kicker": "DANCER",
+                "letter": "LE",
+                "color": "#ff5c8a",
+                "at": { "line": 0, "word": "Creators.", "offset": 0.2 }
+              },
+              {
+                "title": "SAM",
+                "kicker": "TRAVELLER",
+                "letter": "SA",
+                "color": "#4f8cff",
+                "at": { "line": 0, "word": "Creators.", "offset": 0.4 }
+              },
+              {
+                "title": "MO",
+                "kicker": "COMEDIAN",
+                "letter": "MO",
+                "color": "#a78bff",
+                "at": { "line": 0, "word": "Creators.", "offset": 0.6 }
+              },
+              {
+                "title": "JI",
+                "kicker": "ARTIST",
+                "letter": "JI",
+                "color": "#2fd1a5",
+                "at": { "line": 0, "word": "Creators.", "offset": 0.8 }
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "THE PEOPLE WHO MAKE THE POSTS",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 650,
+            "in": { "line": 0, "word": "Creators.", "offset": 1 },
+            "out": { "line": 1, "offset": -0.3 }
+          },
+          {
+            "type": "app-phone",
+            "screen": "wire",
+            "scale": 0.65,
+            "x": 150,
+            "y": 130,
+            "in": { "line": 1, "word": "Without them", "offset": -0.3 },
+            "out": { "line": 1, "word": "shares the money", "offset": -0.4 }
+          },
+          {
+            "type": "title",
+            "text": "WITHOUT THEM",
+            "size": 90,
+            "color": "alarm",
+            "align": "left",
+            "x": 760,
+            "y": 150,
+            "in": { "line": 1, "word": "Without them", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 1, "word": "shares the money", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "nothing to rank",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 760,
+            "y": 290,
+            "dot": true,
+            "font": "sans",
+            "in": { "line": 1, "word": "nothing to rank", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "shares the money", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "nothing to show ads next to",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 760,
+            "y": 370,
+            "dot": true,
+            "font": "sans",
+            "in": { "line": 1, "word": "ads next to", "offset": -0.4 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "shares the money", "offset": -0.4 }
+          },
+          {
+            "type": "feed",
+            "x": 150,
+            "y": 140,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Ravi · cook",
+                "at": { "line": 1, "word": "shares the money", "offset": -0.2 },
+                "ini": "RA",
+                "col": "#ff9f43",
+                "meta": "2 h",
+                "likes": "1.2k",
+                "seed": 30,
+                "score": "0.91"
+              },
+              {
+                "kind": "post",
+                "name": "Leah · dance",
+                "at": { "line": 1, "word": "shares the money", "offset": 0 },
+                "ini": "LE",
+                "col": "#ff5c8a",
+                "meta": "3 h",
+                "likes": "1.9k",
+                "seed": 33,
+                "score": "0.84"
+              },
+              {
+                "kind": "post",
+                "name": "Sam · travel",
+                "at": { "line": 1, "word": "shares the money", "offset": 0.2 },
+                "ini": "SA",
+                "col": "#4f8cff",
+                "meta": "4 h",
+                "likes": "2.6k",
+                "seed": 36,
+                "score": "0.77"
+              },
+              {
+                "kind": "ad",
+                "name": "Coffee co.",
+                "at": { "line": 1, "word": "shares the money", "offset": 0.4 },
+                "ini": "CO",
+                "col": "#ffc857",
+                "seed": 39,
+                "likes": "Shop now"
+              },
+              {
+                "kind": "post",
+                "name": "Mo · comedy",
+                "at": { "line": 1, "word": "shares the money", "offset": 0.6 },
+                "ini": "MO",
+                "col": "#a78bff",
+                "meta": "6 h",
+                "likes": "4.0k",
+                "seed": 42,
+                "score": "0.69"
+              }
+            ],
+            "scale": 0.86,
+            "pitch": 125,
+            "in": { "line": 1, "word": "shares the money", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "YouTube · creators get 55% of ad revenue on long videos",
+            "style": "pill",
+            "color": "paper",
+            "size": 22,
+            "font": "sans",
+            "x": 880,
+            "y": 150,
+            "in": { "line": 1, "word": "YouTube", "offset": -0.3 },
+            "enter": "left",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "stat",
+            "value": 55,
+            "from": 0,
+            "suffix": "%",
+            "label": "TO THE CREATOR",
+            "labelColor": "#7be9b8",
+            "size": 230,
+            "color": "money",
+            "x": 900,
+            "y": 280,
+            "countDur": 1.3,
+            "in": { "line": 1, "word": "fifty five", "offset": -0.3 },
+            "pulse": { "line": 1, "word": "fifty five", "offset": 0.8 },
+            "pulseColor": "#34d399",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "GLIMPSE MATCHED IT ON REELS",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 900,
+            "y": 660,
+            "icon": "stream",
+            "in": { "line": 1, "word": "matched it on Reels", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "LIKE A MARKET SQUARE",
+            "color": "#9aa0b2",
+            "x": 140,
+            "y": 130,
+            "in": { "line": 2, "word": "a market", "offset": -0.3 }
+          },
+          {
+            "type": "icon-grid",
+            "items": [
+              { "name": "STALL", "icon": "store", "x": 140, "y": 220 },
+              { "name": "STALL", "icon": "store", "x": 340, "y": 220 },
+              { "name": "STALL", "icon": "store", "x": 540, "y": 220 },
+              { "name": "STALL", "icon": "store", "x": 740, "y": 220 }
+            ],
+            "in": { "line": 2, "word": "a market", "offset": -0.2 }
+          },
+          {
+            "type": "figure",
+            "variant": "performer",
+            "x": 150,
+            "y": 440,
+            "scale": 0.8,
+            "in": { "line": 2, "word": "street performers", "offset": -0.3 },
+            "crowdAt": {
+              "line": 2,
+              "word": "street performers",
+              "offset": -0.5
+            },
+            "crowd": 26,
+            "till": { "line": 2, "word": "shares its takings" }
+          },
+          {
+            "type": "cards",
+            "x": 1010,
+            "y": 200,
+            "w": 700,
+            "h": 420,
+            "gap": 18,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "CREATOR PAYOUT",
+                "kicker": "REELS · AD SHARE",
+                "sub": "paid monthly",
+                "icon": "money",
+                "color": "money",
+                "at": { "line": 2, "word": "a market", "offset": 0 }
+              }
+            ]
+          },
+          {
+            "type": "checklist",
+            "title": "EVERY MONTH",
+            "color": "money",
+            "w": 600,
+            "x": 1060,
+            "y": 380,
+            "in": { "line": 2, "word": "a market", "offset": 0.3 },
+            "items": [
+              {
+                "text": "MONTHLY · every month",
+                "at": { "line": 2, "word": "monthly", "offset": -0.2 }
+              },
+              {
+                "text": "TAX FORM · on file",
+                "at": { "line": 2, "word": "tax forms", "offset": -0.2 }
+              },
+              {
+                "text": "FRAUD CHECK · real views only",
+                "at": { "line": 2, "word": "fraud checks", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "they are why the crowd came",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 140,
+            "y": 790,
+            "in": { "line": 2, "word": "why the crowd", "offset": 0 }
+          }
+        ]
+      },
+      "sfx": [
+        [3, "pop", 0.5],
+        [5.1, "swoosh-down", 0.4],
+        [8.3, "whoosh", 0.35],
+        [11.85, "cash", 0.8],
+        [14.45, "pop", 0.45],
+        [17.6, "pop", 0.35],
+        [23, "bell", 0.45]
+      ]
+    },
+    {
+      "id": "s10",
+      "slug": "abtest",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how do you know any of this actually works? You don't guess. You test."
+        },
+        {
+          "text": "An A B test shows one group the old version and a small random group the new one, then compares them. Like a bakery trying two shop windows, and counting who walks in.",
+          "say": "An Eh B test shows one group the old version and a small random group the new one, then compares them. Like a bakery trying two shop windows, and counting who walks in."
+        },
+        {
+          "text": "But one number is never enough. When Glimpse tested an ad after every third post, revenue went up, and so did people leaving. The test failed, and every test now watches its guardrails."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 16,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "DOES ANY OF THIS ACTUALLY WORK?",
+            "color": "#9aa0b2",
+            "x": 250,
+            "y": 260,
+            "in": 0.4,
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "Don’t guess.",
+            "font": "serif",
+            "size": 190,
+            "color": "paper",
+            "x": 250,
+            "y": 320,
+            "w": 1300,
+            "in": { "line": 0, "word": "You don't guess", "offset": -0.6 },
+            "enter": "rise",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "You test.",
+            "font": "serif",
+            "size": 120,
+            "color": "cyan",
+            "x": 250,
+            "y": 560,
+            "w": 1300,
+            "in": { "line": 0, "word": "You test", "offset": -0.2 },
+            "enter": "rise",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "ab-split",
+            "x": 100,
+            "y": 150,
+            "in": { "line": 1, "word": "one group", "offset": -0.8 },
+            "out": { "line": 2, "offset": -0.3 },
+            "shopsAt": { "line": 1, "word": "one group", "offset": -0.2 },
+            "awningAt": { "line": 1, "word": "bakery", "offset": -0.3 },
+            "goodsAt": { "line": 1, "word": "two shop", "offset": -0.3 },
+            "flip": { "line": 1, "word": "small random", "offset": 0 },
+            "walk": { "line": 1, "word": "small random", "offset": 0.2 },
+            "cmp": { "line": 1, "word": "compares", "offset": -0.3 },
+            "rates": [9.7, 11]
+          },
+          {
+            "type": "badge",
+            "text": "RANDOM COIN",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 960,
+            "y": 130,
+            "anchor": "center",
+            "in": { "line": 1, "word": "small random", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "A  old version · most people",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "font": "sans",
+            "x": 220,
+            "y": 345,
+            "in": { "line": 1, "word": "one group", "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "B  new · small random group",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "font": "sans",
+            "x": 1180,
+            "y": 345,
+            "in": { "line": 1, "word": "small random", "offset": 0 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "text",
+            "text": "like a bakery trying two shop windows",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 1050,
+            "y": 300,
+            "in": { "line": 1, "word": "bakery", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 130,
+            "y": 200,
+            "w": 760,
+            "h": 420,
+            "gap": 18,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "AN AD EVERY 3RD POST",
+                "kicker": "EXPERIMENT · GROUP B",
+                "icon": "funnel",
+                "color": "paper",
+                "at": { "line": 2, "word": "third", "offset": -0.5 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REVENUE ↑ +8%",
+            "style": "pill",
+            "color": "money",
+            "size": 28,
+            "x": 170,
+            "y": 440,
+            "icon": "money",
+            "in": { "line": 2, "word": "revenue went up", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "PEOPLE LEAVING ↑ +5%",
+            "style": "pill",
+            "color": "alarm",
+            "size": 28,
+            "x": 170,
+            "y": 520,
+            "icon": "exit",
+            "in": { "line": 2, "word": "people leaving", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "slam",
+            "text": "TEST FAILED",
+            "size": 130,
+            "w": 640,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 180,
+            "y": 380,
+            "in": { "line": 2, "word": "test failed", "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 960,
+            "y": 200,
+            "w": 800,
+            "h": 480,
+            "gap": 18,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "GUARDRAILS",
+                "kicker": "WATCHED IN EVERY TEST",
+                "icon": "shield",
+                "color": "cyan",
+                "at": { "line": 2, "word": "every test now", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "value": 20,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "x": 1030,
+            "y": 400,
+            "in": { "line": 2, "word": "guardrails", "offset": -0.3 },
+            "label": "REPORTS",
+            "labelSize": 34
+          },
+          {
+            "type": "gauge",
+            "value": 25,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "x": 1270,
+            "y": 400,
+            "in": { "line": 2, "word": "guardrails", "offset": -0.1 },
+            "label": "PEOPLE LEAVING",
+            "labelSize": 34
+          },
+          {
+            "type": "gauge",
+            "value": 18,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "x": 1510,
+            "y": 400,
+            "in": { "line": 2, "word": "guardrails", "offset": 0.1 },
+            "label": "TIME WELL SPENT",
+            "labelSize": 34
+          },
+          {
+            "type": "text",
+            "text": "like a smoke alarm on every experiment",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 960,
+            "y": 740,
+            "in": { "line": 2, "word": "guardrails", "offset": 0.6 }
+          }
+        ]
+      },
+      "sfx": [
+        [3.55, "pop", 0.5],
+        [6.9, "flip", 0.45],
+        [9.9, "whoosh", 0.3],
+        [12.7, "bell", 0.4],
+        [16.7, "pop", 0.4],
+        [20.45, "stamp", 0.9],
+        [22.9, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s11",
+      "slug": "trap",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "That's the trap every feed faces. If you only reward time spent, the feed learns to keep people scrolling, not to make them glad they came."
+        },
+        {
+          "text": "So the team gave the feed a second goal. Short surveys asking, was this worth your time? And a gentle message when you've seen everything new."
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.6 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "alarm",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 17,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "scale": 0.7,
+            "live": true,
+            "x": 200,
+            "y": 110,
+            "in": 0.3,
+            "enter": "rise",
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "title",
+            "text": "THE TRAP",
+            "size": 140,
+            "color": "alarm",
+            "align": "left",
+            "x": 780,
+            "y": 150,
+            "in": { "line": 0, "word": "trap", "offset": -0.3 },
+            "enter": "slam",
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "people",
+            "count": 1,
+            "cols": 1,
+            "size": 260,
+            "mood": "smile",
+            "x": 800,
+            "y": 340,
+            "in": { "line": 0, "word": "time spent", "offset": -0.3 },
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "TIME SPENT ↑",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1150,
+            "y": 400,
+            "icon": "stopwatch",
+            "in": { "line": 0, "word": "time spent", "offset": 0 },
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "KEEP THEM SCROLLING",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1150,
+            "y": 480,
+            "in": {
+              "line": 0,
+              "word": "keep people scrolling",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "GLAD THEY CAME?",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1150,
+            "y": 560,
+            "dot": true,
+            "in": { "line": 0, "word": "glad they came", "offset": -0.4 },
+            "enter": "slam",
+            "out": { "line": 0, "word": "glad they came", "offset": 0.2 }
+          },
+          {
+            "type": "cards",
+            "x": 140,
+            "y": 120,
+            "w": 440,
+            "h": 330,
+            "gap": 20,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "TIME SPENT",
+                "kicker": "GOAL 1",
+                "sub": "how long you stayed",
+                "color": "cyan",
+                "at": { "line": 1, "word": "second goal", "offset": -1.2 }
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "value": 70,
+            "r": 80,
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "x": 290,
+            "y": 270,
+            "in": { "line": 1, "word": "second goal", "offset": -1 }
+          },
+          {
+            "type": "cards",
+            "x": 620,
+            "y": 120,
+            "w": 440,
+            "h": 330,
+            "gap": 20,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "WORTH YOUR TIME?",
+                "kicker": "GOAL 2 · NEW",
+                "sub": "what you tell us",
+                "color": "money",
+                "at": { "line": 1, "word": "second goal", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "value": 85,
+            "r": 80,
+            "showValue": false,
+            "start": 10,
+            "from": " ",
+            "to": " ",
+            "x": 770,
+            "y": 270,
+            "in": { "line": 1, "word": "second goal", "offset": 0 }
+          },
+          {
+            "type": "survey",
+            "x": 140,
+            "y": 520,
+            "w": 820,
+            "question": "Was this worth your time?",
+            "sub": "a short survey · one tap",
+            "in": { "line": 1, "word": "Short surveys", "offset": -0.3 },
+            "picks": [
+              {
+                "at": { "line": 1, "word": "worth your time", "offset": 0.5 },
+                "face": 2
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1100,
+            "y": 280,
+            "w": 700,
+            "h": 280,
+            "gap": 20,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "THAT'S EVERYTHING NEW",
+                "sub": "you have seen all new posts from the last 2 days",
+                "icon": "check",
+                "color": "money",
+                "at": { "line": 1, "word": "gentle message", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like a waiter saying “that was the last course”",
+            "font": "hand",
+            "size": 30,
+            "color": "#ffc857",
+            "x": 1080,
+            "y": 640,
+            "in": { "line": 1, "word": "everything new", "offset": -0.2 },
+            "w": 700
+          }
+        ]
+      },
+      "sfx": [
+        [1.1, "impact", 0.55],
+        [3.5, "pop", 0.4],
+        [10.4, "pop", 0.45],
+        [13.4, "pop", 0.4],
+        [15.95, "bell", 0.6]
+      ]
+    },
+    {
+      "id": "s12",
+      "slug": "result",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Three months later, the ranked feed, the ads, and the creators were all working together."
+        },
+        {
+          "text": "Monthly revenue passed one point one five million dollars. For the first time, Glimpse earned more than it spent.",
+          "say": "Monthly revenue passed one point one five million dollars. For the first time, Glimpse earned more than it spent."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 18,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "badge",
+            "text": "3 MONTHS LATER",
+            "style": "pill",
+            "color": "paper",
+            "size": 22,
+            "x": 960,
+            "y": 150,
+            "anchor": "center",
+            "icon": "calendar",
+            "in": { "line": 0, "word": "Three months", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.5 }
+          },
+          {
+            "type": "cards",
+            "x": 330,
+            "y": 260,
+            "w": 400,
+            "h": 240,
+            "gap": 30,
+            "cols": 3,
+            "titleColor": "paper",
+            "tone": [
+              {
+                "at": { "line": 0, "word": "working together", "offset": 0 },
+                "color": "money"
+              }
+            ],
+            "out": { "line": 1, "offset": -0.5 },
+            "items": [
+              {
+                "title": "RANKED FEED",
+                "icon": "stream",
+                "color": "cyan",
+                "at": { "line": 0, "word": "ranked feed", "offset": -0.3 }
+              },
+              {
+                "title": "ADS",
+                "icon": "money",
+                "color": "gold",
+                "at": { "line": 0, "word": "the ads", "offset": -0.3 }
+              },
+              {
+                "title": "CREATORS",
+                "icon": "star",
+                "color": "violet",
+                "at": { "line": 0, "word": "the creators", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "progress",
+            "x": 150,
+            "y": 190,
+            "w": 1620,
+            "h": 60,
+            "max": 1300000,
+            "value": 790000,
+            "label": "COSTS · PER MONTH",
+            "prefix": "$",
+            "show": "header",
+            "color": "alarm",
+            "in": { "line": 1, "word": "Monthly revenue", "offset": -0.4 },
+            "pair": {
+              "label": "REVENUE · PER MONTH",
+              "value": 1150000,
+              "until": { "line": 1, "word": "dollars", "offset": 0.3 },
+              "color": "money",
+              "in": { "line": 1, "word": "Monthly revenue", "offset": -0.2 },
+              "from": 210000,
+              "marks": [{ "value": 790000, "label": "COSTS", "color": "alarm" }]
+            }
+          },
+          {
+            "type": "slam",
+            "text": "PROFITABLE",
+            "size": 120,
+            "w": 620,
+            "color": "money",
+            "rotate": -4,
+            "x": 1050,
+            "y": 680,
+            "in": { "line": 1, "word": "For the first", "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "+$360,000 A MONTH TO SPARE",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 1250,
+            "y": 610,
+            "in": { "line": 1, "word": "more than it spent", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A SHOP",
+            "text": "whose till finally beats the rent",
+            "color": "gold",
+            "w": 700,
+            "x": 150,
+            "y": 640,
+            "in": { "line": 1, "word": "more than it spent", "offset": 0 }
+          }
+        ]
+      },
+      "sfx": [
+        [1.85, "pop", 0.45],
+        [4.55, "pop", 0.5],
+        [7.04, "impact", 0.75],
+        [11.71, "stamp", 0.65]
+      ]
+    },
+    {
+      "id": "s13",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how did Instagram do it? In 2016, it said people were missing about seventy percent of the posts in their feed.",
+          "say": "So how did Instagram do it? In twenty sixteen, it said people were missing about seventy percent of the posts in their feed."
+        },
+        {
+          "text": "So it switched from newest first to a ranked feed, and later said people were seeing about ninety percent of their friends' posts."
+        },
+        {
+          "text": "Then it added balance. You're all caught up, in 2018, and in 2022, the option to go back to newest first with the Following feed.",
+          "say": "Then it added balance. You're all caught up, in twenty eighteen, and in twenty twenty two, the option to go back to newest first with the Following feed."
+        }
+      ],
+      "mood": { "level": 1, "progression": "warm", "pad": 0.55 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": -200,
+              "w": 1200,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 19,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "size": 110,
+            "color": "paper",
+            "x": 0,
+            "y": 100,
+            "in": 0.35,
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "REAL STORY · PUBLIC SOURCES",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 960,
+            "y": 250,
+            "anchor": "center",
+            "dot": true,
+            "in": 0.6
+          },
+          {
+            "type": "kicker",
+            "label": "NEWEST FIRST",
+            "color": "cyan",
+            "x": 150,
+            "y": 320,
+            "in": 0.8,
+            "out": { "line": 1, "word": "switched", "offset": -0.1 }
+          },
+          {
+            "type": "feed",
+            "x": 150,
+            "y": 370,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Anna",
+                "at": 0.9,
+                "ini": "AN",
+                "col": "#4f8cff",
+                "meta": "1 min",
+                "likes": "12",
+                "seed": 30
+              },
+              {
+                "kind": "post",
+                "name": "Luis",
+                "at": 1.05,
+                "ini": "LU",
+                "col": "#ff9f43",
+                "meta": "2 min",
+                "likes": "9",
+                "seed": 33
+              },
+              {
+                "kind": "post",
+                "name": "Bea",
+                "at": 1.2,
+                "ini": "BE",
+                "col": "#7be07b",
+                "meta": "4 min",
+                "likes": "31",
+                "seed": 36
+              },
+              {
+                "kind": "post",
+                "name": "Tom",
+                "at": 1.35,
+                "ini": "TO",
+                "col": "#ff5c8a",
+                "meta": "6 min",
+                "likes": "5",
+                "seed": 39
+              }
+            ],
+            "scale": 0.95,
+            "pitch": 105,
+            "out": { "line": 1, "word": "switched", "offset": -0.1 }
+          },
+          {
+            "type": "kicker",
+            "label": "RANKED",
+            "color": "cyan",
+            "x": 150,
+            "y": 320,
+            "in": { "line": 1, "word": "switched", "offset": 0 }
+          },
+          {
+            "type": "feed",
+            "x": 150,
+            "y": 370,
+            "posts": [
+              {
+                "kind": "post",
+                "name": "Maya",
+                "at": { "line": 1, "word": "ranked feed", "offset": -0.2 },
+                "ini": "MA",
+                "col": "#a78bff",
+                "meta": "friend",
+                "likes": "92",
+                "seed": 30,
+                "score": "0.92"
+              },
+              {
+                "kind": "post",
+                "name": "Bea",
+                "at": { "line": 1, "word": "ranked feed", "offset": -0.1 },
+                "ini": "BE",
+                "col": "#7be07b",
+                "meta": "friend",
+                "likes": "31",
+                "seed": 33,
+                "score": "0.88"
+              },
+              {
+                "kind": "post",
+                "name": "Okan",
+                "at": { "line": 1, "word": "ranked feed", "offset": 0 },
+                "ini": "OK",
+                "col": "#2fd1c5",
+                "meta": "friend",
+                "likes": "48",
+                "seed": 36,
+                "score": "0.81"
+              },
+              {
+                "kind": "post",
+                "name": "Chris",
+                "at": { "line": 1, "word": "ranked feed", "offset": 0.1 },
+                "ini": "CH",
+                "col": "#ffc857",
+                "meta": "friend",
+                "likes": "22",
+                "seed": 39,
+                "score": "0.64"
+              }
+            ],
+            "scale": 0.95,
+            "pitch": 105,
+            "in": { "line": 1, "word": "switched", "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "INSTAGRAM · MARCH 2016",
+            "style": "pill",
+            "color": "paper",
+            "size": 22,
+            "x": 900,
+            "y": 330,
+            "in": { "line": 0, "word": "Instagram", "offset": -0.2 },
+            "out": { "line": 1, "word": "switched", "offset": -0.1 }
+          },
+          {
+            "type": "stat",
+            "value": 70,
+            "from": 0,
+            "suffix": "%",
+            "label": "OF POSTS MISSED",
+            "labelColor": "#ff9aa4",
+            "size": 190,
+            "color": "alarm",
+            "x": 900,
+            "y": 400,
+            "countDur": 1.4,
+            "in": { "line": 0, "word": "seventy", "offset": -0.4 },
+            "pulse": { "line": 0, "word": "posts in their", "offset": 0 },
+            "pulseColor": "#ff4d5e",
+            "out": { "line": 1, "word": "switched", "offset": -0.1 }
+          },
+          {
+            "type": "toggle",
+            "label": "Ranked feed",
+            "sub": "was: newest first",
+            "style": "card",
+            "w": 520,
+            "size": 30,
+            "color": "cyan",
+            "on": false,
+            "flips": [{ "line": 1, "word": "ranked feed", "offset": -0.3 }],
+            "x": 900,
+            "y": 330,
+            "in": { "line": 1, "word": "switched", "offset": -0.2 },
+            "enter": "rise",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "stat",
+            "value": 90,
+            "from": 30,
+            "prefix": "~",
+            "suffix": "%",
+            "label": "OF FRIENDS' POSTS SEEN",
+            "labelColor": "#9beeff",
+            "size": 190,
+            "color": "cyan",
+            "x": 900,
+            "y": 470,
+            "countDur": 1.4,
+            "in": { "line": 1, "word": "ninety", "offset": -0.4 },
+            "pulse": { "line": 1, "word": "friends", "offset": 0.4 },
+            "pulseColor": "#22d3ee",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "timeline",
+            "w": 900,
+            "x": 900,
+            "y": 400,
+            "color": "gold",
+            "stops": [
+              {
+                "label": "2016",
+                "pos": 0.05,
+                "at": { "line": 2, "offset": -0.2 }
+              },
+              {
+                "label": "2018",
+                "pos": 0.5,
+                "at": { "line": 2, "word": "in 2018", "offset": -0.3 }
+              },
+              {
+                "label": "2022",
+                "pos": 0.95,
+                "at": { "line": 2, "word": "in 2022", "offset": -0.3 }
+              }
+            ],
+            "in": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 900,
+            "y": 500,
+            "w": 290,
+            "h": 260,
+            "gap": 20,
+            "cols": 3,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "RANKED FEED",
+                "kicker": "MID-2016",
+                "icon": "stream",
+                "color": "cyan",
+                "at": { "line": 2, "offset": -0.1 }
+              },
+              {
+                "title": "ALL CAUGHT UP",
+                "kicker": "JULY 2018",
+                "icon": "check",
+                "color": "money",
+                "at": { "line": 2, "word": "caught up", "offset": -0.3 }
+              },
+              {
+                "title": "FOLLOWING FEED",
+                "kicker": "MARCH 2022",
+                "sub": "Following · Favorites",
+                "icon": "update",
+                "color": "gold",
+                "at": { "line": 2, "word": "in 2022", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Balance: a last page, and a way back to time order",
+            "font": "serif",
+            "size": 34,
+            "color": "#e6e8f0",
+            "x": 900,
+            "y": 800,
+            "w": 1000,
+            "in": { "line": 2, "word": "balance", "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "SOURCES: INSTAGRAM, MAR 2016 · JUL 2018 · MAR 2022",
+            "font": "mono",
+            "size": 15,
+            "color": "#6d7386",
+            "x": 900,
+            "y": 860,
+            "in": 0.8
+          }
+        ]
+      },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [2.06, "pop", 0.45],
+        [4.5, "pop", 0.5],
+        [9.22, "whoosh", 0.4],
+        [11.8, "bell", 0.45],
+        [16.4, "bell", 0.45],
+        [21.35, "pop", 0.45]
+      ]
+    },
+    {
+      "id": "s14",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        { "text": "So the iceberg gets its eighth layer of armour. The lens." },
+        {
+          "text": "Signals, ranking, a fair auction, real consent, and a test behind every change."
+        }
+      ],
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 700,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": { "at": 0.3, "color": "pink" },
+            "layer": "world",
+            "eye": { "at": 0.4 },
+            "twin": { "at": 0.5, "label": "E03 · THE TWIN" },
+            "meter": { "at": 0.6, "value": "2.5¢" },
+            "core": { "at": 0.6, "ring": true },
+            "lens": {
+              "at": { "line": 0, "word": "The lens", "offset": -0.4 },
+              "label": "FEED",
+              "caption": "SIGNALS · RANKING · AUCTION · CONSENT · TESTS",
+              "signals": ["stream", "order", "gavel", "check", "scales"]
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4,
+            "layer": "world"
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E08",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 1140,
+            "y": 140,
+            "in": { "line": 0, "word": "eighth", "offset": -0.2 }
+          },
+          {
+            "type": "title",
+            "text": "THE LENS",
+            "size": 68,
+            "color": "paper",
+            "align": "left",
+            "x": 1370,
+            "y": 128,
+            "w": 450,
+            "in": { "line": 0, "word": "The lens", "offset": -0.3 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "SIGNALS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1400,
+            "y": 280,
+            "icon": "stream",
+            "in": { "line": 1, "word": "Signals", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "RANKING",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1400,
+            "y": 350,
+            "icon": "order",
+            "in": { "line": 1, "word": "ranking", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "A FAIR AUCTION",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1400,
+            "y": 420,
+            "icon": "scales",
+            "in": { "line": 1, "word": "a fair auction", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "REAL CONSENT",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1400,
+            "y": 490,
+            "icon": "shield",
+            "in": { "line": 1, "word": "real consent", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "A TEST FOR EVERY CHANGE",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 1400,
+            "y": 560,
+            "icon": "toggle",
+            "in": { "line": 1, "word": "a test", "offset": -0.1 },
+            "enter": "left",
+            "pulse": { "line": 1, "word": "behind every change", "offset": 0 },
+            "pulseColor": "#a78bfa"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A SHOP WINDOW",
+            "text": "it picks what you see first",
+            "color": "gold",
+            "w": 440,
+            "x": 1400,
+            "y": 700,
+            "overlay": true,
+            "in": { "line": 1, "word": "behind every change", "offset": 0.3 }
+          }
+        ],
+        "cameraAnchor": [584, 600]
+      },
+      "sfx": [
+        [2.05, "pop", 0.4],
+        [3.97, "impact", 0.75],
+        [5.53, "pop", 0.4],
+        [7.74, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s15",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. Rank the feed for time spent, more ads and more money now, or for what people say they value, even if the money comes slower?"
+        },
+        { "text": "Tell me in the comments, and tell me why." }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.5 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 20,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 116,
+            "in": { "line": 0, "word": "Your call", "offset": -0.15 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "WHAT SHOULD THE FEED REWARD?",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 960,
+            "y": 290,
+            "anchor": "center",
+            "dot": true,
+            "in": { "line": 0, "word": "Rank the feed", "offset": -0.2 }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "money now", "offset": 0 }],
+            "pulseColor": "#ffc857",
+            "items": [
+              {
+                "title": "TIME SPENT",
+                "sub": "more ads, more money now",
+                "letter": "A",
+                "color": "#d97706",
+                "at": { "line": 0, "word": "time spent", "offset": -0.35 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "stopwatch",
+            "color": "gold",
+            "size": 22,
+            "x": 290,
+            "y": 500,
+            "in": { "line": 0, "word": "more ads", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Every 3rd post",
+            "style": "pill",
+            "color": "gold",
+            "size": 16,
+            "font": "sans",
+            "x": 420,
+            "y": 500,
+            "in": { "line": 0, "word": "more ads", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Autoplay next",
+            "style": "pill",
+            "color": "gold",
+            "size": 16,
+            "font": "sans",
+            "x": 420,
+            "y": 550,
+            "in": { "line": 0, "word": "more ads", "offset": 0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "counter",
+            "label": "MINUTES A DAY",
+            "value": 42,
+            "to": 64,
+            "countDur": 1.8,
+            "color": "gold",
+            "x": 560,
+            "y": 620,
+            "in": { "line": 0, "word": "money now", "offset": -0.3 }
+          },
+          {
+            "type": "text",
+            "text": "Like a sweet shop: quick sales today",
+            "font": "serif",
+            "size": 26,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": { "line": 0, "word": "money now", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 515,
+            "in": { "line": 0, "word": "or for what", "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "money comes slower", "offset": 0 }],
+            "pulseColor": "#34d399",
+            "items": [
+              {
+                "title": "WHAT PEOPLE VALUE",
+                "sub": "money comes slower",
+                "letter": "B",
+                "color": "#2fa56b",
+                "at": { "line": 0, "word": "or for what", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "ekg",
+            "w": 200,
+            "h": 100,
+            "color": "money",
+            "bpm": 70,
+            "x": 1050,
+            "y": 520,
+            "in": { "line": 0, "word": "they value", "offset": -0.2 }
+          },
+          {
+            "type": "people",
+            "count": 3,
+            "cols": 3,
+            "size": 54,
+            "moods": ["neutral", "smile", "smile"],
+            "x": 1290,
+            "y": 520,
+            "in": { "line": 0, "word": "they value", "offset": 0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "REVENUE · SLOWER",
+            "style": "pill",
+            "color": "money",
+            "size": 16,
+            "x": 1290,
+            "y": 620,
+            "in": { "line": 0, "word": "money comes slower", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like a good restaurant: people come back",
+            "font": "serif",
+            "size": 26,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": { "line": 0, "word": "money comes slower", "offset": 0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 810,
+            "in": { "line": 1, "word": "comments", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A, the servers need paying",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 816,
+            "in": { "line": 1, "word": "comments", "offset": 0.4 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  now, B later",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": { "line": 1, "word": "comments", "offset": 0.8 },
+            "out": { "line": 1, "word": "comments", "offset": 3.5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 0.8 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  glad people stay longer",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": { "line": 1, "word": "comments", "offset": 1.3 },
+            "out": { "line": 1, "word": "comments", "offset": 4 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 1.3 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  ads keep it free",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": { "line": 1, "word": "comments", "offset": 1.8 },
+            "out": { "line": 1, "word": "comments", "offset": 4.5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 1.8 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  trust compounds",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": { "line": 1, "word": "comments", "offset": 2.3 },
+            "out": { "line": 1, "word": "comments", "offset": 5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 2.3 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        [0.45, "impact", 0.55],
+        [2.17, "pop", 0.45],
+        [4.52, "pop", 0.45],
+        [5.95, "bell", 0.4],
+        [9.3, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s16",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "The next board meeting should have been a celebration. Profitable, growing, and creators were getting paid."
+        },
+        {
+          "text": "Then one investor leaned forward and asked the question every board was asking that year."
+        },
+        {
+          "text": "Everyone has an AI assistant now. Where is the AI?",
+          "say": "Everyone has an Eh I assistant now. Where is the Eh I?"
+        }
+      ],
+      "mood": { "level": 0, "progression": "dark", "pad": 0.8 },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1200,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 21,
+            "y": 120,
+            "in": 0,
+            "moves": [
+              { "at": 0, "opacity": 0.3, "dur": 0.05 },
+              {
+                "at": { "line": 2, "at": "end", "offset": 0 },
+                "opacity": 0.08,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 590,
+            "y": 380,
+            "w": 740,
+            "h": 300,
+            "items": [
+              {
+                "title": "BOARD MEETING",
+                "kicker": "MONTHLY $1,150,000",
+                "icon": "building",
+                "color": "gold",
+                "at": { "line": 0, "word": "board meeting", "offset": -0.3 }
+              }
+            ],
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ],
+            "out": { "line": 2, "at": "end", "offset": 0.25 }
+          },
+          {
+            "type": "badge",
+            "text": "AV",
+            "style": "circle",
+            "color": "#a2761f",
+            "size": 11,
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "in": { "line": 0, "word": "board meeting", "offset": 0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "pulse": { "line": 1, "word": "one investor", "offset": 0 },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "badge",
+            "text": "MJ",
+            "style": "circle",
+            "color": "#7b4fb8",
+            "size": 11,
+            "x": 600,
+            "y": 400,
+            "anchor": "center",
+            "in": { "line": 0, "word": "board meeting", "offset": 0.22 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "RS",
+            "style": "circle",
+            "color": "#2f6fb0",
+            "size": 11,
+            "x": 480,
+            "y": 520,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "board meeting",
+              "offset": 0.33999999999999997
+            },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "LT",
+            "style": "circle",
+            "color": "#2f9c80",
+            "size": 11,
+            "x": 540,
+            "y": 650,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "board meeting",
+              "offset": 0.45999999999999996
+            },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "KP",
+            "style": "circle",
+            "color": "#c2417a",
+            "size": 11,
+            "x": 1320,
+            "y": 400,
+            "anchor": "center",
+            "in": { "line": 0, "word": "board meeting", "offset": 0.58 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "DN",
+            "style": "circle",
+            "color": "#3f66b0",
+            "size": 11,
+            "x": 1440,
+            "y": 520,
+            "anchor": "center",
+            "in": { "line": 0, "word": "board meeting", "offset": 0.7 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "EW",
+            "style": "circle",
+            "color": "#7b3f9c",
+            "size": 11,
+            "x": 1380,
+            "y": 650,
+            "anchor": "center",
+            "in": { "line": 0, "word": "board meeting", "offset": 0.82 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.25 },
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.1 },
+                "opacity": 0.25,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "PROFITABLE ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 660,
+            "y": 560,
+            "in": { "line": 0, "word": "Profitable", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "GROWING ↑",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 860,
+            "y": 560,
+            "in": { "line": 0, "word": "growing", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "CREATORS PAID",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1040,
+            "y": 560,
+            "icon": "money",
+            "in": { "line": 0, "word": "creators", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": 0 }
+          },
+          {
+            "type": "quote",
+            "text": "Everyone has an AI assistant now.",
+            "by": "one investor",
+            "w": 900,
+            "size": 54,
+            "tail": "center",
+            "x": 510,
+            "y": 730,
+            "in": { "line": 2, "word": "Everyone", "offset": -0.2 },
+            "out": { "line": 2, "at": "end", "offset": 0 }
+          },
+          {
+            "type": "text",
+            "text": "Where is the AI?",
+            "font": "serif",
+            "size": 90,
+            "color": "paper",
+            "x": 960,
+            "y": 560,
+            "anchor": "center",
+            "w": 1000,
+            "align": "center",
+            "in": { "line": 2, "word": "Where", "offset": -0.2 },
+            "enter": "slam",
+            "overlay": true,
+            "out": { "line": 2, "at": "end", "offset": 0 }
+          },
+          {
+            "type": "cards",
+            "x": 490,
+            "y": 360,
+            "w": 940,
+            "h": 300,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "items": [{ "title": " ", "color": "alarm" }]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "in": { "line": 2, "at": "end", "offset": 0.3 }
+          },
+          {
+            "type": "title",
+            "text": "HEY GLIMPSE",
+            "size": 120,
+            "color": "gradient",
+            "x": 490,
+            "w": 940,
+            "y": 455,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "THURSDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": { "line": 2, "at": "end", "offset": 0.6 }
+          }
+        ]
+      },
+      "sfx": [
+        [0.98, "pop", 0.4],
+        [2.74, "bell", 0.4],
+        [4.77, "pop", 0.4],
+        [7.62, "whoosh", 0.45],
+        [9.61, "pop", 0.35],
+        [11.87, "pop", 0.45],
+        [14.91, "impact", 0.7]
+      ]
+    },
+    {
+      "id": "s17",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [{ "text": "Created by Mohit." }],
+      "sfx": []
+    }
+  ]
+}
