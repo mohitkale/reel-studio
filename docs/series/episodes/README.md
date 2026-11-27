@@ -3,20 +3,23 @@
 Sample series episodes, one JSON file each, ready to render with no scene code.
 The format is in [Series episodes](../../SERIES.md).
 
-| Episode                         | File                                                              | How it was made                                        |
-| ------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
-| S1E01 · The Napkin              | [glimpse-s1e01.json](../../../examples/series/glimpse-s1e01.json) | Rebuilt from the original, compared frame by frame     |
-| S1E02 · Three Apps              | [glimpse-s1e02.json](../../../examples/series/glimpse-s1e02.json) | Rebuilt from the original, compared frame by frame     |
-| S1E03 · The Engine Room         | [glimpse-s1e03.json](../../../examples/series/glimpse-s1e03.json) | Planned from its outline, checked by frames, previewed |
-| S1E04 · Who Are You?            | [glimpse-s1e04.json](glimpse-s1e04.json)                          | Rebuilt from the original; first pass, not rendered    |
-| S1E05 · Every Photo, Five Times | [glimpse-s1e05.json](glimpse-s1e05.json)                          | Rebuilt from the original; first pass, not rendered    |
-| S1E06 · Typing…                 | [glimpse-s1e06.json](glimpse-s1e06.json)                          | Rebuilt from the original; first pass, not rendered    |
-| S1E07 · Waiting for Apple       | [glimpse-s1e07.json](glimpse-s1e07.json)                          | Rebuilt from the original; first pass, not rendered    |
-| S1E08 · The 30% Question        | [glimpse-s1e08.json](glimpse-s1e08.json)                          | Rebuilt from the original; first pass, not rendered    |
-| Season 1 trailer                | [glimpse-s1-trailer.json](glimpse-s1-trailer.json)                | Rebuilt from the shipped v4 teaser; not rendered       |
+| Episode                              | File                                                              | How it was made                                        |
+| ------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------ |
+| S1E01 · The Napkin                   | [glimpse-s1e01.json](../../../examples/series/glimpse-s1e01.json) | Rebuilt from the original, compared frame by frame     |
+| S1E02 · Three Apps                   | [glimpse-s1e02.json](../../../examples/series/glimpse-s1e02.json) | Rebuilt from the original, compared frame by frame     |
+| S1E03 · The Engine Room              | [glimpse-s1e03.json](../../../examples/series/glimpse-s1e03.json) | Planned from its outline, checked by frames, previewed |
+| S1E04 · Who Are You?                 | [glimpse-s1e04.json](glimpse-s1e04.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E05 · Every Photo, Five Times      | [glimpse-s1e05.json](glimpse-s1e05.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E06 · Typing…                      | [glimpse-s1e06.json](glimpse-s1e06.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E07 · Waiting for Apple            | [glimpse-s1e07.json](glimpse-s1e07.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E08 · The 30% Question             | [glimpse-s1e08.json](glimpse-s1e08.json)                          | Rebuilt from the original; first pass, not rendered    |
+| Season 1 trailer                     | [glimpse-s1-trailer.json](glimpse-s1-trailer.json)                | Rebuilt from the shipped v4 teaser; not rendered       |
+| S2E01 · Refunds, Chargebacks & Fraud | [glimpse-s2e01.json](glimpse-s2e01.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E02 · 2:14 AM                      | [glimpse-s2e02.json](glimpse-s2e02.json)                          | Rebuilt from the original; first pass, not rendered    |
+| Season 2 trailer                     | [glimpse-s2-trailer.json](glimpse-s2-trailer.json)                | Rebuilt from the original; not rendered                |
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
-the **Series** page. Season 1 is complete. Season 2 (S2E01 to S2E12) and its trailer are not converted yet.
+the **Series** page. Season 1 is complete. Season 2 has S2E01, S2E02 and its trailer; S2E03 to S2E12 are not converted yet.
 
 ## Render one
 
@@ -80,3 +83,23 @@ biggest first:
 - At 02:14 (s07) the city windows do not turn red or black out, and the red alarm glow is missing.
 - The opening x-ray wipe is a cross-fade; the closing logo animation is simplified.
 - The two dead stops (before the drop, after the 2:14 cut) are only partly silent.
+
+## S2E01 known gaps
+
+- The sting lacks the Season 2 red rim glow and red kicker (they live in the sting format, not the JSON).
+- No stick figures, scanner arch, judge or robot shopkeeper (s06, s08, s13); icons and boxes stand in.
+- The season iceberg (s16) has no coloured strata inside; layers are badges beside it.
+- The lock-screen clock and calendar (s04, s11) are a phone list and cards.
+
+## S2E02 known gaps
+
+- Rooms, fire, toaster, database cylinders and token buckets are boxes and icons (s04, s05, s07, s09, s10).
+- Toggles and dashboard cards do not change state; a second set is laid over the first.
+- No dawn or daylight sky (s12, s17), and no packets moving along links.
+- On the s07 trace card, "in transit" is clipped at the card edge.
+
+## Season 2 trailer known gaps
+
+- The opening tunnel of memory cards is a drifting scatter; the globe is a flat world map.
+- The last second before the title is not silent (the score cannot mute).
+- The AI reply appears in chunks rather than typing; alert rings are filled discs.
