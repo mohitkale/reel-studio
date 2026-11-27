@@ -341,6 +341,19 @@ export const elementSchema = z.discriminatedUnion("type", [
     titleColor: colorSchema.optional(),
     /** Size of the letter badge ("A", "B"), in pixels (default 64). */
     letterSize: z.number().min(24).max(200).optional(),
+    /** A rubber stamp slammed over the cards ("ROLLED BACK") on its beat, centred on them. */
+    stamp: z
+      .object({
+        text: z.string().min(1).max(24),
+        at: anchorSchema,
+        color: colorSchema.optional(),
+        rotate: z.number().min(-45).max(45).optional(),
+        size: z.number().min(24).max(200).optional(),
+        /** Nudge from the centre of the cards, in pixels. */
+        dx: z.number().optional(),
+        dy: z.number().optional(),
+      })
+      .optional(),
     cols: z.number().int().min(1).max(6).optional(),
     w: z.number().min(150).max(1800).optional(),
     h: z.number().min(80).max(900).optional(),
@@ -573,6 +586,9 @@ export const elementSchema = z.discriminatedUnion("type", [
         at: anchorSchema.optional(),
       })
       .optional(),
+    /** A caption under the dial ("REPORTS"), in the series' display type. */
+    label: z.string().max(24).optional(),
+    labelSize: z.number().min(16).max(80).optional(),
     /** Labels around the arc, each at its value (0 to 100), e.g. "1%" at 50. */
     ticks: z
       .array(
@@ -792,6 +808,19 @@ export const elementSchema = z.discriminatedUnion("type", [
     live: z.boolean().optional(),
     glitch: z.boolean().optional(),
     button: z.enum(["big", "small"]).optional(),
+    /** A stalled download over the screen: it dims, a spinner turns and `text` ("40 MB") shows, from `at` until `until`. */
+    stall: z
+      .object({
+        at: anchorSchema,
+        until: anchorSchema.optional(),
+        text: z.string().max(16).optional(),
+        label: z.string().max(24).optional(),
+      })
+      .optional(),
+    /** An orange call-to-action button ("Get started") at the foot of the screen, from `at`. */
+    cta: z
+      .object({ text: z.string().min(1).max(24), at: anchorSchema.optional() })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -855,6 +884,29 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** A passport: a lower orbit draws round the berg, stamps land along it one by one and a Glimpse passport booklet sits at its left end, from `at`. */
     passport: z
       .object({ at: anchorSchema, color: colorSchema.optional() })
+      .optional(),
+    /**
+     * A glass lens: a prism ring (violet, cyan, pink) draws round the peak from `at` and locks with a
+     * pulse; `signals` (icon names) orbit it, `label` ("FEED") tags the ring and `caption` runs
+     * above it ("SIGNALS · RANKING · AUCTION").
+     */
+    lens: z
+      .object({
+        at: anchorSchema,
+        label: z.string().max(16).optional(),
+        caption: z.string().max(60).optional(),
+        signals: z.array(z.string().min(1).max(30)).max(8).optional(),
+      })
+      .optional(),
+    /**
+     * The fine print: from `at` a parchment band unrolls round the tip, a red wax seal stamps its
+     * middle and a `tag` plate ("GLIMPSE ✓") rides beside it.
+     */
+    print: z
+      .object({
+        at: anchorSchema,
+        tag: z.string().max(20).optional(),
+      })
       .optional(),
   }),
   z.object({
@@ -1225,6 +1277,45 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** The card (default on) and its border colour. */
     card: z.boolean().optional(),
     border: colorSchema.optional(),
+    /**
+     * A second bar in the same card, under the first (COSTS over REVENUE), with its own label,
+     * value, steps and marks; it fades in at `in`. `max` and the scale are shared.
+     */
+    pair: z
+      .object({
+        value: z.number().min(0).optional(),
+        from: z.number().min(0).optional(),
+        until: anchorSchema.optional(),
+        steps: z
+          .array(
+            z.object({
+              at: anchorSchema,
+              value: z.number().min(0),
+              dur: z.number().min(0.05).max(10).optional(),
+            }),
+          )
+          .max(8)
+          .optional(),
+        limit: z.number().min(0).optional(),
+        marks: z
+          .array(
+            z.object({
+              value: z.number().min(0),
+              label: z.string().max(24).optional(),
+              color: colorSchema.optional(),
+              top: z.boolean().optional(),
+            }),
+          )
+          .max(6)
+          .optional(),
+        label: z.string().max(60).optional(),
+        note: z.string().max(30).optional(),
+        text: z.string().max(30).optional(),
+        color: colorSchema.optional(),
+        valueColor: colorSchema.optional(),
+        in: anchorSchema.optional(),
+      })
+      .optional(),
   }),
   /** A kitchen pass: plates slide in under heat lamps with hanging price tags; a chef at the end. */
   z.object({
@@ -1420,6 +1511,257 @@ export const elementSchema = z.discriminatedUnion("type", [
     lines: z.number().int().min(0).max(8).optional(),
     sign: z.string().max(30).optional(),
     seal: anchorSchema.optional(),
+  }),
+  /**
+   * A column of social-post cards (440 x 116, pitch 132): initials avatar, name, meta, a heart count
+   * and a thumbnail. `kind` "wed" has a gold rim and wedding art, "meme" is grey filler, "ad" has an
+   * amber rim and a "Sponsored" chip, "slot" is an empty dashed AD SLOT row; `score` hangs a cyan chip
+   * off the right edge. `scroll` moves the column up on beats; `reorder` glides the cards to new
+   * slots on a beat (by score, or by an explicit `order` of post indexes).
+   */
+  z.object({
+    ...base,
+    type: z.literal("feed"),
+    /** Card width (default 440) and the distance from one card to the next (default 132). */
+    w: z.number().min(200).max(900).optional(),
+    pitch: z.number().min(60).max(300).optional(),
+    /** Draw the whole column bigger or smaller (default 1). */
+    scale: z.number().min(0.2).max(2.5).optional(),
+    /** Show only a window this tall (frame pixels, before `scale`): cards scrolled past it are cut off. */
+    h: z.number().min(100).max(1400).optional(),
+    /** With `h`: fade the top and bottom edges of the window out softly. */
+    fade: z.boolean().optional(),
+    posts: z
+      .array(
+        z.object({
+          kind: z.enum(["post", "wed", "meme", "ad", "slot"]).optional(),
+          ini: z.string().max(3).optional(),
+          name: z.string().max(40).optional(),
+          col: colorSchema.optional(),
+          meta: z.string().max(40).optional(),
+          likes: z.string().max(12).optional(),
+          seed: z.number().int().optional(),
+          score: z.string().max(8).optional(),
+          /** When the card slides in (default: one after another from the element's `in`). */
+          at: anchorSchema.optional(),
+          /** When its score chip pops in (default just after the card). */
+          scoreAt: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(60),
+    /** Move the column up: `y` pixels in total from the top, reached over `dur` seconds (default 0.9). */
+    scroll: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          y: z.number().min(0).max(8000),
+          dur: z.number().min(0.1).max(10).optional(),
+        }),
+      )
+      .max(12)
+      .optional(),
+    /** Cards glide to new slots: sorted by score (highest first), or by `order` (post indexes, top to bottom). */
+    reorder: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          dur: z.number().min(0.1).max(10).optional(),
+          order: z.array(z.number().int().min(0)).max(60).optional(),
+        }),
+      )
+      .max(4)
+      .optional(),
+  }),
+  /**
+   * A funnel of stacked trapezoids narrowing downwards (cyan outline), with dots falling through
+   * and thinning at each stage. Each stage has a big `text` and a mono `sub`, lights on its `at`
+   * and keeps `keep` of the dots; the last stage is green.
+   */
+  z.object({
+    ...base,
+    type: z.literal("funnel"),
+    /** Width of the top stage (default 1400); the others narrow to 29% of it. */
+    w: z.number().min(300).max(1800).optional(),
+    stages: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(24),
+          sub: z.string().max(40).optional(),
+          at: anchorSchema.optional(),
+          /** How many of the 90 falling dots get past this stage. */
+          keep: z.number().int().min(0).max(90).optional(),
+          color: colorSchema.optional(),
+        }),
+      )
+      .min(2)
+      .max(6),
+    /** When the dots start falling (default: the first stage's beat). */
+    drop: anchorSchema.optional(),
+  }),
+  /**
+   * A stick figure with props: `variant` "waiter" (tray and cup, walks in), "auctioneer" (at a
+   * podium with a gavel and bidders' paddles), "shop" (a shop assistant and a customer with a
+   * basket) or "performer" (a street performer juggling, with a hat and a crowd). `say` draws a
+   * speech bubble on its beat.
+   */
+  z.object({
+    ...base,
+    type: z.literal("figure"),
+    variant: z.enum(["waiter", "auctioneer", "shop", "performer"]),
+    /** Draw it bigger or smaller (default 1). */
+    scale: z.number().min(0.2).max(3).optional(),
+    color: colorSchema.optional(),
+    say: z
+      .object({
+        /** The bubble's words; a line break (\n) makes a second line. */
+        text: z.string().min(1).max(80),
+        at: anchorSchema,
+        out: anchorSchema.optional(),
+        /** Bubble position inside the figure's box, in pixels before `scale`. */
+        x: z.number().optional(),
+        y: z.number().optional(),
+        /** The bubble's text size in pixels (default 40). */
+        size: z.number().min(16).max(80).optional(),
+      })
+      .optional(),
+    /** shop: draw the shop's front too, with this name on its sign ("THE SHOP"). */
+    sign: z.string().max(16).optional(),
+    /** waiter: when it walks from the right to the table, and for how long. */
+    walk: z
+      .object({ at: anchorSchema, dur: z.number().min(0.2).max(8).optional() })
+      .optional(),
+    /** auctioneer: the gavel strikes. */
+    hits: z.array(anchorSchema).max(6).optional(),
+    /** auctioneer: when the bidders' paddles come up (default just after it appears) and how many (default 4). */
+    bidAt: anchorSchema.optional(),
+    bidders: z.number().int().min(1).max(4).optional(),
+    /** shop: the assistant leans toward the customer between `at` and `until`. */
+    lean: z
+      .object({ at: anchorSchema, until: anchorSchema.optional() })
+      .optional(),
+    /** shop: the customer shakes their head. */
+    shake: anchorSchema.optional(),
+    /** performer: add a till beside the stage; coins flow from it to the hat from this beat. */
+    till: anchorSchema.optional(),
+    /** performer: when the crowd gathers (default just after it appears) and how many (default 18, up to 26). */
+    crowdAt: anchorSchema.optional(),
+    crowd: z.number().int().min(0).max(26).optional(),
+  }),
+  /**
+   * A crowd of dots split by a coin flip into two shop windows (A wider than B): the coin spins on
+   * `flip`, people walk to their shop from `walk` (default just after the flip), and two "walk in"
+   * pills count up to `rates` (percent) from `cmp`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("ab-split"),
+    /** People in the crowd (default 40). */
+    crowd: z.number().int().min(4).max(60).optional(),
+    names: z.array(z.string().max(16)).max(2).optional(),
+    shopsAt: anchorSchema.optional(),
+    /** When the awnings and the goods in the windows appear (default just after the shops). */
+    awningAt: anchorSchema.optional(),
+    goodsAt: anchorSchema.optional(),
+    flip: anchorSchema.optional(),
+    walk: anchorSchema.optional(),
+    cmp: anchorSchema.optional(),
+    /** Walk-in rates in percent, [A, B]; the pills read "walk in 12.0%". */
+    rates: z
+      .tuple([z.number().min(0).max(100), z.number().min(0).max(100)])
+      .optional(),
+    /** The pill's words before the number (default "walk in"). */
+    pillText: z.string().max(16).optional(),
+    /** Pill B turns green when the count ends. */
+    win: z.boolean().optional(),
+  }),
+  /**
+   * A white survey card: a `question`, a mono `sub` line and three face buttons (meh, ok, glad);
+   * each pick turns its face green on its beat.
+   */
+  z.object({
+    ...base,
+    type: z.literal("survey"),
+    w: z.number().min(400).max(1400).optional(),
+    question: z.string().min(1).max(60),
+    sub: z.string().max(60).optional(),
+    picks: z
+      .array(
+        z.object({ at: anchorSchema, face: z.number().int().min(0).max(2) }),
+      )
+      .max(6)
+      .optional(),
+  }),
+  /**
+   * Vertical audio bars (seeded). They draw in from `at`; `live` makes them bob. With `match` the
+   * bars turn gold on that beat and a gold MATCH badge pops. `card` puts them on a dark card.
+   */
+  z.object({
+    ...base,
+    type: z.literal("waveform"),
+    w: z.number().min(40).max(1600).optional(),
+    h: z.number().min(20).max(600).optional(),
+    n: z.number().int().min(4).max(80).optional(),
+    seed: z.number().int().optional(),
+    color: colorSchema.optional(),
+    card: z.boolean().optional(),
+    /** Extra room to the right of the bars inside the card (px): the MATCH badge sits in it. */
+    tail: z.number().min(0).max(600).optional(),
+    live: z.boolean().optional(),
+    at: anchorSchema.optional(),
+    match: anchorSchema.optional(),
+    matchText: z.string().max(12).optional(),
+  }),
+  /**
+   * A green umbrella over the Glimpse building that drops in on `at`, while a rain of copyright
+   * notices falls from `rain` and deflects off it. `label` is printed on the canopy.
+   */
+  z.object({
+    ...base,
+    type: z.literal("umbrella"),
+    /** Draw it bigger or smaller (default 1; the box is 520 x 660). */
+    scale: z.number().min(0.2).max(3).optional(),
+    label: z.string().max(20).optional(),
+    name: z.string().max(12).optional(),
+    at: anchorSchema.optional(),
+    rain: anchorSchema.optional(),
+    drops: z.number().int().min(4).max(40).optional(),
+  }),
+  /** A burst of confetti from a point (`cx`, `cy`, default 940 x 520) on `at`, over the whole frame. */
+  z.object({
+    ...base,
+    type: z.literal("confetti"),
+    at: anchorSchema.optional(),
+    colors: z.array(colorSchema).min(1).max(8).optional(),
+    count: z.number().int().min(10).max(160).optional(),
+    cx: z.number().optional(),
+    cy: z.number().optional(),
+  }),
+  /**
+   * Floating reactions: little chat bubbles (an initials avatar, a coloured vote letter and a
+   * message) that pop in on their beat, drift up `rise` pixels and fade; `side` "right" hugs the
+   * right edge of the `w` wide box.
+   */
+  z.object({
+    ...base,
+    type: z.literal("chat-bubbles"),
+    w: z.number().min(200).max(1920).optional(),
+    rise: z.number().min(0).max(1000).optional(),
+    dur: z.number().min(0.5).max(10).optional(),
+    items: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(40),
+          vote: z.string().max(3).optional(),
+          ini: z.string().max(3).optional(),
+          color: colorSchema.optional(),
+          col: colorSchema.optional(),
+          side: z.enum(["left", "right"]).optional(),
+          at: anchorSchema,
+        }),
+      )
+      .min(1)
+      .max(12),
   }),
   z.object({
     ...base,

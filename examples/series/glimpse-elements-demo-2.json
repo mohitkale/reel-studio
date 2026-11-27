@@ -5282,9 +5282,1143 @@
             "label": "Iceberg · passport",
             "text": "a stamp for every country",
             "color": "gold",
-            "x": 1140,
+            "x": 900,
             "y": 200,
             "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s42",
+      "slug": "feed-scroll-reorder",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A feed is a column of posts. It scrolls, and then it re-sorts by score."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Feed",
+            "text": "post cards, scroll and reorder",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "feed",
+            "x": 190,
+            "y": 220,
+            "h": 560,
+            "in": 0.2,
+            "posts": [
+              {
+                "kind": "meme",
+                "name": "Meme page",
+                "meta": "just now",
+                "likes": "12",
+                "score": "0.18"
+              },
+              {
+                "kind": "post",
+                "ini": "MA",
+                "name": "Maya",
+                "col": "#4f8cff",
+                "meta": "1 min",
+                "likes": "41",
+                "seed": 30,
+                "score": "0.41"
+              },
+              {
+                "kind": "slot",
+                "name": "ad"
+              },
+              {
+                "kind": "ad",
+                "ini": "SS",
+                "name": "Sneaker shop",
+                "col": "#ff9f43",
+                "likes": "9",
+                "seed": 33,
+                "score": "0.30"
+              },
+              {
+                "kind": "wed",
+                "ini": "AV",
+                "name": "Your best friend",
+                "meta": "wedding day",
+                "likes": "86",
+                "score": "0.92"
+              },
+              {
+                "kind": "post",
+                "ini": "RI",
+                "name": "Rina",
+                "col": "#2fd1c5",
+                "meta": "9 min",
+                "likes": "63",
+                "seed": 36,
+                "score": "0.63"
+              }
+            ],
+            "scroll": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "scrolls"
+                },
+                "y": 132,
+                "dur": 1
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "re-sorts"
+                },
+                "y": 0,
+                "dur": 1.1
+              }
+            ],
+            "reorder": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "re-sorts"
+                },
+                "dur": 1.1
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "NEWEST FIRST, THEN BY SCORE",
+            "size": 80,
+            "align": "left",
+            "x": 900,
+            "y": 300,
+            "w": 900,
+            "color": "paper",
+            "highlight": ["SCORE"],
+            "in": {
+              "line": 0,
+              "word": "re-sorts",
+              "offset": -0.3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s43",
+      "slug": "funnel",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Millions of posts become a few thousand, a few hundred, and then ten."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Funnel",
+            "text": "four stages, dots thin out",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "funnel",
+            "x": 260,
+            "y": 190,
+            "w": 1400,
+            "in": 0.2,
+            "stages": [
+              {
+                "text": "MILLIONS",
+                "sub": "every possible post",
+                "at": {
+                  "line": 0,
+                  "word": "Millions",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "A FEW THOUSAND",
+                "sub": "fit your interests",
+                "at": {
+                  "line": 0,
+                  "word": "a few thousand",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "A FEW HUNDRED",
+                "sub": "a heavier model ranks",
+                "at": {
+                  "line": 0,
+                  "word": "a few hundred",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "TOP 10",
+                "sub": "you see these",
+                "at": {
+                  "line": 0,
+                  "word": "ten",
+                  "offset": -0.2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s44",
+      "slug": "figures-waiter-shop",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A waiter brings it before you ask. A shop assistant asks if she may follow you, and the customer shakes his head."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Figure",
+            "text": "waiter · shop assistant",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "figure",
+            "variant": "waiter",
+            "x": 120,
+            "y": 300,
+            "in": 0.2,
+            "walk": {
+              "at": {
+                "line": 0,
+                "word": "waiter",
+                "offset": -0.2
+              },
+              "dur": 1.4
+            },
+            "say": {
+              "text": "your usual order",
+              "at": {
+                "line": 0,
+                "word": "before you ask",
+                "offset": -0.2
+              },
+              "x": 250,
+              "y": 10
+            }
+          },
+          {
+            "type": "figure",
+            "variant": "shop",
+            "x": 820,
+            "y": 230,
+            "in": {
+              "line": 0,
+              "word": "shop assistant",
+              "offset": -0.4
+            },
+            "lean": {
+              "at": {
+                "line": 0,
+                "word": "follow you"
+              },
+              "until": {
+                "line": 0,
+                "word": "shakes",
+                "offset": -0.1
+              }
+            },
+            "shake": {
+              "line": 0,
+              "word": "shakes"
+            },
+            "say": {
+              "text": "may I follow you?",
+              "at": {
+                "line": 0,
+                "word": "follow you",
+                "offset": -0.3
+              },
+              "x": 80,
+              "y": 190,
+              "size": 30
+            },
+            "sign": "THE SHOP",
+            "scale": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "s45",
+      "slug": "figures-auctioneer-performer",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "An auctioneer sells each slot to the highest bidder. A street performer draws the crowd that pays."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Figure",
+            "text": "auctioneer · street performer",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "figure",
+            "variant": "auctioneer",
+            "x": 100,
+            "y": 220,
+            "scale": 0.85,
+            "in": 0.2,
+            "hits": [
+              {
+                "line": 0,
+                "word": "auctioneer",
+                "offset": 0.3
+              },
+              {
+                "line": 0,
+                "word": "highest bidder"
+              }
+            ],
+            "bidAt": {
+              "line": 0,
+              "word": "slot",
+              "offset": 0
+            }
+          },
+          {
+            "type": "figure",
+            "variant": "performer",
+            "x": 900,
+            "y": 260,
+            "scale": 0.7,
+            "in": {
+              "line": 0,
+              "word": "street performer",
+              "offset": -0.4
+            },
+            "crowdAt": {
+              "line": 0,
+              "word": "crowd",
+              "offset": -0.3
+            },
+            "till": {
+              "line": 0,
+              "word": "pays"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s46",
+      "slug": "iceberg-lens",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The iceberg gets a lens: signals, ranking, an auction, consent and tests."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 190,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "lens": {
+              "at": {
+                "line": 0,
+                "word": "lens",
+                "offset": -0.3
+              },
+              "label": "FEED",
+              "caption": "SIGNALS · RANKING · AUCTION · CONSENT · TESTS",
+              "signals": ["stream", "order", "gavel", "check", "scales"]
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "Iceberg · lens",
+            "text": "a prism round the peak",
+            "color": "gold",
+            "x": 1100,
+            "y": 700,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s47",
+      "slug": "iceberg-print",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The fine print is the next layer, a parchment band with a wax seal, beside the passport."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 190,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "passport": {
+              "at": 0.5
+            },
+            "print": {
+              "at": {
+                "line": 0,
+                "word": "fine print",
+                "offset": -0.3
+              },
+              "tag": "GLIMPSE ✓"
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "Iceberg · fine print",
+            "text": "a seal on the tip",
+            "color": "gold",
+            "x": 1100,
+            "y": 700,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s48",
+      "slug": "ab-split",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A coin flip splits one crowd into two groups, and each walks into its own shop window."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "A/B split",
+            "text": "coin flip, two shops, walk-in rates",
+            "color": "gold",
+            "x": 130,
+            "y": 100,
+            "in": 0.2
+          },
+          {
+            "type": "ab-split",
+            "x": 30,
+            "y": 120,
+            "scale": 1,
+            "in": 0.2,
+            "names": ["SHOP A", "SHOP B"],
+            "flip": {
+              "line": 0,
+              "word": "coin flip"
+            },
+            "walk": {
+              "line": 0,
+              "word": "each walks",
+              "offset": -0.1
+            },
+            "cmp": {
+              "line": 0,
+              "word": "shop window",
+              "offset": -0.4
+            },
+            "rates": [12, 13.6]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s49",
+      "slug": "gauge-labels-progress-pair-survey",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Guardrail dials are labelled. Costs and revenue share one card. And a short survey asks one question."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Smalls",
+            "text": "gauge labels · progress pair · survey",
+            "color": "gold",
+            "x": 130,
+            "y": 90,
+            "in": 0.2
+          },
+          {
+            "type": "gauge",
+            "value": 20,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "label": "REPORTS",
+            "labelSize": 30,
+            "x": 120,
+            "y": 190,
+            "in": {
+              "line": 0,
+              "word": "dials",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "gauge",
+            "value": 25,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "label": "PEOPLE LEAVING",
+            "labelSize": 30,
+            "x": 450,
+            "y": 190,
+            "in": {
+              "line": 0,
+              "word": "dials",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "gauge",
+            "value": 18,
+            "r": 90,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "label": "TIME WELL SPENT",
+            "labelSize": 30,
+            "x": 780,
+            "y": 190,
+            "in": {
+              "line": 0,
+              "word": "dials",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "progress",
+            "x": 1120,
+            "y": 190,
+            "w": 680,
+            "h": 50,
+            "max": 1300000,
+            "value": 790000,
+            "label": "COSTS · PER MONTH",
+            "prefix": "$",
+            "show": "header",
+            "color": "alarm",
+            "in": {
+              "line": 0,
+              "word": "share one card",
+              "offset": -0.4
+            },
+            "pair": {
+              "label": "REVENUE · PER MONTH",
+              "value": 1150000,
+              "from": 210000,
+              "color": "money",
+              "marks": [
+                {
+                  "value": 790000,
+                  "label": "COSTS",
+                  "color": "alarm"
+                }
+              ],
+              "in": {
+                "line": 0,
+                "word": "share one card",
+                "offset": 0
+              }
+            }
+          },
+          {
+            "type": "survey",
+            "x": 130,
+            "y": 600,
+            "w": 820,
+            "question": "Was this worth your time?",
+            "sub": "a short survey · one tap",
+            "in": {
+              "line": 0,
+              "word": "survey",
+              "offset": -0.3
+            },
+            "picks": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "one question"
+                },
+                "face": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s50",
+      "slug": "waveform-match",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Every upload becomes a waveform, and one of them is a match."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Waveform",
+            "text": "bars, live, match",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "waveform",
+            "x": 200,
+            "y": 360,
+            "w": 520,
+            "h": 120,
+            "n": 40,
+            "card": true,
+            "live": true,
+            "in": 0.2
+          },
+          {
+            "type": "waveform",
+            "x": 1000,
+            "y": 360,
+            "w": 520,
+            "h": 120,
+            "n": 40,
+            "seed": 902,
+            "card": true,
+            "in": {
+              "line": 0,
+              "word": "one of them",
+              "offset": -0.4
+            },
+            "match": {
+              "line": 0,
+              "word": "match"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s51",
+      "slug": "umbrella",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Safe harbour is an umbrella, and the notices bounce off it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Umbrella",
+            "text": "copyright notices deflect",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "umbrella",
+            "x": 700,
+            "y": 200,
+            "in": 0.2,
+            "at": {
+              "line": 0,
+              "word": "umbrella",
+              "offset": -0.3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s52",
+      "slug": "confetti-chat-bubbles",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Twenty million views, and the comments float up."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Confetti · chat bubbles",
+            "text": "a burst, then reactions",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "stat",
+            "value": 20,
+            "suffix": "M+",
+            "from": 10,
+            "label": "VIEWS",
+            "labelColor": "paper",
+            "size": 160,
+            "color": "gold",
+            "x": 300,
+            "y": 340,
+            "countDur": 2,
+            "in": 0.3,
+            "align": "left"
+          },
+          {
+            "type": "confetti",
+            "at": {
+              "line": 0,
+              "word": "Twenty million",
+              "offset": 0.2
+            },
+            "cx": 520,
+            "cy": 480,
+            "overlay": true,
+            "in": 0
+          },
+          {
+            "type": "chat-bubbles",
+            "x": 1000,
+            "y": 300,
+            "w": 640,
+            "rise": 380,
+            "items": [
+              {
+                "text": "hits win",
+                "vote": "A",
+                "ini": "LS",
+                "at": {
+                  "line": 0,
+                  "word": "comments",
+                  "offset": -0.8
+                }
+              },
+              {
+                "text": "no big bills",
+                "vote": "B",
+                "ini": "PR",
+                "color": "#5ff0a0",
+                "side": "right",
+                "at": {
+                  "line": 0,
+                  "word": "comments",
+                  "offset": -0.3
+                }
+              },
+              {
+                "text": "real songs",
+                "vote": "A",
+                "ini": "JK",
+                "at": {
+                  "line": 0,
+                  "word": "comments",
+                  "offset": 0.2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s53",
+      "slug": "cards-stamp-music-icons",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The change is rolled back, and the song, the disc and the sheet music get icons."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Cards stamp · music icons",
+            "text": "ROLLED BACK over the cards",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 260,
+            "w": 500,
+            "h": 200,
+            "gap": 40,
+            "cols": 3,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "CHANGE 41",
+                "sub": "deployed",
+                "color": "money",
+                "icon": "update"
+              },
+              {
+                "title": "CHANGE 42",
+                "sub": "errors rising",
+                "color": "alarm",
+                "icon": "fire"
+              },
+              {
+                "title": "CHANGE 43",
+                "sub": "queued",
+                "color": "gold",
+                "icon": "clock"
+              }
+            ],
+            "stamp": {
+              "text": "ROLLED BACK",
+              "at": {
+                "line": 0,
+                "word": "rolled back"
+              },
+              "rotate": -8,
+              "dy": 10
+            },
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "gold",
+            "size": 22,
+            "x": 560,
+            "y": 640,
+            "in": {
+              "line": 0,
+              "word": "song",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "disc",
+            "color": "violet",
+            "size": 22,
+            "x": 840,
+            "y": 640,
+            "in": {
+              "line": 0,
+              "word": "disc",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "sheet",
+            "color": "paper",
+            "size": 22,
+            "x": 1120,
+            "y": 640,
+            "in": {
+              "line": 0,
+              "word": "sheet music",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s54",
+      "slug": "app-phone-stall-cta",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A hi-fi screen gets an orange button, and a stalled download shows its size."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "App phone",
+            "text": "orange CTA · stalled download",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "app-phone",
+            "screen": "hifi",
+            "scale": 0.95,
+            "x": 420,
+            "y": 170,
+            "in": 0.2,
+            "cta": {
+              "text": "Get started",
+              "at": {
+                "line": 0,
+                "word": "orange button",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "scale": 0.95,
+            "x": 1060,
+            "y": 170,
+            "in": 0.3,
+            "stall": {
+              "at": {
+                "line": 0,
+                "word": "stalled",
+                "offset": -0.2
+              },
+              "text": "40 MB",
+              "label": "STILL DOWNLOADING"
+            }
           }
         ]
       }

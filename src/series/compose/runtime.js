@@ -254,7 +254,7 @@
       // a per-element index for ids inside element markup (gradients, clip paths)
       x.e.__i = x.i;
       const g = origin(x.e);
-      return `<div class="${p}-el" id="${x.id}"${x.e.overlay || (x.e.overlay !== false && (x.e.type === "slam" || x.e.type === "highlight" || (x.e.type === "badge" && x.e.style !== "cta" && x.e.overlay))) ? " data-overlay" : ""} style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
+      return `<div class="${p}-el" id="${x.id}"${x.e.overlay || (x.e.overlay !== false && (x.e.type === "slam" || x.e.type === "highlight" || x.e.type === "confetti" || (x.e.type === "badge" && x.e.style !== "cta" && x.e.overlay))) ? " data-overlay" : ""} style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
     root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${els
       .filter((x) => x.e.layer === "world")

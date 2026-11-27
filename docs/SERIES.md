@@ -277,7 +277,7 @@ dispute props `scales`, `gavel`, `folder`, `check`, and the incident props
 `tape`, and the cloud-bill props `plate`, `chef`, `box`, `bus`, `fridge`,
 `keycard`, `lease`, `boarding`, `price-tag`, and the breach props `blender`,
 `smoothie`, `vault`, `pipe-valve`, `mop`, `megaphone`, `hourglass`,
-`building`. Every icon
+`building`, and the music props `music`, `disc` and `sheet`. Every icon
 works in badges, cards, diagram boxes and icon grids. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
@@ -305,11 +305,40 @@ two-colour waffle chart (`scatter` mixes them over the grid). A `receipt` with `
 and `lens` glides a magnifier over them. A card item's `spark` draws a
 sparkline along its bottom.
 
+**Feeds, funnels, figures and the other props.** A `feed` is a column of
+post cards (440 × 116; `kind` post, wed, meme, ad or an empty dashed AD SLOT
+row, with a cyan `score` chip hanging off the right edge); `scroll` moves it up
+on beats and `reorder` glides the cards to new slots by score (or an explicit
+`order`) on a beat. A `funnel` stacks narrowing trapezoids (MILLIONS, A FEW
+THOUSAND, A FEW HUNDRED, TOP 10) with dots falling through and thinning at each
+stage. A `figure` is a stick figure with props and an optional speech bubble
+(`say`): `variant` `waiter` (tray and cup, walks in), `auctioneer` (podium,
+gavel strikes on `hits`, bidders' paddles), `shop` (a shop assistant and a
+customer with a basket; `sign` adds the shop front, `lean` and `shake` move
+them) or `performer` (juggling, a hat, a crowd, and with `till` coins flowing to
+the hat). An `ab-split` splits a crowd of dots with a coin flip into two shop
+windows (A wider than B), people walk to their shop and two "walk in" pills
+count up to `rates`. A `survey` is a white card with a question and three face
+buttons; each `picks` entry turns a face green. A `waveform` is a row of
+vertical audio bars (seeded, so equal seeds are the same sound); `match` turns
+them gold with a MATCH badge, `card` and `tail` put them on a card with room for
+it. An `umbrella` (SAFE HARBOUR) drops over the Glimpse building while a rain of
+copyright notices deflects off it. `confetti` bursts over the whole frame from a
+point on a beat. `chat-bubbles` are floating reactions (avatar, vote letter,
+message) that pop in, drift up and fade. A `gauge` takes a `label` under the
+dial. A `progress` takes a `pair`: a second bar in the same card (COSTS over
+REVENUE). `cards` take a `stamp` ("ROLLED BACK") slammed over them on a beat. An
+`app-phone` takes a `stall` (a dimmed screen, a spinner and "40 MB") and a `cta`
+(an orange button).
+
 **The iceberg's armour.** Each episode adds a layer: `armour` (the keel
 plate), `twin` (its ghost berg placed by `x`), `eye` (a cyan band with an eye), `meter` (a gold orbit round
 the middle, a small gauge and price tags that flip from "$" to their `tags`
 text), `core` (a vault at its heart that can `close`, with a cipher
-`ring`) and `passport` (a lower orbit of stamps with a Glimpse passport booklet).
+`ring`) and `passport` (a lower orbit of stamps with a Glimpse passport booklet), `lens` (a
+glass prism ring round the peak with `signals` icons orbiting it, a `label` and a
+`caption`) and `print` (a parchment band round the tip with a red wax seal and a
+name `tag`).
 A `photo` with `"subject": "wedding"` shows guests under an arch, and
 `highlight` marks one of them.
 
@@ -326,14 +355,16 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Words               | `title`, `kicker`, `text` (typed), `quote`, `slam`, `badge` (pill, circle, ring), `aside`                            |
 | Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`, `ekg`                              |
 | Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid`                           |
-| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`                             |
+| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store; `stall`, `cta`), `browser`, `notification`, `code`             |
 | Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                  |
 | Controls            | `toggle` (a switch that flips on beats)                                                                              |
 | Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst) |
 | Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)      |
 | Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                  |
 | Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)     |
-| Effects             | `crack` (a seeded hairline that shoots across on a beat)                                                             |
+| Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                     |
+| Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer), `ab-split`, `survey`      |
+| Sound               | `waveform` (audio bars, match highlight)                                                                             |
 | Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |
 | Paper               | `receipt`, `ticket`                                                                                                  |
