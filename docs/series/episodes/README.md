@@ -17,9 +17,12 @@ The format is in [Series episodes](../../SERIES.md).
 | S2E01 · Refunds, Chargebacks & Fraud | [glimpse-s2e01.json](glimpse-s2e01.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E02 · 2:14 AM                      | [glimpse-s2e02.json](glimpse-s2e02.json)                          | Rebuilt from the original; first pass, not rendered    |
 | Season 2 trailer                     | [glimpse-s2-trailer.json](glimpse-s2-trailer.json)                | Rebuilt from the original; not rendered                |
+| S2E03 · The Region Went Dark         | [glimpse-s2e03.json](glimpse-s2e03.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E04 · The Bill                     | [glimpse-s2e04.json](glimpse-s2e04.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S2E05 · Trust                        | [glimpse-s2e05.json](glimpse-s2e05.json)                          | Rebuilt from the original; first pass, not rendered    |
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
-the **Series** page. Season 1 is complete. Season 2 has S2E01, S2E02 and its trailer; S2E03 to S2E12 are not converted yet.
+the **Series** page. Season 1 is complete. Season 2 has S2E01 to S2E05 and its trailer; S2E06 to S2E12 are not converted yet.
 
 ## Render one
 
@@ -102,3 +105,18 @@ biggest first:
 - The opening tunnel of memory cards is a drifting scatter of cards and icons.
 - The greyed "approved" in the AI reply, and the globe's red rim when a region dies, are missing.
 - The sad cloud (s06) sits inside a round badge instead of standing alone.
+
+## S2E03 known gaps
+
+- The availability-zones scene (s04) shows plain shop boxes, with little inside them.
+- The globe's dead region goes dark but gets no red rim.
+
+## S2E04 known gaps
+
+- The mop is an icon badge, not a drawn mop.
+- The office at 11 PM (s06) is a grid of lights, with no drawn desks.
+- The minibar snacks are smaller than in the original.
+
+## S2E05 known gaps
+
+- In the s14 zoom, "NEW LAYER: THE VAULT" sits on the bright band and is hard to read.

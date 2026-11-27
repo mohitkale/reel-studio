@@ -1253,7 +1253,7 @@
             "w": 520,
             "x": 700,
             "y": 150,
-            "printDur": 2.4,
+            "printDur": 1.2,
             "in": {
               "line": 2,
               "offset": -0.3
@@ -1268,6 +1268,10 @@
                 "value": "53.08"
               },
               {
+                "label": "BACKUP-6941",
+                "value": "65.73"
+              },
+              {
                 "label": "NAT GW-4194",
                 "value": "119.84"
               },
@@ -1276,8 +1280,28 @@
                 "value": "29.09"
               },
               {
+                "label": "CACHE-6934",
+                "value": "45.15"
+              },
+              {
                 "label": "CDN-2050",
                 "value": "34.48"
+              },
+              {
+                "label": "LOGS-6222",
+                "value": "63.98"
+              },
+              {
+                "label": "DATABASE-1223",
+                "value": "219.33"
+              },
+              {
+                "label": "SEARCH-1627",
+                "value": "74.47"
+              },
+              {
+                "label": "LOGS-8002",
+                "value": "25.68"
               },
               {
                 "label": "TRANSFER-5147",
@@ -1288,55 +1312,30 @@
                 "value": "67.10"
               },
               {
+                "label": "CDN-8957",
+                "value": "84.11"
+              },
+              {
                 "label": "SNAPSHOT-8342",
                 "value": "359.06"
               },
               {
-                "label": "STORAGE-7148",
-                "value": "671.47"
-              },
-              {
-                "label": "+ 9,991 MORE",
-                "value": "…"
+                "label": "NAT GW-8156",
+                "value": "68.54"
               }
-            ]
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "cyan",
-            "size": 30,
-            "x": 1000,
-            "y": 470,
-            "in": {
-              "line": 2,
-              "word": "leak",
-              "offset": 0.2
+            ],
+            "scroll": {
+              "h": 560,
+              "speed": 70
             },
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 2,
-                  "word": "leak",
-                  "offset": 0.3
-                },
-                "x": 760,
-                "y": 380,
-                "dur": 1.2
-              },
-              {
-                "at": {
-                  "line": 2,
-                  "word": "ten thousand",
-                  "offset": -0.3
-                },
-                "x": 1040,
-                "y": 560,
-                "dur": 1.4
+            "lens": {
+              "at": {
+                "line": 2,
+                "word": "leak",
+                "offset": 0.2
               }
-            ]
+            },
+            "overlay": true
           },
           {
             "type": "stat",
@@ -1648,8 +1647,8 @@
             "label": "LIKE A RESTAURANT",
             "text": "cost per plate",
             "color": "gold",
-            "x": 1300,
-            "y": 150,
+            "x": 160,
+            "y": 140,
             "in": {
               "line": 2,
               "word": "restaurant",
@@ -1657,90 +1656,26 @@
             }
           },
           {
-            "type": "diagram",
-            "style": "dark",
+            "type": "pass",
+            "x": 120,
+            "y": 220,
+            "w": 1420,
             "in": {
               "line": 2,
-              "word": "restaurant"
+              "word": "restaurant",
+              "offset": -0.2
             },
-            "step": 0.12,
-            "nodes": [
+            "plates": [
               {
-                "text": "PASTA",
-                "mono": true,
-                "size": 26,
-                "x": 140,
-                "y": 250,
-                "w": 250,
-                "h": 220,
-                "color": "money",
-                "spot": {
+                "price": "$4.10",
+                "at": {
                   "line": 2,
-                  "word": "every plate",
-                  "offset": -0.2
+                  "word": "cost of every",
+                  "offset": -0.3
                 }
               },
               {
-                "text": "CURRY",
-                "mono": true,
-                "size": 26,
-                "x": 420,
-                "y": 250,
-                "w": 250,
-                "h": 220,
-                "color": "gold",
-                "spot": {
-                  "line": 2,
-                  "word": "every plate"
-                }
-              },
-              {
-                "text": "SOUP",
-                "mono": true,
-                "size": 26,
-                "x": 700,
-                "y": 250,
-                "w": 250,
-                "h": 220,
-                "color": "sun",
-                "spot": {
-                  "line": 2,
-                  "word": "every plate",
-                  "offset": 0.2
-                }
-              },
-              {
-                "text": "SALAD",
-                "mono": true,
-                "size": 26,
-                "x": 980,
-                "y": 250,
-                "w": 250,
-                "h": 220,
-                "color": "violet",
-                "spot": {
-                  "line": 2,
-                  "word": "every plate",
-                  "offset": 0.4
-                }
-              }
-            ]
-          },
-          {
-            "type": "cards",
-            "x": 0,
-            "y": 0,
-            "w": 250,
-            "h": 130,
-            "step": 0.1,
-            "titleColor": "paper",
-            "items": [
-              {
-                "title": "$4.10",
-                "sub": "PER PLATE",
-                "color": "money",
-                "x": 140,
-                "y": 500,
+                "price": "$4.10",
                 "at": {
                   "line": 2,
                   "word": "cost of every",
@@ -1748,11 +1683,7 @@
                 }
               },
               {
-                "title": "$4.10",
-                "sub": "PER PLATE",
-                "color": "money",
-                "x": 420,
-                "y": 500,
+                "price": "$4.10",
                 "at": {
                   "line": 2,
                   "word": "cost of every",
@@ -1760,93 +1691,23 @@
                 }
               },
               {
-                "title": "$4.10",
-                "sub": "PER PLATE",
-                "color": "money",
-                "x": 980,
-                "y": 500,
-                "at": {
-                  "line": 2,
-                  "word": "cost of every",
-                  "offset": 0.5
-                }
-              }
-            ]
-          },
-          {
-            "type": "cards",
-            "x": 700,
-            "y": 500,
-            "w": 250,
-            "h": 130,
-            "titleColor": "paper",
-            "out": {
-              "line": 2,
-              "word": "more expensive",
-              "offset": -0.2
-            },
-            "items": [
-              {
-                "title": "$4.10",
-                "sub": "PER PLATE",
-                "color": "money",
+                "price": "$4.10",
                 "at": {
                   "line": 2,
                   "word": "cost of every",
                   "offset": 0.3
                 }
               }
-            ]
-          },
-          {
-            "type": "cards",
-            "x": 700,
-            "y": 500,
-            "w": 250,
-            "h": 130,
-            "titleColor": "alarm",
-            "in": {
-              "line": 2,
-              "word": "more expensive",
-              "offset": -0.2
-            },
-            "enter": "slam",
-            "rotate": 3,
-            "pulse": {
-              "line": 2,
-              "word": "something's wrong",
-              "offset": 0.3
-            },
-            "pulseColor": "#ff4d5e",
-            "items": [
-              {
-                "title": "$7.40",
-                "sub": "PER PLATE",
-                "color": "alarm"
+            ],
+            "alert": {
+              "item": 2,
+              "value": "$7.40",
+              "at": {
+                "line": 2,
+                "word": "more expensive",
+                "offset": -0.2
               }
-            ]
-          },
-          {
-            "type": "badge",
-            "text": "!",
-            "style": "circle",
-            "color": "alarm",
-            "size": 22,
-            "x": 890,
-            "y": 225,
-            "in": {
-              "line": 2,
-              "word": "something's wrong",
-              "offset": -0.2
-            },
-            "enter": "pop",
-            "overlay": true,
-            "pulse": {
-              "line": 2,
-              "word": "something's wrong",
-              "offset": 0.3
-            },
-            "pulseColor": "#ff4d5e"
+            }
           },
           {
             "type": "badge",
@@ -1855,8 +1716,8 @@
             "color": "money",
             "dot": true,
             "size": 20,
-            "x": 140,
-            "y": 680,
+            "x": 1190,
+            "y": 860,
             "in": {
               "line": 2,
               "word": "nothing changed",
@@ -1867,24 +1728,25 @@
             "type": "text",
             "text": "Something's wrong.",
             "font": "serif",
-            "size": 60,
+            "size": 76,
             "color": "pink",
-            "x": 560,
-            "y": 760,
-            "w": 700,
+            "x": 230,
+            "y": 250,
+            "w": 640,
             "in": {
               "line": 2,
               "word": "something's wrong",
               "offset": -0.1
-            }
+            },
+            "overlay": true
           },
           {
             "type": "receipt",
             "kicker": "GROCERIES",
             "title": "WHOLE MONTH",
-            "w": 380,
-            "x": 1380,
-            "y": 330,
+            "w": 300,
+            "x": 1570,
+            "y": 430,
             "printDur": 0.8,
             "rotate": 3,
             "in": {
@@ -1903,7 +1765,7 @@
               }
             ],
             "total": {
-              "label": "TOTAL",
+              "label": "",
               "value": "$12,400"
             }
           },
@@ -1913,8 +1775,8 @@
             "style": "pill",
             "color": "#8a90a2",
             "size": 18,
-            "x": 1440,
-            "y": 280,
+            "x": 1600,
+            "y": 370,
             "in": {
               "line": 2,
               "word": "grocery bill"
@@ -2352,14 +2214,19 @@
             }
           },
           {
-            "type": "notes",
-            "step": 0.08,
+            "type": "boxes",
+            "x": 230,
+            "y": 370,
+            "size": 200,
+            "step": 0.12,
+            "in": {
+              "line": 2,
+              "word": "labelling",
+              "offset": -1
+            },
             "items": [
               {
-                "text": "KITCHEN",
-                "x": 160,
-                "y": 680,
-                "color": "gold",
+                "label": "KITCHEN",
                 "at": {
                   "line": 2,
                   "word": "labelling",
@@ -2367,19 +2234,14 @@
                 }
               },
               {
-                "text": "BOOKS",
-                "x": 370,
-                "y": 680,
-                "color": "gold",
+                "label": "BOOKS",
                 "at": {
                   "line": 2,
                   "word": "labelling"
                 }
               },
               {
-                "text": "FRAGILE",
-                "x": 580,
-                "y": 680,
+                "label": "FRAGILE",
                 "color": "alarm",
                 "at": {
                   "line": 2,
@@ -2388,10 +2250,7 @@
                 }
               },
               {
-                "text": "BEDROOM",
-                "x": 265,
-                "y": 545,
-                "color": "gold",
+                "label": "BEDROOM",
                 "at": {
                   "line": 2,
                   "word": "every box",
@@ -2399,10 +2258,7 @@
                 }
               },
               {
-                "text": "SHOES",
-                "x": 475,
-                "y": 545,
-                "color": "gold",
+                "label": "SHOES",
                 "at": {
                   "line": 2,
                   "word": "every box",
@@ -2410,10 +2266,7 @@
                 }
               },
               {
-                "text": "LAMPS",
-                "x": 370,
-                "y": 410,
-                "color": "gold",
+                "label": "LAMPS",
                 "at": {
                   "line": 2,
                   "word": "move house",
@@ -2451,127 +2304,34 @@
             }
           },
           {
-            "type": "notes",
-            "step": 0.05,
+            "type": "boxes",
+            "style": "pile",
+            "x": 1040,
+            "y": 300,
+            "size": 160,
+            "step": 0.06,
+            "seed": 5,
+            "in": {
+              "line": 2,
+              "word": "mountain",
+              "offset": -0.4
+            },
             "items": [
-              {
-                "text": "?",
-                "x": 1080,
-                "y": 690,
-                "rotate": -8,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": -0.3
-                }
-              },
-              {
-                "text": "?",
-                "x": 1240,
-                "y": 700,
-                "rotate": 6,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": -0.2
-                }
-              },
-              {
-                "text": "?",
-                "x": 1400,
-                "y": 690,
-                "rotate": -4,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": -0.1
-                }
-              },
-              {
-                "text": "?",
-                "x": 1560,
-                "y": 705,
-                "rotate": 9,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain"
-                }
-              },
-              {
-                "text": "?",
-                "x": 1160,
-                "y": 560,
-                "rotate": 7,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": 0.1
-                }
-              },
-              {
-                "text": "?",
-                "x": 1320,
-                "y": 550,
-                "rotate": -9,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": 0.2
-                }
-              },
-              {
-                "text": "?",
-                "x": 1480,
-                "y": 565,
-                "rotate": 4,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "mountain",
-                  "offset": 0.3
-                }
-              },
-              {
-                "text": "?",
-                "x": 1240,
-                "y": 420,
-                "rotate": -5,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "of boxes",
-                  "offset": -0.1
-                }
-              },
-              {
-                "text": "?",
-                "x": 1400,
-                "y": 430,
-                "rotate": 8,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "of boxes"
-                }
-              },
-              {
-                "text": "?",
-                "x": 1320,
-                "y": 300,
-                "rotate": -3,
-                "color": "warm",
-                "at": {
-                  "line": 2,
-                  "word": "of boxes",
-                  "offset": 0.1
-                }
-              }
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
             ]
           },
           {
@@ -2942,17 +2702,12 @@
               "offset": 0.2
             },
             "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 2,
-                  "word": "And it's common",
-                  "offset": -0.1
-                },
-                "opacity": 0.12,
-                "dur": 0.8
-              }
-            ]
+            "off": {
+              "line": 2,
+              "word": "And it's common",
+              "offset": -0.1
+            },
+            "offDur": 1.2
           },
           {
             "type": "badge",
@@ -3029,24 +2784,31 @@
             "pulseColor": "#ff4d5e"
           },
           {
-            "type": "toggle",
-            "label": "LEAK 1 · ZOMBIES",
-            "sub": "switched off · plugged",
-            "style": "card",
-            "w": 620,
-            "size": 26,
-            "x": 1180,
-            "y": 770,
-            "color": "money",
-            "on": false,
-            "in": {
-              "t": 19.6
+            "type": "pipe",
+            "w": 460,
+            "size": 34,
+            "flanges": 0,
+            "x": 1290,
+            "y": 822,
+            "flow": true,
+            "color": "#3a4256",
+            "label": "LEAK 1 FOUND",
+            "drip": {
+              "x": 0.5,
+              "at": {
+                "t": 19.8
+              },
+              "fall": 70
             },
-            "flips": [
-              {
+            "plug": {
+              "x": 0.5,
+              "at": {
                 "t": 21.55
               }
-            ]
+            },
+            "in": {
+              "t": 19.6
+            }
           }
         ]
       }
@@ -3496,12 +3258,10 @@
             }
           },
           {
-            "type": "cards",
-            "x": 620,
+            "type": "minibar",
+            "x": 640,
             "y": 250,
-            "w": 520,
-            "h": 560,
-            "titleColor": "paper",
+            "w": 480,
             "in": {
               "line": 2,
               "word": "minibar",
@@ -3514,43 +3274,16 @@
             },
             "items": [
               {
-                "title": "MINIBAR",
-                "kicker": "ROOM 214",
-                "color": "gold"
-              }
-            ]
-          },
-          {
-            "type": "cards",
-            "x": 0,
-            "y": 0,
-            "w": 210,
-            "h": 150,
-            "step": 0.1,
-            "titleColor": "paper",
-            "out": {
-              "line": 2,
-              "at": "end",
-              "offset": 0.25
-            },
-            "items": [
-              {
-                "title": "WATER",
-                "sub": "$6",
-                "color": "cyan",
-                "x": 655,
-                "y": 400,
+                "kind": "water",
+                "price": "$6",
                 "at": {
                   "line": 2,
                   "word": "minibar"
                 }
               },
               {
-                "title": "CRISPS",
-                "sub": "$9",
-                "color": "gold",
-                "x": 895,
-                "y": 400,
+                "kind": "chips",
+                "price": "$9",
                 "at": {
                   "line": 2,
                   "word": "minibar",
@@ -3558,11 +3291,8 @@
                 }
               },
               {
-                "title": "CHOCOLATE",
-                "sub": "$8",
-                "color": "pink",
-                "x": 655,
-                "y": 580,
+                "kind": "chocolate",
+                "price": "$8",
                 "at": {
                   "line": 2,
                   "word": "minibar",
@@ -3570,18 +3300,23 @@
                 }
               },
               {
-                "title": "NUTS",
-                "sub": "$12",
-                "color": "sun",
-                "x": 895,
-                "y": 580,
+                "kind": "nuts",
+                "price": "$12",
                 "at": {
                   "line": 2,
                   "word": "minibar",
                   "offset": 0.6
                 }
               }
-            ]
+            ],
+            "take": {
+              "item": 2,
+              "at": {
+                "line": 2,
+                "word": "leaves the room",
+                "offset": -0.2
+              }
+            }
           },
           {
             "type": "receipt",
@@ -3774,24 +3509,31 @@
             }
           },
           {
-            "type": "toggle",
-            "label": "LEAK 2 · EGRESS",
-            "sub": "copy once · plugged",
-            "style": "card",
-            "w": 620,
-            "size": 26,
-            "x": 1000,
-            "y": 705,
-            "color": "money",
-            "on": false,
-            "in": {
-              "t": 19.8
+            "type": "pipe",
+            "w": 460,
+            "size": 34,
+            "flanges": 0,
+            "x": 1080,
+            "y": 800,
+            "flow": true,
+            "color": "#3a4256",
+            "label": "LEAK 2 FOUND",
+            "drip": {
+              "x": 0.5,
+              "at": {
+                "t": 20
+              },
+              "fall": 70
             },
-            "flips": [
-              {
+            "plug": {
+              "x": 0.5,
+              "at": {
                 "t": 22.2
               }
-            ]
+            },
+            "in": {
+              "t": 19.8
+            }
           }
         ]
       }
@@ -4210,75 +3952,23 @@
             }
           },
           {
-            "type": "cards",
-            "x": 120,
-            "y": 240,
-            "w": 1680,
-            "h": 330,
-            "titleColor": "gold",
+            "type": "vehicle",
+            "kind": "bus",
+            "sign": "50 SEATS",
+            "riders": [3],
+            "road": true,
+            "x": 200,
+            "y": 330,
             "in": {
               "line": 2,
               "word": "fifty seat",
               "offset": -0.4
             },
-            "out": {
+            "swap": {
               "line": 2,
               "word": "right-sizing",
-              "offset": -0.3
-            },
-            "items": [
-              {
-                "title": "THE BUS · 50 SEATS",
-                "color": "gold"
-              }
-            ]
-          },
-          {
-            "type": "dots",
-            "count": 50,
-            "cols": 25,
-            "size": 50,
-            "gap": 14,
-            "color": "sun",
-            "fill": 0.02,
-            "x": 165,
-            "y": 330,
-            "in": {
-              "line": 2,
-              "word": "fifty seat",
               "offset": -0.2
-            },
-            "until": {
-              "line": 2,
-              "word": "one person"
-            },
-            "out": {
-              "line": 2,
-              "word": "right-sizing",
-              "offset": -0.3
-            },
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "1 PASSENGER",
-            "icon": "person",
-            "style": "pill",
-            "color": "sun",
-            "size": 22,
-            "x": 165,
-            "y": 490,
-            "in": {
-              "line": 2,
-              "word": "one person",
-              "offset": -0.1
-            },
-            "out": {
-              "line": 2,
-              "word": "right-sizing",
-              "offset": -0.3
-            },
-            "overlay": true
+            }
           },
           {
             "type": "text",
@@ -4287,7 +3977,7 @@
             "size": 54,
             "color": "#c9ccd8",
             "x": 960,
-            "y": 640,
+            "y": 730,
             "anchor": "center",
             "w": 1600,
             "align": "center",
@@ -4308,9 +3998,9 @@
             "size": 130,
             "color": "money",
             "align": "left",
-            "x": 120,
-            "y": 260,
-            "w": 1000,
+            "x": 640,
+            "y": 290,
+            "w": 1100,
             "in": {
               "line": 2,
               "word": "right-sizing",
@@ -4324,8 +4014,8 @@
             "font": "serif",
             "size": 48,
             "color": "#c9ccd8",
-            "x": 130,
-            "y": 420,
+            "x": 650,
+            "y": 450,
             "w": 1000,
             "in": {
               "line": 2,
@@ -4335,11 +4025,11 @@
           },
           {
             "type": "bars",
-            "x": 140,
-            "y": 520,
-            "w": 900,
-            "h": 280,
-            "barWidth": 120,
+            "x": 170,
+            "y": 712,
+            "w": 700,
+            "h": 160,
+            "barWidth": 100,
             "max": 100,
             "showValues": true,
             "unit": "%",
@@ -4380,10 +4070,10 @@
             "suffix": "%",
             "label": "SAME WORK · CPU NOW",
             "labelColor": "money",
-            "size": 170,
+            "size": 96,
             "color": "money",
-            "x": 1200,
-            "y": 300,
+            "x": 910,
+            "y": 712,
             "countDur": 1.4,
             "in": {
               "line": 2,
@@ -4392,25 +4082,32 @@
             }
           },
           {
-            "type": "toggle",
-            "label": "LEAK 3 · OVERSIZED",
-            "sub": "right-sized · plugged",
-            "style": "card",
-            "w": 620,
-            "size": 26,
-            "x": 1180,
-            "y": 690,
-            "color": "money",
-            "on": false,
-            "in": {
-              "t": 15.6
+            "type": "pipe",
+            "w": 460,
+            "size": 34,
+            "flanges": 0,
+            "x": 1300,
+            "y": 864,
+            "flow": true,
+            "color": "#3a4256",
+            "label": "LEAK 3 FOUND",
+            "drip": {
+              "x": 0.5,
+              "at": {
+                "t": 15.8
+              },
+              "fall": 70
             },
-            "flips": [
-              {
+            "plug": {
+              "x": 0.5,
+              "at": {
                 "line": 2,
                 "word": "fits the job"
               }
-            ]
+            },
+            "in": {
+              "t": 15.6
+            }
           }
         ]
       }
@@ -4813,98 +4510,43 @@
             }
           },
           {
-            "type": "gauge",
-            "value": 80,
-            "start": 4,
-            "r": 250,
-            "scale": "risk",
-            "showValue": false,
-            "from": " ",
-            "to": " ",
-            "ticks": [
-              {
-                "value": 0,
-                "label": "$0"
-              },
-              {
-                "value": 50,
-                "label": "$25K"
-              },
-              {
-                "value": 100,
-                "label": "$50K"
-              }
-            ],
-            "mark": {
-              "value": 80,
-              "label": "80%",
-              "at": {
-                "line": 0,
-                "word": "budgets",
-                "offset": 0.2
-              }
-            },
-            "x": 140,
-            "y": 280,
-            "in": 0.4,
+            "type": "progress",
+            "x": 170,
+            "y": 245,
+            "w": 1580,
+            "max": 52000,
+            "from": 1830,
+            "value": 40000,
             "until": {
               "line": 1,
               "word": "eighty percent",
               "offset": 0.4
             },
+            "gradient": true,
+            "limit": 50000,
+            "prefix": "$",
+            "pct": true,
+            "marks": [
+              {
+                "value": 40000,
+                "label": "80%",
+                "color": "gold"
+              },
+              {
+                "value": 50000,
+                "label": "100%",
+                "color": "alarm"
+              }
+            ],
+            "label": "MONTHLY CLOUD BUDGET · $50,000",
+            "note": "DAY 21 OF 30",
+            "border": "gold",
+            "in": 0.4,
             "out": {
               "line": 1,
               "at": "end",
               "offset": 0.25
             }
-          },
-          {
-            "type": "stat",
-            "value": 1830,
-            "from": 0,
-            "prefix": "$",
-            "label": "DAY 2 OF 30 · $50,000 BUDGET",
-            "labelColor": "#c9ccd8",
-            "size": 100,
-            "color": "money",
-            "align": "center",
-            "anchor": "center",
-            "x": 400,
-            "y": 640,
-            "countDur": 0.8,
-            "in": 0.6,
-            "out": {
-              "line": 1,
-              "word": "Hit eighty",
-              "offset": -0.4
-            },
-            "overlay": true
-          },
-          {
-            "type": "stat",
-            "value": 40000,
-            "from": 1830,
-            "prefix": "$",
-            "label": "MONTHLY CLOUD BUDGET · $50,000",
-            "labelColor": "gold",
-            "size": 100,
-            "color": "gold",
-            "align": "center",
-            "anchor": "center",
-            "x": 400,
-            "y": 640,
-            "countDur": 2,
-            "in": {
-              "line": 1,
-              "word": "Hit eighty",
-              "offset": -0.4
-            },
-            "out": {
-              "line": 1,
-              "at": "end",
-              "offset": 0.25
-            },
-            "overlay": true
           },
           {
             "type": "notification",
@@ -4913,8 +4555,8 @@
             "body": "day 21 of 30 · team notified",
             "when": "now",
             "icon": "cloud",
-            "x": 820,
-            "y": 290,
+            "x": 1055,
+            "y": 475,
             "in": {
               "line": 1,
               "word": "hears about it",
@@ -4938,10 +4580,10 @@
             "max": 90,
             "color": "cyan",
             "area": true,
-            "w": 900,
-            "h": 220,
-            "x": 820,
-            "y": 480,
+            "w": 780,
+            "h": 300,
+            "x": 200,
+            "y": 520,
             "in": {
               "line": 1,
               "word": "Spend jumps",
@@ -4965,8 +4607,8 @@
             "body": "data transfer · eu-region · same day",
             "when": "now",
             "icon": "alert",
-            "x": 820,
-            "y": 760,
+            "x": 1055,
+            "y": 640,
             "in": {
               "line": 1,
               "word": "anomaly alert",
@@ -5370,7 +5012,11 @@
                   "line": 1,
                   "word": "speed",
                   "offset": -0.3
-                }
+                },
+                "spark": [
+                  3, 2, 2.5, 2.2, 4, 3, 2.6, 2.4, 1.5, 3.6, 3.4, 3.8, 3.2, 1.4,
+                  2.2, 2.6, 3.4
+                ]
               },
               {
                 "title": "0.04%",
@@ -5381,7 +5027,11 @@
                   "line": 1,
                   "word": "errors",
                   "offset": -0.3
-                }
+                },
+                "spark": [
+                  1, 1.4, 1.6, 1.4, 1.2, 1.3, 1.5, 1.4, 3.5, 3.4, 1.2, 1.5, 1.4,
+                  1.1, 1.3
+                ]
               },
               {
                 "title": "$1,639",
@@ -5393,76 +5043,10 @@
                   "line": 1,
                   "word": "the cost",
                   "offset": -0.2
-                }
+                },
+                "spark": [2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9]
               }
             ]
-          },
-          {
-            "type": "line-chart",
-            "values": [5, 7, 4, 8, 5, 9, 4, 7, 5, 8, 6],
-            "min": 0,
-            "max": 10,
-            "color": "cyan",
-            "area": false,
-            "w": 310,
-            "h": 90,
-            "x": 190,
-            "y": 490,
-            "in": {
-              "line": 1,
-              "word": "speed"
-            },
-            "out": {
-              "line": 1,
-              "at": "end",
-              "offset": 0.25
-            },
-            "overlay": true
-          },
-          {
-            "type": "line-chart",
-            "values": [2, 2, 3, 2, 2, 7, 2, 3, 2, 2, 2],
-            "min": 0,
-            "max": 10,
-            "color": "cyan",
-            "area": false,
-            "w": 310,
-            "h": 90,
-            "x": 590,
-            "y": 490,
-            "in": {
-              "line": 1,
-              "word": "errors"
-            },
-            "out": {
-              "line": 1,
-              "at": "end",
-              "offset": 0.25
-            },
-            "overlay": true
-          },
-          {
-            "type": "line-chart",
-            "values": [2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9],
-            "min": 0,
-            "max": 10,
-            "color": "gold",
-            "area": true,
-            "w": 310,
-            "h": 90,
-            "x": 990,
-            "y": 490,
-            "in": {
-              "line": 1,
-              "word": "the cost",
-              "offset": 0.1
-            },
-            "out": {
-              "line": 1,
-              "at": "end",
-              "offset": 0.25
-            },
-            "overlay": true
           },
           {
             "type": "badge",
@@ -6165,7 +5749,7 @@
             "size": 34,
             "gap": 14,
             "color": "#4f8cff",
-            "fill": 0.62,
+            "fill": 1,
             "x": 180,
             "y": 410,
             "in": {
@@ -6181,7 +5765,18 @@
               "line": 2,
               "offset": -0.3
             },
-            "overlay": true
+            "overlay": true,
+            "scatter": true,
+            "colors": [
+              {
+                "share": 0.62,
+                "color": "#4f8cff"
+              },
+              {
+                "share": 0.38,
+                "color": "#3a4256"
+              }
+            ]
           },
           {
             "type": "badge",
@@ -6433,32 +6028,45 @@
             }
           },
           {
-            "type": "bars",
-            "x": 300,
-            "y": 470,
-            "w": 900,
-            "h": 260,
-            "barWidth": 220,
-            "max": 115,
-            "showValues": false,
-            "step": 0.2,
+            "type": "progress",
+            "x": 200,
+            "y": 520,
+            "w": 1300,
+            "h": 90,
+            "card": false,
+            "max": 112,
+            "value": 100,
+            "until": {
+              "line": 2,
+              "word": "ten percent",
+              "offset": 0.1
+            },
+            "steps": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "ten percent",
+                  "offset": 0.5
+                },
+                "value": 110,
+                "dur": 1
+              }
+            ],
+            "text": "CAPACITY",
+            "show": "none",
+            "color": "#4f8cff",
+            "marks": [
+              {
+                "value": 100,
+                "label": "BEFORE",
+                "top": true
+              }
+            ],
             "in": {
               "line": 2,
               "word": "ten percent",
               "offset": -0.4
-            },
-            "items": [
-              {
-                "label": "BEFORE",
-                "value": 100,
-                "color": "#4f8cff"
-              },
-              {
-                "label": "AFTER",
-                "value": 110,
-                "color": "money"
-              }
-            ]
+            }
           },
           {
             "type": "stat",
@@ -6468,10 +6076,10 @@
             "suffix": "%",
             "label": "MORE CAPACITY",
             "labelColor": "money",
-            "size": 180,
+            "size": 140,
             "color": "money",
-            "x": 1260,
-            "y": 520,
+            "x": 1540,
+            "y": 480,
             "countDur": 1.2,
             "in": {
               "line": 2,
@@ -6566,6 +6174,88 @@
             "armour": {
               "at": 0.3,
               "color": "pink"
+            },
+            "eye": {
+              "at": 0.4
+            },
+            "twin": {
+              "at": 0.5,
+              "label": "E03 · THE TWIN",
+              "x": 1.42
+            },
+            "meter": {
+              "at": {
+                "line": 0,
+                "word": "a meter",
+                "offset": -0.1
+              },
+              "value": "2.5¢",
+              "tags": [
+                {
+                  "text": "0.1¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Tags",
+                    "offset": -0.1
+                  }
+                },
+                {
+                  "text": "0.2¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Tags",
+                    "offset": 0.15
+                  }
+                },
+                {
+                  "text": "0.6¢",
+                  "at": {
+                    "line": 1,
+                    "word": "budgets",
+                    "offset": -0.1
+                  }
+                },
+                {
+                  "text": "0.2¢",
+                  "at": {
+                    "line": 1,
+                    "word": "budgets",
+                    "offset": 0.15
+                  }
+                },
+                {
+                  "text": "0.6¢",
+                  "at": {
+                    "line": 1,
+                    "word": "alerts",
+                    "offset": -0.1
+                  }
+                },
+                {
+                  "text": "0.3¢",
+                  "at": {
+                    "line": 1,
+                    "word": "alerts",
+                    "offset": 0.15
+                  }
+                },
+                {
+                  "text": "0.1¢",
+                  "at": {
+                    "line": 1,
+                    "word": "cost per user",
+                    "offset": -0.1
+                  }
+                },
+                {
+                  "text": "0.4¢",
+                  "at": {
+                    "line": 1,
+                    "word": "cost per user",
+                    "offset": 0.15
+                  }
+                }
+              ]
             }
           },
           {
@@ -6577,124 +6267,6 @@
             "enter": "pop",
             "overlay": true,
             "float": 4
-          },
-          {
-            "type": "diagram",
-            "style": "dark",
-            "in": 0.3,
-            "nodes": [
-              {
-                "text": " ",
-                "x": 230,
-                "y": 400,
-                "w": 720,
-                "h": 50,
-                "color": "cyan"
-              }
-            ],
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "circle",
-            "icon": "eye",
-            "color": "cyan",
-            "size": 18,
-            "x": 554,
-            "y": 389,
-            "in": 0.4,
-            "overlay": true
-          },
-          {
-            "type": "iceberg",
-            "w": 380,
-            "labels": [],
-            "x": 1380,
-            "y": 380,
-            "in": 0.5,
-            "enter": "fade",
-            "moves": [
-              {
-                "at": 0.5,
-                "opacity": 0.4,
-                "dur": 0.05
-              }
-            ]
-          },
-          {
-            "type": "badge",
-            "text": "E03 · THE TWIN",
-            "style": "pill",
-            "color": "money",
-            "size": 18,
-            "x": 1480,
-            "y": 650,
-            "in": 0.7
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "gold",
-            "size": 80,
-            "x": 430,
-            "y": 380,
-            "in": {
-              "line": 0,
-              "word": "a meter",
-              "offset": -0.3
-            },
-            "enter": "pop",
-            "overlay": true,
-            "pulse": {
-              "line": 1,
-              "word": "price tag",
-              "offset": 0.2
-            },
-            "pulseColor": "#ffc857"
-          },
-          {
-            "type": "gauge",
-            "value": 36,
-            "start": 0,
-            "r": 100,
-            "scale": "risk",
-            "showValue": false,
-            "from": " ",
-            "to": " ",
-            "x": 450,
-            "y": 420,
-            "in": {
-              "line": 0,
-              "word": "a meter",
-              "offset": -0.1
-            },
-            "until": {
-              "line": 0,
-              "at": "end"
-            },
-            "overlay": true
-          },
-          {
-            "type": "stat",
-            "value": 2.5,
-            "from": 0,
-            "decimals": 1,
-            "suffix": "¢",
-            "size": 56,
-            "color": "money",
-            "align": "center",
-            "anchor": "center",
-            "x": 590,
-            "y": 585,
-            "countDur": 1,
-            "in": {
-              "line": 0,
-              "word": "a meter",
-              "offset": 0.2
-            },
-            "overlay": true
           },
           {
             "type": "text",
@@ -6770,134 +6342,6 @@
             "in": {
               "line": 1
             }
-          },
-          {
-            "type": "badge",
-            "text": "0.1¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 897,
-            "y": 200,
-            "in": {
-              "line": 1,
-              "word": "Tags",
-              "offset": -0.1
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.2¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 915,
-            "y": 268,
-            "in": {
-              "line": 1,
-              "word": "Tags",
-              "offset": 0.15
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.6¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 933,
-            "y": 336,
-            "in": {
-              "line": 1,
-              "word": "budgets",
-              "offset": -0.1
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.2¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 951,
-            "y": 404,
-            "in": {
-              "line": 1,
-              "word": "budgets",
-              "offset": 0.15
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.6¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 951,
-            "y": 472,
-            "in": {
-              "line": 1,
-              "word": "alerts",
-              "offset": -0.1
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.3¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 933,
-            "y": 540,
-            "in": {
-              "line": 1,
-              "word": "alerts",
-              "offset": 0.15
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.1¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 915,
-            "y": 608,
-            "in": {
-              "line": 1,
-              "word": "cost per user",
-              "offset": -0.1
-            },
-            "enter": "left",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "0.4¢",
-            "style": "pill",
-            "color": "gold",
-            "size": 18,
-            "x": 897,
-            "y": 676,
-            "in": {
-              "line": 1,
-              "word": "cost per user",
-              "offset": 0.15
-            },
-            "enter": "left",
-            "overlay": true
           },
           {
             "type": "badge",
@@ -7586,74 +7030,42 @@
             }
           },
           {
-            "type": "cards",
-            "x": 300,
-            "y": 260,
-            "w": 1320,
-            "h": 300,
-            "titleColor": "#c9ccd8",
-            "out": {
-              "line": 1,
-              "offset": -0.3
-            },
-            "items": [
+            "type": "progress",
+            "x": 360,
+            "y": 280,
+            "w": 1200,
+            "max": 90000,
+            "from": 83812,
+            "value": 83812,
+            "until": 0.5,
+            "limit": 50000,
+            "marks": [
               {
-                "title": "CLOUD BILL VS MONTHLY BUDGET",
-                "sub": "budget $50,000",
-                "color": "money",
-                "at": 0.4
+                "value": 50000,
+                "label": "BUDGET $50,000"
               }
             ],
-            "tone": [
-              {
-                "at": 0.3,
-                "color": "alarm"
-              },
+            "label": "CLOUD BILL VS MONTHLY BUDGET",
+            "show": "header",
+            "prefix": "$",
+            "color": "money",
+            "border": "#5a6075",
+            "steps": [
               {
                 "at": {
                   "line": 0,
                   "word": "under control",
-                  "offset": -0.2
+                  "offset": -0.3
                 },
-                "color": "money"
+                "value": 49300,
+                "dur": 1.6
               }
-            ]
-          },
-          {
-            "type": "stat",
-            "value": 49300,
-            "from": 83812,
-            "prefix": "$",
-            "size": 120,
-            "color": "money",
-            "x": 1000,
-            "y": 330,
-            "countDur": 1.8,
-            "in": 0.5,
+            ],
+            "in": 0.3,
             "out": {
               "line": 1,
               "offset": -0.3
-            },
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": "✓ UNDER BUDGET",
-            "style": "pill",
-            "color": "money",
-            "size": 20,
-            "x": 1020,
-            "y": 480,
-            "in": {
-              "line": 0,
-              "word": "under control",
-              "offset": 0.2
-            },
-            "out": {
-              "line": 1,
-              "offset": -0.3
-            },
-            "overlay": true
+            }
           },
           {
             "type": "badge",

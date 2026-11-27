@@ -16,7 +16,7 @@
         ]
       },
       {
-        "label": "HOURS TO REGULATOR",
+        "label": "HOURS TO TELL REGULATOR",
         "keys": [
           ["s02", 72],
           ["s08", 72],
@@ -1958,153 +1958,50 @@
             "enter": "rise"
           },
           {
-            "type": "diagram",
-            "style": "dark",
+            "type": "pipe",
+            "x": 150,
+            "y": 400,
+            "w": 1570,
+            "elbow": "left",
+            "drop": 370,
             "in": {
               "line": 2,
               "offset": -0.1
             },
-            "step": 0,
-            "nodes": [
-              {
-                "text": " ",
-                "x": 260,
-                "y": 430,
-                "w": 1400,
-                "h": 44,
-                "color": "#9aa3c0"
-              },
-              {
-                "text": " ",
-                "x": 260,
-                "y": 430,
-                "w": 60,
-                "h": 300,
-                "color": "#9aa3c0"
+            "valve": {
+              "x": 0.17,
+              "at": {
+                "line": 2,
+                "word": "turn off"
               }
-            ]
-          },
-          {
-            "type": "crack",
-            "x": 282,
-            "y": 452,
-            "angle": 0,
-            "length": 1356,
-            "jag": 0,
-            "branches": 0,
-            "width": 12,
-            "color": "#9aa3c0",
-            "in": {
-              "line": 2,
-              "offset": -0.1
             },
-            "dur": 0.4,
-            "overlay": true
-          },
-          {
-            "type": "crack",
-            "x": 290,
-            "y": 460,
-            "angle": 90,
-            "length": 260,
-            "jag": 0,
-            "branches": 0,
-            "width": 12,
-            "color": "#9aa3c0",
-            "in": {
-              "line": 2,
-              "offset": -0.1
-            },
-            "dur": 0.4,
-            "overlay": true
-          },
-          {
-            "type": "crack",
-            "x": 900,
-            "y": 775,
-            "angle": 0,
-            "length": 640,
-            "jag": 0,
-            "branches": 0,
-            "width": 12,
-            "color": "cyan",
-            "in": {
-              "line": 2,
-              "word": "burst pipe",
-              "offset": 0.3
-            },
-            "dur": 1.2,
-            "overlay": true
-          },
-          {
-            "type": "crack",
-            "x": 1100,
-            "y": 425,
-            "angle": 90,
-            "length": 54,
-            "jag": 14,
-            "branches": 1,
-            "width": 4,
-            "color": "alarm",
-            "in": {
-              "line": 2,
-              "word": "burst pipe",
-              "offset": -0.1
-            },
-            "overlay": true
-          },
-          {
-            "type": "dots",
-            "count": 48,
-            "cols": 8,
-            "size": 10,
-            "gap": 16,
-            "color": "cyan",
-            "x": 1010,
-            "y": 230,
-            "fill": 1,
-            "until": {
-              "line": 2,
-              "word": "burst pipe",
-              "offset": 0.6
-            },
-            "in": {
-              "line": 2,
-              "word": "burst pipe",
-              "offset": 0
-            },
-            "float": 10,
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 2,
-                  "word": "turn off",
-                  "offset": 0.5
-                },
-                "opacity": 0,
-                "dur": 0.8
+            "burst": {
+              "x": 0.62,
+              "at": {
+                "line": 2,
+                "word": "burst pipe",
+                "offset": -0.1
               }
-            ]
+            },
+            "puddle": {
+              "w": 600
+            }
           },
           {
             "type": "badge",
             "text": " ",
             "style": "circle",
-            "icon": "faucet",
-            "color": "alarm",
-            "size": 30,
-            "x": 400,
-            "y": 330,
+            "icon": "mop",
+            "color": "cyan",
+            "size": 26,
+            "x": 1110,
+            "y": 590,
             "in": {
               "line": 2,
-              "offset": 0
+              "word": "mop",
+              "offset": -0.2
             },
-            "pulse": {
-              "line": 2,
-              "word": "water main"
-            },
-            "pulseColor": "#ff4d5e",
+            "enter": "pop",
             "overlay": true
           },
           {
@@ -3141,6 +3038,28 @@
             }
           },
           {
+            "type": "highlight",
+            "x": 152,
+            "y": 346,
+            "w": 976,
+            "h": 38,
+            "color": "alarm",
+            "at": {
+              "line": 1,
+              "word": "pasted",
+              "offset": -0.1
+            },
+            "in": {
+              "line": 1,
+              "word": "pasted",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.25
+            }
+          },
+          {
             "type": "badge",
             "text": " ",
             "style": "circle",
@@ -3401,41 +3320,20 @@
             ]
           },
           {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "gold",
-            "size": 80,
-            "x": 172,
-            "y": 216,
+            "type": "vault",
+            "size": 560,
+            "x": 320,
+            "y": 220,
+            "close": {
+              "line": 3,
+              "word": "code asks",
+              "offset": -0.6
+            },
             "in": {
               "line": 3,
               "word": "vault",
               "offset": -0.3
-            },
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "circle",
-            "icon": "lock",
-            "color": "gold",
-            "size": 72,
-            "x": 192,
-            "y": 236,
-            "in": {
-              "line": 3,
-              "word": "vault",
-              "offset": -0.2
-            },
-            "enter": "pop",
-            "pulse": {
-              "line": 3,
-              "word": "locked place"
-            },
-            "pulseColor": "#ffc857",
-            "overlay": true
+            }
           },
           {
             "type": "title",
@@ -3447,8 +3345,8 @@
             "highlight": ["VAULT."],
             "accent": "gold",
             "align": "left",
-            "x": 750,
-            "y": 220,
+            "x": 1070,
+            "y": 150,
             "w": 900,
             "in": {
               "line": 3,
@@ -3463,8 +3361,8 @@
             "font": "serif",
             "size": 36,
             "color": "#e6e8f0",
-            "x": 760,
-            "y": 470,
+            "x": 1080,
+            "y": 400,
             "in": {
               "line": 3,
               "word": "locked place",
@@ -3474,10 +3372,10 @@
           {
             "type": "code",
             "file": "sync-test-copy.js",
-            "w": 760,
+            "w": 700,
             "h": 150,
-            "x": 760,
-            "y": 540,
+            "x": 1080,
+            "y": 470,
             "in": {
               "line": 3,
               "word": "code asks",
@@ -3494,8 +3392,8 @@
             "style": "pill",
             "color": "gold",
             "size": 20,
-            "x": 760,
-            "y": 720,
+            "x": 1080,
+            "y": 650,
             "icon": "clock",
             "in": {
               "line": 3,
@@ -3510,8 +3408,8 @@
             "style": "pill",
             "color": "money",
             "size": 20,
-            "x": 760,
-            "y": 780,
+            "x": 1080,
+            "y": 730,
             "icon": "update",
             "in": {
               "line": 3,
@@ -3682,6 +3580,28 @@
               "01218  N*** C*****  user_22****@****.com  2024-06-26  $2b$12$gJUQ…",
               "01248  L*** E*****  user_34****@****.net  2024-04-10  $2b$12$THkr…"
             ]
+          },
+          {
+            "type": "highlight",
+            "x": 880,
+            "y": 230,
+            "w": 214,
+            "h": 340,
+            "color": "money",
+            "at": {
+              "line": 0,
+              "word": "password column",
+              "offset": -0.1
+            },
+            "in": {
+              "line": 0,
+              "word": "password column",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
           },
           {
             "type": "badge",
@@ -3855,7 +3775,7 @@
               {
                 "id": "bl",
                 "text": " ",
-                "icon": "grinder",
+                "icon": "blender",
                 "x": 800,
                 "y": 270,
                 "w": 200,
@@ -3974,7 +3894,7 @@
               {
                 "title": "UN-BLEND IT?",
                 "sub": "never: the hash can't be reversed",
-                "icon": "grinder",
+                "icon": "smoothie",
                 "color": "alarm",
                 "at": {
                   "line": 1,
@@ -4986,38 +4906,27 @@
             }
           },
           {
-            "type": "ticket",
+            "type": "email",
             "x": 140,
             "y": 150,
-            "w": 1640,
-            "h": 540,
-            "tag": "NEW MESSAGE · GLIMPSE",
-            "gap": 66,
+            "w": 980,
+            "h": 720,
+            "title": "NEW MESSAGE · GLIMPSE",
             "out": {
               "line": 2,
               "offset": -0.3
             },
-            "lines": [
+            "in": {
+              "line": 0,
+              "word": "every affected",
+              "offset": -0.2
+            },
+            "to": "48,112 affected users",
+            "from": "The Glimpse team",
+            "subject": "What happened to your data, and what we did",
+            "sections": [
               {
-                "pre": "To",
-                "text": "48,112 affected users",
-                "at": {
-                  "line": 0,
-                  "word": "every affected",
-                  "offset": -0.2
-                }
-              },
-              {
-                "pre": "Subject",
-                "text": "What happened to your data, and what we did",
-                "at": {
-                  "line": 0,
-                  "word": "wrote",
-                  "offset": 0.1
-                }
-              },
-              {
-                "pre": "1 · What happened",
+                "title": "WHAT HAPPENED",
                 "text": "A test copy was public for 11 days.",
                 "at": {
                   "line": 1,
@@ -5026,7 +4935,7 @@
                 }
               },
               {
-                "pre": "2 · What was exposed",
+                "title": "WHAT WAS EXPOSED",
                 "text": "Names, emails, join dates. No passwords.",
                 "at": {
                   "line": 1,
@@ -5035,7 +4944,7 @@
                 }
               },
               {
-                "pre": "3 · Already fixed",
+                "title": "ALREADY FIXED",
                 "text": "Bucket closed. Every key changed.",
                 "at": {
                   "line": 1,
@@ -5044,13 +4953,28 @@
                 }
               },
               {
-                "pre": "4 · What to do now",
+                "title": "WHAT TO DO NOW",
                 "text": "Watch out for fake 'Glimpse' emails.",
                 "at": {
                   "line": 1,
                   "word": "what you should",
                   "offset": -0.1
                 }
+              }
+            ],
+            "highlight": {
+              "section": 1,
+              "at": {
+                "line": 1,
+                "word": "what was exposed",
+                "offset": 0.6
+              }
+            },
+            "send": [
+              {
+                "line": 1,
+                "word": "no excuses",
+                "offset": 0.2
               }
             ]
           },
@@ -5060,8 +4984,8 @@
             "style": "pill",
             "color": "cyan",
             "size": 24,
-            "x": 140,
-            "y": 760,
+            "x": 1200,
+            "y": 400,
             "icon": "chat",
             "in": {
               "line": 1,
@@ -5086,8 +5010,8 @@
             "style": "pill",
             "color": "gold",
             "size": 24,
-            "x": 480,
-            "y": 760,
+            "x": 1200,
+            "y": 480,
             "icon": "check",
             "in": {
               "line": 1,
@@ -5979,12 +5903,20 @@
             "seed": 0,
             "w": 250,
             "x": 140,
-            "y": 250,
+            "y": 260,
             "rotate": -3,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": -0.3
+            },
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 0,
+            "highlightAt": {
+              "line": 2,
+              "word": "wedding",
+              "offset": 0.1
             }
           },
           {
@@ -5993,12 +5925,20 @@
             "seed": 1,
             "w": 250,
             "x": 410,
-            "y": 250,
+            "y": 260,
             "rotate": 2,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": -0.21999999999999997
+            },
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 4,
+            "highlightAt": {
+              "line": 2,
+              "word": "wedding",
+              "offset": 0.18
             }
           },
           {
@@ -6007,12 +5947,20 @@
             "seed": 4,
             "w": 250,
             "x": 680,
-            "y": 250,
+            "y": 260,
             "rotate": -1,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": -0.13999999999999999
+            },
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 1,
+            "highlightAt": {
+              "line": 2,
+              "word": "wedding",
+              "offset": 0.26
             }
           },
           {
@@ -6021,12 +5969,20 @@
             "seed": 3,
             "w": 250,
             "x": 140,
-            "y": 530,
+            "y": 490,
             "rotate": 2,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": -0.06
+            },
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 2,
+            "highlightAt": {
+              "line": 2,
+              "word": "wedding",
+              "offset": 0.33999999999999997
             }
           },
           {
@@ -6035,12 +5991,20 @@
             "seed": 2,
             "w": 250,
             "x": 410,
-            "y": 530,
+            "y": 490,
             "rotate": -2,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": 0.020000000000000018
+            },
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 4,
+            "highlightAt": {
+              "line": 2,
+              "word": "wedding",
+              "offset": 0.42000000000000004
             }
           },
           {
@@ -6049,109 +6013,21 @@
             "seed": 5,
             "w": 250,
             "x": 680,
-            "y": 530,
+            "y": 490,
             "rotate": 3,
             "in": {
               "line": 2,
               "word": "every photo",
               "offset": 0.10000000000000003
-            }
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 200,
-            "y": 300,
-            "in": {
-              "line": 2,
-              "word": "wedding",
-              "offset": 0.1
             },
-            "enter": "pop",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 499,
-            "y": 317,
-            "in": {
-              "line": 2,
-              "word": "wedding",
-              "offset": 0.18
-            },
-            "enter": "pop",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 798,
-            "y": 334,
-            "in": {
-              "line": 2,
-              "word": "wedding",
-              "offset": 0.26
-            },
-            "enter": "pop",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 287,
-            "y": 591,
-            "in": {
-              "line": 2,
-              "word": "wedding",
-              "offset": 0.33999999999999997
-            },
-            "enter": "pop",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 496,
-            "y": 608,
-            "in": {
-              "line": 2,
-              "word": "wedding",
-              "offset": 0.42000000000000004
-            },
-            "enter": "pop",
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "alarm",
-            "size": 18,
-            "x": 795,
-            "y": 585,
-            "in": {
+            "subject": "wedding",
+            "h": 190,
+            "highlight": 0,
+            "highlightAt": {
               "line": 2,
               "word": "wedding",
               "offset": 0.5
-            },
-            "enter": "pop",
-            "overlay": true
+            }
           },
           {
             "type": "kicker",
@@ -6533,26 +6409,36 @@
             }
           },
           {
-            "type": "shopfront",
-            "w": 820,
-            "h": 560,
-            "x": 140,
-            "y": 230,
-            "name": "YOUR HOUSE",
-            "sub": "EVERY LOCK",
-            "awning": "none",
-            "window": "panes",
-            "door": "LOCKED",
-            "openText": "TESTED",
-            "open": {
-              "line": 2,
-              "word": "burglar",
-              "offset": -0.2
-            },
+            "type": "house",
+            "x": 190,
+            "y": 180,
+            "w": 800,
             "in": {
               "line": 2,
               "offset": -0.1
-            }
+            },
+            "checks": [
+              {
+                "line": 2,
+                "word": "every lock",
+                "offset": 0
+              },
+              {
+                "line": 2,
+                "word": "every lock",
+                "offset": 0.3
+              },
+              {
+                "line": 2,
+                "word": "every lock",
+                "offset": 0.6
+              },
+              {
+                "line": 2,
+                "word": "every lock",
+                "offset": 0.9
+              }
+            ]
           },
           {
             "type": "badge",
@@ -7673,6 +7559,28 @@
             }
           },
           {
+            "type": "highlight",
+            "x": 152,
+            "y": 466,
+            "w": 996,
+            "h": 38,
+            "color": "alarm",
+            "at": {
+              "line": 1,
+              "word": "readable",
+              "offset": -0.3
+            },
+            "in": {
+              "line": 1,
+              "word": "readable",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
             "type": "slam",
             "text": "READABLE",
             "size": 70,
@@ -7935,6 +7843,31 @@
             "armour": {
               "at": 0.3,
               "color": "pink"
+            },
+            "layer": "world",
+            "eye": {
+              "at": 0.4
+            },
+            "twin": {
+              "at": 0.5,
+              "label": "E03 · THE TWIN"
+            },
+            "meter": {
+              "at": 0.6,
+              "value": "2.5¢"
+            },
+            "core": {
+              "at": {
+                "line": 0,
+                "word": "right around the core",
+                "offset": -0.2
+              },
+              "close": {
+                "line": 0,
+                "word": "A vault",
+                "offset": 0.1
+              },
+              "ring": true
             }
           },
           {
@@ -7945,47 +7878,8 @@
             "in": 0.3,
             "enter": "pop",
             "overlay": true,
-            "float": 4
-          },
-          {
-            "type": "diagram",
-            "style": "dark",
-            "in": 0.4,
-            "overlay": true,
-            "nodes": [
-              {
-                "text": " ",
-                "x": 230,
-                "y": 400,
-                "w": 720,
-                "h": 50,
-                "color": "cyan"
-              }
-            ]
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "circle",
-            "icon": "eye",
-            "color": "cyan",
-            "size": 18,
-            "x": 554,
-            "y": 389,
-            "in": 0.5,
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "circle",
-            "icon": "money",
-            "color": "gold",
-            "size": 14,
-            "x": 830,
-            "y": 480,
-            "in": 0.6,
-            "overlay": true
+            "float": 4,
+            "layer": "world"
           },
           {
             "type": "badge",
@@ -8008,7 +7902,11 @@
                 "opacity": 0.4,
                 "dur": 0.5
               }
-            ]
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
           },
           {
             "type": "badge",
@@ -8031,7 +7929,11 @@
                 "opacity": 0.4,
                 "dur": 0.5
               }
-            ]
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
           },
           {
             "type": "badge",
@@ -8054,7 +7956,11 @@
                 "opacity": 0.4,
                 "dur": 0.5
               }
-            ]
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
           },
           {
             "type": "badge",
@@ -8077,7 +7983,11 @@
                 "opacity": 0.4,
                 "dur": 0.5
               }
-            ]
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
           },
           {
             "type": "badge",
@@ -8108,83 +8018,25 @@
             "pulseColor": "#ffc857"
           },
           {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "gold",
-            "size": 52,
-            "x": 486,
-            "y": 510,
-            "in": {
-              "line": 0,
-              "word": "right around the core",
-              "offset": -0.3
-            },
-            "expand": {
-              "to": 2.2,
-              "dur": 1.4,
-              "every": 1.4,
-              "until": {
-                "line": 0,
-                "at": "end",
-                "offset": 0.4
-              }
-            },
-            "overlay": true
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "ring",
-            "color": "gold",
-            "size": 44,
-            "x": 502,
-            "y": 526,
-            "in": {
-              "line": 0,
-              "word": "right around the core",
-              "offset": -0.1
-            },
-            "overlay": true,
-            "pulse": {
-              "line": 0,
-              "word": "A vault",
-              "offset": 0.1
-            },
-            "pulseColor": "#ffc857"
-          },
-          {
-            "type": "badge",
-            "text": " ",
-            "style": "circle",
-            "icon": "lock",
-            "color": "gold",
-            "size": 34,
-            "x": 522,
-            "y": 546,
-            "in": {
-              "line": 0,
-              "word": "A vault",
-              "offset": -0.2
-            },
-            "enter": "slam",
-            "overlay": true
-          },
-          {
             "type": "text",
             "text": "THE CORE · USER DATA",
             "font": "mono",
             "size": 18,
             "color": "#ffd58a",
             "x": 590,
-            "y": 700,
+            "y": 712,
             "anchor": "center",
             "in": {
               "line": 0,
               "word": "right around the core",
               "offset": 0
             },
-            "overlay": true
+            "overlay": true,
+            "layer": "world",
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
           },
           {
             "type": "badge",
@@ -8329,7 +8181,23 @@
               "offset": 0.3
             }
           }
-        ]
+        ],
+        "camera": [
+          {
+            "zoom": 1,
+            "focus": [584, 600]
+          },
+          {
+            "at": {
+              "line": 1,
+              "offset": -0.4
+            },
+            "zoom": 2,
+            "focus": [960, 540],
+            "dur": 1.4
+          }
+        ],
+        "cameraAnchor": [584, 600]
       }
     },
     {
