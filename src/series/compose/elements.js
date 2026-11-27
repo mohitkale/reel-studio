@@ -62,7 +62,121 @@
     gavel: `<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l5.5 5.5"/><path d="m11.2 9.8-7.7 7.7a1.6 1.6 0 0 0 2.3 2.3l7.7-7.7"/><path d="M13 20.5h8"/>`,
     check: `<circle cx="12" cy="12" r="9"/><path d="m7.8 12.4 3 3 5.4-6.2"/>`,
     folder: `<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.8l2 2.5h8.2A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/><path d="M7 12.5h10M7 16h6"/>`,
+    // incident props: a database cylinder, a fire, a toaster, a cloud (and a sad one: the error page)
+    database: `<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>`,
+    fire: `<path d="M12 21.5c-4 0-6.5-2.7-6.5-6.3 0-3.6 2.7-5.6 3.6-9.2 1.4 1.4 2 3 2 4.6 1-.9 1.7-2.4 1.6-4.4 3 2 5.8 5.4 5.8 9 0 3.6-2.5 6.3-6.5 6.3Z"/><path d="M12 21.5c-1.7 0-2.8-1.1-2.8-2.7 0-1.7 1.4-2.6 2.1-4.3 1.6 1 3.5 2.6 3.5 4.3 0 1.6-1.1 2.7-2.8 2.7Z"/>`,
+    toaster: `<path d="M8 9V5.5A1.5 1.5 0 0 1 9.5 4 1.5 1.5 0 0 1 11 5.5V9M13 9V5.5A1.5 1.5 0 0 1 14.5 4 1.5 1.5 0 0 1 16 5.5V9"/><rect x="3" y="9" width="18" height="10" rx="3"/><path d="M21 13h1.5M6 21.5V19M18 21.5V19"/>`,
+    cloud: `<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5Z"/>`,
+    "cloud-sad": `<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5Z"/><circle cx="10" cy="13" r="0.8" fill="currentColor" stroke="none"/><circle cx="14.4" cy="13" r="0.8" fill="currentColor" stroke="none"/><path d="M10.4 16.4a2.8 2.8 0 0 1 3.6 0"/>`,
   });
+
+  // "#rrggbb" -> [r, g, b] (anything else is white), and a mix of two of them.
+  const rgbOf = (hex) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return [255, 255, 255];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const mixRgb = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const rgba = (c, a) =>
+    `rgba(${c.map((v) => Math.round(v)).join(",")},${a == null ? 1 : +a.toFixed(3)})`;
+  // A small seeded random source, so a drawn shape is the same every render.
+  const seeded = (seed) => {
+    let s = (seed | 0) ^ 0x9e3779b9;
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  // Rough continents as ellipses [lon, lat, rx, ry], shared by the world map and the globe.
+  const WORLD_BL = [
+    [-100, 45, 30, 14],
+    [-115, 60, 26, 9],
+    [-85, 33, 12, 9],
+    [-42, 72, 12, 5],
+    [-90, 17, 8, 5],
+    [-103, 26, 9, 7],
+    [-78, 50, 14, 8],
+    [-60, -10, 15, 17],
+    [-66, -33, 8, 15],
+    [-72, 6, 8, 6],
+    [15, 50, 17, 7],
+    [25, 60, 13, 8],
+    [-4, 40, 5, 4],
+    [-2, 54, 3, 4],
+    [20, 8, 22, 17],
+    [26, -18, 11, 14],
+    [8, 25, 21, 9],
+    [90, 50, 44, 14],
+    [102, 30, 24, 11],
+    [78, 20, 7, 10],
+    [46, 27, 12, 8],
+    [105, 12, 7, 8],
+    [138, 37, 3, 6],
+    [115, -3, 14, 4],
+    [130, 63, 30, 9],
+    [134, -25, 17, 10],
+    [172, -41, 3, 5],
+  ];
+
+  // Typed text (`typed` on text and title): the characters appear one by one, with a caret.
+  // The layout is fixed from the start (untyped characters are hidden, not removed).
+  const typer = (box, e, c) => {
+    if (!box || !e.typed) return null;
+    const o = e.typed === true ? {} : e.typed;
+    const chars = [];
+    const walk = (n) => {
+      Array.from(n.childNodes).forEach((ch) => {
+        if (ch.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          Array.from(ch.nodeValue).forEach((s) => {
+            const sp = document.createElement("span");
+            sp.textContent = s;
+            sp.style.visibility = "hidden";
+            frag.appendChild(sp);
+            chars.push(sp);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1 && ch.tagName !== "BR") walk(ch);
+      });
+    };
+    walk(box);
+    if (!chars.length) return null;
+    if (getComputedStyle(box).position === "static")
+      box.style.position = "relative";
+    const caret = o.caret === false ? null : document.createElement("i");
+    if (caret) {
+      caret.style.cssText = `position:absolute;left:0;top:0;width:${Math.max(2, Math.round(parseFloat(getComputedStyle(box).fontSize) * 0.06))}px;height:1em;background:${c.color(e.caretColor || e.color, "#f2f3f7")};opacity:0`;
+      box.appendChild(caret);
+    }
+    const start = c.T(o.at, c.tIn + 0.1);
+    const cps = o.cps || 28;
+    const done = start + chars.length / cps;
+    return (t) => {
+      const n = Math.max(
+        0,
+        Math.min(chars.length, Math.floor((t - start) * cps + 1e-6)),
+      );
+      chars.forEach(
+        (sp, i) => (sp.style.visibility = i < n ? "visible" : "hidden"),
+      );
+      if (!caret) return;
+      const last = chars[Math.max(0, n - 1)];
+      const typing = t >= start - 0.3 && t < done + 0.9;
+      const blink = t < done ? 1 : Math.floor((t - done) * 3) % 2 ? 0 : 1;
+      caret.style.opacity = typing ? String(blink) : "0";
+      if (typing) {
+        caret.style.left = `${(n ? last.offsetLeft + last.offsetWidth : last.offsetLeft) + 2}px`;
+        caret.style.top = `${last.offsetTop + last.offsetHeight * 0.08}px`;
+        caret.style.height = `${(last.offsetHeight * 0.84).toFixed(1)}px`;
+      }
+    };
+  };
+
+  window.COMPOSE_TYPER = typer;
 
   // Big condensed heading; words can be highlighted or struck through.
   X.title = {
@@ -94,10 +208,17 @@
     setup: (node, e, c) => {
       const bars = Array.from(node.querySelectorAll("s i"));
       const at = c.T(e.strikeAt, c.tIn + 0.5);
-      return (t) =>
+      const typer = window.COMPOSE_TYPER(
+        node.querySelector(`.${c.p}-title`),
+        e,
+        c,
+      );
+      return (t) => {
         bars.forEach((b, i) => {
           b.style.transform = `scaleX(${c.tw(t, at + i * 0.15, at + i * 0.15 + 0.3, c.E.out3).toFixed(3)})`;
         });
+        if (typer) typer(t);
+      };
     },
   };
 
@@ -303,6 +424,61 @@
         c.T(it.at, stagger(c, i, e.step != null ? e.step : 0.18)),
       );
       const hi = e.highlight ? c.T(e.highlight.at, null) : null;
+      // tone: a card's accent (border, tint, icon, tag, title, glow) blends to a new colour on a beat
+      const tones = (e.tone || [])
+        .map((k) => ({
+          t: c.T(k.at, c.tIn),
+          col: rgbOf(c.color(k.color, "#ffc857")),
+          item: k.item,
+        }))
+        .sort((a, b) => a.t - b.t);
+      const toned = cards.map((card, i) => {
+        const keys = tones.filter((k) => k.item == null || k.item === i);
+        if (!keys.length) return null;
+        const it = e.items[i];
+        return {
+          keys,
+          from: rgbOf(c.color(it.color, "#ffc857")),
+          title:
+            !it.titleColor && !e.titleColor && it.color !== "gradient"
+              ? card.querySelector(`.${c.p}-ct`)
+              : null,
+          ci: card.querySelector(`.${c.p}-ci`),
+          letter: !!it.letter,
+          tag: card.querySelector(`.${c.p}-ctag`),
+          dots: Array.from(card.querySelectorAll("li i")),
+          glow: card.lastElementChild,
+        };
+      });
+      const tone = (card, z, t) => {
+        let col = z.from,
+          m = 0;
+        z.keys.forEach((k) => {
+          const q = c.tw(t, k.t, k.t + 0.5, c.E.io3);
+          col = mixRgb(col, k.col, q);
+          m = Math.max(m, q);
+        });
+        const bd = mixRgb([255, 255, 255], col, m);
+        card.style.borderColor = rgba(bd, 0.12 + 0.5 * m);
+        card.style.background = `linear-gradient(180deg, ${rgba(mixRgb([28, 32, 48], col, 0.22 * m), 0.96)}, ${rgba(mixRgb([14, 16, 26], col, 0.08 * m), 0.96)})`;
+        const a = rgba(col);
+        if (z.title) z.title.style.color = a;
+        if (z.ci) {
+          if (z.letter) z.ci.style.background = a;
+          else {
+            z.ci.style.color = a;
+            z.ci.style.borderColor = a;
+            z.ci.style.background = rgba(col, 0.16);
+          }
+        }
+        if (z.tag) {
+          z.tag.style.color = a;
+          z.tag.style.borderColor = a;
+        }
+        z.dots.forEach((d) => (d.style.background = a));
+        z.glow.style.borderColor = a;
+        z.glow.style.boxShadow = `0 0 50px ${a}`;
+      };
       return (t) =>
         cards.forEach((card, i) => {
           const k = c.tw(t, times[i], times[i] + 0.55, c.E.outExpo);
@@ -312,6 +488,7 @@
           card.style.opacity = (k * dim).toFixed(3);
           card.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px) scale(${(0.96 + 0.04 * k + 0.04 * g).toFixed(3)})`;
           card.lastElementChild.style.opacity = g.toFixed(3);
+          if (toned[i]) tone(card, toned[i], t);
         });
     },
   };
@@ -469,21 +646,72 @@
       .${p}-dn > .${p}-dt { position: absolute; inset: -1px; border-radius: 8px; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); opacity: 0; }
       .${p}-dn > .${p}-dx { position: relative; display: flex; align-items: center; gap: 12px; }
       .${p}-dn > .${p}-dl { position: absolute; right: -15px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: #061430; border: 2px solid #ffc857; display: flex; align-items: center; justify-content: center; opacity: 0; }
-      .${p}-dfl { position: absolute; font-size: 20px; letter-spacing: 0.3em; color: #9beeff; white-space: nowrap; padding: 2px 14px; background: #061430; transform: translateX(-50%); opacity: 0; }`,
+      .${p}-dfl { position: absolute; font-size: 20px; letter-spacing: 0.3em; color: #9beeff; white-space: nowrap; padding: 2px 14px; background: #061430; transform: translateX(-50%); opacity: 0; }
+      .${p}-dcy { position: absolute; left: 0; top: 0; overflow: visible; }
+      .${p}-dspot { position: absolute; opacity: 0; background: linear-gradient(180deg, rgba(255,236,214,0) 0%, rgba(255,236,214,0.07) 40%, rgba(255,236,214,0.2) 100%); clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); }
+      .${p}-dpool { position: absolute; opacity: 0; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,236,214,0.3), rgba(255,236,214,0) 70%); }`,
     markup: (e, p, h) => {
       const bp = e.style !== "dark";
       const lock = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path data-sh d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
       const box = frameBox(e);
+      // a database cylinder drawn to fill the node's box: a body, two bands and a lit top
+      const cyl = (n, W, H) => {
+        const col = h.color(n.color, bp ? "#22d3ee" : "#ff4d5e");
+        const ry = Math.round(Math.min(H * 0.14, W * 0.2)),
+          rx = W / 2 - 1.5;
+        const band = (y) =>
+          `<path d="M1.5 ${y.toFixed(1)} A${rx} ${ry} 0 0 0 ${W - 1.5} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2" stroke-opacity="0.6"/>`;
+        return `<svg class="${p}-dcy" width="${W}" height="${H}" style="filter:drop-shadow(0 0 16px color-mix(in srgb, ${col} 55%, transparent))"><path d="M1.5 ${ry} V${H - ry} A${rx} ${ry} 0 0 0 ${W - 1.5} ${H - ry} V${ry}" fill="color-mix(in srgb, ${col} 16%, #0c1122)" stroke="${col}" stroke-width="3"/>${band(ry + (H - 2 * ry) / 3)}${band(ry + ((H - 2 * ry) * 2) / 3)}<ellipse cx="${W / 2}" cy="${ry}" rx="${rx}" ry="${ry}" fill="color-mix(in srgb, ${col} 30%, #141a30)" stroke="${col}" stroke-width="3"/></svg>`;
+      };
+      const size = (n) =>
+        n.shape === "cylinder"
+          ? [n.w || 160, n.h || 170]
+          : [n.w || 200, n.h || 64];
+      // a spotlight: a cone of light from above, and a pool of light under the box
+      const spots = e.nodes
+        .map((n, i) => {
+          if (n.spot == null) return "";
+          const [W, H] = size(n);
+          const cw = Math.round(W * 1.9),
+            top = Math.max(-200, n.y - 520);
+          return `<div class="${p}-dspot" data-spot="${i}" style="left:${n.x + W / 2 - cw / 2}px;top:${top}px;width:${cw}px;height:${n.y + H * 0.92 - top}px"></div><div class="${p}-dpool" data-pool="${i}" style="left:${n.x + W / 2 - cw * 0.6}px;top:${n.y + H * 0.92 - 40}px;width:${cw * 1.2}px;height:80px"></div>`;
+        })
+        .join("");
+      // packets: dots that travel along a link on a beat (one, or a train of `count`)
+      const packets = (e.links || [])
+        .map((l, i) =>
+          (l.packets || [])
+            .map((k, j) =>
+              Array.from(
+                { length: k.count || 1 },
+                (_, m) =>
+                  `<circle data-pk="${i}:${j}:${m}" r="${k.size || 7}" fill="${h.color(k.color, k.back ? "#3ddc84" : bp ? "#7ff0ff" : "#ffc857")}" opacity="0" style="filter:drop-shadow(0 0 8px ${h.color(k.color, k.back ? "#3ddc84" : bp ? "#7ff0ff" : "#ffc857")})"/>`,
+              ).join(""),
+            )
+            .join(""),
+        )
+        .join("");
       return (
-        `<svg class="${p}-dsvg" width="1920" height="1080">${box ? `<rect data-frame x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="none" stroke="rgba(155,238,255,0.55)" stroke-width="2" stroke-dasharray="10 9"/>` : ""}${(e.links || []).map((_, i) => `<path data-l="${i}" fill="none" stroke="${bp ? "rgba(34,211,238,0.75)" : "rgba(255,255,255,0.35)"}" stroke-width="3" stroke-linecap="round"/>`).join("")}</svg>` +
+        spots +
+        `<svg class="${p}-dsvg" width="1920" height="1080">${box ? `<rect data-frame x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="none" stroke="rgba(155,238,255,0.55)" stroke-width="2" stroke-dasharray="10 9"/>` : ""}${(e.links || []).map((_, i) => `<path data-l="${i}" fill="none" stroke="${bp ? "rgba(34,211,238,0.75)" : "rgba(255,255,255,0.35)"}" stroke-width="3" stroke-linecap="round"/>`).join("")}${packets}</svg>` +
         (box && e.frame.label
           ? `<div class="${p}-dfl mono" style="left:${box.x + box.w / 2}px;top:${box.y + box.h - 14}px">${h.esc(e.frame.label)}</div>`
           : "") +
         e.nodes
-          .map(
-            (n, i) =>
-              `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w ? `width:${n.w}px;` : ""}${n.h ? `height:${n.h}px;` : ""}${n.display ? `font-size:${n.size || 34}px;padding-top:4px;` : n.size ? `font-size:${n.size}px;` : ""}${bp ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)` : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`}"><i class="${p}-dt"></i><span class="${p}-dx"${n.icon && !n.text.trim() ? ` style="color:${h.color(n.color, bp ? "#22d3ee" : "#f2f3f7")}"` : ""}>${n.icon ? (n.text.trim() ? h.icon(n.icon, 28) : h.icon(n.icon, Math.round(Math.min(n.w || 64, n.h || 64) * 0.72), 1.5)) : ""}${n.text.trim() ? h.esc(n.text) : ""}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || 200) / 2 - 130}px;top:${n.y + 74}px">${h.esc(n.sub)}</div>` : ""}`,
-          )
+          .map((n, i) => {
+            const cy = n.shape === "cylinder";
+            const [W, H] = size(n);
+            const ry = Math.round(Math.min(H * 0.14, W * 0.2));
+            const look = cy
+              ? `width:${W}px;height:${H}px;padding:${ry * 2}px 8px 0;box-sizing:border-box;background:none;border:none;color:${bp ? "#e8fbff" : "#f2f3f7"};`
+              : `${n.w ? `width:${n.w}px;` : ""}${n.h ? `height:${n.h}px;` : ""}`;
+            const skin = cy
+              ? ""
+              : bp
+                ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)`
+                : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`;
+            return `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${look}${n.display ? `font-size:${n.size || 34}px;padding-top:${cy ? ry * 2 + 4 : 4}px;` : n.size ? `font-size:${n.size}px;` : ""}${skin}">${cy ? cyl(n, W, H) : ""}<i class="${p}-dt"${cy ? ' style="display:none"' : ""}></i><span class="${p}-dx"${n.icon && !n.text.trim() ? ` style="color:${h.color(n.color, bp ? "#22d3ee" : "#f2f3f7")}"` : ""}>${n.icon ? (n.text.trim() ? h.icon(n.icon, 28) : h.icon(n.icon, Math.round(Math.min(n.w || 64, n.h || 64) * 0.72), 1.5)) : ""}${n.text.trim() ? h.esc(n.text) : ""}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || (cy ? W : 200)) / 2 - 130}px;top:${n.y + (cy ? H + 10 : 74)}px">${h.esc(n.sub)}</div>` : ""}`;
+          })
           .join("")
       );
     },
@@ -517,9 +745,17 @@
         // side by side only when the two boxes share a row; otherwise a curve from bottom to top
         const flat = by < ay - 4 && e.nodes[b].y + bh > e.nodes[a].y + 4;
         const left = e.nodes[b].x < e.nodes[a].x;
-        const d = flat
-          ? `M${left ? e.nodes[a].x : e.nodes[a].x + aw} ${e.nodes[a].y + ah / 2} L${left ? e.nodes[b].x + bw : e.nodes[b].x} ${e.nodes[b].y + bh / 2}`
-          : `M${ax} ${ay} C${ax} ${(ay + by) / 2} ${bx} ${(ay + by) / 2} ${bx} ${by}`;
+        // "side": leave from the side facing the other box and arrive at its side, as an S-curve
+        const sx = left ? e.nodes[a].x : e.nodes[a].x + aw,
+          sy = e.nodes[a].y + ah / 2,
+          tx = left ? e.nodes[b].x + bw : e.nodes[b].x,
+          ty = e.nodes[b].y + bh / 2;
+        const d =
+          l.route === "side"
+            ? `M${sx} ${sy} C${(sx + tx) / 2} ${sy} ${(sx + tx) / 2} ${ty} ${tx} ${ty}`
+            : flat
+              ? `M${left ? e.nodes[a].x : e.nodes[a].x + aw} ${e.nodes[a].y + ah / 2} L${left ? e.nodes[b].x + bw : e.nodes[b].x} ${e.nodes[b].y + bh / 2}`
+              : `M${ax} ${ay} C${ax} ${(ay + by) / 2} ${bx} ${(ay + by) / 2} ${bx} ${by}`;
         paths[i].setAttribute("d", d);
         const len = paths[i].getTotalLength ? paths[i].getTotalLength() : 400;
         paths[i].setAttribute("stroke-dasharray", `${len}`);
@@ -544,7 +780,57 @@
         n.open != null ? c.T(n.open, null) : null,
       );
       const tints = nodes.map((n) => n.querySelector(`.${c.p}-dt`));
+      const spots = Array.from(node.querySelectorAll("[data-spot]")).map(
+        (s) => ({
+          s,
+          pool: node.querySelector(`[data-pool="${s.dataset.spot}"]`),
+          t: c.T(e.nodes[+s.dataset.spot].spot, c.tIn),
+        }),
+      );
+      // packets: [link, spec, index in its train] -> a dot gliding along the link's path
+      const pk = Array.from(node.querySelectorAll("[data-pk]")).map((el) => {
+        const [i, j, m] = el.dataset.pk.split(":").map(Number);
+        const k = e.links[i].packets[j];
+        const dur = k.dur || 0.7;
+        const t0 = c.T(k.at, links[i].t + 0.4) + m * (k.gap || 0.18);
+        return {
+          el,
+          path: paths[i],
+          len: links[i].len,
+          t0,
+          dur,
+          back: !!k.back,
+          stop: k.stop != null ? k.stop : 1,
+          // a train that stops short queues up, each dot a little behind the one ahead
+          queue: k.stop != null && k.stop < 1 ? m * 2.4 * (k.size || 7) : 0,
+          hold: k.stop != null && k.stop < 1,
+        };
+      });
       return (t) => {
+        spots.forEach(({ s, pool, t: st }) => {
+          const k = c.tw(t, st, st + 0.6, c.E.out3);
+          s.style.opacity = k.toFixed(3);
+          if (pool) pool.style.opacity = k.toFixed(3);
+        });
+        pk.forEach((q) => {
+          if (t < q.t0) {
+            q.el.setAttribute("opacity", "0");
+            return;
+          }
+          const u = c.tw(t, q.t0, q.t0 + q.dur, c.E.lin);
+          const d = Math.max(0, q.len * q.stop * u - q.queue * u);
+          const at = q.back ? q.len - d : d;
+          const pt = q.path.getPointAtLength
+            ? q.path.getPointAtLength(Math.max(0, Math.min(q.len, at)))
+            : { x: 0, y: 0 };
+          q.el.setAttribute("cx", pt.x.toFixed(1));
+          q.el.setAttribute("cy", pt.y.toFixed(1));
+          const fadeIn = c.tw(t, q.t0, q.t0 + 0.12);
+          const fadeOut = q.hold
+            ? 0
+            : c.tw(t, q.t0 + q.dur, q.t0 + q.dur + 0.25);
+          q.el.setAttribute("opacity", (fadeIn * (1 - fadeOut)).toFixed(3));
+        });
         if (frame) {
           const k = c.tw(t, fT, fT + 1.2, c.E.io3);
           frame.style.strokeDashoffset = (fLen * (1 - k)).toFixed(1);
@@ -1079,11 +1365,24 @@
   X.badge = {
     enter: "pop",
     css: (p) => `
-      .${p}-bd { display: inline-flex; align-items: center; justify-content: center; gap: 12px; white-space: nowrap; }`,
+      .${p}-bd { display: inline-flex; align-items: center; justify-content: center; gap: 12px; white-space: nowrap; }
+      .${p}-bdr { position: absolute; inset: 0; border-radius: 50%; box-sizing: border-box; }`,
     markup: (e, p, h) => {
       const col = h.color(e.color, "#ffc857");
       const size = e.size || 24;
       const blank = !String(e.text).trim();
+      if (e.style === "ring") {
+        // an outline ring (an alert ring); copies let expanding rings overlap when they repeat
+        const x = e.expand || null;
+        const n =
+          x && x.every
+            ? Math.min(6, Math.ceil((x.dur || 1.2) / x.every - 1e-6))
+            : 1;
+        const S = size * 4,
+          bw = Math.max(2, Math.round(size / 8));
+        const ring = `<div class="${p}-bdr" data-ring style="border:${bw}px solid ${col};box-shadow:0 0 ${size}px color-mix(in srgb, ${col} 70%, transparent), inset 0 0 ${Math.round(size * 0.7)}px color-mix(in srgb, ${col} 45%, transparent)"></div>`;
+        return `<div style="position:relative;width:${S}px;height:${S}px">${ring.repeat(n)}${blank && !e.icon ? "" : `<div class="${p}-bd ${e.font === "sans" ? "" : "bebas"}" style="position:absolute;inset:0;color:${col};font-size:${size * 2}px;padding-top:${blank ? 0 : 6}px">${e.icon ? h.icon(e.icon, size * 2) : ""}${blank ? "" : h.esc(e.text)}</div>`}</div>`;
+      }
       const tint = e.style === "circle" && e.color;
       const style =
         e.style === "circle"
@@ -1092,6 +1391,32 @@
             ? `height:${size * 2.7}px;padding:0 ${size * 1.2}px;border-radius:${size * 1.35}px;background:linear-gradient(90deg, #c2410c, #be185d 55%, #6d28d9);color:#fff;font-size:${size * 1.25}px;font-weight:700;box-shadow:0 0 40px rgba(190,24,93,0.45)`
             : `height:${size * 2.1}px;padding:0 ${size * 0.9}px;border-radius:${size * 1.05}px;background:color-mix(in srgb, ${col} 14%, transparent);border:2px solid color-mix(in srgb, ${col} 70%, transparent);color:${col};font-size:${size}px;letter-spacing:0.14em`;
       return `<div class="${p}-bd ${e.font === "sans" ? "" : e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, e.style === "circle" && blank ? size * 2 : size * 1.2) : ""}${blank && e.icon ? "" : h.esc(e.text)}</div>`;
+    },
+    setup: (node, e, c) => {
+      if (e.style !== "ring" || !e.expand) return null;
+      const rings = Array.from(node.querySelectorAll("[data-ring]"));
+      const x = e.expand,
+        to = x.to || 3,
+        dur = x.dur || 1.2,
+        every = x.every || 0;
+      const until = x.until != null ? c.T(x.until, null) : null;
+      const n = rings.length;
+      const bw = Math.max(2, Math.round((e.size || 24) / 8));
+      return (t) =>
+        rings.forEach((ring, j) => {
+          // ring j shows every n-th pulse: pulse k starts at tIn + k * every
+          let k = every ? Math.floor((t - c.tIn) / every + 1e-6) : 0;
+          if (every) k -= (((k - j) % n) + n) % n;
+          const s = c.tIn + k * (every || 0);
+          const u = (t - s) / dur;
+          const live =
+            k >= 0 && t >= s && u <= 1 && (until == null || s < until);
+          const sc = 1 + (to - 1) * (live ? c.E.out3(u) : 0);
+          ring.style.opacity = live ? Math.pow(1 - u, 1.3).toFixed(3) : "0";
+          ring.style.transform = `scale(${sc.toFixed(4)})`;
+          // the line stays a hairline as the ring grows (and thins as it fades)
+          ring.style.borderWidth = `${((bw * (1.2 - 0.6 * Math.max(0, u))) / sc).toFixed(2)}px`;
+        });
     },
   };
 
@@ -1248,36 +1573,7 @@
         id = `${p}w${e.__i}`;
       const PX = (lon) => ((lon + 180) / 360) * W,
         PY = (lat) => ((75 - lat) / 130) * H;
-      // rough continents as ellipses [lon, lat, rx, ry]
-      const BL = [
-        [-100, 45, 30, 14],
-        [-115, 60, 26, 9],
-        [-85, 33, 12, 9],
-        [-42, 72, 12, 5],
-        [-90, 17, 8, 5],
-        [-103, 26, 9, 7],
-        [-78, 50, 14, 8],
-        [-60, -10, 15, 17],
-        [-66, -33, 8, 15],
-        [-72, 6, 8, 6],
-        [15, 50, 17, 7],
-        [25, 60, 13, 8],
-        [-4, 40, 5, 4],
-        [-2, 54, 3, 4],
-        [20, 8, 22, 17],
-        [26, -18, 11, 14],
-        [8, 25, 21, 9],
-        [90, 50, 44, 14],
-        [102, 30, 24, 11],
-        [78, 20, 7, 10],
-        [46, 27, 12, 8],
-        [105, 12, 7, 8],
-        [138, 37, 3, 6],
-        [115, -3, 14, 4],
-        [130, 63, 30, 9],
-        [134, -25, 17, 10],
-        [172, -41, 3, 5],
-      ];
+      const BL = WORLD_BL;
       const land = (lon, lat) =>
         BL.some(
           ([a, b, rx, ry]) => ((lon - a) / rx) ** 2 + ((lat - b) / ry) ** 2 < 1,
@@ -1696,6 +1992,419 @@
     },
   };
 
+  // A crack: a jagged hairline that shoots out from (x, y) along `angle` on a beat, with a few
+  // branches. Seeded, so the same every render.
+  X.crack = {
+    enter: "fade",
+    markup: (e, p, h) => {
+      const r = seeded(e.seed != null ? e.seed : 11);
+      const L = e.length || 900,
+        a0 = ((e.angle || 0) * Math.PI) / 180,
+        jag = e.jag != null ? e.jag : 40,
+        w = e.width || 3;
+      const col = h.color(e.color, "#ff4d5e");
+      const line = (x0, y0, ang, len, amp) => {
+        const n = Math.max(3, Math.round(len / 70));
+        const pts = [[x0, y0]];
+        const nx = -Math.sin(ang),
+          ny = Math.cos(ang);
+        for (let k = 1; k <= n; k++) {
+          const d = (len * k) / n,
+            off = k < n ? (r() - 0.5) * amp : (r() - 0.5) * amp * 0.5;
+          pts.push([
+            x0 + Math.cos(ang) * d + nx * off,
+            y0 + Math.sin(ang) * d + ny * off,
+          ]);
+        }
+        return pts;
+      };
+      const main = line(0, 0, a0, L, jag);
+      const parts = [{ pts: main, w, k0: 0, share: 1 }];
+      const nb = e.branches != null ? e.branches : 3;
+      for (let b = 0; b < nb; b++) {
+        const at = 0.2 + r() * 0.65;
+        const i = Math.max(
+          1,
+          Math.min(main.length - 2, Math.round(at * (main.length - 1))),
+        );
+        const side = b % 2 ? 1 : -1;
+        const ang = a0 + side * (0.5 + r() * 0.6);
+        parts.push({
+          pts: line(
+            main[i][0],
+            main[i][1],
+            ang,
+            L * (0.14 + r() * 0.2),
+            jag * 0.7,
+          ),
+          w: Math.max(1, w * 0.62),
+          k0: i / (main.length - 1),
+          share: 0.45,
+        });
+      }
+      e.__crack = parts.map((q) => ({ k0: q.k0, share: q.share }));
+      const d = (pts) =>
+        "M" +
+        pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" L");
+      return `<svg width="2" height="2" style="position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 0 6px ${col})">${parts
+        .map(
+          (q, i) =>
+            `<path data-ck="${i}" d="${d(q.pts)}" fill="none" stroke="${col}" stroke-width="${q.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+        )
+        .join("")}</svg>`;
+    },
+    setup: (node, e, c) => {
+      const paths = Array.from(node.querySelectorAll("[data-ck]"));
+      const at = c.T(e.at, c.tIn);
+      const dur = e.dur || 0.16;
+      const meta = e.__crack || [];
+      const lens = paths.map((q) =>
+        q.getTotalLength ? q.getTotalLength() : 1000,
+      );
+      paths.forEach((q, i) => q.setAttribute("stroke-dasharray", `${lens[i]}`));
+      return (t) =>
+        paths.forEach((q, i) => {
+          const m = meta[i] || { k0: 0, share: 1 };
+          const s = at + m.k0 * dur;
+          const k = c.tw(t, s, s + dur * m.share, c.E.out2);
+          q.setAttribute("stroke-dashoffset", (lens[i] * (1 - k)).toFixed(1));
+          q.style.opacity = k > 0 ? "1" : "0";
+        });
+    },
+  };
+
+  // A labelled switch that slides on or off on beats: a settings row, or a row on a card.
+  X.toggle = {
+    enter: "rise",
+    css: (p) => `
+      .${p}-tgo { display: flex; align-items: center; gap: 22px; white-space: nowrap; box-sizing: border-box; }
+      .${p}-tgo.${p}-tgc { justify-content: space-between; padding: 18px 26px; border-radius: 18px; background: rgba(21,26,38,0.92); border: 1.5px solid rgba(255,255,255,0.1); }
+      .${p}-tgk { position: relative; flex: none; width: 88px; height: 48px; border-radius: 24px; background: #2a3042; }
+      .${p}-tgk i { position: absolute; left: 5px; top: 5px; width: 38px; height: 38px; border-radius: 50%; background: #c9ccd8; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+      .${p}-tgl b { position: relative; display: inline-block; font-size: 32px; font-weight: 600; color: #f2f3f7; }
+      .${p}-tgl b u { position: absolute; left: -2px; right: -2px; top: 52%; height: 3px; border-radius: 2px; background: #8a90a2; transform-origin: 0 50%; transform: scaleX(0); }
+      .${p}-tgl small { display: block; margin-top: 4px; font-size: 18px; color: #8a90a2; }`,
+    markup: (e, p, h) => {
+      const card = e.style === "card";
+      // `size` (the label's pixels, default 32) scales the switch with it
+      const z = e.size ? e.size / 32 : 1;
+      const sw = `<div class="${p}-tgk" data-track${e.size ? ` style="width:${Math.round(88 * z)}px;height:${Math.round(48 * z)}px;border-radius:${Math.round(24 * z)}px"` : ""}><i data-knob${e.size ? ` style="left:${Math.round(5 * z)}px;top:${Math.round(5 * z)}px;width:${Math.round(38 * z)}px;height:${Math.round(38 * z)}px"` : ""}></i></div>`;
+      const lab = `<div class="${p}-tgl"><b${e.size ? ` style="font-size:${e.size}px"` : ""}>${h.esc(e.label || "")}<u data-strike></u></b>${e.sub ? `<small class="mono">${h.esc(e.sub)}</small>` : ""}</div>`;
+      return `<div class="${p}-tgo${card ? ` ${p}-tgc` : ""}" style="${e.w ? `width:${e.w}px;` : ""}">${card ? lab + sw : sw + lab}</div>`;
+    },
+    setup: (node, e, c) => {
+      const track = node.querySelector("[data-track]"),
+        knob = node.querySelector("[data-knob]"),
+        strike = node.querySelector("[data-strike]"),
+        label = node.querySelector(`.${c.p}-tgl b`);
+      const on = rgbOf(c.color(e.color, "#3ddc84"));
+      const z = e.size ? e.size / 32 : 1;
+      const flips = (e.flips || [])
+        .map((a) => c.T(a, null))
+        .filter((v) => v != null)
+        .sort((a, b) => a - b);
+      return (t) => {
+        // each flip slides the switch to the other side, from wherever it is
+        let v = e.on ? 1 : 0;
+        flips.forEach((f) => {
+          const target = v > 0.5 ? 0 : 1;
+          v += (target - v) * c.tw(t, f, f + 0.28, c.E.io3);
+        });
+        knob.style.transform = `translateX(${(40 * z * v).toFixed(1)}px)`;
+        knob.style.background = rgba(
+          mixRgb([201, 204, 216], [255, 255, 255], v),
+        );
+        track.style.background = rgba(mixRgb([42, 48, 66], on, v));
+        track.style.boxShadow =
+          v > 0.01 ? `0 0 ${(22 * v).toFixed(0)}px ${rgba(on, 0.5 * v)}` : "";
+        if (e.strike) {
+          strike.style.transform = `scaleX(${(1 - v).toFixed(3)})`;
+          label.style.color = rgba(mixRgb([138, 144, 162], [242, 243, 247], v));
+        }
+      };
+    },
+  };
+
+  // A heart-monitor trace that sweeps left to right: a beat at `bpm` (rising to `bpmTo`), big
+  // spikes on given beats, and an optional flatline from a beat.
+  X.ekg = {
+    css: (p) => `
+      .${p}-ekgg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,77,94,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,77,94,0.07) 1px, transparent 1px); background-size: 40px 40px; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 1600,
+        H = e.h || 260;
+      const col = h.color(e.color, "#ff4d5e");
+      const sw = e.width || 4;
+      return `<div style="position:relative;width:${W}px;height:${H}px">${e.grid ? `<div class="${p}-ekgg"></div>` : ""}<svg width="${W}" height="${H}" style="position:absolute;left:0;top:0;overflow:visible"><g style="filter:drop-shadow(0 0 8px ${col})"><path data-ea fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/><path data-eb fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/></g><circle data-eh r="7" fill="#fff" style="filter:drop-shadow(0 0 10px ${col})"/></svg></div>`;
+    },
+    setup: (node, e, c) => {
+      const W = e.w || 1600,
+        H = e.h || 260;
+      const A = node.querySelector("[data-ea]"),
+        B = node.querySelector("[data-eb]"),
+        head = node.querySelector("[data-eh]");
+      const t0 = c.tIn,
+        end = Math.min(c.DUR, c.tOut);
+      const sweep = e.sweep || 3;
+      const b0 = e.bpm != null ? e.bpm : 72,
+        b1 = e.bpmTo != null ? e.bpmTo : b0;
+      const flat = e.flat != null ? c.T(e.flat, null) : null;
+      // the beats, laid out once: the rate moves from bpm to bpmTo across the element's life
+      const beats = [];
+      if (b0 > 0)
+        for (let s = t0 + 0.25; s < end + 0.5 && beats.length < 2000;) {
+          beats.push({ t: s, a: 1 });
+          const q = Math.max(
+            0,
+            Math.min(1, (s - t0) / Math.max(0.1, end - t0)),
+          );
+          s += 60 / Math.max(20, b0 + (b1 - b0) * q);
+        }
+      (e.spikes || []).forEach((a) => {
+        const s = c.T(a, null);
+        if (s != null) beats.push({ t: s, a: e.spikeSize || 1.7 });
+      });
+      const g = (x, m, s) => Math.exp(-(((x - m) / s) ** 2));
+      // one beat: P wave, Q dip, R spike, S dip, T wave (seconds from the R peak)
+      const shape = (d) =>
+        0.12 * g(d, -0.17, 0.03) -
+        0.12 * g(d, -0.025, 0.008) +
+        g(d, 0, 0.011) -
+        0.32 * g(d, 0.024, 0.01) +
+        0.24 * g(d, 0.2, 0.045);
+      const sig = (s) => {
+        if (flat != null && s >= flat) return 0;
+        let v = 0;
+        for (const b of beats)
+          if (Math.abs(s - b.t) < 0.4 && (flat == null || b.t < flat))
+            v += b.a * shape(s - b.t);
+        return v;
+      };
+      const Y = (v) => (H / 2 - v * H * 0.42).toFixed(1);
+      const gap = Math.max(24, W * 0.03);
+      return (t) => {
+        const run = t - t0;
+        if (run <= 0) {
+          A.setAttribute("d", "");
+          B.setAttribute("d", "");
+          head.setAttribute("opacity", "0");
+          return;
+        }
+        const hx = ((run % sweep) / sweep) * W;
+        // left of the head: this sweep; right of the gap: what the last sweep wrote
+        const seg = (x0, x1, back) => {
+          let d = "";
+          for (let x = x0; x <= x1; x += 2) {
+            const s = t - ((back ? hx + W - x : hx - x) / W) * sweep;
+            if (s < t0) continue;
+            d += `${d ? " L" : "M"}${x.toFixed(0)} ${Y(sig(s))}`;
+          }
+          return d;
+        };
+        A.setAttribute("d", seg(0, hx, false));
+        B.setAttribute("d", hx + gap < W ? seg(hx + gap, W, true) : "");
+        head.setAttribute("cx", hx.toFixed(1));
+        head.setAttribute("cy", Y(sig(t)));
+        head.setAttribute("opacity", "1");
+      };
+    },
+  };
+
+  // A rotating dotted globe: land as dots, a light graticule, and regions (glowing clusters with
+  // labels) that can go dark on beats, one after another as a wave.
+  X.globe = {
+    enter: "fade",
+    css: (p) => `
+      .${p}-glb { position: relative; }
+      .${p}-glb svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .${p}-glbl { position: absolute; left: 0; top: 0; height: 34px; padding: 0 14px; border-radius: 17px; display: flex; align-items: center; gap: 8px; font-size: 19px; letter-spacing: 0.18em; white-space: nowrap; background: rgba(8,12,26,0.85); opacity: 0; }
+      .${p}-glbl i { width: 9px; height: 9px; border-radius: 50%; flex: none; }`,
+    markup: (e, p, h) => {
+      const R = e.r || 260,
+        S = 2 * R + 80,
+        cx = S / 2;
+      const col = h.color(e.color, "#22d3ee");
+      const id = `${p}g${e.__i}`;
+      const land = (lon, lat) =>
+        WORLD_BL.some(
+          ([a, b, rx, ry]) => ((lon - a) / rx) ** 2 + ((lat - b) / ry) ** 2 < 1,
+        );
+      const pts = [];
+      const step = e.dot || 3.4;
+      for (let lat = -56; lat <= 74; lat += step) {
+        const dl = step / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+        for (let lon = -180; lon < 180; lon += dl)
+          if (land(lon, lat)) pts.push([lon, lat]);
+      }
+      e.__globe = pts;
+      const rs = seeded(e.seed != null ? e.seed : 5);
+      const regions = (e.regions || [])
+        .map((q, i) => {
+          const rc = h.color(q.color, col);
+          const cl = Array.from({ length: 7 }, () => {
+            const a = rs() * 6.28,
+              d = 4 + rs() * 16;
+            return `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${(2 + rs() * 2).toFixed(1)}" fill="#ffd27a"/>`;
+          }).join("");
+          return `<g data-rg="${i}" opacity="0"><circle data-rglow r="30" fill="${rc}" fill-opacity="0.28"/><circle data-rring r="34" fill="none" stroke="#ff4d5e" stroke-width="3" opacity="0"/><g data-rcl>${cl}</g></g>`;
+        })
+        .join("");
+      const labels = (e.regions || [])
+        .map((q, i) =>
+          q.label
+            ? `<div class="${p}-glbl mono" data-rl="${i}" style="color:${h.color(q.color, col)};border:2px solid color-mix(in srgb, ${h.color(q.color, col)} 60%, transparent)"><i style="background:#3ddc84;box-shadow:0 0 8px #3ddc84"></i><span>${h.esc(q.label)}</span></div>`
+            : "",
+        )
+        .join("");
+      return `<div class="${p}-glb" style="width:${S}px;height:${S}px"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">
+        <defs><radialGradient id="${id}s" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#1b2a5a"/><stop offset="0.7" stop-color="#0c1430"/><stop offset="1" stop-color="#070b1c"/></radialGradient></defs>
+        <circle cx="${cx}" cy="${cx}" r="${R + 26}" fill="none" stroke="${col}" stroke-opacity="0.18" stroke-width="18" style="filter:blur(10px)"/>
+        <circle cx="${cx}" cy="${cx}" r="${R}" fill="url(#${id}s)" stroke="${col}" stroke-opacity="0.55" stroke-width="2.5"/>
+        <path data-grat fill="none" stroke="${col}" stroke-opacity="0.16" stroke-width="1.5"/>
+        <g data-dots>${pts.map(() => `<circle r="${Math.max(1.6, R * 0.0085).toFixed(2)}" fill="${col}"/>`).join("")}</g>
+        <path data-arcs fill="none" stroke="${col}" stroke-opacity="0.75" stroke-width="2.5" stroke-dasharray="7 9"/>
+        ${regions}</svg>${labels}</div>`;
+    },
+    setup: (node, e, c) => {
+      const R = e.r || 260,
+        cx = R + 40;
+      const tilt = ((e.tilt != null ? e.tilt : 18) * Math.PI) / 180;
+      const spin = e.spin != null ? e.spin : 8;
+      const lon0 = e.lon || 0;
+      const dots = Array.from(node.querySelectorAll("[data-dots] circle"));
+      const grat = node.querySelector("[data-grat]"),
+        arcs = node.querySelector("[data-arcs]");
+      const rg = Array.from(node.querySelectorAll("[data-rg]"));
+      const rl = {};
+      node.querySelectorAll("[data-rl]").forEach((l) => (rl[l.dataset.rl] = l));
+      const regs = (e.regions || []).map((q, i) => ({
+        q,
+        at: c.T(q.at, c.tIn + 0.4 + i * 0.2),
+        dark: q.dark != null ? c.T(q.dark, null) : null,
+        g: rg[i],
+        glow: rg[i].querySelector("[data-rglow]"),
+        ring: rg[i].querySelector("[data-rring]"),
+        cl: rg[i].querySelector("[data-rcl]"),
+        lab: rl[i],
+        dot: rl[i] ? rl[i].querySelector("i") : null,
+        txt: rl[i] ? rl[i].querySelector("span") : null,
+        base: rgbOf(c.color(q.color, c.color(e.color, "#22d3ee"))),
+      }));
+      const D = Math.PI / 180;
+      const proj = (lon, lat, rot, rad) => {
+        const l = (lon - rot) * D,
+          f = lat * D,
+          r0 = rad || R;
+        const x = r0 * Math.cos(f) * Math.sin(l),
+          y0 = r0 * Math.sin(f),
+          z0 = r0 * Math.cos(f) * Math.cos(l);
+        return [
+          cx + x,
+          cx - (y0 * Math.cos(tilt) - z0 * Math.sin(tilt)),
+          y0 * Math.sin(tilt) + z0 * Math.cos(tilt),
+        ];
+      };
+      const curve = (list) => {
+        let d = "",
+          pen = false;
+        list.forEach(([x, y, z]) => {
+          if (z > 0) {
+            d += `${pen ? " L" : " M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+            pen = true;
+          } else pen = false;
+        });
+        return d;
+      };
+      const RED = [255, 77, 94],
+        GREEN = [61, 220, 132];
+      return (t) => {
+        // the globe turns west to east: the centre longitude grows with time
+        const rot = lon0 + spin * (t - c.tIn);
+        // dots: front side only, dimmer toward the rim
+        e.__globe.forEach(([lon, lat], i) => {
+          const [x, y, z] = proj(lon, lat, rot);
+          const d = dots[i];
+          if (z <= 0) d.setAttribute("opacity", "0");
+          else {
+            d.setAttribute("cx", x.toFixed(1));
+            d.setAttribute("cy", y.toFixed(1));
+            d.setAttribute("opacity", (0.2 + 0.7 * (z / R)).toFixed(2));
+          }
+        });
+        let g = "";
+        for (let m = -180; m < 180; m += 30)
+          g += curve(
+            Array.from({ length: 37 }, (_, k) => proj(m, -90 + k * 5, rot)),
+          );
+        for (let f = -60; f <= 60; f += 30)
+          g += curve(
+            Array.from({ length: 73 }, (_, k) => proj(-180 + k * 5, f, rot)),
+          );
+        grat.setAttribute("d", g);
+        // dashed arcs between neighbouring regions, lifted a little off the surface
+        let a = "";
+        if (e.arcs)
+          for (let i = 0; i + 1 < regs.length; i++) {
+            const A = regs[i].q,
+              B = regs[i + 1].q;
+            if (t < Math.max(regs[i].at, regs[i + 1].at) + 0.3) continue;
+            a += curve(
+              Array.from({ length: 31 }, (_, k) => {
+                const u = k / 30;
+                return proj(
+                  A.lon + (B.lon - A.lon) * u,
+                  A.lat + (B.lat - A.lat) * u,
+                  rot,
+                  R * (1 + 0.12 * Math.sin(Math.PI * u)),
+                );
+              }),
+            );
+          }
+        arcs.setAttribute("d", a);
+        regs.forEach((s) => {
+          const [x, y, z] = proj(s.q.lon, s.q.lat, rot, R * 1.01);
+          const face = Math.max(0, Math.min(1, z / (R * 0.25)));
+          const k = c.tw(t, s.at, s.at + 0.5, c.E.outBack);
+          const dk =
+            s.dark != null ? c.tw(t, s.dark, s.dark + 0.5, c.E.out3) : 0;
+          s.g.setAttribute(
+            "opacity",
+            (Math.min(1, Math.max(0, k)) * face).toFixed(3),
+          );
+          s.g.setAttribute(
+            "transform",
+            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.6 + 0.4 * Math.min(1.2, Math.max(0, k))).toFixed(3)})`,
+          );
+          // going dark: the lights go out, the glow turns red and a ring flashes out
+          const lc = mixRgb(s.base, RED, dk);
+          s.glow.setAttribute("fill", rgba(lc));
+          s.cl.setAttribute("opacity", (1 - 0.9 * dk).toFixed(3));
+          const rk =
+            s.dark != null ? c.tw(t, s.dark, s.dark + 1.1, c.E.out3) : 0;
+          s.ring.setAttribute(
+            "opacity",
+            (dk > 0 ? 0.25 + 0.75 * (1 - rk) : 0).toFixed(3),
+          );
+          s.ring.setAttribute("r", (34 + 30 * rk).toFixed(1));
+          if (s.lab) {
+            const lk = c.tw(t, s.at + 0.25, s.at + 0.6) * face;
+            s.lab.style.opacity = lk.toFixed(3);
+            s.lab.style.transform = `translate(${(x - s.lab.offsetWidth / 2).toFixed(1)}px, ${(y - 78).toFixed(1)}px)`;
+            s.lab.style.color = rgba(lc);
+            s.lab.style.borderColor = rgba(lc, 0.6);
+            if (s.dot) {
+              const dc = rgba(mixRgb(GREEN, RED, dk));
+              s.dot.style.background = dc;
+              s.dot.style.boxShadow = `0 0 8px ${dc}`;
+            }
+            if (s.txt && s.q.darkLabel)
+              s.txt.textContent = dk > 0.5 ? s.q.darkLabel : s.q.label;
+          }
+        });
+      };
+    },
+  };
+
   // ---------- backdrops ----------
   const TINTS = {
     navy: ["#171c36", "#0c0f1d"],
@@ -1723,16 +2432,45 @@
       const [a, b] =
         TINTS[o.tint] ||
         (/^#/.test(o.tint || "") ? [o.tint, "#0a0b12"] : TINTS.navy);
+      // sky: the night can lighten to dawn or day, now or on beats (a dawn layer, a day layer over it)
+      const LEVEL = { night: 0, dawn: 1, day: 2 };
+      const sky = o.sky
+        ? `<div class="${p}-skd" data-sky="1"></div><div class="${p}-skn" data-sky="2"></div>`
+        : "";
       return {
         world: "",
         screen: "",
-        under: `${o.grid ? `<div class="${p}-grd"></div>` : ""}${o.lines ? `<div class="${p}-lns"></div>` : ""}${glows(p, o.glows)}`,
+        under: `${sky}${o.grid ? `<div class="${p}-grd"></div>` : ""}${o.lines ? `<div class="${p}-lns"></div>` : ""}${glows(p, o.glows)}`,
         css: `
           .${p}-grd { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 60px 60px; -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 30%, transparent 100%); }
           .${p}-lns { position: absolute; left: -100px; top: 0; width: 2120px; height: 1080px; background: repeating-linear-gradient(90deg, rgba(255,210,160,0.025) 0px, rgba(255,210,160,0.025) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 120px); }
+          .${p}-skd { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #121433 0%, #262350 30%, #523c6c 56%, #a05e74 78%, #eb9a6a 100%); }
+          .${p}-skn { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #4b6bb4 0%, #7c90cd 40%, #b7a5cb 70%, #e3b4b0 100%); }
           ${glowCss(p)}`,
         bg: `radial-gradient(ellipse 80% 75% at 50% 45%, ${a} 0%, ${b} 56%, #05060b 100%)`,
         ambience: false,
+        setup: o.sky
+          ? (root, c) => {
+              const dawn = root.querySelector(`.${p}-skd`),
+                day = root.querySelector(`.${p}-skn`);
+              const keys =
+                typeof o.sky === "string"
+                  ? [{ t: -1, to: LEVEL[o.sky] || 0, dur: 0.01 }]
+                  : o.sky.map((k) => ({
+                      t: c.T(k.at, 0),
+                      to: LEVEL[k.to] || 0,
+                      dur: k.dur || 2.5,
+                    }));
+              return (t) => {
+                let v = 0;
+                keys.forEach((k) => {
+                  v += (k.to - v) * c.tw(t, k.t, k.t + k.dur, c.E.io3);
+                });
+                dawn.style.opacity = Math.min(1, v).toFixed(3);
+                day.style.opacity = Math.max(0, Math.min(1, v - 1)).toFixed(3);
+              };
+            }
+          : null,
       };
     },
     /** A blueprint: deep blue with a cyan grid, for architecture diagrams. */

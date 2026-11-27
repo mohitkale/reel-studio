@@ -110,7 +110,7 @@
       <div class="${p}-rfill" style="left:${(e.x || 190) + 130}px;top:${(e.y || 712) + 43}px;width:${((e.steps || []).length - 1) * (e.gap || 320)}px"></div>
       ${(e.steps || []).map((s, i) => `<div class="${p}-rn" data-i="${i}" style="left:${(e.x || 190) + i * (e.gap || 320)}px;top:${e.y || 712}px"><div class="${p}-rg"></div><div class="${p}-rx"><span class="${p}-rk mono">0${i + 1}</span><span class="${p}-rw bebas">${esc(s)}</span></div></div>`).join("")}`,
     text: (e, p) =>
-      `<div class="${p}-text ${e.font === "serif" ? "serif" : e.font === "mono" ? "mono" : e.font === "hand" ? "hand" : "bebas"}" style="font-size:${e.size || 72}px;${ink(e.color, "#f2f3f7")};${e.w ? `width:${e.w}px;` : ""}text-align:${e.align || "left"}">${esc(e.text || "").replace(/\n/g, "<br>")}</div>`,
+      `<div class="${p}-text ${e.font === "serif" ? "serif" : e.font === "mono" ? "mono" : e.font === "hand" ? "hand" : e.font === "sans" ? "" : "bebas"}" style="font-size:${e.size || 72}px;${ink(e.color, "#f2f3f7")};${e.w ? `width:${e.w}px;` : ""}text-align:${e.align || "left"}${e.font === "sans" ? `;font-family:'DM Sans',sans-serif;font-weight:500;line-height:1.3` : ""}">${esc(e.text || "").replace(/\n/g, "<br>")}</div>`,
   };
 
   // Plain code colouring for any C-like or Python snippet: keywords, calls, strings, comments.
@@ -321,6 +321,8 @@
     }));
     const camAnchor = spec.cameraAnchor || [960, 540];
     const shakes = [];
+    // a backdrop that changes over time (a night sky turning to dawn) has its own update
+    const setUpdate = set.setup ? set.setup(root, { T, tw, E }) : null;
 
     // per-element animators
     const anims = els.map((x) => {
@@ -401,6 +403,13 @@
       }
       if (e.type === "counter" && e.to != null)
         sub.count = node.querySelector("b");
+      // typed text: characters appear one by one (elements.js holds the typer)
+      if (e.type === "text" && e.typed && window.COMPOSE_TYPER)
+        sub.typer = window.COMPOSE_TYPER(node.firstElementChild, e, {
+          T,
+          tIn,
+          color,
+        });
       const update =
         ext && ext.setup
           ? ext.setup(node, e, {
@@ -555,6 +564,7 @@
           sub.fill.style.transform = `scaleX(${fp.toFixed(4)})`;
         }
         if (update) update(t, vis);
+        if (sub.typer) sub.typer(t);
         if (sub.count)
           sub.count.textContent = K.fmt(
             K.count(t, tIn, e.countDur || 1.2, e.to),
@@ -667,6 +677,7 @@
         ).toFixed(3);
         m.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${d.s.toFixed(2)})`;
       });
+      if (setUpdate) setUpdate(t);
       anims.forEach((f) => f(t));
       const fin = spec.fadeIn == null ? 0.6 : spec.fadeIn,
         fout = spec.fadeOut == null ? 0.25 : spec.fadeOut;

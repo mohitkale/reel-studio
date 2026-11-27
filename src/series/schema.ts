@@ -142,13 +142,24 @@ export const episodeSchema = z
         moments: z
           .array(
             z.object({
-              type: z.enum(["drone", "riser", "motif", "braam", "groove"]),
+              /**
+               * "mute" silences the music (bed, moments, sting and end pads; voice and sound
+               * effects keep playing) from its place for `length` seconds or until `toLine`.
+               */
+              type: z.enum([
+                "drone",
+                "riser",
+                "motif",
+                "braam",
+                "groove",
+                "mute",
+              ]),
               scene: sceneId,
               /** Where: a line of the scene, or from the scene start; "end" counts back from its end. */
               line: z.number().int().min(0).optional(),
               from: z.enum(["start", "end"]).default("start"),
               offset: z.number().min(-30).max(60).default(0),
-              /** Seconds the moment lasts (drone and riser); the drone defaults to its whole scene. */
+              /** Seconds the moment lasts (drone, riser and mute); a drone or mute defaults to the rest of its scene. */
               length: z.number().min(0.1).max(120).optional(),
               /** Or: the moment lasts until this line of the same scene starts (plus toOffset). */
               toLine: z.number().int().min(0).optional(),

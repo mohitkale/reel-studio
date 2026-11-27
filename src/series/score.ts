@@ -6,7 +6,7 @@
  * does. Everything is synthesised, deterministic and local.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -134,6 +134,69 @@ export function episodeCues(
   return kept.sort((a, b) => a.t - b.t);
 }
 
+type Moment = SeriesEpisode["score"]["moments"][number];
+
+/** Where a score moment starts and (when it names one) ends, on the episode clock. */
+function momentSpan(
+  m: Moment,
+  timeline: SeriesTimeline,
+): { t: number; until?: number; sceneEnd: number } {
+  const sc = timeline.scenes.find((s) => s.id === m.scene)!;
+  const sceneEnd = sc.start + sc.dur;
+  const t =
+    m.line !== undefined && sc.lines[m.line]
+      ? sc.lines[m.line]!.start + m.offset
+      : (m.from === "end" ? sceneEnd : sc.start) + m.offset;
+  const until =
+    m.toLine !== undefined && sc.lines[m.toLine]
+      ? sc.lines[m.toLine]!.start + m.toOffset
+      : undefined;
+  return { t, until, sceneEnd };
+}
+
+/** The music's silent windows [from, to] in seconds: the episode's "mute" moments. */
+export function musicMutes(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+): Array<[number, number]> {
+  return episode.score.moments
+    .filter((m) => m.type === "mute")
+    .map((m): [number, number] => {
+      const { t, until, sceneEnd } = momentSpan(m, timeline);
+      return [Math.max(0, t), until ?? (m.length ? t + m.length : sceneEnd)];
+    })
+    .filter(([a, b]) => b > a);
+}
+
+/** Seconds the music fades out over just before a mute, so it stops without a click. */
+const MUTE_FADE = 0.03;
+
+/**
+ * Silence windows of a 16-bit PCM WAV in place (the music bed after the synth has mixed and
+ * normalised it), so everything outside the windows is left exactly as it was.
+ */
+export function silenceWav(file: string, windows: Array<[number, number]>) {
+  if (!windows.length) return;
+  const buf = readFileSync(file);
+  const channels = buf.readUInt16LE(22);
+  const rate = buf.readUInt32LE(24);
+  const data = 44;
+  const frames = Math.floor((buf.length - data) / (2 * channels));
+  for (const [t0, t1] of windows) {
+    const f0 = Math.max(0, Math.round((t0 - MUTE_FADE) * rate));
+    const s0 = Math.round(t0 * rate);
+    const s1 = Math.min(frames, Math.round(t1 * rate));
+    for (let n = f0; n < s1; n++) {
+      const k = n < s0 ? (s0 - n) / Math.max(1, s0 - f0) : 0;
+      for (let ch = 0; ch < channels; ch++) {
+        const at = data + (n * channels + ch) * 2;
+        buf.writeInt16LE(Math.round(buf.readInt16LE(at) * k), at);
+      }
+    }
+  }
+  writeFileSync(file, buf);
+}
+
 /** Write music.wav and sfx.wav for the episode into `dir`. */
 export async function scoreEpisode(
   episode: SeriesEpisode,
@@ -148,12 +211,6 @@ export async function scoreEpisode(
   const { bpm, moments } = episode.score;
   const scene = (id: string) => timeline.scenes.find((s) => s.id === id)!;
   const end = (id: string) => scene(id).start + scene(id).dur;
-  const momentTime = (m: (typeof moments)[number]) => {
-    const sc = scene(m.scene);
-    if (m.line !== undefined && sc.lines[m.line])
-      return sc.lines[m.line]!.start + m.offset;
-    return (m.from === "end" ? end(m.scene) : sc.start) + m.offset;
-  };
 
   A.music(() => {
     episode.scenes.forEach((s, i) => {
@@ -186,12 +243,9 @@ export async function scoreEpisode(
       }
     });
     for (const m of moments) {
-      const t = momentTime(m);
-      const sc = scene(m.scene);
-      const until =
-        m.toLine !== undefined && sc.lines[m.toLine]
-          ? sc.lines[m.toLine]!.start + m.toOffset
-          : undefined;
+      // a mute is applied to the finished music below
+      if (m.type === "mute") continue;
+      const { t, until } = momentSpan(m, timeline);
       if (m.type === "drone")
         A.drone(
           t,
@@ -250,6 +304,7 @@ export async function scoreEpisode(
   } finally {
     console.log = log;
   }
+  silenceWav(path.join(dir, "music.wav"), musicMutes(episode, timeline));
   return {
     cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
     kept: cues.length,

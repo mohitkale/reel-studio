@@ -172,6 +172,8 @@ Episode fields:
   - Each is placed by `scene`, optional `line`, `from` (`start` or `end`) and
     `offset`.
   - It lasts `length` seconds, or until `toLine` (plus `toOffset`).
+  - `mute` silences the music (voice and sound effects keep playing) for
+    `length` seconds or until `toLine`: a hard stop before a title.
 
 ### Scenes
 
@@ -252,7 +254,9 @@ overlaps (a stamp, a big "?") with `overlay: true`.
 - `desk`: a lamp-lit table with a cup and a pen.
 - `dark`.
 - `night`: `tint` is navy, blue, violet, warm, green, rose, ink or a hex
-  colour. It can add `grid`, `lines` and `glows`.
+  colour. It can add `grid`, `lines` and `glows`. `sky` lightens it to
+  `"dawn"` or `"day"`, from the start or on beats:
+  `"sky": [{ "at": { "line": 1 }, "to": "dawn" }]`.
 - `blueprint`.
 
 **Colours:** `alarm`, `money`, `cyan`, `sun`, `pink`, `violet`, `gold`,
@@ -266,7 +270,8 @@ devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
 `trash`, `camera`, `pin`, `suitcase`, `film`, and the launch props `trophy`,
 `gift`, `flag`, `bulb`, `funnel`, `calendar`, `eye`, `star`, `toggle`,
 `toggle-off`, `clipboard`, `wall`, `gate`, `moon`, `bank`, `update`, and the
-dispute props `scales`, `gavel`, `folder`, `check`. Every icon
+dispute props `scales`, `gavel`, `folder`, `check`, and the incident props
+`database`, `fire`, `toaster`, `cloud`, `cloud-sad`. Every icon
 works in badges, cards, diagram boxes and icon grids. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
@@ -278,6 +283,14 @@ optional `at`), and `start` sets where the needle begins, so it can fall (a
 dispute rate dropping from 1.25% to 0.4%). An `iceberg` with
 `"armour": { "at": ... }` bolts a glowing plate with a shield under its keel.
 
+**Things that change on a beat.** A diagram box with `"shape": "cylinder"` is
+a database, and `spot` shines a spotlight on it. A link's `packets` send dots
+along it (`back` for the reply, `count` for a train, `stop` to queue them
+part-way). `cards` with `tone` blend their accent to a new colour (a
+dashboard going red, then green or grey). A `badge` with `"style": "ring"` is
+an outline ring; `expand` makes it ripple out. `text` and `title` with
+`typed` type themselves out (`"font": "sans"` for a chat reply).
+
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
 copying that element's JSON. A diagram box can open its padlock on its own beat
@@ -286,17 +299,19 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 **Element types.** Every field of every type is in `reel://series/schema`, and
 `src/series/compose/schema.ts` documents them.
 
-| Group               | Types                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| Words               | `title`, `kicker`, `text`, `quote`, `slam`, `badge`, `aside`                               |
-| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`           |
-| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid` |
-| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`   |
-| Diagrams and scenes | `diagram` (boxes, links, a dashed frame, padlocks), `iceberg`, `skyline`, `people`         |
-| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs)       |
-| Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                    |
-| Paper               | `receipt`, `ticket`                                                                        |
-| Brand               | `logo`                                                                                     |
+| Group               | Types                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Words               | `title`, `kicker`, `text` (typed), `quote`, `slam`, `badge` (pill, circle, ring), `aside`                            |
+| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`, `ekg`                              |
+| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid`                           |
+| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`                             |
+| Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                  |
+| Controls            | `toggle` (a switch that flips on beats)                                                                              |
+| Effects             | `crack` (a seeded hairline that shoots across on a beat)                                                             |
+| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
+| Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |
+| Paper               | `receipt`, `ticket`                                                                                                  |
+| Brand               | `logo`                                                                                                               |
 
 ## Checking an episode
 

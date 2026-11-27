@@ -335,6 +335,106 @@ describe("episode sound cues", () => {
   });
 });
 
+describe("score mute moments", () => {
+  const scenes = [
+    {
+      id: "s01",
+      slug: "a",
+      format: "custom",
+      src: "a.html",
+      mood: { level: 2, progression: "Am", pad: 0.8 },
+      sfx: [[2.5, "impact", 1]],
+    },
+    {
+      id: "s02",
+      slug: "b",
+      format: "custom",
+      src: "b.html",
+      mood: { level: 2, progression: "dark", pad: 0.8 },
+      lines: [{ text: "One." }, { text: "Two." }],
+    },
+  ];
+  const timeline = {
+    total: 8,
+    scenes: [
+      { id: "s01", slug: "a", start: 0, dur: 4, lines: [] },
+      {
+        id: "s02",
+        slug: "b",
+        start: 4,
+        dur: 4,
+        lines: [
+          { n: 0, text: "One.", start: 4.3, end: 5 },
+          { n: 1, text: "Two.", start: 6, end: 7 },
+        ],
+      },
+    ],
+  };
+  const episode = (moments: unknown[]) =>
+    episodeSchema.parse({
+      ...base,
+      score: { bpm: 100, moments },
+      scenes,
+    });
+  /** 16-bit stereo samples of a WAV written by the synth. */
+  const pcm = (file: string) => {
+    const buf = readFileSync(file);
+    return new Int16Array(
+      buf.buffer,
+      buf.byteOffset + 44,
+      (buf.length - 44) / 2,
+    );
+  };
+
+  it("finds mute windows by length, by toLine and from the scene end", () => {
+    const ep = episode([
+      { type: "mute", scene: "s01", offset: 2, length: 1 },
+      { type: "mute", scene: "s02", line: 0, toLine: 1 },
+      { type: "mute", scene: "s02", from: "end", offset: -0.5 },
+    ]);
+    return import("./score").then(({ musicMutes }) => {
+      const w = musicMutes(ep, timeline);
+      expect(w[0]).toEqual([2, 3]);
+      expect(w[1]![0]).toBeCloseTo(4.3, 5);
+      expect(w[1]![1]).toBeCloseTo(6, 5);
+      expect(w[2]![0]).toBeCloseTo(7.5, 5);
+      expect(w[2]![1]).toBeCloseTo(8, 5);
+    });
+  });
+
+  it("silences the music in the window, leaves it unchanged elsewhere and keeps the sound effects", async () => {
+    const { scoreEpisode } = await import("./score");
+    const root = mkdtempSync(path.join(os.tmpdir(), "series-mute-"));
+    try {
+      const plain = path.join(root, "plain");
+      const muted = path.join(root, "muted");
+      await scoreEpisode(episode([]), timeline, plain);
+      await scoreEpisode(
+        episode([{ type: "mute", scene: "s01", offset: 2, length: 1 }]),
+        timeline,
+        muted,
+      );
+      const a = pcm(path.join(plain, "music.wav"));
+      const b = pcm(path.join(muted, "music.wav"));
+      expect(b.length).toBe(a.length);
+      const at = (s: number) => Math.round(s * 44100) * 2;
+      // the music plays in the window without the mute, and is silent with it
+      const loud = a.subarray(at(2), at(3)).some((v) => Math.abs(v) > 100);
+      expect(loud).toBe(true);
+      expect(b.subarray(at(2), at(3)).every((v) => v === 0)).toBe(true);
+      // before the short fade and after the window, every sample is the same
+      expect(b.subarray(0, at(1.97))).toEqual(a.subarray(0, at(1.97)));
+      expect(b.subarray(at(3))).toEqual(a.subarray(at(3)));
+      // the sound effects (an impact inside the window) are untouched
+      expect(readFileSync(path.join(muted, "sfx.wav"))).toEqual(
+        readFileSync(path.join(plain, "sfx.wav")),
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 60_000);
+});
+
 describe("compose scenes (no scene code)", () => {
   const scene = {
     id: "s02",

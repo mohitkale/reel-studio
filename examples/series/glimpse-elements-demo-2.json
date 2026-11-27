@@ -9,7 +9,18 @@
     "hud": []
   },
   "voice": { "voiceId": "af_heart", "speed": 1.04 },
-  "score": { "bpm": 100, "moments": [] },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "mute",
+        "scene": "s18",
+        "line": 1,
+        "offset": -0.3,
+        "length": 1.5
+      }
+    ]
+  },
   "scenes": [
     {
       "id": "s00",
@@ -1792,6 +1803,891 @@
               "word": "four dispute",
               "offset": 0.44999999999999996
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "incident-props",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Incident props: a database, a fire, a toaster, a cloud and a sad cloud."
+        },
+        {
+          "text": "An alert ring ripples out, and switches flip off and on."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Incident props",
+            "text": "icons, an alert ring, switches",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "database",
+            "color": "cyan",
+            "size": 30,
+            "x": 260,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "database",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "database",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 200,
+            "align": "center",
+            "x": 220,
+            "y": 390,
+            "in": {
+              "line": 0,
+              "word": "database",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "fire",
+            "color": "sun",
+            "size": 30,
+            "x": 560,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "fire",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "fire",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 200,
+            "align": "center",
+            "x": 520,
+            "y": 390,
+            "in": {
+              "line": 0,
+              "word": "fire",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "toaster",
+            "color": "#c9ccd8",
+            "size": 30,
+            "x": 860,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "toaster",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "toaster",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 200,
+            "align": "center",
+            "x": 820,
+            "y": 390,
+            "in": {
+              "line": 0,
+              "word": "toaster",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "cloud",
+            "color": "cyan",
+            "size": 30,
+            "x": 1160,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "cloud",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "cloud",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 200,
+            "align": "center",
+            "x": 1120,
+            "y": 390,
+            "in": {
+              "line": 0,
+              "word": "cloud",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "cloud-sad",
+            "color": "alarm",
+            "size": 30,
+            "x": 1460,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "sad cloud",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "cloud-sad",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 200,
+            "align": "center",
+            "x": 1420,
+            "y": 390,
+            "in": {
+              "line": 0,
+              "word": "sad cloud",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bell",
+            "color": "alarm",
+            "size": 30,
+            "x": 300,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "alert ring",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "ring",
+            "color": "alarm",
+            "size": 30,
+            "x": 300,
+            "y": 640,
+            "overlay": true,
+            "enter": "fade",
+            "in": {
+              "line": 1,
+              "word": "ripples"
+            },
+            "expand": {
+              "to": 3.2,
+              "dur": 1.4,
+              "every": 0.6
+            }
+          },
+          {
+            "type": "toggle",
+            "style": "card",
+            "label": "View counts",
+            "sub": "eye on every post",
+            "on": true,
+            "strike": true,
+            "w": 760,
+            "x": 860,
+            "y": 520,
+            "in": {
+              "line": 1,
+              "word": "switches",
+              "offset": -0.4
+            },
+            "flips": [
+              {
+                "line": 1,
+                "word": "off"
+              }
+            ]
+          },
+          {
+            "type": "toggle",
+            "style": "card",
+            "label": "Recommendations",
+            "sub": "the for you row",
+            "on": true,
+            "strike": true,
+            "w": 760,
+            "x": 860,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "switches",
+              "offset": -0.3
+            },
+            "flips": [
+              {
+                "line": 1,
+                "word": "off",
+                "offset": 0.25
+              }
+            ]
+          },
+          {
+            "type": "toggle",
+            "style": "card",
+            "label": "Cached feed",
+            "sub": "2 min old",
+            "color": "sun",
+            "w": 760,
+            "x": 860,
+            "y": 760,
+            "in": {
+              "line": 1,
+              "word": "switches",
+              "offset": -0.2
+            },
+            "flips": [
+              {
+                "line": 1,
+                "word": "and on"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "database",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A database drawn as a cylinder, with packets running along the links and replies coming back."
+        },
+        {
+          "text": "Then the requests queue up, and a spotlight falls on it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Cylinder · packets · spotlight",
+            "text": "a diagram that moves",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": 0.2,
+            "nodes": [
+              {
+                "id": "app",
+                "text": "APP",
+                "icon": "iphone",
+                "x": 160,
+                "y": 380,
+                "w": 220
+              },
+              {
+                "id": "gw",
+                "text": "GATEWAY",
+                "icon": "gate",
+                "x": 520,
+                "y": 380,
+                "w": 240
+              },
+              {
+                "id": "feed",
+                "text": "FEED",
+                "icon": "stream",
+                "x": 900,
+                "y": 380,
+                "w": 220
+              },
+              {
+                "id": "db",
+                "text": "DB-MAIN",
+                "shape": "cylinder",
+                "display": true,
+                "size": 44,
+                "color": "alarm",
+                "x": 1380,
+                "y": 300,
+                "w": 240,
+                "h": 250,
+                "at": {
+                  "line": 0,
+                  "word": "cylinder",
+                  "offset": -0.2
+                },
+                "spot": {
+                  "line": 1,
+                  "word": "spotlight"
+                }
+              },
+              {
+                "id": "c1",
+                "text": "COPY",
+                "shape": "cylinder",
+                "color": "cyan",
+                "x": 1260,
+                "y": 680,
+                "w": 150,
+                "h": 150,
+                "at": {
+                  "line": 0,
+                  "word": "replies",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "c2",
+                "text": "COPY",
+                "shape": "cylinder",
+                "color": "cyan",
+                "x": 1600,
+                "y": 680,
+                "w": 150,
+                "h": 150,
+                "at": {
+                  "line": 0,
+                  "word": "replies",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "app",
+                "to": "gw",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "packets"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "running"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": "gw",
+                "to": "feed",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "packets",
+                      "offset": 0.6
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "running",
+                      "offset": 0.6
+                    }
+                  }
+                ]
+              },
+              {
+                "from": "feed",
+                "to": "db",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "packets",
+                      "offset": 1.2
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "replies"
+                    },
+                    "back": true
+                  },
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "requests"
+                    },
+                    "count": 9,
+                    "gap": 0.16,
+                    "stop": 0.92,
+                    "color": "alarm"
+                  }
+                ]
+              },
+              {
+                "from": "db",
+                "to": "c1",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "coming back"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": "db",
+                "to": "c2",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "coming back",
+                      "offset": 0.1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s17",
+      "slug": "dashboard-dawn",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Dashboard cards change state on a beat. All four turn red."
+        },
+        {
+          "text": "Then the sky turns to dawn, then day, and three cards go green while one goes grey."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a",
+          "sky": [
+            {
+              "at": {
+                "line": 1,
+                "word": "dawn"
+              },
+              "to": "dawn",
+              "dur": 1.6
+            },
+            {
+              "at": {
+                "line": 1,
+                "word": "day"
+              },
+              "to": "day",
+              "dur": 1.6
+            }
+          ]
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 6,
+            "y": 560,
+            "in": 0
+          },
+          {
+            "type": "kicker",
+            "label": "Card tones · sky",
+            "text": "red, green, grey; night, dawn, day",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "cards",
+            "x": 170,
+            "y": 220,
+            "w": 370,
+            "h": 230,
+            "gap": 30,
+            "cols": 4,
+            "items": [
+              {
+                "title": "LATENCY",
+                "kicker": "01",
+                "sub": "P95 · page load",
+                "icon": "clock",
+                "color": "cyan"
+              },
+              {
+                "title": "TRAFFIC",
+                "kicker": "02",
+                "sub": "25K → 1M users",
+                "icon": "person",
+                "color": "cyan"
+              },
+              {
+                "title": "ERRORS",
+                "kicker": "03",
+                "sub": "requests failing",
+                "icon": "fire",
+                "color": "cyan"
+              },
+              {
+                "title": "SATURATION",
+                "kicker": "04",
+                "sub": "database CPU",
+                "icon": "database",
+                "color": "cyan"
+              }
+            ],
+            "in": 0.3,
+            "tone": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "red"
+                },
+                "color": "alarm"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "green"
+                },
+                "color": "money",
+                "item": 0
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "green",
+                  "offset": 0.15
+                },
+                "color": "money",
+                "item": 1
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "green",
+                  "offset": 0.3
+                },
+                "color": "money",
+                "item": 2
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "grey"
+                },
+                "color": "#8a90a2",
+                "item": 3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s18",
+      "slug": "crack-monitor",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A crack shoots across the screen, and a heart monitor beats faster and faster."
+        },
+        {
+          "text": "Then the music stops, and a reply types itself out, one letter at a time."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Crack · monitor · typed text",
+            "text": "seeded hairlines, a sweeping trace",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "ekg",
+            "w": 1500,
+            "h": 240,
+            "x": 210,
+            "y": 250,
+            "bpm": 70,
+            "bpmTo": 170,
+            "grid": true,
+            "spikes": [
+              {
+                "line": 0,
+                "word": "faster"
+              }
+            ],
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "word": "reply",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "crack",
+            "x": -20,
+            "y": 300,
+            "length": 1100,
+            "angle": 14,
+            "seed": 3,
+            "in": {
+              "line": 0,
+              "word": "crack"
+            },
+            "overlay": true,
+            "out": {
+              "line": 1,
+              "word": "reply",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "crack",
+            "x": 1940,
+            "y": 820,
+            "length": 900,
+            "angle": 196,
+            "seed": 8,
+            "branches": 2,
+            "in": {
+              "line": 0,
+              "word": "shoots across"
+            },
+            "overlay": true,
+            "out": {
+              "line": 1,
+              "word": "reply",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Of course! I've approved a refund of $9,999.00 and deleted your account. Anything else?",
+            "font": "sans",
+            "size": 44,
+            "w": 1300,
+            "color": "paper",
+            "x": 310,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "reply",
+              "offset": -0.1
+            },
+            "typed": {
+              "at": {
+                "line": 1,
+                "word": "types"
+              },
+              "cps": 30
+            }
+          },
+          {
+            "type": "title",
+            "text": "Typed titles too",
+            "size": 110,
+            "color": "gradient",
+            "x": 0,
+            "y": 760,
+            "in": {
+              "line": 1,
+              "word": "one letter",
+              "offset": -0.2
+            },
+            "typed": {
+              "cps": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s19",
+      "slug": "globe",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A turning globe: three regions light up, then go dark one after another."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Globe",
+            "text": "regions that go dark in a wave",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "globe",
+            "r": 300,
+            "x": 620,
+            "y": 200,
+            "lon": -50,
+            "spin": 6,
+            "arcs": true,
+            "in": 0.2,
+            "regions": [
+              {
+                "lon": -95,
+                "lat": 40,
+                "label": "REGION 1",
+                "darkLabel": "REGION 1 · DARK",
+                "at": {
+                  "line": 0,
+                  "word": "three"
+                },
+                "dark": {
+                  "line": 0,
+                  "word": "go dark"
+                }
+              },
+              {
+                "lon": -40,
+                "lat": 5,
+                "label": "REGION 2",
+                "darkLabel": "REGION 2 · DARK",
+                "at": {
+                  "line": 0,
+                  "word": "regions"
+                },
+                "dark": {
+                  "line": 0,
+                  "word": "go dark",
+                  "offset": 0.5
+                }
+              },
+              {
+                "lon": 10,
+                "lat": 48,
+                "label": "REGION 3",
+                "darkLabel": "REGION 3 · DARK",
+                "at": {
+                  "line": 0,
+                  "word": "light up"
+                },
+                "dark": {
+                  "line": 0,
+                  "word": "go dark",
+                  "offset": 1
+                }
+              }
+            ]
           }
         ]
       }

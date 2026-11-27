@@ -91,6 +91,19 @@ const base = {
 
 const short = z.string().min(1).max(80);
 
+/**
+ * Typed text: the characters appear one by one, with a blinking caret. `true` starts just after
+ * the element appears, at 28 characters a second; or set `at`, `cps`, and `caret: false`.
+ */
+const typedSchema = z.union([
+  z.boolean(),
+  z.object({
+    at: anchorSchema.optional(),
+    cps: z.number().min(2).max(200).optional(),
+    caret: z.boolean().optional(),
+  }),
+]);
+
 export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
@@ -220,6 +233,8 @@ export const elementSchema = z.discriminatedUnion("type", [
     strikeColor: colorSchema.optional(),
     kicker: short.optional(),
     kickerColor: colorSchema.optional(),
+    /** Type the title out character by character. */
+    typed: typedSchema.optional(),
   }),
   z.object({
     ...base,
@@ -355,6 +370,20 @@ export const elementSchema = z.discriminatedUnion("type", [
     highlight: z
       .object({ item: z.number().int().min(0), at: anchorSchema })
       .optional(),
+    /**
+     * Change state on a beat: every card's accent (or one `item`'s) blends to `color` (its
+     * border, a tint, its icon, tag and title), e.g. a dashboard going red, then green.
+     */
+    tone: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          color: colorSchema,
+          item: z.number().int().min(0).optional(),
+        }),
+      )
+      .max(24)
+      .optional(),
   }),
   z.object({
     ...base,
@@ -421,6 +450,10 @@ export const elementSchema = z.discriminatedUnion("type", [
           at: anchorSchema.optional(),
           /** This box's padlock opens on this beat, whatever `locks.open` says. */
           open: anchorSchema.optional(),
+          /** "cylinder": a database drawn as a cylinder filling w x h (default 160 x 170), its label inside. */
+          shape: z.enum(["box", "cylinder"]).optional(),
+          /** A spotlight falls on this box from above on this beat. */
+          spot: anchorSchema.optional(),
         }),
       )
       .min(1)
@@ -452,6 +485,28 @@ export const elementSchema = z.discriminatedUnion("type", [
           from: z.string().min(1),
           to: z.string().min(1),
           at: anchorSchema.optional(),
+          /** "side": an S-curve from the side of one box to the side of the other (a fan-in), instead of bottom-to-top. */
+          route: z.enum(["auto", "side"]).optional(),
+          /**
+           * Packets: a dot travels from `from` to `to` on each beat (`back`: the reply, to -> from)
+           * in `dur` seconds. `count` sends a train `gap` seconds apart; `stop` (0-1) halts the
+           * dots part-way, where they queue up (requests stuck waiting).
+           */
+          packets: z
+            .array(
+              z.object({
+                at: anchorSchema,
+                color: colorSchema.optional(),
+                back: z.boolean().optional(),
+                dur: z.number().min(0.1).max(10).optional(),
+                count: z.number().int().min(1).max(20).optional(),
+                gap: z.number().min(0.02).max(3).optional(),
+                stop: z.number().min(0).max(1).optional(),
+                size: z.number().min(2).max(20).optional(),
+              }),
+            )
+            .max(12)
+            .optional(),
         }),
       )
       .max(60)
@@ -667,11 +722,24 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** "sans" for plain bold text instead of the mono label look. */
     font: z.enum(["mono", "sans"]).optional(),
     text: z.string().min(1).max(60),
-    style: z.enum(["pill", "circle", "cta"]).optional(),
+    /** "ring": an outline circle (size x 4 across), e.g. an alert ring; see `expand`. */
+    style: z.enum(["pill", "circle", "cta", "ring"]).optional(),
     color: colorSchema.optional(),
     size: z.number().min(10).max(80).optional(),
     icon: z.string().max(30).optional(),
     dot: z.boolean().optional(),
+    /**
+     * A ring grows from its centre to `to` times its size (default 3) and fades over `dur`
+     * seconds (default 1.2) from its entrance; `every` repeats it until `until`, so rings ripple out.
+     */
+    expand: z
+      .object({
+        to: z.number().min(1).max(12).optional(),
+        dur: z.number().min(0.1).max(8).optional(),
+        every: z.number().min(0.1).max(10).optional(),
+        until: anchorSchema.optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -835,11 +903,107 @@ export const elementSchema = z.discriminatedUnion("type", [
     openText: z.string().max(12).optional(),
     open: anchorSchema.optional(),
   }),
+  /** A crack: a jagged hairline from (x, y) along `angle`, with side cracks, drawn on a beat. Seeded. */
+  z.object({
+    ...base,
+    type: z.literal("crack"),
+    /** Length in pixels (default 900) and direction in degrees (0 = right, 90 = down). */
+    length: z.number().min(40).max(3000).optional(),
+    angle: z.number().min(-360).max(360).optional(),
+    color: colorSchema.optional(),
+    /** When it shoots out (default: its entrance) and how long that takes (default 0.16 s). */
+    at: anchorSchema.optional(),
+    dur: z.number().min(0.02).max(5).optional(),
+    /** Side cracks (default 3), jaggedness in pixels (default 40), line width (default 3). */
+    branches: z.number().int().min(0).max(8).optional(),
+    jag: z.number().min(0).max(200).optional(),
+    width: z.number().min(0.5).max(12).optional(),
+    /** Another seed draws another crack. */
+    seed: z.number().int().optional(),
+  }),
+  /** A labelled switch that slides on or off on beats (a settings row, or a row on a card). */
+  z.object({
+    ...base,
+    type: z.literal("toggle"),
+    label: z.string().min(1).max(40),
+    sub: z.string().max(40).optional(),
+    /** Its state before the first flip (default off). */
+    on: z.boolean().optional(),
+    /** Each beat flips the switch. */
+    flips: z.array(anchorSchema).max(8).optional(),
+    /** The track's colour when on (default money green). */
+    color: colorSchema.optional(),
+    /** "row" (switch, then label; default) or "card" (label left, switch right, on a panel `w` wide). */
+    style: z.enum(["row", "card"]).optional(),
+    w: z.number().min(200).max(1600).optional(),
+    /** Strike the label through while the switch is off. */
+    strike: z.boolean().optional(),
+    /** The label's size in pixels (default 32); the switch scales with it. */
+    size: z.number().min(14).max(80).optional(),
+  }),
+  /**
+   * A heart-monitor trace sweeping left to right: beats at `bpm` (default 72, rising to `bpmTo`
+   * by the element's end), big `spikes` on beats, and a flatline from `flat`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("ekg"),
+    w: z.number().min(200).max(1920).optional(),
+    h: z.number().min(60).max(800).optional(),
+    color: colorSchema.optional(),
+    bpm: z.number().min(0).max(300).optional(),
+    bpmTo: z.number().min(0).max(300).optional(),
+    /** Seconds the trace takes to cross the width (default 3). */
+    sweep: z.number().min(0.5).max(20).optional(),
+    spikes: z.array(anchorSchema).max(16).optional(),
+    spikeSize: z.number().min(0.5).max(3).optional(),
+    flat: anchorSchema.optional(),
+    /** A faint monitor grid behind the trace. */
+    grid: z.boolean().optional(),
+    width: z.number().min(1).max(12).optional(),
+  }),
+  /**
+   * A rotating dotted globe (2r + 80 px square): land as dots, and regions (a glowing cluster with
+   * a label) that appear on `at` and go dark on `dark`; staggered beats make a wave.
+   */
+  z.object({
+    ...base,
+    type: z.literal("globe"),
+    r: z.number().min(80).max(500).optional(),
+    color: colorSchema.optional(),
+    /** Degrees a second it turns (default 8), its tilt toward you (default 18) and the longitude facing you at its entrance. */
+    spin: z.number().min(-90).max(90).optional(),
+    tilt: z.number().min(-60).max(60).optional(),
+    lon: z.number().min(-360).max(360).optional(),
+    /** Degrees between land dots (default 3.4). */
+    dot: z.number().min(2).max(10).optional(),
+    seed: z.number().int().optional(),
+    regions: z
+      .array(
+        z.object({
+          lon: z.number().min(-180).max(180),
+          lat: z.number().min(-80).max(80),
+          label: z.string().max(30).optional(),
+          /** The label once dark ("REGION 2 · DARK"). */
+          darkLabel: z.string().max(30).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+          dark: anchorSchema.optional(),
+        }),
+      )
+      .max(12)
+      .default([]),
+    /** Dashed arcs between neighbouring regions. */
+    arcs: z.boolean().optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("text"),
     text: z.string().min(1).max(300),
-    font: z.enum(["display", "serif", "mono", "hand"]).optional(),
+    /** "display" (Bebas, default), "serif", "mono", "hand" or "sans" (DM Sans: interface copy, a chat reply). */
+    font: z.enum(["display", "serif", "mono", "hand", "sans"]).optional(),
+    /** Type the text out character by character. */
+    typed: typedSchema.optional(),
     size: z.number().min(12).max(400).optional(),
     color: colorSchema.optional(),
     w: z.number().min(50).max(1920).optional(),
@@ -858,6 +1022,24 @@ export const composeSchema = z.object({
       /** desk: how dark the corner vignette is, 0 (none) to 1 (default). */
       vignette: z.number().min(0).max(1).optional(),
       lines: z.boolean().optional(),
+      /**
+       * night: the sky lightens behind everything: "dawn" or "day" from the start, or keyframes
+       * [{ at, to: "night" | "dawn" | "day", dur }] that blend over `dur` seconds (default 2.5).
+       */
+      sky: z
+        .union([
+          z.enum(["night", "dawn", "day"]),
+          z
+            .array(
+              z.object({
+                at: anchorSchema,
+                to: z.enum(["night", "dawn", "day"]),
+                dur: z.number().min(0.1).max(20).optional(),
+              }),
+            )
+            .max(6),
+        ])
+        .optional(),
       glows: z
         .array(
           z.object({
