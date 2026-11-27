@@ -6578,7 +6578,7 @@
             "type": "badge",
             "text": "E1 · FRAUD CHECKS",
             "style": "pill",
-            "color": "alarm",
+            "color": "#ffe9ee",
             "size": 13,
             "icon": "shield",
             "x": 1520,
