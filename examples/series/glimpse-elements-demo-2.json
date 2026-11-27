@@ -1629,6 +1629,172 @@
           }
         ]
       }
+    },
+    {
+      "id": "s14",
+      "slug": "dispute-props",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "lines": [
+        {
+          "text": "A risk gauge runs green to red, with a red limit line, and its needle can fall."
+        },
+        {
+          "text": "And the iceberg gets an armour plate under its keel, with four dispute icons."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "#10132a" },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Gauge · iceberg armour",
+            "text": "a risk scale, a limit line, a falling needle",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "gauge",
+            "r": 280,
+            "value": 20,
+            "start": 62.5,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "ticks": [
+              { "value": 0, "label": "0%" },
+              { "value": 50, "label": "1%" },
+              { "value": 100, "label": "2%" }
+            ],
+            "mark": {
+              "value": 75,
+              "label": "1.5%",
+              "at": { "line": 0, "word": "limit line" }
+            },
+            "x": 140,
+            "y": 330,
+            "in": 0.4,
+            "until": { "line": 0, "word": "can fall", "offset": 0.6 },
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "iceberg",
+            "w": 760,
+            "labels": [],
+            "x": 160,
+            "y": 200,
+            "in": { "line": 1, "offset": -0.1 },
+            "armour": { "at": { "line": 1, "word": "armour plate" } }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "scales",
+            "color": "gold",
+            "size": 30,
+            "x": 1180,
+            "y": 300,
+            "in": { "line": 1, "word": "four dispute", "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "gavel",
+            "color": "paper",
+            "size": 30,
+            "x": 1420,
+            "y": 300,
+            "in": { "line": 1, "word": "four dispute", "offset": 0.15 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "folder",
+            "color": "#4f8cff",
+            "size": 30,
+            "x": 1180,
+            "y": 540,
+            "in": { "line": 1, "word": "four dispute", "offset": 0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "check",
+            "color": "money",
+            "size": 30,
+            "x": 1420,
+            "y": 540,
+            "in": {
+              "line": 1,
+              "word": "four dispute",
+              "offset": 0.44999999999999996
+            }
+          },
+          {
+            "type": "text",
+            "text": "scales",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 120,
+            "align": "center",
+            "x": 1180,
+            "y": 430,
+            "in": { "line": 1, "word": "four dispute", "offset": 0 }
+          },
+          {
+            "type": "text",
+            "text": "gavel",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 120,
+            "align": "center",
+            "x": 1420,
+            "y": 430,
+            "in": { "line": 1, "word": "four dispute", "offset": 0.15 }
+          },
+          {
+            "type": "text",
+            "text": "folder",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 120,
+            "align": "center",
+            "x": 1180,
+            "y": 670,
+            "in": { "line": 1, "word": "four dispute", "offset": 0.3 }
+          },
+          {
+            "type": "text",
+            "text": "check",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "w": 120,
+            "align": "center",
+            "x": 1420,
+            "y": 670,
+            "in": {
+              "line": 1,
+              "word": "four dispute",
+              "offset": 0.44999999999999996
+            }
+          }
+        ]
+      }
     }
   ]
 }

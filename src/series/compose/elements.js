@@ -57,6 +57,11 @@
     moon: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>`,
     bank: `<path d="M3 9.5 12 4l9 5.5Z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>`,
     update: `<path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/>`,
+    // dispute props: the scales of justice, a judge's gavel, a case folder
+    scales: `<path d="M12 3.5v17M7.5 20.5h9M4.5 7h15M12 3.5l-1 1.5h2Z"/><path d="M6.5 7 3.5 13.5a3 3 0 0 0 6 0Z"/><path d="M17.5 7l-3 6.5a3 3 0 0 0 6 0Z"/>`,
+    gavel: `<path d="m13.5 4.5 6 6M10.5 7.5l6 6M12 6l5.5 5.5"/><path d="m11.2 9.8-7.7 7.7a1.6 1.6 0 0 0 2.3 2.3l7.7-7.7"/><path d="M13 20.5h8"/>`,
+    check: `<circle cx="12" cy="12" r="9"/><path d="m7.8 12.4 3 3 5.4-6.2"/>`,
+    folder: `<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.8l2 2.5h8.2A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/><path d="M7 12.5h10M7 16h6"/>`,
   });
 
   // Big condensed heading; words can be highlighted or struck through.
@@ -700,10 +705,30 @@
         return `<line x1="${(cx + r0 * Math.cos(a)).toFixed(1)}" y1="${(cy + r0 * Math.sin(a)).toFixed(1)}" x2="${(cx + r1 * Math.cos(a)).toFixed(1)}" y2="${(cy + r1 * Math.sin(a)).toFixed(1)}" stroke="#4a5068" stroke-width="${k % 5 ? 2 : 4}"/>`;
       }).join("");
       const id = `${p}-gg${e.__i}`;
-      return `<svg width="${2 * cx}" height="${cy + 90}" style="overflow:visible"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset="0.5" stop-color="#ffc857"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
+      const stops =
+        e.scale === "risk"
+          ? ["#3ddc84", "#ffc857", "#ff4d5e"]
+          : ["#ff4d5e", "#ffc857", "#3ddc84"];
+      // optional labels around the arc and a red limit line (e.g. a 1.5% threshold)
+      const at = (v, rad) => pt(v / 100, rad).map((n) => n.toFixed(1));
+      const labels = (e.ticks || [])
+        .map((k) => {
+          const [x, y] = at(k.value, R + 52);
+          return `<text x="${x}" y="${y}" dy="8" text-anchor="middle" font-family="JetBrains Mono" font-size="24" fill="#9aa3b8">${h.esc(k.label)}</text>`;
+        })
+        .join("");
+      const mark = e.mark
+        ? (() => {
+            const [x0, y0] = at(e.mark.value, R - 40),
+              [x1, y1] = at(e.mark.value, R + 34),
+              [lx, ly] = at(e.mark.value, R + 70);
+            return `<g data-mark><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#ff4d5e" stroke-width="8" stroke-linecap="round" style="filter:drop-shadow(0 0 10px #ff4d5e)"/>${e.mark.label ? `<text x="${lx}" y="${ly}" dy="8" text-anchor="middle" font-family="JetBrains Mono" font-size="26" font-weight="700" fill="#ff6b78">${h.esc(e.mark.label)}</text>` : ""}</g>`;
+          })()
+        : "";
+      return `<svg width="${2 * cx}" height="${cy + 90}" style="overflow:visible"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${stops[0]}"/><stop offset="0.5" stop-color="${stops[1]}"/><stop offset="1" stop-color="${stops[2]}"/></linearGradient></defs>
         <path d="${arc(R)}" fill="none" stroke="#1e2232" stroke-width="54" stroke-linecap="round"/>
         <path data-fill d="${arc(R)}" fill="none" stroke="url(#${id})" stroke-width="54" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
-        ${ticks}
+        ${ticks}${labels}${mark}
         <text x="${cx - R}" y="${cy + 72}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.from || "NOISE")}</text>
         <text x="${cx + R}" y="${cy + 72}" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#8a90a2" letter-spacing="2">${h.esc(e.to || "PROOF")}</text>
         <g data-needle transform="translate(${cx} ${cy}) rotate(-90)"><path d="M-10 0 L0 -${R - 80} L10 0 Z" fill="#f2f3f7"/><circle r="22" fill="#f2f3f7"/><circle r="9" fill="#1e2232"/></g></svg>
@@ -726,10 +751,16 @@
         needle = node.querySelector("[data-needle]"),
         val = node.querySelector("[data-v]");
       const until = c.T(e.until, c.tIn + 1.6);
+      const mark = node.querySelector("[data-mark]");
+      const markAt = e.mark && e.mark.at ? c.T(e.mark.at, c.tIn) : null;
+      const k0 = (e.start || 0) / 100;
       return (t) => {
+        if (mark && markAt != null)
+          mark.style.opacity = c.tw(t, markAt, markAt + 0.4).toFixed(3);
         const k =
+          k0 +
           c.tw(t, c.tIn + 0.2, Math.max(c.tIn + 0.4, until), c.E.io3) *
-          (e.value / 100);
+            (e.value / 100 - k0);
         // a small settle wobble once it lands
         const after = Math.max(0, t - until);
         const wob =
@@ -1454,7 +1485,7 @@
   };
   X.iceberg = {
     css: (p) => `.${p}-ice text { opacity: 0; }`,
-    markup: (e, p) => {
+    markup: (e, p, h) => {
       if (!window.ICE) return "";
       const keep = window.ICE.LABELS;
       if (e.labels)
@@ -1463,7 +1494,24 @@
           .slice(0, 5);
       const html = window.ICE.html(`${p}i${e.__i}`);
       window.ICE.LABELS = keep;
-      return `<div class="${p}-ice" style="width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}</div>`;
+      // the armour plate shares the berg's viewBox (keel around y 1000-1090)
+      const q = `${p}i${e.__i}`;
+      const col = h.color(e.armour && e.armour.color, "#ff4d5e");
+      const rivets = (y0, yc) =>
+        Array.from({ length: 13 }, (_, k) => {
+          const u = (k + 1) / 14,
+            x = (1 - u) * (1 - u) * 330 + 2 * u * (1 - u) * 790 + u * u * 1250,
+            y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * yc + u * u * y0;
+          return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="#fff" fill-opacity="0.85"/>`;
+        }).join("");
+      const armour = e.armour
+        ? `<svg class="${p}-icearm" data-arm viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0">
+          <defs><linearGradient id="${q}-ag" x1="0" x2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="0.5" stop-color="${col}"/><stop offset="1" stop-color="#a78bff"/></linearGradient></defs>
+          <g style="filter:drop-shadow(0 0 26px ${col})"><path d="M330 960 Q790 1060 1250 960 Q790 1230 330 960 Z" fill="url(#${q}-ag)" fill-opacity="0.92" stroke="#ffe3e6" stroke-width="5"/></g>
+          ${rivets(975, 1068)}${rivets(985, 1150)}
+          <g transform="translate(790 1062)"><path d="M0 -52 L44 -36 V2 C44 30 24 48 0 56 C-24 48 -44 30 -44 2 V-36 Z" fill="#14101c" stroke="#fff" stroke-width="6"/><path d="M-18 2 L-4 16 L20 -12" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
+        : "";
+      return `<div class="${p}-ice" style="position:relative;width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}${armour}</div>`;
     },
     setup: (node, e, c) => {
       const q = `${c.p}i${e.__i}`;
@@ -1471,6 +1519,8 @@
       const nodes = Array.from(node.querySelectorAll(`.${q}-node`));
       const sweep = node.querySelector(`#${q}-sweep`);
       const n = (e.labels || window.ICE.LABELS).length;
+      const arm = node.querySelector("[data-arm]");
+      const armAt = e.armour ? c.T(e.armour.at, c.tIn + 1) : 0;
       const times = labs.map((_, i) =>
         c.T(e.reveal && e.reveal[i], c.tIn + 0.8 + i * 0.6),
       );
@@ -1484,6 +1534,13 @@
         });
         if (sweep)
           sweep.setAttribute("y", (1300 - ((t * 260) % 1700)).toFixed(0));
+        if (arm) {
+          // rises up from below, then settles under the keel with a soft glow pulse
+          const k = c.tw(t, armAt, armAt + 0.7, c.E.out3);
+          arm.style.opacity = k.toFixed(3);
+          arm.style.transform = `translateY(${((1 - k) * 60).toFixed(1)}px) scale(${(0.9 + 0.1 * k).toFixed(3)})`;
+          arm.style.transformOrigin = "50% 85%";
+        }
       };
     },
   };

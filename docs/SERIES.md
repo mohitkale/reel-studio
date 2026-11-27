@@ -265,11 +265,18 @@ devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
 `grinder`, and the photo props `shirt`, `bike`, `ticket`, `faucet`, `jar`,
 `trash`, `camera`, `pin`, `suitcase`, `film`, and the launch props `trophy`,
 `gift`, `flag`, `bulb`, `funnel`, `calendar`, `eye`, `star`, `toggle`,
-`toggle-off`, `clipboard`, `wall`, `gate`, `moon`, `bank`, `update`. Every icon
+`toggle-off`, `clipboard`, `wall`, `gate`, `moon`, `bank`, `update`, and the
+dispute props `scales`, `gavel`, `folder`, `check`. Every icon
 works in badges, cards, diagram boxes and icon grids. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
 icon large and centred.
+
+**Gauges and the iceberg.** A `gauge` with `"scale": "risk"` runs green to red
+(low is good), `ticks` label the arc, `mark` draws a red limit line (with an
+optional `at`), and `start` sets where the needle begins, so it can fall (a
+dispute rate dropping from 1.25% to 0.4%). An `iceberg` with
+`"armour": { "at": ... }` bolts a glowing plate with a shield under its keel.
 
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by

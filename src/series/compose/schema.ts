@@ -504,6 +504,28 @@ export const elementSchema = z.discriminatedUnion("type", [
     to: z.string().max(16).optional(),
     showValue: z.boolean().optional(),
     until: anchorSchema.optional(),
+    /** Where the needle starts, 0 to 100 (default 0): a value that falls when below `value`. */
+    start: z.number().min(0).max(100).optional(),
+    /** "risk": the arc runs green to red (low is good), instead of red to green. */
+    scale: z.enum(["proof", "risk"]).optional(),
+    /** A red limit line across the arc at this value (0 to 100), with an optional label beside it. */
+    mark: z
+      .object({
+        value: z.number().min(0).max(100),
+        label: z.string().max(12).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+    /** Labels around the arc, each at its value (0 to 100), e.g. "1%" at 50. */
+    ticks: z
+      .array(
+        z.object({
+          value: z.number().min(0).max(100),
+          label: z.string().max(8),
+        }),
+      )
+      .max(8)
+      .optional(),
   }),
   z.object({
     ...base,
@@ -682,6 +704,10 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** Up to five layer labels, top to bottom. */
     labels: z.array(z.string().min(1).max(30)).max(5).optional(),
     reveal: z.array(anchorSchema).max(5).optional(),
+    /** A glowing armour plate bolted under the berg's keel (a shield in the middle), from this beat. */
+    armour: z
+      .object({ at: anchorSchema, color: colorSchema.optional() })
+      .optional(),
   }),
   z.object({
     ...base,
