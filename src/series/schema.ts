@@ -182,7 +182,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
-    scenes: z.array(sceneSchema).min(1).max(60),
+    scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
     const ids = new Set(ep.scenes.map((s) => s.id));

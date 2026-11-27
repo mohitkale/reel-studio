@@ -339,7 +339,10 @@ text), `core` (a vault at its heart that can `close`, with a cipher
 glass prism ring round the peak with `signals` icons orbiting it, a `label` and a
 `caption`) and `print` (a parchment band round the tip with a red wax seal and a
 name `tag`) and `halo` (a small glowing AI core ringed by two guard rails that draw round it,
-post by post, and lock green with a ripple).
+post by post, and lock green with a ripple), `watchtower` (a small lit lifeguard tower
+on the crest whose beam sweeps the water; an optional `label` plate) and `breaker` (a steel
+panel with hazard stripes, four small breakers and a main switch bolted to the left
+flank: `flip` throws it ON, `lights` light the small breakers, `off` pulls it down in red).
 A `photo` with `"subject": "wedding"` shows guests under an arch, and
 `highlight` marks one of them.
 
@@ -348,13 +351,51 @@ A `photo` with `"subject": "wedding"` shows guests under an arch, and
 typed into the input bar first and sent on `at`), "a" is an assistant bubble that
 can show typing `dots` first, type itself out (`typed`, or `until` the beat it
 should finish), carry a green `source` chip and a red `stamp` slammed over it
-(`tone: "good"` gives it a green rim). `header: "human"` turns it into a support
+(`tone: "good"` gives it a green rim; a `stamp` with `"strike": true` also strikes the text
+through in red). `header: "human"` turns it into a support
 agent and `alert` makes the border pulse red. A `predict` card builds a sentence
 (`base`) one word per step from three `options` ([word, probability]) with bars,
 the picked one turning green. `tokens` fades each word into mono tiles (its
 `pieces`) with a "3 TOKENS" caption. An `exam` sheet lists `rows` of question and
 agreed answer, each marked pass or fail on its beat, with a `version` chip and a
 `score` banner.
+
+**Deepfakes, offices, belts and see-saws (S2E10).** A `fake-video` is a 360 × 640 deepfake
+reel (a violet silhouette in a spotlight, a talking waveform, "@handle ✓ / followers", a
+heart/comment/share rail with a live share counter, a caption bar). `shares` is a number or
+`{ to, at, until }`; `glitch` keys `[{ at, to, dur, burst }]` ease the RGB-split and glitch
+slices; `crack` draws a white crack; `still` stops the talking, `alarm` pulses a red border and
+`dim` darkens the card. An `office` is the night support room in frame pixels (no `x` or `y`):
+a window skyline, a wall clock at 3 AM, five desks under lamp cones, two staff and a founder
+and a ticket counter (`tickets`); beats `slump`, `slept`, `founder` (circled, `decide` pulses
+it), `lights` (the lamps go out one by one) and `agents` (three bots take the desks). A
+`conveyor` is the moderation belt: post tiles ride through a cyan scanner gate that puts a
+score chip on each, and flagged tiles divert down a ramp to an officer. Place it at x 0, y 220
+for the whole frame (`scale` shrinks it); beats `scan` (first tile reaches the gate), `officer`
+and `flag`. A `balance` is a see-saw with two hanging cards (`left`, `right`, each with a `title`,
+`sub` and `at`) that tips one way, then the other, then settles on `level`. A `magnifier` glides
+from `from` to `to` (frame pixels; `x` and `y` are ignored) and circles flaws with labelled
+`callouts`. A `figure` with `variant: "referee"` blows a whistle (`whistle`, a FAST CALL chip) and
+a VAR monitor shows REVIEW (`review`) then a green "✓ CHECKED" (`checked`). A `highlight` with
+`scan` is a fingerprint scanner: a beam sweeps along the band and a fingerprint sits at its
+right end. The `cross` icon (a medical cross) is for emergency cards.
+
+**Agents, regions and the night shift (S2E11).** An `agent` is the series bot inside a LOOK,
+DECIDE, DO, CHECK loop ring with a comet (`agent` 0 TRIAGE amber, 1 OPS cyan, 2 COST green; `tag`
+and `job` override the name pill and job line; beats `loop`, `alarm` (turns red), `dim`, `tagAt`,
+`jobAt`; keep `scale` at 0.75 or more so the job line stays readable). `regions` are two tiles,
+MAIN (blue, six racks, a dotted map) and STANDBY (green, a pilot-light flame, a `dr-standby` chip,
+two racks) with a COPY line and a red FAILOVER arrow. Its beat fields (`alarm`, `mainDark`,
+`sbDim`, `sync`, `fail`, `servers`, `flame`, `empty`, `glow`) are a number or keys
+`[{ at, to, dur }]`; `empty` outlines "STANDBY: 0 SERVERS" in red dashes and `hit` pops it. A
+`logbook` writes `rows` of time, agent, action and reason in one by one and scrolls after
+`visible` rows (`key` rings a row in red, `reasonAt` lights every reason gold). Four props:
+`pyramid` (a risk pyramid that builds from the bottom; `tiers`, `glow`), `idbadge` (a lanyard
+card that drops in and sways; `access` can change on `then`), `sandbox` (a dashed copy of the
+product with a PRACTICE NIGHT chip, fake alarms and tickets sliding in as `items`, a hazard
+`drill` sign and a `pass` stamp; put an `agent` inside by position) and `hospital` (a night
+corridor with three doors, a generator room, a ward with monitors and four light switches that
+go off on `flips`).
 
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
@@ -364,26 +405,28 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 **Element types.** Every field of every type is in `reel://series/schema`, and
 `src/series/compose/schema.ts` documents them.
 
-| Group               | Types                                                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Words               | `title`, `kicker`, `text` (typed), `quote`, `slam`, `badge` (pill, circle, ring), `aside`                            |
-| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`, `ekg`                              |
-| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid`                           |
-| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store; `stall`, `cta`), `browser`, `notification`, `code`             |
-| Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                  |
-| Controls            | `toggle` (a switch that flips on beats)                                                                              |
-| Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst) |
-| Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)      |
-| Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                  |
-| Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)     |
-| Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                     |
-| Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer), `ab-split`, `survey`      |
-| Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                            |
-| Sound               | `waveform` (audio bars, match highlight)                                                                             |
-| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
-| Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |
-| Paper               | `receipt`, `ticket`                                                                                                  |
-| Brand               | `logo`                                                                                                               |
+| Group               | Types                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Words               | `title`, `kicker`, `text` (typed), `quote`, `slam`, `badge` (pill, circle, ring), `aside`                                |
+| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`, `ekg`                                  |
+| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid`                               |
+| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store; `stall`, `cta`), `browser`, `notification`, `code`                 |
+| Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                      |
+| Controls            | `toggle` (a switch that flips on beats)                                                                                  |
+| Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst)     |
+| Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)          |
+| Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                      |
+| Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)         |
+| Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                         |
+| Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer, referee), `ab-split`, `survey` |
+| Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                                |
+| Moderation          | `fake-video` (deepfake reel), `office`, `conveyor`, `balance`, `magnifier`                                               |
+| Agents and ops      | `agent` (loop ring), `regions` (main and standby), `logbook`, `pyramid`, `idbadge`, `sandbox`, `hospital`                |
+| Sound               | `waveform` (audio bars, match highlight)                                                                                 |
+| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark)     |
+| Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                                  |
+| Paper               | `receipt`, `ticket`                                                                                                      |
+| Brand               | `logo`                                                                                                                   |
 
 ## Checking an episode
 

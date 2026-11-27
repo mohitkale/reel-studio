@@ -91,6 +91,20 @@ const base = {
 
 const short = z.string().min(1).max(80);
 
+/** A beat track: a number (held) or keys `[{ at, to, dur }]` that ease from the field's start value. */
+const trackSchema = z.union([
+  z.number().min(0).max(1),
+  z
+    .array(
+      z.object({
+        at: anchorSchema,
+        to: z.number().min(0).max(1).optional(),
+        dur: z.number().min(0.05).max(10).optional(),
+      }),
+    )
+    .max(8),
+]);
+
 /**
  * Typed text: the characters appear one by one, with a blinking caret. `true` starts just after
  * the element appears, at 28 characters a second; or set `at`, `cps`, and `caret: false`.
@@ -935,6 +949,33 @@ export const elementSchema = z.discriminatedUnion("type", [
     halo: z
       .object({ at: anchorSchema, color: colorSchema.optional() })
       .optional(),
+    /**
+     * The watchtower: from `at` a small lit lifeguard tower rises on the left of the crest, its lamp
+     * lights and a beam sweeps the water. An optional `label` plate ("AI FILTERS · HUMAN REVIEW · ...",
+     * split in two lines at the middle " · ") shows right of the crest (it can crowd the lens caption).
+     */
+    watchtower: z
+      .object({
+        at: anchorSchema,
+        color: colorSchema.optional(),
+        label: z.string().max(80).optional(),
+      })
+      .optional(),
+    /**
+     * The circuit breaker: a steel panel with hazard stripes, four small breakers and a big main
+     * switch bolts onto the left flank at `at`; `flip` throws the main switch from OFF to ON (green
+     * shock ring), `lights` (up to four beats) light the small breakers, `off` pulls it down again
+     * (red).
+     */
+    breaker: z
+      .object({
+        at: anchorSchema,
+        flip: anchorSchema.optional(),
+        off: anchorSchema.optional(),
+        lights: z.array(anchorSchema).max(4).optional(),
+        label: z.string().max(20).optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -1480,6 +1521,13 @@ export const elementSchema = z.discriminatedUnion("type", [
     fill: z.number().min(0).max(1).optional(),
     radius: z.number().min(0).max(200).optional(),
     at: anchorSchema.optional(),
+    /** A scanner: a bright beam sweeps along the band and an icon (a fingerprint by default) sits at its right end. */
+    scan: z
+      .union([
+        z.literal(true),
+        z.object({ icon: z.string().max(30).optional() }),
+      ])
+      .optional(),
   }),
   /**
    * A round clock: shows `from` ("12:00"), and each step turns its hands forward to `time`
@@ -1635,7 +1683,7 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("figure"),
-    variant: z.enum(["waiter", "auctioneer", "shop", "performer"]),
+    variant: z.enum(["waiter", "auctioneer", "shop", "performer", "referee"]),
     /** Draw it bigger or smaller (default 1). */
     scale: z.number().min(0.2).max(3).optional(),
     color: colorSchema.optional(),
@@ -1671,6 +1719,18 @@ export const elementSchema = z.discriminatedUnion("type", [
     shake: anchorSchema.optional(),
     /** performer: add a till beside the stage; coins flow from it to the hat from this beat. */
     till: anchorSchema.optional(),
+    /**
+     * referee: a referee on a pitch with a VAR monitor. It appears on `at`, blows the whistle on
+     * `whistle` (a FAST CALL chip), the monitor shows REVIEW with a scan line from `review` and turns
+     * green "✓ CHECKED" on `checked`. `callText`, `reviewText` and `checkedText` replace the words.
+     */
+    at: anchorSchema.optional(),
+    whistle: anchorSchema.optional(),
+    review: anchorSchema.optional(),
+    checked: anchorSchema.optional(),
+    callText: z.string().max(14).optional(),
+    reviewText: z.string().max(12).optional(),
+    checkedText: z.string().max(14).optional(),
     /** performer: when the crowd gathers (default just after it appears) and how many (default 18, up to 26). */
     crowdAt: anchorSchema.optional(),
     crowd: z.number().int().min(0).max(26).optional(),
@@ -1836,6 +1896,8 @@ export const elementSchema = z.discriminatedUnion("type", [
               at: anchorSchema.optional(),
               color: colorSchema.optional(),
               size: z.number().min(20).max(80).optional(),
+              /** Also strike the message text through in red once the stamp lands. */
+              strike: z.boolean().optional(),
             })
             .optional(),
         }),
@@ -1947,6 +2009,342 @@ export const elementSchema = z.discriminatedUnion("type", [
     decimals: z.number().int().min(0).max(4).optional(),
     label: z.string().max(24).optional(),
     tokens: z.number().min(0).optional(),
+  }),
+  /**
+   * A deepfake reel on a 360 x 640 phone card: a violet silhouette in a spotlight with a talking
+   * waveform, a "@handle ✓ / followers" header, a heart/comment/share rail with a live share
+   * counter, a caption bar and a progress bar. `shares` is a number (held) or `{ to, at, until }`
+   * (counts up). `glitch` keys `[{ at, to, dur, burst }]` ease the RGB-split and glitch slices to
+   * a level 0-1 (`burst` adds a decaying spike); `crack` draws a white crack; `still` stops the
+   * talking; `alarm` pulses a red border; `dim` darkens the card.
+   */
+  z.object({
+    ...base,
+    type: z.literal("fake-video"),
+    scale: z.number().min(0.2).max(3).optional(),
+    handle: z.string().max(24).optional(),
+    followers: z.string().max(24).optional(),
+    /** The caption bar (a line break makes a second line). */
+    caption: z.string().max(80).optional(),
+    shares: z
+      .union([
+        z.number().min(0),
+        z.object({
+          to: z.number().min(0),
+          at: anchorSchema.optional(),
+          until: anchorSchema.optional(),
+        }),
+      ])
+      .optional(),
+    glitch: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          to: z.number().min(0).max(1).optional(),
+          dur: z.number().min(0.01).max(5).optional(),
+          burst: z.number().min(0).max(1).optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+    crack: z
+      .object({
+        at: anchorSchema,
+        dur: z.number().min(0.05).max(5).optional(),
+      })
+      .optional(),
+    still: anchorSchema.optional(),
+    alarm: anchorSchema.optional(),
+    dim: anchorSchema.optional(),
+  }),
+  /**
+   * The support office at night, drawn in frame pixels (no x or y needed): a window skyline, a wall
+   * clock creeping to 3 AM, five desks under lamp cones, two staff and a founder, a ticket counter
+   * top right, and three AI agents. Beats: `slump` (staff nod off), `slept` (z marks), `founder`
+   * (the founder stands, circled; `decide` pulses the ring), `lights` (the lamps go out one by one,
+   * 0.3 s apart) and `agents` (three bots light up at the desks).
+   */
+  z.object({
+    ...base,
+    type: z.literal("office"),
+    label: z.string().max(10).optional(),
+    slump: anchorSchema.optional(),
+    slept: anchorSchema.optional(),
+    founder: anchorSchema.optional(),
+    decide: anchorSchema.optional(),
+    lights: anchorSchema.optional(),
+    agents: anchorSchema.optional(),
+    /** The ticket counter: runs from `from` to `to` between `at` and `until`. */
+    tickets: z
+      .object({
+        from: z.number().min(0).optional(),
+        to: z.number().min(0).optional(),
+        at: anchorSchema.optional(),
+        /** When the number starts to count (default `at`). */
+        count: anchorSchema.optional(),
+        until: anchorSchema.optional(),
+        label: z.string().max(40).optional(),
+        /** Baseline of the big number (default 262). */
+        y: z.number().optional(),
+      })
+      .optional(),
+  }),
+  /**
+   * A moderation conveyor: post tiles ride a belt through a cyan scanner gate (a score chip lands
+   * on each) and flagged tiles divert down a ramp to an officer at a desk. Draw it at x 0, y 220
+   * for the whole frame, or shrink it with `scale`. The belt runs from the element's start; the
+   * first tile reaches the gate after `scan`; `officer` brings in the ramp and the officer; `flag`
+   * is when a flagged tile leaves the belt.
+   */
+  z.object({
+    ...base,
+    type: z.literal("conveyor"),
+    scale: z.number().min(0.2).max(2).optional(),
+    n: z.number().int().min(6).max(24).optional(),
+    speed: z.number().min(60).max(500).optional(),
+    scan: anchorSchema.optional(),
+    officer: anchorSchema.optional(),
+    flag: anchorSchema.optional(),
+    beltLabel: z.string().max(24).optional(),
+    scannerLabel: z.string().max(24).optional(),
+    officerLabel: z.string().max(24).optional(),
+  }),
+  /**
+   * A see-saw with a hanging card on each side. It tips to the left on `left.at`, to the right on
+   * `right.at`, then settles level on `level`; `leftHot` / `rightHot` glow a card on a beat.
+   * The element's top-left is the left card's far edge; it is 1240 x 420.
+   */
+  z.object({
+    ...base,
+    type: z.literal("balance"),
+    left: z
+      .object({
+        title: z.string().min(1).max(20),
+        sub: z.string().max(30).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+    right: z
+      .object({
+        title: z.string().min(1).max(20),
+        sub: z.string().max(30).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+    level: anchorSchema.optional(),
+    leftHot: anchorSchema.optional(),
+    rightHot: anchorSchema.optional(),
+  }),
+  /**
+   * A magnifier that glides from `from` to `to` (frame pixels, centres) between `at` and `until`,
+   * and circles flaws with labelled `callouts` at frame points. Placed in frame pixels (x and y
+   * are ignored); the lens fades with the element.
+   */
+  z.object({
+    ...base,
+    type: z.literal("magnifier"),
+    r: z.number().min(40).max(300).optional(),
+    color: colorSchema.optional(),
+    calloutColor: colorSchema.optional(),
+    from: z.tuple([z.number(), z.number()]).optional(),
+    to: z.tuple([z.number(), z.number()]).optional(),
+    at: anchorSchema.optional(),
+    until: anchorSchema.optional(),
+    callouts: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(20),
+          x: z.number(),
+          y: z.number(),
+          at: anchorSchema.optional(),
+          out: anchorSchema.optional(),
+          side: z.enum(["left", "right"]).optional(),
+          /** The label plate's top-left in frame pixels (default: beside the spot, on `side`). */
+          lx: z.number().optional(),
+          ly: z.number().optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+  }),
+  /**
+   * The series agent: the bot inside a LOOK, DECIDE, DO, CHECK loop ring with a comet. `agent` picks
+   * the look (0 TRIAGE amber, 1 OPS cyan, 2 COST green); `tag` and `job` override the name pill and
+   * the mono job line. `loop` starts the comet circling (`speed` segments a second); `alarm` turns
+   * the ring and the bot red; `dim` greys it; `tagAt` / `jobAt` fade the pill and job line in.
+   * The box is 240 x 340 before `scale` (the ring centre is 120 across, 120 down).
+   */
+  z.object({
+    ...base,
+    type: z.literal("agent"),
+    agent: z.number().int().min(0).max(2).optional(),
+    scale: z.number().min(0.3).max(3).optional(),
+    color: colorSchema.optional(),
+    mood: z.enum(["happy", "focus"]).optional(),
+    tag: z.string().max(14).optional(),
+    job: z.string().max(30).optional(),
+    loop: anchorSchema.optional(),
+    speed: z.number().min(0.1).max(6).optional(),
+    alarm: anchorSchema.optional(),
+    dim: anchorSchema.optional(),
+    tagAt: anchorSchema.optional(),
+    jobAt: anchorSchema.optional(),
+  }),
+  /**
+   * Two region tiles (1520 x 440): MAIN (blue, six racks, a dotted map) and STANDBY (green, a pilot
+   * light, a `dr-standby` chip and two racks) with a COPY line and a red FAILOVER arrow between.
+   * Each beat field is a number (held) or keys `[{ at, to, dur }]`: `alarm` (MAIN goes red),
+   * `mainDark`, `sbDim`, `sync` (the copy line), `fail` (the arrow), `servers` (standby racks,
+   * default 1), `flame` (the pilot light, default 1), `empty` ("STANDBY: 0 SERVERS" in red dashes)
+   * and `glow` (healthy green). `hit` pops the empty outline.
+   */
+  z.object({
+    ...base,
+    type: z.literal("regions"),
+    scale: z.number().min(0.3).max(2).optional(),
+    mainTitle: z.string().max(14).optional(),
+    mainChip: z.string().max(24).optional(),
+    standbyTitle: z.string().max(14).optional(),
+    standbyChip: z.string().max(24).optional(),
+    copyText: z.string().max(12).optional(),
+    failoverText: z.string().max(14).optional(),
+    emptyText: z.string().max(30).optional(),
+    alarm: trackSchema.optional(),
+    mainDark: trackSchema.optional(),
+    sbDim: trackSchema.optional(),
+    sync: trackSchema.optional(),
+    fail: trackSchema.optional(),
+    servers: trackSchema.optional(),
+    flame: trackSchema.optional(),
+    empty: trackSchema.optional(),
+    glow: trackSchema.optional(),
+    hit: anchorSchema.optional(),
+  }),
+  /**
+   * A logbook: rows of time, agent, action and reason that write in left to right and scroll up
+   * once more than `visible` (default 9) are shown. Agents TRIAGE, OPS and COST take their colours;
+   * `key` rings a row in red, `bad` tints it. `reasonAt` lights every reason gold.
+   */
+  z.object({
+    ...base,
+    type: z.literal("logbook"),
+    w: z.number().min(600).max(1700).optional(),
+    visible: z.number().int().min(3).max(12).optional(),
+    title: z.string().max(40).optional(),
+    columns: z.string().max(40).optional(),
+    reasonAt: anchorSchema.optional(),
+    rows: z
+      .array(
+        z.object({
+          time: z.string().min(1).max(10),
+          agent: z.string().min(1).max(10),
+          action: z.string().min(1).max(40),
+          reason: z.string().min(1).max(40),
+          color: colorSchema.optional(),
+          key: z.boolean().optional(),
+          bad: z.boolean().optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(24),
+  }),
+  /**
+   * A risk pyramid that builds from the bottom (800 x 560 at `w` 800): `tiers` (bottom to top; the
+   * EU AI Act four when omitted) each with a `name`, `sub` line, `color` and `at` beat; `glow` lights
+   * one tier by index.
+   */
+  z.object({
+    ...base,
+    type: z.literal("pyramid"),
+    w: z.number().min(300).max(1600).optional(),
+    at: anchorSchema.optional(),
+    tiers: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(14),
+          sub: z.string().max(30).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(2)
+      .max(6)
+      .optional(),
+    glow: z
+      .object({
+        tier: z.number().int().min(0).max(5),
+        at: anchorSchema.optional(),
+        until: anchorSchema.optional(),
+      })
+      .optional(),
+  }),
+  /** An ID badge on a lanyard (360 x 480): a photo slot, a `name` and an `access` strip that can change to `then.text` on a beat; it drops in and sways. */
+  z.object({
+    ...base,
+    type: z.literal("idbadge"),
+    scale: z.number().min(0.3).max(2).optional(),
+    name: z.string().max(16).optional(),
+    access: z.string().max(30).optional(),
+    lanyard: colorSchema.optional(),
+    then: z
+      .object({ at: anchorSchema, text: z.string().min(1).max(30) })
+      .optional(),
+  }),
+  /**
+   * A sandbox: a dashed copy of the product (`label`) with a "PRACTICE NIGHT" chip, fake `items`
+   * (an alarm or a ticket, each marked FAKE) sliding in on their beats, a hazard-striped `drill`
+   * sign that swings in and a green PASS stamp. Put other elements (the agent) inside it by position.
+   */
+  z.object({
+    ...base,
+    type: z.literal("sandbox"),
+    w: z.number().min(600).max(1700).optional(),
+    h: z.number().min(300).max(900).optional(),
+    label: z.string().max(40).optional(),
+    night: z.string().max(24).optional(),
+    nightAt: anchorSchema.optional(),
+    items: z
+      .array(
+        z.object({
+          kind: z.enum(["alarm", "ticket"]).optional(),
+          title: z.string().min(1).max(24),
+          sub: z.string().max(30).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(4)
+      .optional(),
+    drill: z
+      .object({
+        text: z.string().max(24).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+    pass: z
+      .object({
+        text: z.string().max(14).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+  }),
+  /**
+   * A hospital corridor at night (1680 x 620): three labelled doors and a hazard-striped generator
+   * room, a light switch by each door, and a lit ward with two heart monitors. `flips` are four
+   * beats when each door's switch goes off and its lamp dies (the last is the generator); the ward
+   * turns red on `alarm` (default the last flip); `generatorAt` glows the generator label.
+   */
+  z.object({
+    ...base,
+    type: z.literal("hospital"),
+    scale: z.number().min(0.3).max(1.2).optional(),
+    title: z.string().max(30).optional(),
+    labels: z.array(z.string().max(10)).max(3).optional(),
+    generator: z.string().max(20).optional(),
+    ward: z.string().max(14).optional(),
+    flips: z.array(anchorSchema).max(4).optional(),
+    generatorAt: anchorSchema.optional(),
+    alarm: anchorSchema.optional(),
   }),
   z.object({
     ...base,

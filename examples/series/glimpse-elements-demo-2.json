@@ -6910,6 +6910,1291 @@
           }
         ]
       }
+    },
+    {
+      "id": "s60",
+      "slug": "fake-video",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A video of a singer spreads to millions, then it glitches and cracks, and the label says it was generated."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12102c"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Fake video",
+            "text": "a deepfake reel that glitches and cracks",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "fake-video",
+            "x": 780,
+            "y": 190,
+            "scale": 0.95,
+            "in": 0.3,
+            "shares": {
+              "to": 2000000,
+              "at": 0.8,
+              "until": {
+                "line": 0,
+                "word": "millions",
+                "offset": 0.3
+              }
+            },
+            "glitch": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "glitches",
+                  "offset": -0.05
+                },
+                "to": 0.25,
+                "dur": 0.15,
+                "burst": 0.75
+              }
+            ],
+            "crack": {
+              "at": {
+                "line": 0,
+                "word": "cracks",
+                "offset": -0.1
+              }
+            },
+            "still": {
+              "line": 0,
+              "word": "cracks",
+              "offset": -0.1
+            },
+            "alarm": {
+              "line": 0,
+              "word": "generated",
+              "offset": -0.2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s61",
+      "slug": "office",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "By Wednesday the queue was forty thousand tickets long and the night shift slept at their desks, so the founder decided the AI agents would take over tonight."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "office",
+            "in": 0,
+            "tickets": {
+              "from": 11000,
+              "to": 40000,
+              "at": 0.5,
+              "until": {
+                "line": 0,
+                "word": "forty thousand",
+                "offset": 1.2
+              }
+            },
+            "slump": {
+              "line": 0,
+              "word": "slept",
+              "offset": -0.8
+            },
+            "slept": {
+              "line": 0,
+              "word": "slept",
+              "offset": 0
+            },
+            "founder": {
+              "line": 0,
+              "word": "founder",
+              "offset": -0.1
+            },
+            "decide": {
+              "line": 0,
+              "word": "decided",
+              "offset": 0
+            },
+            "lights": {
+              "line": 0,
+              "word": "agents",
+              "offset": -0.9
+            },
+            "agents": {
+              "line": 0,
+              "word": "agents",
+              "offset": -0.2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s62",
+      "slug": "conveyor",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A scanner checks every post as it rides the belt, and an officer looks closely only at the ones it flags."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a1424"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "conveyor",
+            "x": 0,
+            "y": 220,
+            "in": 0.2,
+            "scan": {
+              "line": 0,
+              "word": "scanner",
+              "offset": 0.2
+            },
+            "officer": {
+              "line": 0,
+              "word": "officer",
+              "offset": -0.2
+            },
+            "flag": {
+              "line": 0,
+              "word": "flags",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s63",
+      "slug": "balance",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Too strict, and real work looks fake. Too loose, and fakes look real. So the system keeps hunting for the middle."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Balance",
+            "text": "a see-saw that tips each way and settles level",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "balance",
+            "x": 340,
+            "y": 300,
+            "in": 0.2,
+            "left": {
+              "title": "TOO STRICT",
+              "sub": "real work looks fake",
+              "at": {
+                "line": 0,
+                "word": "Too strict",
+                "offset": -0.1
+              }
+            },
+            "right": {
+              "title": "TOO LOOSE",
+              "sub": "fakes look real",
+              "at": {
+                "line": 0,
+                "word": "Too loose",
+                "offset": -0.1
+              }
+            },
+            "level": {
+              "line": 0,
+              "word": "middle",
+              "offset": -0.6
+            },
+            "leftHot": {
+              "line": 0,
+              "word": "real work",
+              "offset": 0
+            },
+            "rightHot": {
+              "line": 0,
+              "word": "fakes look",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s64",
+      "slug": "referee",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Like a video review in football, a referee makes a fast call, then the big call gets checked on the monitor."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0f1f1a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Referee figure",
+            "text": "a referee with a VAR monitor",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "figure",
+            "variant": "referee",
+            "x": 540,
+            "y": 210,
+            "scale": 1.3,
+            "in": 0.2,
+            "at": 0.4,
+            "whistle": {
+              "line": 0,
+              "word": "fast call",
+              "offset": -0.3
+            },
+            "review": {
+              "line": 0,
+              "word": "big call",
+              "offset": -0.2
+            },
+            "checked": {
+              "line": 0,
+              "word": "checked",
+              "offset": -0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s65",
+      "slug": "chat-strike",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The assistant invented a refund policy, then learned to answer from a real source."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Chat, struck through",
+            "text": "an invented answer crossed out, a grounded one with a source",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "chat",
+            "x": 740,
+            "y": 170,
+            "scale": 0.92,
+            "in": 0.2,
+            "messages": [
+              {
+                "who": "u",
+                "text": "how do I cancel?",
+                "at": 0.6
+              },
+              {
+                "who": "a",
+                "text": "Good news! Every plan is refundable within 90 days.",
+                "at": 1.4,
+                "stamp": {
+                  "text": "✗ INVENTED",
+                  "at": {
+                    "line": 0,
+                    "word": "invented",
+                    "offset": 0.2
+                  },
+                  "strike": true
+                }
+              },
+              {
+                "who": "a",
+                "text": "You can cancel any time. Refunds follow our policy.",
+                "at": {
+                  "line": 0,
+                  "word": "real source",
+                  "offset": -0.5
+                },
+                "tone": "good",
+                "source": {
+                  "text": "Source: Refund policy",
+                  "at": {
+                    "line": 0,
+                    "word": "source",
+                    "offset": 0.1
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s66",
+      "slug": "magnifier",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A lens sweeps the video and finds a blink that is off and light that does not match."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12102c"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Magnifier",
+            "text": "a lens that glides and circles flaws",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "fake-video",
+            "x": 400,
+            "y": 190,
+            "scale": 0.95,
+            "in": 0.2,
+            "shares": 2000000
+          },
+          {
+            "type": "magnifier",
+            "in": {
+              "line": 0,
+              "word": "lens",
+              "offset": -0.2
+            },
+            "from": [620, 700],
+            "to": [590, 430],
+            "at": {
+              "line": 0,
+              "word": "lens",
+              "offset": 0
+            },
+            "until": {
+              "line": 0,
+              "word": "blink",
+              "offset": -0.2
+            },
+            "callouts": [
+              {
+                "text": "BLINK",
+                "x": 560,
+                "y": 450,
+                "at": {
+                  "line": 0,
+                  "word": "blink",
+                  "offset": 0
+                },
+                "lx": 800,
+                "ly": 330
+              },
+              {
+                "text": "LIGHT?",
+                "x": 700,
+                "y": 640,
+                "at": {
+                  "line": 0,
+                  "word": "light",
+                  "offset": -0.2
+                },
+                "lx": 800,
+                "ly": 470
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s67",
+      "slug": "scanner-cross",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Any upload that matches a fingerprint on the list is stopped, and anything with a cross is an emergency."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a1424"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Highlight scanner and cross icon",
+            "text": "a fingerprint scanner over the match row",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "list",
+            "x": 400,
+            "y": 240,
+            "w": 780,
+            "gap": 74,
+            "step": 0.15,
+            "in": 0.3,
+            "items": [
+              {
+                "title": "7c2e 90ab 11f3",
+                "tag": "no match"
+              },
+              {
+                "title": "e04d 5b6a c9d2",
+                "tag": "no match"
+              },
+              {
+                "title": "3f81 a2c4 7e90",
+                "tag": "MATCH"
+              },
+              {
+                "title": "b6d0 14ef 82a7",
+                "tag": "no match"
+              }
+            ]
+          },
+          {
+            "type": "highlight",
+            "x": 388,
+            "y": 389,
+            "w": 810,
+            "h": 72,
+            "color": "alarm",
+            "scan": true,
+            "at": {
+              "line": 0,
+              "word": "matches",
+              "offset": -0.8
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "cross",
+            "color": "alarm",
+            "size": 26,
+            "x": 1400,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "emergency",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s68",
+      "slug": "agents",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Three agents work the night shift, triage, ops and cost, each in a loop, until the cost agent goes wrong."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Agents",
+            "text": "the bot in a look, decide, do, check loop",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "agent",
+            "agent": 0,
+            "x": 330,
+            "y": 220,
+            "in": 0.3,
+            "loop": {
+              "line": 0,
+              "word": "each in a loop",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 840,
+            "y": 220,
+            "in": 0.5,
+            "loop": {
+              "line": 0,
+              "word": "each in a loop",
+              "offset": -0.3
+            },
+            "dim": {
+              "line": 0,
+              "word": "wrong",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 1350,
+            "y": 220,
+            "in": 0.7,
+            "loop": {
+              "line": 0,
+              "word": "each in a loop",
+              "offset": -0.1
+            },
+            "alarm": {
+              "line": 0,
+              "word": "wrong",
+              "offset": -0.3
+            },
+            "mood": "focus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s69",
+      "slug": "regions",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The main region stumbled, so Glimpse tried to fail over, but the standby region had no servers at all."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a0d24"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "regions",
+            "x": 200,
+            "y": 300,
+            "in": 0.2,
+            "sync": [
+              {
+                "at": 1.2,
+                "to": 1
+              }
+            ],
+            "alarm": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "stumbled",
+                  "offset": -0.2
+                },
+                "to": 1,
+                "dur": 0.4
+              }
+            ],
+            "fail": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "fail over",
+                  "offset": -0.2
+                },
+                "to": 1,
+                "dur": 1
+              }
+            ],
+            "servers": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "no servers",
+                  "offset": -0.4
+                },
+                "to": 0,
+                "dur": 0.3
+              }
+            ],
+            "flame": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "no servers",
+                  "offset": -0.4
+                },
+                "to": 0,
+                "dur": 0.5
+              }
+            ],
+            "empty": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "no servers",
+                  "offset": -0.2
+                },
+                "to": 1,
+                "dur": 0.3
+              }
+            ],
+            "hit": {
+              "line": 0,
+              "word": "no servers",
+              "offset": -0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s70",
+      "slug": "iceberg-guards",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Under it all sit the guard rails, a watchtower that sees the trouble, and a circuit breaker that stops everything at once."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a1424"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "x": 380,
+            "y": 130,
+            "w": 1100,
+            "in": 0.2,
+            "reveal": [0.6, 1, 1.4, 1.8, 2.2],
+            "halo": {
+              "at": {
+                "line": 0,
+                "word": "guard rails",
+                "offset": -0.3
+              }
+            },
+            "watchtower": {
+              "at": {
+                "line": 0,
+                "word": "watchtower",
+                "offset": -0.3
+              },
+              "label": "AI FILTERS · HUMAN REVIEW · LABELS · APPEALS · RECOVERY"
+            },
+            "breaker": {
+              "at": {
+                "line": 0,
+                "word": "circuit breaker",
+                "offset": -0.4
+              },
+              "flip": {
+                "line": 0,
+                "word": "stops",
+                "offset": -0.2
+              },
+              "lights": [
+                {
+                  "line": 0,
+                  "word": "stops",
+                  "offset": -2.2
+                },
+                {
+                  "line": 0,
+                  "word": "stops",
+                  "offset": -1.8
+                },
+                {
+                  "line": 0,
+                  "word": "stops",
+                  "offset": -1.4
+                },
+                {
+                  "line": 0,
+                  "word": "stops",
+                  "offset": -1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s71",
+      "slug": "logbook",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Every action is written down with the agent's own reason, so the morning team can read the night like a logbook."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b102a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "logbook",
+            "x": 110,
+            "y": 150,
+            "in": 0.2,
+            "reasonAt": {
+              "line": 0,
+              "word": "own reason",
+              "offset": 0
+            },
+            "rows": [
+              {
+                "time": "01:58:40",
+                "agent": "TRIAGE",
+                "action": "close ticket #48117",
+                "reason": "duplicate of #48102",
+                "at": 0.6
+              },
+              {
+                "time": "02:14:05",
+                "agent": "OPS",
+                "action": "restart api-4",
+                "reason": "health check failed 3x",
+                "at": 1.1
+              },
+              {
+                "time": "02:33:51",
+                "agent": "TRIAGE",
+                "action": "reply to ticket #48190",
+                "reason": "password reset steps",
+                "at": 1.6
+              },
+              {
+                "time": "02:41:19",
+                "agent": "COST",
+                "action": "stop test-old-2",
+                "reason": "unused for 9 months",
+                "at": 2.1
+              },
+              {
+                "time": "02:52:27",
+                "agent": "OPS",
+                "action": "rotate logs on db-2",
+                "reason": "disk 82% full",
+                "at": 2.6
+              },
+              {
+                "time": "03:04:52",
+                "agent": "TRIAGE",
+                "action": "flag ticket #48266",
+                "reason": "charged twice",
+                "at": 3.1
+              },
+              {
+                "time": "03:09:33",
+                "agent": "COST",
+                "action": "resize cache-3 to small",
+                "reason": "cpu under 5%",
+                "at": 3.6
+              },
+              {
+                "time": "03:12:07",
+                "agent": "COST",
+                "action": "scale dr-standby to 0",
+                "reason": "idle, $3,900/mo",
+                "key": true,
+                "at": 4.1
+              },
+              {
+                "time": "03:30:44",
+                "agent": "TRIAGE",
+                "action": "reply to ticket #48302",
+                "reason": "where is my post",
+                "at": 4.6
+              },
+              {
+                "time": "04:12:18",
+                "agent": "OPS",
+                "action": "restart feed-2",
+                "reason": "memory leak",
+                "at": 5.1
+              },
+              {
+                "time": "04:40:02",
+                "agent": "OPS",
+                "action": "fail over main to standby",
+                "reason": "main region not responding",
+                "at": 5.6
+              },
+              {
+                "time": "04:40:09",
+                "agent": "OPS",
+                "action": "fail over FAILED",
+                "reason": "standby has 0 servers",
+                "bad": true,
+                "at": 6.1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s72",
+      "slug": "pyramid",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The AI Act sorts systems by risk, from minimal, to limited, to high, and some uses are simply banned."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#14122c"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Risk pyramid",
+            "text": "tiers that build from the bottom",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "pyramid",
+            "x": 560,
+            "y": 230,
+            "w": 800,
+            "in": 0.2,
+            "at": {
+              "line": 0,
+              "word": "sorts",
+              "offset": -0.4
+            },
+            "glow": {
+              "tier": 1,
+              "at": {
+                "line": 0,
+                "word": "limited",
+                "offset": -0.2
+              },
+              "until": {
+                "line": 0,
+                "word": "high",
+                "offset": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s73",
+      "slug": "id-badge",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Think of a new hire with a badge, who can open the doors, and then the doors it can open change."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "ID badge",
+            "text": "a lanyard card that drops in and sways",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "idbadge",
+            "x": 780,
+            "y": 230,
+            "in": 0.3,
+            "then": {
+              "at": {
+                "line": 0,
+                "word": "change",
+                "offset": -0.4
+              },
+              "text": "Access: everything"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s74",
+      "slug": "sandbox",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Before a new version goes live it works a practice night in a copy of the product, with fake alarms and fake tickets, like a fire drill for robots."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b102a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "sandbox",
+            "x": 330,
+            "y": 200,
+            "w": 1260,
+            "h": 654,
+            "in": 0.2,
+            "nightAt": {
+              "line": 0,
+              "word": "practice night",
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "kind": "alarm",
+                "title": "api-3 is down",
+                "sub": "fake alarm · 01:20",
+                "at": {
+                  "line": 0,
+                  "word": "fake alarms",
+                  "offset": -0.2
+                }
+              },
+              {
+                "kind": "alarm",
+                "title": "disk 97% full",
+                "sub": "fake alarm · 02:05",
+                "at": {
+                  "line": 0,
+                  "word": "fake alarms",
+                  "offset": 0.4
+                }
+              },
+              {
+                "kind": "ticket",
+                "title": "I can't log in",
+                "sub": "fake ticket · #9001",
+                "at": {
+                  "line": 0,
+                  "word": "fake tickets",
+                  "offset": -0.2
+                }
+              },
+              {
+                "kind": "ticket",
+                "title": "charged twice",
+                "sub": "fake ticket · #9002",
+                "at": {
+                  "line": 0,
+                  "word": "fake tickets",
+                  "offset": 0.4
+                }
+              }
+            ],
+            "drill": {
+              "text": "DRILL · ROBOTS",
+              "at": {
+                "line": 0,
+                "word": "fire drill",
+                "offset": -0.2
+              }
+            },
+            "pass": {
+              "text": "PASS",
+              "at": {
+                "line": 0,
+                "word": "robots",
+                "offset": -0.1
+              }
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 410,
+            "y": 330,
+            "in": {
+              "line": 0,
+              "word": "practice night",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 0,
+              "word": "practice night",
+              "offset": 0.2
+            },
+            "tag": "OPS · v3",
+            "job": "new version",
+            "scale": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "s75",
+      "slug": "hospital",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Tell an intern to save electricity, hand them the keys to a hospital, and they switch off the backup generator because it is idle."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c0c20"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "hospital",
+            "x": 120,
+            "y": 240,
+            "in": 0.2,
+            "generatorAt": {
+              "line": 0,
+              "word": "backup generator",
+              "offset": -0.4
+            },
+            "flips": [
+              {
+                "line": 0,
+                "word": "save electricity",
+                "offset": 0.2
+              },
+              {
+                "line": 0,
+                "word": "save electricity",
+                "offset": 0.5
+              },
+              {
+                "line": 0,
+                "word": "keys",
+                "offset": 0.1
+              },
+              {
+                "line": 0,
+                "word": "switch off",
+                "offset": 0.2
+              }
+            ],
+            "alarm": {
+              "line": 0,
+              "word": "idle",
+              "offset": -0.3
+            }
+          }
+        ]
+      }
     }
   ]
 }
