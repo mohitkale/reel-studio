@@ -4888,7 +4888,7 @@
             "color": "cyan",
             "size": 20,
             "x": 1400,
-            "y": 280,
+            "y": 250,
             "icon": "bots",
             "in": {
               "line": 1,
@@ -4904,7 +4904,7 @@
             "color": "violet",
             "size": 20,
             "x": 1400,
-            "y": 350,
+            "y": 310,
             "icon": "person",
             "in": {
               "line": 1,
@@ -4920,7 +4920,7 @@
             "color": "gold",
             "size": 20,
             "x": 1400,
-            "y": 420,
+            "y": 370,
             "icon": "price-tag",
             "in": {
               "line": 1,
@@ -4936,7 +4936,7 @@
             "color": "money",
             "size": 20,
             "x": 1400,
-            "y": 490,
+            "y": 430,
             "icon": "update",
             "in": {
               "line": 1,
@@ -4973,7 +4973,7 @@
             "color": "cyan",
             "size": 18,
             "x": 1140,
-            "y": 552,
+            "y": 490,
             "in": {
               "line": 0,
               "word": "watchtower",
