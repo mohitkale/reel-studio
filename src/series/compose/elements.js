@@ -68,6 +68,16 @@
     toaster: `<path d="M8 9V5.5A1.5 1.5 0 0 1 9.5 4 1.5 1.5 0 0 1 11 5.5V9M13 9V5.5A1.5 1.5 0 0 1 14.5 4 1.5 1.5 0 0 1 16 5.5V9"/><rect x="3" y="9" width="18" height="10" rx="3"/><path d="M21 13h1.5M6 21.5V19M18 21.5V19"/>`,
     cloud: `<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5Z"/>`,
     "cloud-sad": `<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5Z"/><circle cx="10" cy="13" r="0.8" fill="currentColor" stroke="none"/><circle cx="14.4" cy="13" r="0.8" fill="currentColor" stroke="none"/><path d="M10.4 16.4a2.8 2.8 0 0 1 3.6 0"/>`,
+    // disaster-recovery props: a house, a safe, a spare tyre, a car, a monkey, an exit door, a stopwatch, a rocket, a tape cartridge
+    house: `<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>`,
+    safe: `<rect x="3.5" y="3.5" width="17" height="16" rx="2"/><circle cx="12" cy="11.5" r="4"/><path d="M12 9v2.5l1.6 1.2M6 19.5v1.5M18 19.5v1.5M3.5 8h-1M3.5 15h-1"/>`,
+    tyre: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21"/>`,
+    car: `<path d="M3 16.5v-3.5l2-4.5a2 2 0 0 1 1.8-1.2h10.4a2 2 0 0 1 1.8 1.2l2 4.5v3.5Z"/><path d="M5 13h14"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>`,
+    monkey: `<circle cx="12" cy="11" r="6.5"/><circle cx="4.5" cy="10" r="2.2"/><circle cx="19.5" cy="10" r="2.2"/><path d="M8.5 13.5c0-1.8 1.6-2.6 3.5-2.6s3.5.8 3.5 2.6-1.6 2.9-3.5 2.9-3.5-1.1-3.5-2.9Z"/><circle cx="10" cy="8.8" r="0.9" fill="currentColor" stroke="none"/><circle cx="14" cy="8.8" r="0.9" fill="currentColor" stroke="none"/><path d="M10.6 14.4a2 2 0 0 0 2.8 0M9 17.5l-1 4M15 17.5l1 4"/>`,
+    exit: `<path d="M13 3.5H5.5v17H13"/><path d="M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5"/>`,
+    stopwatch: `<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.2 7.3l1.5-1.5"/>`,
+    rocket: `<path d="M12 2.5c3.5 2.5 5 6.5 4.5 11.5h-9C7 9 8.5 5 12 2.5Z"/><circle cx="12" cy="9" r="1.8"/><path d="M7.5 12.5 4.5 16v2.5l3.5-2M16.5 12.5l3 3.5v2.5l-3.5-2M10 17.5 12 21.5l2-4"/>`,
+    tape: `<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="8" cy="12" r="2.6"/><circle cx="16" cy="12" r="2.6"/><path d="M8 14.6h8"/>`,
   });
 
   // "#rrggbb" -> [r, g, b] (anything else is white), and a mix of two of them.
@@ -1780,7 +1790,8 @@
         : "",
   };
   X.iceberg = {
-    css: (p) => `.${p}-ice text { opacity: 0; }`,
+    css: (p) =>
+      `.${p}-ice text { opacity: 0; } .${p}-icegh [class$="-lab"] { display: none; }`,
     markup: (e, p, h) => {
       if (!window.ICE) return "";
       const keep = window.ICE.LABELS;
@@ -1807,7 +1818,25 @@
           ${rivets(975, 1068)}${rivets(985, 1150)}
           <g transform="translate(790 1062)"><path d="M0 -52 L44 -36 V2 C44 30 24 48 0 56 C-24 48 -44 30 -44 2 V-36 Z" fill="#14101c" stroke="#fff" stroke-width="6"/><path d="M-18 2 L-4 16 L20 -12" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`
         : "";
-      return `<div class="${p}-ice" style="position:relative;width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}${armour}</div>`;
+      // the twin: a green band under the keel, a tether, and a ghost of the berg beside it (a second region)
+      const tc = h.color(e.twin && e.twin.color, "#3ddc97");
+      const twin = e.twin
+        ? `<svg class="${p}-icetw" data-twin viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0">
+          <g data-twband style="filter:drop-shadow(0 0 22px ${tc})"><path d="M420 1120 Q790 1175 1160 1120 Q790 1250 420 1120 Z" fill="${tc}" fill-opacity="0.55" stroke="#e6fff3" stroke-width="5"/>${Array.from(
+            { length: 11 },
+            (_, k) => {
+              const u = (k + 1) / 12,
+                x = 420 + 740 * u,
+                y = 1120 + 4 * u * (1 - u) * 46;
+              return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="#fff" fill-opacity="0.85"/>`;
+            },
+          ).join("")}</g>
+          <path data-twline d="M1120 1170 C1300 1300 1450 1000 1560 860" fill="none" stroke="${tc}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 0" style="filter:drop-shadow(0 0 12px ${tc})"/>
+          <g transform="translate(1080 1166)"><circle r="52" fill="#0b1a16" stroke="${tc}" stroke-width="6"/><path d="M-30 18 L-12 -22 L6 18 Z M2 18 L18 -12 L34 18 Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g></svg>
+          <div class="${p}-icegh" data-ghost style="position:absolute;left:92%;top:52%;width:46%;height:46%;opacity:0;filter:hue-rotate(-48deg) saturate(1.5) drop-shadow(0 0 24px ${tc})">${window.ICE.html(`${q}t`)}</div>
+          ${e.twin.label ? `<div class="${p}-icetl mono" data-twlab style="position:absolute;left:92%;top:${(52 + 46 * 0.92).toFixed(1)}%;width:46%;text-align:center;font-size:${Math.max(16, Math.round((e.w || 1100) / 46))}px;letter-spacing:0.22em;color:#d8fff0;white-space:nowrap;opacity:0">${h.esc(e.twin.label)}</div>` : ""}`
+        : "";
+      return `<div class="${p}-ice" style="position:relative;width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}${armour}${twin}</div>`;
     },
     setup: (node, e, c) => {
       const q = `${c.p}i${e.__i}`;
@@ -1817,6 +1846,11 @@
       const n = (e.labels || window.ICE.LABELS).length;
       const arm = node.querySelector("[data-arm]");
       const armAt = e.armour ? c.T(e.armour.at, c.tIn + 1) : 0;
+      const twin = node.querySelector("[data-twin]"),
+        twLine = node.querySelector("[data-twline]"),
+        ghost = node.querySelector("[data-ghost]"),
+        twLab = node.querySelector("[data-twlab]");
+      const twinAt = e.twin ? c.T(e.twin.at, c.tIn + 1.5) : 0;
       const times = labs.map((_, i) =>
         c.T(e.reveal && e.reveal[i], c.tIn + 0.8 + i * 0.6),
       );
@@ -1830,6 +1864,28 @@
         });
         if (sweep)
           sweep.setAttribute("y", (1300 - ((t * 260) % 1700)).toFixed(0));
+        if (twin) {
+          // band first, then the tether draws out, then the ghost berg surfaces beside it
+          const kb = c.tw(t, twinAt, twinAt + 0.6, c.E.out3);
+          twin.style.opacity = kb.toFixed(3);
+          twin.style.transform = `translateY(${((1 - kb) * 50).toFixed(1)}px)`;
+          const kl = c.tw(t, twinAt + 0.3, twinAt + 1.2, c.E.out3);
+          if (twLine) {
+            twLine.setAttribute(
+              "stroke-dasharray",
+              `${(kl * 700).toFixed(1)} 2000`,
+            );
+          }
+          const kg = c.tw(t, twinAt + 0.9, twinAt + 1.8, c.E.out3);
+          if (ghost) {
+            ghost.style.opacity = (0.75 * kg).toFixed(3);
+            ghost.style.transform = `translateY(${((1 - kg) * 40 + Math.sin(t * 1.3) * 4).toFixed(1)}px)`;
+          }
+          if (twLab)
+            twLab.style.opacity = c
+              .tw(t, twinAt + 1.6, twinAt + 2.1)
+              .toFixed(3);
+        }
         if (arm) {
           // rises up from below, then settles under the keel with a soft glow pulse
           const k = c.tw(t, armAt, armAt + 0.7, c.E.out3);
@@ -2218,7 +2274,8 @@
       .${p}-glb { position: relative; }
       .${p}-glb svg { position: absolute; left: 0; top: 0; overflow: visible; }
       .${p}-glbl { position: absolute; left: 0; top: 0; height: 34px; padding: 0 14px; border-radius: 17px; display: flex; align-items: center; gap: 8px; font-size: 19px; letter-spacing: 0.18em; white-space: nowrap; background: rgba(8,12,26,0.85); opacity: 0; }
-      .${p}-glbl i { width: 9px; height: 9px; border-radius: 50%; flex: none; }`,
+      .${p}-glbl i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+      .${p}-glba { position: absolute; left: 0; top: 0; opacity: 0; }`,
     markup: (e, p, h) => {
       const R = e.r || 260,
         S = 2 * R + 80,
@@ -2256,6 +2313,14 @@
             : "",
         )
         .join("");
+      // the series app's tile sitting in a region (it blinks out when the region goes dark)
+      const apps = (e.regions || [])
+        .map((q, i) =>
+          q.app && window.GLIMPSE
+            ? `<div class="${p}-glba" data-ra="${i}">${window.GLIMPSE.logo(46)}</div>`
+            : "",
+        )
+        .join("");
       return `<div class="${p}-glb" style="width:${S}px;height:${S}px"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">
         <defs><radialGradient id="${id}s" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#1b2a5a"/><stop offset="0.7" stop-color="#0c1430"/><stop offset="1" stop-color="#070b1c"/></radialGradient></defs>
         <circle cx="${cx}" cy="${cx}" r="${R + 26}" fill="none" stroke="${col}" stroke-opacity="0.18" stroke-width="18" style="filter:blur(10px)"/>
@@ -2263,7 +2328,7 @@
         <path data-grat fill="none" stroke="${col}" stroke-opacity="0.16" stroke-width="1.5"/>
         <g data-dots>${pts.map(() => `<circle r="${Math.max(1.6, R * 0.0085).toFixed(2)}" fill="${col}"/>`).join("")}</g>
         <path data-arcs fill="none" stroke="${col}" stroke-opacity="0.75" stroke-width="2.5" stroke-dasharray="7 9"/>
-        ${regions}</svg>${labels}</div>`;
+        ${regions}</svg>${labels}${apps}</div>`;
     },
     setup: (node, e, c) => {
       const R = e.r || 260,
@@ -2277,6 +2342,8 @@
       const rg = Array.from(node.querySelectorAll("[data-rg]"));
       const rl = {};
       node.querySelectorAll("[data-rl]").forEach((l) => (rl[l.dataset.rl] = l));
+      const ra = {};
+      node.querySelectorAll("[data-ra]").forEach((l) => (ra[l.dataset.ra] = l));
       const regs = (e.regions || []).map((q, i) => ({
         q,
         at: c.T(q.at, c.tIn + 0.4 + i * 0.2),
@@ -2286,6 +2353,11 @@
         ring: rg[i].querySelector("[data-rring]"),
         cl: rg[i].querySelector("[data-rcl]"),
         lab: rl[i],
+        app: ra[i] || null,
+        appAt:
+          q.app && q.app !== true
+            ? c.T(q.app, null)
+            : c.T(q.at, c.tIn + 0.4 + i * 0.2) + 0.3,
         dot: rl[i] ? rl[i].querySelector("i") : null,
         txt: rl[i] ? rl[i].querySelector("span") : null,
         base: rgbOf(c.color(q.color, c.color(e.color, "#22d3ee"))),
@@ -2386,6 +2458,24 @@
             (dk > 0 ? 0.25 + 0.75 * (1 - rk) : 0).toFixed(3),
           );
           s.ring.setAttribute("r", (34 + 30 * rk).toFixed(1));
+          if (s.app) {
+            // pops in on its beat; when the region dies it flickers, greys and goes out
+            const ak = c.tw(t, s.appAt, s.appAt + 0.4, c.E.outBack);
+            const blink =
+              dk > 0 && dk < 1
+                ? Math.sin((t - s.dark) * 40) > 0
+                  ? 1
+                  : 0.25
+                : 1;
+            s.app.style.opacity = (
+              Math.min(1, Math.max(0, ak)) *
+              face *
+              (1 - dk) *
+              blink
+            ).toFixed(3);
+            s.app.style.filter = `grayscale(${dk.toFixed(2)})`;
+            s.app.style.transform = `translate(${(x - 23).toFixed(1)}px, ${(y - 23).toFixed(1)}px) scale(${(0.5 + 0.5 * Math.min(1.15, Math.max(0, ak))).toFixed(3)})`;
+          }
           if (s.lab) {
             const lk = c.tw(t, s.at + 0.25, s.at + 0.6) * face;
             s.lab.style.opacity = lk.toFixed(3);

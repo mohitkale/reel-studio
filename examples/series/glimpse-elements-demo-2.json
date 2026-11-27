@@ -2691,6 +2691,410 @@
           }
         ]
       }
+    },
+    {
+      "id": "s20",
+      "slug": "recovery-props",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Recovery icons: a house, a safe, a spare tyre, a car, a monkey, an exit, a stopwatch, a rocket and a tape."
+        },
+        {
+          "text": "And the iceberg gets a twin: a band under the keel, and a ghost berg beside it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Recovery props · a twin",
+            "text": "nine new icons; the iceberg gets a twin",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "iceberg",
+            "w": 760,
+            "labels": [],
+            "x": 120,
+            "y": 230,
+            "in": 0.2,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "twin": {
+              "at": {
+                "line": 1,
+                "word": "twin"
+              },
+              "label": "SECOND REGION · READY"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "house",
+            "color": "cyan",
+            "size": 24,
+            "x": 1180,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0
+            }
+          },
+          {
+            "type": "text",
+            "text": "HOUSE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1228,
+            "y": 362,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "safe",
+            "color": "gold",
+            "size": 24,
+            "x": 1390,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.12
+            }
+          },
+          {
+            "type": "text",
+            "text": "SAFE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1438,
+            "y": 362,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.22
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "tyre",
+            "color": "money",
+            "size": 24,
+            "x": 1600,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.24
+            }
+          },
+          {
+            "type": "text",
+            "text": "TYRE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1648,
+            "y": 362,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.33999999999999997
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "car",
+            "color": "pink",
+            "size": 24,
+            "x": 1180,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.36
+            }
+          },
+          {
+            "type": "text",
+            "text": "CAR",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1228,
+            "y": 552,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.45999999999999996
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "monkey",
+            "color": "sun",
+            "size": 24,
+            "x": 1390,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.48
+            }
+          },
+          {
+            "type": "text",
+            "text": "MONKEY",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1438,
+            "y": 552,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.58
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "exit",
+            "color": "alarm",
+            "size": 24,
+            "x": 1600,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.6
+            }
+          },
+          {
+            "type": "text",
+            "text": "EXIT",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1648,
+            "y": 552,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.7
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "stopwatch",
+            "color": "cyan",
+            "size": 24,
+            "x": 1180,
+            "y": 630,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.72
+            }
+          },
+          {
+            "type": "text",
+            "text": "STOPWATCH",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1228,
+            "y": 742,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.82
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "rocket",
+            "color": "violet",
+            "size": 24,
+            "x": 1390,
+            "y": 630,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.84
+            }
+          },
+          {
+            "type": "text",
+            "text": "ROCKET",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1438,
+            "y": 742,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.94
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "tape",
+            "color": "paper",
+            "size": 24,
+            "x": 1600,
+            "y": 630,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.96
+            }
+          },
+          {
+            "type": "text",
+            "text": "TAPE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1648,
+            "y": 742,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.06
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s21",
+      "slug": "globe-app",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "The app can sit inside a region on the globe. When that region goes dark, the app blinks out with it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Globe · app in a region",
+            "text": "it blinks out when the region dies",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "globe",
+            "r": 300,
+            "x": 620,
+            "y": 200,
+            "lon": -20,
+            "spin": 0,
+            "arcs": true,
+            "in": 0.2,
+            "regions": [
+              {
+                "lon": -75,
+                "lat": 38,
+                "label": "REGION 1",
+                "at": 0.4
+              },
+              {
+                "lon": -15,
+                "lat": 12,
+                "label": "REGION 2",
+                "darkLabel": "REGION 2 · DARK",
+                "at": 0.6,
+                "app": {
+                  "line": 0,
+                  "word": "app"
+                },
+                "dark": {
+                  "line": 0,
+                  "word": "goes dark"
+                }
+              },
+              {
+                "lon": 40,
+                "lat": 45,
+                "label": "REGION 3",
+                "at": 0.8
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

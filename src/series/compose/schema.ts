@@ -776,6 +776,17 @@ export const elementSchema = z.discriminatedUnion("type", [
     armour: z
       .object({ at: anchorSchema, color: colorSchema.optional() })
       .optional(),
+    /**
+     * A twin (a second region): from `at` a green band bolts on below the keel, a tether draws
+     * out and a ghost of the berg surfaces beside it, with an optional mono `label` under it.
+     */
+    twin: z
+      .object({
+        at: anchorSchema,
+        color: colorSchema.optional(),
+        label: z.string().max(40).optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -989,6 +1000,8 @@ export const elementSchema = z.discriminatedUnion("type", [
           color: colorSchema.optional(),
           at: anchorSchema.optional(),
           dark: anchorSchema.optional(),
+          /** The series app's tile sits in this region (true: just after it appears, or on a beat); it blinks out when the region goes dark. */
+          app: z.union([z.boolean(), anchorSchema]).optional(),
         }),
       )
       .max(12)

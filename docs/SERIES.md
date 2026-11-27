@@ -271,7 +271,9 @@ devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
 `gift`, `flag`, `bulb`, `funnel`, `calendar`, `eye`, `star`, `toggle`,
 `toggle-off`, `clipboard`, `wall`, `gate`, `moon`, `bank`, `update`, and the
 dispute props `scales`, `gavel`, `folder`, `check`, and the incident props
-`database`, `fire`, `toaster`, `cloud`, `cloud-sad`. Every icon
+`database`, `fire`, `toaster`, `cloud`, `cloud-sad`, and the recovery props
+`house`, `safe`, `tyre`, `car`, `monkey`, `exit`, `stopwatch`, `rocket`,
+`tape`. Every icon
 works in badges, cards, diagram boxes and icon grids. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
@@ -281,14 +283,18 @@ icon large and centred.
 (low is good), `ticks` label the arc, `mark` draws a red limit line (with an
 optional `at`), and `start` sets where the needle begins, so it can fall (a
 dispute rate dropping from 1.25% to 0.4%). An `iceberg` with
-`"armour": { "at": ... }` bolts a glowing plate with a shield under its keel.
+`"armour": { "at": ... }` bolts a glowing plate with a shield under its keel;
+`"twin": { "at": ..., "label": ... }` adds a green band below that, a tether and
+a ghost berg beside it (a second region, ready).
 
 **Things that change on a beat.** A diagram box with `"shape": "cylinder"` is
 a database, and `spot` shines a spotlight on it. A link's `packets` send dots
 along it (`back` for the reply, `count` for a train, `stop` to queue them
 part-way). `cards` with `tone` blend their accent to a new colour (a
 dashboard going red, then green or grey). A `badge` with `"style": "ring"` is
-an outline ring; `expand` makes it ripple out. `text` and `title` with
+an outline ring; `expand` makes it ripple out. A `globe` region with
+`"app": true` (or a beat) holds the series app's tile, which blinks out when the
+region goes `dark`. `text` and `title` with
 `typed` type themselves out (`"font": "sans"` for a chat reply).
 
 **Reuse a layout by copying its data.** Every scene is built from the same
