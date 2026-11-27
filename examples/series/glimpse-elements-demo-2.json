@@ -2732,7 +2732,7 @@
             "type": "iceberg",
             "w": 760,
             "labels": [],
-            "x": 120,
+            "x": 90,
             "y": 230,
             "in": 0.2,
             "enter": "fade",
@@ -2755,7 +2755,7 @@
             "icon": "house",
             "color": "cyan",
             "size": 24,
-            "x": 1180,
+            "x": 1270,
             "y": 250,
             "in": {
               "line": 0,
@@ -2769,7 +2769,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1228,
+            "x": 1318,
             "y": 362,
             "anchor": "center",
             "in": {
@@ -2785,7 +2785,7 @@
             "icon": "safe",
             "color": "gold",
             "size": 24,
-            "x": 1390,
+            "x": 1480,
             "y": 250,
             "in": {
               "line": 0,
@@ -2799,7 +2799,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1438,
+            "x": 1528,
             "y": 362,
             "anchor": "center",
             "in": {
@@ -2815,7 +2815,7 @@
             "icon": "tyre",
             "color": "money",
             "size": 24,
-            "x": 1600,
+            "x": 1690,
             "y": 250,
             "in": {
               "line": 0,
@@ -2829,7 +2829,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1648,
+            "x": 1738,
             "y": 362,
             "anchor": "center",
             "in": {
@@ -2845,7 +2845,7 @@
             "icon": "car",
             "color": "pink",
             "size": 24,
-            "x": 1180,
+            "x": 1270,
             "y": 440,
             "in": {
               "line": 0,
@@ -2859,7 +2859,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1228,
+            "x": 1318,
             "y": 552,
             "anchor": "center",
             "in": {
@@ -2875,7 +2875,7 @@
             "icon": "monkey",
             "color": "sun",
             "size": 24,
-            "x": 1390,
+            "x": 1480,
             "y": 440,
             "in": {
               "line": 0,
@@ -2889,7 +2889,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1438,
+            "x": 1528,
             "y": 552,
             "anchor": "center",
             "in": {
@@ -2905,7 +2905,7 @@
             "icon": "exit",
             "color": "alarm",
             "size": 24,
-            "x": 1600,
+            "x": 1690,
             "y": 440,
             "in": {
               "line": 0,
@@ -2919,7 +2919,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1648,
+            "x": 1738,
             "y": 552,
             "anchor": "center",
             "in": {
@@ -2935,7 +2935,7 @@
             "icon": "stopwatch",
             "color": "cyan",
             "size": 24,
-            "x": 1180,
+            "x": 1270,
             "y": 630,
             "in": {
               "line": 0,
@@ -2949,7 +2949,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1228,
+            "x": 1318,
             "y": 742,
             "anchor": "center",
             "in": {
@@ -2965,7 +2965,7 @@
             "icon": "rocket",
             "color": "violet",
             "size": 24,
-            "x": 1390,
+            "x": 1480,
             "y": 630,
             "in": {
               "line": 0,
@@ -2979,7 +2979,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1438,
+            "x": 1528,
             "y": 742,
             "anchor": "center",
             "in": {
@@ -2995,7 +2995,7 @@
             "icon": "tape",
             "color": "paper",
             "size": 24,
-            "x": 1600,
+            "x": 1690,
             "y": 630,
             "in": {
               "line": 0,
@@ -3009,7 +3009,7 @@
             "font": "mono",
             "size": 20,
             "color": "#c9ccd8",
-            "x": 1648,
+            "x": 1738,
             "y": 742,
             "anchor": "center",
             "in": {
@@ -5318,15 +5318,15 @@
             "label": "Feed",
             "text": "post cards, scroll and reorder",
             "color": "gold",
-            "x": 130,
-            "y": 120,
+            "x": 900,
+            "y": 200,
             "in": 0.2
           },
           {
             "type": "feed",
             "x": 190,
-            "y": 220,
-            "h": 560,
+            "y": 110,
+            "h": 780,
             "in": 0.2,
             "posts": [
               {
@@ -5740,7 +5740,7 @@
             "text": "a prism round the peak",
             "color": "gold",
             "x": 1100,
-            "y": 700,
+            "y": 862,
             "in": 0.2
           }
         ]
@@ -5800,7 +5800,7 @@
             "text": "a seal on the tip",
             "color": "gold",
             "x": 1100,
-            "y": 700,
+            "y": 862,
             "in": 0.2
           }
         ]

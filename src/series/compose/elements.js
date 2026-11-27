@@ -2345,6 +2345,34 @@
         LCY = 40,
         LRR = px(96);
       const LPAL = ["#22d3ee", "#ff5c8a", "#ffc857", "#3ddc84", "#a78bff"];
+      // The lens' captions stand outside its signal orbit (x 436 to 1100) in one column right of it:
+      // caption, then the watchtower plate (when it has a label), then FEED, then the fine-print tag.
+      // Each is a top-left [x, y] in the berg's 1600-wide units; `labelPos`, `captionPos`,
+      // `tagPos` move one of them.
+      const LCOLX = +(LCX + LRR * 1.95 + px(56)).toFixed(1);
+      const lensCol = (() => {
+        const o = {};
+        if (!e.lens) return o;
+        const gap = 22,
+          fh = px(34),
+          lh = px(38),
+          tl = e.watchtower && e.watchtower.label;
+        const capLen = (e.lens.caption || "").length;
+        let y = LCY - px(48);
+        if (capLen) {
+          if (tl) y = -40 - fh - gap;
+          o.cap = [LCOLX, y];
+          y += fh + gap;
+        }
+        if (tl)
+          y = Math.max(y, -40 + (String(tl).includes(" · ") ? 118 : 70) + gap);
+        if (e.lens.label) {
+          o.lab = [LCOLX, y];
+          y += lh + gap;
+        }
+        o.tag = [LCOLX, y];
+        return o;
+      })();
       const lensG = e.lens
         ? (() => {
             const circ = 2 * Math.PI * LRR;
@@ -2369,8 +2397,7 @@
               .join("");
             const fs = px(16),
               cap = e.lens.caption || "",
-              capW = cap.length * (fs * 0.62 + px(1)) + px(34),
-              capX = LCX + LRR * 1.95 + px(56);
+              capW = cap.length * (fs * 0.62 + px(1)) + px(34);
             return `<defs><linearGradient id="${q}-lgr" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#ff9f43"/><stop offset="0.3" stop-color="#ff5c8a"/><stop offset="0.5" stop-color="#a78bff"/><stop offset="0.72" stop-color="#22d3ee"/><stop offset="1" stop-color="#bff4ff"/></linearGradient>
             <radialGradient id="${q}-lgl" cx="0.42" cy="0.38" r="0.7"><stop offset="0" stop-color="#bff4ff" stop-opacity="0.10"/><stop offset="0.75" stop-color="#22d3ee" stop-opacity="0.06"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0.22"/></radialGradient></defs>
           <g data-lens>
@@ -2381,8 +2408,26 @@
             <circle data-lwave cx="${LCX}" cy="${LCY}" r="${LRR}" fill="none" stroke="#22d3ee" stroke-width="${px(3)}" opacity="0"/>
             <path data-lhl d="M${LCX - px(70)} ${LCY - px(34)} A ${px(76)} ${px(76)} 0 0 1 ${LCX - px(30)} ${LCY - px(72)}" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="${px(5)}" stroke-linecap="round" opacity="0"/>
             ${sig}
-            ${e.lens.label ? `<g data-llab style="opacity:0"><rect x="${LCX - LRR - px(130)}" y="${LCY + px(56)}" width="${px(104)}" height="${px(38)}" rx="${px(19)}" fill="rgba(6,10,20,0.95)" stroke="#22d3ee" stroke-width="${px(2)}"/><text x="${LCX - LRR - px(78)}" y="${LCY + px(83)}" text-anchor="middle" font-family="JetBrains Mono" font-size="${px(20)}" fill="#bff4ff" style="opacity:1">${h.esc(e.lens.label)}</text></g>` : ""}
-            ${cap ? `<g data-lcap style="opacity:0"><rect x="${capX}" y="${LCY - px(48)}" width="${capW}" height="${px(34)}" rx="${px(17)}" fill="rgba(6,10,20,0.95)" stroke="rgba(255,200,87,0.55)" stroke-width="${px(2)}"/><text x="${capX + px(17)}" y="${LCY - px(48) + px(23)}" font-family="JetBrains Mono" font-size="${fs}" letter-spacing="${px(1)}" fill="#ffe2a0" style="opacity:1">${h.esc(cap)}</text></g>` : ""}
+            ${
+              e.lens.label
+                ? (() => {
+                    const [lx, ly] = e.lens.labelPos || lensCol.lab;
+                    const lw = Math.max(
+                      px(104),
+                      e.lens.label.length * (px(20) * 0.62 + px(1)) + px(34),
+                    );
+                    return `<g data-llab style="opacity:0"><rect x="${lx}" y="${ly}" width="${lw}" height="${px(38)}" rx="${px(19)}" fill="rgba(6,10,20,0.95)" stroke="#22d3ee" stroke-width="${px(2)}"/><text x="${lx + lw / 2}" y="${ly + px(27)}" text-anchor="middle" font-family="JetBrains Mono" font-size="${px(20)}" fill="#bff4ff" style="opacity:1">${h.esc(e.lens.label)}</text></g>`;
+                  })()
+                : ""
+            }
+            ${
+              cap
+                ? (() => {
+                    const [cx0, cy0] = e.lens.captionPos || lensCol.cap;
+                    return `<g data-lcap style="opacity:0"><rect x="${cx0}" y="${cy0}" width="${capW}" height="${px(34)}" rx="${px(17)}" fill="rgba(6,10,20,0.95)" stroke="rgba(255,200,87,0.55)" stroke-width="${px(2)}"/><text x="${cx0 + px(17)}" y="${cy0 + px(23)}" font-family="JetBrains Mono" font-size="${fs}" letter-spacing="${px(1)}" fill="#ffe2a0" style="opacity:1">${h.esc(cap)}</text></g>`;
+                  })()
+                : ""
+            }
           </g>`;
           })()
         : "";
@@ -2457,8 +2502,7 @@
             const tag = e.print.tag === "" ? "" : e.print.tag || "GLIMPSE ✓";
             const PW = px(176),
               PH = px(40),
-              PX = 560,
-              PY = 196;
+              [PX, PY] = e.print.tagPos || (e.lens ? lensCol.tag : [560, 196]);
             return `<defs><linearGradient id="${q}-fpg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbf1d6"/><stop offset="1" stop-color="#e2cd98"/></linearGradient>
             <clipPath id="${q}-fpc"><path d="${d}"/></clipPath><clipPath id="${q}-fpr"><rect data-fprr x="${(X0 - 40).toFixed(1)}" y="${y0 - 40}" width="0" height="${y1 - y0 + 100}"/></clipPath></defs>
           <g data-print data-cx="${CX.toFixed(1)}" data-cy="${CY.toFixed(1)}" data-w="${(X1 - X0 + 80).toFixed(1)}">
@@ -2530,6 +2574,11 @@
             const wc = h.color(e.watchtower.color, "#22d3ee");
             const toks = String(e.watchtower.label || "").split(" · ");
             const half = Math.ceil(toks.length / 2);
+            // right of the crest, or in the lens' caption column when there is a lens
+            const [TLX, TLY] = e.watchtower.labelPos || [
+              e.lens ? LCOLX : 900,
+              -40,
+            ];
             const l1 = toks.slice(0, half).join(" · "),
               l2 = toks.slice(half).join(" · ");
             return `<defs><radialGradient id="${q}-tlg"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.35" stop-color="#bff4ff" stop-opacity="0.6"/><stop offset="1" stop-color="${wc}" stop-opacity="0"/></radialGradient>
@@ -2547,9 +2596,9 @@
               ${[0, 1].map((k) => `<circle data-tring="${k}" cx="${TWL[0]}" cy="${TWL[1]}" r="20" fill="none" stroke="${k ? "#3ddc84" : "#bff4ff"}" stroke-width="${5 - 2 * k}" opacity="0"/>`).join("")}
               ${
                 e.watchtower.label
-                  ? `<g data-tlab style="opacity:0"><rect x="900" y="-40" width="640" height="${l2 ? 118 : 70}" rx="22" fill="rgba(6,14,24,0.88)" stroke="${wc}" stroke-width="3"/>
-                <text x="1220" y="8" text-anchor="middle" font-family="JetBrains Mono" font-size="29" letter-spacing="2" fill="#bff4ff" style="opacity:1;white-space:normal">${h.esc(l1)}</text>
-                ${l2 ? `<text x="1220" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="29" letter-spacing="2" fill="#bff4ff" style="opacity:1;white-space:normal">${h.esc(l2)}</text>` : ""}</g>`
+                  ? `<g data-tlab style="opacity:0"><rect x="${TLX}" y="${TLY}" width="640" height="${l2 ? 118 : 70}" rx="22" fill="rgba(6,14,24,0.88)" stroke="${wc}" stroke-width="3"/>
+                <text x="${TLX + 320}" y="${TLY + 48}" text-anchor="middle" font-family="JetBrains Mono" font-size="29" letter-spacing="2" fill="#bff4ff" style="opacity:1;white-space:normal">${h.esc(l1)}</text>
+                ${l2 ? `<text x="${TLX + 320}" y="${TLY + 96}" text-anchor="middle" font-family="JetBrains Mono" font-size="29" letter-spacing="2" fill="#bff4ff" style="opacity:1;white-space:normal">${h.esc(l2)}</text>` : ""}</g>`
                   : ""
               }</g>`;
           })()

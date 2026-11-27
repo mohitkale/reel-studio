@@ -924,7 +924,9 @@ export const elementSchema = z.discriminatedUnion("type", [
     /**
      * A glass lens: a prism ring (violet, cyan, pink) draws round the peak from `at` and locks with a
      * pulse; `signals` (icon names) orbit it, `label` ("FEED") tags the ring and `caption` runs
-     * above it ("SIGNALS · RANKING · AUCTION").
+     * above it ("SIGNALS · RANKING · AUCTION"). The captions stand in one column right of the signal
+     * orbit (caption, the watchtower plate, FEED, the fine-print tag), so none overlaps the ring or
+     * the icons; `labelPos` and `captionPos` ([x, y], top-left, in the berg's 1600-wide units) move one.
      */
     lens: z
       .object({
@@ -932,16 +934,20 @@ export const elementSchema = z.discriminatedUnion("type", [
         label: z.string().max(16).optional(),
         caption: z.string().max(60).optional(),
         signals: z.array(z.string().min(1).max(30)).max(8).optional(),
+        labelPos: z.tuple([z.number(), z.number()]).optional(),
+        captionPos: z.tuple([z.number(), z.number()]).optional(),
       })
       .optional(),
     /**
      * The fine print: from `at` a parchment band unrolls round the tip, a red wax seal stamps its
-     * middle and a `tag` plate ("GLIMPSE ✓") rides beside it.
+     * middle and a `tag` plate ("GLIMPSE ✓") rides beside it (with a lens it joins the lens' caption
+     * column; `tagPos` [x, y] places it, in the berg's 1600-wide units).
      */
     print: z
       .object({
         at: anchorSchema,
         tag: z.string().max(20).optional(),
+        tagPos: z.tuple([z.number(), z.number()]).optional(),
       })
       .optional(),
     /**
@@ -954,13 +960,15 @@ export const elementSchema = z.discriminatedUnion("type", [
     /**
      * The watchtower: from `at` a small lit lifeguard tower rises on the left of the crest, its lamp
      * lights and a beam sweeps the water. An optional `label` plate ("AI FILTERS · HUMAN REVIEW · ...",
-     * split in two lines at the middle " · ") shows right of the crest (it can crowd the lens caption).
+     * split in two lines at the middle " · ") shows right of the crest (with a lens it joins the lens' caption column; `labelPos`
+     * [x, y] places it, in the berg's 1600-wide units).
      */
     watchtower: z
       .object({
         at: anchorSchema,
         color: colorSchema.optional(),
         label: z.string().max(80).optional(),
+        labelPos: z.tuple([z.number(), z.number()]).optional(),
       })
       .optional(),
     /**

@@ -343,6 +343,10 @@ post by post, and lock green with a ripple), `watchtower` (a small lit lifeguard
 on the crest whose beam sweeps the water; an optional `label` plate) and `breaker` (a steel
 panel with hazard stripes, four small breakers and a main switch bolted to the left
 flank: `flip` throws it ON, `lights` light the small breakers, `off` pulls it down in red).
+With a `lens`, its captions stand in one column right of the signal orbit so nothing overlaps the
+ring or the icons: the `caption`, the watchtower `label` plate, the `FEED` pill, then the
+fine-print `tag`. `lens.labelPos`, `lens.captionPos`, `print.tagPos` and `watchtower.labelPos`
+(`[x, y]`, top-left, in the berg's 1600-wide units) place one by hand.
 A `photo` with `"subject": "wedding"` shows guests under an arch, and
 `highlight` marks one of them.
 
