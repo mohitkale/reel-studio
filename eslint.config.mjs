@@ -24,6 +24,8 @@ const eslintConfig = defineConfig([
     "src/series/glimpse/kit/js/**",
     "src/series/glimpse/kit/tools/**",
     ".artifacts/**",
+    // Local, gitignored scratch workspace (episode builds, shots, generator scripts).
+    "review/**",
     "media/**",
     "out/**",
     "build/**",
