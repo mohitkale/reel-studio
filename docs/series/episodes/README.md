@@ -11,9 +11,12 @@ The format is in [Series episodes](../../SERIES.md).
 | S1E04 · Who Are You?            | [glimpse-s1e04.json](glimpse-s1e04.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S1E05 · Every Photo, Five Times | [glimpse-s1e05.json](glimpse-s1e05.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S1E06 · Typing…                 | [glimpse-s1e06.json](glimpse-s1e06.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E07 · Waiting for Apple       | [glimpse-s1e07.json](glimpse-s1e07.json)                          | Rebuilt from the original; first pass, not rendered    |
+| S1E08 · The 30% Question        | [glimpse-s1e08.json](glimpse-s1e08.json)                          | Rebuilt from the original; first pass, not rendered    |
+| Season 1 trailer                | [glimpse-s1-trailer.json](glimpse-s1-trailer.json)                | Rebuilt from the shipped v4 teaser; not rendered       |
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
-the **Series** page. The later episodes (S1E07, S1E08, S2E01 to S2E12) are not converted yet.
+the **Series** page. Season 1 is complete. Season 2 (S2E01 to S2E12) and its trailer are not converted yet.
 
 ## Render one
 
@@ -56,3 +59,24 @@ biggest first:
   globe, no bubble travelling along a link.
 - The backdrop is darker and flatter than the original's teal constellation.
 - A few lines start sparse for 2 to 3 seconds while words build in (s03, s05, s06).
+
+## S1E07 known gaps
+
+- The leaking pipe and funnel (s13) are boxes and dots, with no water or falling dots.
+- No robot mascot in s12, and its midnight clock stays at 00:00.
+- The feature-flag switch (s09) swaps pills instead of sliding; the barrier gate (s04) does not move.
+- People are icons or small faces, not characters (s04, s06, s11).
+
+## S1E08 known gaps
+
+- The season-recap iceberg (s14) has no coloured E1 to E8 bands; the layers are pills beside it.
+- No coin pie chart for 30% and 15% (s03 to s05, s16); a 100-dot grid and stats stand in.
+- No Greek-columns bank, toll gate, gavel or courthouse (s08, s12, s17).
+- The closing sky does not change from night to sunrise (s17).
+
+## Season 1 trailer known gaps
+
+- The iceberg (s04) has no sky, sea or waterline.
+- At 02:14 (s07) the city windows do not turn red or black out, and the red alarm glow is missing.
+- The opening x-ray wipe is a cross-fade; the closing logo animation is simplified.
+- The two dead stops (before the drop, after the 2:14 cut) are only partly silent.
