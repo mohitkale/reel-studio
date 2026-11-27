@@ -688,6 +688,97 @@ export const elementSchema = z.discriminatedUnion("type", [
     type: z.literal("skyline"),
     seed: z.number().int().optional(),
   }),
+  /** A framed photo of the series' procedural landscape (sun or moon over mountains). */
+  z.object({
+    ...base,
+    type: z.literal("photo"),
+    /** Outer size in pixels (h defaults to w). */
+    w: z.number().min(30).max(1400).optional(),
+    h: z.number().min(30).max(1000).optional(),
+    /** Palette 0-5: 0 dusk orange, 1 ocean, 2 rose, 3 forest, 4 sunset, 5 violet night (default). */
+    seed: z.number().int().min(0).max(50).optional(),
+    /** "polaroid" (cream border, default), "none", "post" (a feed post with a name and a heart), "video" or "magazine" (a printed page). */
+    frame: z.enum(["polaroid", "none", "post", "video", "magazine"]).optional(),
+    /** The name on a "post" frame. */
+    user: z.string().max(24).optional(),
+    /** A "magazine" frame's masthead and the date beside it. */
+    title: z.string().max(20).optional(),
+    kicker: z.string().max(20).optional(),
+    /** A mono label above the photo. */
+    label: z.string().max(40).optional(),
+    labelColor: colorSchema.optional(),
+    /** A size tag below the photo ("12.0 MB"), shown from tagAt. */
+    tag: z.string().max(24).optional(),
+    tagColor: colorSchema.optional(),
+    tagAt: anchorSchema.optional(),
+    /** The photo starts blurred and sharpens on this beat (a blur-up preview). */
+    blur: anchorSchema.optional(),
+    /** The photo arrives chunk by chunk, left to right: full by this beat, or levels [{ at, to: 0-1 }]. */
+    fill: z
+      .union([
+        anchorSchema,
+        z
+          .array(z.object({ at: anchorSchema, to: z.number().min(0).max(1) }))
+          .min(1)
+          .max(6),
+      ])
+      .optional(),
+    chunks: z.number().int().min(2).max(24).optional(),
+    /** A pixel grid over the image (a heavy original). */
+    grid: z.boolean().optional(),
+    /** A play button and a progress bar (a video). */
+    play: z.boolean().optional(),
+    /** A coloured glow around the frame. */
+    glow: colorSchema.optional(),
+  }),
+  /** A dotted world map with pins, arcs carrying packets between them, and a wave of lit nodes. */
+  z.object({
+    ...base,
+    type: z.literal("world-map"),
+    w: z.number().min(300).max(1900).optional(),
+    h: z.number().min(150).max(1000).optional(),
+    /** The land dots' colour and spacing in pixels. */
+    color: colorSchema.optional(),
+    dot: z.number().min(6).max(40).optional(),
+    pins: z
+      .array(
+        z.object({
+          lon: z.number().min(-180).max(180),
+          lat: z.number().min(-60).max(75),
+          kind: z.enum(["datacenter", "warehouse", "person", "dot"]).optional(),
+          label: z.string().max(30).optional(),
+          labelColor: colorSchema.optional(),
+          /** The label's offset from the pin, in pixels (default above; below a data centre). */
+          labelDx: z.number().optional(),
+          labelDy: z.number().optional(),
+          /** One or two letters on a warehouse's sign instead of its lines. */
+          sign: z.string().max(2).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+          out: anchorSchema.optional(),
+        }),
+      )
+      .max(16)
+      .default([]),
+    arcs: z
+      .array(
+        z.object({
+          /** Pin indexes. */
+          from: z.number().int().min(0),
+          to: z.number().int().min(0),
+          /** "far": a dashed arc (default); "near": a short solid glowing line. */
+          style: z.enum(["far", "near"]).optional(),
+          lift: z.number().min(0).max(600).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+          out: anchorSchema.optional(),
+        }),
+      )
+      .max(16)
+      .optional(),
+    /** From this beat, a share of the land lights up in a wave from the first pin. */
+    lights: anchorSchema.optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("text"),

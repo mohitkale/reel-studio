@@ -29,6 +29,17 @@
     person: `<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>`,
     // a hooded figure with a mask band: a thief or an attacker
     thief: `<path d="M5 21a7 7 0 0 1 14 0"/><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0v1a5.5 5.5 0 0 1-11 0Z"/><path d="M6.8 10.6h10.4v2.6H6.8Z" fill="currentColor" stroke="none"/>`,
+    // photo-pipeline props: clothes, a bike, a cinema ticket, a tap, a jar, a bin, a camera, a map pin, a suitcase, a film strip
+    shirt: `<path d="M8.5 3.5 4 6l-2 4.5 3.2 1.6L6.5 10v10.5h11V10l1.3 2.1L22 10.5 20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0Z"/>`,
+    bike: `<circle cx="5.5" cy="16.5" r="3.8"/><circle cx="18.5" cy="16.5" r="3.8"/><path d="M5.5 16.5 9.5 8.5h6.5l2.5 8M9.5 8.5l3.5 8h-7.5M15 5.5h2.5"/>`,
+    ticket: `<path d="M3 7.5V5h18v2.5a2.5 2.5 0 0 0 0 5V19H3v-6.5a2.5 2.5 0 0 0 0-5Z"/><path d="M15 5v14" stroke-dasharray="2 2.2"/>`,
+    faucet: `<path d="M3 9.5h9a4 4 0 0 1 4 4V15"/><path d="M3 13h7.5a2 2 0 0 1 2 2"/><path d="M9 9.5V6M6.5 6h5"/><path d="M16 18.5v.5M16 21.5v.5"/>`,
+    jar: `<rect x="7" y="2.5" width="10" height="3" rx="1"/><path d="M7.5 5.5c-2 1.5-2.5 3-2.5 5V19a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 19v-8.5c0-2-.5-3.5-2.5-5"/><circle cx="12" cy="15" r="2.5"/>`,
+    trash: `<path d="M4 6.5h16M9.5 6.5V4h5v2.5"/><path d="M6 6.5l1 14h10l1-14"/><path d="M10 10.5v6.5M14 10.5v6.5"/>`,
+    camera: `<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7l1.6-2.5h6.8L17 7h2.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/><circle cx="12" cy="13.2" r="3.6"/>`,
+    pin: `<path d="M12 21.5s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.5-6.5 11.5Z"/><circle cx="12" cy="10" r="2.4"/>`,
+    suitcase: `<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>`,
+    film: `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/>`,
   });
 
   // Big condensed heading; words can be highlighted or struck through.
@@ -1033,6 +1044,372 @@
             ? `height:${size * 2.7}px;padding:0 ${size * 1.2}px;border-radius:${size * 1.35}px;background:linear-gradient(90deg, #c2410c, #be185d 55%, #6d28d9);color:#fff;font-size:${size * 1.25}px;font-weight:700;box-shadow:0 0 40px rgba(190,24,93,0.45)`
             : `height:${size * 2.1}px;padding:0 ${size * 0.9}px;border-radius:${size * 1.05}px;background:color-mix(in srgb, ${col} 14%, transparent);border:2px solid color-mix(in srgb, ${col} 70%, transparent);color:${col};font-size:${size}px;letter-spacing:0.14em`;
       return `<div class="${p}-bd ${e.font === "sans" ? "" : e.style === "pill" || !e.style ? "mono" : ""}" style="${style}">${e.dot ? `<i style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 12px ${col}"></i>` : ""}${e.icon ? h.icon(e.icon, e.style === "circle" && blank ? size * 2 : size * 1.2) : ""}${blank && e.icon ? "" : h.esc(e.text)}</div>`;
+    },
+  };
+
+  // A framed photo of the series' procedural landscape: a polaroid, a bare image, a feed post or a
+  // video frame. It can arrive chunk by chunk, start blurred and sharpen, wear a pixel grid, and
+  // carry a label above and a size tag below.
+  X.photo = {
+    enter: "pop",
+    css: (p) => `
+      .${p}-pho { display: flex; flex-direction: column; align-items: center; }
+      .${p}-phl { font-size: 24px; letter-spacing: 0.3em; white-space: nowrap; margin-bottom: 16px; }
+      .${p}-phf { position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+      .${p}-phi { position: relative; overflow: hidden; background: #0d0f16; }
+      .${p}-phc { position: absolute; top: 0; bottom: 0; background: #0d0f16; }
+      .${p}-phg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.13) 1px, transparent 1px); }
+      .${p}-phh { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 4px; font-family: "DM Sans", sans-serif; font-size: 22px; color: #10131d; white-space: nowrap; }
+      .${p}-phh i { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a); }
+      .${p}-phh u { text-decoration: none; color: #8a8d98; font-weight: 400; }
+      .${p}-phb { display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 6px; color: #10131d; }
+      .${p}-php { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(10,12,20,0.55); border: 3px solid rgba(255,255,255,0.85); transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; }
+      .${p}-phr { position: absolute; left: 4%; right: 4%; bottom: 5%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; }
+      .${p}-phr b { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; background: #ff4d5e; }
+      .${p}-phm { display: flex; justify-content: space-between; align-items: baseline; height: 70px; border-bottom: 3px solid #1a1c24; margin-bottom: 14px; color: #1a1c24; white-space: nowrap; }
+      .${p}-phm b { font-size: 56px; font-weight: 400; letter-spacing: 0.04em; }
+      .${p}-phm u { text-decoration: none; font-size: 18px; letter-spacing: 0.2em; color: #6d6a62; }
+      .${p}-phk { height: 14px; border-radius: 7px; background: #c9c4b6; margin-top: 12px; }
+      .${p}-pht { margin-top: 14px; padding: 4px 16px 0; border-radius: 10px; font-size: 40px; line-height: 1.15; white-space: nowrap; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 280,
+        H = e.h || W,
+        fr = e.frame || "polaroid";
+      const pad =
+        fr === "polaroid"
+          ? Math.max(4, Math.round(W * 0.035))
+          : fr === "post"
+            ? 16
+            : fr === "video"
+              ? 4
+              : fr === "magazine"
+                ? 26
+                : 0;
+      const iw = W - pad * 2,
+        ih =
+          fr === "post"
+            ? H - pad - 46 - 50
+            : fr === "magazine"
+              ? H - pad * 2 - 84 - 92
+              : H - pad * 2;
+      const art = window.GLIMPSE
+        ? window.GLIMPSE.art(
+            e.seed == null ? 5 : e.seed,
+            iw,
+            ih,
+            `${p}p${e.__i}`,
+          )
+        : "";
+      const n = e.chunks || 8;
+      const chunks = e.fill
+        ? Array.from(
+            { length: n },
+            (_, i) =>
+              `<div class="${p}-phc" data-c="${i}" style="left:${((i / n) * 100).toFixed(3)}%;width:${(100 / n + 0.2).toFixed(3)}%"></div>`,
+          ).join("")
+        : "";
+      const glow = e.glow
+        ? `,0 0 0 3px ${h.color(e.glow)},0 0 46px ${h.color(e.glow)}`
+        : "";
+      const frame =
+        fr === "post"
+          ? `background:#f4f1ea;padding:0 ${pad}px;border-radius:16px`
+          : fr === "magazine"
+            ? `background:#f4f1ea;padding:${pad}px;border-radius:6px`
+            : fr === "video"
+              ? `background:#151826;padding:${pad}px;border-radius:14px;border:2px solid #3a4058`
+              : fr === "polaroid"
+                ? `background:#f4f1ea;padding:${pad}px;border-radius:${Math.max(3, pad * 0.5)}px`
+                : `border-radius:10px;overflow:hidden`;
+      const heart = `<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 5.3 3.2 1.7-1.9 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#ff5c8a"/></svg>`;
+      const play = Math.round(Math.min(iw, ih) * 0.22);
+      return `<div class="${p}-pho" style="width:${W}px">
+        ${e.label ? `<div class="${p}-phl mono" style="color:${h.color(e.labelColor, "#e6e8f0")}">${h.esc(e.label)}</div>` : ""}
+        <div class="${p}-phf" style="${frame};box-shadow:0 24px 60px rgba(0,0,0,0.5)${glow}">
+          ${fr === "magazine" ? `<div class="${p}-phm"><b class="bebas">${h.esc(e.title || "MAGAZINE")}</b><u class="mono">${h.esc(e.kicker || "")}</u></div>` : ""}
+          ${fr === "post" ? `<div class="${p}-phh"><i></i><b>${h.esc(e.user || "mira.lens")}</b><u>· just now</u></div>` : ""}
+          <div class="${p}-phi" data-img style="width:${iw}px;height:${ih}px;border-radius:${fr === "none" ? 10 : fr === "video" ? 10 : 3}px">
+            <div data-art>${art}</div>${e.grid ? `<div class="${p}-phg" style="background-size:${Math.max(6, Math.round(iw / 24))}px ${Math.max(6, Math.round(iw / 24))}px"></div>` : ""}${chunks}
+            ${e.play ? `<div class="${p}-php" style="width:${play}px;height:${play}px"><svg width="${play * 0.42}" height="${play * 0.42}" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5Z" fill="#fff"/></svg></div><div class="${p}-phr"><b></b></div>` : ""}
+          </div>
+          ${fr === "post" ? `<div class="${p}-phb">${heart}${h.icon("chat", 26, 1.8)}</div>` : ""}
+          ${fr === "magazine" ? `<div style="padding-top:8px"><div class="${p}-phk" style="width:92%;background:#1a1c24;height:18px"></div><div class="${p}-phk" style="width:70%"></div><div class="${p}-phk" style="width:84%"></div></div>` : ""}
+        </div>
+        ${e.tag ? `<div class="${p}-pht bebas" data-tag style="color:${h.color(e.tagColor, "#ffc857")};border:2px solid ${h.color(e.tagColor, "#ffc857")};background:color-mix(in srgb, ${h.color(e.tagColor, "#ffc857")} 12%, #0e0c18)">${h.esc(e.tag)}</div>` : ""}
+      </div>`;
+    },
+    setup: (node, e, c) => {
+      const img = node.querySelector("[data-art]");
+      const tag = node.querySelector("[data-tag]");
+      const chunks = Array.from(node.querySelectorAll("[data-c]"));
+      const n = chunks.length;
+      const blurAt = e.blur != null ? c.T(e.blur, c.tIn + 1) : null;
+      const blurPx = Math.max(6, (e.w || 280) * 0.06);
+      const tagAt = c.T(e.tagAt, c.tIn + 0.3);
+      // fill keyframes: an anchor (fill completely by then) or [{ at, to }]
+      const keys = e.fill
+        ? (Array.isArray(e.fill) ? e.fill : [{ at: e.fill, to: 1 }]).map(
+            (k) => ({
+              t: c.T(k.at, c.tIn + 1),
+              to: k.to == null ? 1 : k.to,
+            }),
+          )
+        : [];
+      const fillAt = (t) => {
+        let v = 0,
+          from = c.tIn;
+        for (const k of keys) {
+          // each level is reached on its beat, moving steadily from the previous beat
+          v = v + (k.to - v) * c.tw(t, from, k.t, c.E.lin);
+          from = k.t;
+        }
+        return v;
+      };
+      return (t) => {
+        if (img && blurAt != null) {
+          const b = blurPx * (1 - c.tw(t, blurAt - 0.2, blurAt + 0.5, c.E.io3));
+          img.style.filter =
+            b > 0.05 ? `blur(${b.toFixed(2)}px) saturate(1.15)` : "none";
+          img.style.transform = `scale(${(1 + (b / blurPx) * 0.08).toFixed(3)})`;
+        }
+        if (n) {
+          const k = fillAt(t) * n;
+          chunks.forEach(
+            (ch, i) =>
+              (ch.style.opacity = (1 - Math.max(0, Math.min(1, k - i))).toFixed(
+                3,
+              )),
+          );
+        }
+        if (tag) tag.style.opacity = c.tw(t, tagAt, tagAt + 0.3).toFixed(3);
+      };
+    },
+  };
+
+  // A dotted world map with pins (a data centre, warehouses, people, dots), arcs that carry
+  // packets between pins, and an optional wave of lit nodes spreading from the first pin.
+  X["world-map"] = {
+    enter: "fade",
+    css: (p) => `
+      .${p}-wmap { position: relative; }
+      .${p}-wmap svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .${p}-wmapl { position: absolute; transform: translate(-50%, 0); height: 34px; padding: 0 14px; border-radius: 8px; display: flex; align-items: center; font-size: 19px; letter-spacing: 0.2em; white-space: nowrap; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 1600,
+        H = e.h || 620,
+        id = `${p}w${e.__i}`;
+      const PX = (lon) => ((lon + 180) / 360) * W,
+        PY = (lat) => ((75 - lat) / 130) * H;
+      // rough continents as ellipses [lon, lat, rx, ry]
+      const BL = [
+        [-100, 45, 30, 14],
+        [-115, 60, 26, 9],
+        [-85, 33, 12, 9],
+        [-42, 72, 12, 5],
+        [-90, 17, 8, 5],
+        [-103, 26, 9, 7],
+        [-78, 50, 14, 8],
+        [-60, -10, 15, 17],
+        [-66, -33, 8, 15],
+        [-72, 6, 8, 6],
+        [15, 50, 17, 7],
+        [25, 60, 13, 8],
+        [-4, 40, 5, 4],
+        [-2, 54, 3, 4],
+        [20, 8, 22, 17],
+        [26, -18, 11, 14],
+        [8, 25, 21, 9],
+        [90, 50, 44, 14],
+        [102, 30, 24, 11],
+        [78, 20, 7, 10],
+        [46, 27, 12, 8],
+        [105, 12, 7, 8],
+        [138, 37, 3, 6],
+        [115, -3, 14, 4],
+        [130, 63, 30, 9],
+        [134, -25, 17, 10],
+        [172, -41, 3, 5],
+      ];
+      const land = (lon, lat) =>
+        BL.some(
+          ([a, b, rx, ry]) => ((lon - a) / rx) ** 2 + ((lat - b) / ry) ** 2 < 1,
+        );
+      const step = e.dot || Math.max(8, Math.round(W / 106));
+      const dots = [];
+      for (let y = step / 2; y < H; y += step)
+        for (let x = step / 2; x < W; x += step) {
+          const lon = (x / W) * 360 - 180,
+            lat = 75 - (y / H) * 130;
+          if (land(lon, lat)) dots.push([x, y]);
+        }
+      e.__dots = dots;
+      const pins = (e.pins || []).map((q) => [PX(q.lon), PY(q.lat)]);
+      e.__pins = pins;
+      const dotCol = h.color(e.color, "#8f9bd8");
+      const arcD = (a, b, lift) => {
+        const mx = (a[0] + b[0]) / 2,
+          my = (a[1] + b[1]) / 2 - lift;
+        return {
+          d: `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`,
+          c: [mx, my],
+        };
+      };
+      e.__arcs = (e.arcs || []).map((a) => {
+        const A = pins[a.from] || [0, 0],
+          B = pins[a.to] || [0, 0];
+        const near = a.style === "near";
+        return {
+          ...arcD(
+            A,
+            B,
+            a.lift != null
+              ? a.lift
+              : near
+                ? 0
+                : 60 + Math.abs(B[0] - A[0]) * 0.12,
+          ),
+          A,
+          B,
+          near,
+        };
+      });
+      const pin = (q, i) => {
+        const [x, y] = pins[i];
+        const col = h.color(
+          q.color,
+          q.kind === "datacenter"
+            ? "#ff4d5e"
+            : q.kind === "person"
+              ? "#ffc857"
+              : "#22d3ee",
+        );
+        let g = "";
+        if (q.kind === "datacenter")
+          g = `<circle r="66" fill="${col}" fill-opacity="0.16"/><rect x="-30" y="-32" width="60" height="64" rx="12" fill="#1a0c14" stroke="${col}" stroke-width="3"/>${[-22, -5, 12].map((yy) => `<rect x="-19" y="${yy}" width="38" height="11" rx="3" fill="${col}" fill-opacity="0.6"/>`).join("")}`;
+        else if (q.kind === "warehouse")
+          g = `<circle r="40" fill="${col}" fill-opacity="0.18"/><g transform="translate(-26 0)"><path d="M0 -18 L24 -36 L48 -18 L48 10 L0 10 Z" fill="#102a3a" stroke="${col}" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="-6" width="16" height="16" fill="${col}" fill-opacity="0.5"/>
+            <rect x="30" y="-58" width="40" height="50" rx="6" fill="#0d1022" stroke="#6f7690" stroke-width="2"/>${q.sign ? `<text x="50" y="-19" text-anchor="middle" font-family="Instrument Serif, serif" font-style="italic" font-size="40" fill="url(#${id}g)">${h.esc(q.sign)}</text>` : `<rect x="38" y="-46" width="24" height="5" rx="2.5" fill="${col}" fill-opacity="0.7"/><rect x="38" y="-36" width="16" height="5" rx="2.5" fill="${col}" fill-opacity="0.45"/><rect x="38" y="-26" width="20" height="5" rx="2.5" fill="${col}" fill-opacity="0.45"/>`}</g>`;
+        else if (q.kind === "person")
+          g = `<circle r="34" fill="${col}" fill-opacity="0.18"/><circle r="20" fill="#2a1c00" stroke="${col}" stroke-width="3"/><circle cy="-5" r="6" fill="${col}"/><path d="M-10 11 Q0 -1 10 11" fill="${col}"/>`;
+        else
+          g = `<circle r="18" fill="${col}" fill-opacity="0.2"/><circle r="7" fill="${col}"/>`;
+        return `<g data-pin="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="0">${g}</g>`;
+      };
+      const labels = (e.pins || [])
+        .map((q, i) => {
+          if (!q.label) return "";
+          const col = h.color(
+            q.labelColor,
+            q.kind === "datacenter"
+              ? "#ff4d5e"
+              : q.kind === "person"
+                ? "#ffc857"
+                : "#22d3ee",
+          );
+          const [x, y] = pins[i];
+          const dy =
+            q.labelDy != null ? q.labelDy : q.kind === "datacenter" ? 46 : -84;
+          return `<div class="${p}-wmapl mono" data-lab="${i}" style="left:${(x + (q.labelDx || 0)).toFixed(1)}px;top:${(y + dy).toFixed(1)}px;color:${col};border:2px solid color-mix(in srgb, ${col} 70%, transparent);background:color-mix(in srgb, ${col} 14%, #0b0d18);opacity:0">${h.esc(q.label)}</div>`;
+        })
+        .join("");
+      return `<div class="${p}-wmap" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="0.55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#a78bff"/></linearGradient></defs>
+        <g>${dots.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(step * 0.18).toFixed(2)}" fill="${dotCol}" fill-opacity="0.38"/>`).join("")}</g>
+        <g data-lights></g>
+        ${e.__arcs.map((a, i) => `<path data-arc="${i}" d="${a.d}" fill="none" stroke="${h.color((e.arcs[i] || {}).color, a.near ? "#3ddc84" : "#ff8a96")}" stroke-width="${a.near ? 5 : 3}" ${a.near ? 'stroke-linecap="round"' : 'stroke-dasharray="8 10"'} opacity="0"/><circle data-pk="${i}" r="7" fill="${h.color((e.arcs[i] || {}).color, a.near ? "#c9f7dc" : "#ff8a96")}" opacity="0"/>`).join("")}
+        ${(e.pins || []).map(pin).join("")}
+      </svg>${labels}</div>`;
+    },
+    setup: (node, e, c) => {
+      const pins = Array.from(node.querySelectorAll("[data-pin]"));
+      const labs = Array.from(node.querySelectorAll("[data-lab]"));
+      const arcs = Array.from(node.querySelectorAll("[data-arc]"));
+      const pks = Array.from(node.querySelectorAll("[data-pk]"));
+      const pt = (e.pins || []).map((q, i) => c.T(q.at, c.tIn + 0.3 + i * 0.2));
+      const at = (e.arcs || []).map((a, i) =>
+        c.T(a.at, c.tIn + 0.6 + i * 0.25),
+      );
+      const out = (e.arcs || []).map((a) =>
+        a.out != null ? c.T(a.out, 1e9) : 1e9,
+      );
+      const pout = (e.pins || []).map((q) =>
+        q.out != null ? c.T(q.out, 1e9) : 1e9,
+      );
+      // the lights: a share of land dots, lit as a wave from the first pin
+      const lg = node.querySelector("[data-lights]");
+      const lightAt = e.lights != null ? c.T(e.lights, c.tIn + 1) : null;
+      let lights = [];
+      if (lightAt != null && lg) {
+        const o = e.__pins[0] || [0, 0];
+        const W = e.w || 1600;
+        lights = e.__dots
+          .filter(() => c.r() < 0.3)
+          .map(([x, y]) => ({
+            x,
+            y,
+            d: Math.hypot(x - o[0], y - o[1]) / (W / 3),
+          }));
+        lg.innerHTML = lights
+          .map(
+            (l) =>
+              `<circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="${Math.max(3, (W / 106) * 0.3).toFixed(1)}" fill="#7ff0ff" opacity="0"/>`,
+          )
+          .join("");
+      }
+      const lnodes = lg ? Array.from(lg.children) : [];
+      const bez = (a, m, b, u) => [
+        (1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * m[0] + u * u * b[0],
+        (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * m[1] + u * u * b[1],
+      ];
+      return (t) => {
+        pins.forEach((g, i) => {
+          const k =
+            c.tw(t, pt[i], pt[i] + 0.45, c.E.outBack) *
+            (1 - c.tw(t, pout[i], pout[i] + 0.4));
+          g.setAttribute(
+            "opacity",
+            Math.max(0, Math.min(1, k * 1.4)).toFixed(3),
+          );
+          const [x, y] = e.__pins[i];
+          g.setAttribute(
+            "transform",
+            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.6 + 0.4 * Math.max(0, k)).toFixed(3)})`,
+          );
+        });
+        labs.forEach((l) => {
+          const i = +l.dataset.lab;
+          const k =
+            c.tw(t, pt[i] + 0.25, pt[i] + 0.6) *
+            (1 - c.tw(t, pout[i], pout[i] + 0.4));
+          l.style.opacity = k.toFixed(3);
+        });
+        arcs.forEach((a, i) => {
+          const k =
+            c.tw(t, at[i], at[i] + 0.5) * (1 - c.tw(t, out[i], out[i] + 0.4));
+          a.setAttribute("opacity", (k * 0.9).toFixed(3));
+          const A = e.__arcs[i];
+          const u = t < at[i] ? 0 : ((t - at[i]) / (A.near ? 0.9 : 1.6)) % 1;
+          const [x, y] = bez(A.A, A.c, A.B, u);
+          pks[i].setAttribute("cx", x.toFixed(1));
+          pks[i].setAttribute("cy", y.toFixed(1));
+          pks[i].setAttribute(
+            "opacity",
+            (k * Math.sin(Math.PI * u)).toFixed(3),
+          );
+        });
+        if (lightAt != null)
+          lnodes.forEach((n, i) => {
+            const k = c.tw(
+              t,
+              lightAt + lights[i].d,
+              lightAt + lights[i].d + 0.35,
+            );
+            n.setAttribute(
+              "opacity",
+              (k * (0.55 + 0.35 * Math.sin(t * 2 + i))).toFixed(3),
+            );
+          });
+      };
     },
   };
 

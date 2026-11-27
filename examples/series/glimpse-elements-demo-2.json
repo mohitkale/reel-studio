@@ -872,6 +872,622 @@
         "fadeIn": 0.3,
         "fadeOut": 0.25
       }
+    },
+    {
+      "id": "s09",
+      "slug": "photo",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "A photo can be a polaroid, a bare image, a feed post or a video."
+        },
+        {
+          "text": "It can arrive in chunks, start blurry and sharpen, or wear a pixel grid."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#1a1230"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Photo",
+            "text": "the series landscape in four frames",
+            "color": "gold",
+            "x": 160,
+            "y": 140,
+            "in": 0.2
+          },
+          {
+            "type": "photo",
+            "w": 300,
+            "seed": 5,
+            "label": "POLAROID",
+            "tag": "12.0 MB",
+            "tagColor": "gold",
+            "x": 150,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "polaroid"
+            }
+          },
+          {
+            "type": "photo",
+            "w": 300,
+            "h": 220,
+            "seed": 3,
+            "frame": "none",
+            "label": "NONE",
+            "labelColor": "cyan",
+            "glow": "cyan",
+            "x": 560,
+            "y": 290,
+            "in": {
+              "line": 0,
+              "word": "bare image"
+            }
+          },
+          {
+            "type": "photo",
+            "w": 280,
+            "h": 380,
+            "seed": 0,
+            "frame": "post",
+            "user": "ana.k",
+            "x": 970,
+            "y": 230,
+            "in": {
+              "line": 0,
+              "word": "feed post"
+            }
+          },
+          {
+            "type": "photo",
+            "w": 380,
+            "h": 240,
+            "seed": 1,
+            "frame": "video",
+            "play": true,
+            "label": "VIDEO",
+            "labelColor": "alarm",
+            "x": 1360,
+            "y": 290,
+            "in": {
+              "line": 0,
+              "word": "video"
+            }
+          },
+          {
+            "type": "photo",
+            "w": 300,
+            "seed": 5,
+            "frame": "none",
+            "chunks": 8,
+            "fill": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "chunks",
+                  "offset": 0.8
+                },
+                "to": 0.5
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "blurry"
+                },
+                "to": 0.5
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "sharpen"
+                },
+                "to": 1
+              }
+            ],
+            "x": 560,
+            "y": 620,
+            "in": {
+              "line": 1,
+              "word": "chunks",
+              "offset": -0.3
+            },
+            "label": "FILL",
+            "labelColor": "cyan"
+          },
+          {
+            "type": "photo",
+            "w": 300,
+            "seed": 4,
+            "frame": "none",
+            "blur": {
+              "line": 1,
+              "word": "sharpen"
+            },
+            "x": 970,
+            "y": 620,
+            "in": {
+              "line": 1,
+              "word": "blurry",
+              "offset": -0.3
+            },
+            "label": "BLUR",
+            "labelColor": "sun"
+          },
+          {
+            "type": "photo",
+            "w": 300,
+            "seed": 2,
+            "frame": "none",
+            "grid": true,
+            "x": 1380,
+            "y": 620,
+            "in": {
+              "line": 1,
+              "word": "pixel grid",
+              "offset": -0.3
+            },
+            "label": "GRID",
+            "labelColor": "pink"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "world",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "A world map: one faraway data center, copies in warehouses everywhere, and a viewer served from nearby."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#121a38"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "World map",
+            "text": "pins, arcs and a wave of lights",
+            "color": "cyan",
+            "x": 160,
+            "y": 140,
+            "in": 0.2
+          },
+          {
+            "type": "world-map",
+            "w": 1600,
+            "h": 620,
+            "x": 160,
+            "y": 240,
+            "in": 0.3,
+            "lights": {
+              "line": 0,
+              "word": "everywhere",
+              "offset": -0.3
+            },
+            "pins": [
+              {
+                "lon": -120,
+                "lat": 40,
+                "kind": "datacenter",
+                "label": "DATA CENTER",
+                "at": {
+                  "line": 0,
+                  "word": "data center",
+                  "offset": -0.3
+                }
+              },
+              {
+                "lon": 14,
+                "lat": 44,
+                "kind": "warehouse",
+                "at": {
+                  "line": 0,
+                  "word": "warehouses"
+                }
+              },
+              {
+                "lon": 151,
+                "lat": -34,
+                "kind": "warehouse",
+                "sign": "A",
+                "at": {
+                  "line": 0,
+                  "word": "everywhere"
+                }
+              },
+              {
+                "lon": -0.1,
+                "lat": 51.5,
+                "kind": "person",
+                "label": "VIEWER",
+                "labelDx": -60,
+                "at": {
+                  "line": 0,
+                  "word": "viewer"
+                }
+              }
+            ],
+            "arcs": [
+              {
+                "from": 0,
+                "to": 2,
+                "at": {
+                  "line": 0,
+                  "word": "faraway"
+                },
+                "out": {
+                  "line": 0,
+                  "word": "warehouses"
+                }
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "style": "near",
+                "at": {
+                  "line": 0,
+                  "word": "nearby",
+                  "offset": -0.3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "photo-icons",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Photo props: a shirt, a bike, a ticket, a tap, a jar, a bin, a camera, a pin, a suitcase and a film strip."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#151d45"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Photo icons",
+            "text": "for any badge, card or diagram box",
+            "color": "gold",
+            "x": 160,
+            "y": 140,
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "cyan",
+            "size": 30,
+            "x": 170,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "shirt"
+            }
+          },
+          {
+            "type": "text",
+            "text": "shirt",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 140,
+            "y": 456,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "shirt"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bike",
+            "color": "gold",
+            "size": 30,
+            "x": 500,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "bike"
+            }
+          },
+          {
+            "type": "text",
+            "text": "bike",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 470,
+            "y": 456,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "bike"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "ticket",
+            "color": "sun",
+            "size": 30,
+            "x": 830,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "ticket"
+            }
+          },
+          {
+            "type": "text",
+            "text": "ticket",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 800,
+            "y": 456,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "ticket"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "faucet",
+            "color": "pink",
+            "size": 30,
+            "x": 1160,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "tap"
+            }
+          },
+          {
+            "type": "text",
+            "text": "faucet",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1130,
+            "y": 456,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "tap"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "jar",
+            "color": "violet",
+            "size": 30,
+            "x": 1490,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "jar"
+            }
+          },
+          {
+            "type": "text",
+            "text": "jar",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1460,
+            "y": 456,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "jar"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "trash",
+            "color": "cyan",
+            "size": 30,
+            "x": 170,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "bin"
+            }
+          },
+          {
+            "type": "text",
+            "text": "trash",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 140,
+            "y": 736,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "bin"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "camera",
+            "color": "gold",
+            "size": 30,
+            "x": 500,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "camera"
+            }
+          },
+          {
+            "type": "text",
+            "text": "camera",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 470,
+            "y": 736,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "camera"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "pin",
+            "color": "sun",
+            "size": 30,
+            "x": 830,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "pin"
+            }
+          },
+          {
+            "type": "text",
+            "text": "pin",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 800,
+            "y": 736,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "pin"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "suitcase",
+            "color": "pink",
+            "size": 30,
+            "x": 1160,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "suitcase"
+            }
+          },
+          {
+            "type": "text",
+            "text": "suitcase",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1130,
+            "y": 736,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "suitcase"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "film",
+            "color": "violet",
+            "size": 30,
+            "x": 1490,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "film"
+            }
+          },
+          {
+            "type": "text",
+            "text": "film",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1460,
+            "y": 736,
+            "w": 180,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "film"
+            }
+          }
+        ]
+      }
     }
   ]
 }

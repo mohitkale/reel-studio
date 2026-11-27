@@ -262,7 +262,8 @@ overlaps (a stamp, a big "?") with `overlay: true`.
 `hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`, the
 devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
 `fingerprint`, `faceid`, `key`, `lock`, `mail`, `bell`, `person`, `thief`,
-`grinder`. A round icon is a
+`grinder`, and the photo props `shirt`, `bike`, `ticket`, `faucet`, `jar`,
+`trash`, `camera`, `pin`, `suitcase`, `film`. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
 icon large and centred.
@@ -282,6 +283,7 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid` |
 | Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`   |
 | Diagrams and scenes | `diagram` (boxes, links, a dashed frame, padlocks), `iceberg`, `skyline`, `people`         |
+| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs)       |
 | Paper               | `receipt`, `ticket`                                                                        |
 | Brand               | `logo`                                                                                     |
 
