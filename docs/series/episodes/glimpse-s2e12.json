@@ -6115,7 +6115,7 @@
           {
             "type": "iceberg",
             "w": 800,
-            "x": 420,
+            "x": 290,
             "y": 230,
             "labels": [],
             "in": 0.1,
@@ -6420,7 +6420,7 @@
             "style": "pill",
             "color": "alarm",
             "size": 13,
-            "x": 1450,
+            "x": 1520,
             "y": 395,
             "dot": true,
             "in": {
@@ -6437,7 +6437,7 @@
             "color": "cyan",
             "size": 13,
             "icon": "eye",
-            "x": 1450,
+            "x": 1520,
             "y": 450,
             "in": {
               "line": 2,
@@ -6453,7 +6453,7 @@
             "color": "violet",
             "size": 13,
             "icon": "eye",
-            "x": 1450,
+            "x": 1520,
             "y": 496,
             "in": {
               "line": 2,
@@ -6469,7 +6469,7 @@
             "color": "money",
             "size": 13,
             "icon": "folder",
-            "x": 1450,
+            "x": 1520,
             "y": 542,
             "in": {
               "line": 2,
@@ -6485,7 +6485,7 @@
             "color": "gold",
             "size": 13,
             "icon": "toggle",
-            "x": 1450,
+            "x": 1520,
             "y": 588,
             "in": {
               "line": 2,
@@ -6501,7 +6501,7 @@
             "color": "cyan",
             "size": 13,
             "icon": "eye",
-            "x": 1450,
+            "x": 1520,
             "y": 634,
             "in": {
               "line": 2,
@@ -6517,7 +6517,7 @@
             "color": "gold",
             "size": 13,
             "icon": "stopwatch",
-            "x": 1450,
+            "x": 1520,
             "y": 680,
             "in": {
               "line": 2,
@@ -6533,7 +6533,7 @@
             "color": "gold",
             "size": 13,
             "icon": "vault",
-            "x": 1450,
+            "x": 1520,
             "y": 726,
             "in": {
               "line": 2,
@@ -6549,7 +6549,7 @@
             "color": "money",
             "size": 13,
             "icon": "shield",
-            "x": 1450,
+            "x": 1520,
             "y": 772,
             "in": {
               "line": 2,
@@ -6565,7 +6565,7 @@
             "color": "gold",
             "size": 13,
             "icon": "globe",
-            "x": 1450,
+            "x": 1520,
             "y": 818,
             "in": {
               "line": 2,
@@ -6581,7 +6581,7 @@
             "color": "alarm",
             "size": 13,
             "icon": "shield",
-            "x": 1450,
+            "x": 1520,
             "y": 864,
             "in": {
               "line": 2,
@@ -6597,7 +6597,7 @@
             "color": "money",
             "size": 13,
             "icon": "backup",
-            "x": 1450,
+            "x": 1520,
             "y": 910,
             "in": {
               "line": 2,
