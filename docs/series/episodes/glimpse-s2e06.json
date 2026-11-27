@@ -1,0 +1,4706 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E06 · Going Global",
+    "markFrom": "s02",
+    "markTo": "s15",
+    "noCaps": ["s17"],
+    "hud": [
+      {
+        "label": "NEW MARKETS",
+        "keys": [
+          ["s02", 0],
+          ["s03", 3, 3]
+        ]
+      },
+      {
+        "label": "LANGUAGES",
+        "keys": [
+          ["s02", 1],
+          ["s04", 4, 9]
+        ]
+      }
+    ]
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "motif",
+        "scene": "s03",
+        "line": 0,
+        "offset": 2,
+        "style": "box",
+        "gain": 0.7
+      },
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 1,
+        "offset": 2,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s04",
+        "line": 2,
+        "offset": 1.5,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "braam",
+        "scene": "s07",
+        "line": 0,
+        "offset": 3,
+        "notes": [31, 43],
+        "length": 1.6,
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s09",
+        "line": 1,
+        "offset": -1,
+        "length": 5.5,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s09",
+        "line": 1,
+        "offset": 4.5,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s09",
+        "line": 2,
+        "offset": 6,
+        "style": "box",
+        "gain": 0.6
+      },
+      {
+        "type": "riser",
+        "scene": "s12",
+        "line": 0,
+        "offset": -1,
+        "toLine": 1,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s12",
+        "line": 1,
+        "offset": 5.5,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s12",
+        "line": 1,
+        "offset": 5.8,
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "type": "riser",
+        "scene": "s14",
+        "line": 1,
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s14",
+        "line": 1,
+        "offset": 2.4,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s14",
+        "line": 1,
+        "offset": 2.8,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "groove",
+        "scene": "s16",
+        "offset": 0.2,
+        "toLine": 1,
+        "level": 2,
+        "gain": 0.7
+      },
+      {
+        "type": "drone",
+        "scene": "s16",
+        "line": 1,
+        "length": 6.8,
+        "gain": 1,
+        "notes": [31],
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "type": "riser",
+        "scene": "s16",
+        "line": 1,
+        "offset": 0.3,
+        "toLine": 2,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s16",
+        "line": 2,
+        "offset": 1,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "motif",
+        "scene": "s17",
+        "offset": 0.5,
+        "style": "box",
+        "gain": 0.7
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "lines": ["3 COUNTRIES", "1 NIGHT", "EVERYTHING BROKE"],
+        "highlight": ["3 COUNTRIES"],
+        "kicker": "GLIMPSE · S2 E06",
+        "badge": "SIGN-UPS DOUBLED OVERNIGHT",
+        "expression": "shock",
+        "icon": "globe",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": { "kicker": "S2 · E06", "sub": "GOING GLOBAL" },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. Forty eight thousand rows on a public forum, a seventy two hour clock, and a very honest email."
+        },
+        {
+          "text": "And I asked you. After a breach, tell users right away, or wait for the full story?"
+        },
+        {
+          "text": "Tell them early, and update them often. Under the GDPR, the regulator clock is seventy two hours anyway. And silence always looks like hiding.",
+          "say": "Tell them early, and update them often. Under the G D P R, the regulator clock is seventy two hours anyway. And silence always looks like hiding."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "sfx": [
+        [0.5, "whoosh", 0.45],
+        [3.4, "stamp", 0.55],
+        [5.95, "pop", 0.45],
+        [7.62, "impact", 0.8],
+        [10.55, "pop", 0.4],
+        [12.45, "stamp", 0.8],
+        [14, "whoosh", 0.4],
+        [17.45, "pop", 0.45],
+        [20.9, "stamp", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 5,
+            "y": 680,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.22, "dur": 0.05 }]
+          },
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S2 · E05",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "code",
+            "x": 150,
+            "y": 210,
+            "w": 560,
+            "h": 300,
+            "file": "public paste · 2 hours ago",
+            "lines": [
+              "users_export_final(2).txt",
+              "00427  user_89****@****.com",
+              "00458  user_53****@****.net",
+              "00512  user_40****@****.com",
+              "00536  user_95****@****.com"
+            ],
+            "in": { "line": 0, "word": "Forty eight", "offset": -0.35 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "stat",
+            "value": 48112,
+            "from": 0,
+            "label": "ROWS EXPOSED",
+            "labelColor": "#ff8a96",
+            "size": 110,
+            "color": "paper",
+            "x": 150,
+            "y": 560,
+            "countDur": 1.4,
+            "in": { "line": 0, "word": "Forty eight", "offset": -0.1 },
+            "pulse": { "line": 0, "word": "public forum" },
+            "pulseColor": "#ff4d5e",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "stat",
+            "value": 72,
+            "from": 0,
+            "suffix": " H",
+            "label": "TO TELL THE REGULATOR",
+            "labelColor": "#ff8a96",
+            "size": 150,
+            "color": "alarm",
+            "x": 800,
+            "y": 230,
+            "countDur": 1,
+            "in": { "line": 0, "word": "seventy two", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "progress",
+            "x": 800,
+            "y": 480,
+            "w": 400,
+            "max": 72,
+            "value": 72,
+            "until": { "line": 0, "word": "very honest", "offset": -0.4 },
+            "limit": 72,
+            "label": "GDPR",
+            "show": "header",
+            "suffix": " H",
+            "color": "alarm",
+            "in": { "line": 0, "word": "seventy two", "offset": -0.1 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "email",
+            "x": 1280,
+            "y": 170,
+            "w": 540,
+            "h": 520,
+            "title": "NEW MESSAGE",
+            "to": "48,112 affected users",
+            "from": "The Glimpse team",
+            "subject": "What happened to your data",
+            "sections": [
+              {
+                "title": "What happened",
+                "color": "#ff4d5e",
+                "at": { "line": 0, "word": "very honest", "offset": 0 }
+              },
+              {
+                "title": "What was exposed",
+                "color": "#ff9f43",
+                "at": { "line": 0, "word": "very honest", "offset": 0.3 }
+              },
+              {
+                "title": "What we did",
+                "color": "#1f9d58",
+                "at": { "line": 0, "word": "very honest", "offset": 0.6 }
+              }
+            ],
+            "send": { "line": 0, "word": "email", "offset": 0.3 },
+            "in": { "line": 0, "word": "very honest", "offset": -0.4 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "slam",
+            "text": "HONEST",
+            "size": 90,
+            "w": 360,
+            "color": "money",
+            "rotate": -6,
+            "x": 1400,
+            "y": 720,
+            "in": { "line": 0, "word": "email", "offset": 0.4 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 130,
+            "in": { "line": 1, "word": "asked you", "offset": -0.1 },
+            "enter": "slam",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 340,
+            "w": 620,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "title": "TELL THEM NOW",
+                "sub": "before you know everything",
+                "letter": "A",
+                "color": "#d93a4a",
+                "at": { "line": 1, "word": "tell users", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "megaphone",
+            "color": "alarm",
+            "size": 22,
+            "x": 300,
+            "y": 500,
+            "in": { "line": 1, "word": "right away", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "alarm",
+            "size": 22,
+            "x": 500,
+            "y": 500,
+            "in": { "line": 1, "word": "right away", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "?",
+            "style": "circle",
+            "color": "alarm",
+            "size": 22,
+            "x": 700,
+            "y": 500,
+            "in": { "line": 1, "word": "right away", "offset": 0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "SPEAK UP · WITHIN HOURS · GAPS LEFT",
+            "font": "mono",
+            "size": 18,
+            "color": "#ff9aa4",
+            "x": 300,
+            "y": 610,
+            "in": { "line": 1, "word": "right away", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 480,
+            "in": { "line": 1, "word": "or wait", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 340,
+            "w": 620,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "title": "WAIT FOR THE FULL STORY",
+                "sub": "get it right first",
+                "letter": "B",
+                "color": "#0e9fb8",
+                "at": { "line": 1, "word": "or wait", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "eye",
+            "color": "cyan",
+            "size": 22,
+            "x": 1065,
+            "y": 500,
+            "in": { "line": 1, "word": "full story", "offset": -0.4 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "hourglass",
+            "color": "cyan",
+            "size": 22,
+            "x": 1265,
+            "y": 500,
+            "in": { "line": 1, "word": "full story", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "check",
+            "color": "cyan",
+            "size": 22,
+            "x": 1465,
+            "y": 500,
+            "in": { "line": 1, "word": "full story", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "INVESTIGATE · DAYS PASS · ALL FACTS",
+            "font": "mono",
+            "size": 18,
+            "color": "#9beeff",
+            "x": 1065,
+            "y": 610,
+            "in": { "line": 1, "word": "full story", "offset": 0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "slam",
+            "text": "TELL EARLY, UPDATE OFTEN",
+            "size": 100,
+            "w": 1500,
+            "color": "gold",
+            "rotate": -3,
+            "x": 210,
+            "y": 130,
+            "in": { "line": 2, "word": "Tell them early", "offset": -0.1 }
+          },
+          {
+            "type": "timeline",
+            "x": 260,
+            "y": 540,
+            "w": 1400,
+            "color": "money",
+            "in": { "line": 2, "word": "Tell them early", "offset": 0 },
+            "stops": [
+              { "label": "T+0", "pos": 0.04 },
+              {
+                "label": "T+1 H",
+                "pos": 0.28,
+                "at": { "line": 2, "word": "Tell them early", "offset": 0.2 }
+              },
+              {
+                "label": "T+1 DAY",
+                "pos": 0.52,
+                "at": { "line": 2, "word": "update them often", "offset": 0.1 }
+              },
+              {
+                "label": "72 H",
+                "pos": 0.73,
+                "at": { "line": 2, "word": "seventy two hours", "offset": 0 }
+              },
+              {
+                "label": "T+1 WEEK",
+                "pos": 0.94,
+                "at": { "line": 2, "word": "update them often", "offset": 0.55 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "money",
+            "size": 14,
+            "x": 600,
+            "y": 420,
+            "in": { "line": 2, "word": "Tell them early", "offset": 0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "money",
+            "size": 14,
+            "x": 920,
+            "y": 420,
+            "in": { "line": 2, "word": "update them often", "offset": 0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "money",
+            "size": 14,
+            "x": 1550,
+            "y": 420,
+            "in": { "line": 2, "word": "update them often", "offset": 0.55 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "GDPR · REGULATOR CLOCK · 72 H",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1260,
+            "y": 440,
+            "anchor": "center",
+            "dot": true,
+            "in": { "line": 2, "word": "regulator clock", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like a pilot on a bumpy flight: “Turbulence ahead. More in ten minutes.”",
+            "font": "serif",
+            "size": 36,
+            "color": "#e6e8f0",
+            "x": 260,
+            "y": 700,
+            "w": 900,
+            "in": { "line": 2, "word": "update them often", "offset": 1 },
+            "enter": "rise"
+          },
+          {
+            "type": "title",
+            "text": "SILENCE = HIDING",
+            "size": 64,
+            "color": "#c9ccd8",
+            "align": "left",
+            "x": 1180,
+            "y": 700,
+            "w": 700,
+            "strike": ["HIDING"],
+            "strikeAt": { "line": 2, "word": "hiding", "offset": -0.1 },
+            "in": { "line": 2, "word": "silence", "offset": -0.2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Then, the good kind of shock. Sign-ups doubled overnight, in Brazil, India and Germany."
+        },
+        {
+          "text": "But the buttons were cut off in German. Hindi showed up as empty boxes. And people in Brazil couldn't pay at all."
+        },
+        { "text": "So what does it really take to go global?" }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "sfx": [
+        [0.3, "whoosh", 0.45],
+        [3.08, "impact", 0.7],
+        [4.6, "pop", 0.4],
+        [6.3, "whoosh", 0.5],
+        [7.85, "stamp", 0.55],
+        [10, "pop", 0.45],
+        [12.45, "stamp", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 300,
+              "y": 600,
+              "w": 1300,
+              "h": 500,
+              "color": "#181a44",
+              "opacity": 0.6
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 9,
+            "y": 680,
+            "in": 0,
+            "moves": [
+              { "at": 0, "opacity": 0.2, "dur": 0.05 },
+              {
+                "at": { "line": 2, "offset": -0.3 },
+                "opacity": 0.1,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "bars",
+            "x": 150,
+            "y": 190,
+            "w": 980,
+            "h": 520,
+            "title": "NEW SIGN-UPS · PER DAY",
+            "titleColor": "cyan",
+            "max": 100,
+            "showValues": false,
+            "barWidth": 70,
+            "in": 0.2,
+            "out": { "line": 1, "offset": -0.2 },
+            "items": [
+              { "label": "MON", "value": 38, "color": "#3b4a8a" },
+              { "label": "TUE", "value": 41, "color": "#3b4a8a" },
+              { "label": "WED", "value": 39, "color": "#3b4a8a" },
+              { "label": "THU", "value": 42, "color": "#3b4a8a" },
+              { "label": "FRI", "value": 40, "color": "#3b4a8a" },
+              { "label": "SAT", "value": 43, "color": "#3b4a8a" },
+              { "label": "SUN", "value": 41, "color": "#3b4a8a" },
+              {
+                "label": "TODAY",
+                "value": 86,
+                "segments": [
+                  { "value": 41, "color": "#3b4a8a" },
+                  { "value": 15, "color": "money" },
+                  { "value": 15, "color": "sun" },
+                  { "value": 15, "color": "cyan" }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 11937,
+            "from": 5900,
+            "label": "SIGN-UPS TODAY",
+            "labelColor": "#ffb3d1",
+            "size": 120,
+            "color": "paper",
+            "x": 1230,
+            "y": 250,
+            "countDur": 1.2,
+            "in": { "line": 0, "word": "doubled", "offset": -0.3 },
+            "pulse": { "line": 0, "word": "overnight", "offset": 0.1 },
+            "pulseColor": "#ff5fa2",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "slam",
+            "text": "× 2",
+            "size": 150,
+            "w": 330,
+            "color": "gold",
+            "rotate": -6,
+            "x": 1300,
+            "y": 520,
+            "in": { "line": 0, "word": "doubled", "offset": 0.1 },
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "BRAZIL",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1230,
+            "y": 700,
+            "dot": true,
+            "in": { "line": 0, "word": "Brazil", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "INDIA",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "x": 1430,
+            "y": 700,
+            "dot": true,
+            "in": { "line": 0, "word": "India", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "GERMANY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1610,
+            "y": 700,
+            "dot": true,
+            "in": { "line": 0, "word": "Germany", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "phone",
+            "title": "Hallo!",
+            "label": "GERMANY",
+            "labelColor": "cyan",
+            "x": 240,
+            "y": 170,
+            "rowGap": 80,
+            "in": { "line": 1, "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.3 },
+            "items": [
+              { "text": "E-Mail" },
+              { "text": "Passwort", "color": "paper" },
+              {
+                "text": "Konto erstel…",
+                "color": "pink",
+                "at": { "line": 1, "word": "cut off", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "□□□□□!",
+            "label": "INDIA",
+            "labelColor": "sun",
+            "x": 800,
+            "y": 170,
+            "rowGap": 80,
+            "in": { "line": 1, "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.3 },
+            "items": [
+              { "text": "□□□□" },
+              { "text": "□□□□□", "color": "paper" },
+              {
+                "text": "□□□□ □□□□□",
+                "color": "pink",
+                "at": { "line": 1, "word": "empty boxes", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "Glimpse Plus",
+            "label": "BRAZIL",
+            "labelColor": "money",
+            "x": 1360,
+            "y": 170,
+            "rowGap": 80,
+            "in": { "line": 1, "offset": 0.1 },
+            "out": { "line": 2, "offset": -0.3 },
+            "items": [
+              { "text": "$9.99 / month" },
+              { "text": "Card only", "color": "paper" },
+              {
+                "text": "Pay $9.99",
+                "color": "pink",
+                "at": { "line": 1, "word": "pay at all", "offset": -0.4 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "TEXT CUT OFF",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 340,
+            "y": 835,
+            "anchor": "center",
+            "icon": "update",
+            "in": { "line": 1, "word": "cut off", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "EMPTY BOXES",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 900,
+            "y": 835,
+            "anchor": "center",
+            "in": { "line": 1, "word": "empty boxes", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "CAN'T PAY",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 1460,
+            "y": 835,
+            "anchor": "center",
+            "in": { "line": 1, "word": "pay at all", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.3 }
+          },
+          {
+            "type": "text",
+            "text": "So what does it really take to go global?",
+            "font": "serif",
+            "size": 76,
+            "color": "#e6e8f0",
+            "x": 960,
+            "y": 440,
+            "anchor": "center",
+            "w": 1500,
+            "align": "center",
+            "in": { "line": 2, "offset": -0.1 },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "BRAZIL",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 640,
+            "y": 640,
+            "dot": true,
+            "in": { "line": 2, "word": "go global", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "INDIA",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "x": 880,
+            "y": 640,
+            "dot": true,
+            "in": { "line": 2, "word": "go global", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "GERMANY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1090,
+            "y": 640,
+            "dot": true,
+            "in": { "line": 2, "word": "go global", "offset": 0 },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "i18n",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "First, translation isn't just swapping words." },
+        {
+          "text": "There are two jobs. Internationalisation means building the app so any text, date or currency can change. Localisation is the actual Portuguese, Hindi and German."
+        },
+        {
+          "text": "It's like building a house with universal sockets first. Then every country can plug in its own appliances."
+        }
+      ],
+      "mood": { "level": 1, "progression": "warm", "pad": 0.55 },
+      "sfx": [
+        [0.4, "whoosh", 0.45],
+        [2.15, "stamp", 0.75],
+        [4.55, "pop", 0.5],
+        [10.2, "pop", 0.5],
+        [12.2, "pop", 0.35],
+        [14.6, "whoosh", 0.45],
+        [16.25, "pop", 0.4],
+        [18.1, "whoosh", 0.55]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 0,
+              "w": 1100,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 11,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.18, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "WORD-FOR-WORD DICTIONARY",
+            "color": "#9aa3b8",
+            "x": 300,
+            "y": 150,
+            "in": 0.3,
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": 0.5,
+            "out": { "line": 1, "offset": -0.1 },
+            "nodes": [
+              {
+                "id": "a",
+                "text": "Hello",
+                "x": 300,
+                "y": 220,
+                "w": 300,
+                "h": 90,
+                "size": 54,
+                "display": true,
+                "at": 0.5
+              },
+              {
+                "id": "a2",
+                "text": "Olá",
+                "x": 800,
+                "y": 220,
+                "w": 360,
+                "h": 90,
+                "size": 54,
+                "display": true,
+                "color": "money",
+                "at": 0.7
+              },
+              {
+                "id": "b",
+                "text": "Hello",
+                "x": 300,
+                "y": 350,
+                "w": 300,
+                "h": 90,
+                "size": 54,
+                "display": true,
+                "at": 0.9
+              },
+              {
+                "id": "b2",
+                "text": "नमस्ते",
+                "x": 800,
+                "y": 350,
+                "w": 360,
+                "h": 90,
+                "size": 54,
+                "display": true,
+                "color": "sun",
+                "at": 1.1
+              },
+              {
+                "id": "c",
+                "text": "Create account",
+                "x": 300,
+                "y": 480,
+                "w": 300,
+                "h": 90,
+                "size": 40,
+                "display": true,
+                "at": 1.3
+              },
+              {
+                "id": "c2",
+                "text": "Konto erstellen",
+                "x": 800,
+                "y": 480,
+                "w": 360,
+                "h": 90,
+                "size": 40,
+                "display": true,
+                "color": "cyan",
+                "at": 1.5
+              }
+            ],
+            "links": [
+              { "from": "a", "to": "a2", "route": "side", "at": 0.7 },
+              { "from": "b", "to": "b2", "route": "side", "at": 1.1 },
+              { "from": "c", "to": "c2", "route": "side", "at": 1.5 }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "X",
+            "size": 300,
+            "w": 380,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1280,
+            "y": 260,
+            "in": { "line": 0, "word": "swapping", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "NOT JUST SWAPPING WORDS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 730,
+            "y": 680,
+            "anchor": "center",
+            "in": { "line": 0, "word": "swapping", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "kicker",
+            "label": "TWO JOBS",
+            "color": "#9aa3b8",
+            "x": 160,
+            "y": 124,
+            "in": { "line": 1, "word": "two jobs", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 190,
+            "w": 780,
+            "h": 480,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "kicker": "JOB 1 · ENGINEERS",
+                "title": "INTERNATIONALISATION",
+                "tag": "i18n",
+                "sub": "Any text, date or currency can change",
+                "bullets": [
+                  "label = t(\"signup.cta\")",
+                  "date  = show(day, locale)",
+                  "price = money(9.99, locale)"
+                ],
+                "color": "cyan",
+                "at": {
+                  "line": 1,
+                  "word": "Internationalisation",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 980,
+            "y": 190,
+            "w": 780,
+            "h": 480,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "kicker": "JOB 2 · PER MARKET",
+                "title": "LOCALISATION",
+                "tag": "l10n",
+                "sub": "The actual words, for each place",
+                "bullets": [
+                  "Create account",
+                  "Criar conta · खाता बनाएँ",
+                  "Konto erstellen"
+                ],
+                "color": "gold",
+                "at": { "line": 1, "word": "Localisation", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Like a form with blanks, not a printed page",
+            "font": "serif",
+            "size": 36,
+            "color": "#e6e8f0",
+            "x": 160,
+            "y": 740,
+            "w": 780,
+            "in": { "line": 1, "word": "change", "offset": 0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "Like filling in the blanks",
+            "font": "serif",
+            "size": 36,
+            "color": "#e6e8f0",
+            "x": 980,
+            "y": 740,
+            "w": 780,
+            "in": { "line": 1, "word": "German", "offset": 0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "kicker",
+            "label": "LIKE A HOUSE WITH UNIVERSAL SOCKETS",
+            "color": "gold",
+            "x": 160,
+            "y": 150,
+            "in": { "line": 2, "word": "like building", "offset": -0.1 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 2, "word": "universal sockets", "offset": -0.2 },
+            "nodes": [
+              {
+                "id": "s",
+                "text": "SOCKET · i18n",
+                "sub": "build it once",
+                "x": 560,
+                "y": 250,
+                "w": 800,
+                "h": 120,
+                "size": 38,
+                "color": "gold",
+                "at": { "line": 2, "word": "universal sockets", "offset": -0.1 }
+              },
+              {
+                "id": "p1",
+                "text": "BRAZIL",
+                "x": 260,
+                "y": 520,
+                "w": 320,
+                "h": 100,
+                "size": 34,
+                "color": "money",
+                "icon": "plate",
+                "at": { "line": 2, "word": "every country", "offset": 0 }
+              },
+              {
+                "id": "p2",
+                "text": "INDIA",
+                "x": 800,
+                "y": 520,
+                "w": 320,
+                "h": 100,
+                "size": 34,
+                "color": "sun",
+                "icon": "plate",
+                "at": { "line": 2, "word": "every country", "offset": 0.2 }
+              },
+              {
+                "id": "p3",
+                "text": "GERMANY",
+                "x": 1340,
+                "y": 520,
+                "w": 320,
+                "h": 100,
+                "size": 34,
+                "color": "cyan",
+                "icon": "plate",
+                "at": { "line": 2, "word": "every country", "offset": 0.4 }
+              }
+            ],
+            "links": [
+              {
+                "from": "s",
+                "to": "p1",
+                "at": { "line": 2, "word": "plug in", "offset": -0.1 },
+                "packets": [
+                  {
+                    "at": { "line": 2, "word": "plug in", "offset": 0.1 },
+                    "color": "money"
+                  }
+                ]
+              },
+              {
+                "from": "s",
+                "to": "p2",
+                "at": { "line": 2, "word": "plug in", "offset": 0 },
+                "packets": [
+                  {
+                    "at": { "line": 2, "word": "plug in", "offset": 0.2 },
+                    "color": "sun"
+                  }
+                ]
+              },
+              {
+                "from": "s",
+                "to": "p3",
+                "at": { "line": 2, "word": "plug in", "offset": 0.1 },
+                "packets": [
+                  {
+                    "at": { "line": 2, "word": "plug in", "offset": 0.3 },
+                    "color": "cyan"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "PLUG = l10n · one per country",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 740,
+            "anchor": "center",
+            "in": { "line": 2, "word": "appliances", "offset": -0.2 },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "longer",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "And languages don't fit the same boxes." },
+        {
+          "text": "German is often about a third longer than English, so a neat little button suddenly overflows. Plurals change. Dates flip around. Even numbers use different commas."
+        },
+        {
+          "text": "And some languages, like Urdu, spoken by millions of people in India, are written right to left. So the whole screen has to mirror, like reading a book from the back."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [3.12, "type", 0.4, 0.6],
+        [8.07, "pop", 0.6],
+        [10.03, "flip", 0.4],
+        [12.41, "pop", 0.35],
+        [15.5, "pop", 0.4],
+        [19.96, "whoosh", 0.6],
+        [21.6, "flip", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 0,
+              "w": 1100,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 12,
+            "y": 760,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.14, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "ONE BUTTON · SAME BOX",
+            "color": "#9aa3b8",
+            "x": 240,
+            "y": 130,
+            "in": 0.3,
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "Si",
+            "style": "cta",
+            "size": 56,
+            "x": 330,
+            "y": 170,
+            "in": 0.4,
+            "enter": "pop",
+            "out": { "line": 1, "word": "German", "offset": -0.15 }
+          },
+          {
+            "type": "badge",
+            "text": "Registrieren",
+            "style": "cta",
+            "size": 56,
+            "x": 330,
+            "y": 170,
+            "in": { "line": 1, "word": "German", "offset": -0.05 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "progress",
+            "x": 240,
+            "y": 330,
+            "w": 1000,
+            "h": 50,
+            "max": 150,
+            "value": 100,
+            "from": 0,
+            "until": 1.2,
+            "limit": 100,
+            "steps": [
+              {
+                "at": { "line": 1, "word": "third longer", "offset": -0.4 },
+                "value": 134,
+                "dur": 0.8
+              }
+            ],
+            "marks": [{ "value": 100, "label": "THE BOX", "top": true }],
+            "label": "BUTTON WIDTH · ENGLISH vs GERMAN",
+            "show": "none",
+            "color": "cyan",
+            "in": 0.6,
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "German: often a third longer",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1290,
+            "y": 340,
+            "in": { "line": 1, "word": "third longer", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "OVERFLOWS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1290,
+            "y": 270,
+            "in": { "line": 1, "word": "overflows", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 240,
+            "y": 520,
+            "w": 480,
+            "h": 220,
+            "gap": 30,
+            "cols": 3,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "kicker": "PLURAL FORMS",
+                "title": "PLURALS",
+                "sub": "1 photo · 2 photos",
+                "color": "gold",
+                "at": { "line": 1, "word": "Plurals", "offset": -0.2 }
+              },
+              {
+                "kicker": "DATE ORDER",
+                "title": "DATES",
+                "sub": "04/03 or 03/04?",
+                "color": "sun",
+                "at": { "line": 1, "word": "Dates", "offset": -0.2 }
+              },
+              {
+                "kicker": "COMMAS",
+                "title": "NUMBERS",
+                "sub": "1,234.56 vs 1.234,56",
+                "color": "cyan",
+                "at": { "line": 1, "word": "numbers", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "Welcome",
+            "label": "ENGLISH",
+            "labelColor": "paper",
+            "x": 300,
+            "y": 190,
+            "rowGap": 80,
+            "in": { "line": 2, "word": "Urdu", "offset": -0.3 },
+            "items": [
+              { "text": "Ayesha" },
+              { "text": "Hello, welcome!", "color": "paper" }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Urdu · spoken by millions in India",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "x": 640,
+            "y": 270,
+            "in": { "line": 2, "word": "Urdu", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "phone",
+            "title": "خوش آمدید",
+            "label": "URDU · RIGHT TO LEFT",
+            "labelColor": "sun",
+            "x": 1270,
+            "y": 190,
+            "rowGap": 80,
+            "in": { "line": 2, "word": "right to left", "offset": -0.2 },
+            "items": [
+              { "text": "عائشہ" },
+              { "text": "خوش آمدید", "color": "paper" }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "THE WHOLE SCREEN MIRRORS",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 700,
+            "y": 480,
+            "in": { "line": 2, "word": "mirror", "offset": -0.2 },
+            "enter": "pop",
+            "icon": "update"
+          },
+          {
+            "type": "text",
+            "text": "like reading a book from the back",
+            "font": "serif",
+            "size": 44,
+            "color": "#ffd58a",
+            "x": 960,
+            "y": 800,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 2, "word": "like reading", "offset": -0.1 },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "fonts",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Those empty boxes in Hindi? That's a font with no Devanagari letters in it. Developers call them tofu.",
+          "say": "Those empty boxes in Hindi? That's a font with no Devanagari letters in it. Developers call them tofu."
+        },
+        {
+          "text": "The fix is a font family that covers every script you support, and text stored as Unicode, so every letter in the world has its own code."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "sfx": [
+        [0.9, "pop", 0.45],
+        [6.55, "pop", 0.5],
+        [10.75, "bell", 0.4],
+        [12.35, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": -100,
+              "y": 100,
+              "w": 1100,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 13,
+            "y": 740,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "phone",
+            "title": "□□□□!",
+            "label": "INDIA",
+            "labelColor": "sun",
+            "x": 120,
+            "y": 170,
+            "rowGap": 80,
+            "in": 0.3,
+            "out": { "line": 1, "word": "font family", "offset": -0.4 },
+            "items": [
+              { "text": "□□□□" },
+              { "text": "□□□□□", "color": "paper" },
+              { "text": "□□□□ □□□□□", "color": "pink" }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "नमस्ते!",
+            "label": "INDIA",
+            "labelColor": "sun",
+            "x": 120,
+            "y": 170,
+            "rowGap": 80,
+            "in": { "line": 1, "word": "font family", "offset": -0.2 },
+            "items": [
+              { "text": "ईमेल" },
+              { "text": "पासवर्ड", "color": "paper" },
+              { "text": "खाता बनाएँ", "color": "money" }
+            ]
+          },
+          {
+            "type": "code",
+            "x": 620,
+            "y": 180,
+            "w": 780,
+            "h": 330,
+            "file": "FONT FILE · GlimpseSans.ttf",
+            "lines": [
+              "a font = a box of letter stamps",
+              "",
+              "LATIN       A  B  C  D  E  F  …",
+              "DEVANAGARI  (nothing here)",
+              "ARABIC      (nothing here)"
+            ],
+            "status": {
+              "text": "NO DEVANAGARI GLYPHS",
+              "at": { "line": 0, "word": "a font", "offset": 0 },
+              "color": "alarm"
+            },
+            "in": { "line": 0, "word": "Those empty boxes", "offset": -0.2 },
+            "out": { "line": 1, "word": "font family", "offset": -0.4 }
+          },
+          {
+            "type": "title",
+            "text": "TOFU",
+            "size": 150,
+            "color": "paper",
+            "x": 1450,
+            "y": 240,
+            "w": 400,
+            "in": { "line": 0, "word": "tofu", "offset": -0.2 },
+            "enter": "slam",
+            "out": { "line": 1, "word": "font family", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "Devanagari = the script Hindi is written in",
+            "style": "pill",
+            "color": "sun",
+            "size": 20,
+            "x": 620,
+            "y": 600,
+            "in": { "line": 0, "word": "Devanagari", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "font family", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "FONT FAMILY · one family, every script you support",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 620,
+            "y": 150,
+            "in": { "line": 1, "word": "font family", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "cards",
+            "x": 620,
+            "y": 220,
+            "w": 360,
+            "h": 300,
+            "gap": 30,
+            "cols": 3,
+            "titleColor": "paper",
+            "letterSize": 100,
+            "items": [
+              {
+                "title": "LATIN",
+                "sub": "Aa",
+                "letter": "Aa",
+                "color": "money",
+                "at": { "line": 1, "word": "every script", "offset": -0.2 }
+              },
+              {
+                "title": "DEVANAGARI",
+                "sub": "अ",
+                "letter": "अ",
+                "color": "money",
+                "at": { "line": 1, "word": "every script", "offset": 0 }
+              },
+              {
+                "title": "ARABIC SCRIPT",
+                "sub": "ع",
+                "letter": "ع",
+                "color": "money",
+                "at": { "line": 1, "word": "you support", "offset": -0.1 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "UNICODE · EVERY LETTER HAS ITS OWN CODE",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 620,
+            "y": 590,
+            "in": { "line": 1, "word": "Unicode", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 620,
+            "y": 660,
+            "w": 270,
+            "h": 160,
+            "gap": 24,
+            "cols": 4,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "A",
+                "sub": "U+0041",
+                "color": "cyan",
+                "at": { "line": 1, "word": "every letter", "offset": 0 }
+              },
+              {
+                "title": "न",
+                "sub": "U+0928",
+                "color": "cyan",
+                "at": { "line": 1, "word": "every letter", "offset": 0.15 }
+              },
+              {
+                "title": "स",
+                "sub": "U+0938",
+                "color": "cyan",
+                "at": { "line": 1, "word": "every letter", "offset": 0.3 }
+              },
+              {
+                "title": "ع",
+                "sub": "U+0639",
+                "color": "cyan",
+                "at": { "line": 1, "word": "own code", "offset": -0.3 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "timezones",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Then came the time zone bug. Posts scheduled for midnight were going out in the middle of the afternoon."
+        },
+        {
+          "text": "India runs five and a half hours ahead of universal time. Not five, not six. Five and a half. Brazil spans several zones. Germany moves its clocks twice a year."
+        },
+        {
+          "text": "The rule every global app learns the hard way. Store every time in one universal clock, and only convert it when you show it to a person."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [4.3, "notif", 0.7],
+        [6, "whoosh", 0.4],
+        [10.9, "pop", 0.4],
+        [17.32, "stamp", 0.85],
+        [22.05, "whoosh", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": -100,
+              "w": 1000,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.07
+            }
+          ],
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 14,
+            "y": 720,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.14, "dur": 0.05 }]
+          },
+          {
+            "type": "photo",
+            "frame": "post",
+            "user": "priya.travels",
+            "seed": 5,
+            "w": 310,
+            "h": 340,
+            "x": 150,
+            "y": 190,
+            "in": 0.3,
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "Midnight ✨",
+            "font": "sans",
+            "size": 36,
+            "color": "paper",
+            "x": 150,
+            "y": 560,
+            "in": { "line": 0, "word": "scheduled", "offset": -0.2 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "SCHEDULED · 12:00 AM",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 150,
+            "y": 640,
+            "icon": "moon",
+            "in": { "line": 0, "word": "scheduled", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "clock",
+            "size": 340,
+            "color": "alarm",
+            "from": "12:00",
+            "x": 620,
+            "y": 200,
+            "in": { "line": 0, "word": "Posts", "offset": -0.2 },
+            "steps": [
+              {
+                "at": { "line": 0, "word": "going out", "offset": 0 },
+                "time": "3:30",
+                "dur": 1.6
+              }
+            ],
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "WENT OUT · 3:30 PM",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 1000,
+            "y": 360,
+            "icon": "clock",
+            "in": { "line": 0, "word": "afternoon", "offset": -0.3 },
+            "enter": "slam",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "UTC · UNIVERSAL TIME · THE WORLD'S REFERENCE",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1100,
+            "y": 126,
+            "in": { "line": 1, "word": "universal time", "offset": -0.3 },
+            "enter": "left",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "same moment · a different clock on every wall",
+            "font": "hand",
+            "size": 36,
+            "color": "#ffc857",
+            "x": 160,
+            "y": 126,
+            "in": 0.5,
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "title",
+            "text": "UTC+5:30",
+            "size": 150,
+            "color": "paper",
+            "x": 160,
+            "y": 230,
+            "w": 800,
+            "align": "left",
+            "highlight": [":30"],
+            "accent": "gold",
+            "kicker": "INDIA",
+            "kickerColor": "sun",
+            "in": { "line": 1, "word": "India", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "five and a half hours ahead",
+            "font": "sans",
+            "size": 30,
+            "color": "#c9ccd8",
+            "x": 160,
+            "y": 480,
+            "in": { "line": 1, "word": "five and a half", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "clock",
+            "size": 280,
+            "color": "sun",
+            "from": "12:00",
+            "x": 160,
+            "y": 540,
+            "in": { "line": 1, "word": "five and a half", "offset": -0.2 },
+            "steps": [
+              {
+                "at": { "line": 1, "word": "Five and a half", "offset": -0.1 },
+                "time": "5:30",
+                "dur": 1.4
+              }
+            ],
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "+5  X",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 540,
+            "y": 600,
+            "in": { "line": 1, "word": "Not five", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "+6  X",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 540,
+            "y": 680,
+            "in": { "line": 1, "word": "not six", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "+5:30",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "x": 540,
+            "y": 760,
+            "icon": "check",
+            "in": { "line": 1, "word": "Five and a half.", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 },
+            "pulse": { "line": 1, "word": "Five and a half.", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "HALF AN HOUR OFF",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 160,
+            "y": 850,
+            "in": { "line": 1, "word": "Five and a half.", "offset": 0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "BRAZIL · SEVERAL ZONES",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1000,
+            "y": 330,
+            "icon": "globe",
+            "in": { "line": 1, "word": "Brazil", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "GERMANY · CLOCKS CHANGE TWICE A YEAR",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1000,
+            "y": 430,
+            "icon": "calendar",
+            "in": { "line": 1, "word": "Germany", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "THE RULE EVERY GLOBAL APP LEARNS",
+            "font": "mono",
+            "size": 22,
+            "color": "#9aa3b8",
+            "x": 160,
+            "y": 130,
+            "in": { "line": 2, "offset": 0 }
+          },
+          {
+            "type": "slam",
+            "text": "STORE UTC · SHOW LOCAL",
+            "size": 100,
+            "w": 1000,
+            "color": "money",
+            "rotate": -2,
+            "x": 160,
+            "y": 190,
+            "in": { "line": 2, "word": "Store every time", "offset": -0.2 }
+          },
+          {
+            "type": "clock",
+            "size": 330,
+            "color": "cyan",
+            "label": "UTC",
+            "ring": true,
+            "from": "6:30",
+            "x": 300,
+            "y": 440,
+            "in": { "line": 2, "word": "one universal clock", "offset": -0.3 },
+            "steps": [
+              {
+                "at": { "line": 2, "word": "universal clock", "offset": 0 },
+                "time": "6:30",
+                "dur": 0.2
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 2, "word": "universal clock", "offset": 0.1 },
+            "nodes": [
+              {
+                "id": "d",
+                "text": "18:30 UTC",
+                "sub": "STORED ONCE",
+                "x": 860,
+                "y": 480,
+                "w": 240,
+                "h": 200,
+                "shape": "cylinder",
+                "color": "cyan",
+                "size": 28
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like one master clock at the station",
+            "font": "hand",
+            "size": 36,
+            "color": "#ffc857",
+            "x": 1180,
+            "y": 520,
+            "w": 600,
+            "in": { "line": 2, "word": "universal clock", "offset": 0.5 }
+          },
+          {
+            "type": "badge",
+            "text": "SHOWN LOCAL · only when a person looks",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1180,
+            "y": 640,
+            "icon": "person",
+            "in": { "line": 2, "word": "only convert", "offset": -0.2 },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "network",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And then the phones themselves. Many new users had cheaper phones, with little storage, on slow or patchy networks."
+        },
+        {
+          "text": "A feed full of high resolution video simply stalled. So Glimpse learned to send smaller images first, load less at once, and keep the app tiny."
+        },
+        {
+          "text": "Build only for the newest phone on the fastest network, and you've built it for a small slice of the world."
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.55 },
+      "sfx": [
+        [3.35, "pop", 0.45],
+        [10.05, "pop", 0.4],
+        [12.2, "pop", 0.4],
+        [14.9, "whoosh", 0.55],
+        [20.7, "bell", 0.35]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1100,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 15,
+            "y": 740,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "THE NEW USERS · THE PHONES THEMSELVES",
+            "color": "#9aa3b8",
+            "x": 600,
+            "y": 130,
+            "in": 0.3,
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "glitch": true,
+            "scale": 1.25,
+            "x": 150,
+            "y": 150,
+            "in": 0.3,
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "CHEAP PHONES",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "icon": "android",
+            "x": 600,
+            "y": 220,
+            "in": { "line": 0, "word": "cheaper phones", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "LITTLE STORAGE",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "icon": "box",
+            "x": 600,
+            "y": 320,
+            "in": { "line": 0, "word": "little storage", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "SLOW · PATCHY · 3G",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "icon": "stream",
+            "x": 600,
+            "y": 420,
+            "in": { "line": 0, "word": "slow or patchy", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "STALLED · 0%",
+            "style": "pill",
+            "color": "alarm",
+            "size": 26,
+            "x": 640,
+            "y": 250,
+            "in": { "line": 1, "word": "stalled", "offset": -0.3 },
+            "enter": "slam",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "photo",
+            "frame": "video",
+            "w": 300,
+            "h": 220,
+            "seed": 1,
+            "label": "HD VIDEO · 40 MB",
+            "labelColor": "#9aa3b8",
+            "play": true,
+            "x": 640,
+            "y": 340,
+            "in": { "line": 1, "word": "high resolution", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "SMALLER IMAGES FIRST",
+            "font": "display",
+            "size": 52,
+            "color": "paper",
+            "x": 960,
+            "y": 190,
+            "in": { "line": 1, "word": "smaller images", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "photo",
+            "frame": "polaroid",
+            "w": 240,
+            "h": 180,
+            "seed": 1,
+            "tag": "PREVIEW · 8 KB",
+            "tagColor": "money",
+            "tagAt": { "line": 1, "word": "smaller images", "offset": 0.2 },
+            "blur": { "line": 1, "word": "smaller images", "offset": 0.3 },
+            "x": 960,
+            "y": 250,
+            "in": { "line": 1, "word": "smaller images", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "a quick sketch before the painting",
+            "font": "hand",
+            "size": 32,
+            "color": "#ffc857",
+            "x": 1240,
+            "y": 290,
+            "w": 560,
+            "in": { "line": 1, "word": "smaller images", "offset": 0.4 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "LOAD LESS AT ONCE",
+            "font": "display",
+            "size": 52,
+            "color": "paper",
+            "x": 960,
+            "y": 520,
+            "in": { "line": 1, "word": "load less", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "one plate at a time, not the buffet",
+            "font": "hand",
+            "size": 32,
+            "color": "#ffc857",
+            "x": 960,
+            "y": 590,
+            "w": 800,
+            "in": { "line": 1, "word": "load less", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "KEEP THE APP TINY",
+            "font": "display",
+            "size": 52,
+            "color": "paper",
+            "x": 960,
+            "y": 690,
+            "in": { "line": 1, "word": "keep the app tiny", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "~2 MB, NOT ~30",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1340,
+            "y": 700,
+            "icon": "box",
+            "in": { "line": 1, "word": "keep the app tiny", "offset": 0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "dots",
+            "x": 700,
+            "y": 200,
+            "count": 340,
+            "cols": 34,
+            "size": 20,
+            "gap": 12,
+            "fill": 1,
+            "until": { "line": 2, "word": "newest phone", "offset": 0.4 },
+            "colors": [
+              { "share": 0.05, "color": "gold" },
+              { "share": 0.95, "color": "#3a4256" }
+            ],
+            "scatter": false,
+            "in": { "line": 2, "word": "Build only", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "NEWEST PHONE · FASTEST NETWORK",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 160,
+            "y": 330,
+            "in": { "line": 2, "word": "newest phone", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "text",
+            "text": "EVERYONE ELSE · BUDGET PHONES · SLOW NETWORKS",
+            "font": "mono",
+            "size": 20,
+            "color": "#9aa3b8",
+            "x": 700,
+            "y": 150,
+            "in": { "line": 2, "word": "small slice", "offset": -0.5 }
+          },
+          {
+            "type": "text",
+            "text": "…a small slice of the world",
+            "font": "serif",
+            "size": 60,
+            "color": "#ffd58a",
+            "x": 700,
+            "y": 700,
+            "w": 1100,
+            "in": { "line": 2, "word": "small slice", "offset": -0.2 },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "payments",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "But the biggest surprise was money. In many countries, cards are not how most people pay."
+        },
+        {
+          "text": "In India, people scan a code and pay with UPI. By late 2025, it handled more than twenty billion payments a month.",
+          "say": "In India, people scan a code and pay with U P I. By late twenty twenty five, it handled more than twenty billion payments a month."
+        },
+        {
+          "text": "In Brazil, it's Pix, launched by the country's central bank in 2020, and now used by most adults. A checkout with only a card box was turning Brazilians away.",
+          "say": "In Brazil, it's Pix, launched by the country's central bank in twenty twenty, and now used by most adults. A checkout with only a card box was turning Brazilians away."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "sfx": [
+        [3.85, "stamp", 0.6],
+        [8.4, "pop", 0.45],
+        [11.33, "cash", 0.8],
+        [14.85, "pop", 0.4],
+        [17.9, "pop", 0.4],
+        [20.3, "whoosh", 0.4],
+        [23.75, "bell", 0.6]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.09
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 16,
+            "y": 740,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "browser",
+            "x": 150,
+            "y": 150,
+            "w": 640,
+            "h": 420,
+            "url": "glimpse.app/plus",
+            "icon": "pay",
+            "title": "Glimpse Plus",
+            "input": "Card number",
+            "button": "Pay",
+            "in": 0.3,
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "THAT'S IT · NO OTHER WAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 18,
+            "x": 160,
+            "y": 610,
+            "in": { "line": 0, "word": "not how", "offset": -0.1 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "kicker",
+            "label": "THE BIGGEST SURPRISE",
+            "color": "gold",
+            "x": 880,
+            "y": 150,
+            "in": { "line": 0, "offset": 0.2 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "slam",
+            "text": "MONEY.",
+            "size": 190,
+            "w": 700,
+            "color": "gold",
+            "rotate": 0,
+            "x": 880,
+            "y": 190,
+            "in": { "line": 0, "word": "money", "offset": -0.2 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "qr",
+            "size": 330,
+            "seed": 7,
+            "scan": { "line": 1, "word": "scan a code", "offset": 0 },
+            "x": 170,
+            "y": 180,
+            "in": { "line": 1, "word": "scan a code", "offset": -0.4 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "INDIA",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "dot": true,
+            "x": 600,
+            "y": 190,
+            "in": { "line": 1, "word": "In India", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "UPI",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 760,
+            "y": 186,
+            "in": { "line": 1, "word": "UPI", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "like texting money: scan, tap, done",
+            "font": "hand",
+            "size": 36,
+            "color": "#ffc857",
+            "x": 600,
+            "y": 260,
+            "w": 800,
+            "in": { "line": 1, "word": "UPI", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "BY LATE 2025 · MORE THAN",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "x": 600,
+            "y": 400,
+            "in": { "line": 1, "word": "late 2025", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "stat",
+            "value": 20,
+            "from": 0,
+            "suffix": " BILLION",
+            "size": 190,
+            "color": "gold",
+            "x": 600,
+            "y": 480,
+            "countDur": 1.6,
+            "align": "left",
+            "in": { "line": 1, "word": "twenty billion", "offset": -0.5 },
+            "pulse": { "line": 1, "word": "month", "offset": 0.1 },
+            "pulseColor": "#ffc857",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "PAYMENTS A MONTH · ABOUT A SECOND EACH",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "icon": "check",
+            "x": 600,
+            "y": 700,
+            "in": { "line": 1, "word": "a month", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "BRAZIL",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "dot": true,
+            "x": 160,
+            "y": 140,
+            "in": { "line": 2, "word": "In Brazil", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "Pix",
+            "style": "pill",
+            "color": "paper",
+            "size": 26,
+            "x": 330,
+            "y": 136,
+            "in": { "line": 2, "word": "Pix", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bank",
+            "color": "gold",
+            "size": 40,
+            "x": 170,
+            "y": 250,
+            "in": { "line": 2, "word": "central bank", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "BUILT BY THE CENTRAL BANK",
+            "font": "mono",
+            "size": 22,
+            "color": "#ffd58a",
+            "x": 170,
+            "y": 440,
+            "in": { "line": 2, "word": "central bank", "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "LAUNCHED 2020",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "x": 560,
+            "y": 300,
+            "in": { "line": 2, "word": "2020", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "like handing over cash, but by phone",
+            "font": "hand",
+            "size": 36,
+            "color": "#ffc857",
+            "x": 160,
+            "y": 520,
+            "w": 800,
+            "in": { "line": 2, "word": "now used", "offset": -0.2 }
+          },
+          {
+            "type": "browser",
+            "x": 1000,
+            "y": 200,
+            "w": 640,
+            "h": 420,
+            "url": "glimpse.app/plus",
+            "icon": "pay",
+            "title": "Glimpse Plus",
+            "input": "Card number",
+            "button": "Pay",
+            "in": { "line": 2, "word": "only a card box", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "TURNED AWAY",
+            "style": "pill",
+            "color": "alarm",
+            "size": 32,
+            "icon": "gate",
+            "x": 1240,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "turning Brazilians away",
+              "offset": -0.4
+            },
+            "enter": "slam",
+            "rotate": -4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "residency",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "Then the lawyers arrived, with maps." },
+        {
+          "text": "India's central bank requires payment data to be stored in India. Europe's rules say personal data can only leave with proper safeguards in place."
+        },
+        {
+          "text": "It's called data residency. Where your data physically lives suddenly matters, so one global database turns into several local ones."
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.6 },
+      "sfx": [
+        [1, "whoosh", 0.4],
+        [5.95, "stamp", 0.6],
+        [10.2, "pop", 0.4],
+        [12.7, "pop", 0.4],
+        [17.95, "whoosh", 0.6]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 0,
+              "w": 1100,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 17,
+            "y": 740,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "world-map",
+            "w": 1500,
+            "h": 640,
+            "x": 210,
+            "y": 180,
+            "color": "violet",
+            "in": 0.2,
+            "out": { "line": 1, "offset": -0.1 },
+            "pins": [
+              {
+                "lon": -47,
+                "lat": -15,
+                "kind": "person",
+                "label": "BRAZIL",
+                "labelColor": "money",
+                "color": "money",
+                "at": { "line": 0, "word": "lawyers", "offset": 0 }
+              },
+              {
+                "lon": 78,
+                "lat": 21,
+                "kind": "person",
+                "label": "INDIA",
+                "labelColor": "sun",
+                "color": "sun",
+                "at": { "line": 0, "word": "lawyers", "offset": 0.2 }
+              },
+              {
+                "lon": 10,
+                "lat": 51,
+                "kind": "person",
+                "label": "EUROPE",
+                "labelColor": "cyan",
+                "color": "cyan",
+                "at": { "line": 0, "word": "lawyers", "offset": 0.4 }
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "THEN THE LAWYERS ARRIVED, WITH MAPS",
+            "size": 70,
+            "color": "paper",
+            "x": 0,
+            "y": 130,
+            "in": { "line": 0, "offset": 0.1 },
+            "out": { "line": 1, "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 210,
+            "w": 760,
+            "h": 460,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "kicker": "INDIA · RBI · 2018",
+                "title": "PAYMENT DATA STORED IN INDIA",
+                "sub": "locked · inside India",
+                "icon": "lock",
+                "color": "sun",
+                "at": {
+                  "line": 1,
+                  "word": "India's central bank",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1000,
+            "y": 210,
+            "w": 760,
+            "h": 460,
+            "titleColor": "paper",
+            "out": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "kicker": "EUROPE · GDPR",
+                "title": "DATA LEAVES ONLY WITH SAFEGUARDS",
+                "sub": "a gate, not an open door",
+                "icon": "gate",
+                "color": "cyan",
+                "at": { "line": 1, "word": "Europe's rules", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "vault",
+            "size": 250,
+            "close": { "line": 1, "word": "stored in India", "offset": 0.2 },
+            "x": 415,
+            "y": 400,
+            "in": { "line": 1, "word": "India's central bank", "offset": -0.1 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "gold",
+            "size": 22,
+            "x": 1060,
+            "y": 440,
+            "in": { "line": 1, "word": "personal data", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "gate",
+            "color": "cyan",
+            "size": 26,
+            "x": 1350,
+            "y": 430,
+            "in": { "line": 1, "word": "safeguards", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "like cash that must stay in the local vault",
+            "font": "hand",
+            "size": 34,
+            "color": "#ffc857",
+            "x": 160,
+            "y": 730,
+            "w": 760,
+            "in": { "line": 1, "word": "stored in India", "offset": 0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "DATA RESIDENCY = where your data PHYSICALLY LIVES",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 160,
+            "y": 130,
+            "in": { "line": 2, "word": "data residency", "offset": -0.2 },
+            "enter": "left"
+          },
+          {
+            "type": "text",
+            "text": "like a home address, for your data",
+            "font": "hand",
+            "size": 36,
+            "color": "#ffc857",
+            "x": 160,
+            "y": 200,
+            "in": { "line": 2, "word": "physically lives", "offset": -0.1 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 2, "word": "one global database", "offset": -0.3 },
+            "out": { "line": 2, "word": "several local ones", "offset": -0.2 },
+            "nodes": [
+              {
+                "text": "GLOBAL DATABASE",
+                "x": 740,
+                "y": 380,
+                "w": 440,
+                "h": 220,
+                "shape": "cylinder",
+                "color": "cyan",
+                "size": 28
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 2, "word": "several local ones", "offset": -0.1 },
+            "nodes": [
+              {
+                "text": "BRAZIL",
+                "x": 300,
+                "y": 400,
+                "w": 340,
+                "h": 200,
+                "shape": "cylinder",
+                "color": "money",
+                "size": 28,
+                "at": {
+                  "line": 2,
+                  "word": "several local ones",
+                  "offset": -0.1
+                }
+              },
+              {
+                "text": "INDIA",
+                "x": 790,
+                "y": 400,
+                "w": 340,
+                "h": 200,
+                "shape": "cylinder",
+                "color": "sun",
+                "size": 28,
+                "at": { "line": 2, "word": "several local ones", "offset": 0.1 }
+              },
+              {
+                "text": "EUROPE",
+                "x": 1280,
+                "y": 400,
+                "w": 340,
+                "h": 200,
+                "shape": "cylinder",
+                "color": "cyan",
+                "size": 28,
+                "at": { "line": 2, "word": "several local ones", "offset": 0.3 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "ages",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "And the hardest one. Age." },
+        {
+          "text": "In Germany, under the GDPR, teenagers generally need a parent's consent for apps like this until sixteen. India's new data law treats everyone under eighteen as a child, so parents must agree. Brazil has its own rules too.",
+          "say": "In Germany, under the G D P R, teenagers generally need a parent's consent for apps like this until sixteen. India's new data law treats everyone under eighteen as a child, so parents must agree. Brazil has its own rules too."
+        },
+        {
+          "text": "So the same sign-up screen needs different questions, depending on where you're standing."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "sfx": [
+        [2, "stamp", 0.7],
+        [2.95, "pop", 0.45],
+        [9.55, "pop", 0.45],
+        [18.75, "whoosh", 0.35]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 600,
+              "y": 300,
+              "w": 900,
+              "h": 500,
+              "color": "cyan",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 18,
+            "y": 740,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.14, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "AGE.",
+            "size": 190,
+            "color": "paper",
+            "x": 160,
+            "y": 120,
+            "w": 700,
+            "align": "left",
+            "highlight": ["."],
+            "accent": "alarm",
+            "in": { "line": 0, "offset": 0 },
+            "enter": "slam",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "like a film rating: the age line moves by country",
+            "font": "hand",
+            "size": 38,
+            "color": "#ffc857",
+            "x": 760,
+            "y": 190,
+            "w": 1000,
+            "in": { "line": 1, "word": "Germany", "offset": 0.5 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "progress",
+            "overlay": true,
+            "x": 160,
+            "y": 380,
+            "w": 900,
+            "h": 50,
+            "max": 20,
+            "value": 16,
+            "from": 0,
+            "until": { "line": 1, "word": "sixteen", "offset": 0.2 },
+            "marks": [{ "value": 16, "label": "16" }],
+            "label": "GERMANY · GDPR · CONSENT AGE",
+            "text": "NEEDS A PARENT",
+            "show": "none",
+            "color": "gold",
+            "in": { "line": 1, "word": "In Germany", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "progress",
+            "overlay": true,
+            "x": 160,
+            "y": 530,
+            "w": 900,
+            "h": 50,
+            "max": 20,
+            "value": 18,
+            "from": 0,
+            "until": { "line": 1, "word": "eighteen", "offset": 0.2 },
+            "marks": [{ "value": 18, "label": "18" }],
+            "label": "INDIA · DPDP ACT · A CHILD IS UNDER 18",
+            "text": "NEEDS A PARENT",
+            "show": "none",
+            "color": "sun",
+            "in": { "line": 1, "word": "India's new data law", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "progress",
+            "overlay": true,
+            "x": 160,
+            "y": 680,
+            "w": 900,
+            "h": 50,
+            "max": 20,
+            "value": 14,
+            "from": 0,
+            "until": { "line": 1, "word": "its own rules", "offset": 0.2 },
+            "marks": [{ "value": 14, "label": "?" }],
+            "label": "BRAZIL · LGPD · ITS OWN RULES",
+            "text": "OWN RULES",
+            "show": "none",
+            "color": "money",
+            "in": { "line": 1, "word": "Brazil has", "offset": -0.3 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "PARENT SIGNS",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "icon": "clipboard",
+            "x": 1240,
+            "y": 420,
+            "in": { "line": 1, "word": "parent's consent", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "like a school-trip permission slip",
+            "font": "hand",
+            "size": 34,
+            "color": "#ffc857",
+            "x": 1240,
+            "y": 520,
+            "w": 560,
+            "in": { "line": 1, "word": "parents must agree", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.1 }
+          },
+          {
+            "type": "kicker",
+            "label": "WHERE YOU'RE STANDING",
+            "color": "#9aa3b8",
+            "x": 160,
+            "y": 160,
+            "in": { "line": 2, "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "GERMANY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "dot": true,
+            "x": 160,
+            "y": 290,
+            "in": { "line": 2, "word": "different questions", "offset": -0.4 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "INDIA",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "dot": true,
+            "x": 160,
+            "y": 390,
+            "in": { "line": 2, "word": "different questions", "offset": -0.3 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "BRAZIL",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "dot": true,
+            "x": 160,
+            "y": 490,
+            "in": {
+              "line": 2,
+              "word": "where you're standing",
+              "offset": -0.3
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "where you're standing",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "phone",
+            "title": "Olá!",
+            "label": "BRAZIL",
+            "labelColor": "money",
+            "x": 700,
+            "y": 190,
+            "rowGap": 80,
+            "in": { "line": 2, "word": "sign-up screen", "offset": -0.3 },
+            "items": [
+              { "text": "Criar conta" },
+              { "text": "BIRTH 14.03.2011", "color": "paper" },
+              {
+                "text": "Brazil's own rule",
+                "color": "money",
+                "at": { "line": 2, "word": "different questions", "offset": 0 }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "LOCAL RULES",
+            "size": 110,
+            "w": 700,
+            "color": "money",
+            "rotate": -3,
+            "x": 1150,
+            "y": 300,
+            "in": { "line": 2, "word": "different questions", "offset": 0 }
+          },
+          {
+            "type": "text",
+            "text": "same screen · different questions",
+            "font": "hand",
+            "size": 38,
+            "color": "#ffc857",
+            "x": 1150,
+            "y": 520,
+            "w": 700,
+            "in": { "line": 2, "word": "different questions", "offset": 0.4 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "launch",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Six weeks later, Glimpse speaks Portuguese, Hindi and German properly."
+        },
+        {
+          "text": "Local payments, local data, local age checks, and a sign-up screen that knows where it is. Daily users in the three countries tripled."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "sfx": [
+        [2.99, "stamp", 0.65],
+        [4.85, "whoosh", 0.4],
+        [6.4, "pop", 0.4],
+        [9.7, "pop", 0.4],
+        [12.95, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 600,
+              "y": 0,
+              "w": 1000,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 19,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "SIX WEEKS LATER",
+            "size": 120,
+            "color": "paper",
+            "x": 0,
+            "y": 118,
+            "in": 0.2,
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "LAUNCH, DONE PROPERLY",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1360,
+            "y": 150,
+            "dot": true,
+            "in": 0.5
+          },
+          {
+            "type": "phone",
+            "title": "Olá!",
+            "label": "BRAZIL",
+            "labelColor": "money",
+            "x": 240,
+            "y": 330,
+            "rowGap": 80,
+            "in": { "line": 0, "word": "Portuguese", "offset": -0.4 },
+            "out": { "line": 1, "offset": -0.1 },
+            "items": [
+              { "text": "Criar conta" },
+              { "text": "Pix", "color": "money" },
+              { "text": "Pagar", "color": "paper" }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "नमस्ते!",
+            "label": "INDIA",
+            "labelColor": "sun",
+            "x": 800,
+            "y": 330,
+            "rowGap": 80,
+            "in": { "line": 0, "word": "Hindi", "offset": -0.4 },
+            "out": { "line": 1, "offset": -0.1 },
+            "items": [
+              { "text": "खाता बनाएँ" },
+              { "text": "UPI", "color": "sun" },
+              { "text": "भुगतान", "color": "paper" }
+            ]
+          },
+          {
+            "type": "phone",
+            "title": "Hallo!",
+            "label": "GERMANY",
+            "labelColor": "cyan",
+            "x": 1360,
+            "y": 330,
+            "rowGap": 80,
+            "in": { "line": 0, "word": "German", "offset": -0.4 },
+            "out": { "line": 1, "offset": -0.1 },
+            "items": [
+              { "text": "Konto erstellen" },
+              { "text": "SEPA", "color": "cyan" },
+              { "text": "Bezahlen", "color": "paper" }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 260,
+            "w": 780,
+            "h": 124,
+            "gap": 12,
+            "cols": 1,
+            "titleColor": "paper",
+            "in": { "line": 1, "offset": -0.2 },
+            "items": [
+              {
+                "title": "LOCAL PAYMENTS",
+                "sub": "UPI · PIX · CARDS",
+                "icon": "pay",
+                "color": "money",
+                "at": { "line": 1, "word": "Local payments", "offset": -0.2 }
+              },
+              {
+                "title": "LOCAL DATA",
+                "sub": "STORED WHERE THE LAW SAYS",
+                "icon": "database",
+                "color": "cyan",
+                "at": { "line": 1, "word": "local data", "offset": -0.2 }
+              },
+              {
+                "title": "LOCAL AGE CHECKS",
+                "sub": "THE RIGHT CONSENT AGE",
+                "icon": "shield",
+                "color": "gold",
+                "at": { "line": 1, "word": "local age checks", "offset": -0.2 }
+              },
+              {
+                "title": "KNOWS WHERE IT IS",
+                "sub": "SIGN-UP ADAPTS TO YOUR COUNTRY",
+                "icon": "pin",
+                "color": "sun",
+                "at": { "line": 1, "word": "knows where it is", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "line-chart",
+            "x": 1000,
+            "y": 280,
+            "w": 760,
+            "h": 380,
+            "title": "DAILY USERS · THE THREE MARKETS",
+            "titleColor": "#9beeff",
+            "color": "money",
+            "values": [1, 1.05, 1.15, 1.4, 1.8, 2.3, 3],
+            "min": 0.8,
+            "max": 3.2,
+            "labels": ["LAUNCH", "", "WEEK 6"],
+            "in": { "line": 1, "word": "Daily users", "offset": -0.5 },
+            "until": { "line": 1, "word": "tripled", "offset": 0.2 }
+          },
+          {
+            "type": "line-chart",
+            "x": 1000,
+            "y": 280,
+            "w": 760,
+            "h": 380,
+            "color": "sun",
+            "values": [1, 1.04, 1.12, 1.35, 1.7, 2.2, 2.9],
+            "min": 0.8,
+            "max": 3.2,
+            "in": { "line": 1, "word": "Daily users", "offset": -0.5 },
+            "until": { "line": 1, "word": "tripled", "offset": 0.2 }
+          },
+          {
+            "type": "line-chart",
+            "x": 1000,
+            "y": 280,
+            "w": 760,
+            "h": 380,
+            "color": "cyan",
+            "values": [1, 1.03, 1.1, 1.3, 1.65, 2.1, 2.8],
+            "min": 0.8,
+            "max": 3.2,
+            "in": { "line": 1, "word": "Daily users", "offset": -0.5 },
+            "until": { "line": 1, "word": "tripled", "offset": 0.2 }
+          },
+          {
+            "type": "stat",
+            "value": 3,
+            "from": 1,
+            "suffix": "×",
+            "label": "DAILY USERS",
+            "labelColor": "#9beeff",
+            "size": 150,
+            "color": "gold",
+            "x": 1180,
+            "y": 690,
+            "countDur": 1.2,
+            "in": { "line": 1, "word": "tripled", "offset": -0.4 },
+            "pulse": { "line": 1, "word": "tripled", "offset": 0.2 },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "text",
+            "text": "Like a corner shop that speaks your language and takes your money",
+            "font": "serif",
+            "size": 38,
+            "color": "#e6e8f0",
+            "x": 160,
+            "y": 830,
+            "w": 1100,
+            "in": { "line": 1, "word": "sign-up screen", "offset": 0.2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how does Instagram handle the rest of the world? It built a second, smaller app."
+        },
+        {
+          "text": "Instagram Lite started testing in India at the end of 2020, then rolled out to about a hundred and seventy countries in 2021.",
+          "say": "Instagram Lite started testing in India at the end of twenty twenty, then rolled out to about a hundred and seventy countries in twenty twenty one."
+        },
+        {
+          "text": "It was around two megabytes to download, compared with about thirty for the full app. Built for cheaper phones and slower networks."
+        }
+      ],
+      "mood": { "level": 1, "progression": "warm", "pad": 0.55 },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [4.05, "pop", 0.5],
+        [7.7, "pop", 0.45],
+        [10.85, "bell", 0.45],
+        [14.45, "pop", 0.45],
+        [17.1, "whoosh", 0.35],
+        [20.4, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": -200,
+              "w": 1200,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 20,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "size": 130,
+            "color": "paper",
+            "x": 0,
+            "y": 150,
+            "in": 0.2,
+            "enter": "slam",
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.2 },
+                "x": 0,
+                "y": 112,
+                "scale": 0.55,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REAL STORY · PUBLIC SOURCES",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "dot": true,
+            "in": 0.6,
+            "moves": [
+              { "at": { "line": 1, "offset": -0.2 }, "y": 205, "dur": 0.6 }
+            ]
+          },
+          {
+            "type": "globe",
+            "r": 170,
+            "color": "cyan",
+            "x": 160,
+            "y": 330,
+            "in": { "line": 0, "word": "rest of the world", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.2 },
+            "regions": [
+              {
+                "lon": -47,
+                "lat": -15,
+                "color": "money",
+                "at": { "line": 0, "word": "rest of the world", "offset": 0.2 }
+              },
+              {
+                "lon": 78,
+                "lat": 21,
+                "color": "sun",
+                "at": { "line": 0, "word": "rest of the world", "offset": 0.4 }
+              },
+              {
+                "lon": 10,
+                "lat": 51,
+                "color": "cyan",
+                "at": { "line": 0, "word": "rest of the world", "offset": 0.6 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "A SECOND, SMALLER APP",
+            "style": "pill",
+            "color": "pink",
+            "size": 32,
+            "icon": "iphone",
+            "x": 760,
+            "y": 470,
+            "in": { "line": 0, "word": "second, smaller app", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "timeline",
+            "x": 220,
+            "y": 380,
+            "w": 1480,
+            "color": "gold",
+            "in": { "line": 1, "word": "Instagram Lite", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.2 },
+            "stops": [
+              {
+                "label": "DEC 2020",
+                "pos": 0.04,
+                "at": { "line": 1, "word": "end of 2020", "offset": -0.2 }
+              },
+              { "label": "2021", "pos": 0.5 },
+              {
+                "label": "MAR 2021",
+                "pos": 0.96,
+                "at": {
+                  "line": 1,
+                  "word": "hundred and seventy countries",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "TESTING IN INDIA",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "dot": true,
+            "x": 220,
+            "y": 290,
+            "in": { "line": 1, "word": "India", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "~170 COUNTRIES",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "dot": true,
+            "x": 1480,
+            "y": 290,
+            "in": { "line": 1, "word": "hundred and seventy", "offset": -0.3 },
+            "enter": "pop",
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "dots",
+            "x": 230,
+            "y": 480,
+            "count": 240,
+            "cols": 30,
+            "size": 22,
+            "gap": 24,
+            "color": "money",
+            "fill": 1,
+            "until": { "line": 1, "word": "countries", "offset": 0.6 },
+            "in": { "line": 1, "word": "rolled out", "offset": -0.2 },
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "Like a new recipe tried in one kitchen before every branch serves it",
+            "font": "serif",
+            "size": 38,
+            "color": "#e6e8f0",
+            "x": 960,
+            "y": 800,
+            "anchor": "center",
+            "w": 1500,
+            "align": "center",
+            "in": { "line": 1, "word": "countries", "offset": 0.8 },
+            "out": { "line": 2, "offset": -0.2 }
+          },
+          {
+            "type": "bars",
+            "x": 400,
+            "y": 230,
+            "w": 1100,
+            "h": 380,
+            "title": "DOWNLOAD SIZE",
+            "titleColor": "cyan",
+            "max": 32,
+            "unit": "MB",
+            "barWidth": 220,
+            "in": { "line": 2, "offset": -0.1 },
+            "items": [
+              {
+                "label": "INSTAGRAM LITE",
+                "value": 2,
+                "color": "money",
+                "display": "~2 MB"
+              },
+              {
+                "label": "FULL APP",
+                "value": 30,
+                "color": "#3b4a8a",
+                "display": "~30 MB"
+              }
+            ],
+            "highlight": {
+              "item": 0,
+              "at": { "line": 2, "word": "two megabytes", "offset": 0 }
+            }
+          },
+          {
+            "type": "badge",
+            "text": "BUILT FOR CHEAPER PHONES AND SLOWER NETWORKS",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 810,
+            "anchor": "center",
+            "in": { "line": 2, "word": "Built for cheaper", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "SOURCES: META NEWSROOM, MAR 2021 · TECHCRUNCH",
+            "font": "mono",
+            "size": 18,
+            "color": "#6b7496",
+            "x": 960,
+            "y": 885,
+            "anchor": "center",
+            "in": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "So the iceberg gets its sixth layer of armour. It's no longer one iceberg. It's a passport."
+        },
+        {
+          "text": "Many languages, local money, local laws, and data that knows which country it belongs to."
+        }
+      ],
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "sfx": [
+        [2.05, "pop", 0.4],
+        [3.6, "whoosh", 0.45],
+        [5.81, "impact", 0.7],
+        [7.4, "pop", 0.4],
+        [10, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 700,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": { "at": 0.3, "color": "pink" },
+            "layer": "world",
+            "eye": { "at": 0.4 },
+            "twin": { "at": 0.5, "label": "E03 · THE TWIN" },
+            "meter": { "at": 0.6, "value": "2.5¢" },
+            "core": { "at": 0.55, "close": 0.85, "ring": true },
+            "passport": {
+              "at": { "line": 0, "word": "passport", "offset": -0.3 }
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4,
+            "layer": "world"
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E06",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 980,
+            "y": 126,
+            "in": { "line": 0, "word": "sixth", "offset": -0.2 }
+          },
+          {
+            "type": "title",
+            "text": "THE PASSPORT",
+            "size": 66,
+            "color": "paper",
+            "align": "left",
+            "x": 1180,
+            "y": 112,
+            "w": 700,
+            "in": { "line": 0, "word": "passport", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Olá!",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 340,
+            "y": 360,
+            "in": { "line": 1, "word": "Many languages", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "नमस्ते!",
+            "style": "pill",
+            "color": "sun",
+            "size": 20,
+            "x": 560,
+            "y": 380,
+            "in": { "line": 1, "word": "Many languages", "offset": 0.05 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Hallo!",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 760,
+            "y": 360,
+            "in": { "line": 1, "word": "Many languages", "offset": 0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "MANY LANGUAGES",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "icon": "chat",
+            "x": 1340,
+            "y": 300,
+            "in": { "line": 1, "word": "Many languages", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "LOCAL MONEY",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "icon": "money",
+            "x": 1340,
+            "y": 390,
+            "in": { "line": 1, "word": "local money", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "LOCAL LAWS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "icon": "scales",
+            "x": 1340,
+            "y": 480,
+            "in": { "line": 1, "word": "local laws", "offset": -0.1 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "DATA THAT KNOWS ITS COUNTRY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "icon": "database",
+            "x": 1340,
+            "y": 570,
+            "in": { "line": 1, "word": "data that knows", "offset": -0.1 },
+            "enter": "left",
+            "pulse": { "line": 1, "word": "which country", "offset": 0 },
+            "pulseColor": "#22d3ee"
+          },
+          {
+            "type": "text",
+            "text": "Like one traveller, with a stamp from every country",
+            "font": "serif",
+            "size": 40,
+            "color": "#c9ccd8",
+            "x": 1340,
+            "y": 690,
+            "w": 520,
+            "overlay": true,
+            "in": { "line": 1, "word": "which country", "offset": 0.3 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. Launch in all three countries at once, half translated, or one country at a time, done properly?"
+        },
+        { "text": "Tell me in the comments, and tell me why." }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [0.45, "impact", 0.55],
+        [2.8, "pop", 0.45],
+        [4.35, "pop", 0.45],
+        [5.95, "bell", 0.4],
+        [7.65, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 21,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 116,
+            "in": { "line": 0, "word": "Your call", "offset": -0.15 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "THREE MARKETS, ONE LAUNCH PLAN",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 290,
+            "anchor": "center",
+            "dot": true,
+            "in": { "line": 0, "word": "all three countries", "offset": -0.2 },
+            "pulse": { "line": 0, "word": "half translated", "offset": 0.1 },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "half translated" }],
+            "pulseColor": "#ff4d5e",
+            "items": [
+              {
+                "title": "ALL THREE AT ONCE",
+                "sub": "half translated",
+                "letter": "A",
+                "color": "#d93a4a",
+                "at": { "line": 0, "word": "all three", "offset": -0.35 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Olá!",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 300,
+            "y": 520,
+            "in": { "line": 0, "word": "at once", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "नमस्ते!",
+            "style": "pill",
+            "color": "sun",
+            "size": 24,
+            "x": 450,
+            "y": 520,
+            "in": { "line": 0, "word": "at once", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Hallo!",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 640,
+            "y": 520,
+            "in": { "line": 0, "word": "at once", "offset": 0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "EN · EN · EN  (half translated)",
+            "font": "mono",
+            "size": 18,
+            "color": "#ff9aa4",
+            "x": 300,
+            "y": 610,
+            "in": { "line": 0, "word": "half translated", "offset": 0 }
+          },
+          {
+            "type": "text",
+            "text": "Like opening three shops with half-painted signs",
+            "font": "serif",
+            "size": 28,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": { "line": 0, "word": "half translated", "offset": 0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 515,
+            "in": { "line": 0, "word": "or one", "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "done properly" }],
+            "pulseColor": "#22d3ee",
+            "items": [
+              {
+                "title": "ONE AT A TIME",
+                "sub": "done properly",
+                "letter": "B",
+                "color": "#0e9fb8",
+                "at": { "line": 0, "word": "or one", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Olá! ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 1065,
+            "y": 520,
+            "in": { "line": 0, "word": "at a time", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "NEXT",
+            "style": "pill",
+            "color": "sun",
+            "size": 20,
+            "x": 1290,
+            "y": 524,
+            "in": { "line": 0, "word": "at a time", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "THEN",
+            "style": "pill",
+            "color": "sun",
+            "size": 20,
+            "x": 1450,
+            "y": 524,
+            "in": { "line": 0, "word": "at a time", "offset": 0.15 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like opening one shop, finished, before the next",
+            "font": "serif",
+            "size": 28,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": { "line": 0, "word": "done properly", "offset": 0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 810,
+            "in": { "line": 1, "word": "comments", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B, one country, done right",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 816,
+            "in": { "line": 1, "word": "comments", "offset": 0.4 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  markets won't wait",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": { "line": 1, "word": "comments", "offset": -0.2 },
+            "out": { "line": 1, "word": "comments", "offset": 2.5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": -0.2 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  first impressions",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": { "line": 1, "word": "comments", "offset": 0.3 },
+            "out": { "line": 1, "word": "comments", "offset": 3 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 0.3 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  fix it as you go",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": { "line": 1, "word": "comments", "offset": 0.8 },
+            "out": { "line": 1, "word": "comments", "offset": 3.5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 0.8 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  trust takes years",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": { "line": 1, "word": "comments", "offset": 1.3 },
+            "out": { "line": 1, "word": "comments", "offset": 4 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 1.3 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  learn, then repeat",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": { "line": 1, "word": "comments", "offset": 1.8 },
+            "out": { "line": 1, "word": "comments", "offset": 4.5 },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": { "line": 1, "word": "comments", "offset": 1.8 },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "Then a creator in São Paulo posts a dance Reel on Glimpse. Ten million views in two days.",
+          "say": "Then a creator in São Paulo posts a dance reel on Glimpse. Ten million views in two days."
+        },
+        {
+          "text": "The next morning, a formal letter arrives from a record label."
+        },
+        { "text": "The first line reads, that song is ours." }
+      ],
+      "mood": { "level": 1, "progression": "warm", "pad": 0.55 },
+      "sfx": [
+        [0.5, "pop", 0.45],
+        [2.7, "whoosh", 0.35],
+        [4.8, "notif", 0.45],
+        [7.2, "whoosh", 0.45],
+        [8.97, "stamp", 0.55],
+        [11.56, "impact", 0.7],
+        [13.3, "stamp", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#1a1c3a",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 500,
+              "w": 1600,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.16
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 22,
+            "y": 700,
+            "in": 0,
+            "moves": [
+              { "at": 0, "opacity": 0.22, "dur": 0.05 },
+              {
+                "at": { "line": 2, "at": "end", "offset": 0.3 },
+                "opacity": 0.1,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "likes": "15K",
+            "scale": 0.78,
+            "x": 160,
+            "y": 110,
+            "in": 0.3,
+            "moves": [
+              {
+                "at": { "line": 1, "offset": -0.2 },
+                "x": 130,
+                "y": 140,
+                "dur": 0.7
+              },
+              {
+                "at": { "line": 2, "at": "end", "offset": 0.2 },
+                "opacity": 0.1,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "@BIA.DANCES · SÃO PAULO",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "dot": true,
+            "x": 520,
+            "y": 150,
+            "in": { "line": 0, "word": "creator", "offset": -0.3 },
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "text",
+            "text": "VIEWS",
+            "font": "mono",
+            "size": 20,
+            "color": "#9aa3b8",
+            "x": 520,
+            "y": 205,
+            "in": { "line": 0, "word": "Ten million", "offset": -0.5 },
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "stat",
+            "value": 10000000,
+            "from": 0,
+            "size": 130,
+            "color": "paper",
+            "x": 520,
+            "y": 270,
+            "align": "left",
+            "countDur": 1.8,
+            "in": { "line": 0, "word": "Ten million", "offset": -0.3 },
+            "pulse": { "line": 0, "word": "views", "offset": 0 },
+            "pulseColor": "#ff5fa2",
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "line-chart",
+            "x": 520,
+            "y": 470,
+            "w": 760,
+            "h": 300,
+            "title": "VIEWS PER HOUR",
+            "titleColor": "pink",
+            "color": "pink",
+            "area": true,
+            "values": [1, 1, 2, 3, 5, 9, 16, 30, 52, 70, 90],
+            "min": 0,
+            "max": 100,
+            "labels": ["DAY 1", "", "DAY 2"],
+            "in": { "line": 0, "word": "two days", "offset": -1.2 },
+            "until": { "line": 0, "word": "two days", "offset": 0.3 },
+            "out": { "line": 1, "offset": -0.2 }
+          },
+          {
+            "type": "letter",
+            "x": 760,
+            "y": 150,
+            "w": 880,
+            "h": 500,
+            "rotate": 2,
+            "org": "RECORD LABEL",
+            "dept": "Legal Department",
+            "tag": "FORMAL NOTICE",
+            "re": "Re: a Reel by @bia.dances on Glimpse",
+            "quote": {
+              "text": "That song is ours.",
+              "at": { "line": 2, "word": "that song", "offset": -0.1 }
+            },
+            "lines": 3,
+            "seal": { "line": 2, "word": "ours", "offset": 0.2 },
+            "in": { "line": 1, "word": "formal letter", "offset": -0.4 },
+            "enter": "drop",
+            "out": { "line": 2, "at": "end", "offset": 0.2 }
+          },
+          {
+            "type": "cards",
+            "x": 490,
+            "y": 360,
+            "w": 940,
+            "h": 300,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "items": [{ "title": " ", "color": "alarm" }]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "in": { "line": 2, "at": "end", "offset": 0.3 }
+          },
+          {
+            "type": "title",
+            "text": "NOT YOUR SONG",
+            "size": 120,
+            "color": "gradient",
+            "x": 490,
+            "w": 940,
+            "y": 455,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "TUESDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": { "line": 2, "at": "end", "offset": 0.6 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s17",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · UPI, Pix, RBI, GDPR, DPDP and Instagram facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [{ "text": "Created by Mohit." }]
+    }
+  ]
+}
