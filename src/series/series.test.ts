@@ -76,6 +76,18 @@ describe("episodeSchema", () => {
     };
     expect(() => episodeSchema.parse(bad)).toThrow(/needs src/);
   });
+
+  it("takes HUD labels up to 28 characters", () => {
+    const hud = (label: string) => ({
+      ...base,
+      episode: { ...base.episode, hud: [{ label, keys: [["s02", 72]] }] },
+    });
+    expect(() =>
+      episodeSchema.parse(hud("HOURS TO TELL REGULATOR")),
+    ).not.toThrow();
+    expect(() => episodeSchema.parse(hud("X".repeat(28)))).not.toThrow();
+    expect(() => episodeSchema.parse(hud("X".repeat(29)))).toThrow();
+  });
 });
 
 describe("series formats", () => {

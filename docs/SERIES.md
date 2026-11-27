@@ -160,7 +160,8 @@ Episode fields:
 - **`episode.mark`** is the small series mark at the top left, shown from
   `markFrom` to `markTo`.
 - **`noCaps`** lists scenes without captions.
-- **`hud`** holds up to four counters at the top right. Each key is
+- **`hud`** holds up to four counters at the top right, each label up to 28
+  characters. Each key is
   `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count
   up between keys.
 - **`voice`** is any Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
@@ -273,7 +274,10 @@ devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
 dispute props `scales`, `gavel`, `folder`, `check`, and the incident props
 `database`, `fire`, `toaster`, `cloud`, `cloud-sad`, and the recovery props
 `house`, `safe`, `tyre`, `car`, `monkey`, `exit`, `stopwatch`, `rocket`,
-`tape`. Every icon
+`tape`, and the cloud-bill props `plate`, `chef`, `box`, `bus`, `fridge`,
+`keycard`, `lease`, `boarding`, `price-tag`, and the breach props `blender`,
+`smoothie`, `vault`, `pipe-valve`, `mop`, `megaphone`, `hourglass`,
+`building`. Every icon
 works in badges, cards, diagram boxes and icon grids. A round icon is a
 `badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
 `color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
@@ -295,7 +299,18 @@ dashboard going red, then green or grey). A `badge` with `"style": "ring"` is
 an outline ring; `expand` makes it ripple out. A `globe` region with
 `"app": true` (or a beat) holds the series app's tile, which blinks out when the
 region goes `dark`. `text` and `title` with
-`typed` type themselves out (`"font": "sans"` for a chat reply).
+`typed` type themselves out (`"font": "sans"` for a chat reply). `dots` with
+`off` switch their lights off one by one, and `colors` (shares) make a
+two-colour waffle chart (`scatter` mixes them over the grid). A `receipt` with `scroll` runs its lines on a loop,
+and `lens` glides a magnifier over them. A card item's `spark` draws a
+sparkline along its bottom.
+
+**The iceberg's armour.** Each episode adds a layer: `armour` (the keel
+plate), `twin` (its ghost berg placed by `x`), `eye` (a cyan band with an eye), `meter` (a gold orbit round
+the middle, a small gauge and price tags that flip from "$" to their `tags`
+text) and `core` (a vault at its heart that can `close`, with a cipher
+`ring`). A `photo` with `"subject": "wedding"` shows guests under an arch, and
+`highlight` marks one of them.
 
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
@@ -313,6 +328,9 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store), `browser`, `notification`, `code`                             |
 | Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                  |
 | Controls            | `toggle` (a switch that flips on beats)                                                                              |
+| Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst) |
+| Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)      |
+| Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                  |
 | Effects             | `crack` (a seeded hairline that shoots across on a beat)                                                             |
 | Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |

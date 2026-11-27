@@ -3095,6 +3095,2029 @@
           }
         ]
       }
+    },
+    {
+      "id": "s22",
+      "slug": "vehicle",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A bus with fifty seats drives in with one rider. Right-sizing swaps it for a small car."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Vehicle · bus, car, swap",
+            "text": "drives in on a road; swap turns one into the other",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "vehicle",
+            "kind": "bus",
+            "sign": "50 SEATS",
+            "riders": [3],
+            "road": true,
+            "x": 200,
+            "y": 330,
+            "in": 0.4,
+            "swap": {
+              "line": 0,
+              "word": "swaps"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s23",
+      "slug": "leak-meter",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A leak meter: a small pipe drips until a plug snaps on, and the pill turns green."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Pipe · leak meter",
+            "text": "drip, flow and a plug that snaps on",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "pipe",
+            "w": 460,
+            "size": 34,
+            "flanges": 0,
+            "x": 1290,
+            "y": 520,
+            "flow": true,
+            "label": "LEAK 1 FOUND",
+            "drip": {
+              "x": 0.5,
+              "at": 0.6
+            },
+            "plug": {
+              "x": 0.5,
+              "at": {
+                "line": 0,
+                "word": "snaps"
+              }
+            },
+            "in": 0.4
+          },
+          {
+            "type": "pipe",
+            "w": 900,
+            "size": 34,
+            "flanges": 3,
+            "x": 200,
+            "y": 520,
+            "flow": true,
+            "drip": {
+              "x": 0.3,
+              "at": 0.6,
+              "fall": 160
+            },
+            "in": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s24",
+      "slug": "burst-pipe",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A burst pipe sprays water and the puddle grows, until the valve turns and the spray stops."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "pipe",
+            "w": 1570,
+            "x": 150,
+            "y": 400,
+            "elbow": "left",
+            "drop": 370,
+            "valve": {
+              "x": 0.18,
+              "at": {
+                "line": 0,
+                "word": "valve turns"
+              }
+            },
+            "burst": {
+              "x": 0.66,
+              "at": 0.6
+            },
+            "puddle": {
+              "w": 600
+            },
+            "in": 0.2
+          },
+          {
+            "type": "kicker",
+            "label": "Pipe · burst",
+            "text": "valve, spray, puddle",
+            "color": "gold",
+            "x": 1100,
+            "y": 130,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s25",
+      "slug": "progress",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A budget bar fills to eighty percent of fifty thousand, past its mark."
+        },
+        {
+          "text": "A bill runs red past the budget line, then shrinks back under it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Progress · marks, limit, steps",
+            "text": "fills, turns red past the limit, shrinks back",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "progress",
+            "x": 160,
+            "y": 220,
+            "w": 1600,
+            "max": 53000,
+            "value": 40000,
+            "until": {
+              "line": 0,
+              "word": "eighty"
+            },
+            "gradient": true,
+            "marks": [
+              {
+                "value": 40000,
+                "label": "80%",
+                "color": "gold"
+              },
+              {
+                "value": 50000,
+                "label": "100%",
+                "color": "alarm"
+              }
+            ],
+            "label": "MONTHLY CLOUD BUDGET · $50,000",
+            "note": "DAY 21 OF 30",
+            "prefix": "$",
+            "pct": true,
+            "limit": 50000,
+            "border": "gold",
+            "in": 0.3
+          },
+          {
+            "type": "progress",
+            "x": 360,
+            "y": 560,
+            "w": 1200,
+            "max": 90000,
+            "value": 83812,
+            "until": {
+              "line": 1,
+              "word": "red"
+            },
+            "limit": 50000,
+            "marks": [
+              {
+                "value": 50000,
+                "label": "BUDGET $50,000"
+              }
+            ],
+            "label": "CLOUD BILL VS MONTHLY BUDGET",
+            "show": "header",
+            "prefix": "$",
+            "color": "money",
+            "steps": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "shrinks"
+                },
+                "value": 46100
+              }
+            ],
+            "border": "alarm",
+            "in": {
+              "line": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s26",
+      "slug": "iceberg-meter",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "The iceberg wears its layers: an eye band, the twin, and now a meter with a gauge."
+        },
+        {
+          "text": "Every layer gets a price tag."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 120,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "twin": {
+              "at": 0.5,
+              "label": "E03 · THE TWIN"
+            },
+            "eye": {
+              "at": {
+                "line": 0,
+                "word": "eye band"
+              }
+            },
+            "meter": {
+              "at": {
+                "line": 0,
+                "word": "meter"
+              },
+              "value": "2.5¢",
+              "tags": [
+                {
+                  "text": "0.1¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0
+                  }
+                },
+                {
+                  "text": "0.2¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.15
+                  }
+                },
+                {
+                  "text": "0.6¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.3
+                  }
+                },
+                {
+                  "text": "0.2¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.44999999999999996
+                  }
+                },
+                {
+                  "text": "0.6¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.6
+                  }
+                },
+                {
+                  "text": "0.3¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.75
+                  }
+                },
+                {
+                  "text": "0.1¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 0.8999999999999999
+                  }
+                },
+                {
+                  "text": "0.4¢",
+                  "at": {
+                    "line": 1,
+                    "word": "Every layer",
+                    "offset": 1.05
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "Iceberg · eye, meter",
+            "text": "orbit, gauge, tags",
+            "color": "gold",
+            "x": 1200,
+            "y": 130,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s27",
+      "slug": "kitchen-pass",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Plates come out under the lamps, each with its cost. Then one plate costs more, and something is wrong."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "pass",
+            "x": 120,
+            "y": 220,
+            "w": 1420,
+            "plates": [
+              {
+                "price": "$4.10",
+                "at": 0.5
+              },
+              {
+                "price": "$4.10",
+                "at": 0.9
+              },
+              {
+                "price": "$4.10",
+                "at": 1.3
+              },
+              {
+                "price": "$4.10",
+                "at": 1.7
+              }
+            ],
+            "alert": {
+              "item": 2,
+              "value": "$7.40",
+              "at": {
+                "line": 0,
+                "word": "costs more"
+              }
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "Pass · plates, tags, chef",
+            "text": "one tag flips red",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s28",
+      "slug": "boxes",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Label every box when you move."
+        },
+        {
+          "text": "Without labels, it is just a pile of boxes."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Boxes · stack, pile",
+            "text": "labels written on beats; a pile of question marks",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "boxes",
+            "x": 200,
+            "y": 300,
+            "items": [
+              {
+                "label": "KITCHEN",
+                "at": {
+                  "line": 0,
+                  "word": "Label"
+                }
+              },
+              {
+                "label": "BOOKS",
+                "at": {
+                  "line": 0,
+                  "word": "every"
+                }
+              },
+              {
+                "label": "FRAGILE",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "box"
+                }
+              },
+              {
+                "label": "BED",
+                "at": {
+                  "line": 0,
+                  "word": "when"
+                }
+              },
+              {
+                "label": "TOYS",
+                "at": {
+                  "line": 0,
+                  "word": "move"
+                }
+              },
+              {
+                "label": "DESK",
+                "at": {
+                  "line": 0,
+                  "word": "move",
+                  "offset": 0.3
+                }
+              }
+            ],
+            "in": 0.3
+          },
+          {
+            "type": "boxes",
+            "style": "pile",
+            "x": 1000,
+            "y": 300,
+            "size": 170,
+            "items": [{}, {}, {}, {}, {}, {}, {}, {}],
+            "in": {
+              "line": 1,
+              "word": "pile"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s29",
+      "slug": "minibar",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A hotel minibar: bringing snacks in is free. Anything that leaves ends up on the bill."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Minibar · priced items",
+            "text": "one leaves the room on a beat",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "minibar",
+            "x": 640,
+            "y": 250,
+            "w": 480,
+            "items": [
+              {
+                "kind": "water",
+                "price": "$6"
+              },
+              {
+                "kind": "chocolate",
+                "price": "$8"
+              },
+              {
+                "kind": "nuts",
+                "price": "$12"
+              },
+              {
+                "kind": "chips",
+                "price": "$9"
+              },
+              {
+                "kind": "soda",
+                "price": "$5"
+              },
+              {
+                "kind": "wine",
+                "price": "$24"
+              }
+            ],
+            "take": {
+              "item": 3,
+              "at": {
+                "line": 0,
+                "word": "leaves"
+              }
+            },
+            "in": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s30",
+      "slug": "dots-off-colors",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Office lights go off one by one."
+        },
+        {
+          "text": "A waffle chart shows the wasted quarter in red."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Dots · off, colors",
+            "text": "lights switch off; two-tone waffle",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "dots",
+            "x": 200,
+            "y": 280,
+            "count": 96,
+            "cols": 12,
+            "size": 40,
+            "gap": 10,
+            "color": "gold",
+            "fill": 1,
+            "until": 1,
+            "off": {
+              "line": 0,
+              "word": "go off"
+            },
+            "offDur": 2.5,
+            "in": 0.3
+          },
+          {
+            "type": "dots",
+            "x": 1080,
+            "y": 280,
+            "count": 100,
+            "cols": 10,
+            "size": 44,
+            "gap": 10,
+            "fill": 1,
+            "until": {
+              "line": 1,
+              "word": "waffle"
+            },
+            "colors": [
+              {
+                "share": 0.73,
+                "color": "#3a4256"
+              },
+              {
+                "share": 0.27,
+                "color": "alarm"
+              }
+            ],
+            "in": {
+              "line": 1,
+              "word": "waffle",
+              "offset": -0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s31",
+      "slug": "receipt-scroll",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A bill with ten thousand lines scrolls past, and a magnifier hunts for the leak."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "text",
+            "text": "Where's the leak?",
+            "font": "serif",
+            "size": 96,
+            "color": "paper",
+            "x": 120,
+            "y": 380,
+            "w": 520,
+            "in": 0.3
+          },
+          {
+            "type": "receipt",
+            "x": 700,
+            "y": 130,
+            "w": 520,
+            "printDur": 0.6,
+            "scroll": {
+              "h": 700,
+              "speed": 80
+            },
+            "lens": {
+              "at": {
+                "line": 0,
+                "word": "magnifier"
+              }
+            },
+            "in": 0.2,
+            "items": [
+              {
+                "label": "BACKUP-9148",
+                "value": "52.20"
+              },
+              {
+                "label": "CACHE-2029",
+                "value": "53.08"
+              },
+              {
+                "label": "BACKUP-6941",
+                "value": "65.73"
+              },
+              {
+                "label": "NAT GW-4194",
+                "value": "119.84"
+              },
+              {
+                "label": "LOGS-5707",
+                "value": "29.09"
+              },
+              {
+                "label": "CACHE-6934",
+                "value": "45.15"
+              },
+              {
+                "label": "CDN-2050",
+                "value": "34.48"
+              },
+              {
+                "label": "LOGS-6222",
+                "value": "63.98"
+              },
+              {
+                "label": "DATABASE-1223",
+                "value": "219.33"
+              },
+              {
+                "label": "SEARCH-1627",
+                "value": "74.47"
+              },
+              {
+                "label": "LOGS-8002",
+                "value": "25.68"
+              },
+              {
+                "label": "TRANSFER-5147",
+                "value": "802.72"
+              },
+              {
+                "label": "COMPUTE-7623",
+                "value": "67.10"
+              },
+              {
+                "label": "CDN-8957",
+                "value": "84.11"
+              },
+              {
+                "label": "SNAPSHOT-8342",
+                "value": "359.06"
+              },
+              {
+                "label": "NAT GW-8156",
+                "value": "68.54"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s32",
+      "slug": "cards-spark",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A team dashboard: speed, errors, and now the cost of the service, each with its sparkline."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Cards · spark",
+            "text": "a sparkline in each card",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 260,
+            "w": 500,
+            "h": 300,
+            "gap": 40,
+            "items": [
+              {
+                "title": "182 MS",
+                "kicker": "LATENCY · SPEED",
+                "color": "cyan",
+                "spark": [
+                  3, 2, 2.5, 2.2, 4, 3, 2.6, 2.4, 1.5, 3.6, 3.4, 3.8, 3.2, 1.4,
+                  2.2, 2.6, 3.4
+                ]
+              },
+              {
+                "title": "0.04%",
+                "kicker": "ERRORS",
+                "color": "cyan",
+                "spark": [
+                  1, 1.4, 1.6, 1.4, 1.2, 1.3, 1.5, 1.4, 3.5, 3.4, 1.2, 1.5, 1.4,
+                  1.1, 1.3
+                ]
+              },
+              {
+                "title": "$1,639",
+                "kicker": "COST · PER DAY",
+                "tag": "NEW",
+                "color": "gold",
+                "spark": [
+                  1, 1.2, 2, 2.4, 2.3, 2.2, 2.6, 3.1, 3.4, 3.3, 3.5, 4.2
+                ],
+                "at": {
+                  "line": 0,
+                  "word": "cost"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s33",
+      "slug": "vault",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Keys live in a vault. The door swings shut, and the handle spins to lock it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "vault",
+            "size": 540,
+            "x": 330,
+            "y": 230,
+            "ring": true,
+            "close": {
+              "line": 0,
+              "word": "swings shut"
+            },
+            "in": 0.3
+          },
+          {
+            "type": "kicker",
+            "label": "Vault · close, ring",
+            "text": "door swings shut; cipher ring",
+            "color": "gold",
+            "x": 1040,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "title",
+            "text": "A VAULT.",
+            "size": 140,
+            "color": "gold",
+            "x": 1040,
+            "y": 330,
+            "in": {
+              "line": 0,
+              "word": "vault"
+            },
+            "w": 760,
+            "align": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s34",
+      "slug": "iceberg-core",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "The fifth layer goes right around the core. A vault, locked, with a ring of scrambled characters."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 120,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.2,
+              "color": "pink"
+            },
+            "twin": {
+              "at": 0.3,
+              "label": "E03 · THE TWIN"
+            },
+            "eye": {
+              "at": 0.4
+            },
+            "meter": {
+              "at": 0.5,
+              "value": "2.5¢"
+            },
+            "core": {
+              "at": {
+                "line": 0,
+                "word": "core"
+              },
+              "close": {
+                "line": 0,
+                "word": "locked"
+              },
+              "ring": true
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "Iceberg · core",
+            "text": "a vault in the core",
+            "color": "gold",
+            "x": 1200,
+            "y": 130,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s35",
+      "slug": "email",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "So we wrote to every user. What happened, what was exposed, and what we fixed. Then we pressed send."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "email",
+            "x": 140,
+            "y": 140,
+            "w": 980,
+            "h": 720,
+            "title": "NEW MESSAGE · GLIMPSE",
+            "to": "48,112 affected users",
+            "from": "The Glimpse team",
+            "subject": "What happened to your data, and what we did",
+            "sections": [
+              {
+                "title": "WHAT HAPPENED",
+                "text": "A test copy of our database was public for 11 days.",
+                "at": {
+                  "line": 0,
+                  "word": "What happened"
+                }
+              },
+              {
+                "title": "WHAT WAS EXPOSED",
+                "text": "Names, emails and join dates. No passwords.",
+                "at": {
+                  "line": 0,
+                  "word": "exposed"
+                }
+              },
+              {
+                "title": "WHAT WE FIXED",
+                "text": "The bucket is closed and every key is new.",
+                "at": {
+                  "line": 0,
+                  "word": "fixed"
+                }
+              }
+            ],
+            "highlight": {
+              "section": 1,
+              "at": {
+                "line": 0,
+                "word": "exposed",
+                "offset": 0.4
+              }
+            },
+            "send": [
+              {
+                "line": 0,
+                "word": "send"
+              }
+            ],
+            "in": 0.2
+          },
+          {
+            "type": "kicker",
+            "label": "Email",
+            "text": "typed sections, a highlight, Send pulses",
+            "color": "gold",
+            "x": 1180,
+            "y": 130,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s36",
+      "slug": "house",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A locksmith tests every lock in the house: the windows, the front door and the back door."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "house",
+            "x": 200,
+            "y": 220,
+            "w": 800,
+            "checks": [
+              {
+                "line": 0,
+                "word": "windows"
+              },
+              {
+                "line": 0,
+                "word": "windows",
+                "offset": 0.4
+              },
+              {
+                "line": 0,
+                "word": "front door"
+              },
+              {
+                "line": 0,
+                "word": "back door"
+              }
+            ],
+            "in": 0.2
+          },
+          {
+            "type": "kicker",
+            "label": "House · locks",
+            "text": "each padlock ticks green",
+            "color": "gold",
+            "x": 1120,
+            "y": 200,
+            "in": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s37",
+      "slug": "highlight",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "A highlight band marks one row of code, then the password column."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Highlight",
+            "text": "a see-through band over other content",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "code",
+            "x": 200,
+            "y": 260,
+            "w": 1100,
+            "file": "users.csv",
+            "lines": [
+              "name,email,joined,password",
+              "Jo L.,jo@mail.com,2024-02-11,$2b$12$Xk9",
+              "Sam K.,sam@mail.com,2024-03-02,$2b$12$p0Q",
+              "Ana R.,ana@mail.com,2024-03-19,$2b$12$Lm3"
+            ],
+            "in": 0.2
+          },
+          {
+            "type": "highlight",
+            "x": 210,
+            "y": 362,
+            "w": 1080,
+            "h": 40,
+            "color": "gold",
+            "at": {
+              "line": 0,
+              "word": "row of code"
+            }
+          },
+          {
+            "type": "highlight",
+            "x": 630,
+            "y": 330,
+            "w": 200,
+            "h": 140,
+            "color": "money",
+            "at": {
+              "line": 0,
+              "word": "password column"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s38",
+      "slug": "wedding",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Removing one guest from every photo of a wedding: the same person, marked in each."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "title",
+            "text": "ONE GUEST, EVERY PHOTO",
+            "size": 64,
+            "color": "gold",
+            "x": 160,
+            "y": 140,
+            "in": 0.2,
+            "w": 1200,
+            "align": "left"
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 0,
+            "w": 300,
+            "h": 220,
+            "x": 160,
+            "y": 260,
+            "rotate": -1.5,
+            "highlight": 0,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0
+            }
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 1,
+            "w": 300,
+            "h": 220,
+            "x": 500,
+            "y": 260,
+            "rotate": 1,
+            "highlight": 4,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0.15
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 2,
+            "w": 300,
+            "h": 220,
+            "x": 840,
+            "y": 260,
+            "rotate": -0.8,
+            "highlight": 1,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0.3
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 3,
+            "w": 300,
+            "h": 220,
+            "x": 160,
+            "y": 530,
+            "rotate": 1.2,
+            "highlight": 2,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0.44999999999999996
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0.30000000000000004
+            }
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 4,
+            "w": 300,
+            "h": 220,
+            "x": 500,
+            "y": 530,
+            "rotate": -1,
+            "highlight": 4,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0.6
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "photo",
+            "subject": "wedding",
+            "seed": 5,
+            "w": 300,
+            "h": 220,
+            "x": 840,
+            "y": 530,
+            "rotate": 0.6,
+            "highlight": 0,
+            "highlightAt": {
+              "line": 0,
+              "word": "marked",
+              "offset": 0.75
+            },
+            "in": {
+              "line": 0,
+              "word": "photo",
+              "offset": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s39",
+      "slug": "bill-breach-icons",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "New icons for the bill and the breach episodes."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#10132a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Icons",
+            "text": "seventeen new props",
+            "color": "gold",
+            "x": 160,
+            "y": 130,
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "plate",
+            "color": "cyan",
+            "size": 24,
+            "x": 200,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0
+            }
+          },
+          {
+            "type": "text",
+            "text": "PLATE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 248,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "chef",
+            "color": "gold",
+            "size": 24,
+            "x": 470,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.08
+            }
+          },
+          {
+            "type": "text",
+            "text": "CHEF",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 518,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.18
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "box",
+            "color": "money",
+            "size": 24,
+            "x": 740,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.16
+            }
+          },
+          {
+            "type": "text",
+            "text": "BOX",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 788,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.26
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bus",
+            "color": "pink",
+            "size": 24,
+            "x": 1010,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.24
+            }
+          },
+          {
+            "type": "text",
+            "text": "BUS",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1058,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.33999999999999997
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "fridge",
+            "color": "sun",
+            "size": 24,
+            "x": 1280,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.32
+            }
+          },
+          {
+            "type": "text",
+            "text": "FRIDGE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1328,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.42000000000000004
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "keycard",
+            "color": "violet",
+            "size": 24,
+            "x": 1550,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "text",
+            "text": "KEYCARD",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1598,
+            "y": 372,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "lease",
+            "color": "alarm",
+            "size": 24,
+            "x": 200,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.48
+            }
+          },
+          {
+            "type": "text",
+            "text": "LEASE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 248,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.58
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "boarding",
+            "color": "cyan",
+            "size": 24,
+            "x": 470,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.56
+            }
+          },
+          {
+            "type": "text",
+            "text": "BOARDING",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 518,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.66
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "price-tag",
+            "color": "gold",
+            "size": 24,
+            "x": 740,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.64
+            }
+          },
+          {
+            "type": "text",
+            "text": "PRICE-TAG",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 788,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.74
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "blender",
+            "color": "money",
+            "size": 24,
+            "x": 1010,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.72
+            }
+          },
+          {
+            "type": "text",
+            "text": "BLENDER",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1058,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.82
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "smoothie",
+            "color": "pink",
+            "size": 24,
+            "x": 1280,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "text": "SMOOTHIE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1328,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.9
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "vault",
+            "color": "sun",
+            "size": 24,
+            "x": 1550,
+            "y": 490,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.88
+            }
+          },
+          {
+            "type": "text",
+            "text": "VAULT",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1598,
+            "y": 602,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.98
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "pipe-valve",
+            "color": "violet",
+            "size": 24,
+            "x": 200,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 0.96
+            }
+          },
+          {
+            "type": "text",
+            "text": "PIPE-VALVE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 248,
+            "y": 832,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.06
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mop",
+            "color": "alarm",
+            "size": 24,
+            "x": 470,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.04
+            }
+          },
+          {
+            "type": "text",
+            "text": "MOP",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 518,
+            "y": 832,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.1400000000000001
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "megaphone",
+            "color": "cyan",
+            "size": 24,
+            "x": 740,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.12
+            }
+          },
+          {
+            "type": "text",
+            "text": "MEGAPHONE",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 788,
+            "y": 832,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.2200000000000002
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "hourglass",
+            "color": "gold",
+            "size": 24,
+            "x": 1010,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "HOURGLASS",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1058,
+            "y": 832,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "building",
+            "color": "money",
+            "size": 24,
+            "x": 1280,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.28
+            }
+          },
+          {
+            "type": "text",
+            "text": "BUILDING",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 1328,
+            "y": 832,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "icons",
+              "offset": 1.3800000000000001
+            }
+          }
+        ]
+      }
     }
   ]
 }

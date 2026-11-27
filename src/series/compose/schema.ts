@@ -82,7 +82,7 @@ const base = {
   anchor: z.enum(["left", "center", "right"]).optional(),
   /**
    * Drawn over other things on purpose (a stamp, a big "?", a pill on a box's edge):
-   * the text check does not flag it. Slams are overlays unless set to false.
+   * the text check does not flag it. Slams and highlights are overlays unless set to false.
    */
   overlay: z.boolean().optional(),
   /** Bob gently up and down (true, or the height in pixels). */
@@ -360,6 +360,8 @@ export const elementSchema = z.discriminatedUnion("type", [
           titleColor: colorSchema.optional(),
           color: colorSchema.optional(),
           bullets: z.array(z.string().max(60)).max(8).optional(),
+          /** A sparkline along the bottom of the card, drawn just after it lands (values scale to their own range). */
+          spark: z.array(z.number()).min(2).max(60).optional(),
           x: z.number().optional(),
           y: z.number().optional(),
           at: anchorSchema.optional(),
@@ -643,6 +645,18 @@ export const elementSchema = z.discriminatedUnion("type", [
     /** The share of dots lit at the end, 0 to 1. */
     fill: z.number().min(0).max(1).optional(),
     until: anchorSchema.optional(),
+    /** Lit dots switch off one by one (in a fixed shuffled order, `seed`) from this beat, over `offDur` seconds (default 2). */
+    off: anchorSchema.optional(),
+    offDur: z.number().min(0.1).max(20).optional(),
+    seed: z.number().int().optional(),
+    /** A waffle chart: lit dots take each share's colour in turn, e.g. [{ share: 0.73, color: "#3a4256" }, { share: 0.27, color: "alarm" }]. */
+    colors: z
+      .array(z.object({ share: z.number().min(0).max(1), color: colorSchema }))
+      .min(1)
+      .max(6)
+      .optional(),
+    /** Scatter the colours over the grid (seeded) instead of filling them in runs: memory in use and garbage. */
+    scatter: z.boolean().optional(),
   }),
   z.object({
     ...base,
@@ -669,7 +683,21 @@ export const elementSchema = z.discriminatedUnion("type", [
     title: z.string().max(30).optional(),
     items: z
       .array(z.object({ label: z.string().max(30), value: z.string().max(16) }))
-      .max(10)
+      .max(30)
+      .optional(),
+    /** The lines scroll upwards on a loop in a window `h` tall (default 560) at `speed` px a second (default 90): a bill too long to read. */
+    scroll: z
+      .union([
+        z.literal(true),
+        z.object({
+          h: z.number().min(100).max(900).optional(),
+          speed: z.number().min(0).max(600).optional(),
+        }),
+      ])
+      .optional(),
+    /** A magnifier glides over the scrolling lines (true: just after it appears, or from `at`). */
+    lens: z
+      .union([z.literal(true), z.object({ at: anchorSchema.optional() })])
       .optional(),
     total: z
       .object({
@@ -785,6 +813,43 @@ export const elementSchema = z.discriminatedUnion("type", [
         at: anchorSchema,
         color: colorSchema.optional(),
         label: z.string().max(40).optional(),
+        /** Where the ghost berg sits, as a share of the berg's width from its left (default 0.92). */
+        x: z.number().min(0.5).max(2).optional(),
+      })
+      .optional(),
+    /** An eye band (watching): a cyan band with an eye bolts across the upper berg from `at`. */
+    eye: z
+      .object({ at: anchorSchema, color: colorSchema.optional() })
+      .optional(),
+    /**
+     * A meter: from `at` a gold orbit draws round the middle layer, a small gauge shows `value`
+     * (its needle at `needle`, 0-1; `gauge: false` hides it), and `tags` down the right edge show
+     * "$" and flip to their text on their beats.
+     */
+    meter: z
+      .object({
+        at: anchorSchema,
+        color: colorSchema.optional(),
+        value: z.string().max(12).optional(),
+        needle: z.number().min(0).max(1).optional(),
+        gauge: z.boolean().optional(),
+        tags: z
+          .array(
+            z.object({
+              text: z.string().min(1).max(8),
+              at: anchorSchema.optional(),
+            }),
+          )
+          .max(10)
+          .optional(),
+      })
+      .optional(),
+    /** A vault at the core, from `at` (it takes the meter gauge's place); `close` swings its door shut, `ring` adds cipher characters. */
+    core: z
+      .object({
+        at: anchorSchema,
+        close: anchorSchema.optional(),
+        ring: z.boolean().optional(),
       })
       .optional(),
   }),
@@ -835,6 +900,11 @@ export const elementSchema = z.discriminatedUnion("type", [
     play: z.boolean().optional(),
     /** A coloured glow around the frame. */
     glow: colorSchema.optional(),
+    /** "wedding": guests either side of a couple under a flowered arch, instead of the landscape. */
+    subject: z.enum(["landscape", "wedding"]).optional(),
+    /** A wedding guest (0-4, left to right) marked with a red hat and outline, from `highlightAt`. */
+    highlight: z.number().int().min(0).max(4).optional(),
+    highlightAt: anchorSchema.optional(),
   }),
   /** A dotted world map with pins, arcs carrying packets between them, and a wave of lit nodes. */
   z.object({
@@ -1008,6 +1078,286 @@ export const elementSchema = z.discriminatedUnion("type", [
       .default([]),
     /** Dashed arcs between neighbouring regions. */
     arcs: z.boolean().optional(),
+  }),
+  /**
+   * A run of pipe with flanges (x, y is the top-left of the horizontal run). Fits a burst pipe
+   * (elbow, valve, burst, puddle) and a leak meter (drip, flow, plug and its pill).
+   */
+  z.object({
+    ...base,
+    type: z.literal("pipe"),
+    /** Length of the run (default 1500) and its thickness (default 56). */
+    w: z.number().min(100).max(1920).optional(),
+    size: z.number().min(10).max(120).optional(),
+    color: colorSchema.optional(),
+    /** Flange count (default one every ~320 px). */
+    flanges: z.number().int().min(0).max(12).optional(),
+    /** The pipe bends down at this end to a floor line `drop` px below (default 340). */
+    elbow: z.enum(["left", "right"]).optional(),
+    drop: z.number().min(60).max(900).optional(),
+    /** Without an elbow, where falling water stops (px below the pipe top; default size + 300). */
+    floor: z.number().min(20).max(900).optional(),
+    /** A valve wheel at `x` (0-1 along the run) that turns shut on `at`, which stops the burst. */
+    valve: z
+      .object({
+        x: z.number().min(0).max(1).optional(),
+        at: anchorSchema.optional(),
+        color: colorSchema.optional(),
+      })
+      .optional(),
+    /** A crack at `x` that sprays water from `at` until the valve shuts. */
+    burst: z
+      .object({
+        x: z.number().min(0).max(1).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+    /** A puddle under the burst that grows until the valve shuts (`w`: its final width). */
+    puddle: z
+      .union([z.literal(true), z.object({ w: z.number().min(40).max(1600) })])
+      .optional(),
+    /** A drop falls from `x` every 0.9 s from `at` until the plug goes on (`fall`: px it falls). */
+    drip: z
+      .object({
+        x: z.number().min(0).max(1).optional(),
+        at: anchorSchema.optional(),
+        fall: z.number().min(20).max(600).optional(),
+      })
+      .optional(),
+    /** Dashes flowing along the pipe (cyan, green once plugged). */
+    flow: z.boolean().optional(),
+    /** A green plug snaps onto `x` on `at`. */
+    plug: z
+      .object({
+        x: z.number().min(0).max(1).optional(),
+        at: anchorSchema,
+      })
+      .optional(),
+    /** A pill above the pipe ("LEAK 1 FOUND", red); once plugged it reads `plugLabel` (default label + " · PLUGGED ✓") in green. */
+    label: z.string().max(40).optional(),
+    plugLabel: z.string().max(40).optional(),
+    seed: z.number().int().optional(),
+  }),
+  /**
+   * A side-view bus (windows with seats, riders in some) or car that drives in from the left
+   * along an optional road line; on `swap` it turns into the other one.
+   */
+  z.object({
+    ...base,
+    type: z.literal("vehicle"),
+    kind: z.enum(["bus", "car"]).optional(),
+    /** The bus's length (default 1080); the car is `carW` (default a third of it). */
+    w: z.number().min(200).max(1800).optional(),
+    carW: z.number().min(120).max(1200).optional(),
+    /** Its colour (bus default sun yellow, car default money green), and the other one's. */
+    color: colorSchema.optional(),
+    toColor: colorSchema.optional(),
+    /** Bus windows (default 11) and which hold a rider (default [3]); the car has one rider unless `rider: false`. */
+    windows: z.number().int().min(2).max(20).optional(),
+    riders: z.array(z.number().int().min(0)).max(20).optional(),
+    rider: z.boolean().optional(),
+    /** A small sign on the bus ("50 SEATS"). */
+    sign: z.string().max(12).optional(),
+    /** A road strip under the wheels, across the frame. */
+    road: z.boolean().optional(),
+    /** Drive in from off the left edge (default true) over `driveDur` seconds (default 1.6). */
+    drive: z.boolean().optional(),
+    driveDur: z.number().min(0.2).max(8).optional(),
+    /** The bus shrinks away and the car rolls in (or the other way round). */
+    swap: anchorSchema.optional(),
+  }),
+  /**
+   * A progress bar on a card: fills to `value` of `max` by `until`, counting up, with threshold
+   * `marks`; past `limit` it turns red; `steps` move it again on later beats.
+   */
+  z.object({
+    ...base,
+    type: z.literal("progress"),
+    w: z.number().min(200).max(1800).optional(),
+    /** The bar's height (default 56). */
+    h: z.number().min(10).max(200).optional(),
+    max: z.number().positive(),
+    value: z.number().min(0).optional(),
+    from: z.number().min(0).optional(),
+    until: anchorSchema.optional(),
+    steps: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          value: z.number().min(0),
+          dur: z.number().min(0.05).max(10).optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+    limit: z.number().min(0).optional(),
+    marks: z
+      .array(
+        z.object({
+          value: z.number().min(0),
+          label: z.string().max(24).optional(),
+          color: colorSchema.optional(),
+          /** The label above the bar instead of below. */
+          top: z.boolean().optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+    /** Mono label top left and note top right; `text` sits inside the bar. */
+    label: z.string().max(60).optional(),
+    note: z.string().max(30).optional(),
+    text: z.string().max(30).optional(),
+    /** The value: "below" the bar (default), in the "header" (instead of the note) or "none". */
+    show: z.enum(["below", "header", "none"]).optional(),
+    prefix: z.string().max(4).optional(),
+    suffix: z.string().max(6).optional(),
+    decimals: z.number().int().min(0).max(3).optional(),
+    /** Add " · 80%" (of `limit`, or `max`) after the value. */
+    pct: z.boolean().optional(),
+    valueColor: colorSchema.optional(),
+    /** The fill colour (default blue), or `gradient`: green to amber along the track. */
+    color: colorSchema.optional(),
+    gradient: z.boolean().optional(),
+    /** The card (default on) and its border colour. */
+    card: z.boolean().optional(),
+    border: colorSchema.optional(),
+  }),
+  /** A kitchen pass: plates slide in under heat lamps with hanging price tags; a chef at the end. */
+  z.object({
+    ...base,
+    type: z.literal("pass"),
+    w: z.number().min(600).max(1800).optional(),
+    plates: z
+      .array(
+        z.object({
+          price: z.string().min(1).max(8),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(6),
+    /** The small line on every tag (default "PER PLATE"). */
+    label: z.string().max(16).optional(),
+    chef: z.boolean().optional(),
+    /** On `at`, one plate's tag flips red to `value` and a "!" pops above it. */
+    alert: z
+      .object({
+        item: z.number().int().min(0),
+        value: z.string().min(1).max(8),
+        at: anchorSchema,
+      })
+      .optional(),
+  }),
+  /** Cardboard boxes: a neat stack whose handwritten labels are written on their beats, or a jumbled `pile` (seeded) with red "?" stickers. */
+  z.object({
+    ...base,
+    type: z.literal("boxes"),
+    style: z.enum(["stack", "pile"]).optional(),
+    /** A box's width (default 200). */
+    size: z.number().min(60).max(400).optional(),
+    step: z.number().min(0).max(2).optional(),
+    seed: z.number().int().optional(),
+    items: z
+      .array(
+        z.object({
+          label: z.string().max(14).optional(),
+          color: colorSchema.optional(),
+          /** When the label is written (default just after the box lands). */
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(15),
+  }),
+  /** An open hotel minibar: priced snacks on lit shelves; `take` carries one out of the room. */
+  z.object({
+    ...base,
+    type: z.literal("minibar"),
+    w: z.number().min(200).max(900).optional(),
+    items: z
+      .array(
+        z.object({
+          kind: z.enum(["water", "chocolate", "nuts", "chips", "soda", "wine"]),
+          price: z.string().max(8).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(6)
+      .default([]),
+    take: z
+      .object({ item: z.number().int().min(0), at: anchorSchema })
+      .optional(),
+  }),
+  /**
+   * A round vault door (`size` across, default 520): gold rim, bolts, a three-spoke handle and a
+   * cyan dial. With `close` it starts open and swings shut on that beat as the handle spins;
+   * `ring` adds a ring of cipher characters drifting round it.
+   */
+  z.object({
+    ...base,
+    type: z.literal("vault"),
+    size: z.number().min(80).max(1000).optional(),
+    close: anchorSchema.optional(),
+    ring: z.boolean().optional(),
+  }),
+  /**
+   * An email being written: To, From and Subject rows, body sections with numbered coloured
+   * headers whose text types out on their beats, a highlighted section, a Send button that pulses.
+   */
+  z.object({
+    ...base,
+    type: z.literal("email"),
+    w: z.number().min(400).max(1600).optional(),
+    h: z.number().min(200).max(1000).optional(),
+    title: z.string().max(40).optional(),
+    to: z.string().max(40).optional(),
+    from: z.string().max(40).optional(),
+    subject: z.string().max(60).optional(),
+    sections: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(40),
+          text: z.string().max(80).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+    highlight: z
+      .object({
+        section: z.number().int().min(0),
+        at: anchorSchema,
+        color: colorSchema.optional(),
+      })
+      .optional(),
+    send: z.union([anchorSchema, z.array(anchorSchema).max(6)]).optional(),
+  }),
+  /**
+   * A house front (`w` wide, default 800): a gable roof, two windows, a front and a back door,
+   * each with a padlock in a ring that turns green with a tick on its beat in `checks` (left
+   * window, right window, front door, back door).
+   */
+  z.object({
+    ...base,
+    type: z.literal("house"),
+    w: z.number().min(200).max(1400).optional(),
+    color: colorSchema.optional(),
+    checks: z.array(anchorSchema).max(4).optional(),
+  }),
+  /** A see-through highlight over other content (a code row, a column): outlined and translucent, it sweeps in on `at`. */
+  z.object({
+    ...base,
+    type: z.literal("highlight"),
+    w: z.number().min(10).max(1920).optional(),
+    h: z.number().min(10).max(1080).optional(),
+    color: colorSchema.optional(),
+    /** Fill opacity (default 0.14) and corner radius (default 10). */
+    fill: z.number().min(0).max(1).optional(),
+    radius: z.number().min(0).max(200).optional(),
+    at: anchorSchema.optional(),
   }),
   z.object({
     ...base,

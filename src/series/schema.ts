@@ -94,7 +94,8 @@ export const sceneSchema = z
   });
 
 const hudSchema = z.object({
-  label: z.string().min(1).max(20),
+  /** Up to 28 characters ("HOURS TO TELL REGULATOR"); the HUD sits top right, so keep it short. */
+  label: z.string().min(1).max(28),
   /** [scene, value] or [scene, value, seconds into the scene]; numbers count up. */
   keys: z.array(
     z.union([
