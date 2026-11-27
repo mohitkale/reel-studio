@@ -8053,14 +8053,35 @@
             }
           },
           {
+            "type": "highlight",
+            "x": 1286,
+            "y": 118,
+            "w": 520,
+            "h": 96,
+            "color": "#06121b",
+            "fill": 0.94,
+            "radius": 14,
+            "at": {
+              "line": 0,
+              "word": "A vault",
+              "offset": -0.1
+            },
+            "overlay": true,
+            "in": {
+              "line": 0,
+              "word": "A vault",
+              "offset": -0.1
+            }
+          },
+          {
             "type": "title",
             "text": "NEW LAYER: THE VAULT",
             "size": 56,
             "color": "paper",
             "align": "left",
-            "x": 1290,
-            "y": 134,
-            "w": 600,
+            "x": 1306,
+            "y": 136,
+            "w": 520,
             "in": {
               "line": 0,
               "word": "A vault",

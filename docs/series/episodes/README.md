@@ -126,7 +126,7 @@ biggest first:
 
 ## S2E05 known gaps
 
-- In the s14 zoom, "NEW LAYER: THE VAULT" sits on the bright band and is hard to read.
+- In the s14 zoom, the "S2 · E05" pill is partly covered by the dark plate behind "NEW LAYER: THE VAULT".
 
 ## S2E06 known gaps
 
