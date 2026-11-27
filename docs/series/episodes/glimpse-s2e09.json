@@ -585,7 +585,7 @@
             "r": 190,
             "label": "TIME SPENT = GUARDRAIL",
             "x": 240,
-            "y": 330,
+            "y": 375,
             "in": {
               "line": 2,
               "word": "guardrail",
@@ -644,7 +644,7 @@
             "color": "alarm",
             "size": 18,
             "x": 1060,
-            "y": 345,
+            "y": 372,
             "overlay": true,
             "in": {
               "line": 2,
@@ -660,7 +660,7 @@
             "color": "money",
             "size": 18,
             "x": 1380,
-            "y": 345,
+            "y": 372,
             "overlay": true,
             "in": {
               "line": 2,
@@ -2975,9 +2975,9 @@
           {
             "type": "cards",
             "x": 190,
-            "y": 270,
+            "y": 300,
             "w": 640,
-            "h": 380,
+            "h": 260,
             "titleColor": "paper",
             "in": {
               "line": 2,
@@ -3015,7 +3015,7 @@
             "style": "circle",
             "size": 22,
             "x": 880,
-            "y": 430,
+            "y": 386,
             "in": {
               "line": 2,
               "word": "open book",
@@ -3025,9 +3025,9 @@
           {
             "type": "cards",
             "x": 1020,
-            "y": 270,
+            "y": 300,
             "w": 640,
-            "h": 380,
+            "h": 260,
             "titleColor": "paper",
             "items": [
               {
@@ -3051,7 +3051,7 @@
             "color": "paper",
             "size": 20,
             "x": 960,
-            "y": 740,
+            "y": 640,
             "anchor": "center",
             "in": {
               "line": 2,
@@ -3068,7 +3068,7 @@
             "size": 24,
             "icon": "check",
             "x": 960,
-            "y": 810,
+            "y": 710,
             "anchor": "center",
             "in": {
               "line": 2,
@@ -4635,11 +4635,7 @@
               "word": "April 2024",
               "offset": -0.3
             },
-            "enter": "left",
-            "out": {
-              "line": 2,
-              "offset": -0.3
-            }
+            "enter": "left"
           },
           {
             "type": "badge",
@@ -4657,10 +4653,6 @@
               "offset": -0.4
             },
             "enter": "rise",
-            "out": {
-              "line": 2,
-              "offset": -0.3
-            },
             "pulse": {
               "line": 0,
               "word": "search bar",
@@ -4682,11 +4674,7 @@
               "word": "own family",
               "offset": -0.3
             },
-            "enter": "left",
-            "out": {
-              "line": 2,
-              "offset": -0.3
-            }
+            "enter": "left"
           },
           {
             "type": "title",
@@ -4700,18 +4688,14 @@
               "word": "Llama",
               "offset": -0.3
             },
-            "enter": "slam",
-            "out": {
-              "line": 2,
-              "offset": -0.3
-            }
+            "enter": "slam"
           },
           {
             "type": "counter",
             "label": "MONTHLY USERS · ACROSS META'S APPS",
             "value": "~1 BILLION",
             "color": "gold",
-            "x": 420,
+            "x": 960,
             "y": 380,
             "in": {
               "line": 2,
@@ -4727,8 +4711,8 @@
             "color": "paper",
             "size": 22,
             "dot": true,
-            "x": 520,
-            "y": 640,
+            "x": 960,
+            "y": 500,
             "in": {
               "line": 2,
               "word": "May 2025",
