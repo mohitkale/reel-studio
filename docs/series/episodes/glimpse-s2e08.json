@@ -1596,12 +1596,12 @@
             "value": 88,
             "from": 50,
             "suffix": "%",
-            "label": "FRIENDS' POSTS SEEN",
+            "label": "FRIENDS' POSTS",
             "labelColor": "#9beeff",
             "size": 150,
             "color": "cyan",
-            "x": 1500,
-            "y": 230,
+            "x": 1440,
+            "y": 190,
             "countDur": 1.8,
             "in": { "line": 2, "word": "After the switch", "offset": -0.3 },
             "pulse": { "line": 2, "word": "nine in ten", "offset": 0 },
@@ -1609,11 +1609,11 @@
           },
           {
             "type": "text",
-            "text": "almost nine in ten",
+            "text": "seen: almost nine in ten",
             "font": "serif",
             "size": 38,
             "color": "#e6e8f0",
-            "x": 1500,
+            "x": 1440,
             "y": 480,
             "in": { "line": 2, "word": "nine in ten", "offset": -0.2 }
           },
@@ -1623,7 +1623,7 @@
             "font": "mono",
             "size": 18,
             "color": "#8a90a2",
-            "x": 1500,
+            "x": 1440,
             "y": 560,
             "in": { "line": 2, "word": "nine in ten", "offset": 0.2 }
           }
@@ -2347,7 +2347,7 @@
             "say": {
               "text": "will this buyer\nactually enjoy it?",
               "at": { "line": 2, "word": "will this buyer", "offset": -0.3 },
-              "x": 540,
+              "x": 620,
               "y": -135
             }
           },
