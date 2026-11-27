@@ -338,9 +338,23 @@ text), `core` (a vault at its heart that can `close`, with a cipher
 `ring`) and `passport` (a lower orbit of stamps with a Glimpse passport booklet), `lens` (a
 glass prism ring round the peak with `signals` icons orbiting it, a `label` and a
 `caption`) and `print` (a parchment band round the tip with a red wax seal and a
-name `tag`).
+name `tag`) and `halo` (a small glowing AI core ringed by two guard rails that draw round it,
+post by post, and lock green with a ripple).
 A `photo` with `"subject": "wedding"` shows guests under an arch, and
 `highlight` marks one of them.
+
+**The assistant.** A `chat` is the Hey Glimpse phone (440 × 740, `scale` shrinks it). Its
+`messages` appear on their beats: `who` "u" is a user bubble (with `type` it is
+typed into the input bar first and sent on `at`), "a" is an assistant bubble that
+can show typing `dots` first, type itself out (`typed`, or `until` the beat it
+should finish), carry a green `source` chip and a red `stamp` slammed over it
+(`tone: "good"` gives it a green rim). `header: "human"` turns it into a support
+agent and `alert` makes the border pulse red. A `predict` card builds a sentence
+(`base`) one word per step from three `options` ([word, probability]) with bars,
+the picked one turning green. `tokens` fades each word into mono tiles (its
+`pieces`) with a "3 TOKENS" caption. An `exam` sheet lists `rows` of question and
+agreed answer, each marked pass or fail on its beat, with a `version` chip and a
+`score` banner.
 
 **Reuse a layout by copying its data.** Every scene is built from the same
 elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
@@ -364,6 +378,7 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)     |
 | Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                     |
 | Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer), `ab-split`, `survey`      |
+| Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                            |
 | Sound               | `waveform` (audio bars, match highlight)                                                                             |
 | Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark) |
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                              |

@@ -6422,6 +6422,494 @@
           }
         ]
       }
+    },
+    {
+      "id": "s55",
+      "slug": "chat-assistant",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "A user types a question, the assistant thinks, then answers with a source, or hands over to a person."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Chat",
+            "text": "typed input · dots · source chip · stamp · human header",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "chat",
+            "x": 330,
+            "y": 180,
+            "scale": 0.82,
+            "in": 0.2,
+            "messages": [
+              {
+                "who": "u",
+                "text": "how do I cancel?",
+                "type": 0.8,
+                "at": {
+                  "line": 0,
+                  "word": "types a question",
+                  "offset": 0.2
+                }
+              },
+              {
+                "who": "a",
+                "text": "Subscriptions are refunded by the store you paid through.",
+                "tone": "good",
+                "dots": {
+                  "line": 0,
+                  "word": "types a question",
+                  "offset": 0.5
+                },
+                "at": {
+                  "line": 0,
+                  "word": "thinks",
+                  "offset": 0.1
+                },
+                "until": {
+                  "line": 0,
+                  "word": "answers",
+                  "offset": 0.4
+                },
+                "source": {
+                  "text": "Source: Refund policy",
+                  "at": {
+                    "line": 0,
+                    "word": "with a source",
+                    "offset": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "chat",
+            "x": 790,
+            "y": 180,
+            "scale": 0.82,
+            "in": 0.3,
+            "header": "human",
+            "alert": {
+              "line": 0,
+              "word": "hands over",
+              "offset": 0
+            },
+            "messages": [
+              {
+                "who": "a",
+                "text": "Hi, I have read your chat. Let's sort this out.",
+                "at": {
+                  "line": 0,
+                  "word": "hands over",
+                  "offset": 0
+                },
+                "stamp": {
+                  "text": "A REAL PERSON",
+                  "at": {
+                    "line": 0,
+                    "word": "person",
+                    "offset": 0
+                  },
+                  "color": "money",
+                  "size": 40
+                }
+              }
+            ]
+          },
+          {
+            "type": "chat",
+            "x": 1250,
+            "y": 180,
+            "scale": 0.82,
+            "in": 0.4,
+            "messages": [
+              {
+                "who": "u",
+                "text": "Hey Glimpse",
+                "at": 1.2
+              },
+              {
+                "who": "a",
+                "text": "Good news! Every subscription can be refunded within 90 days.",
+                "dots": 1.8,
+                "at": 2.6,
+                "typed": true,
+                "stamp": {
+                  "text": "✗ NO SUCH POLICY",
+                  "at": 4.6
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s56",
+      "slug": "predict-tokens",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The model predicts the next word, and reads words as little pieces called tokens."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Predict and tokens",
+            "text": "candidates with probabilities · a word split into tiles",
+            "color": "cyan",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "predict",
+            "x": 130,
+            "y": 200,
+            "w": 760,
+            "in": 0.2,
+            "base": "The cat sat on the",
+            "steps": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "predicts",
+                  "offset": -0.2
+                },
+                "options": [
+                  ["mat", 0.62],
+                  ["sofa", 0.21],
+                  ["moon", 0.02]
+                ]
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "word",
+                  "offset": 1.4
+                },
+                "options": [
+                  ["and", 0.48],
+                  ["today", 0.29],
+                  ["quietly", 0.05]
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tokens",
+            "size": 66,
+            "gap": 60,
+            "x": 980,
+            "y": 260,
+            "in": 0.4,
+            "words": [
+              {
+                "text": "Glimpse",
+                "pieces": ["Gl", "imp", "se"],
+                "split": {
+                  "line": 0,
+                  "word": "little pieces",
+                  "offset": -0.3
+                }
+              },
+              {
+                "text": "refunded",
+                "pieces": ["ref", "und", "ed"],
+                "split": {
+                  "line": 0,
+                  "word": "tokens",
+                  "offset": -0.2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s57",
+      "slug": "exam-sheet",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "Every new version sits the same exam, and the score shows how many it got right."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Exam sheet",
+            "text": "questions · agreed answers · pass and fail marks",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "exam",
+            "x": 480,
+            "y": 200,
+            "w": 960,
+            "version": "v7",
+            "in": 0.2,
+            "rows": [
+              {
+                "q": "How do I cancel?",
+                "a": "Settings → Subscription → Cancel",
+                "result": "pass",
+                "at": {
+                  "line": 0,
+                  "word": "new version",
+                  "offset": 0
+                }
+              },
+              {
+                "q": "Do you refund subscriptions?",
+                "a": "Via the store you paid through",
+                "result": "pass",
+                "at": {
+                  "line": 0,
+                  "word": "same exam",
+                  "offset": 0
+                }
+              },
+              {
+                "q": "Can I get a 90-day refund?",
+                "a": "No such policy",
+                "result": "fail",
+                "at": {
+                  "line": 0,
+                  "word": "score",
+                  "offset": -0.4
+                }
+              }
+            ],
+            "score": {
+              "text": "499 / 500 RIGHT",
+              "at": {
+                "line": 0,
+                "word": "right",
+                "offset": -0.2
+              },
+              "color": "money"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s58",
+      "slug": "iceberg-halo",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The halo: a ring of guard rails round a small glowing core."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 510,
+            "y": 140,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "eye": {
+              "at": 0.4
+            },
+            "core": {
+              "at": 0.5,
+              "ring": true
+            },
+            "halo": {
+              "at": {
+                "line": 0,
+                "word": "halo",
+                "offset": -0.4
+              }
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE HALO",
+            "size": 68,
+            "color": "paper",
+            "x": 0,
+            "y": 128,
+            "w": 700,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "halo",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s59",
+      "slug": "taxi-singer",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "The meter runs up as tokens flow, then falls when the work gets cheaper, while a video of a singer spreads."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101a30"
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "Taxi meter and singer",
+            "text": "a fare that runs up and falls · a fake video on a phone",
+            "color": "gold",
+            "x": 130,
+            "y": 120,
+            "in": 0.2
+          },
+          {
+            "type": "taxi",
+            "x": 200,
+            "y": 300,
+            "w": 560,
+            "value": 9400,
+            "tokens": 3000000000,
+            "label": "PER DAY",
+            "in": 0.2,
+            "until": {
+              "line": 0,
+              "word": "tokens flow",
+              "offset": 0.3
+            },
+            "steps": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "falls",
+                  "offset": -0.2
+                },
+                "value": 2100,
+                "dur": 1.6
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "scale": 0.95,
+            "x": 1000,
+            "y": 160,
+            "in": 0.3,
+            "singer": {
+              "handle": "@nova.sings",
+              "followers": "48M FOLLOWERS",
+              "caption": "I am quitting. It sells your data.",
+              "captionAt": {
+                "line": 0,
+                "word": "singer",
+                "offset": -0.5
+              },
+              "shares": {
+                "to": 2000000,
+                "at": {
+                  "line": 0,
+                  "word": "spreads",
+                  "offset": -1.5
+                },
+                "until": {
+                  "line": 0,
+                  "word": "spreads",
+                  "offset": 0.3
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   ]
 }

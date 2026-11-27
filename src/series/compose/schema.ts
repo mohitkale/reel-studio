@@ -821,6 +821,26 @@ export const elementSchema = z.discriminatedUnion("type", [
     cta: z
       .object({ text: z.string().min(1).max(24), at: anchorSchema.optional() })
       .optional(),
+    /**
+     * A singer on a lit stage over the screen (a silhouette with a mic, never a real person): a
+     * `handle` and `followers`, side counts, a `caption` bar from `captionAt` and a share count
+     * that runs up to `shares.to` between `shares.at` and `shares.until`.
+     */
+    singer: z
+      .object({
+        handle: z.string().max(24).optional(),
+        followers: z.string().max(24).optional(),
+        caption: z.string().max(60).optional(),
+        captionAt: anchorSchema.optional(),
+        shares: z
+          .object({
+            to: z.number().min(1),
+            at: anchorSchema.optional(),
+            until: anchorSchema.optional(),
+          })
+          .optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,
@@ -907,6 +927,13 @@ export const elementSchema = z.discriminatedUnion("type", [
         at: anchorSchema,
         tag: z.string().max(20).optional(),
       })
+      .optional(),
+    /**
+     * The halo: from `at` a small glowing AI core lights at the berg's heart and a ring of guard
+     * rails (posts, a back and a front rail) draws round it and locks green with a ripple.
+     */
+    halo: z
+      .object({ at: anchorSchema, color: colorSchema.optional() })
       .optional(),
   }),
   z.object({
@@ -1762,6 +1789,164 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .min(1)
       .max(12),
+  }),
+  /**
+   * The assistant: a chat phone ("Hey Glimpse", 440 x 740). `messages` appear on their beats (`who`
+   * "u" is a user bubble, "a" an assistant bubble). A user message with `type` is typed into the
+   * input bar from that beat and sent on `at`. An assistant message can show typing `dots` from a
+   * beat until it arrives, type itself out (`typed`, or `until` the beat it should finish), carry a
+   * green `source` chip and a red `stamp` slammed over it. `header: "human"` makes it a support
+   * agent; `alert` makes the phone border pulse red.
+   */
+  z.object({
+    ...base,
+    type: z.literal("chat"),
+    scale: z.number().min(0.3).max(2).optional(),
+    title: z.string().max(24).optional(),
+    sub: z.string().max(30).optional(),
+    header: z.enum(["assistant", "human"]).optional(),
+    alert: anchorSchema.optional(),
+    messages: z
+      .array(
+        z.object({
+          who: z.enum(["u", "a"]),
+          text: z.string().min(1).max(200),
+          at: anchorSchema.optional(),
+          /** user: when it starts typing in the input bar. */
+          type: anchorSchema.optional(),
+          /** assistant: when the typing dots appear (they leave as the message arrives). */
+          dots: anchorSchema.optional(),
+          typed: z.boolean().optional(),
+          cps: z.number().min(2).max(200).optional(),
+          /** assistant: the beat its typing should finish by. */
+          until: anchorSchema.optional(),
+          /** assistant: width in pixels (default 360). */
+          w: z.number().min(120).max(380).optional(),
+          /** "good": a green rim (a grounded answer). */
+          tone: z.enum(["good"]).optional(),
+          source: z
+            .object({
+              text: z.string().min(1).max(30),
+              at: anchorSchema.optional(),
+            })
+            .optional(),
+          stamp: z
+            .object({
+              text: z.string().min(1).max(24),
+              at: anchorSchema.optional(),
+              color: colorSchema.optional(),
+              size: z.number().min(20).max(80).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .max(8)
+      .default([]),
+  }),
+  /**
+   * Predict the next word: a card whose sentence (`base`) grows one word per step. Each step shows
+   * its candidates `options` as [word, probability 0-1] rows with bars; the `pick`ed one (default
+   * the first) turns green and joins the sentence on `pickAt` (default a second after `at`).
+   */
+  z.object({
+    ...base,
+    type: z.literal("predict"),
+    w: z.number().min(400).max(1400).optional(),
+    base: z.string().max(60).optional(),
+    steps: z
+      .array(
+        z.object({
+          at: anchorSchema.optional(),
+          options: z
+            .array(
+              z.tuple([z.string().min(1).max(14), z.number().min(0).max(1)]),
+            )
+            .min(1)
+            .max(4),
+          pick: z.number().int().min(0).optional(),
+          pickAt: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(6),
+  }),
+  /**
+   * Tokens: each word fades into little mono tiles (its pieces) on its `split` beat, with a
+   * "3 TOKENS" caption. `size` is the word's size in pixels (default 84).
+   */
+  z.object({
+    ...base,
+    type: z.literal("tokens"),
+    size: z.number().min(30).max(200).optional(),
+    gap: z.number().min(0).max(400).optional(),
+    words: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(20),
+          pieces: z.array(z.string().min(1).max(12)).min(1).max(6),
+          at: anchorSchema.optional(),
+          split: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(4),
+  }),
+  /**
+   * An exam sheet: `rows` of a question and its agreed answer, each marked pass or fail on its
+   * beat, an optional `version` chip ("v7") and a `score` banner at the foot.
+   */
+  z.object({
+    ...base,
+    type: z.literal("exam"),
+    w: z.number().min(400).max(1400).optional(),
+    title: z.string().max(40).optional(),
+    version: z.string().max(10).optional(),
+    rows: z
+      .array(
+        z.object({
+          q: z.string().min(1).max(44),
+          a: z.string().min(1).max(44),
+          result: z.enum(["pass", "fail"]).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(1)
+      .max(6),
+    score: z
+      .object({
+        text: z.string().min(1).max(40),
+        at: anchorSchema.optional(),
+        color: colorSchema.optional(),
+      })
+      .optional(),
+  }),
+  /**
+   * A taxi meter: a "FARE" panel of amber digits that runs from `from` up to `value` by `until`
+   * and moves again on each `steps` beat (green once it falls); `label` is the unit ("PER DAY"),
+   * `tokens` a running total of tokens that counts up with the first rise.
+   */
+  z.object({
+    ...base,
+    type: z.literal("taxi"),
+    w: z.number().min(260).max(1000).optional(),
+    title: z.string().max(10).optional(),
+    prefix: z.string().max(4).optional(),
+    value: z.number(),
+    from: z.number().optional(),
+    until: anchorSchema.optional(),
+    steps: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          value: z.number(),
+          dur: z.number().min(0.05).max(10).optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+    decimals: z.number().int().min(0).max(4).optional(),
+    label: z.string().max(24).optional(),
+    tokens: z.number().min(0).optional(),
   }),
   z.object({
     ...base,

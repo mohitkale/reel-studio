@@ -2047,16 +2047,55 @@
       const cta = e.cta
         ? `<div data-cta style="position:absolute;left:30px;bottom:78px;width:240px;height:50px;border-radius:25px;background:linear-gradient(90deg,#ff9f43,#ff7a1a);color:#2a1200;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(255,122,26,0.45);opacity:0;z-index:8">${h.esc(e.cta.text)}</div>`
         : "";
-      return `<div style="position:relative;transform:scale(${e.scale || 1});transform-origin:0 0">${screen}${stall}${cta}</div>`;
+      // a singer on a lit stage over the screen: a handle and followers, side counts and a caption bar
+      const sg = e.singer
+        ? `<div data-sg style="position:absolute;left:9px;top:9px;width:282px;height:602px;border-radius:36px;overflow:hidden;background:linear-gradient(180deg,#1a1240,#0b0a1c 72%);z-index:7;opacity:0;font-family:'DM Sans',sans-serif;color:#fff">
+          <div style="position:absolute;left:50%;top:70px;width:270px;height:540px;margin-left:-135px;background:linear-gradient(180deg,rgba(190,160,255,0.5),rgba(190,160,255,0) 88%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)"></div>
+          <svg viewBox="0 0 282 602" width="282" height="602" style="position:absolute;left:0;top:0"><defs><linearGradient id="${p}sgg${e.__i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#5b3fd0"/></linearGradient></defs>
+            <circle cx="141" cy="236" r="48" fill="url(#${p}sgg${e.__i})"/><path d="M36 602 C 36 440, 88 366, 141 366 C 194 366, 246 440, 246 602 Z" fill="url(#${p}sgg${e.__i})"/>
+            <path d="M141 322 V404" stroke="#1a1240" stroke-width="7" stroke-linecap="round"/><circle cx="141" cy="318" r="9" fill="#d8d3ee"/></svg>
+          <div style="position:absolute;left:34px;top:48px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px"><i style="width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#ff9f43,#ff5c8a);display:block"></i>${h.esc(e.singer.handle || "@nova.sings")}<b style="width:17px;height:17px;border-radius:50%;background:#3b82f6;font-size:11px;line-height:17px;text-align:center">✓</b></div>
+          <div style="position:absolute;left:34px;top:78px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.14em;color:#c9c3ee">${h.esc(e.singer.followers || "48M FOLLOWERS")}</div>
+          <div style="position:absolute;right:14px;top:210px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:13px;font-weight:700"><div>♥<br/>1.2K</div><div>▭<br/>340</div><div>➦<br/><span data-sgn>${h.esc(e.singer.shares ? "0" : "1")}</span></div></div>
+          ${e.singer.caption ? `<div data-sgc style="position:absolute;left:18px;right:18px;bottom:64px;padding:10px 14px;border-radius:14px;background:rgba(10,8,28,0.9);border:1.5px solid rgba(255,255,255,0.18);font-size:19px;line-height:1.25;font-weight:600;opacity:0">${h.esc(e.singer.caption)}</div>` : ""}
+        </div>`
+        : "";
+      return `<div style="position:relative;transform:scale(${e.scale || 1});transform-origin:0 0">${screen}${stall}${cta}${sg}</div>`;
     },
     setup: (node, e, c) => {
       const stall = node.querySelector("[data-stall]"),
         spin = node.querySelector("[data-spin]"),
-        cta = node.querySelector("[data-cta]");
+        cta = node.querySelector("[data-cta]"),
+        sgEl = node.querySelector("[data-sg]"),
+        sgc = node.querySelector("[data-sgc]"),
+        sgn = node.querySelector("[data-sgn]");
+      const sgIn = e.singer ? c.tIn : 0,
+        sgCap =
+          e.singer && e.singer.captionAt ? c.T(e.singer.captionAt, null) : 0,
+        shA =
+          e.singer && e.singer.shares ? c.T(e.singer.shares.at, c.tIn + 1) : 0,
+        shB =
+          e.singer && e.singer.shares && e.singer.shares.until
+            ? c.T(e.singer.shares.until, shA + 2)
+            : shA + 2;
       const sAt = e.stall ? c.T(e.stall.at, c.tIn + 1) : 0,
         sOut = e.stall && e.stall.until ? c.T(e.stall.until, null) : null,
         cAt = e.cta ? c.T(e.cta.at, c.tIn + 1) : 0;
       return (t) => {
+        if (sgEl) {
+          sgEl.style.opacity = c.tw(t, sgIn, sgIn + 0.4).toFixed(3);
+          if (sgc) sgc.style.opacity = c.tw(t, sgCap, sgCap + 0.4).toFixed(3);
+          if (sgn && e.singer.shares) {
+            const v = e.singer.shares.to * c.tw(t, shA, shB, c.E.out3);
+            const txt =
+              v >= 1e6
+                ? `${(v / 1e6).toFixed(1)}M`
+                : v >= 1e3
+                  ? `${(v / 1e3).toFixed(1)}K`
+                  : String(Math.round(v));
+            if (sgn.textContent !== txt) sgn.textContent = txt;
+          }
+        }
         if (stall) {
           let a = c.tw(t, sAt, sAt + 0.3);
           if (sOut != null) a *= 1 - c.tw(t, sOut, sOut + 0.3);
@@ -2431,9 +2470,55 @@
           </g>`;
           })()
         : "";
+      // the halo: a small glowing AI core ringed by two guard rails (posts and a front and back rail) with a green glow
+      const HX = 790,
+        HY = 640,
+        HRX = 250,
+        HRY = 58;
+      const haloG = e.halo
+        ? (() => {
+            const hc = h.color(e.halo.color, "#3ddc84");
+            const hpt = (th, dy) => [
+              HX + HRX * Math.cos(th),
+              HY + HRY * Math.sin(th) + (dy || 0),
+            ];
+            const harc = (a0, a1, dy) => {
+              let d = "";
+              for (let k = 0; k <= 48; k++) {
+                const [x, y] = hpt(a0 + ((a1 - a0) * k) / 48, dy);
+                d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+              }
+              return d;
+            };
+            const rail = (sd, a0, a1) =>
+              `<path data-hr="${sd}g" d="${harc(a0, a1, -2)}" pathLength="100" fill="none" stroke="${hc}" stroke-width="40" stroke-opacity="0.25" style="filter:blur(10px)"/>
+              <path data-hr="${sd}lo" d="${harc(a0, a1, 12)}" pathLength="100" fill="none" stroke="#7d8ea6" stroke-width="7" stroke-linecap="round"/>
+              <path data-hr="${sd}hi" d="${harc(a0, a1, -16)}" pathLength="100" fill="none" stroke="#e8f4f8" stroke-width="10" stroke-linecap="round"/>
+              <path data-hr="${sd}st" d="${harc(a0, a1, -16)}" pathLength="100" fill="none" stroke="${hc}" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+            const posts = (front) =>
+              Array.from({ length: 24 }, (_, k) => {
+                const th = (k / 24) * Math.PI * 2;
+                if (Math.sin(th) > 0 !== front) return "";
+                const [x0, y0] = hpt(th, -26),
+                  [x1, y1] = hpt(th, 30);
+                return `<g data-hp="${k}" style="opacity:0"><line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#5f6f86" stroke-width="7" stroke-linecap="round"/><circle cx="${x0.toFixed(1)}" cy="${(y0 + 5).toFixed(1)}" r="5" fill="#9ff5c3"/></g>`;
+              }).join("");
+            return `<defs><radialGradient id="${q}-hog" cx="0.38" cy="0.34" r="0.75"><stop offset="0" stop-color="#ffe0b8"/><stop offset="0.35" stop-color="#ff9f43"/><stop offset="0.7" stop-color="#ff5c8a"/><stop offset="1" stop-color="#a78bff"/></radialGradient>
+              <radialGradient id="${q}-hoh"><stop offset="0" stop-color="#ff8fb0" stop-opacity="0.6"/><stop offset="0.5" stop-color="#a78bff" stop-opacity="0.2"/><stop offset="1" stop-color="#a78bff" stop-opacity="0"/></radialGradient></defs>
+            <g data-halo style="opacity:0">
+              <ellipse data-hfl cx="${HX}" cy="${HY}" rx="${HRX}" ry="${HRY}" fill="${hc}" fill-opacity="0.08" opacity="0"/>
+              ${rail("b", Math.PI, Math.PI * 2)}${posts(false)}
+              <g data-aic style="opacity:0"><circle data-aiw cx="${HX}" cy="${HY - 8}" r="110" fill="url(#${q}-hoh)"/>
+                <circle cx="${HX}" cy="${HY - 8}" r="46" fill="url(#${q}-hog)" stroke="rgba(255,240,230,0.75)" stroke-width="4"/>
+                <path data-aisp d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5 Z" fill="#fff" transform="translate(${HX} ${HY - 8})"/></g>
+              ${rail("f", 0, Math.PI)}${posts(true)}
+              ${[0, 1].map((k) => `<ellipse data-hw="${k}" cx="${HX}" cy="${HY}" rx="${HRX}" ry="${HRY}" fill="none" stroke="${hc}" stroke-width="${6 - 2 * k}" opacity="0"/>`).join("")}
+            </g>`;
+          })()
+        : "";
       const ext =
-        eye || core || meter || passport || lensG || printG
-          ? `<svg data-ext viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${eye}${core}${meter}${passport}${printG}${lensG}</svg>`
+        eye || core || meter || passport || lensG || printG || haloG
+          ? `<svg data-ext viewBox="0 ${-120} 1600 1320" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${eye}${core}${meter}${passport}${printG}${lensG}${haloG}</svg>`
           : "";
       return `<div class="${p}-ice" style="position:relative;width:${e.w || 1100}px;height:${((e.w || 1100) * 1320) / 1600}px">${html}${ext}${armour}${twin}</div>`;
     },
@@ -2504,10 +2589,87 @@
         porbit = node.querySelector("[data-porbit]"),
         pbook = node.querySelector("[data-pbook]"),
         pstamps = Array.from(node.querySelectorAll("[data-pst]"));
+      const haloEl = node.querySelector("[data-halo]"),
+        haloAt = e.halo ? c.T(e.halo.at, c.tIn + 0.5) : 0,
+        hrails = Array.from(node.querySelectorAll("[data-hr]")),
+        hposts = Array.from(node.querySelectorAll("[data-hp]")),
+        haic = node.querySelector("[data-aic]"),
+        haiw = node.querySelector("[data-aiw]"),
+        haisp = node.querySelector("[data-aisp]"),
+        hfl = node.querySelector("[data-hfl]"),
+        hws = Array.from(node.querySelectorAll("[data-hw]"));
       const times = labs.map((_, i) =>
         c.T(e.reveal && e.reveal[i], c.tIn + 0.8 + i * 0.6),
       );
       return (t) => {
+        if (haloEl) {
+          const hp = (t0, k) => (t > t0 ? Math.exp(-(t - t0) * k) : 0);
+          const hd = c.tw(t, haloAt, haloAt + 1.2, c.E.io3),
+            hb = Math.min(1, hd * 2),
+            hf = Math.max(0, Math.min(1, hd * 2 - 1)),
+            lock = haloAt + 1.3,
+            lk = t >= lock;
+          haloEl.style.opacity = c.tw(t, haloAt - 0.1, haloAt + 0.2).toFixed(3);
+          const ac = c.tw(t, haloAt, haloAt + 0.5, c.E.outBack);
+          haic.style.opacity = Math.min(1, Math.max(0, ac) * 1.4).toFixed(3);
+          haiw.setAttribute(
+            "r",
+            (110 + 10 * Math.sin(t * 3) + 50 * hp(lock, 2)).toFixed(1),
+          );
+          haisp.setAttribute(
+            "transform",
+            `translate(790 632) rotate(${((t * 40) % 360).toFixed(1)}) scale(${(Math.max(0, ac) * (1 + 0.2 * hp(lock, 3))).toFixed(3)})`,
+          );
+          const glow =
+            (lk ? 0.3 + 0.1 * Math.sin(t * 2.6) : 0.2 * hd) +
+            0.6 * hp(lock, 1.8);
+          hrails.forEach((r) => {
+            const sd = r.dataset.hr,
+              u = sd[0] === "b" ? hb : hf;
+            if (sd.endsWith("g")) {
+              r.setAttribute(
+                "stroke-opacity",
+                (glow * (sd[0] === "b" ? 0.6 : 1)).toFixed(3),
+              );
+              r.style.strokeDasharray = "100 100";
+              r.style.strokeDashoffset = (100 * (1 - u)).toFixed(2);
+            } else if (sd.endsWith("st") && hd >= 1) {
+              r.style.strokeDasharray = "1 5";
+              r.style.strokeDashoffset = (-t * 8).toFixed(1);
+            } else {
+              r.style.strokeDasharray = "100 100";
+              r.style.strokeDashoffset = (100 * (1 - u)).toFixed(2);
+            }
+          });
+          hposts.forEach((g, k) => {
+            const u = k / 24,
+              a = c.tw(
+                t,
+                haloAt + u * 1.3,
+                haloAt + 0.3 + u * 1.3,
+                c.E.outBack,
+              ),
+              kk = Math.min(1, Math.max(0, a));
+            g.style.opacity = Math.min(1, kk * 2).toFixed(3);
+            g.setAttribute(
+              "transform",
+              `translate(0 ${((1 - kk) * -28).toFixed(1)})`,
+            );
+          });
+          hfl.setAttribute(
+            "opacity",
+            c.tw(t, lock - 0.3, lock + 0.3).toFixed(3),
+          );
+          hws.forEach((w, k) => {
+            const u = Math.max(0, Math.min(1, (t - lock - k * 0.16) / 1));
+            w.setAttribute("rx", (250 + 190 * c.E.out3(u)).toFixed(1));
+            w.setAttribute("ry", (58 + 44 * c.E.out3(u)).toFixed(1));
+            w.setAttribute(
+              "opacity",
+              (u > 0 && u < 1 ? (1 - u) * 0.85 : 0).toFixed(3),
+            );
+          });
+        }
         if (printG) {
           const cx = +printG.dataset.cx,
             cy = +printG.dataset.cy;
@@ -5277,6 +5439,432 @@
           ).toFixed(3);
           el.style.transform = `translateY(${(rise * (1 - pp)).toFixed(1)}px)`;
         });
+      };
+    },
+  };
+
+  // ---------- the assistant: a chat phone ("Hey Glimpse") ----------
+  const CHAT_SPARK = `<svg viewBox="0 0 32 32" style="position:absolute;left:12px;top:12px;width:32px;height:32px"><path d="M16 1 C 17.5 10, 22 14.5, 31 16 C 22 17.5, 17.5 22, 16 31 C 14.5 22, 10 17.5, 1 16 C 10 14.5, 14.5 10, 16 1 Z" fill="#fff"/></svg>`;
+  X.chat = {
+    enter: "rise",
+    css: (p) => `
+      .${p}-chw { position: relative; width: 440px; height: 740px; }
+      .${p}-chp { position: absolute; left: 0; top: 0; width: 440px; height: 740px; box-sizing: border-box; border-radius: 56px; background: linear-gradient(180deg, #0a0c14, #06070c); border: 10px solid #20242f; overflow: hidden; box-shadow: 0 50px 120px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.06); color: #f2f3f7; font-family: "DM Sans", sans-serif; transform-origin: 0 0; }
+      .${p}-chi { position: absolute; left: 50%; top: 12px; width: 110px; height: 30px; margin-left: -55px; border-radius: 15px; background: #000; z-index: 5; }
+      .${p}-chh { position: absolute; left: 0; right: 0; top: 0; height: 140px; padding: 36px 22px 0; box-sizing: border-box; display: flex; align-items: center; gap: 16px; background: linear-gradient(120deg, #ff9f43, #ff5c8a 55%, #a78bff); box-shadow: 0 10px 30px rgba(255,92,138,0.25); }
+      .${p}-cho { position: relative; width: 56px; height: 56px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 36% 30%, #ffffff, #ffe3ee 28%, #ff7aa2 58%, #6a3df0 100%); box-shadow: 0 0 22px rgba(255,255,255,0.65), inset 0 -4px 10px rgba(60,20,120,0.4); }
+      .${p}-chn b { display: block; font-size: 32px; font-weight: 800; color: #170a12; white-space: nowrap; line-height: 1.05; }
+      .${p}-chn span { display: block; font-size: 21px; color: rgba(23,10,18,0.78); white-space: nowrap; margin-top: 2px; }
+      .${p}-chl { margin-left: auto; width: 14px; height: 14px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(23,10,18,0.35); flex: none; }
+      .${p}-chb { position: absolute; left: 0; right: 0; top: 140px; bottom: 96px; padding: 18px 18px 0; display: flex; flex-direction: column; gap: 12px; }
+      .${p}-chr { position: relative; display: flex; flex: none; }
+      .${p}-chu { max-width: 340px; padding: 12px 20px; border-radius: 24px 24px 6px 24px; background: #0d1018; border: 1.5px solid rgba(255,255,255,0.22); font-size: 26px; line-height: 1.3; transform-origin: 100% 100%; opacity: 0; }
+      .${p}-cha { width: 360px; box-sizing: border-box; padding: 12px 20px; border-radius: 24px 24px 24px 6px; border: 2px solid transparent; font-size: 26px; line-height: 1.32; transform-origin: 0 100%; opacity: 0;
+        background: linear-gradient(#151a26, #151a26) padding-box, linear-gradient(135deg, rgba(255,159,67,0.75), rgba(255,92,138,0.6), rgba(167,139,255,0.75)) border-box; }
+      .${p}-cha[data-tone="good"] { background: linear-gradient(#10201c, #10201c) padding-box, linear-gradient(135deg, rgba(61,220,132,0.95), rgba(34,211,238,0.7)) border-box; }
+      .${p}-chd { position: absolute; left: 0; top: 0; width: 112px; height: 58px; box-sizing: border-box; border-radius: 24px 24px 24px 6px; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 0;
+        background: linear-gradient(#151a26, #151a26) padding-box, linear-gradient(135deg, rgba(255,159,67,0.6), rgba(255,92,138,0.5), rgba(167,139,255,0.6)) border-box; }
+      .${p}-chd i { width: 12px; height: 12px; border-radius: 50%; background: #c9ccd8; display: block; }
+      .${p}-chs { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 5px 14px; border-radius: 16px; background: rgba(61,220,132,0.14); border: 1.5px solid #3ddc84; color: #9ff0c2; font-family: "JetBrains Mono", monospace; font-size: 17px; letter-spacing: 0.04em; white-space: nowrap; opacity: 0; }
+      .${p}-chx { position: absolute; left: 0; bottom: -18px; padding: 4px 22px 0; height: 66px; box-sizing: border-box; border: 5px solid #ff4d5e; border-radius: 14px; color: #ff4d5e; background: rgba(40,6,12,0.92); display: flex; align-items: center; font-family: "Bebas Neue", sans-serif; font-size: 46px; letter-spacing: 0.06em; white-space: nowrap; text-shadow: 0 0 20px rgba(255,77,94,0.5); box-shadow: 0 0 40px rgba(255,77,94,0.45); opacity: 0; z-index: 4; }
+      .${p}-chq { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 62px; box-sizing: border-box; border-radius: 31px; background: #121624; border: 1.5px solid #2a3046; display: flex; align-items: center; padding: 0 10px 0 22px; font-size: 24px; white-space: nowrap; overflow: hidden; }
+      .${p}-chq em { font-style: normal; color: #6d7386; }
+      .${p}-chc { display: inline-block; width: 2px; height: 28px; background: #ff9f43; margin-left: 3px; flex: none; }
+      .${p}-chk { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); display: flex; align-items: center; justify-content: center; flex: none; }`,
+    markup: (e, p, h) => {
+      const human = e.header === "human";
+      const rows = (e.messages || [])
+        .map((m, i) => {
+          if (m.who === "u")
+            return `<div class="${p}-chr" data-cm="${i}" style="justify-content:flex-end"><div class="${p}-chu" data-cb>${h.esc(m.text)}</div></div>`;
+          const dots =
+            m.dots != null
+              ? `<div class="${p}-chd" data-cd><i></i><i></i><i></i></div>`
+              : "";
+          const src = m.source
+            ? `<div><span class="${p}-chs" data-csrc>↗ ${h.esc(m.source.text)}</span></div>`
+            : "";
+          const stamp = m.stamp
+            ? `<div class="${p}-chx" data-cst style="${m.stamp.color ? `border-color:${h.color(m.stamp.color)};color:${h.color(m.stamp.color)};` : ""}${m.stamp.size ? `font-size:${m.stamp.size}px;` : ""}">${h.esc(m.stamp.text)}</div>`
+            : "";
+          return `<div class="${p}-chr" data-cm="${i}">${dots}<div class="${p}-cha" data-cb${m.tone === "good" ? ' data-tone="good"' : ""}${m.w ? ` style="width:${m.w}px"` : ""}><span data-tx>${h.esc(m.text)}</span>${src}</div>${stamp}</div>`;
+        })
+        .join("");
+      const orb = human
+        ? `<div class="${p}-cho" data-corb style="background:radial-gradient(circle at 36% 30%,#fff,#d8f6ff 30%,#22d3ee 70%,#2563eb 100%);color:#0b2a40">${h.icon("person", 30, 2.4)}</div>`
+        : `<div class="${p}-cho" data-corb>${CHAT_SPARK}</div>`;
+      return `<div class="${p}-chw" style="width:${Math.round(440 * (e.scale || 1))}px;height:${Math.round(740 * (e.scale || 1))}px"><div class="${p}-chp" data-cp style="transform:scale(${e.scale || 1})"><div class="${p}-chi"></div>
+        <div class="${p}-chh"${human ? ' style="background:linear-gradient(120deg,#22d3ee,#3b82f6 55%,#a78bff)"' : ""}>${orb}<div class="${p}-chn"><b>${h.esc(e.title || (human ? "Maya · Support" : "Hey Glimpse"))}</b><span>${h.esc(e.sub || (human ? "a real person" : "Glimpse assistant"))}</span></div><div class="${p}-chl"></div></div>
+        <div class="${p}-chb">${rows}</div>
+        <div class="${p}-chq"><em data-cin>Ask Glimpse anything</em><i class="${p}-chc" data-ccur></i><div class="${p}-chk" data-csnd><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 18 V4 M5 10 L11 4 L17 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div></div>`;
+    },
+    setup: (node, e, c) => {
+      const msgs = e.messages || [];
+      const rows = Array.from(node.querySelectorAll("[data-cm]"));
+      const phone = node.querySelector("[data-cp]"),
+        orb = node.querySelector("[data-corb]"),
+        inEl = node.querySelector("[data-cin]"),
+        cur = node.querySelector("[data-ccur]"),
+        snd = node.querySelector("[data-csnd]");
+      const pop = (t, t0, k) => (t > t0 ? Math.exp(-(t - t0) * k) : 0);
+      let prev = c.tIn + 0.4;
+      const info = msgs.map((m, i) => {
+        const at = c.T(m.at, prev + 0.9);
+        prev = at;
+        const row = rows[i];
+        const o = {
+          m,
+          at,
+          bub: row.querySelector("[data-cb]"),
+          dEl: row.querySelector("[data-cd]"),
+          src: row.querySelector("[data-csrc]"),
+          st: row.querySelector("[data-cst]"),
+          tx: row.querySelector("[data-tx]"),
+          type: null,
+          dots: null,
+          typer: null,
+          srcAt: m.source ? c.T(m.source.at, at + 0.8) : 0,
+          stAt: m.stamp ? c.T(m.stamp.at, at + 1.5) : 0,
+        };
+        if (m.who === "u") {
+          o.type = m.type != null ? c.T(m.type, null) : null;
+          if (o.type != null && o.type > at - 0.3) o.type = at - 0.3;
+        } else {
+          o.dots = m.dots != null ? c.T(m.dots, null) : null;
+          const until = m.until != null ? c.T(m.until, null) : null;
+          if (m.typed || until != null) {
+            const cps =
+              until != null
+                ? Math.max(8, m.text.length / Math.max(0.4, until - at - 0.1))
+                : m.cps || 30;
+            o.typer = window.COMPOSE_TYPER(
+              o.tx,
+              { typed: { at: at + 0.1, cps, caret: false } },
+              c,
+            );
+          }
+        }
+        if (o.st) c.shake(o.stAt);
+        return o;
+      });
+      const alertAt = e.alert != null ? c.T(e.alert, null) : null;
+      return (t) => {
+        let typing = null,
+          lastA = -9;
+        info.forEach((o) => {
+          const a = c.tw(t, o.at, o.at + 0.35, c.E.outBack),
+            k = Math.min(1, Math.max(0, a));
+          o.bub.style.opacity = Math.min(1, k * 2).toFixed(3);
+          o.bub.style.transform = `translateY(${((1 - k) * 18).toFixed(1)}px) scale(${(0.85 + 0.15 * k).toFixed(3)})`;
+          if (o.type != null && t >= o.type && t < o.at) typing = o;
+          if (o.m.who !== "u" && t >= o.at) lastA = o.at;
+          if (o.dEl) {
+            const on =
+              c.tw(t, o.dots, o.dots + 0.2) *
+              (1 - c.tw(t, o.at - 0.05, o.at + 0.1));
+            o.dEl.style.opacity = on.toFixed(3);
+            Array.from(o.dEl.children).forEach((d, j) => {
+              const b = Math.max(0, Math.sin(t * 9 - j * 0.9));
+              d.style.transform = `translateY(${(-7 * b).toFixed(1)}px)`;
+              d.style.opacity = (0.45 + 0.55 * b).toFixed(2);
+            });
+          }
+          if (o.typer) o.typer(t);
+          if (o.src)
+            o.src.style.opacity = c
+              .tw(t, o.srcAt, o.srcAt + 0.3, c.E.outBack)
+              .toFixed(3);
+          if (o.st) {
+            const sp = c.tw(t, o.stAt - 0.14, o.stAt + 0.04, c.E.in3);
+            o.st.style.opacity = sp.toFixed(3);
+            o.st.style.transform = `translate(-8px, 0) rotate(-6deg) scale(${(t < o.stAt + 0.04 ? 2.4 - 1.4 * sp : 1 + 0.04 * pop(t, o.stAt + 0.04, 6)).toFixed(3)})`;
+            o.bub.style.color = t > o.stAt ? "#9aa0b2" : "#f2f3f7";
+          }
+        });
+        const full = typing ? typing.m.text : "";
+        const n = typing
+          ? Math.min(
+              full.length,
+              Math.floor(
+                ((t - typing.type) * full.length) /
+                  Math.max(0.3, typing.at - typing.type - 0.1),
+              ),
+            )
+          : 0;
+        const s = typing
+          ? full.slice(0, Math.max(0, n))
+          : "Ask Glimpse anything";
+        if (inEl.textContent !== s) inEl.textContent = s;
+        inEl.style.color = typing ? "#f2f3f7" : "#6d7386";
+        cur.style.opacity = Math.floor(t * 2.4) % 2 ? "0" : "1";
+        let sp = 0;
+        info.forEach((o) => {
+          if (o.m.who === "u") sp += pop(t, o.at, 10);
+        });
+        snd.style.transform = `scale(${(1 - 0.18 * Math.min(1, sp) + (typing ? 0.08 : 0)).toFixed(3)})`;
+        orb.style.transform = `scale(${(1 + 0.1 * Math.sin(t * 3) + 0.35 * pop(t, lastA, 4)).toFixed(3)}) rotate(${((t * 40) % 360).toFixed(0)}deg)`;
+        if (alertAt != null && t > alertAt)
+          phone.style.borderColor = `rgba(255,77,94,${(0.5 + 0.35 * Math.sin(t * 5)).toFixed(2)})`;
+        else phone.style.borderColor = "#20242f";
+      };
+    },
+  };
+
+  // ---------- predict the next word: a sentence builds one word at a time from three candidates ----------
+  X.predict = {
+    css: (p) => `
+      .${p}-prw { position: relative; box-sizing: border-box; padding: 26px 34px; border-radius: 28px; background: linear-gradient(180deg, rgba(20,26,44,0.97), rgba(10,13,24,0.97)); border: 2px solid rgba(34,211,238,0.45); box-shadow: 0 40px 90px rgba(0,0,0,0.55), 0 0 50px rgba(34,211,238,0.15); }
+      .${p}-prk { font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: 0.16em; color: #9beeff; white-space: nowrap; }
+      .${p}-prs { margin-top: 18px; font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 54px; line-height: 1.1; color: #f2f3f7; white-space: nowrap; height: 66px; }
+      .${p}-prs i { font-style: normal; color: #7ee2a8; }
+      .${p}-prs u { display: inline-block; width: 4px; height: 52px; background: #22d3ee; vertical-align: -8px; margin-left: 6px; }
+      .${p}-prt { position: relative; margin-top: 18px; }
+      .${p}-prg { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+      .${p}-pro { height: 64px; margin-bottom: 14px; box-sizing: border-box; padding: 0 20px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); display: flex; align-items: center; gap: 18px; }
+      .${p}-pro b { width: 190px; flex: none; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 32px; color: #f2f3f7; white-space: nowrap; }
+      .${p}-pro s { position: relative; flex: 1; height: 16px; border-radius: 8px; background: rgba(255,255,255,0.1); text-decoration: none; overflow: hidden; }
+      .${p}-pro s span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: #22d3ee; }
+      .${p}-pro em { width: 90px; flex: none; text-align: right; font-style: normal; font-family: "Bebas Neue", sans-serif; font-size: 40px; padding-top: 4px; color: #9beeff; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 760,
+        steps = e.steps || [];
+      const words = steps
+        .map(
+          (s, k) =>
+            ` <i data-pw="${k}" style="opacity:0">${h.esc(s.options[s.pick || 0][0])}</i>`,
+        )
+        .join("");
+      const stacks = steps
+        .map(
+          (s, k) =>
+            `<div class="${p}-prg" data-pg="${k}">${s.options
+              .map(
+                (o, j) =>
+                  `<div class="${p}-pro" data-po="${k}-${j}"><b>${h.esc(o[0])}</b><s><span data-pb></span></s><em>${Math.round(o[1] * 100)}%</em></div>`,
+              )
+              .join("")}</div>`,
+        )
+        .join("");
+      return `<div class="${p}-prw" style="width:${W}px"><div class="${p}-prk">PREDICT THE NEXT WORD</div>
+        <div class="${p}-prs">${h.esc(e.base || "")}${words}<u data-pcur></u></div>
+        <div class="${p}-prt" style="height:${(steps[0] ? steps[0].options.length : 3) * 78}px">${stacks}</div></div>`;
+    },
+    setup: (node, e, c) => {
+      const steps = e.steps || [];
+      let prev = c.tIn + 0.5;
+      const at = steps.map((s) => {
+        prev = c.T(s.at, prev + 2.2);
+        return prev;
+      });
+      const pickT = steps.map((s, k) =>
+        s.pickAt != null ? c.T(s.pickAt, null) : at[k] + 1.1,
+      );
+      const stacks = steps.map((_, k) =>
+        node.querySelector(`[data-pg="${k}"]`),
+      );
+      const ws = steps.map((_, k) => node.querySelector(`[data-pw="${k}"]`));
+      const cur = node.querySelector("[data-pcur]");
+      return (t) => {
+        steps.forEach((s, k) => {
+          const on =
+            c.tw(t, at[k], at[k] + 0.3) *
+            (1 - c.tw(t, pickT[k] + 0.7, pickT[k] + 1.0));
+          stacks[k].style.opacity = on.toFixed(3);
+          const pk = s.pick || 0;
+          s.options.forEach((o, j) => {
+            const row = stacks[k].querySelector(`[data-po="${k}-${j}"]`);
+            const bar = row.querySelector("[data-pb]");
+            const w = c.tw(
+              t,
+              at[k] + 0.2 + j * 0.12,
+              at[k] + 0.8 + j * 0.12,
+              c.E.out3,
+            );
+            bar.style.width = `${(o[1] * 100 * w).toFixed(1)}%`;
+            const chosen = t >= pickT[k],
+              win = j === pk;
+            row.style.borderColor =
+              chosen && win ? "#3ddc84" : "rgba(255,255,255,0.14)";
+            row.style.background =
+              chosen && win
+                ? "rgba(61,220,132,0.12)"
+                : "rgba(255,255,255,0.04)";
+            row.style.opacity = chosen && !win ? "0.4" : "1";
+            bar.style.background = chosen && win ? "#3ddc84" : "#22d3ee";
+          });
+          const a = c.tw(t, pickT[k], pickT[k] + 0.3, c.E.outBack);
+          ws[k].style.opacity = Math.min(1, Math.max(0, a) * 2).toFixed(3);
+        });
+        cur.style.opacity = Math.floor(t * 2.4) % 2 ? "0.2" : "1";
+      };
+    },
+  };
+
+  // ---------- tokens: a word that splits into little tiles ----------
+  X.tokens = {
+    css: (p) => `
+      .${p}-tqw { display: flex; align-items: flex-start; }
+      .${p}-tqc { position: relative; flex: none; }
+      .${p}-tqx { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-family: "DM Sans", sans-serif; font-weight: 700; line-height: 1; white-space: nowrap; color: #f2f3f7; }
+      .${p}-tqr { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; gap: 8px; }
+      .${p}-tqp { display: flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-weight: 700; white-space: nowrap; border-radius: 14px; background: rgba(8,40,50,0.95); border: 2.5px solid #22d3ee; color: #bff4ff; box-shadow: 0 0 18px rgba(34,211,238,0.3); opacity: 0; }
+      .${p}-tql { position: absolute; left: 0; right: 0; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: 0.14em; color: #9beeff; white-space: nowrap; opacity: 0; }`,
+    markup: (e, p, h) => {
+      const S = e.size || 84,
+        gap = e.gap != null ? e.gap : 90;
+      const cols = (e.words || [])
+        .map((w, i) => {
+          const tw = w.pieces.reduce(
+            (a, s) => a + s.length * S * 0.36 + S * 0.5 + 8,
+            -8,
+          );
+          const ww = w.text.length * S * 0.56;
+          const W = Math.round(Math.max(tw, ww));
+          const tiles = w.pieces
+            .map(
+              (s) =>
+                `<div class="${p}-tqp" data-tp style="height:${Math.round(S * 0.9)}px;padding:0 ${Math.round(S * 0.25)}px;font-size:${Math.round(S * 0.6)}px">${h.esc(s)}</div>`,
+            )
+            .join("");
+          return `<div class="${p}-tqc" data-tc="${i}" style="width:${W}px;height:${Math.round(S * 1.45)}px;margin-right:${i < e.words.length - 1 ? gap : 0}px"><div class="${p}-tqx" data-tx style="font-size:${S}px">${h.esc(w.text)}</div><div class="${p}-tqr">${tiles}</div><div class="${p}-tql" data-tl style="top:${Math.round(S * 1.1)}px">${w.pieces.length} TOKEN${w.pieces.length > 1 ? "S" : ""}</div></div>`;
+        })
+        .join("");
+      return `<div class="${p}-tqw">${cols}</div>`;
+    },
+    setup: (node, e, c) => {
+      const cols = Array.from(node.querySelectorAll("[data-tc]"));
+      const words = e.words || [];
+      const sp = words.map((w, i) => ({
+        at: c.T(w.at, c.tIn + 0.2 + i * 0.3),
+        split: c.T(w.split, c.tIn + 1.4 + i * 0.5),
+      }));
+      return (t) => {
+        cols.forEach((col, i) => {
+          const s = sp[i],
+            wx = col.querySelector("[data-tx]"),
+            lab = col.querySelector("[data-tl]");
+          const a = c.tw(t, s.at, s.at + 0.35, c.E.out3),
+            u = c.tw(t, s.split, s.split + 0.25);
+          wx.style.opacity = (a * (1 - u)).toFixed(3);
+          wx.style.transform = `translateY(${((1 - a) * 14).toFixed(1)}px) scale(${(1 + 0.05 * Math.sin(Math.PI * Math.min(1, u * 1.2))).toFixed(3)})`;
+          Array.from(col.querySelectorAll("[data-tp]")).forEach((tile, j) => {
+            const q = c.tw(
+              t,
+              s.split + 0.05 + j * 0.14,
+              s.split + 0.4 + j * 0.14,
+              c.E.outBack,
+            );
+            tile.style.opacity = Math.min(1, Math.max(0, q) * 2).toFixed(3);
+            tile.style.transform = `scale(${(0.5 + 0.5 * Math.max(0, q)).toFixed(3)})`;
+          });
+          lab.style.opacity = c.tw(t, s.split + 0.5, s.split + 0.9).toFixed(3);
+        });
+      };
+    },
+  };
+
+  // ---------- the exam sheet: questions with agreed answers and pass/fail marks ----------
+  X.exam = {
+    css: (p) => `
+      .${p}-exw { box-sizing: border-box; border-radius: 26px; background: linear-gradient(180deg, rgba(20,26,44,0.97), rgba(10,13,24,0.97)); border: 2px solid rgba(255,200,87,0.4); box-shadow: 0 40px 90px rgba(0,0,0,0.55); padding: 26px 34px 28px; }
+      .${p}-exh { display: flex; align-items: center; gap: 16px; height: 48px; }
+      .${p}-exh b { font-family: "JetBrains Mono", monospace; font-weight: 400; font-size: 22px; letter-spacing: 0.16em; color: #ffe2a0; white-space: nowrap; }
+      .${p}-exh span { margin-left: auto; padding: 4px 16px; border-radius: 16px; background: rgba(34,211,238,0.15); border: 1.5px solid #22d3ee; font-family: "JetBrains Mono", monospace; font-size: 20px; color: #bff4ff; }
+      .${p}-exr { position: relative; display: flex; align-items: center; gap: 18px; height: 84px; border-top: 1px solid rgba(255,255,255,0.1); opacity: 0; }
+      .${p}-exq { flex: 1; min-width: 0; }
+      .${p}-exq b { display: block; font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 25px; color: #f2f3f7; white-space: nowrap; }
+      .${p}-exq i { display: block; margin-top: 4px; font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 18px; color: #8a90a2; white-space: nowrap; }
+      .${p}-exm { width: 46px; height: 46px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; opacity: 0; }
+      .${p}-exs { margin-top: 14px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: "Bebas Neue", sans-serif; font-size: 44px; letter-spacing: 0.06em; padding-top: 4px; opacity: 0; }`,
+    markup: (e, p, h) => {
+      const rows = (e.rows || [])
+        .map(
+          (r, i) =>
+            `<div class="${p}-exr" data-er="${i}"><div class="${p}-exq"><b>${h.esc(r.q)}</b><i>→ ${h.esc(r.a)}</i></div><div class="${p}-exm" data-em></div></div>`,
+        )
+        .join("");
+      const sc = e.score
+        ? `<div class="${p}-exs" data-es style="background:${h.color(e.score.color, "#3ddc84")}22;border:2px solid ${h.color(e.score.color, "#3ddc84")};color:${h.color(e.score.color, "#3ddc84")}">${h.esc(e.score.text)}</div>`
+        : "";
+      return `<div class="${p}-exw" style="width:${e.w || 760}px"><div class="${p}-exh"><b>${h.esc(e.title || "EVAL · 500 QUESTIONS")}</b>${e.version ? `<span>${h.esc(e.version)}</span>` : ""}</div>${rows}${sc}</div>`;
+    },
+    setup: (node, e, c) => {
+      const rows = e.rows || [];
+      const els = Array.from(node.querySelectorAll("[data-er]"));
+      const at = rows.map((r, i) => c.T(r.at, c.tIn + 0.5 + i * 0.9));
+      const sc = node.querySelector("[data-es]"),
+        scAt = e.score ? c.T(e.score.at, c.tIn + 0.5 + rows.length) : 0;
+      return (t) => {
+        els.forEach((el, i) => {
+          el.style.opacity = c.tw(t, at[i] - 0.3, at[i], c.E.out3).toFixed(3);
+          const m = el.querySelector("[data-em]"),
+            ok = rows[i].result !== "fail",
+            k = c.tw(t, at[i], at[i] + 0.3, c.E.outBack);
+          m.textContent = ok ? "✓" : "✗";
+          m.style.color = ok ? "#3ddc84" : "#ff4d5e";
+          m.style.background = ok
+            ? "rgba(61,220,132,0.16)"
+            : "rgba(255,77,94,0.2)";
+          m.style.border = `2px solid ${ok ? "#3ddc84" : "#ff4d5e"}`;
+          m.style.opacity = Math.min(1, Math.max(0, k) * 2).toFixed(3);
+          m.style.transform = `scale(${(0.4 + 0.6 * Math.max(0, k)).toFixed(3)})`;
+        });
+        if (sc) {
+          const k = c.tw(t, scAt, scAt + 0.4, c.E.outBack);
+          sc.style.opacity = Math.min(1, Math.max(0, k) * 2).toFixed(3);
+          sc.style.transform = `scale(${(0.85 + 0.15 * Math.max(0, k)).toFixed(3)})`;
+        }
+      };
+    },
+  };
+
+  // ---------- the taxi meter: a fare in amber digits that runs up as tokens flow ----------
+  X.taxi = {
+    css: (p) => `
+      .${p}-txw { position: relative; box-sizing: border-box; padding: 34px 28px 18px; border-radius: 22px; background: linear-gradient(180deg, #1b1408, #0e0a04); border: 2px solid rgba(255,200,87,0.45); box-shadow: 0 40px 90px rgba(0,0,0,0.55), 0 0 40px rgba(255,200,87,0.12); }
+      .${p}-txt { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); padding: 5px 28px 0; height: 32px; border-radius: 12px 12px 0 0; background: #ffc857; color: #3a2600; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 20px; letter-spacing: 0.24em; line-height: 28px; }
+      .${p}-txv { padding: 8px 20px 4px; border-radius: 12px; background: #0a0702; text-align: right; font-family: "JetBrains Mono", monospace; font-weight: 700; line-height: 1.1; white-space: nowrap; color: #ffc857; text-shadow: 0 0 22px rgba(255,200,87,0.55); }
+      .${p}-txf { display: flex; justify-content: space-between; margin-top: 12px; font-family: "JetBrains Mono", monospace; font-size: 17px; letter-spacing: 0.1em; color: #c9a860; white-space: nowrap; }`,
+    markup: (e, p, h) => {
+      const W = e.w || 520;
+      return `<div class="${p}-txw" style="width:${W}px"><div class="${p}-txt">${h.esc(e.title || "FARE")}</div><div class="${p}-txv" data-txv style="font-size:${Math.round(W * 0.16)}px">${h.esc(e.prefix || "$")}0</div>
+        <div class="${p}-txf"><span>● ${h.esc(e.label || "PER DAY")}</span>${e.tokens ? `<span data-txk>TOKENS 0</span>` : ""}</div></div>`;
+    },
+    setup: (node, e, c) => {
+      const v = node.querySelector("[data-txv]"),
+        k = node.querySelector("[data-txk]");
+      const from = e.from || 0,
+        peak = e.value,
+        up0 = c.tIn + 0.4,
+        up1 = e.until != null ? c.T(e.until, up0 + 2) : up0 + 2;
+      const steps = (e.steps || []).map((s2) => ({
+        at: c.T(s2.at, null),
+        value: s2.value,
+        dur: s2.dur || 1.2,
+      }));
+      const dec = e.decimals || 0;
+      const fmt = (n) =>
+        n.toLocaleString("en-US", {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec,
+        });
+      return (t) => {
+        const up = c.tw(t, up0, up1, c.E.out3);
+        let val = from + (peak - from) * up;
+        steps.forEach((s2) => {
+          const a = c.tw(t, s2.at, s2.at + s2.dur, c.E.io3);
+          if (a > 0) val = val + (s2.value - val) * a;
+        });
+        const txt = (e.prefix || "$") + fmt(val);
+        if (v.textContent !== txt) v.textContent = txt;
+        const falling = val < peak * 0.97 && up >= 1;
+        v.style.color = falling ? "#3ddc84" : "#ffc857";
+        v.style.textShadow = `0 0 22px ${falling ? "rgba(61,220,132,0.55)" : "rgba(255,200,87,0.55)"}`;
+        if (k) {
+          const tk = Math.round(e.tokens * up);
+          const s3 = "TOKENS " + tk.toLocaleString("en-US");
+          if (k.textContent !== s3) k.textContent = s3;
+        }
       };
     },
   };
