@@ -93,13 +93,12 @@ biggest first:
 
 ## S2E02 known gaps
 
-- Rooms, fire, toaster, database cylinders and token buckets are boxes and icons (s04, s05, s07, s09, s10).
-- Toggles and dashboard cards do not change state; a second set is laid over the first.
-- No dawn or daylight sky (s12, s17), and no packets moving along links.
-- On the s07 trace card, "in transit" is clipped at the card edge.
+- Rooms (s04) are plain boxes, with no drawn bedroom or hospital corridor, and no bot in scrubs.
+- The new Engine Room band on the iceberg (s15) is a box, not a glowing curved band.
+- The skyline keeps its lit windows in daylight (s17).
 
 ## Season 2 trailer known gaps
 
-- The opening tunnel of memory cards is a drifting scatter; the globe is a flat world map.
-- The last second before the title is not silent (the score cannot mute).
-- The AI reply appears in chunks rather than typing; alert rings are filled discs.
+- The opening tunnel of memory cards is a drifting scatter of cards and icons.
+- The greyed "approved" in the AI reply, and the globe's red rim when a region dies, are missing.
+- The sad cloud (s06) sits inside a round badge instead of standing alone.
