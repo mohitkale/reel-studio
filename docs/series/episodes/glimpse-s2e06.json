@@ -4083,9 +4083,9 @@
             "font": "serif",
             "size": 40,
             "color": "#c9ccd8",
-            "x": 1340,
+            "x": 1380,
             "y": 690,
-            "w": 520,
+            "w": 460,
             "overlay": true,
             "in": { "line": 1, "word": "which country", "offset": 0.3 }
           }
