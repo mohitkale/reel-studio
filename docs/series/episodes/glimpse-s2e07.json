@@ -1,0 +1,5051 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E07 · Not Your Song",
+    "markFrom": "s02",
+    "markTo": "s14",
+    "noCaps": ["s16"],
+    "hud": [
+      {
+        "label": "LICENSED TRACKS",
+        "keys": [
+          ["s02", 0],
+          ["s11", 40000, 4.4]
+        ]
+      },
+      {
+        "label": "REEL VIEWS",
+        "keys": [
+          ["s02", 0],
+          ["s03", 10000000, 3],
+          ["s11", 20000000, 13.8]
+        ]
+      }
+    ]
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 0,
+        "offset": 5.6,
+        "notes": [31, 43, 50],
+        "length": 2.6,
+        "gain": 0.9
+      },
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 1,
+        "offset": 4.5,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s04",
+        "line": 2,
+        "offset": 4,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "motif",
+        "scene": "s05",
+        "line": 3,
+        "offset": 3,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "line": 0,
+        "offset": -1,
+        "length": 2.5,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s07",
+        "line": 0,
+        "offset": 1.5,
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "braam",
+        "scene": "s09",
+        "line": 0,
+        "offset": 2.5,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "braam",
+        "scene": "s10",
+        "line": 1,
+        "offset": 8,
+        "notes": [31, 43],
+        "length": 1.6,
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s11",
+        "line": 0,
+        "offset": -1,
+        "toLine": 1,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.4,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.7,
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "type": "drone",
+        "scene": "s13",
+        "gain": 0.9,
+        "notes": [33],
+        "attack": 2,
+        "release": 1
+      },
+      {
+        "type": "riser",
+        "scene": "s13",
+        "line": 1,
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s13",
+        "line": 1,
+        "offset": 2.4,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s13",
+        "line": 1,
+        "offset": 2.8,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "drone",
+        "scene": "s15",
+        "line": 1,
+        "gain": 1,
+        "notes": [31],
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "type": "riser",
+        "scene": "s15",
+        "line": 1,
+        "offset": 0.5,
+        "toLine": 2,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s15",
+        "line": 2,
+        "offset": 0.8,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s15",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "offset": 0.5,
+        "style": "box",
+        "gain": 0.7
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "lines": ["NOT YOUR", "SONG", "10M VIEWS, ONE LETTER"],
+        "highlight": ["SONG"],
+        "kicker": "GLIMPSE · S2 E07",
+        "badge": "THE LABEL WANTS IT DOWN",
+        "expression": "shock",
+        "icon": "gavel",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": { "kicker": "S2 · E07", "sub": "NOT YOUR SONG" },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. Viral in Brazil, India and Germany, with broken buttons, empty boxes, and nobody able to pay."
+        },
+        {
+          "text": "And I asked you. Launch everywhere at once, half translated, or one country at a time, done properly?"
+        },
+        {
+          "text": "One at a time, done properly, earns trust. If you must launch everywhere at once, launch only the core that already works."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.6 },
+      "sfx": [
+        [0.5, "whoosh", 0.45],
+        [4.4, "pop", 0.45],
+        [6.45, "pop", 0.45],
+        [8.44, "impact", 0.7],
+        [11.58, "pop", 0.4],
+        [14.37, "stamp", 0.8],
+        [16.6, "whoosh", 0.4],
+        [18.75, "pop", 0.45],
+        [20.15, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 7,
+            "y": 700,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S2 · E06",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 }
+          },
+          {
+            "type": "phone",
+            "title": "Glimpse Plus",
+            "label": "BRAZIL",
+            "labelColor": "money",
+            "x": 240,
+            "y": 250,
+            "rowGap": 80,
+            "items": [
+              { "text": "$9.99 / month" },
+              { "text": "Card only", "color": "paper" },
+              { "text": "Pay $9.99", "color": "pink" }
+            ],
+            "in": { "line": 0, "word": "Brazil", "offset": -0.2 },
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "CAN'T PAY",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 330,
+            "y": 820,
+            "icon": "pay",
+            "in": { "line": 0, "word": "nobody", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 },
+            "pulse": { "line": 0, "word": "nobody", "offset": 0 }
+          },
+          {
+            "type": "phone",
+            "title": "नमस्ते",
+            "label": "INDIA",
+            "labelColor": "sun",
+            "x": 800,
+            "y": 250,
+            "rowGap": 80,
+            "items": [
+              { "text": "□□□□□□!" },
+              { "text": "□□□□", "color": "paper" },
+              { "text": "□□□□ □□□□□", "color": "pink" }
+            ],
+            "in": { "line": 0, "word": "India", "offset": -0.2 },
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "EMPTY BOXES",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 880,
+            "y": 820,
+            "in": { "line": 0, "word": "empty boxes", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 },
+            "pulse": { "line": 0, "word": "empty boxes", "offset": 0 }
+          },
+          {
+            "type": "phone",
+            "title": "Hallo!",
+            "label": "GERMANY",
+            "labelColor": "gold",
+            "x": 1360,
+            "y": 250,
+            "rowGap": 80,
+            "items": [
+              { "text": "E-Mail" },
+              { "text": "Passwort", "color": "paper" },
+              { "text": "Konto erstel…", "color": "pink" }
+            ],
+            "in": { "line": 0, "word": "Germany", "offset": -0.2 },
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "BUTTON CUT OFF",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 1410,
+            "y": 820,
+            "in": { "line": 0, "word": "broken buttons", "offset": -0.1 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "asked you", "offset": -0.3 },
+            "pulse": { "line": 0, "word": "broken buttons", "offset": 0 }
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 140,
+            "in": { "line": 1, "word": "asked you", "offset": -0.1 },
+            "enter": "slam",
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 320,
+            "w": 640,
+            "h": 360,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 },
+            "items": [
+              {
+                "title": "ALL THREE AT ONCE",
+                "sub": "fast, but half translated",
+                "letter": "A",
+                "color": "#d93a4a",
+                "at": { "line": 1, "word": "Launch everywhere", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 18,
+            "x": 300,
+            "y": 470,
+            "in": { "line": 1, "word": "half translated", "offset": -0.3 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 18,
+            "x": 420,
+            "y": 470,
+            "in": { "line": 1, "word": "half translated", "offset": -0.1 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 18,
+            "x": 540,
+            "y": 470,
+            "in": { "line": 1, "word": "half translated", "offset": 0.1 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "Like three shops, shelves half-stocked",
+            "font": "serif",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 620,
+            "w": 640,
+            "align": "center",
+            "in": { "line": 1, "word": "half translated", "offset": 0.2 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 450,
+            "in": { "line": 1, "word": "or one country", "offset": -0.1 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 320,
+            "w": 640,
+            "h": 360,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 },
+            "items": [
+              {
+                "title": "ONE AT A TIME",
+                "sub": "slower, done properly",
+                "letter": "B",
+                "color": "#1f9d58",
+                "at": { "line": 1, "word": "or one country", "offset": -0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "1",
+            "style": "circle",
+            "color": "money",
+            "size": 16,
+            "x": 1080,
+            "y": 470,
+            "in": { "line": 1, "word": "done properly", "offset": -0.5 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "2",
+            "style": "circle",
+            "color": "sun",
+            "size": 16,
+            "x": 1200,
+            "y": 470,
+            "in": { "line": 1, "word": "done properly", "offset": -0.2 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "3",
+            "style": "circle",
+            "color": "gold",
+            "size": 16,
+            "x": 1320,
+            "y": 470,
+            "in": { "line": 1, "word": "done properly", "offset": 0.1 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "text",
+            "text": "Like one shop, fully stocked, then the next",
+            "font": "serif",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 620,
+            "w": 640,
+            "align": "center",
+            "in": { "line": 1, "word": "done properly", "offset": 0.3 },
+            "out": { "line": 2, "word": "One at a time", "offset": -0.1 }
+          },
+          {
+            "type": "badge",
+            "text": "ONE AT A TIME, DONE PROPERLY",
+            "style": "pill",
+            "color": "gold",
+            "size": 30,
+            "x": 960,
+            "y": 150,
+            "anchor": "center",
+            "icon": "check",
+            "in": { "line": 2, "word": "One at a time", "offset": -0.1 },
+            "enter": "slam"
+          },
+          {
+            "type": "roadmap",
+            "title": "THE ROLLOUT · ONE MARKET, THEN THE NEXT",
+            "steps": ["BRAZIL", "INDIA", "GERMANY"],
+            "gap": 320,
+            "x": 160,
+            "y": 330,
+            "in": { "line": 2, "word": "One at a time", "offset": 0.1 },
+            "until": { "line": 2, "word": "earns trust" }
+          },
+          {
+            "type": "progress",
+            "w": 880,
+            "max": 100,
+            "value": 100,
+            "label": "TRUST",
+            "x": 160,
+            "y": 500,
+            "in": { "line": 2, "word": "One at a time", "offset": 0.4 },
+            "until": { "line": 2, "word": "earns trust", "offset": 0.6 },
+            "color": "money",
+            "show": "none"
+          },
+          {
+            "type": "text",
+            "text": "A short menu, every dish cooked right.",
+            "font": "serif",
+            "size": 40,
+            "color": "#e6e8f0",
+            "x": 160,
+            "y": 800,
+            "w": 880,
+            "in": { "line": 2, "word": "earns trust", "offset": 0.5 },
+            "enter": "rise"
+          },
+          {
+            "type": "kicker",
+            "label": "LIKE A RESTAURANT THAT OPENS SMALL",
+            "color": "gold",
+            "x": 160,
+            "y": 740,
+            "in": { "line": 2, "word": "earns trust", "offset": 0.4 }
+          },
+          {
+            "type": "kicker",
+            "label": "IF YOU MUST GO EVERYWHERE",
+            "color": "money",
+            "x": 1180,
+            "y": 250,
+            "in": { "line": 2, "word": "If you must", "offset": -0.15 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "x": 0,
+            "y": 0,
+            "in": { "line": 2, "word": "If you must", "offset": 0 },
+            "nodes": [
+              {
+                "id": "core",
+                "text": "CORE",
+                "icon": "shield",
+                "x": 1360,
+                "y": 450,
+                "w": 160,
+                "h": 110,
+                "color": "money",
+                "display": true,
+                "size": 40
+              },
+              {
+                "id": "post",
+                "text": "Post ✓",
+                "x": 1180,
+                "y": 320,
+                "w": 170,
+                "h": 54,
+                "color": "money"
+              },
+              {
+                "id": "feed",
+                "text": "Feed ✓",
+                "x": 1560,
+                "y": 320,
+                "w": 170,
+                "h": 54,
+                "color": "money"
+              },
+              {
+                "id": "pay",
+                "text": "Pay · later",
+                "x": 1180,
+                "y": 680,
+                "w": 220,
+                "h": 54,
+                "color": "#4a5064"
+              },
+              {
+                "id": "text",
+                "text": "Text · later",
+                "x": 1560,
+                "y": 680,
+                "w": 220,
+                "h": 54,
+                "color": "#4a5064"
+              }
+            ],
+            "links": [
+              {
+                "from": "core",
+                "to": "post",
+                "route": "side",
+                "at": { "line": 2, "word": "launch only the core", "offset": 0 }
+              },
+              {
+                "from": "core",
+                "to": "feed",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "launch only the core",
+                  "offset": 0.15
+                }
+              },
+              {
+                "from": "core",
+                "to": "pay",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "launch only the core",
+                  "offset": 0.3
+                }
+              },
+              {
+                "from": "core",
+                "to": "text",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "launch only the core",
+                  "offset": 0.45
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A dance Reel from São Paulo. Ten million views in two days. And a letter from a record label. That song is ours.",
+          "say": "A dance reel from São Paulo. Ten million views in two days. And a letter from a record label. That song is ours."
+        },
+        {
+          "text": "Then the team realised something worse. Glimpse let people add music to their videos, and it didn't have a licence for a single song."
+        },
+        {
+          "text": "So who actually owns a song, and what does an app owe them?"
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.7 },
+      "sfx": [
+        [0.3, "whoosh", 0.4],
+        [2.9, "pop", 0.5],
+        [5.65, "stamp", 0.8],
+        [10.1, "whoosh", 0.45],
+        [13.1, "swoosh-down", 0.6],
+        [15.75, "impact", 0.55]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.12
+            },
+            {
+              "x": 900,
+              "y": 400,
+              "w": 900,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 8,
+            "y": 720,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "scale": 1,
+            "likes": "1.2M",
+            "x": 190,
+            "y": 110,
+            "in": 0.3,
+            "enter": "rise",
+            "live": true,
+            "out": { "line": 1, "word": "Then the team", "offset": -0.2 }
+          },
+          {
+            "type": "badge",
+            "text": "@BIA.DANCES · SÃO PAULO",
+            "style": "pill",
+            "color": "pink",
+            "size": 18,
+            "x": 700,
+            "y": 160,
+            "dot": true,
+            "in": 0.6,
+            "enter": "left",
+            "out": { "line": 1, "word": "Then the team", "offset": -0.2 }
+          },
+          {
+            "type": "stat",
+            "value": 10000000,
+            "suffix": "",
+            "label": "REEL VIEWS",
+            "labelColor": "paper",
+            "size": 130,
+            "color": "paper",
+            "x": 680,
+            "y": 230,
+            "countDur": 2.2,
+            "in": { "line": 0, "word": "Ten million", "offset": -0.3 },
+            "out": { "line": 0, "word": "a letter", "offset": 0.5 },
+            "align": "left"
+          },
+          {
+            "type": "badge",
+            "text": "IN 2 DAYS",
+            "style": "pill",
+            "color": "sun",
+            "size": 24,
+            "x": 680,
+            "y": 450,
+            "in": { "line": 0, "word": "two days", "offset": -0.2 },
+            "enter": "pop",
+            "out": { "line": 0, "word": "a letter", "offset": 0.5 }
+          },
+          {
+            "type": "note",
+            "title": "RECORD LABEL · LEGAL",
+            "items": ["Re: a Reel by @bia.dances", "That song is ours."],
+            "x": 1000,
+            "y": 190,
+            "w": 620,
+            "h": 420,
+            "rotate": 3,
+            "in": { "line": 0, "word": "a letter", "offset": -0.2 },
+            "enter": "drop",
+            "out": { "line": 2, "word": "who actually owns", "offset": -0.3 },
+            "stamps": [
+              {
+                "text": "FORMAL NOTICE",
+                "at": {
+                  "line": 0,
+                  "word": "That song is ours",
+                  "offset": -0.4
+                },
+                "item": 0,
+                "y": 345,
+                "rotate": -4
+              }
+            ],
+            "moves": [
+              {
+                "at": { "line": 1, "offset": 0.3 },
+                "x": 120,
+                "y": 280,
+                "scale": 0.55,
+                "dur": 0.7
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "w": 880,
+            "x": 840,
+            "y": 190,
+            "gap": 76,
+            "in": { "line": 1, "offset": 1 },
+            "out": {
+              "line": 1,
+              "word": "licence for a single song",
+              "offset": 0
+            },
+            "step": 0.15,
+            "items": [
+              {
+                "title": "a hit song",
+                "text": "a record label · 2:10",
+                "tag": "USE",
+                "color": "sun"
+              },
+              {
+                "title": "a summer anthem",
+                "text": "a pop label · 3:27",
+                "tag": "USE",
+                "color": "sun"
+              },
+              {
+                "title": "a club track",
+                "text": "an indie label · 4:44",
+                "tag": "USE",
+                "color": "sun"
+              },
+              {
+                "title": "a love ballad",
+                "text": "a big label · 2:12",
+                "tag": "USE",
+                "color": "sun"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "w": 880,
+            "x": 840,
+            "y": 190,
+            "gap": 76,
+            "in": {
+              "line": 1,
+              "word": "licence for a single song",
+              "offset": 0
+            },
+            "out": { "line": 2, "word": "who actually owns", "offset": -0.3 },
+            "step": 0.12,
+            "items": [
+              {
+                "title": "a hit song",
+                "text": "a record label · 2:10",
+                "tag": "NO LICENCE",
+                "color": "alarm"
+              },
+              {
+                "title": "a summer anthem",
+                "text": "a pop label · 3:27",
+                "tag": "NO LICENCE",
+                "color": "alarm"
+              },
+              {
+                "title": "a club track",
+                "text": "an indie label · 4:44",
+                "tag": "NO LICENCE",
+                "color": "alarm"
+              },
+              {
+                "title": "a love ballad",
+                "text": "a big label · 2:12",
+                "tag": "NO LICENCE",
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "counter",
+            "label": "LICENSED SONGS",
+            "value": 0,
+            "color": "alarm",
+            "x": 240,
+            "y": 700,
+            "in": {
+              "line": 1,
+              "word": "licence for a single song",
+              "offset": 0.3
+            },
+            "out": { "line": 2, "word": "who actually owns", "offset": -0.3 },
+            "enter": "pop",
+            "pulse": { "line": 1, "word": "single song", "offset": 0.3 },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "title",
+            "text": "WHO OWNS A SONG?",
+            "size": 130,
+            "color": "paper",
+            "x": 0,
+            "y": 250,
+            "highlight": ["SONG"],
+            "in": { "line": 2, "word": "who actually owns", "offset": -0.1 },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "…and what does an app owe them?",
+            "font": "serif",
+            "size": 52,
+            "color": "#c9ccd8",
+            "x": 960,
+            "y": 450,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 2, "word": "what does an app owe", "offset": -0.2 },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 22,
+            "x": 920,
+            "y": 580,
+            "in": { "line": 2, "word": "who actually owns", "offset": 0.1 },
+            "enter": "pop",
+            "float": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "copyright",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Here's the first surprise. Every recorded song has two copyrights."
+        },
+        {
+          "text": "One for the composition, the melody and lyrics, usually managed by a music publisher. And one for the recording itself, usually owned by a record label."
+        },
+        {
+          "text": "It's like a recipe and a meal. One person wrote the recipe. Someone else cooked this exact plate. To serve it, you need permission from both."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "sfx": [
+        [3.62, "whoosh", 0.6],
+        [5.45, "pop", 0.45],
+        [10.5, "pop", 0.45],
+        [14.45, "whoosh", 0.4],
+        [20.1, "stamp", 0.7],
+        [21.66, "stamp", 0.75]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            },
+            {
+              "x": 1000,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 9,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "THE FIRST SURPRISE",
+            "color": "alarm",
+            "anchor": "center",
+            "x": 960,
+            "y": 200,
+            "in": { "line": 0, "word": "first surprise", "offset": -0.2 },
+            "out": { "line": 0, "word": "two copyrights", "offset": 0.1 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "disc",
+            "color": "pink",
+            "size": 22,
+            "x": 870,
+            "y": 300,
+            "in": { "line": 0, "word": "first surprise", "offset": 0.1 },
+            "enter": "pop",
+            "out": { "line": 0, "word": "two copyrights", "offset": 0.1 }
+          },
+          {
+            "type": "title",
+            "text": "TWO COPYRIGHTS",
+            "size": 110,
+            "color": "paper",
+            "x": 0,
+            "y": 140,
+            "highlight": ["TWO"],
+            "in": { "line": 0, "word": "two copyrights", "offset": -0.15 },
+            "enter": "slam",
+            "out": { "line": 2, "word": "recipe and a meal", "offset": -0.4 }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 330,
+            "w": 760,
+            "h": 300,
+            "titleColor": "paper",
+            "out": { "line": 2, "word": "recipe", "offset": -0.3 },
+            "items": [
+              {
+                "title": "COMPOSITION",
+                "sub": "melody + lyrics",
+                "icon": "sheet",
+                "color": "gold",
+                "tag": "A PUBLISHER",
+                "bullets": ["the melody", "the lyrics"],
+                "at": { "line": 1, "word": "composition", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1000,
+            "y": 330,
+            "w": 760,
+            "h": 300,
+            "titleColor": "paper",
+            "out": { "line": 2, "word": "recipe", "offset": -0.3 },
+            "items": [
+              {
+                "title": "RECORDING",
+                "sub": "this exact recording",
+                "icon": "disc",
+                "color": "#5b8cff",
+                "tag": "A RECORD LABEL",
+                "bullets": ["the sound itself", "this exact take"],
+                "at": { "line": 1, "word": "recording itself", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "A recipe and a meal.",
+            "font": "serif",
+            "size": 64,
+            "color": "#e6e8f0",
+            "x": 960,
+            "y": 140,
+            "anchor": "center",
+            "w": 1000,
+            "align": "center",
+            "in": { "line": 2, "word": "recipe and a meal", "offset": -0.4 },
+            "enter": "rise"
+          },
+          {
+            "type": "note",
+            "title": "Recipe",
+            "items": [
+              "2 cups rice, 1 onion",
+              "chop, fry till golden",
+              "add stock, simmer 20 min",
+              "salt, love, serve hot"
+            ],
+            "x": 160,
+            "y": 250,
+            "w": 560,
+            "h": 520,
+            "itemSize": 30,
+            "itemGap": 62,
+            "rotate": -3,
+            "in": { "line": 2, "word": "recipe", "offset": -0.2 },
+            "enter": "drop"
+          },
+          {
+            "type": "badge",
+            "text": "= the COMPOSITION · publisher",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 170,
+            "y": 800,
+            "in": {
+              "line": 2,
+              "word": "One person wrote the recipe",
+              "offset": 0.6
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "plate",
+            "color": "paper",
+            "size": 50,
+            "x": 1180,
+            "y": 330,
+            "in": {
+              "line": 2,
+              "word": "cooked this exact plate",
+              "offset": -0.4
+            },
+            "enter": "pop",
+            "float": 5
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "chef",
+            "color": "#5b8cff",
+            "size": 16,
+            "x": 1560,
+            "y": 290,
+            "in": {
+              "line": 2,
+              "word": "cooked this exact plate",
+              "offset": 0.4
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "= the RECORDING · label",
+            "style": "pill",
+            "color": "#5b8cff",
+            "size": 18,
+            "x": 1180,
+            "y": 800,
+            "in": {
+              "line": 2,
+              "word": "cooked this exact plate",
+              "offset": 0.7
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "checklist",
+            "title": "TO SERVE IT",
+            "w": 420,
+            "x": 760,
+            "y": 420,
+            "color": "money",
+            "in": { "line": 2, "word": "permission from both", "offset": -1.6 },
+            "items": [
+              {
+                "text": "recipe permission",
+                "at": {
+                  "line": 2,
+                  "word": "permission from both",
+                  "offset": -0.9
+                }
+              },
+              {
+                "text": "cook's permission",
+                "at": {
+                  "line": 2,
+                  "word": "permission from both",
+                  "offset": -0.2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "takedown",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "So the first move was simple. Take the video down, fast." },
+        {
+          "text": "In the United States, a law called the DMCA protects platforms like Glimpse, but only if they remove reported content quickly and deal with repeat offenders.",
+          "say": "In the United States, a law called the D M C A protects platforms like Glimpse, but only if they remove reported content quickly and deal with repeat offenders."
+        },
+        {
+          "text": "And the creator gets a voice too. They can file a counter notice, and if the label doesn't go to court, the video comes back."
+        },
+        {
+          "text": "It's like a shop that removes an item the moment the police say it's stolen. Do that, and the shop isn't treated as the thief."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [2.15, "pop", 0.55],
+        [4.4, "whoosh", 0.4],
+        [6.37, "stamp", 0.7],
+        [9.05, "pop", 0.45],
+        [11.5, "pop", 0.4],
+        [15.57, "stamp", 0.6],
+        [18.86, "whoosh", 0.55],
+        [20.62, "whoosh", 0.35],
+        [22.74, "pop", 0.4],
+        [24.7, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 10,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "scale": 1,
+            "likes": "1.2M",
+            "x": 300,
+            "y": 120,
+            "in": 0.2,
+            "enter": "rise",
+            "out": {
+              "line": 1,
+              "word": "In the United States",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": { "line": 0, "word": "Take the video down", "offset": 0 },
+                "opacity": 0.35,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REMOVED · COPYRIGHT NOTICE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 190,
+            "y": 520,
+            "icon": "shield",
+            "in": { "line": 0, "word": "Take the video down", "offset": 0.2 },
+            "enter": "slam",
+            "overlay": true,
+            "out": { "line": 1, "word": "In the United States", "offset": -0.3 }
+          },
+          {
+            "type": "timeline",
+            "w": 640,
+            "x": 900,
+            "y": 330,
+            "color": "money",
+            "in": { "line": 0, "word": "fast", "offset": -0.6 },
+            "out": {
+              "line": 1,
+              "word": "In the United States",
+              "offset": -0.3
+            },
+            "stops": [
+              {
+                "label": "NOTICE IN",
+                "pos": 0,
+                "at": { "line": 0, "word": "fast", "offset": -0.5 }
+              },
+              {
+                "label": "VIDEO DOWN",
+                "pos": 1,
+                "at": { "line": 0, "word": "fast", "offset": 0.2 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "DONE IN UNDER AN HOUR",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1000,
+            "y": 460,
+            "icon": "stopwatch",
+            "in": { "line": 0, "word": "fast", "offset": 0.3 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "In the United States", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "DMCA · UNITED STATES LAW",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 120,
+            "y": 130,
+            "icon": "scales",
+            "in": { "line": 1, "word": "In the United States", "offset": -0.1 },
+            "enter": "left",
+            "out": { "line": 2, "word": "creator gets a voice", "offset": -0.4 }
+          },
+          {
+            "type": "umbrella",
+            "x": 240,
+            "y": 268,
+            "label": "SAFE HARBOUR",
+            "name": "GLIMPSE",
+            "in": { "line": 1, "word": "Glimpse", "offset": -0.1 },
+            "at": { "line": 1, "word": "protects platforms", "offset": -0.2 },
+            "rain": { "line": 1, "word": "Glimpse", "offset": 0.2 },
+            "out": { "line": 2, "word": "creator gets a voice", "offset": -0.4 }
+          },
+          {
+            "type": "kicker",
+            "label": "— BUT ONLY IF —",
+            "color": "gold",
+            "x": 820,
+            "y": 200,
+            "in": { "line": 1, "word": "but only if", "offset": -0.1 },
+            "out": { "line": 2, "word": "creator gets a voice", "offset": -0.4 }
+          },
+          {
+            "type": "cards",
+            "x": 820,
+            "y": 260,
+            "w": 900,
+            "h": 190,
+            "gap": 24,
+            "cols": 1,
+            "titleColor": "paper",
+            "out": {
+              "line": 2,
+              "word": "creator gets a voice",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "REMOVE REPORTED CONTENT QUICKLY",
+                "sub": "a notice comes in → the video comes down",
+                "icon": "check",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "remove reported content quickly",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "DEAL WITH REPEAT OFFENDERS",
+                "sub": "strikes add up → the account is closed",
+                "icon": "fire",
+                "color": "alarm",
+                "at": { "line": 1, "word": "repeat offenders", "offset": -0.4 }
+              }
+            ]
+          },
+          {
+            "type": "email",
+            "title": "COUNTER NOTICE",
+            "to": "the platform",
+            "from": "@bia.dances · the creator",
+            "subject": "It was removed by mistake",
+            "w": 760,
+            "h": 470,
+            "x": 120,
+            "y": 230,
+            "in": { "line": 2, "word": "counter notice", "offset": -0.5 },
+            "out": { "line": 3, "word": "It's like a shop", "offset": -0.3 },
+            "sections": [
+              {
+                "title": "VIDEO",
+                "text": "Dance Reel · São Paulo",
+                "at": { "line": 2, "word": "counter notice", "offset": -0.2 }
+              },
+              {
+                "title": "WHY IT SHOULD COME BACK",
+                "text": "It was removed by mistake",
+                "at": { "line": 2, "word": "counter notice", "offset": 0.3 }
+              }
+            ],
+            "send": { "line": 2, "word": "counter notice", "offset": 0.8 }
+          },
+          {
+            "type": "badge",
+            "text": "FILED",
+            "style": "pill",
+            "color": "money",
+            "size": 28,
+            "x": 520,
+            "y": 150,
+            "icon": "check",
+            "in": { "line": 2, "word": "counter notice", "offset": 0.9 },
+            "enter": "slam",
+            "overlay": true,
+            "out": { "line": 3, "word": "It's like a shop", "offset": -0.3 }
+          },
+          {
+            "type": "timeline",
+            "w": 640,
+            "x": 1000,
+            "y": 420,
+            "color": "gold",
+            "in": { "line": 2, "word": "if the label", "offset": -0.5 },
+            "out": { "line": 3, "word": "It's like a shop", "offset": -0.3 },
+            "stops": [
+              {
+                "label": "NOTICE",
+                "pos": 0,
+                "at": { "line": 2, "word": "counter notice", "offset": -0.4 }
+              },
+              {
+                "label": "COUNTER",
+                "pos": 0.5,
+                "at": { "line": 2, "word": "counter notice", "offset": 0.3 }
+              },
+              {
+                "label": "WAIT 10-14 DAYS",
+                "pos": 1,
+                "at": {
+                  "line": 2,
+                  "word": "doesn't go to court",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "LABEL SUES → STAYS DOWN",
+            "style": "pill",
+            "color": "alarm",
+            "size": 18,
+            "x": 1100,
+            "y": 310,
+            "icon": "gavel",
+            "in": { "line": 2, "word": "doesn't go to court", "offset": -0.5 },
+            "out": { "line": 3, "word": "It's like a shop", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "NO LAWSUIT → THE VIDEO COMES BACK",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1000,
+            "y": 580,
+            "icon": "check",
+            "in": { "line": 2, "word": "video comes back", "offset": -0.4 },
+            "enter": "pop",
+            "out": { "line": 3, "word": "It's like a shop", "offset": -0.3 }
+          },
+          {
+            "type": "shopfront",
+            "w": 900,
+            "h": 560,
+            "name": "THE CORNER SHOP",
+            "awning": "stripes",
+            "window": "panes",
+            "x": 200,
+            "y": 200,
+            "light": 0.3,
+            "in": { "line": 3, "word": "It's like a shop", "offset": -0.2 },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "#6aa8ff",
+            "size": 14,
+            "x": 140,
+            "y": 560,
+            "in": { "line": 3, "word": "police", "offset": -0.4 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "POLICE = the rights holder",
+            "style": "pill",
+            "color": "paper",
+            "size": 18,
+            "x": 120,
+            "y": 700,
+            "in": { "line": 3, "word": "police", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "thief",
+            "color": "sun",
+            "size": 14,
+            "x": 1100,
+            "y": 560,
+            "in": { "line": 3, "word": "Do that", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "ITEM = the video",
+            "style": "pill",
+            "color": "paper",
+            "size": 18,
+            "x": 600,
+            "y": 700,
+            "in": { "line": 3, "word": "stolen", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "slam",
+            "text": "✓ NOT THE THIEF",
+            "size": 80,
+            "w": 760,
+            "color": "money",
+            "rotate": -4,
+            "x": 1000,
+            "y": 330,
+            "in": {
+              "line": 3,
+              "word": "isn't treated as the thief",
+              "offset": -0.4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "fingerprint",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "But waiting for letters doesn't scale. So big platforms listen to every upload."
+        },
+        {
+          "text": "YouTube has run a system called Content ID since 2007. Rights holders upload their songs, and every new video is compared against that library, like a music recognition app checking every clip.",
+          "say": "YouTube has run a system called Content I D since two thousand seven. Rights holders upload their songs, and every new video is compared against that library, like a music recognition app checking every clip."
+        },
+        {
+          "text": "And in Europe, a 2019 copyright law expects large platforms to make their best efforts to get licences, and to stop unlicensed uploads coming back.",
+          "say": "And in Europe, a twenty nineteen copyright law expects large platforms to make their best efforts to get licences, and to stop unlicensed uploads coming back."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [4.96, "whoosh", 0.4],
+        [12.88, "pop", 0.6],
+        [18.37, "stamp", 0.85],
+        [24.86, "pop", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 300,
+              "y": 300,
+              "w": 1000,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 11,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "ONE LETTER AT A TIME VS. EVERY UPLOAD, EVERY SECOND",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 120,
+            "in": 0.3,
+            "out": { "line": 1, "word": "YouTube", "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "WAITING FOR LETTERS DOESN'T SCALE",
+            "size": 70,
+            "color": "alarm",
+            "x": 0,
+            "y": 160,
+            "w": 1920,
+            "strike": ["WAITING FOR LETTERS"],
+            "strikeAt": { "line": 0, "word": "doesn't scale", "offset": 0 },
+            "in": 0.4,
+            "enter": "slam",
+            "out": { "line": 1, "word": "YouTube", "offset": -0.3 }
+          },
+          {
+            "type": "dots",
+            "count": 400,
+            "cols": 40,
+            "size": 14,
+            "gap": 10,
+            "color": "cyan",
+            "fill": 1,
+            "until": { "line": 0, "word": "every upload", "offset": 0.5 },
+            "x": 360,
+            "y": 400,
+            "in": {
+              "line": 0,
+              "word": "listen to every upload",
+              "offset": -1.2
+            },
+            "out": { "line": 1, "word": "YouTube", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "LISTENING · EVERY UPLOAD",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 760,
+            "y": 340,
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "listen to every upload",
+              "offset": -0.3
+            },
+            "out": { "line": 1, "word": "YouTube", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "mail",
+            "color": "paper",
+            "size": 16,
+            "x": 130,
+            "y": 540,
+            "in": 0.6,
+            "out": { "line": 1, "word": "YouTube", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "YOUTUBE · CONTENT ID · SINCE 2007",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 120,
+            "y": 130,
+            "dot": true,
+            "in": { "line": 1, "word": "YouTube", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 1, "word": "Rights holders", "offset": -0.4 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 },
+            "nodes": [
+              {
+                "id": "rh",
+                "text": "RIGHTS HOLDERS",
+                "icon": "person",
+                "x": 130,
+                "y": 230,
+                "w": 320,
+                "h": 70,
+                "color": "violet"
+              },
+              {
+                "id": "lib",
+                "text": "LIBRARY",
+                "shape": "cylinder",
+                "x": 160,
+                "y": 420,
+                "w": 240,
+                "h": 230,
+                "color": "violet",
+                "at": {
+                  "line": 1,
+                  "word": "upload their songs",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "new",
+                "text": "NEW VIDEO",
+                "icon": "stream",
+                "x": 620,
+                "y": 300,
+                "w": 240,
+                "h": 90,
+                "color": "money",
+                "at": { "line": 1, "word": "every new video", "offset": -0.3 }
+              }
+            ],
+            "links": [
+              {
+                "from": "rh",
+                "to": "lib",
+                "at": { "line": 1, "word": "Rights holders", "offset": 0 }
+              }
+            ]
+          },
+          {
+            "type": "waveform",
+            "x": 188,
+            "y": 460,
+            "w": 164,
+            "h": 26,
+            "n": 22,
+            "seed": 900,
+            "color": "#cfd4e6",
+            "in": { "line": 1, "word": "upload their songs", "offset": -0.3 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "waveform",
+            "x": 188,
+            "y": 490,
+            "w": 164,
+            "h": 26,
+            "n": 22,
+            "seed": 901,
+            "color": "#cfd4e6",
+            "in": { "line": 1, "word": "upload their songs", "offset": -0.3 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "waveform",
+            "x": 188,
+            "y": 592,
+            "w": 164,
+            "h": 26,
+            "n": 22,
+            "seed": 902,
+            "color": "#cfd4e6",
+            "in": { "line": 1, "word": "upload their songs", "offset": -0.3 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "waveform",
+            "x": 628,
+            "y": 410,
+            "w": 224,
+            "h": 38,
+            "n": 28,
+            "seed": 902,
+            "color": "#f2f3f7",
+            "in": { "line": 1, "word": "every new video", "offset": -0.3 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "waveform",
+            "x": 590,
+            "y": 520,
+            "w": 300,
+            "h": 80,
+            "n": 30,
+            "seed": 902,
+            "card": true,
+            "color": "#f2f3f7",
+            "live": true,
+            "in": { "line": 1, "word": "compared", "offset": -0.2 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "waveform",
+            "x": 1130,
+            "y": 292,
+            "w": 250,
+            "h": 40,
+            "n": 30,
+            "seed": 900,
+            "card": true,
+            "in": { "line": 1, "word": "compared", "offset": 0.3 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 },
+            "tail": 120
+          },
+          {
+            "type": "waveform",
+            "x": 1130,
+            "y": 392,
+            "w": 250,
+            "h": 40,
+            "n": 30,
+            "seed": 901,
+            "card": true,
+            "in": { "line": 1, "word": "compared", "offset": 0.4 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 },
+            "tail": 120
+          },
+          {
+            "type": "waveform",
+            "x": 1130,
+            "y": 492,
+            "w": 250,
+            "h": 40,
+            "n": 30,
+            "seed": 902,
+            "card": true,
+            "in": {
+              "line": 1,
+              "word": "music recognition app",
+              "offset": -0.3
+            },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 },
+            "match": {
+              "line": 1,
+              "word": "music recognition app",
+              "offset": -0.3
+            },
+            "tail": 120
+          },
+          {
+            "type": "waveform",
+            "x": 1130,
+            "y": 592,
+            "w": 250,
+            "h": 40,
+            "n": 30,
+            "seed": 901,
+            "card": true,
+            "in": { "line": 1, "word": "compared", "offset": 0.5 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 },
+            "tail": 120
+          },
+          {
+            "type": "text",
+            "text": "no",
+            "font": "mono",
+            "size": 24,
+            "color": "#8a90a2",
+            "x": 1478,
+            "y": 306,
+            "in": { "line": 1, "word": "compared", "offset": 0.7 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "no",
+            "font": "mono",
+            "size": 24,
+            "color": "#8a90a2",
+            "x": 1478,
+            "y": 406,
+            "in": { "line": 1, "word": "compared", "offset": 0.8 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "no",
+            "font": "mono",
+            "size": 24,
+            "color": "#8a90a2",
+            "x": 1478,
+            "y": 606,
+            "in": { "line": 1, "word": "compared", "offset": 0.9 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "like a music-recognition app, checking every clip",
+            "font": "hand",
+            "size": 34,
+            "color": "gold",
+            "x": 960,
+            "y": 760,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 1, "word": "music recognition app", "offset": 0 },
+            "out": { "line": 2, "word": "in Europe", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "EU · 2019 COPYRIGHT LAW (ARTICLE 17)",
+            "style": "pill",
+            "color": "#5b8cff",
+            "size": 28,
+            "x": 960,
+            "y": 140,
+            "anchor": "center",
+            "icon": "globe",
+            "in": { "line": 2, "word": "in Europe", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 220,
+            "y": 300,
+            "w": 650,
+            "h": 280,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "BEST EFFORTS TO GET LICENCES",
+                "sub": "like asking before you borrow",
+                "icon": "check",
+                "color": "money",
+                "kicker": "1",
+                "at": { "line": 2, "word": "best efforts", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1000,
+            "y": 300,
+            "w": 650,
+            "h": 280,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "STOP RE-UPLOADS",
+                "sub": "seen before → blocked",
+                "icon": "gate",
+                "color": "alarm",
+                "kicker": "2",
+                "at": {
+                  "line": 2,
+                  "word": "stop unlicensed uploads",
+                  "offset": -0.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "licence",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        { "text": "So if people want real songs, you need real licences." },
+        {
+          "text": "Deals with record labels for the recordings, and with publishers for the compositions. Usually, you pay every time a song is played."
+        },
+        {
+          "text": "It's like a radio station paying for its playlist. Or you offer a royalty free library instead, cheaper and safe, but without the hits."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "sfx": [
+        [2.99, "pop", 0.5],
+        [5, "whoosh", 0.4],
+        [10.2, "cash", 0.8],
+        [16.12, "pop", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.09
+            },
+            {
+              "x": 1000,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 12,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "REAL SONGS NEED",
+            "size": 100,
+            "color": "paper",
+            "x": 0,
+            "y": 150,
+            "in": 0.3,
+            "enter": "slam",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "REAL LICENCES",
+            "size": 100,
+            "color": "money",
+            "x": 0,
+            "y": 260,
+            "in": { "line": 0, "word": "real licences", "offset": -0.2 },
+            "enter": "slam",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 24,
+            "x": 404,
+            "y": 504,
+            "in": { "line": 0, "word": "real licences", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 24,
+            "x": 624,
+            "y": 504,
+            "in": { "line": 0, "word": "real licences", "offset": 0.15 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 24,
+            "x": 844,
+            "y": 504,
+            "in": { "line": 0, "word": "real licences", "offset": 0.3 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 24,
+            "x": 1064,
+            "y": 504,
+            "in": { "line": 0, "word": "real licences", "offset": 0.45 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "check",
+            "color": "money",
+            "size": 12,
+            "x": 1300,
+            "y": 540,
+            "in": { "line": 0, "word": "real licences", "offset": 0.6 },
+            "enter": "pop",
+            "out": { "line": 1, "word": "Deals with", "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "ONE SONG · TWO DEALS",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 130,
+            "in": { "line": 1, "word": "Deals with", "offset": -0.1 },
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "music",
+            "color": "pink",
+            "size": 18,
+            "x": 890,
+            "y": 180,
+            "in": { "line": 1, "word": "Deals with", "offset": 0 },
+            "enter": "pop",
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 330,
+            "w": 740,
+            "h": 240,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "DEAL · RECORD LABELS",
+                "sub": "the recording",
+                "icon": "disc",
+                "kicker": "THE RECORDING",
+                "color": "violet",
+                "tag": "CONTRACT ✓",
+                "at": { "line": 1, "word": "record labels", "offset": -0.3 }
+              }
+            ],
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 330,
+            "w": 740,
+            "h": 240,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "DEAL · PUBLISHERS",
+                "sub": "melody + lyrics",
+                "icon": "sheet",
+                "kicker": "THE COMPOSITION",
+                "color": "sun",
+                "tag": "CONTRACT ✓",
+                "at": { "line": 1, "word": "publishers", "offset": -0.3 }
+              }
+            ],
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "counter",
+            "label": "PLAYS · $ EACH",
+            "to": 32,
+            "value": 0,
+            "countDur": 3,
+            "color": "gold",
+            "x": 740,
+            "y": 620,
+            "in": {
+              "line": 1,
+              "word": "every time a song is played",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "text",
+            "text": "pay per play: every play drips a little money",
+            "font": "hand",
+            "size": 34,
+            "color": "gold",
+            "x": 960,
+            "y": 740,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 1, "word": "every time", "offset": 0.3 },
+            "out": { "line": 2, "word": "radio station", "offset": -0.7 }
+          },
+          {
+            "type": "text",
+            "text": "like a radio station paying for its playlist",
+            "font": "hand",
+            "size": 36,
+            "color": "gold",
+            "x": 960,
+            "y": 130,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 2, "word": "radio station", "offset": -0.4 },
+            "enter": "rise"
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 230,
+            "w": 740,
+            "h": 430,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "THE RADIO MODEL",
+                "kicker": "OPTION 1 · LICENSED HITS",
+                "icon": "megaphone",
+                "color": "alarm",
+                "tag": "ON AIR",
+                "bullets": [
+                  "♪ a hit song",
+                  "♪ another hit",
+                  "♪ an old classic"
+                ],
+                "note": "FEE → SONG OWNERS",
+                "at": { "line": 2, "word": "radio station", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 230,
+            "w": 740,
+            "h": 430,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "ROYALTY-FREE LIBRARY",
+                "kicker": "OPTION 2 · INSTEAD",
+                "icon": "box",
+                "color": "money",
+                "bullets": [
+                  "Upbeat 04",
+                  "Lo-fi 12",
+                  "Cinematic 07",
+                  "Acoustic 21"
+                ],
+                "at": {
+                  "line": 2,
+                  "word": "royalty free library",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "CHEAPER ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1040,
+            "y": 700,
+            "in": { "line": 2, "word": "cheaper", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "SAFE ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1260,
+            "y": 700,
+            "in": { "line": 2, "word": "safe", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "NO HITS ✗",
+            "style": "pill",
+            "color": "alarm",
+            "size": 18,
+            "x": 1440,
+            "y": 700,
+            "in": { "line": 2, "word": "without the hits", "offset": -0.4 },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "terms",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "The letter sent the team back to its own fine print. The terms of service."
+        },
+        {
+          "text": "When you post a photo, you still own it. But you give the app permission to store it, show it, and resize it. Without that, the app can't legally run."
+        },
+        {
+          "text": "Get the wording wrong, and people revolt. In 2012, a change to Instagram's terms sparked a huge backlash over how photos might be used in ads, and Instagram rolled the advertising section back.",
+          "say": "Get the wording wrong, and people revolt. In twenty twelve, a change to Instagram's terms sparked a huge backlash over how photos might be used in ads, and Instagram rolled the advertising section back."
+        }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.55 },
+      "sfx": [
+        [5.89, "pop", 0.5],
+        [14.87, "pop", 0.5],
+        [22.35, "stamp", 0.9]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.08
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "pink",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 13,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "THE LETTER SENT THE TEAM BACK TO",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 120,
+            "in": 0.3,
+            "out": { "line": 1, "word": "When you post", "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "ITS OWN FINE PRINT",
+            "size": 84,
+            "color": "paper",
+            "x": 0,
+            "y": 175,
+            "highlight": ["FINE PRINT"],
+            "accent": "gold",
+            "in": { "line": 0, "word": "fine print", "offset": -0.4 },
+            "enter": "slam",
+            "out": { "line": 1, "word": "When you post", "offset": -0.3 }
+          },
+          {
+            "type": "note",
+            "title": "TERMS OF SERVICE",
+            "items": [
+              "Glimpse · version 3.2",
+              "§ 4 · YOUR CONTENT",
+              "what you post · what we may do"
+            ],
+            "x": 640,
+            "y": 300,
+            "w": 640,
+            "h": 440,
+            "in": { "line": 0, "word": "terms of service", "offset": -0.6 },
+            "enter": "drop",
+            "out": { "line": 1, "word": "When you post", "offset": -0.3 },
+            "ring": true
+          },
+          {
+            "type": "photo",
+            "w": 380,
+            "seed": 0,
+            "user": "@ana.r",
+            "label": "YOU OWN IT",
+            "labelColor": "gold",
+            "x": 160,
+            "y": 190,
+            "in": { "line": 1, "word": "you still own it", "offset": -0.5 },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "like lending a painting to a gallery: still yours",
+            "font": "hand",
+            "size": 30,
+            "color": "gold",
+            "x": 140,
+            "y": 690,
+            "w": 560,
+            "in": { "line": 1, "word": "you still own it", "offset": 0.2 },
+            "out": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "LICENCE: you let the app…",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 780,
+            "y": 190,
+            "icon": "lock",
+            "in": { "line": 1, "word": "permission", "offset": -0.3 },
+            "enter": "left",
+            "out": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "cards",
+            "x": 780,
+            "y": 260,
+            "w": 330,
+            "h": 300,
+            "gap": 24,
+            "cols": 3,
+            "titleColor": "paper",
+            "out": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "title": "STORE IT",
+                "icon": "database",
+                "color": "cyan",
+                "at": { "line": 1, "word": "store it", "offset": -0.3 }
+              },
+              {
+                "title": "SHOW IT",
+                "icon": "iphone",
+                "color": "gold",
+                "at": { "line": 1, "word": "show it", "offset": -0.3 }
+              },
+              {
+                "title": "RESIZE IT",
+                "icon": "photos",
+                "color": "pink",
+                "at": { "line": 1, "word": "resize it", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NO LICENCE → THE APP CAN'T LEGALLY RUN",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 780,
+            "y": 600,
+            "in": { "line": 1, "word": "Without that", "offset": -0.1 },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "INSTAGRAM · DEC 2012 TERMS UPDATE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 140,
+            "y": 130,
+            "dot": true,
+            "in": {
+              "line": 2,
+              "word": "Get the wording wrong",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "cards",
+            "x": 140,
+            "y": 190,
+            "w": 700,
+            "h": 170,
+            "gap": 18,
+            "cols": 1,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "YOUR CONTENT",
+                "sub": "still yours",
+                "kicker": "§",
+                "color": "#4a5064",
+                "at": { "line": 2, "word": "revolt", "offset": -0.8 }
+              },
+              {
+                "title": "ADVERTISING",
+                "sub": "your photos may be used in ads",
+                "kicker": "§",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "photos might be used in ads",
+                  "offset": -0.5
+                }
+              },
+              {
+                "title": "PRIVACY",
+                "sub": "how data is handled",
+                "kicker": "§",
+                "color": "#4a5064",
+                "at": { "line": 2, "word": "revolt", "offset": -0.4 }
+              }
+            ],
+            "tone": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "rolled the advertising section back",
+                  "offset": -0.1
+                },
+                "color": "money",
+                "item": 1
+              }
+            ],
+            "stamp": {
+              "text": "ROLLED BACK",
+              "at": {
+                "line": 2,
+                "word": "rolled the advertising section back",
+                "offset": -0.2
+              },
+              "rotate": -8
+            }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "my photos in ads?!",
+            "style": "pill",
+            "color": "alarm",
+            "size": 16,
+            "dot": true,
+            "x": 960,
+            "y": 220,
+            "in": { "line": 2, "word": "huge backlash", "offset": -0.6 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "deleting my account",
+            "style": "pill",
+            "color": "cyan",
+            "size": 16,
+            "dot": true,
+            "x": 1200,
+            "y": 300,
+            "in": { "line": 2, "word": "huge backlash", "offset": -0.2 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "did I agree to this??",
+            "style": "pill",
+            "color": "money",
+            "size": 16,
+            "dot": true,
+            "x": 1000,
+            "y": 380,
+            "in": { "line": 2, "word": "huge backlash", "offset": 0.2 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "not okay.",
+            "style": "pill",
+            "color": "violet",
+            "size": 16,
+            "dot": true,
+            "x": 1400,
+            "y": 460,
+            "in": { "line": 2, "word": "huge backlash", "offset": 0.6 },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "who reads the terms…",
+            "style": "pill",
+            "color": "gold",
+            "size": 16,
+            "dot": true,
+            "x": 960,
+            "y": 540,
+            "in": {
+              "line": 2,
+              "word": "how photos might be used in ads",
+              "offset": 0.2
+            },
+            "enter": "left"
+          },
+          {
+            "type": "text",
+            "text": "like a landlord quietly rewriting your lease",
+            "font": "hand",
+            "size": 30,
+            "color": "gold",
+            "x": 960,
+            "y": 800,
+            "anchor": "center",
+            "w": 900,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "rolled the advertising section back",
+              "offset": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "trademark",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Then, a second letter. A software company in Germany had registered the name Glimpse years ago."
+        },
+        {
+          "text": "Trademarks belong to a category and a country. The same name can live happily in different worlds. Delta the airline and Delta the taps have shared a name for decades."
+        },
+        {
+          "text": "But two apps called Glimpse in the same shop? That's a fight. So the lawyers negotiated a coexistence deal, and a new rule. Check the name before you fall in love with it."
+        }
+      ],
+      "mood": { "level": 1, "progression": "dark", "pad": 0.6 },
+      "sfx": [
+        [0.7, "whoosh", 0.45],
+        [3.6, "stamp", 0.7],
+        [11.33, "pop", 0.4],
+        [18.48, "stamp", 0.85],
+        [20.4, "bell", 0.7]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 14,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "note",
+            "title": "TRADEMARK OWNER",
+            "items": [
+              "a software company, Germany",
+              "Re: your use of the name GLIMPSE",
+              "That name is ours."
+            ],
+            "x": 130,
+            "y": 180,
+            "w": 700,
+            "h": 470,
+            "rotate": -3,
+            "in": { "line": 0, "word": "second letter", "offset": -0.4 },
+            "enter": "drop",
+            "out": { "line": 1, "word": "Trademarks belong", "offset": -0.3 },
+            "stamps": [
+              {
+                "text": "FORMAL NOTICE",
+                "at": { "line": 0, "word": "second letter", "offset": 0.4 },
+                "item": 0,
+                "y": 392,
+                "rotate": -3
+              }
+            ],
+            "itemGap": 92,
+            "itemSize": 42
+          },
+          {
+            "type": "kicker",
+            "label": "THEN, A SECOND LETTER",
+            "color": "#c9ccd8",
+            "x": 940,
+            "y": 150,
+            "in": { "line": 0, "word": "second letter", "offset": -0.3 },
+            "out": { "line": 1, "word": "Trademarks belong", "offset": -0.3 }
+          },
+          {
+            "type": "cards",
+            "x": 940,
+            "y": 200,
+            "w": 740,
+            "h": 300,
+            "titleColor": "paper",
+            "out": { "line": 1, "word": "Trademarks belong", "offset": -0.3 },
+            "items": [
+              {
+                "title": "GLIMPSE®",
+                "kicker": "TRADEMARK REGISTER · SOFTWARE",
+                "sub": "owner: a software company · Germany",
+                "note": "registered: years before the app",
+                "tag": "TAKEN",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "registered the name",
+                  "offset": -0.4
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "TRADEMARK = a name · in one category · in one country",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 120,
+            "y": 130,
+            "in": { "line": 1, "word": "Trademarks belong", "offset": -0.2 },
+            "enter": "left",
+            "out": { "line": 2, "word": "two apps called", "offset": -0.4 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1,
+              "word": "category and a country",
+              "offset": -0.4
+            },
+            "out": { "line": 2, "word": "two apps called", "offset": -0.4 },
+            "nodes": [
+              {
+                "id": "r1",
+                "text": "AIRLINES",
+                "x": 130,
+                "y": 280,
+                "w": 220,
+                "h": 80,
+                "color": "paper",
+                "display": true,
+                "size": 32
+              },
+              {
+                "id": "r2",
+                "text": "TAPS & SINKS",
+                "x": 130,
+                "y": 400,
+                "w": 220,
+                "h": 80,
+                "color": "paper",
+                "display": true,
+                "size": 32
+              },
+              {
+                "id": "r3",
+                "text": "APPS & SOFTWARE",
+                "x": 130,
+                "y": 520,
+                "w": 220,
+                "h": 80,
+                "color": "paper",
+                "display": true,
+                "size": 28
+              },
+              {
+                "id": "c1",
+                "text": "COUNTRY A",
+                "x": 480,
+                "y": 215,
+                "w": 260,
+                "h": 44,
+                "color": "#6b7390",
+                "mono": true,
+                "size": 18
+              },
+              {
+                "id": "c2",
+                "text": "COUNTRY B",
+                "x": 800,
+                "y": 215,
+                "w": 260,
+                "h": 44,
+                "color": "#6b7390",
+                "mono": true,
+                "size": 18
+              },
+              {
+                "id": "c3",
+                "text": "COUNTRY C",
+                "x": 1120,
+                "y": 215,
+                "w": 260,
+                "h": 44,
+                "color": "#6b7390",
+                "mono": true,
+                "size": 18
+              },
+              {
+                "id": "da",
+                "text": "Delta · airline",
+                "icon": "boarding",
+                "x": 460,
+                "y": 280,
+                "w": 300,
+                "h": 80,
+                "color": "cyan",
+                "size": 16,
+                "at": { "line": 1, "word": "Delta the airline", "offset": -0.3 }
+              },
+              {
+                "id": "dt",
+                "text": "Delta · taps",
+                "icon": "faucet",
+                "x": 460,
+                "y": 400,
+                "w": 300,
+                "h": 80,
+                "color": "money",
+                "size": 16,
+                "at": { "line": 1, "word": "Delta the taps", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "SAME NAME · BOTH FINE",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 800,
+            "y": 340,
+            "icon": "check",
+            "in": {
+              "line": 1,
+              "word": "shared a name for decades",
+              "offset": -0.5
+            },
+            "enter": "pop",
+            "out": { "line": 2, "word": "two apps called", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "like the same street name in two different towns",
+            "font": "hand",
+            "size": 32,
+            "color": "gold",
+            "x": 960,
+            "y": 740,
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "in": { "line": 1, "word": "different worlds", "offset": -0.5 },
+            "out": { "line": 2, "word": "two apps called", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "APPS & SOFTWARE · SAME SHOP",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 130,
+            "y": 130,
+            "dot": true,
+            "in": { "line": 2, "word": "two apps called", "offset": -0.2 },
+            "enter": "left"
+          },
+          {
+            "type": "cards",
+            "x": 130,
+            "y": 230,
+            "w": 270,
+            "h": 200,
+            "gap": 12,
+            "cols": 2,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "Glimpse",
+                "sub": "photos",
+                "icon": "photos",
+                "color": "pink",
+                "at": { "line": 2, "word": "two apps called", "offset": 0 }
+              },
+              {
+                "title": "Glimpse",
+                "sub": "software",
+                "icon": "laptop",
+                "color": "cyan",
+                "at": { "line": 2, "word": "two apps called", "offset": 0.2 }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "A FIGHT",
+            "size": 90,
+            "w": 360,
+            "color": "alarm",
+            "rotate": -3,
+            "x": 230,
+            "y": 530,
+            "in": { "line": 2, "word": "That's a fight", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "COEXISTENCE DEAL",
+            "style": "pill",
+            "color": "money",
+            "size": 26,
+            "x": 120,
+            "y": 700,
+            "icon": "check",
+            "in": { "line": 2, "word": "coexistence deal", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 1000,
+            "y": 190,
+            "w": 740,
+            "h": 150,
+            "titleColor": "paper",
+            "gap": 14,
+            "items": [
+              {
+                "title": "CHECK THE NAME FIRST",
+                "kicker": "NEW RULE",
+                "icon": "eye",
+                "color": "gold",
+                "at": { "line": 2, "word": "a new rule", "offset": -0.3 }
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "w": 740,
+            "x": 1000,
+            "y": 380,
+            "gap": 76,
+            "step": 0.3,
+            "in": { "line": 2, "word": "Check the name", "offset": -0.2 },
+            "items": [
+              {
+                "title": "GLIMPSE",
+                "text": "software · country B",
+                "tag": "taken ✗",
+                "color": "alarm"
+              },
+              {
+                "title": "GLIMPSE",
+                "text": "clothing · country A",
+                "tag": "other category ✓",
+                "color": "money"
+              },
+              {
+                "title": "GLIMPSE",
+                "text": "apps · country C",
+                "tag": "free ✓",
+                "color": "money"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like checking the name before you print the sign",
+            "font": "hand",
+            "size": 30,
+            "color": "gold",
+            "x": 1000,
+            "y": 720,
+            "w": 740,
+            "in": { "line": 2, "word": "fall in love with it", "offset": -0.8 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "opensource",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And while everyone was reading licences, an engineer found one more."
+        },
+        {
+          "text": "Glimpse is built on hundreds of open source libraries, free code shared by others. Most come with relaxed licences. But one image library used a copyleft licence, the G P L, which can require you to share your own code too.",
+          "say": "Glimpse is built on hundreds of open source libraries, free code shared by others. Most come with relaxed licences. But one image library used a copyleft licence, the G P L, which can require you to share your own code too."
+        },
+        {
+          "text": "So now every build keeps a software bill of materials, an ingredients list for the app, and every new library has its licence checked before it goes in."
+        }
+      ],
+      "mood": { "level": 2, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [5.6, "whoosh", 0.45],
+        [13.22, "pop", 0.6],
+        [25.05, "stamp", 0.8]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.08
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 15,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "kicker",
+            "label": "WHILE EVERYONE WAS READING LICENCES…",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 120,
+            "in": 0.3,
+            "out": { "line": 1, "word": "Glimpse is built", "offset": -0.3 }
+          },
+          {
+            "type": "title",
+            "text": "AN ENGINEER FOUND ONE MORE",
+            "size": 80,
+            "color": "paper",
+            "x": 0,
+            "y": 190,
+            "highlight": ["ONE MORE"],
+            "accent": "gold",
+            "in": { "line": 0, "word": "found one more", "offset": -0.4 },
+            "enter": "slam",
+            "out": { "line": 1, "word": "Glimpse is built", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bots",
+            "color": "#5b8cff",
+            "size": 24,
+            "x": 160,
+            "y": 330,
+            "in": 0.5,
+            "enter": "pop",
+            "out": { "line": 1, "word": "Glimpse is built", "offset": -0.3 },
+            "float": 5
+          },
+          {
+            "type": "code",
+            "file": "image-lib / LICENSE.txt",
+            "w": 920,
+            "h": 380,
+            "x": 600,
+            "y": 300,
+            "in": 0.6,
+            "out": { "line": 1, "word": "Glimpse is built", "offset": -0.3 },
+            "lines": [
+              "# image-lib · free, open source",
+              "You may use, copy and change this code.",
+              "If you ship it inside your product,",
+              "you must share your own source too.",
+              "…",
+              "# licence: GPL"
+            ]
+          },
+          {
+            "type": "highlight",
+            "x": 612,
+            "y": 465,
+            "w": 896,
+            "h": 40,
+            "color": "gold",
+            "at": { "line": 0, "word": "found one more", "offset": 0.2 },
+            "in": { "line": 0, "word": "found one more", "offset": 0.2 },
+            "out": { "line": 1, "word": "Glimpse is built", "offset": -0.3 }
+          },
+          {
+            "type": "kicker",
+            "label": "THE GLIMPSE APP · HUNDREDS OF OPEN-SOURCE LIBRARIES",
+            "color": "#c9ccd8",
+            "x": 140,
+            "y": 130,
+            "in": { "line": 1, "word": "Glimpse is built", "offset": -0.1 },
+            "out": { "line": 2, "word": "every build", "offset": -0.4 }
+          },
+          {
+            "type": "dots",
+            "count": 192,
+            "cols": 16,
+            "size": 20,
+            "gap": 10,
+            "color": "money",
+            "colors": [
+              { "share": 0.93, "color": "money" },
+              { "share": 0.07, "color": "cyan" }
+            ],
+            "scatter": true,
+            "seed": 5,
+            "fill": 1,
+            "until": { "line": 1, "word": "hundreds", "offset": 0.8 },
+            "x": 160,
+            "y": 200,
+            "in": { "line": 1, "word": "Glimpse is built", "offset": 0 },
+            "out": { "line": 2, "word": "every build", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "Free code, like recipes other cooks share",
+            "font": "hand",
+            "size": 30,
+            "color": "gold",
+            "x": 800,
+            "y": 190,
+            "w": 900,
+            "in": { "line": 1, "word": "free code", "offset": -0.2 },
+            "out": { "line": 2, "word": "every build", "offset": -0.4 }
+          },
+          {
+            "type": "cards",
+            "x": 800,
+            "y": 240,
+            "w": 920,
+            "h": 130,
+            "gap": 16,
+            "cols": 1,
+            "titleColor": "paper",
+            "out": { "line": 2, "word": "every build", "offset": -0.4 },
+            "items": [
+              {
+                "title": "MIT · APACHE = RELAXED",
+                "sub": "use it, change it, keep the credit",
+                "color": "money",
+                "at": { "line": 1, "word": "relaxed licences", "offset": -0.5 }
+              },
+              {
+                "title": "GPL · COPYLEFT",
+                "sub": "one image library · share-alike",
+                "color": "gold",
+                "at": { "line": 1, "word": "copyleft licence", "offset": -0.5 }
+              },
+              {
+                "title": "GLIMPSE'S OWN CODE",
+                "sub": "may have to be shared",
+                "icon": "lock",
+                "color": "pink",
+                "at": {
+                  "line": 1,
+                  "word": "share your own code",
+                  "offset": -0.4
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like a recipe that says: use me, share yours",
+            "font": "hand",
+            "size": 28,
+            "color": "gold",
+            "x": 800,
+            "y": 780,
+            "w": 900,
+            "in": { "line": 1, "word": "share your own code", "offset": 0.3 },
+            "out": { "line": 2, "word": "every build", "offset": -0.4 }
+          },
+          {
+            "type": "title",
+            "text": "SOFTWARE BILL OF MATERIALS",
+            "size": 66,
+            "color": "paper",
+            "x": 140,
+            "y": 150,
+            "w": 1000,
+            "align": "left",
+            "highlight": ["MATERIALS"],
+            "accent": "cyan",
+            "in": {
+              "line": 2,
+              "word": "software bill of materials",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "an ingredients list for the app",
+            "font": "hand",
+            "size": 32,
+            "color": "gold",
+            "x": 140,
+            "y": 230,
+            "in": { "line": 2, "word": "ingredients list", "offset": -0.3 }
+          },
+          {
+            "type": "receipt",
+            "w": 560,
+            "kicker": "SBOM",
+            "title": "INGREDIENTS",
+            "x": 160,
+            "y": 290,
+            "rotate": -1,
+            "printDur": 1.6,
+            "in": {
+              "line": 2,
+              "word": "software bill of materials",
+              "offset": 0.3
+            },
+            "items": [
+              { "label": "photo-resize", "value": "MIT" },
+              { "label": "net-kit", "value": "Apache 2.0" },
+              { "label": "ui-blocks", "value": "MIT" },
+              { "label": "image-lib", "value": "GPL → replaced" },
+              { "label": "date-utils", "value": "MIT" },
+              { "label": "…and 300 more", "value": "" }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "EVERY NEW LIBRARY · CHECKED AT THE DOOR",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 860,
+            "y": 290,
+            "dot": true,
+            "in": { "line": 2, "word": "every new library", "offset": -0.4 }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": { "line": 2, "word": "every new library", "offset": -0.3 },
+            "nodes": [
+              {
+                "id": "lib",
+                "text": "NEW LIBRARY",
+                "icon": "box",
+                "x": 900,
+                "y": 600,
+                "w": 230,
+                "h": 90,
+                "color": "gold"
+              },
+              {
+                "id": "gate",
+                "text": "LICENCE CHECK",
+                "icon": "gate",
+                "x": 1220,
+                "y": 460,
+                "w": 260,
+                "h": 100,
+                "color": "cyan",
+                "at": { "line": 2, "word": "licence checked", "offset": -0.3 }
+              },
+              {
+                "id": "app",
+                "text": "INTO THE APP",
+                "icon": "phone",
+                "x": 1550,
+                "y": 600,
+                "w": 220,
+                "h": 90,
+                "color": "money"
+              }
+            ],
+            "links": [
+              {
+                "from": "lib",
+                "to": "gate",
+                "route": "side",
+                "at": { "line": 2, "word": "licence checked", "offset": -0.2 },
+                "packets": [
+                  {
+                    "at": { "line": 2, "word": "licence checked", "offset": 0 },
+                    "color": "gold"
+                  }
+                ]
+              },
+              {
+                "from": "gate",
+                "to": "app",
+                "route": "side",
+                "at": { "line": 2, "word": "goes in", "offset": -0.3 },
+                "packets": [
+                  {
+                    "at": { "line": 2, "word": "goes in", "offset": 0 },
+                    "color": "money"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "back",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Two weeks later, Glimpse signed its first music deals, and launched a library of forty thousand licensed and royalty free tracks."
+        },
+        {
+          "text": "The São Paulo creator re-posted the dance, this time with the real song, fully licensed. It went past twenty million views.",
+          "say": "The São Paulo creator re-posted the dance, this time with the real song, fully licensed. It went past twenty million views."
+        }
+      ],
+      "mood": { "level": 2, "progression": "warm", "pad": 0.5 },
+      "sfx": [
+        [1.9, "bell", 0.7],
+        [5.27, "pop", 0.45],
+        [8.1, "whoosh", 0.45],
+        [14.57, "cash", 0.85]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#1a1c3a",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": 1000,
+              "y": 200,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 16,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.2, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "TWO WEEKS LATER",
+            "size": 70,
+            "color": "gold",
+            "x": 140,
+            "y": 126,
+            "align": "left",
+            "w": 700,
+            "in": 0.3,
+            "enter": "slam",
+            "out": { "line": 1, "word": "re-posted", "offset": -0.5 }
+          },
+          {
+            "type": "note",
+            "title": "MUSIC LICENCE AGREEMENT",
+            "items": [
+              "Glimpse & the rights holders",
+              "FOR GLIMPSE · FOR THE LABELS"
+            ],
+            "x": 140,
+            "y": 260,
+            "w": 560,
+            "h": 420,
+            "rotate": -3,
+            "in": { "line": 0, "word": "first music deals", "offset": -0.5 },
+            "enter": "drop",
+            "out": { "line": 1, "word": "The São Paulo", "offset": -0.3 },
+            "stamps": [
+              {
+                "text": "SIGNED ✓",
+                "at": { "line": 0, "word": "first music deals", "offset": 0.3 },
+                "item": 1,
+                "y": 345,
+                "rotate": -6
+              }
+            ],
+            "itemSize": 38,
+            "titleSize": 50
+          },
+          {
+            "type": "list",
+            "w": 880,
+            "x": 860,
+            "y": 240,
+            "gap": 76,
+            "step": 0.1,
+            "in": { "line": 0, "word": "launched a library", "offset": -0.6 },
+            "out": { "line": 1, "word": "The São Paulo", "offset": -0.3 },
+            "items": [
+              {
+                "title": "a summer hit",
+                "text": "",
+                "tag": "LICENSED",
+                "color": "gold"
+              },
+              {
+                "title": "Upbeat 04",
+                "text": "",
+                "tag": "ROYALTY-FREE",
+                "color": "money"
+              },
+              {
+                "title": "a dance hit",
+                "text": "",
+                "tag": "LICENSED",
+                "color": "gold"
+              },
+              {
+                "title": "Lo-fi 12",
+                "text": "",
+                "tag": "ROYALTY-FREE",
+                "color": "money"
+              },
+              {
+                "title": "a chart hit",
+                "text": "",
+                "tag": "LICENSED",
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "counter",
+            "label": "TRACKS",
+            "to": 40000,
+            "value": 0,
+            "countDur": 3.4,
+            "color": "money",
+            "x": 860,
+            "y": 130,
+            "in": { "line": 0, "word": "forty thousand", "offset": -0.8 },
+            "out": { "line": 1, "word": "The São Paulo", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "kicker",
+            "label": "THE CREATOR RE-POSTS",
+            "color": "#c9ccd8",
+            "x": 140,
+            "y": 140,
+            "in": { "line": 1, "word": "re-posted", "offset": -0.4 }
+          },
+          {
+            "type": "title",
+            "text": "THE SAME DANCE, THE REAL SONG",
+            "size": 76,
+            "color": "gradient",
+            "x": 140,
+            "y": 190,
+            "w": 640,
+            "align": "left",
+            "in": { "line": 1, "word": "re-posted", "offset": -0.2 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "♪ a hit song · fully licensed",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 140,
+            "y": 580,
+            "icon": "check",
+            "in": { "line": 1, "word": "fully licensed", "offset": -0.4 },
+            "enter": "pop"
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "scale": 1,
+            "likes": "2.4M",
+            "x": 800,
+            "y": 110,
+            "in": { "line": 1, "word": "re-posted", "offset": -0.3 },
+            "enter": "rise",
+            "live": true
+          },
+          {
+            "type": "stat",
+            "value": 20,
+            "suffix": "M+",
+            "from": 10,
+            "label": "REEL VIEWS",
+            "labelColor": "paper",
+            "size": 160,
+            "color": "gold",
+            "x": 1260,
+            "y": 360,
+            "countDur": 3,
+            "in": { "line": 1, "word": "past twenty million", "offset": -3.2 },
+            "align": "left"
+          },
+          {
+            "type": "confetti",
+            "at": { "line": 1, "word": "twenty million", "offset": 0 },
+            "cx": 1460,
+            "cy": 470,
+            "overlay": true,
+            "in": 0
+          },
+          {
+            "type": "text",
+            "text": "AND STILL CLIMBING",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1260,
+            "y": 600,
+            "in": { "line": 1, "word": "twenty million", "offset": 0.3 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how does Instagram handle music? With deals, signed long before the feature."
+        },
+        {
+          "text": "At the end of 2017, Facebook and Universal Music Group announced a multi-year licensing deal that covered Instagram too.",
+          "say": "At the end of twenty seventeen, Facebook and Universal Music Group announced a multi-year licensing deal that covered Instagram too."
+        },
+        {
+          "text": "A few months later, in 2018, Instagram let people add music to their Stories. The licences came first, and the button came second.",
+          "say": "A few months later, in twenty eighteen, Instagram let people add music to their Stories. The licences came first, and the button came second."
+        }
+      ],
+      "mood": { "level": 1, "progression": "warm", "pad": 0.55 },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [3.92, "stamp", 0.5],
+        [6.9, "pop", 0.45],
+        [11.7, "bell", 0.45],
+        [17.8, "pop", 0.45],
+        [20.2, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 300,
+              "y": 250,
+              "w": 1000,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.08
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 17,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "size": 76,
+            "color": "paper",
+            "x": 0,
+            "y": 120,
+            "in": 0.3,
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "REAL STORY · PUBLIC SOURCES",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 960,
+            "y": 220,
+            "anchor": "center",
+            "dot": true,
+            "in": 0.6
+          },
+          {
+            "type": "note",
+            "title": "LICENSING DEAL",
+            "items": ["music rights · signed first"],
+            "x": 150,
+            "y": 290,
+            "w": 480,
+            "h": 360,
+            "rotate": -3,
+            "in": { "line": 0, "word": "deals", "offset": -0.3 },
+            "enter": "drop",
+            "stamps": [
+              {
+                "text": "SIGNED",
+                "at": {
+                  "line": 0,
+                  "word": "signed long before",
+                  "offset": 0.1
+                },
+                "rotate": -6
+              }
+            ],
+            "out": { "line": 1, "word": "At the end of 2017", "offset": -0.4 }
+          },
+          {
+            "type": "text",
+            "text": "Like booking the band before you print the party invites",
+            "font": "serif",
+            "size": 34,
+            "color": "#e6e8f0",
+            "x": 960,
+            "y": 740,
+            "anchor": "center",
+            "w": 1100,
+            "align": "center",
+            "in": { "line": 0, "word": "long before", "offset": 0 },
+            "out": { "line": 1, "word": "At the end of 2017", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "LONG BEFORE",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 760,
+            "y": 440,
+            "icon": "calendar",
+            "in": { "line": 0, "word": "long before", "offset": -0.2 },
+            "out": { "line": 1, "word": "At the end of 2017", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "THE FEATURE · LATER",
+            "style": "pill",
+            "color": "paper",
+            "size": 18,
+            "x": 1280,
+            "y": 330,
+            "in": { "line": 0, "word": "feature", "offset": -0.1 },
+            "out": { "line": 1, "word": "At the end of 2017", "offset": -0.4 }
+          },
+          {
+            "type": "timeline",
+            "w": 1320,
+            "x": 300,
+            "y": 330,
+            "color": "gold",
+            "in": { "line": 1, "word": "At the end of 2017", "offset": -0.3 },
+            "stops": [
+              {
+                "label": "DEC 2017",
+                "pos": 0,
+                "at": { "line": 1, "word": "end of 2017", "offset": -0.2 }
+              },
+              {
+                "label": "JUN 2018",
+                "pos": 1,
+                "at": {
+                  "line": 2,
+                  "word": "A few months later",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 460,
+            "w": 840,
+            "h": 200,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "MULTI-YEAR LICENSING DEAL",
+                "kicker": "FACEBOOK ↔ UNIVERSAL MUSIC GROUP",
+                "sub": "announced · end of 2017",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "Universal Music Group",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "COVERS INSTAGRAM TOO",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1060,
+            "y": 540,
+            "icon": "camera",
+            "in": { "line": 1, "word": "Instagram too", "offset": -0.4 },
+            "enter": "pop",
+            "pulse": { "line": 1, "word": "Instagram too", "offset": 0 }
+          },
+          {
+            "type": "text",
+            "text": "Like a season ticket: one deal, years of shows",
+            "font": "serif",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 160,
+            "y": 750,
+            "w": 800,
+            "in": { "line": 1, "word": "multi-year", "offset": 0.2 },
+            "out": { "line": 2, "word": "A few months later", "offset": -0.4 }
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "scale": 0.9,
+            "x": 1400,
+            "y": 390,
+            "in": { "line": 2, "word": "A few months later", "offset": -0.3 },
+            "enter": "rise",
+            "glitch": false
+          },
+          {
+            "type": "badge",
+            "text": "♪ MUSIC",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1060,
+            "y": 770,
+            "icon": "music",
+            "in": { "line": 2, "word": "add music", "offset": -0.2 },
+            "enter": "pop",
+            "pulse": { "line": 2, "word": "add music", "offset": 0 }
+          },
+          {
+            "type": "badge",
+            "text": "LICENCES FIRST · THE BUTTON SECOND",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 160,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "The licences came first",
+              "offset": -0.3
+            },
+            "enter": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "So the iceberg gets its seventh layer of armour. The fine print."
+        },
+        {
+          "text": "Licences for the music, terms people can trust, a name you truly own, and an ingredients list for every line of code."
+        }
+      ],
+      "mood": { "level": 0, "progression": "warm", "pad": 0.85 },
+      "sfx": [
+        [0.45, "whoosh", 0.4],
+        [2, "pop", 0.4],
+        [4.2, "impact", 0.7],
+        [6.3, "pop", 0.4],
+        [7.8, "pop", 0.4],
+        [9.4, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 700,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": { "at": 0.3, "color": "pink" },
+            "layer": "world",
+            "eye": { "at": 0.4 },
+            "twin": { "at": 0.5, "label": "E03 · THE TWIN" },
+            "meter": { "at": 0.6, "value": "2.5¢" },
+            "core": { "at": 0.7, "close": 0.8, "ring": true },
+            "passport": { "at": 0.9 },
+            "print": {
+              "at": { "line": 0, "word": "fine print", "offset": -0.2 },
+              "tag": "GLIMPSE ✓"
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4,
+            "layer": "world"
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E01 · ARMOUR",
+            "style": "pill",
+            "color": "pink",
+            "size": 20,
+            "x": 1140,
+            "y": 180,
+            "icon": "shield",
+            "in": 0.4,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E02 · EYES & REFLEXES",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1140,
+            "y": 246,
+            "icon": "eye",
+            "in": 0.52,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E03 · THE TWIN",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 1140,
+            "y": 312,
+            "icon": "backup",
+            "in": 0.64,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E04 · THE METER",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1140,
+            "y": 378,
+            "icon": "money",
+            "in": 0.76,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E05 · THE VAULT",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1140,
+            "y": 444,
+            "icon": "lock",
+            "in": 0.88,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E06 · THE PASSPORT",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1140,
+            "y": 510,
+            "icon": "globe",
+            "in": 1,
+            "enter": "left",
+            "moves": [
+              {
+                "at": { "line": 0, "word": "seventh", "offset": -0.2 },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ],
+            "out": { "line": 1, "at": "end", "offset": -1 }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E07",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1140,
+            "y": 110,
+            "in": { "line": 0, "word": "fine print", "offset": -0.4 }
+          },
+          {
+            "type": "title",
+            "text": "NEW LAYER: THE FINE PRINT",
+            "size": 44,
+            "color": "paper",
+            "align": "left",
+            "x": 1330,
+            "y": 112,
+            "w": 560,
+            "in": { "line": 0, "word": "seventh layer", "offset": -0.2 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "MUSIC LICENCES",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1140,
+            "y": 640,
+            "icon": "music",
+            "in": { "line": 1, "word": "Licences", "offset": -0.1 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "TERMS PEOPLE TRUST",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1140,
+            "y": 696,
+            "icon": "clipboard",
+            "in": {
+              "line": 1,
+              "word": "terms people can trust",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "A NAME YOU OWN",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1140,
+            "y": 752,
+            "icon": "price-tag",
+            "in": { "line": 1, "word": "name you truly own", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "overlay": true,
+            "text": "AN INGREDIENTS LIST",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 1140,
+            "y": 808,
+            "icon": "clipboard",
+            "in": { "line": 1, "word": "ingredients list", "offset": -0.2 },
+            "enter": "pop",
+            "pulse": { "line": 1, "word": "every line of code", "offset": 0 },
+            "pulseColor": "#a78bfa"
+          },
+          {
+            "type": "text",
+            "text": "Like the small print on a ticket: dull, until the day it matters",
+            "font": "serif",
+            "size": 28,
+            "color": "#c9ccd8",
+            "x": 1500,
+            "y": 870,
+            "w": 640,
+            "anchor": "center",
+            "align": "center",
+            "in": { "line": 1, "word": "every line of code", "offset": -0.3 },
+            "overlay": true
+          }
+        ],
+        "camera": [{ "zoom": 1, "focus": [584, 600] }],
+        "cameraAnchor": [584, 600]
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. Pay for a big licensed library with all the hits, at a price every time a song plays, or royalty free tracks only, cheap and safe, but no hits?"
+        },
+        { "text": "Tell me in the comments, and tell me why." }
+      ],
+      "mood": { "level": 1, "progression": "Am", "pad": 0.5 },
+      "sfx": [
+        [0.45, "whoosh", 0.4],
+        [1.75, "pop", 0.45],
+        [4.7, "cash", 0.4],
+        [6.7, "pop", 0.45],
+        [9.6, "pop", 0.4],
+        [11.3, "notif", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 18,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 106,
+            "in": { "line": 0, "word": "Your call", "offset": -0.15 },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "MUSIC FOR EVERY VIDEO",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 960,
+            "y": 270,
+            "anchor": "center",
+            "dot": true,
+            "in": { "line": 0, "word": "Pay for a big", "offset": -0.2 }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 340,
+            "w": 620,
+            "h": 410,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "every time a song plays" }],
+            "pulseColor": "#ffc857",
+            "items": [
+              {
+                "title": "BIG LICENSED LIBRARY",
+                "sub": "all the hits · pay per play",
+                "letter": "A",
+                "color": "#d9a21a",
+                "at": { "line": 0, "word": "licensed library", "offset": -0.35 }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "disc",
+            "color": "gold",
+            "size": 20,
+            "x": 300,
+            "y": 480,
+            "in": { "line": 0, "word": "all the hits", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "♪ Hit song 01 · 02 · 03",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 410,
+            "y": 500,
+            "in": { "line": 0, "word": "all the hits", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "counter",
+            "label": "PLAYS · $ EACH",
+            "to": 32,
+            "value": 0,
+            "countDur": 4,
+            "color": "gold",
+            "x": 300,
+            "y": 590,
+            "in": { "line": 0, "word": "price every time", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like a jukebox: every song costs a coin",
+            "font": "serif",
+            "size": 28,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "every time a song plays",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 530,
+            "in": { "line": 0, "word": "or royalty free", "offset": -0.1 }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 340,
+            "w": 620,
+            "h": 410,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [{ "line": 0, "word": "no hits" }],
+            "pulseColor": "#3ddc84",
+            "items": [
+              {
+                "title": "ROYALTY-FREE ONLY",
+                "sub": "cheap and safe · no hits",
+                "letter": "B",
+                "color": "#1f9d58",
+                "at": {
+                  "line": 0,
+                  "word": "royalty free tracks",
+                  "offset": -0.4
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shield",
+            "color": "money",
+            "size": 20,
+            "x": 1065,
+            "y": 480,
+            "in": { "line": 0, "word": "cheap and safe", "offset": -0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Upbeat 04 · Lo-fi 12 · FREE",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1190,
+            "y": 500,
+            "in": { "line": 0, "word": "cheap and safe", "offset": 0 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "NO FAMOUS SONGS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 18,
+            "x": 1065,
+            "y": 590,
+            "icon": "star",
+            "in": { "line": 0, "word": "no hits", "offset": -0.2 },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like stock photos: always fine, never famous",
+            "font": "serif",
+            "size": 28,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": { "line": 0, "word": "no hits", "offset": 0.3 }
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 810,
+            "in": { "line": 1, "word": "comments", "offset": -0.3 }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B for no big bills",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 816,
+            "in": { "line": 1, "word": "comments", "offset": 0.4 },
+            "enter": "left"
+          },
+          {
+            "type": "chat-bubbles",
+            "x": 24,
+            "y": 200,
+            "w": 1872,
+            "rise": 540,
+            "dur": 2.6,
+            "items": [
+              {
+                "text": "hits win",
+                "vote": "A",
+                "ini": "LS",
+                "color": "#ffe2a0",
+                "side": "left",
+                "at": { "line": 1, "word": "comments", "offset": -0.8 }
+              },
+              {
+                "text": "no big bills",
+                "vote": "B",
+                "ini": "PR",
+                "color": "#5ff0a0",
+                "side": "right",
+                "at": { "line": 1, "word": "comments", "offset": -0.55 }
+              },
+              {
+                "text": "real songs",
+                "vote": "A",
+                "ini": "JK",
+                "color": "#ffe2a0",
+                "side": "left",
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": -0.30000000000000004
+                }
+              },
+              {
+                "text": "grow first",
+                "vote": "B",
+                "ini": "AM",
+                "color": "#5ff0a0",
+                "side": "right",
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": -0.050000000000000044
+                }
+              },
+              {
+                "text": "both, later",
+                "vote": "A",
+                "ini": "TN",
+                "color": "#ffe2a0",
+                "side": "left",
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 0.19999999999999996
+                }
+              }
+            ],
+            "in": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "At the end of the month, the first music invoice arrived. Along with the cloud bill, the lawyers, and the licences."
+        },
+        {
+          "text": "Glimpse had millions of users, and it was spending far more than it earned."
+        },
+        {
+          "text": "The investors sent one line. We need a business model that scales."
+        }
+      ],
+      "mood": { "level": 0, "progression": "dark", "pad": 0.8 },
+      "sfx": [
+        [2.4, "stamp", 0.55],
+        [4.45, "flip", 0.45],
+        [6.2, "flip", 0.45],
+        [9.7, "impact", 0.6],
+        [11.5, "notif", 0.5],
+        [15.25, "whoosh", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 200,
+              "y": 500,
+              "w": 1600,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 19,
+            "y": 780,
+            "in": 0,
+            "moves": [{ "at": 0, "opacity": 0.16, "dur": 0.05 }]
+          },
+          {
+            "type": "receipt",
+            "w": 380,
+            "kicker": "NEW",
+            "title": "MUSIC INVOICE",
+            "overlay": true,
+            "x": 160,
+            "y": 200,
+            "rotate": -3,
+            "printDur": 0.8,
+            "in": { "line": 0, "word": "music invoice", "offset": -0.4 },
+            "enter": "drop",
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "items": [
+              { "label": "TRACK FEES", "value": "per play" },
+              { "label": "PUBLISHERS", "value": "per play" }
+            ],
+            "total": { "label": "TOTAL", "value": "PER PLAY", "color": "alarm" }
+          },
+          {
+            "type": "receipt",
+            "w": 340,
+            "kicker": "MONTHLY",
+            "title": "CLOUD BILL",
+            "overlay": true,
+            "x": 190,
+            "y": 300,
+            "rotate": 2,
+            "printDur": 0.6,
+            "in": { "line": 0, "word": "cloud bill", "offset": -0.3 },
+            "enter": "drop",
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "items": [{ "label": "COMPUTE", "value": "…" }]
+          },
+          {
+            "type": "receipt",
+            "w": 340,
+            "kicker": "HOURLY",
+            "title": "LAWYERS",
+            "overlay": true,
+            "x": 200,
+            "y": 390,
+            "rotate": -2,
+            "printDur": 0.6,
+            "in": { "line": 0, "word": "the lawyers", "offset": -0.3 },
+            "enter": "drop",
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "items": [{ "label": "FEES", "value": "…" }]
+          },
+          {
+            "type": "receipt",
+            "w": 340,
+            "kicker": "PER PLAY",
+            "title": "LICENCES",
+            "overlay": true,
+            "x": 210,
+            "y": 480,
+            "rotate": 3,
+            "printDur": 0.6,
+            "in": { "line": 0, "word": "the licences", "offset": -0.3 },
+            "enter": "drop",
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "items": [
+              { "label": "LABELS", "value": "…" },
+              { "label": "PUBLISHERS", "value": "…" }
+            ]
+          },
+          {
+            "type": "line-chart",
+            "x": 700,
+            "y": 230,
+            "w": 1000,
+            "h": 420,
+            "title": "GLIMPSE · MONTH BY MONTH",
+            "titleColor": "paper",
+            "color": "pink",
+            "area": false,
+            "values": [3, 4, 6, 9, 14, 22, 36, 58, 90],
+            "min": 0,
+            "max": 100,
+            "labels": ["LAUNCH", "NOW"],
+            "in": { "line": 1, "word": "millions of users", "offset": -0.5 },
+            "until": { "line": 1, "word": "millions of users", "offset": 1 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 }
+          },
+          {
+            "type": "line-chart",
+            "x": 700,
+            "y": 230,
+            "w": 1000,
+            "h": 420,
+            "color": "alarm",
+            "area": true,
+            "values": [5, 7, 10, 15, 22, 32, 44, 58, 70],
+            "min": 0,
+            "max": 100,
+            "in": { "line": 1, "word": "spending far more", "offset": -0.5 },
+            "until": {
+              "line": 1,
+              "word": "far more than it earned",
+              "offset": 0.4
+            },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "overlay": true
+          },
+          {
+            "type": "line-chart",
+            "x": 700,
+            "y": 230,
+            "w": 1000,
+            "h": 420,
+            "color": "money",
+            "values": [3, 4, 5, 6, 7, 8, 9, 10, 11],
+            "min": 0,
+            "max": 100,
+            "in": { "line": 1, "word": "than it earned", "offset": -0.5 },
+            "until": { "line": 1, "word": "earned", "offset": 0.6 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "USERS",
+            "style": "pill",
+            "color": "pink",
+            "size": 18,
+            "x": 1480,
+            "y": 250,
+            "dot": true,
+            "in": { "line": 1, "word": "millions of users", "offset": 0.3 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "COSTS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 18,
+            "x": 1480,
+            "y": 330,
+            "dot": true,
+            "in": { "line": 1, "word": "spending far more", "offset": 0.2 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "MONEY IN",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1480,
+            "y": 410,
+            "dot": true,
+            "in": { "line": 1, "word": "than it earned", "offset": 0.1 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 }
+          },
+          {
+            "type": "badge",
+            "text": "THE GAP",
+            "style": "pill",
+            "color": "alarm",
+            "size": 26,
+            "x": 1480,
+            "y": 520,
+            "in": { "line": 1, "word": "than it earned", "offset": 0.4 },
+            "out": { "line": 2, "word": "The investors", "offset": -0.4 },
+            "enter": "slam",
+            "pulse": { "line": 1, "word": "earned", "offset": 0.2 },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "quote",
+            "text": "We need a business model that scales.",
+            "by": "Investors · one new message",
+            "w": 900,
+            "x": 510,
+            "y": 260,
+            "size": 54,
+            "in": { "line": 2, "word": "The investors", "offset": -0.2 },
+            "enter": "rise",
+            "out": { "line": 2, "at": "end", "offset": 0.15 }
+          },
+          {
+            "type": "badge",
+            "text": "BUSINESS MODEL · HOW EACH NEW USER BRINGS MONEY IN",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": { "line": 2, "word": "business model", "offset": 0.2 },
+            "enter": "pop",
+            "out": { "line": 2, "at": "end", "offset": 0.15 }
+          },
+          {
+            "type": "cards",
+            "x": 490,
+            "y": 340,
+            "w": 940,
+            "h": 300,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "items": [{ "title": " ", "color": "alarm" }]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "in": { "line": 2, "at": "end", "offset": 0.3 }
+          },
+          {
+            "type": "title",
+            "text": "THE FEED THAT KNOWS YOU",
+            "size": 90,
+            "color": "gradient",
+            "x": 490,
+            "w": 940,
+            "y": 450,
+            "in": { "line": 2, "at": "end", "offset": 0.3 },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "WEDNESDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": { "line": 2, "at": "end", "offset": 0.6 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [{ "text": "Created by Mohit." }]
+    }
+  ]
+}
