@@ -494,8 +494,7 @@
           <div class="${p}-qfrz" data-frz></div>${labels}</div>`;
     },
     setup: (node, e, c) => {
-      const $ = (s) => node.querySelector(s),
-        $$ = (s) => Array.from(node.querySelectorAll(s));
+      const $ = (s) => node.querySelector(s);
       const floor = e.floor || 820,
         scale0 = e.scale || 1,
         DUR = c.DUR,
