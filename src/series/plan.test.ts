@@ -216,3 +216,105 @@ describe("scene visuals", () => {
     expect(both.sfx).toHaveLength(1);
   });
 });
+
+describe("stickman skits", () => {
+  const pilot = episodeSchema.parse(
+    JSON.parse(readFileSync("examples/series/stickman-pilot.json", "utf8")),
+  );
+  const outline = parseSeriesOutline(
+    "# Why are passwords hashed? · 2:00\nCovers: hashing, salt, a breach.",
+  );
+  const script = {
+    thumb: { lines: ["WHY HASH", "PASSWORDS?"], highlight: ["HASH"] },
+    scenes: [
+      ["cold-open", "office", "bob", "We got breached. Are the passwords out?"],
+      ["hashing", "a server room with racks", "ana", "Only their hashes."],
+      ["salt", "a coffee shop", "bob", "So what is salt?"],
+      ["habits", "on stage", "ana", "Use a slow hash, with salt."],
+      ["tease", "street", "bob", "Next time: passkeys."],
+      ["end-tag", "office", "ana", "Bye."],
+    ].map(([slug, where, who, text]) => ({
+      slug: slug!,
+      title: slug!.toUpperCase(),
+      lines: [
+        { who: who!, text: text! },
+        { who: who === "ana" ? "bob" : "ana", text: "Okay." },
+      ],
+      visual: `In the ${where}.`,
+    })),
+  };
+
+  it("writes a dialogue prompt with the cast and their personalities", () => {
+    const prompt = buildScriptPrompt({ outline, base: pilot });
+    expect(prompt).toContain("stickman skit");
+    expect(prompt).toContain('"ana": Ana, a classic stickman');
+    expect(prompt).toContain("Junior developer");
+    expect(prompt).toContain("bob: Ana! The site is down.");
+    expect(prompt).not.toContain('slug "recap"');
+  });
+
+  it("makes a talking rough cut: a title card, skits on the sets the briefs name, an end card", () => {
+    const ep = episodeSchema.parse(
+      episodeFromScript({
+        script: seriesScriptSchema.parse(script),
+        outline,
+        base: pilot,
+      }),
+    );
+    expect(ep.series).toBe("stickman");
+    expect(ep.cast?.map((c) => c.id)).toEqual(["ana", "bob"]);
+    expect(ep.scenes[0]).toMatchObject({
+      slug: "title",
+      format: "compose",
+      data: { thumbnail: true },
+    });
+    expect(ep.scenes.map((s) => s.compose?.set.type)).toEqual([
+      "office",
+      "office",
+      "server-room",
+      "coffee-shop",
+      "stage",
+      "street",
+      "office",
+      undefined,
+    ]);
+    const skit = ep.scenes[2]!.compose!.elements.find((e) => e.type === "skit");
+    expect(skit).toMatchObject({ cast: [{ id: "ana" }, { id: "bob" }] });
+    expect(ep.scenes[2]!.lines[0]!.who).toBe("ana");
+    expect(ep.scenes.at(-1)!.format).toBe("end");
+    expect(ep.episode.hud).toEqual([]);
+  });
+
+  it("asks for a scene's skit with the vocabulary and the cast", () => {
+    const ep = episodeSchema.parse(
+      episodeFromScript({
+        script: seriesScriptSchema.parse(script),
+        outline,
+        base: pilot,
+      }),
+    );
+    const prompt = buildScenePrompt({
+      episode: ep,
+      sceneId: "s02",
+      brief: "Ana points at a hash on the whiteboard.",
+      examples: pilot.scenes.slice(5, 6),
+      guide: "GUIDE",
+    });
+    expect(prompt).toContain("THE SKIT");
+    expect(prompt).toContain("facepalm");
+    expect(prompt).toContain("server-room");
+    expect(prompt).toContain("0: ana: Only their hashes.");
+    expect(prompt).not.toContain("10 to 35 elements");
+  });
+
+  it("finds lines without a speaker or with one outside the cast", async () => {
+    const { skitScriptIssues } = await import("./skit-plan");
+    const bad = structuredClone(script);
+    delete (bad.scenes[0]!.lines[0] as { who?: string }).who;
+    bad.scenes[1]!.lines[1]!.who = "zed";
+    expect(skitScriptIssues(bad, pilot.cast!).map((i) => i.path)).toEqual([
+      "scenes.0.lines.0.who",
+      "scenes.1.lines.1.who",
+    ]);
+  });
+});

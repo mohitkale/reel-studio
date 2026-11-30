@@ -11,6 +11,9 @@ The bundled examples are in `examples/series/`:
   every element type.
 - `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
   Glimpse episodes.
+- `stickman-pilot.json` and `stickman-demo.json`: a two-minute stickman skit and
+  a demo of every stickman style, pose, expression, prop and set (see
+  [Stickman skits](#stickman-skits)).
 
 ## Four ways to make one
 
@@ -74,9 +77,12 @@ episode from JSON"):
 | `save_series_episode`   | Create or replace an episode, or start from an example. `checkOnly` validates without saving                        |
 | `set_series_cover`      | Set or clear the cover image from a file on this computer                                                           |
 | `render_series_episode` | Start a render. With `jobId`: its progress, then its links and the contact sheet image to review. `cancel` stops it |
+| `plan_series_episode`   | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit               |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
-JSON Schema) and `reel://series/example` first. Ask for example: "write a
+JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
+for a skit). The MCP prompts `series-explainer` and `series-stickman` give Claude
+the steps, the rules and the vocabulary of each series type in one read. Ask for example: "write a
 40-second Glimpse episode about passkeys and render a draft".
 
 **Command line:**
@@ -164,6 +170,9 @@ Episode fields:
   characters. Each key is
   `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count
   up between keys.
+- **`series`** is `glimpse` or `stickman` (skits with a `cast`; see
+  [Stickman skits](#stickman-skits)).
+- **`cast`** (optional) lists the characters of a skit; lines name them with `who`.
 - **`voice`** is any Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
   `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
 - **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
@@ -196,7 +205,8 @@ Every scene has these fields:
 - **`sfx`** holds the sound effects. Each one is either
   `[seconds, type, gain, duration]` or `{ "line": 1, "word": "button", "type": "pop" }`.
   - Types: `whoosh`, `swoosh-down`, `pop`, `notif`, `stamp`, `cash`, `flip`,
-    `impact`, `bell`, `chime`, `type`.
+    `impact`, `bell`, `chime`, `type`, and for skits `boing`, `thud`, `scratch`,
+    `slip`, `alarm`, `error`.
 - **`data`** fills the `thumb`, `sting` and `end` cards:
   - thumb: `lines`, `highlight`, `kicker`, `badge`, `expression`, `icon`.
   - sting: `kicker`, `sub`.
@@ -453,6 +463,7 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)         |
 | Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                         |
 | Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer, referee), `ab-split`, `survey` |
+| Stickman            | `skit` (a cast on the floor line: poses, expressions, props, freeze and label; see below)                                |
 | Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                                |
 | Moderation          | `fake-video` (deepfake reel), `office`, `conveyor`, `balance`, `magnifier`                                               |
 | Agents and ops      | `agent` (loop ring), `regions` (main and standby), `logbook`, `pyramid`, `idbadge`, `sandbox`, `hospital`                |
@@ -462,6 +473,134 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                                  |
 | Paper               | `receipt`, `ticket`                                                                                                      |
 | Brand               | `logo`                                                                                                                   |
+
+## Stickman skits
+
+A stickman episode is a short comedy that explains one tech idea through a
+conversation. It is the same JSON and the same engine as an explainer, with three
+additions: the episode has a `cast`, each line says `who` speaks it, and scenes use
+the `skit` element. `examples/series/stickman-pilot.json` ("Why is the site
+down?", about two minutes) is a finished one; `examples/series/stickman-demo.json`
+shows every style, pose, expression, prop and set.
+
+```json
+{
+  "series": "stickman",
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "style": "classic",
+      "color": "#22d3ee",
+      "voice": { "voiceId": "af_heart", "speed": 1.0 },
+      "notes": "Calm SRE, dry humour."
+    },
+    { "id": "bob", "name": "Bob", "style": "round", "color": "#ff9f43" }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cold-open",
+      "format": "compose",
+      "lines": [
+        { "who": "bob", "text": "Ana! The site is down." },
+        { "who": "ana", "text": "Okay. What changed?" }
+      ],
+      "compose": {
+        "set": { "type": "office" },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              { "id": "bob", "at": "left" },
+              { "id": "ana", "at": "right" }
+            ],
+            "do": [
+              {
+                "at": { "line": 0, "word": "down" },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**The cast.** Up to six characters, each with an `id` (lowercase), a `name`
+(on their name tag), a `style`, a `color`, a Kokoro `voice` (`voiceId`, `speed`)
+and `notes` for the planner (their personality; never shown). A line with `who`
+is spoken in that character's voice; a character without a voice, or a line
+without `who`, uses the episode voice. Lines in a row by one speaker are read as
+one take; a change of speaker leaves a 0.3 s gap (`data.turnGap` changes it).
+
+**What happens by itself.** The speaker's mouth follows their words (the twelve
+mouth shapes of the presenter), their name tag lights up under their feet,
+everyone blinks and breathes, and listeners turn to whoever is talking. Captions
+show every line, so with the name tags a viewer can follow a skit with the sound
+off.
+
+**The `skit` element** lays out its own parts in frame pixels (no `x` or `y`) and
+sits on the world layer, so it stays on the set's floor when the camera moves.
+Feet stand on `floor` (y 820 by default, the line every stickman set shares);
+heads reach about y 480 at `scale` 1. Keep diagrams, code and lists above y 460
+or beside the characters.
+
+- `cast`: who is in the scene: `id`, `at` (a spot or an x), and optionally a
+  starting `pose`, `expression`, `hold`, `facing`, `look`, `scale`, an `enter`
+  (`{ "at", "from": "left" | "right" | "top" }`) and an `exit`
+  (`{ "at", "to", "run" }`). `name`, `style` and `color` override the episode
+  cast for this scene.
+- `do`: beats. Each has `at` (an anchor, usually a word), `who`, and any of
+  `pose`, `expression`, `look`, `move` (walk to a spot; with `"pose": "run"`
+  they run), `hold` (a prop, or `"none"`), `say` (a short speech bubble shown for
+  `dur` seconds) and `target` (`[x, y]`, where `point` aims). A pose lasts until
+  the next one and blends in over a quarter of a second.
+- `props`: things on the floor (or at a `y`): `kind`, `x`, `scale`, `front`
+  (drawn in front of the characters, like a desk someone sits behind), `text`
+  (on a laptop, phone or sign), `lines` (a whiteboard's handwriting, each
+  optionally with its own `at`), `in`, `out` and `fx`: effects on beats
+  (`{ "at", "type", "until" }`).
+- `labels`: **freeze and label.** On `at` the skit and its set hold still and
+  turn grey, and a card defines a term (`kicker`, default "JARGON ALERT",
+  `term`, `text`) until `until` (or for `dur` seconds). `freeze: false` shows the
+  card without freezing. Put a `scratch` sound on it.
+- `tags: false` hides the name tags; `seats: false` hides the stool a sitting
+  character gets.
+
+| Vocabulary          | Words                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styles              | `classic` (thin lines, outlined head), `round` (a big coloured head), `thick` (marker lines), `chibi` (huge head, short legs), `robot`               |
+| Poses               | `stand`, `point`, `wave`, `shrug`, `think`, `facepalm`, `type`, `walk`, `run`, `jump`, `celebrate`, `fall`, `sit`, `hold`, `cross`, `panic`          |
+| Expressions         | `neutral`, `happy`, `confused` (?), `shocked` (!), `smug`, `worried` (sweat), `angry` (a vein), `sad` (a tear), `excited` (sparkles), `sleepy` (zzz) |
+| Look                | `auto` (whoever talks; the default), `viewer`, `left`, `right`, or a cast id                                                                         |
+| Spots               | `far-left` 260, `left` 560, `center-left` 760, `center` 960, `center-right` 1160, `right` 1360, `far-right` 1660, or any x                           |
+| Props               | `laptop`, `phone`, `server`, `padlock`, `cloud`, `database`, `whiteboard`, `coffee`, `desk`, `plant`, `sign`                                         |
+| Held props          | `laptop`, `phone`, `coffee`, `padlock`, `sign`, `database`, `cloud`, `server` (or `{ "kind": "sign", "text": "DOWN" }`)                              |
+| Prop effects        | `smoke`, `fire`, `sparks`, `shake`, `alarm` (red, blinking), `ok` (green), `glow`, `open` (a padlock), `off` (dark)                                  |
+| Sets (`set.type`)   | `office` (`window: false`, `clock: false` leave those out), `server-room`, `coffee-shop`, `street`, `stage`; `floor` moves the floor line            |
+| Comic sound effects | `boing`, `thud`, `scratch` (a freeze), `slip`, `alarm`, `error`                                                                                      |
+
+**Mixing with explainer elements.** A skit is one element among others, so a
+scene can hold a diagram, a code panel or a checklist next to the characters,
+and a character can `point` at it with a `target`. The episode's score, moods,
+sound effects and HUD work as in any episode.
+
+**The title card.** A stickman episode opens on a compose scene with
+`"data": { "thumbnail": true }`, no lines and a short `tail`: the render saves
+its first frame as the thumbnail, as it does for a thumbnail card. Set
+`"fadeIn": 0` and give its elements `"in": { "t": 0, "offset": -1 }` so frame 0
+is complete.
+
+**Planning one.** `plan_series_episode` (or the Plan tab) with a `cast`, or
+continuing from `stickman-pilot`, asks for dialogue (every line has `who`),
+makes a rough cut where the cast already talks on the set each brief names, and
+gives each scene's prompt the cast and this vocabulary. Over MCP, the
+`series-stickman` prompt holds the rules in one read.
 
 ## Checking an episode
 

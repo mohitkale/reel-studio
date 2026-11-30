@@ -17,6 +17,13 @@ import { z } from "zod";
 import { elementSchema, composeSchema } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
 import {
+  buildSkitScriptPrompt,
+  isSkitEpisode,
+  roughCutSkit,
+  skitSceneRules,
+  skitTitleScene,
+} from "./skit-plan";
+import {
   lineSchema,
   sfxCueSchema,
   type SeriesEpisode,
@@ -112,6 +119,15 @@ export function buildScriptPrompt(input: {
   const schema = JSON.stringify(
     z.toJSONSchema(seriesScriptSchema, { io: "input" }),
   );
+  if (isSkitEpisode(base))
+    return buildSkitScriptPrompt({
+      outline,
+      base,
+      code: { season, ee },
+      series,
+      schema,
+      wordsPerSecond: WORDS_PER_SECOND,
+    });
   return `You are writing the narration for ${series} S${season} E${ee}, an explainer series made of short scenes. Reply with one JSON object only, no other text.
 
 THE OUTLINE (from the series author; follow it closely)
@@ -206,6 +222,8 @@ export function episodeFromScript(input: {
   const { season, ee } = episodeCode(outline, base);
   const series = seriesName(base);
   const title = outline.title.replace(/\s*\(.*\)\s*$/, "").trim();
+  if (isSkitEpisode(base))
+    return skitEpisodeFromScript({ script, base, season, ee, series, title });
   const id = (n: number) => `s${String(n).padStart(2, "0")}`;
   const baseThumb = base.scenes.find((s) => s.format === "thumb");
   const baseSting = base.scenes.find((s) => s.format === "sting");
@@ -322,6 +340,96 @@ export function episodeFromScript(input: {
   };
 }
 
+/** Where the script's scenes start in a planned episode: after the thumbnail card and sting, or a skit's title card. */
+export function scriptStart(base: Pick<SeriesEpisode, "series" | "cast">) {
+  return isSkitEpisode(base) ? 1 : 2;
+}
+
+/**
+ * A skit episode from its script: the title card (also the thumbnail), every
+ * scene as a talking rough cut (the speakers on the set the brief names), and the
+ * end card. The cast and voice come from the base episode.
+ */
+function skitEpisodeFromScript(input: {
+  script: SeriesScript;
+  base: SeriesEpisode;
+  season: number;
+  ee: string;
+  series: string;
+  title: string;
+}): SeriesEpisode {
+  const { script, base, season, ee, series, title } = input;
+  const cast = base.cast ?? [];
+  const id = (n: number) => `s${String(n).padStart(2, "0")}`;
+  const baseEnd = base.scenes.find((s) => s.format === "end");
+  const scenes: SeriesScene[] = [
+    skitTitleScene({
+      thumb: script.thumb,
+      kicker: `${series.toUpperCase()} · S${season} E${ee}`,
+      cast,
+    }),
+    ...script.scenes.map((s, i): SeriesScene => ({
+      id: id(i + 1),
+      slug: s.slug,
+      format: "compose",
+      lead: 0.5,
+      tail: i === script.scenes.length - 1 ? 1.6 : 0.9,
+      lines: s.lines,
+      mood: s.mood
+        ? {
+            level: s.mood.level,
+            progression: s.mood.progression,
+            pad: s.mood.pad ?? 0.6,
+          }
+        : undefined,
+      sfx: [],
+      data: {},
+      compose: roughCutSkit(s, cast),
+    })),
+  ];
+  const endId = id(script.scenes.length + 1);
+  scenes.push({
+    id: endId,
+    slug: "end",
+    format: "end",
+    lead: baseEnd?.lead ?? 0.3,
+    tail: baseEnd?.tail ?? 3,
+    lines: [],
+    sfx: [],
+    data: baseEnd?.data ?? {},
+  });
+  // counters only when the script asks for them
+  const labels = [
+    ...new Set(script.scenes.flatMap((s) => Object.keys(s.hud ?? {}))),
+  ].slice(0, 4);
+  const hud = labels.map((label) => ({
+    label,
+    keys: script.scenes.flatMap((s, i): Array<[string, number]> =>
+      s.hud?.[label] != null ? [[id(i + 1), s.hud[label]!]] : [],
+    ),
+  }));
+  return {
+    version: 1,
+    kind: "series-episode",
+    series: "stickman",
+    episode: {
+      mark: `${series} · S${season} · E${ee} · ${title}`.slice(0, 80),
+      ...(script.scenes.length ? { markFrom: "s01", markTo: endId } : {}),
+      noCaps: [endId],
+      hud,
+    },
+    voice: base.voice,
+    cast,
+    score: {
+      bpm: base.score.bpm,
+      musicVolume: base.score.musicVolume,
+      sfxVolume: base.score.sfxVolume,
+      moments: [],
+    },
+    scenes,
+  };
+}
+
 // ---------- step 2: one scene's visuals ----------
 
 /** Every element type and its fields, generated from the schema so it never drifts. */
@@ -414,6 +522,26 @@ export function similarScenes(
     .map((x) => x.s);
 }
 
+const GLIMPSE_RULES = `RULES
+- The frame is 1920 × 1080. Keep words between x 120 and 1800. The series mark and the counters sit above y 110, and captions sit below y 900: keep important things between them.
+- Make each idea appear on the word that says it: "in": { "line": 1, "word": "waiter" }. When the narration moves on, swap the group: give the old elements an "out" and the new ones an "in" at the same beat. At most about 8 things on screen at once.
+- Use real objects (phones, browsers, cards, diagrams, receipts, counters) rather than words alone, and one strong moment per scene (a stamp, a count-up, a pulse, a camera push).
+- 10 to 35 elements. Mark deliberate overlaps (a stamp, a pill on an edge) with "overlay": true.
+- "sfx": sounds on visual events, anchored like cues: { "line": 0, "word": "tap", "type": "pop", "gain": 0.5 }. Types: whoosh, swoosh-down, pop, notif, stamp, cash, flip, impact, bell, chime, type.
+`;
+
+/** The rules for a skit scene: the frame, then the cast and the skit vocabulary. */
+function skitRules(episode: SeriesEpisode): string {
+  return `RULES
+- The frame is 1920 × 1080. The series mark sits above y 110 and captions below y 900. Use a stickman set ("set": { "type": "office" }, server-room, coffee-shop, street or stage).
+- 1 to 8 elements: the skit, plus explainer elements (diagram, code, checklist, title, badge, ...) only where the dialogue explains something. Make each appear on the word that says it.
+- One strong moment per scene (a freeze and label, a fall, smoke from a server, a celebration).
+- "sfx": sounds on visual events, anchored like cues: { "line": 0, "word": "down", "type": "error" }.
+
+${skitSceneRules(episode.cast ?? [])}
+`;
+}
+
 /** The prompt for one scene's visuals. The reply is { "compose": {...}, "sfx": [...] }. */
 export function buildScenePrompt(input: {
   episode: SeriesEpisode;
@@ -424,6 +552,7 @@ export function buildScenePrompt(input: {
   guide: string;
 }): string {
   const { episode, sceneId, brief, examples, guide } = input;
+  const skit = isSkitEpisode(episode);
   const i = episode.scenes.findIndex((s) => s.id === sceneId);
   const scene = episode.scenes[i];
   if (!scene) throw new Error(`No scene ${sceneId}`);
@@ -434,26 +563,20 @@ export function buildScenePrompt(input: {
   const example = (s: SeriesScene) =>
     JSON.stringify({
       slug: s.slug,
-      lines: s.lines.map((l) => l.text),
+      lines: s.lines.map((l) => (l.who ? `${l.who}: ${l.text}` : l.text)),
       compose: s.compose,
       sfx: s.sfx,
     });
   return `You are designing one scene of "${episode.episode.mark}" as JSON: the visuals that go with its narration. Reply with one JSON object only: { "compose": { ... }, "sfx": [ ... ] }.
 
 THE SCENE ${scene.id} "${scene.slug}"
-Narration (line numbers matter: cues point at them; a cue "word" must be copied exactly from its line):
-${scene.lines.map((l, n) => `  ${n}: ${l.text}`).join("\n")}
+${skit ? "Dialogue" : "Narration"} (line numbers matter: cues point at them; a cue "word" must be copied exactly from its line):
+${scene.lines.map((l, n) => `  ${n}: ${l.who ? `${l.who}: ` : ""}${l.text}`).join("\n")}
 What the viewer should see: ${brief}
 ${near(episode.scenes[i - 1], "Before it:")}
 ${near(episode.scenes[i + 1], "After it:")}
 
-RULES
-- The frame is 1920 × 1080. Keep words between x 120 and 1800. The series mark and the counters sit above y 110, and captions sit below y 900: keep important things between them.
-- Make each idea appear on the word that says it: "in": { "line": 1, "word": "waiter" }. When the narration moves on, swap the group: give the old elements an "out" and the new ones an "in" at the same beat. At most about 8 things on screen at once.
-- Use real objects (phones, browsers, cards, diagrams, receipts, counters) rather than words alone, and one strong moment per scene (a stamp, a count-up, a pulse, a camera push).
-- 10 to 35 elements. Mark deliberate overlaps (a stamp, a pill on an edge) with "overlay": true.
-- "sfx": sounds on visual events, anchored like cues: { "line": 0, "word": "tap", "type": "pop", "gain": 0.5 }. Types: whoosh, swoosh-down, pop, notif, stamp, cash, flip, impact, bell, chime, type.
-
+${skit ? skitRules(episode) : GLIMPSE_RULES}
 THE ELEMENTS (type: fields)
 ${elementCatalog()}
 

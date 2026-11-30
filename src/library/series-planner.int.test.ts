@@ -31,6 +31,8 @@ beforeEach(() => {
     "glimpse-s1e01.json",
     "glimpse-s1e02.json",
     "glimpse-s1e03.json",
+    "stickman-pilot.json",
+    "stickman-demo.json",
   ])
     copyFileSync(
       path.join(repo, "examples", "series", f),
@@ -97,6 +99,7 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(prompt).toContain("  0: A cache is the fridge by the door.");
   expect(prompt).toContain("FINISHED SCENES FROM THIS SERIES");
   expect(prompt).toContain("### Compose scenes");
+  expect(prompt).not.toContain("## Stickman skits");
   const compose = (word: string) => ({
     compose: {
       set: { type: "night", tint: "blue" },
@@ -178,4 +181,63 @@ it("continues from a saved episode and refuses one that was not planned", async 
   await expect(planner.getSeriesPlan(prev.id)).rejects.toThrow(
     "This episode was not planned from an outline",
   );
+});
+
+it("plans a stickman skit with its own cast: dialogue, a talking rough cut, skit prompts", async () => {
+  const cast = [
+    {
+      id: "zoe",
+      name: "Zoe",
+      style: "chibi" as const,
+      voice: { voiceId: "af_bella", speed: 1 },
+      notes: "Security engineer, deadpan.",
+    },
+    { id: "max", name: "Max", style: "robot" as const, notes: "A chatbot." },
+  ];
+  const started = await planner.startSeriesPlan({
+    outline: "# Why hash passwords? · 2:00\nCovers: hashing and salt.",
+    cast,
+  });
+  expect(started.plan.from).toBe("stickman-pilot");
+  expect(started.prompt).toContain('"zoe": Zoe, a chibi stickman');
+  const id = started.episode.id;
+  const line = (who: string, text: string) => ({ who, text });
+  const script = {
+    thumb: { lines: ["WHY HASH", "PASSWORDS?"], highlight: ["HASH"] },
+    scenes: ["cold-open", "hash", "salt", "slow", "habits", "tease"].map(
+      (slug, i) => ({
+        slug,
+        title: slug.toUpperCase(),
+        lines: [line("max", `Question ${i}?`), line("zoe", `Answer ${i}.`)],
+        visual: i === 1 ? "In the server room." : "In the office.",
+      }),
+    ),
+  };
+  // a line without a speaker is refused with its path
+  const bad = structuredClone(script);
+  delete (bad.scenes[2]!.lines[1] as { who?: string }).who;
+  const refused = await planner.applySeriesScript(id, JSON.stringify(bad));
+  expect(refused.ok).toBe(false);
+  expect(refused.issues[0]!.path).toBe("scenes.2.lines.1.who");
+
+  const scripted = await planner.applySeriesScript(id, JSON.stringify(script));
+  expect(scripted.ok).toBe(true);
+  expect(scripted.plan!.scenes[0]).toMatchObject({
+    id: "s01",
+    slug: "cold-open",
+  });
+  const json = (await store.getSeriesEpisode(id)).json as {
+    series: string;
+    cast: Array<{ id: string }>;
+    scenes: Array<{ slug: string; compose?: { set: { type: string } } }>;
+  };
+  expect(json.series).toBe("stickman");
+  expect(json.cast.map((c) => c.id)).toEqual(["zoe", "max"]);
+  expect(json.scenes[2]!.compose!.set.type).toBe("server-room");
+
+  const { prompt } = await planner.seriesScenePrompt(id, "s02");
+  expect(prompt).toContain("0: max: Question 1?");
+  expect(prompt).toContain("THE SKIT");
+  expect(prompt).toContain("## Stickman skits");
+  expect(prompt).toContain('"type":"skit"');
 });
