@@ -44,13 +44,19 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
 import {
+  CastTab,
+  castOf,
+  SkitLinePickers,
+  type CastDraft,
+} from "@/components/series/cast-tab";
+import {
   formatLeft,
   formatSeconds,
   steadyEstimate,
 } from "@/components/series/format";
 
 type Json = Record<string, unknown>;
-type Line = { text: string; say?: string };
+type Line = { text: string; say?: string; who?: string };
 type Scene = Json & {
   id: string;
   slug: string;
@@ -83,6 +89,12 @@ const SFX_TYPES = [
   "bell",
   "chime",
   "type",
+  "boing",
+  "thud",
+  "scratch",
+  "slip",
+  "alarm",
+  "error",
 ] as const;
 const VOICES = [
   "af_heart",
@@ -303,9 +315,12 @@ function SfxEditor({
 function SceneForm({
   scene,
   onChange,
+  cast,
 }: {
   scene: Scene;
   onChange: (scene: Scene) => void;
+  /** The episode's characters: each line can name its speaker. */
+  cast: CastDraft[];
 }) {
   const lines = scene.lines ?? [];
   const setLine = (i: number, line: Line | null) =>
@@ -439,6 +454,20 @@ function SceneForm({
                 }}
               />
             </div>
+            {cast.length > 0 && (
+              <SkitLinePickers
+                cast={cast}
+                line={line}
+                n={i}
+                compose={scene.compose}
+                onLine={(who) => {
+                  const { who: _who, ...rest } = line;
+                  void _who;
+                  setLine(i, who ? { ...rest, who } : rest);
+                }}
+                onCompose={(compose) => onChange({ ...scene, compose })}
+              />
+            )}
           </div>
         ))}
         {scene.format === "compose" && lines.length > 0 && (
@@ -675,6 +704,7 @@ function ScenesTab({
             <SceneForm
               key={`${scene.id}-${index}`}
               scene={scene}
+              cast={castOf(draft)}
               onChange={(s) =>
                 setScenes(scenes.map((x, j) => (j === index ? s : x)))
               }
@@ -1397,6 +1427,7 @@ export function EpisodeWorkspace({
           {episode.planned && <TabsTrigger value="plan">Plan</TabsTrigger>}
           <TabsTrigger value="scenes">Scenes</TabsTrigger>
           <TabsTrigger value="episode">Episode, voice &amp; cover</TabsTrigger>
+          <TabsTrigger value="cast">Cast</TabsTrigger>
           <TabsTrigger value="json">JSON</TabsTrigger>
           <TabsTrigger value="renders">
             Render
@@ -1429,6 +1460,19 @@ export function EpisodeWorkspace({
         <TabsContent value="episode" className="mt-4">
           {d ? (
             <EpisodeTab draft={d} setDraft={setDraft} episode={episode} />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Fix the JSON in the JSON tab first.
+            </p>
+          )}
+        </TabsContent>
+        <TabsContent value="cast" className="mt-4">
+          {d ? (
+            <CastTab
+              draft={d}
+              setDraft={(next) => setDraft(next as Draft)}
+              voices={VOICES}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">
               Fix the JSON in the JSON tab first.

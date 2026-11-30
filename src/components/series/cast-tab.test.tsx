@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+
+import { CastTab, SkitLinePickers } from "./cast-tab";
+
+const render = (node: React.ReactNode) => {
+  const div = document.createElement("div");
+  document.body.appendChild(div);
+  act(() => createRoot(div).render(node));
+  return div;
+};
+const choose = (el: HTMLSelectElement, value: string) =>
+  act(() => {
+    Object.getOwnPropertyDescriptor(
+      HTMLSelectElement.prototype,
+      "value",
+    )!.set!.call(el, value);
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+it("adds a character and turns the episode into a stickman skit", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const setDraft = vi.fn();
+  const div = render(
+    <CastTab
+      draft={{ series: "glimpse", scenes: [] }}
+      setDraft={setDraft}
+      voices={["af_heart"]}
+    />,
+  );
+  const add = [...div.querySelectorAll("button")].find((b) =>
+    b.textContent?.includes("Add a character"),
+  )!;
+  act(() => add.click());
+  expect(setDraft).toHaveBeenCalledWith(
+    expect.objectContaining({
+      series: "stickman",
+      cast: [
+        expect.objectContaining({
+          id: "character-1",
+          name: "Character 1",
+          style: "classic",
+        }),
+      ],
+    }),
+  );
+});
+
+it("sets a line's speaker, and its pose and expression as a cue at the line start", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const compose = {
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }],
+        do: [{ at: { line: 1, word: "down" }, who: "ana", pose: "facepalm" }],
+      },
+    ],
+  };
+  const onLine = vi.fn();
+  const onCompose = vi.fn();
+  const div = render(
+    <SkitLinePickers
+      cast={[
+        { id: "ana", name: "Ana" },
+        { id: "bob", name: "Bob" },
+      ]}
+      line={{ who: "ana" }}
+      n={1}
+      compose={compose}
+      onLine={onLine}
+      onCompose={onCompose}
+    />,
+  );
+  const select = (label: string) =>
+    div.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
+  choose(select("Line 1 speaker"), "bob");
+  expect(onLine).toHaveBeenCalledWith("bob");
+  choose(select("Line 1 pose"), "wave");
+  // the word cue stays; a new cue at the line's start holds the pose
+  expect(onCompose).toHaveBeenLastCalledWith({
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }],
+        do: [
+          { at: { line: 1, word: "down" }, who: "ana", pose: "facepalm" },
+          { at: { line: 1 }, who: "ana", pose: "wave" },
+        ],
+      },
+    ],
+  });
+});
