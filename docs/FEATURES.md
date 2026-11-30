@@ -473,18 +473,19 @@ Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `series-tools.ts`, `edi
 
 Resources registered by `mcp/src/resources.ts`.
 
-| Item                         | Capability |
-| ---------------------------- | ---------- |
-| `reel://storyboard/schema`   | MCP01      |
-| `reel://storyboard/guide`    | MCP01      |
-| `reel://storyboard/examples` | MCP01      |
-| `reel://options`             | MCP01      |
-| `reel://authoring/rules`     | MCP01      |
-| `reel://authoring/podcast`   | MCP01      |
-| `reel://schema/scene`        | MCP01      |
-| `reel://schema/podcast`      | MCP01      |
-| `reel://series/guide`        | SER01      |
-| `reel://series/schema`       | SER01      |
-| `reel://series/example`      | SER01      |
-| `reel://catalog/templates`   | TPL01      |
-| `reel://catalog/voices`      | VOI02      |
+| Item                             | Capability |
+| -------------------------------- | ---------- |
+| `reel://storyboard/schema`       | MCP01      |
+| `reel://storyboard/guide`        | MCP01      |
+| `reel://storyboard/examples`     | MCP01      |
+| `reel://options`                 | MCP01      |
+| `reel://authoring/rules`         | MCP01      |
+| `reel://authoring/podcast`       | MCP01      |
+| `reel://schema/scene`            | MCP01      |
+| `reel://schema/podcast`          | MCP01      |
+| `reel://series/guide`            | SER01      |
+| `reel://series/schema`           | SER01      |
+| `reel://series/example`          | SER01      |
+| `reel://series/stickman-example` | SER01      |
+| `reel://catalog/templates`       | TPL01      |
+| `reel://catalog/voices`          | VOI02      |

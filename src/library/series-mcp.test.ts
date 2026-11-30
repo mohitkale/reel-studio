@@ -20,6 +20,7 @@ vi.mock("../../mcp/src/client.js", () => ({
   encode: encodeURIComponent,
 }));
 import {
+  registerSeriesPrompts,
   registerSeriesResources,
   registerSeriesTools,
 } from "../../mcp/src/series-tools";
@@ -229,6 +230,7 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
     "reel://series/guide",
     "reel://series/schema",
     "reel://series/example",
+    "reel://series/stickman-example",
   ]);
   const guide = (await resources.get("reel://series/guide")!()).contents[0]!
     .text;
@@ -239,4 +241,44 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
   expect(Object.keys(schema.properties)).toEqual(
     expect.arrayContaining(["episode", "voice", "score", "scenes"]),
   );
+});
+
+it("starts a stickman plan with a cast and serves a prompt per series type", async () => {
+  mocks.post.mockResolvedValueOnce({
+    episode,
+    plan: { step: "script", scenes: [], remaining: 0 },
+    prompt: "WRITE THE DIALOGUE",
+  });
+  const cast = [
+    { id: "ana", name: "Ana", style: "classic" },
+    { id: "bob", name: "Bob", style: "robot", voice: { voiceId: "am_adam" } },
+  ];
+  const r = await tools()
+    .get("plan_series_episode")!
+    .run({ outline: "# Why hash passwords? · 2:00", cast });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/plan", {
+    outline: "# Why hash passwords? · 2:00",
+    from: undefined,
+    name: undefined,
+    cast,
+  });
+  expect(r.content[1]!.text).toBe("WRITE THE DIALOGUE");
+
+  const prompts = new Map<
+    string,
+    (args: Record<string, string>) => {
+      messages: Array<{ content: { text: string } }>;
+    }
+  >();
+  registerSeriesPrompts({
+    registerPrompt: (name: string, _meta: unknown, cb: never) =>
+      prompts.set(name, cb),
+  } as unknown as McpServer);
+  expect([...prompts.keys()]).toEqual(["series-explainer", "series-stickman"]);
+  const skit = prompts.get("series-stickman")!({ topic: "passwords" })
+    .messages[0]!.content.text;
+  expect(skit).toContain("plan_series_episode");
+  expect(skit).toContain("facepalm");
+  expect(skit).toContain("server-room");
+  expect(skit).toContain("reel://series/stickman-example");
 });

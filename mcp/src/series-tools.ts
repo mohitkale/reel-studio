@@ -10,7 +10,8 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { episodeSchema } from "@/series/schema";
+import { castMemberSchema, episodeSchema } from "@/series/schema";
+import { skitVocabulary } from "@/series/skit-plan";
 import {
   absoluteUrl,
   apiDelete,
@@ -161,7 +162,8 @@ export const SERIES_INSTRUCTIONS =
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
-  "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals).";
+  "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
+  "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one.";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -250,11 +252,12 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. id + script applies your script JSON (every scene voiced, as a title card: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
+        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast: the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
         from: z.string().min(1).max(80).optional(),
         name: z.string().min(1).max(120).optional(),
+        cast: z.array(castMemberSchema).min(1).max(6).optional(),
         id: episodeId.optional(),
         script: z.unknown().optional(),
         sceneId: z
@@ -264,14 +267,14 @@ export function registerSeriesTools(server: McpServer): void {
         reply: z.unknown().optional(),
       },
     },
-    guard(async ({ outline, from, name, id, script, sceneId, reply }) => {
+    guard(async ({ outline, from, name, cast, id, script, sceneId, reply }) => {
       if (!id) {
         if (!outline) throw new Error("Give an outline to start, or an id.");
         const r = await apiPost<{
           episode: EpisodeDetail;
           plan: PlanView;
           prompt: string;
-        }>("/api/series-episodes/plan", { outline, from, name });
+        }>("/api/series-episodes/plan", { outline, from, name, cast });
         return {
           content: [
             {
@@ -449,5 +452,68 @@ export function registerSeriesResources(server: McpServer): void {
     "A short complete episode (thumbnail, sting and compose scenes) that uses the main element types.",
     "application/json",
     () => read("examples", "series", "glimpse-elements-demo.json"),
+  );
+  add(
+    "series-stickman-example",
+    "reel://series/stickman-example",
+    "Stickman skit example",
+    "A finished two-character stickman episode (about two minutes): a cast with voices, skit scenes with poses, faces, props, freeze-and-label beats, and explainer elements in the same scenes.",
+    "application/json",
+    () => read("examples", "series", "stickman-pilot.json"),
+  );
+}
+
+const promptText = (text: string) => ({
+  messages: [
+    { role: "user" as const, content: { type: "text" as const, text } },
+  ],
+});
+
+/** One prompt per series type: the rules and the vocabulary in one short read. */
+export function registerSeriesPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "series-explainer",
+    {
+      title: "Glimpse-style explainer episode",
+      description:
+        "A narrated series episode (one narrator, compose scenes of diagrams, phones, charts and props) from a topic or an outline.",
+      argsSchema: { topic: z.string(), minutes: z.string().optional() },
+    },
+    ({ topic, minutes }) =>
+      promptText(`Make a Glimpse-style series episode of about ${minutes ?? "3"} minutes about: ${topic}
+
+How:
+1. Read reel://series/guide (the compose section is the element catalogue) and reel://series/example.
+2. Write a short outline (a title line "# S1E01 · Title · m:ss", what it covers, the viewer's question, a cliffhanger) and call plan_series_episode with it. It returns the script prompt: reply with the script JSON (plan_series_episode with id and script).
+3. For each scene it lists, get its prompt (id + sceneId) and reply with the scene JSON (id + sceneId + reply). Fix any issues it returns by their JSON paths.
+4. render_series_episode with quality "check" or "preview" returns a jobId at once; call it again with the jobId for progress, then review the contact sheet it returns and fix what looks wrong.
+
+Rules: one narrator, short spoken sentences, one everyday comparison per idea; every element appears on the word that says it ("in": { "line": 1, "word": "waiter" }); words between x 120 and 1800, between y 110 and 900; a cue word must be copied exactly from its line.`),
+  );
+  server.registerPrompt(
+    "series-stickman",
+    {
+      title: "Stickman skit episode",
+      description:
+        "A stickman comedy that explains a tech idea: a cast of stickmen with their own voices, poses, faces, props and sets, rendered offline from one JSON.",
+      argsSchema: {
+        topic: z.string(),
+        minutes: z.string().optional(),
+        cast: z.string().optional(),
+      },
+    },
+    ({ topic, minutes, cast }) =>
+      promptText(`Make a stickman skit episode of about ${minutes ?? "2"} minutes about: ${topic}
+${cast ? `Cast wanted: ${cast}\n` : ""}
+How:
+1. Read reel://series/stickman-example (a finished skit) and the "Stickman skits" part of reel://series/guide.
+2. Call plan_series_episode with an outline ("# Title · 2:00" and what it covers) and either cast (2 to 4 characters: id, name, style, color "#rrggbb", voice { voiceId, speed }, notes for their personality) or from "stickman-pilot" to reuse Ana and Bob. Reply to the script prompt with dialogue: every line has "who".
+3. The rough cut already shows the cast talking on a set. For each scene, get its prompt (id + sceneId) and reply with the scene JSON: a stickman set, one "skit" element, explainer elements where someone explains, "do" cues and at most one freeze-and-label.
+4. save_series_episode with checkOnly validates any edit; render_series_episode returns a jobId at once, then its progress and the contact sheet to review.
+
+Rules: a viewer must follow it with the sound off (captions are on, the speaker's name tag lights up, so each line names what it is about); one cue or two per line, on the word that motivates it; mouths, blinks, breathing and turning to the speaker are automatic; characters stand on y 820 with heads near y 480, so keep diagrams and code above y 460 or beside them.
+
+Vocabulary:
+${skitVocabulary()}`),
   );
 }
