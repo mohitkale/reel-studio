@@ -479,8 +479,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   cards, captions on). Claude can plan, save, check and render the same kind of episode over
   MCP (`plan_series_episode` with a cast, `save_series_episode` with `checkOnly`,
   `render_series_episode`).
-- Not yet: an MP4 render of the pilot and the demo (only build-only projects and frames were
-  checked; the first `check` render is the next step), a live writer run of the stickman
+- 2026-11-30, check render of the pilot: 3:28 for 1:54.5 at 640x360, 15 fps; -16.0 LUFS,
+  -1.4 dBFS peak, no silence over 2 s. Frames from the video at speaker turns and inside each
+  freeze-and-label window show the captions, lit name tags, grey frozen set and term cards; the
+  contact sheet and thumbnail are as planned.
+- Not yet: a full-quality render of the pilot, any render of the demo, a listen-through of the
+  two voices and the comic sound effects, a live writer run of the stickman
   planner, speaker names in captions (needs a kit change), the narration pausing during a
   freeze, phoneme-timed lip sync, and a live frame preview in the editor. Still pending after
   this feature, not started: Phase 6 publishing (YouTube unlisted upload with your own OAuth

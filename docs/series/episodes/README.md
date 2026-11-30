@@ -31,7 +31,7 @@ The format is in [Series episodes](../../SERIES.md).
 A stickman skit is in `examples/series/` too:
 [stickman-pilot.json](../../../examples/series/stickman-pilot.json), "Why is the
 site down?" (two characters, two voices, about two minutes; written as a skit and
-checked by frames, not rendered yet). Its known gaps are below.
+checked by frames and a 360p check render). Its known gaps are below.
 
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
 the **Series** page. Season 1 is complete. Season 2 is complete: S2E01 to S2E12 and its trailer.
@@ -52,10 +52,11 @@ Or open **Series → New episode** and paste or upload the file.
 
 The pilot is the first stickman skit: Ana (a calm SRE) and Bob (a junior
 developer) work out why the site is down. It voices to 1:54 plus the end card,
-and every scene was checked by frames at its beats and by the text check. Not
-yet seen as a rendered video, so the caption timing, the mix of two voices,
-music and comic sound effects, and the motion between the checked frames still
-need a first check render (`--quality check`). Known limits, the biggest first:
+and every scene was checked by frames at its beats and by the text check. A
+`check` render (360p, 15 fps) took 3:28 and runs 1:54.5 at -16.0 LUFS: its
+captions, name tags, freeze cards, HUD and thumbnail read as planned. Not yet
+rendered at full quality, and the voices and sound effects have not been
+listened through. Known limits, the biggest first:
 
 - Captions do not name the speaker (the caption code is the vendored kit); the
   speaker's lit name tag and moving mouth carry who is talking.
