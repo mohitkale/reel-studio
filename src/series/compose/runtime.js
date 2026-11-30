@@ -278,12 +278,16 @@
       const g = origin(x.e);
       return `<div class="${p}-el" id="${x.id}"${x.e.overlay || (x.e.overlay !== false && (x.e.type === "slam" || x.e.type === "highlight" || x.e.type === "confetti" || (x.e.type === "badge" && x.e.style !== "cta" && x.e.overlay))) ? " data-overlay" : ""} style="transform:translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)">${MARKUP[x.e.type] ? MARKUP[x.e.type](x.e, p) : XT()[x.e.type] ? XT()[x.e.type].markup(x.e, p, HELP) : ""}</div>`;
     };
+    // an element type can ask to live in the world by default (a skit stands on the set's floor)
+    const inWorld = (x) =>
+      x.e.layer === "world" ||
+      (x.e.layer == null && XT()[x.e.type] && XT()[x.e.type].layer === "world");
     root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${layerWorld}${els
-      .filter((x) => x.e.layer === "world")
+      .filter(inWorld)
       .map(place)
       .join("")}</div>
       ${screens}${els
-        .filter((x) => x.e.layer !== "world")
+        .filter((x) => !inWorld(x))
         .map(place)
         .join("")}<div class="${p}-blk" id="${p}-blk"></div>`;
     // A grid's label is a screen caption: it sits above the vignette even when
@@ -448,6 +452,14 @@
               p,
               color,
               shake: (s0) => shakes.push(s0),
+              // the scene's spoken lines (scene seconds) and their speakers, for skits
+              lines: sc.lines.map((l, n) => ({
+                n,
+                text: l.text,
+                who: l.who,
+                start: lineAt(n),
+                end: lineEnd(n),
+              })),
             })
           : null;
 

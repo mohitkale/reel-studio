@@ -20,8 +20,8 @@ import type { SeriesEpisode, SeriesTimeline } from "./schema";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
-/** The compose element library, then the runtime that places and times it. */
-const COMPOSE_FILES = ["elements.js", "runtime.js"].map((f) =>
+/** The compose element library, the stickman rig and skit, then the runtime that places and times them. */
+const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
   path.resolve("src/series/compose", f),
 );
 
@@ -36,6 +36,18 @@ function episodeConfig(episode: SeriesEpisode["episode"]) {
     ...(episode.letterbox ? { letterbox: true } : {}),
     ...(episode.glows ? { glows: episode.glows } : {}),
   };
+}
+
+/** The cast's looks for skits (`window.CAST`); nothing for an episode without a cast. */
+function castScript(episode: SeriesEpisode): string {
+  if (!episode.cast?.length) return "";
+  const cast = Object.fromEntries(
+    episode.cast.map((c) => [
+      c.id,
+      { name: c.name, style: c.style, ...(c.color ? { color: c.color } : {}) },
+    ]),
+  );
+  return `window.CAST = ${JSON.stringify(cast)};\n`;
 }
 
 function escapeHtml(value: string): string {
@@ -115,7 +127,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   );
   writeFileSync(
     path.join(dir, "_kit", "timeline.js"),
-    `window.TIMELINE = ${JSON.stringify(timeline)};\nwindow.EPISODE = ${JSON.stringify(cfg)};\n`,
+    `window.TIMELINE = ${JSON.stringify(timeline)};\nwindow.EPISODE = ${JSON.stringify(cfg)};\n${castScript(episode)}`,
   );
 
   mkdirSync(path.join(dir, "compositions"), { recursive: true });

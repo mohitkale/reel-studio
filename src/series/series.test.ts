@@ -12,10 +12,16 @@ import os from "node:os";
 import path from "node:path";
 
 import { formatComposition } from "./formats";
-import { elementSchema } from "./compose/schema";
+import {
+  elementSchema,
+  STICK_EXPRESSIONS,
+  STICK_POSES,
+  STICK_PROPS,
+  STICK_SETS,
+} from "./compose/schema";
 import { writeSeriesProject } from "./project";
 import { seriesQualityFrame } from "@/library/series-render";
-import { episodeSchema, type SeriesEpisode } from "./schema";
+import { episodeSchema, STICK_STYLES, type SeriesEpisode } from "./schema";
 import {
   lineBounds,
   SERIES_VOICE_RATE,
@@ -579,6 +585,7 @@ describe("compose element library", () => {
       "examples/series/glimpse-elements-demo.json",
       "examples/series/glimpse-elements-demo-2.json",
       "examples/series/glimpse-s1e01.json",
+      "examples/series/stickman-demo.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(
@@ -625,9 +632,83 @@ describe("compose element library", () => {
   });
 });
 
+describe("stickman rig", () => {
+  // stickman.js is a browser script; load it into a stand-in window
+  const load = () => {
+    const win: Record<string, unknown> = {};
+    new Function(
+      "window",
+      readFileSync("src/series/compose/stickman.js", "utf8"),
+    )(win);
+    return win as {
+      STICKMAN: {
+        poses: string[];
+        expressions: string[];
+        styles: string[];
+        props: string[];
+      };
+      COMPOSE_SETS: Record<string, unknown>;
+    };
+  };
+
+  it("draws exactly the vocabulary the schema allows", () => {
+    const w = load();
+    expect([...w.STICKMAN.poses].sort()).toEqual([...STICK_POSES].sort());
+    expect([...w.STICKMAN.expressions].sort()).toEqual(
+      [...STICK_EXPRESSIONS].sort(),
+    );
+    expect([...w.STICKMAN.styles].sort()).toEqual([...STICK_STYLES].sort());
+    expect([...w.STICKMAN.props].sort()).toEqual([...STICK_PROPS].sort());
+    for (const set of STICK_SETS) expect(w.COMPOSE_SETS).toHaveProperty(set);
+  });
+
+  it("has a demo that uses every pose, expression, style, prop and set", () => {
+    const ep = episodeSchema.parse(
+      JSON.parse(readFileSync("examples/series/stickman-demo.json", "utf8")),
+    );
+    const skits = ep.scenes.flatMap((s) =>
+      (s.compose?.elements ?? []).flatMap((e) =>
+        e.type === "skit" ? [e] : [],
+      ),
+    );
+    const poses = new Set(
+      skits.flatMap((k) => [
+        ...k.cast.map((c) => c.pose),
+        ...(k.do ?? []).map((d) => d.pose),
+      ]),
+    );
+    // walking is what a move does
+    for (const p of STICK_POSES.filter((x) => x !== "walk"))
+      expect(poses, `no demo pose "${p}"`).toContain(p);
+    const faces = new Set(
+      skits.flatMap((k) => (k.do ?? []).map((d) => d.expression)),
+    );
+    for (const x of STICK_EXPRESSIONS)
+      expect(faces, `no demo face "${x}"`).toContain(x);
+    expect(new Set(ep.cast?.map((c) => c.style))).toEqual(
+      new Set(STICK_STYLES),
+    );
+    const props = new Set(
+      skits.flatMap((k) => [
+        ...(k.props ?? []).map((p) => p.kind),
+        ...(k.do ?? []).flatMap((d) =>
+          typeof d.hold === "string" ? [d.hold] : d.hold ? [d.hold.kind] : [],
+        ),
+        ...k.cast.flatMap((c) =>
+          typeof c.hold === "string" ? [c.hold] : c.hold ? [c.hold.kind] : [],
+        ),
+      ]),
+    );
+    for (const p of STICK_PROPS)
+      expect(props, `no demo prop "${p}"`).toContain(p);
+    const sets = new Set(ep.scenes.map((s) => s.compose?.set.type));
+    for (const s of STICK_SETS) expect(sets, `no demo set "${s}"`).toContain(s);
+  });
+});
+
 describe("compose runtime CSS", () => {
   it("never defines the same element class twice (a clash restyles another element)", () => {
-    const css = ["elements.js", "runtime.js"]
+    const css = ["elements.js", "stickman.js", "runtime.js"]
       .map((f) => readFileSync(path.join("src/series/compose", f), "utf8"))
       .join("\n");
     const names = [...css.matchAll(/\.\$\{p\}-([a-z0-9]+)\s*\{/g)].map(

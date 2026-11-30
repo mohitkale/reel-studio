@@ -57,7 +57,12 @@ interface SeriesSynth {
     cut: number,
   ): void;
   impact(t: number, gain: number): void;
-  whoosh(tEnd: number, length: number, gain: number): void;
+  whoosh(tEnd: number, length: number, gain: number, rise?: boolean): void;
+  pluck(t: number, midi: number, gain: number, pan: number, len: number): void;
+  tom(t: number, gain: number, f0: number): void;
+  kick(t: number, gain: number, len: number): void;
+  alarm(t0: number, t1: number, gain: number): void;
+  errBeep(t: number, gain: number): void;
   cue(t: number, type: string, gain: number, dur: number): void;
   finish(dir: string, fadeFrom: number): void;
 }
@@ -77,7 +82,54 @@ const RANK: Record<string, number> = {
   notif: 2,
   type: 1,
   pop: 0,
+  thud: 4,
+  scratch: 4,
+  alarm: 3,
+  error: 3,
+  boing: 2,
+  slip: 2,
 };
+
+/**
+ * Comic effects for skits, built from the synth's own instruments (the vendored
+ * synth stays unchanged): a springy boing, a body thud, a record scratch for a
+ * freeze frame, a falling slide whistle, an alarm and an error beep.
+ */
+function comicCue(
+  A: SeriesSynth,
+  t: number,
+  type: string,
+  g: number,
+  d: number,
+): boolean {
+  switch (type) {
+    case "boing":
+      A.pluck(t, 43, 0.9 * g, 0, 0.7);
+      A.pluck(t + 0.02, 55, 0.5 * g, 0, 0.5);
+      A.tom(t, 0.35 * g, 160);
+      return true;
+    case "thud":
+      A.kick(t, 0.8 * g, 0.4);
+      A.tom(t + 0.01, 0.6 * g, 70);
+      return true;
+    case "scratch":
+      A.whoosh(t + 0.1, 0.1, 0.9 * g, true);
+      A.whoosh(t + 0.22, 0.12, 0.9 * g, false);
+      A.whoosh(t + 0.3, 0.08, 0.7 * g, true);
+      return true;
+    case "slip":
+      A.riser(t, t + 0.5, 2.2 * g, 86, 62);
+      return true;
+    case "alarm":
+      A.alarm(t, t + Math.max(0.6, Math.min(4, d)), 0.8 * g);
+      return true;
+    case "error":
+      A.errBeep(t, 1.2 * g);
+      return true;
+    default:
+      return false;
+  }
+}
 /** Cues closer than this to a stronger one are dropped, so each one lands. */
 const MIN_CUE_GAP = 2.4;
 /** When the sting's title slams in, seconds from the start of the sting. */
@@ -282,7 +334,9 @@ export async function scoreEpisode(
 
   const cues = episodeCues(episode, timeline);
   A.sfx(() => {
-    for (const c of cues) A.cue(c.t, c.type, c.gain * 0.9, c.dur);
+    for (const c of cues)
+      if (!comicCue(A, c.t, c.type, c.gain * 0.9, c.dur))
+        A.cue(c.t, c.type, c.gain * 0.9, c.dur);
     episode.scenes.forEach((s, i) => {
       if (s.format === "thumb") {
         // The thumbnail card punches out into the next scene on a whoosh.

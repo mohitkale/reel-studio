@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-import { composeSchema } from "./compose/schema";
+import { composeSchema, STICK_STYLE_NAMES } from "./compose/schema";
 
 const sceneId = z
   .string()
@@ -26,13 +26,7 @@ export const lineSchema = z.object({
 });
 
 /** Stickman drawing styles: each is cheap to draw and reads differently at a glance. */
-export const STICK_STYLES = [
-  "classic",
-  "round",
-  "thick",
-  "chibi",
-  "robot",
-] as const;
+export const STICK_STYLES = STICK_STYLE_NAMES;
 
 /** A character of the episode: who they are, how they look and how they sound. */
 export const castMemberSchema = z.object({
@@ -72,6 +66,13 @@ export const sfxTypeSchema = z.enum([
   "bell",
   "chime",
   "type",
+  // comic effects for skits
+  "boing",
+  "thud",
+  "scratch",
+  "slip",
+  "alarm",
+  "error",
 ]);
 
 /**

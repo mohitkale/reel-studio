@@ -118,6 +118,105 @@ const typedSchema = z.union([
   }),
 ]);
 
+/** The stickman vocabulary (stickman.js draws each of these; tests keep the two in step). */
+export const STICK_POSES = [
+  "stand",
+  "point",
+  "wave",
+  "shrug",
+  "think",
+  "facepalm",
+  "type",
+  "walk",
+  "run",
+  "jump",
+  "celebrate",
+  "fall",
+  "sit",
+  "hold",
+  "cross",
+  "panic",
+] as const;
+export const STICK_EXPRESSIONS = [
+  "neutral",
+  "happy",
+  "confused",
+  "shocked",
+  "smug",
+  "worried",
+  "angry",
+  "sad",
+  "excited",
+  "sleepy",
+] as const;
+export const STICK_STYLE_NAMES = [
+  "classic",
+  "round",
+  "thick",
+  "chibi",
+  "robot",
+] as const;
+export const STICK_PROPS = [
+  "laptop",
+  "phone",
+  "server",
+  "padlock",
+  "cloud",
+  "database",
+  "whiteboard",
+  "coffee",
+  "desk",
+  "plant",
+  "sign",
+] as const;
+/** Props a character can hold. */
+export const STICK_HOLDABLE = [
+  "laptop",
+  "phone",
+  "coffee",
+  "padlock",
+  "sign",
+  "database",
+  "cloud",
+  "server",
+] as const;
+export const STICK_SPOTS = [
+  "far-left",
+  "left",
+  "center-left",
+  "center",
+  "center-right",
+  "right",
+  "far-right",
+] as const;
+export const STICK_SETS = [
+  "office",
+  "server-room",
+  "coffee-shop",
+  "street",
+  "stage",
+] as const;
+const castRef = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
+const colorHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const spotSchema = z.union([
+  z.enum(STICK_SPOTS),
+  z.number().min(-400).max(2320),
+]);
+/** Where a character looks: "auto" (at whoever talks), "viewer", "left", "right" or a cast id. */
+const lookSchema = z.union([
+  z.enum(["auto", "viewer", "left", "right"]),
+  castRef,
+]);
+/** A prop in the hand: a kind, or { kind, text } for a screen or a sign. */
+const holdSchema = z.union([
+  z.enum(STICK_HOLDABLE),
+  z.object({
+    kind: z.enum(STICK_HOLDABLE),
+    text: z.string().min(1).max(16).optional(),
+    color: colorHex.optional(),
+  }),
+]);
+
 export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
@@ -2555,15 +2654,192 @@ export const elementSchema = z.discriminatedUnion("type", [
     w: z.number().min(50).max(1920).optional(),
     align: z.enum(["left", "center", "right"]).optional(),
   }),
+  z.object({
+    ...base,
+    /**
+     * A stickman skit (stickman.js): characters on the floor line, their poses, faces and props,
+     * driven by cues on the spoken lines. It lays out its parts in frame pixels and lives on the
+     * world layer by default, so it stays on the set's floor when the camera moves.
+     */
+    type: z.literal("skit"),
+    /** The floor line the feet stand on (y, default 820, which the stickman sets share). */
+    floor: z.number().min(300).max(1060).optional(),
+    /** Draws every character bigger or smaller (default 1, about 340 px tall). */
+    scale: z.number().min(0.3).max(2.5).optional(),
+    /** Name tags under the feet, lit while that character talks (default on). */
+    tags: z.boolean().optional(),
+    /** A stool appears under a character who sits (default on). */
+    seats: z.boolean().optional(),
+    cast: z
+      .array(
+        z.object({
+          /** A cast id (the episode's cast gives name, style and colour; the fields below override). */
+          id: castRef,
+          /** Where they stand: a spot or an x in frame pixels. */
+          at: spotSchema.optional(),
+          name: z.string().min(1).max(24).optional(),
+          style: z.enum(STICK_STYLE_NAMES).optional(),
+          color: colorHex.optional(),
+          scale: z.number().min(0.3).max(2.5).optional(),
+          /** The direction they face before anyone talks (then they turn to the speaker). */
+          facing: z.enum(["left", "right"]).optional(),
+          pose: z.enum(STICK_POSES).optional(),
+          /** Where a starting `point` aims, in frame pixels. */
+          target: z.tuple([z.number(), z.number()]).optional(),
+          expression: z.enum(STICK_EXPRESSIONS).optional(),
+          look: lookSchema.optional(),
+          hold: holdSchema.optional(),
+          /** Walk on from a side (or drop in from the top) on a beat. */
+          enter: z
+            .object({
+              at: anchorSchema,
+              from: z.enum(["left", "right", "top"]).optional(),
+            })
+            .optional(),
+          /** Walk off to a side on a beat. */
+          exit: z
+            .object({
+              at: anchorSchema,
+              to: z.enum(["left", "right"]).optional(),
+              run: z.boolean().optional(),
+            })
+            .optional(),
+        }),
+      )
+      .min(1)
+      .max(6),
+    /**
+     * Beats: on `at`, character `who` takes a pose, changes expression, looks somewhere, walks to a
+     * spot (`move`; `pose` "run" runs there), picks up or puts down a prop (`hold`, "none"), or says
+     * something in a bubble (`say`, shown for `dur` seconds).
+     */
+    do: z
+      .array(
+        z
+          .object({
+            at: anchorSchema,
+            who: castRef,
+            pose: z.enum(STICK_POSES).optional(),
+            /** `point`: where the arm aims, in frame pixels (a diagram box, a prop). */
+            target: z.tuple([z.number(), z.number()]).optional(),
+            expression: z.enum(STICK_EXPRESSIONS).optional(),
+            look: lookSchema.optional(),
+            move: spotSchema.optional(),
+            hold: z.union([holdSchema, z.literal("none")]).optional(),
+            say: z.string().min(1).max(60).optional(),
+            dur: z.number().min(0.2).max(20).optional(),
+          })
+          .refine(
+            (d) =>
+              d.pose !== undefined ||
+              d.expression !== undefined ||
+              d.look !== undefined ||
+              d.move !== undefined ||
+              d.hold !== undefined ||
+              d.say !== undefined,
+            {
+              message: "A cue needs pose, expression, look, move, hold or say",
+            },
+          ),
+      )
+      .max(80)
+      .optional(),
+    /** Things on the floor (or at a y): a server rack, a whiteboard, a desk, ... with effects on beats. */
+    props: z
+      .array(
+        z.object({
+          kind: z.enum(STICK_PROPS),
+          x: z.number().min(-400).max(2320),
+          /** The prop's bottom edge (default: the floor). */
+          y: z.number().min(0).max(1080).optional(),
+          scale: z.number().min(0.2).max(3).optional(),
+          /** Drawn in front of the characters (a desk someone sits behind). */
+          front: z.boolean().optional(),
+          /** laptop, phone and sign: a word on the screen or the sign ("500", "DOWN"). */
+          text: z.string().min(1).max(16).optional(),
+          color: colorHex.optional(),
+          /** whiteboard: handwritten lines, each on screen from the start or from its `at`. */
+          lines: z
+            .array(
+              z.union([
+                z.string().min(1).max(22),
+                z.object({ text: z.string().min(1).max(22), at: anchorSchema }),
+              ]),
+            )
+            .max(5)
+            .optional(),
+          in: anchorSchema.optional(),
+          out: anchorSchema.optional(),
+          /** Effects: smoke, fire, sparks, shake, alarm (red, blinking), ok (green), glow, open (a padlock), off (dark). */
+          fx: z
+            .array(
+              z.object({
+                at: anchorSchema,
+                type: z.enum([
+                  "smoke",
+                  "fire",
+                  "sparks",
+                  "shake",
+                  "alarm",
+                  "ok",
+                  "glow",
+                  "open",
+                  "off",
+                ]),
+                until: anchorSchema.optional(),
+              }),
+            )
+            .max(8)
+            .optional(),
+        }),
+      )
+      .max(10)
+      .optional(),
+    /**
+     * Freeze and label: on `at` the skit holds still and greys, and a card defines a term
+     * (`kicker`, `term`, `text`) until `until` (or for `dur` seconds, default 3).
+     */
+    labels: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          until: anchorSchema.optional(),
+          dur: z.number().min(0.5).max(15).optional(),
+          term: z.string().min(1).max(28),
+          text: z.string().min(1).max(140).optional(),
+          kicker: z.string().min(1).max(28).optional(),
+          x: z.number().optional(),
+          y: z.number().optional(),
+          color: colorHex.optional(),
+          /** false: show the card without freezing the skit. */
+          freeze: z.boolean().optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+  }),
 ]);
 
 export const composeSchema = z.object({
-  /** The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen) or "dark". */
+  /**
+   * The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen), "dark", "night", "blueprint",
+   * "sea", or a stickman set ("office", "server-room", "coffee-shop", "street", "stage") whose floor
+   * line is `floor` (default 820, where a skit stands).
+   */
   set: z
     .object({
-      type: z.enum(["desk", "dark", "night", "blueprint", "sea"]),
+      type: z.enum([
+        "desk",
+        "dark",
+        "night",
+        "blueprint",
+        "sea",
+        ...STICK_SETS,
+      ]),
       /** sea: the horizon's y (default 432). */
       horizon: z.number().min(100).max(900).optional(),
+      /** A stickman set's floor line (y, default 820). */
+      floor: z.number().min(300).max(1060).optional(),
       /**
        * More backdrops that fade in over this one on beats, each above the one before: [{ at, dur, type, ...}]
        * (a desk, a dusk sea, the desk again). Each takes the fields of its own type; `sky` beats do not run.
@@ -2573,7 +2849,14 @@ export const composeSchema = z.object({
           z.object({
             at: anchorSchema,
             dur: z.number().min(0.1).max(10).optional(),
-            type: z.enum(["desk", "dark", "night", "blueprint", "sea"]),
+            type: z.enum([
+              "desk",
+              "dark",
+              "night",
+              "blueprint",
+              "sea",
+              ...STICK_SETS,
+            ]),
             tint: z.string().max(10).optional(),
             grid: z.boolean().optional(),
             lines: z.boolean().optional(),
