@@ -1,0 +1,1680 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "Stickman · Pilot · Why is the site down?",
+    "markFrom": "s01",
+    "markTo": "s08",
+    "hud": [
+      {
+        "label": "MINUTES DOWN",
+        "keys": [
+          ["s01", 3],
+          ["s04", 8],
+          ["s05", 11],
+          ["s06", 14],
+          ["s07", 0]
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.0
+  },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1.0
+      },
+      "notes": "Site reliability engineer. Calm, dry humour, explains with one clear picture, never blames."
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "round",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1.0
+      },
+      "notes": "Junior developer. Eager, panics first, asks the question the viewer is thinking."
+    }
+  ],
+  "score": {
+    "bpm": 104,
+    "moments": [
+      {
+        "type": "riser",
+        "scene": "s05",
+        "line": 5,
+        "offset": -2,
+        "length": 2.2,
+        "gain": 0.5
+      },
+      {
+        "type": "motif",
+        "scene": "s06",
+        "line": 3,
+        "offset": 1.4,
+        "style": "box"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "title",
+      "format": "compose",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "thumbnail": true
+      },
+      "sfx": [[1.3, "whoosh", 0.8]],
+      "compose": {
+        "fadeIn": 0,
+        "set": {
+          "type": "office",
+          "window": false,
+          "clock": false,
+          "floor": 1010
+        },
+        "elements": [
+          {
+            "type": "title",
+            "in": {
+              "t": 0,
+              "offset": -1
+            },
+            "text": "WHY IS THE SITE DOWN?",
+            "x": 960,
+            "y": 70,
+            "anchor": "center",
+            "size": 170,
+            "highlight": ["DOWN"],
+            "accent": "alarm",
+            "kicker": "STICKMAN · PILOT"
+          },
+          {
+            "type": "skit",
+            "in": {
+              "t": 0,
+              "offset": -1
+            },
+            "tags": false,
+            "scale": 1.55,
+            "floor": 1010,
+            "props": [
+              {
+                "kind": "server",
+                "x": 1640,
+                "scale": 1.3,
+                "fx": [
+                  {
+                    "at": {
+                      "t": 0,
+                      "offset": -1
+                    },
+                    "type": "smoke"
+                  },
+                  {
+                    "at": {
+                      "t": 0,
+                      "offset": -1
+                    },
+                    "type": "alarm"
+                  }
+                ]
+              },
+              {
+                "kind": "laptop",
+                "x": 300,
+                "scale": 1.2,
+                "text": "500",
+                "fx": [
+                  {
+                    "at": {
+                      "t": 0,
+                      "offset": -1
+                    },
+                    "type": "alarm"
+                  }
+                ]
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 600,
+                "pose": "panic",
+                "expression": "shocked"
+              },
+              {
+                "id": "ana",
+                "at": 1150,
+                "pose": "hold",
+                "hold": "coffee",
+                "expression": "smug",
+                "facing": "left"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "cold-open",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Ana! The site is down. Everyone gets an error page."
+        },
+        {
+          "who": "ana",
+          "text": "Okay. Deep breath. What changed?"
+        },
+        {
+          "who": "bob",
+          "text": "Nothing! Well... I pushed one tiny update at five."
+        },
+        {
+          "who": "ana",
+          "text": "On a Friday."
+        },
+        {
+          "who": "bob",
+          "text": "Is it the database? Hackers? The cloud?"
+        },
+        {
+          "who": "ana",
+          "text": "Let's find out, instead of guessing."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "down",
+          "type": "error"
+        },
+        {
+          "line": 2,
+          "word": "five",
+          "type": "boing",
+          "offset": 0.3
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "desk",
+                "x": 560,
+                "front": true
+              },
+              {
+                "kind": "laptop",
+                "x": 430,
+                "y": 660,
+                "text": "500",
+                "fx": [
+                  {
+                    "at": 0,
+                    "type": "alarm"
+                  }
+                ]
+              },
+              {
+                "kind": "plant",
+                "x": 1760
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 640,
+                "pose": "type",
+                "facing": "left",
+                "expression": "worried"
+              },
+              {
+                "id": "ana",
+                "at": 1240,
+                "hold": "coffee",
+                "enter": {
+                  "at": {
+                    "line": 0,
+                    "word": "error"
+                  },
+                  "from": "right"
+                }
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "down"
+                },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Deep"
+                },
+                "who": "ana",
+                "pose": "hold",
+                "expression": "neutral"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "changed"
+                },
+                "who": "ana",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Nothing"
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "tiny"
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "worried",
+                "say": "tiny!",
+                "dur": 1.6
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "ana",
+                "pose": "facepalm",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "Friday"
+                },
+                "who": "bob",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "database"
+                },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "Hackers"
+                },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "worried",
+                "say": "HACKERS?!",
+                "dur": 1.2
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "cloud"
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 5
+                },
+                "who": "ana",
+                "pose": "hold",
+                "expression": "neutral"
+              },
+              {
+                "at": {
+                  "line": 5,
+                  "word": "find"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [520, 600]
+              },
+              {
+                "at": {
+                  "line": 5,
+                  "word": "guessing"
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "request",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.1,
+      "mood": {
+        "level": 1
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "When you open the site, your browser sends a request to our server."
+        },
+        {
+          "who": "ana",
+          "text": "The server asks the database for your page, then sends it back."
+        },
+        {
+          "who": "bob",
+          "text": "So if any one step breaks, the whole page breaks?"
+        },
+        {
+          "who": "ana",
+          "text": "Exactly. So we check each step, from the front."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "request",
+          "type": "whoosh"
+        },
+        {
+          "line": 1,
+          "word": "database",
+          "type": "pop"
+        },
+        {
+          "line": 2,
+          "word": "breaks",
+          "type": "error",
+          "offset": 1.2
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office",
+          "window": false
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "HOW A PAGE LOADS",
+            "x": 160,
+            "y": 120,
+            "in": {
+              "line": 0
+            }
+          },
+          {
+            "type": "diagram",
+            "in": {
+              "line": 0,
+              "word": "browser"
+            },
+            "nodes": [
+              {
+                "id": "b",
+                "text": "BROWSER",
+                "x": 520,
+                "y": 300,
+                "w": 250,
+                "h": 90
+              },
+              {
+                "id": "s",
+                "text": "SERVER",
+                "x": 960,
+                "y": 300,
+                "w": 250,
+                "h": 90
+              },
+              {
+                "id": "d",
+                "text": "DATABASE",
+                "x": 1400,
+                "y": 300,
+                "w": 250,
+                "h": 90,
+                "shape": "cylinder"
+              }
+            ],
+            "links": [
+              {
+                "from": "b",
+                "to": "s",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "request"
+                    },
+                    "count": 2
+                  },
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "sends it back",
+                      "offset": 0.4
+                    },
+                    "back": true
+                  }
+                ]
+              },
+              {
+                "from": "s",
+                "to": "d",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "asks"
+                    },
+                    "count": 1
+                  },
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "page"
+                    },
+                    "back": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": 1500,
+                "facing": "left"
+              },
+              {
+                "id": "bob",
+                "at": 420
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "browser"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [520, 340]
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "server"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [960, 340]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "database"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1400, 340]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "sends it back"
+                },
+                "who": "ana",
+                "pose": "stand"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bob",
+                "pose": "think",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "whole"
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [520, 340],
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "coffee",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "Think of a coffee shop. You order at the counter."
+        },
+        {
+          "who": "ana",
+          "text": "The barista asks the machine, and your cup comes back."
+        },
+        {
+          "who": "bob",
+          "text": "And if the coffee machine dies, nobody gets coffee."
+        },
+        {
+          "who": "ana",
+          "text": "Even though the counter looks fine. Same with our site."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 2,
+          "word": "dies",
+          "type": "thud"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "coffee-shop"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "server",
+                "x": 1700,
+                "scale": 0.7,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "dies"
+                    },
+                    "type": "smoke"
+                  },
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "dies"
+                    },
+                    "type": "off"
+                  }
+                ]
+              },
+              {
+                "kind": "coffee",
+                "x": 1500,
+                "y": 590,
+                "scale": 1.3,
+                "in": {
+                  "line": 1,
+                  "word": "cup"
+                },
+                "out": {
+                  "line": 2,
+                  "word": "dies"
+                }
+              },
+              {
+                "kind": "sign",
+                "x": 1500,
+                "y": 590,
+                "text": "NO COFFEE",
+                "in": {
+                  "line": 2,
+                  "word": "nobody"
+                },
+                "scale": 0.9
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 620,
+                "facing": "right"
+              },
+              {
+                "id": "ana",
+                "at": 1240,
+                "facing": "left"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "order"
+                },
+                "who": "bob",
+                "pose": "wave",
+                "say": "One latte!",
+                "dur": 1.8
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "stand"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "machine"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1700, 620],
+                "look": "right"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "cup"
+                },
+                "who": "ana",
+                "pose": "stand",
+                "look": "auto",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "dies"
+                },
+                "who": "bob",
+                "pose": "facepalm",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "ana",
+                "pose": "shrug",
+                "expression": "neutral"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "site"
+                },
+                "who": "bob",
+                "pose": "think",
+                "expression": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "logs",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark"
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "Before we guess, read the logs. They are the site's diary."
+        },
+        {
+          "who": "bob",
+          "text": "Health check failed. Health check failed. Hundreds of them."
+        },
+        {
+          "who": "ana",
+          "text": "There's our clue. Let's go look at the servers."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "word": "Hundreds",
+          "type": "error"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office",
+          "window": false
+        },
+        "elements": [
+          {
+            "type": "code",
+            "x": 1040,
+            "y": 150,
+            "w": 780,
+            "h": 380,
+            "file": "app.log",
+            "in": {
+              "line": 0,
+              "word": "logs"
+            },
+            "lines": [
+              "17:02:11 deploy v2.14 done",
+              "17:02:15 health check FAILED srv-1",
+              "17:02:15 health check FAILED srv-2",
+              "17:02:16 all traffic -> srv-3",
+              "17:02:40 srv-3 CPU 100%",
+              "17:03:02 503 Service Unavailable"
+            ],
+            "status": {
+              "text": "FOUND IT",
+              "at": {
+                "line": 2,
+                "word": "clue"
+              },
+              "color": "gold"
+            }
+          },
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "desk",
+                "x": 560,
+                "front": true
+              },
+              {
+                "kind": "laptop",
+                "x": 430,
+                "y": 660,
+                "text": "LOGS"
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 640,
+                "pose": "sit",
+                "facing": "right"
+              },
+              {
+                "id": "ana",
+                "at": 830,
+                "hold": "coffee"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "logs"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1200, 330]
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "ana",
+                "pose": "hold"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "type",
+                "expression": "worried",
+                "look": "left"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Hundreds"
+                },
+                "who": "bob",
+                "pose": "sit",
+                "expression": "shocked",
+                "look": "auto"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "clue"
+                },
+                "who": "ana",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "servers"
+                },
+                "who": "bob",
+                "expression": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "server-room",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1.2,
+      "mood": {
+        "level": 2,
+        "progression": "dark"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Servers look fine. Oh no. That one is smoking."
+        },
+        {
+          "who": "ana",
+          "text": "That box in front is the load balancer."
+        },
+        {
+          "who": "ana",
+          "text": "It spreads visitors across all the servers."
+        },
+        {
+          "who": "bob",
+          "text": "So why is everyone landing on the sick one?"
+        },
+        {
+          "who": "ana",
+          "text": "Because your update broke the health check."
+        },
+        {
+          "who": "ana",
+          "text": "The healthy servers say they are sick, so it sends everyone to the last one."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "smoking",
+          "type": "alarm",
+          "dur": 1.5
+        },
+        {
+          "line": 1,
+          "word": "load",
+          "type": "scratch"
+        },
+        {
+          "line": 4,
+          "word": "health",
+          "type": "scratch"
+        },
+        {
+          "line": 5,
+          "word": "last",
+          "type": "impact",
+          "offset": 0.3
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "server-room"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "server",
+                "x": 1100,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 5,
+                      "word": "sick"
+                    },
+                    "type": "off"
+                  }
+                ]
+              },
+              {
+                "kind": "server",
+                "x": 1330,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 5,
+                      "word": "sick"
+                    },
+                    "type": "off"
+                  }
+                ]
+              },
+              {
+                "kind": "server",
+                "x": 1560,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "smoking"
+                    },
+                    "type": "smoke"
+                  },
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "smoking"
+                    },
+                    "type": "alarm"
+                  },
+                  {
+                    "at": {
+                      "line": 5,
+                      "word": "last"
+                    },
+                    "type": "fire"
+                  }
+                ]
+              },
+              {
+                "kind": "sign",
+                "x": 820,
+                "text": "BALANCER",
+                "color": "#22d3ee",
+                "scale": 1.1,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "load balancer"
+                    },
+                    "type": "glow",
+                    "until": {
+                      "line": 3
+                    }
+                  }
+                ]
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 220,
+                "enter": {
+                  "at": 0,
+                  "from": "left"
+                }
+              },
+              {
+                "id": "ana",
+                "at": 520,
+                "hold": "coffee",
+                "enter": {
+                  "at": 0.4,
+                  "from": "left"
+                }
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "smoking"
+                },
+                "who": "bob",
+                "pose": "point",
+                "target": [1560, 500],
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "box"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [820, 700]
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "ana",
+                "pose": "hold"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "everyone"
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "your update"
+                },
+                "who": "ana",
+                "look": "bob",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "broke"
+                },
+                "who": "bob",
+                "pose": "facepalm",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 5,
+                  "word": "last"
+                },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              }
+            ],
+            "labels": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "load balancer"
+                },
+                "until": {
+                  "line": 2,
+                  "word": "spreads",
+                  "offset": -0.1
+                },
+                "term": "LOAD BALANCER",
+                "text": "The traffic cop in front of your servers: it shares out visitors."
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "health check"
+                },
+                "until": {
+                  "line": 5
+                },
+                "term": "HEALTH CHECK",
+                "text": "A tiny test it runs every few seconds: are you alive?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "rollback",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.3,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "So how do I fix it? Rewrite everything?"
+        },
+        {
+          "who": "ana",
+          "text": "No. We roll back."
+        },
+        {
+          "who": "ana",
+          "text": "Put the last version that worked back up, then fix your change calmly."
+        },
+        {
+          "who": "bob",
+          "text": "Rolling back... and, the site is up!"
+        },
+        {
+          "who": "bob",
+          "text": "Wait. That's it? Two minutes?"
+        },
+        {
+          "who": "ana",
+          "text": "Rollbacks are boring. Boring is good."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "word": "roll back",
+          "type": "scratch"
+        },
+        {
+          "line": 3,
+          "word": "Rolling",
+          "type": "type",
+          "dur": 1.4
+        },
+        {
+          "line": 3,
+          "word": "up",
+          "type": "chime"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "desk",
+                "x": 560,
+                "front": true
+              },
+              {
+                "kind": "laptop",
+                "x": 430,
+                "y": 660,
+                "text": "500",
+                "fx": [
+                  {
+                    "at": 0,
+                    "type": "alarm",
+                    "until": {
+                      "line": 3,
+                      "word": "up"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "up"
+                    },
+                    "type": "ok"
+                  }
+                ]
+              },
+              {
+                "kind": "server",
+                "x": 1650,
+                "scale": 0.8,
+                "fx": [
+                  {
+                    "at": 0,
+                    "type": "alarm",
+                    "until": {
+                      "line": 3,
+                      "word": "up"
+                    }
+                  },
+                  {
+                    "at": 0,
+                    "type": "smoke",
+                    "until": {
+                      "line": 3,
+                      "word": "up"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "up"
+                    },
+                    "type": "ok"
+                  }
+                ]
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 640,
+                "pose": "sit",
+                "expression": "worried"
+              },
+              {
+                "id": "ana",
+                "at": 1150,
+                "hold": "coffee"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Rewrite"
+                },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "sit",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "roll back"
+                },
+                "who": "ana",
+                "pose": "hold",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "fix"
+                },
+                "who": "ana",
+                "pose": "think",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "bob",
+                "pose": "type",
+                "expression": "neutral",
+                "look": "left"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "up"
+                },
+                "who": "bob",
+                "look": "auto"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "up"
+                },
+                "who": "bob",
+                "pose": "celebrate",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "up"
+                },
+                "who": "ana",
+                "pose": "hold",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 4
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 5,
+                  "word": "Boring is good"
+                },
+                "who": "ana",
+                "pose": "cross",
+                "expression": "smug"
+              }
+            ],
+            "labels": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "roll back"
+                },
+                "until": {
+                  "line": 2,
+                  "word": "Put",
+                  "offset": -0.05
+                },
+                "term": "ROLLBACK",
+                "text": "Going back to the last version that worked, in one step."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "habits",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.4,
+      "mood": {
+        "level": 2,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "Three habits. Ship small changes, so a bad one is easy to spot."
+        },
+        {
+          "who": "ana",
+          "text": "Watch the health checks. And keep the rollback one click away."
+        },
+        {
+          "who": "bob",
+          "text": "And never deploy at five on a Friday."
+        },
+        {
+          "who": "ana",
+          "text": "Now you're learning."
+        },
+        {
+          "who": "ana",
+          "text": "Next time: Bob finds out where the backups live."
+        },
+        {
+          "who": "bob",
+          "text": "We have backups?"
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "small",
+          "type": "pop"
+        },
+        {
+          "line": 1,
+          "word": "Watch",
+          "type": "pop"
+        },
+        {
+          "line": 1,
+          "word": "rollback",
+          "type": "pop"
+        },
+        {
+          "line": 3,
+          "word": "learning",
+          "type": "boing",
+          "offset": 0.4
+        },
+        {
+          "line": 5,
+          "word": "backups",
+          "type": "scratch"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "stage"
+        },
+        "elements": [
+          {
+            "type": "checklist",
+            "x": 1020,
+            "y": 200,
+            "w": 760,
+            "title": "BEFORE YOU SHIP",
+            "in": {
+              "line": 0
+            },
+            "items": [
+              {
+                "text": "Ship small changes",
+                "at": {
+                  "line": 0,
+                  "word": "small"
+                }
+              },
+              {
+                "text": "Watch the health checks",
+                "at": {
+                  "line": 1,
+                  "word": "Watch"
+                }
+              },
+              {
+                "text": "Rollback one click away",
+                "at": {
+                  "line": 1,
+                  "word": "rollback"
+                }
+              },
+              {
+                "text": "Not at five on a Friday",
+                "at": {
+                  "line": 2,
+                  "word": "Friday"
+                }
+              }
+            ]
+          },
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": 760,
+                "facing": "right"
+              },
+              {
+                "id": "bob",
+                "at": 340
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "small"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1100, 330]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Watch"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1100, 410]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "rollback"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1100, 490]
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "ana",
+                "pose": "stand"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bob",
+                "pose": "wave",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Friday"
+                },
+                "who": "bob",
+                "pose": "point",
+                "target": [1100, 570]
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "ana",
+                "pose": "cross",
+                "expression": "happy",
+                "look": "bob"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "learning"
+                },
+                "who": "bob",
+                "pose": "jump",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 4
+                },
+                "who": "ana",
+                "pose": "stand",
+                "look": "viewer",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 5
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "shocked",
+                "look": "viewer"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "end",
+      "format": "end",
+      "lead": 0.3,
+      "tail": 3.0,
+      "data": {
+        "by": "Mohit.",
+        "note": "Stickman pilot · characters and company are fictional"
+      }
+    }
+  ]
+}

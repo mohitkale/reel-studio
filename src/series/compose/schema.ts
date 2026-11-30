@@ -2840,6 +2840,9 @@ export const composeSchema = z.object({
       horizon: z.number().min(100).max(900).optional(),
       /** A stickman set's floor line (y, default 820). */
       floor: z.number().min(300).max(1060).optional(),
+      /** office: leave out the window or the wall clock (room for a title or a diagram). */
+      window: z.boolean().optional(),
+      clock: z.boolean().optional(),
       /**
        * More backdrops that fade in over this one on beats, each above the one before: [{ at, dur, type, ...}]
        * (a desk, a dusk sea, the desk again). Each takes the fields of its own type; `sky` beats do not run.

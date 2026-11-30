@@ -1410,12 +1410,12 @@
   const floorCss = (p, top, bg) =>
     `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1500 - top}px; background: ${bg}; }`;
   const SK_SETS = {
-    /** An office at night: a wall, a window on the city, a clock and a plant. */
+    /** An office at night: a wall, a window on the city and a clock (`window: false`, `clock: false` leave them out). */
     office: (p, o) => {
       const fl = o.floor || 820;
       return {
         world: `<div class="${p}-qow"></div><div class="${p}-qfl"></div><div class="${p}-qob" style="top:${fl}px"></div>
-          <div class="${p}-qowin"><div class="${p}-qocity"></div></div><div class="${p}-qoclk"><i></i><b></b></div>`,
+          ${o.window === false ? "" : `<div class="${p}-qowin"><div class="${p}-qocity"></div></div>`}${o.clock === false ? "" : `<div class="${p}-qoclk"><i></i><b></b></div>`}`,
         screen: `<div class="${p}-qovig"></div>`,
         css: `
           .${p}-qow { position: absolute; left: -400px; top: -400px; width: 2720px; height: 1800px; background: linear-gradient(180deg, #1b2134, #232a40 60%, #2a3149); }

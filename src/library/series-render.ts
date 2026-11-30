@@ -267,7 +267,7 @@ export async function buildSeriesEpisode(
 
 export interface RenderedSeriesEpisode extends BuiltSeriesEpisode {
   video: string;
-  /** The first frame as a JPEG when the episode opens on a thumbnail card. */
+  /** The first frame as a JPEG when the episode opens on a thumbnail card (or a compose scene with `data.thumbnail`). */
   thumbnail?: string;
   /** A sheet of one frame per scene, for review. */
   contactSheet?: string;
@@ -327,7 +327,12 @@ export async function renderSeriesEpisode(
   }
   const base = out.replace(/\.mp4$/i, "");
   let thumbnail: string | undefined;
-  if (input.episode.scenes[0]?.format === "thumb") {
+  // a thumbnail card, or a compose scene marked as the thumbnail (a stickman title card)
+  const first = input.episode.scenes[0];
+  if (
+    first?.format === "thumb" ||
+    (first?.format === "compose" && first.data.thumbnail === true)
+  ) {
     thumbnail = `${base}.thumbnail.jpg`;
     execFileSync("ffmpeg", [
       ...["-v", "error", "-y", "-i", out, "-frames:v", "1"],
