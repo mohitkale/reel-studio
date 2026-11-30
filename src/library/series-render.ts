@@ -198,12 +198,21 @@ export async function buildSeriesEpisode(
     const synth = await seriesSynth(episode.voice.voiceId, episode.voice.speed);
     const total = Math.max(1, voiceCalls(episode));
     let done = 0;
-    const voiced = await voiceEpisode(episode, async (text) => {
-      signal?.throwIfAborted();
-      const audio = await synth(text);
-      done += 1;
-      onProgress?.({ stage: "voice", progress: Math.min(1, done / total) });
-      return audio;
+    const counted =
+      (speak: (text: string) => Promise<Float32Array>) =>
+      async (text: string) => {
+        signal?.throwIfAborted();
+        const audio = await speak(text);
+        done += 1;
+        onProgress?.({ stage: "voice", progress: Math.min(1, done / total) });
+        return audio;
+      };
+    const voiced = await voiceEpisode(episode, counted(synth), {
+      // a cast member with their own Kokoro voice (stickman skits)
+      ttsFor: (v) => {
+        const own = seriesSynth(v.voiceId, v.speed);
+        return counted(async (text) => (await own)(text));
+      },
     });
     timeline = voiced.timeline;
     // Kept with the project, so episodes that share a folder do not overwrite each other.

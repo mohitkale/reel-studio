@@ -159,6 +159,83 @@ describe("series voice", () => {
   });
 });
 
+describe("cast and per-speaker voices", () => {
+  const skit = {
+    ...base,
+    series: "stickman",
+    episode: { mark: "Stickman · Pilot" },
+    cast: [
+      {
+        id: "ana",
+        name: "Ana",
+        style: "round",
+        voice: { voiceId: "af_bella", speed: 1 },
+      },
+      { id: "bob", name: "Bob" },
+    ],
+    scenes: [
+      {
+        id: "s01",
+        slug: "talk",
+        format: "custom",
+        src: "x.html",
+        lines: [
+          { text: "Ana one.", who: "ana" },
+          { text: "Ana two.", who: "ana" },
+          { text: "Bob speaks.", who: "bob" },
+        ],
+      },
+    ],
+  };
+
+  it("rejects a line whose speaker is not in the cast", () => {
+    const bad = structuredClone(skit);
+    bad.scenes[0]!.lines[2]!.who = "zed";
+    const r = episodeSchema.safeParse(bad);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["scenes", 0, "lines", 2, "who"]);
+  });
+
+  it("voices each run of lines with its speaker's voice and keeps who on the timeline", async () => {
+    const ep = episodeSchema.parse(skit);
+    const calls: string[] = [];
+    const synth =
+      (voice: string) =>
+      async (text: string): Promise<Float32Array> => {
+        calls.push(`${voice}:${text}`);
+        const n = text.split(". ").length;
+        return take(
+          Array.from({ length: n }, (_, i) =>
+            i
+              ? ([[0.4, "pause"] as const, [1, "speech"] as const] as const)
+              : [[1, "speech"] as const],
+          ).flat() as Array<[number, "speech" | "pause"]>,
+        );
+      };
+    const { timeline } = await voiceEpisode(ep, synth("episode"), {
+      ttsFor: (v) => synth(v.voiceId),
+    });
+    // Ana's two lines are one flowing take in her voice; Bob has no voice, so the episode's.
+    expect(calls).toContain("af_bella:Ana one. Ana two.");
+    expect(calls).toContain("episode:Bob speaks.");
+    const lines = timeline.scenes[0]!.lines;
+    expect(lines.map((l) => l.who)).toEqual(["ana", "ana", "bob"]);
+    // a turn gap between the speakers
+    expect(lines[2]!.start - lines[1]!.end).toBeCloseTo(0.3, 2);
+  });
+
+  it("voices old episodes exactly as before (no who, one voice)", async () => {
+    const ep = episodeSchema.parse(base);
+    const synth = async (text: string) => take([[text.length / 10, "speech"]]);
+    const plain = await voiceEpisode(ep, synth);
+    const withCastHook = await voiceEpisode(ep, synth, {
+      ttsFor: () => synth,
+    });
+    expect(withCastHook.timeline).toEqual(plain.timeline);
+    expect(plain.timeline.scenes[1]!.lines[0]).not.toHaveProperty("who");
+  });
+});
+
 describe("thumbnail card", () => {
   const card = episodeSchema.parse({
     ...base,

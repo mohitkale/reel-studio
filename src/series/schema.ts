@@ -12,12 +12,50 @@ const sceneId = z
   .string()
   .regex(/^s\d{2}$/, 'Scene ids are "s01", "s02" and so on');
 
+const castId = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{0,23}$/, "Cast ids are lowercase words: ana, bob");
+
 export const lineSchema = z.object({
   /** What the caption shows. */
   text: z.string().min(1).max(600),
   /** What the voice says, when it differs from the caption (pronunciation). */
   say: z.string().min(1).max(600).optional(),
+  /** Who says it: a cast id. The line is voiced in that character's voice and their mouth moves. */
+  who: castId.optional(),
 });
+
+/** Stickman drawing styles: each is cheap to draw and reads differently at a glance. */
+export const STICK_STYLES = [
+  "classic",
+  "round",
+  "thick",
+  "chibi",
+  "robot",
+] as const;
+
+/** A character of the episode: who they are, how they look and how they sound. */
+export const castMemberSchema = z.object({
+  id: castId,
+  /** The name on their name tag and in the planner's script ("Ana"). */
+  name: z.string().min(1).max(24),
+  /** Their colour: name tag, accents, and the body of a round or robot stickman. */
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  style: z.enum(STICK_STYLES).default("classic"),
+  /** A Kokoro voice and speed; without one the line uses the episode voice. */
+  voice: z
+    .object({
+      voiceId: z.string().min(1),
+      speed: z.number().min(0.7).max(1.3).default(1.04),
+    })
+    .optional(),
+  /** Personality notes for the planner ("calm SRE, dry jokes"). Not shown on screen. */
+  notes: z.string().max(400).optional(),
+});
+export type CastMember = z.infer<typeof castMemberSchema>;
 
 const formatSchema = z.enum(["thumb", "sting", "end", "compose", "custom"]);
 
@@ -111,7 +149,8 @@ export const episodeSchema = z
   .object({
     version: z.literal(1),
     kind: z.literal("series-episode"),
-    series: z.literal("glimpse"),
+    /** "glimpse" (the explainer series) or "stickman" (skits with a cast; same engine). */
+    series: z.enum(["glimpse", "stickman"]),
     episode: z.object({
       /** The series mark shown top left, for example "Glimpse · S1 · E01 · The Napkin". */
       mark: z.string().min(1).max(80),
@@ -134,6 +173,8 @@ export const episodeSchema = z
         speed: z.number().min(0.7).max(1.3).default(1.04),
       })
       .default({ voiceId: "af_heart", speed: 1.04 }),
+    /** The characters of a skit episode (stickman series); lines name them with `who`. */
+    cast: z.array(castMemberSchema).max(6).optional(),
     /** The episode score: tempo, levels, and story moments over the scene moods. */
     score: z
       .object({
@@ -202,6 +243,23 @@ export const episodeSchema = z
           code: "custom",
           message: `${ref} is referenced by the episode but is not one of its scenes`,
         });
+    const cast = new Set((ep.cast ?? []).map((c) => c.id));
+    if (cast.size !== (ep.cast ?? []).length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["cast"],
+        message: "Cast ids must be unique",
+      });
+    ep.scenes.forEach((scene, i) =>
+      scene.lines.forEach((line, n) => {
+        if (line.who && !cast.has(line.who))
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "lines", n, "who"],
+            message: `"${line.who}" is not in the episode's cast`,
+          });
+      }),
+    );
   });
 
 export type SeriesEpisode = z.infer<typeof episodeSchema>;
@@ -220,6 +278,8 @@ export const timelineSchema = z.object({
         z.object({
           n: z.number().int().min(0),
           text: z.string(),
+          /** The speaker (a cast id), when the episode has a cast. */
+          who: z.string().optional(),
           start: z.number().min(0),
           end: z.number().min(0),
         }),

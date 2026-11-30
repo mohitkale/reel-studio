@@ -17,7 +17,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { parseWav, pcmToWav } from "@/lib/wav";
-import type { SeriesEpisode, SeriesTimeline } from "./schema";
+import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
 
 export const SERIES_VOICE_RATE = 24000;
 const LEAD = 0.5;
@@ -247,15 +247,40 @@ export interface SeriesVoiceResult {
   voice: Float32Array;
 }
 
+/** Seconds between two speakers' lines when a scene changes voice (a dialogue turn). */
+const TURN_GAP = 0.3;
+
 export async function voiceEpisode(
   episode: SeriesEpisode,
   tts: Synthesize,
-  options: { flow?: (sceneId: string) => boolean } = {},
+  options: {
+    flow?: (sceneId: string) => boolean;
+    /** The synthesiser for a cast member's own voice (lines with `who`); default: `tts`. */
+    ttsFor?: (voice: { voiceId: string; speed: number }) => Synthesize;
+  } = {},
 ): Promise<SeriesVoiceResult> {
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const say = (line: { text: string; say?: string }) => line.say ?? line.text;
   const clips: Array<[number, Float32Array]> = [];
   const scenes: SeriesTimeline["scenes"] = [];
+  const voices = new Map(
+    (episode.cast ?? []).flatMap((c) =>
+      c.voice ? [[c.id, c.voice] as const] : [],
+    ),
+  );
+  const synths = new Map<string, Synthesize>();
+  /** A line's voice: its speaker's, or the episode's. */
+  const voiceKey = (line: { who?: string }) => {
+    const v = line.who ? voices.get(line.who) : undefined;
+    return v && options.ttsFor ? `${v.voiceId}|${v.speed}` : "";
+  };
+  const synthFor = (line: { who?: string }): Synthesize => {
+    const key = voiceKey(line);
+    if (!key) return tts;
+    if (!synths.has(key))
+      synths.set(key, options.ttsFor!(voices.get(line.who!)!));
+    return synths.get(key)!;
+  };
   let t = 0;
   for (const scene of episode.scenes) {
     const s0 = t;
@@ -264,34 +289,56 @@ export async function voiceEpisode(
     const flow = options.flow
       ? options.flow(scene.id)
       : scene.data.flow !== false;
-    if (scene.lines.length && flow) {
-      const take = await tts(scene.lines.map(say).join(" "));
-      const d = take.length / SERIES_VOICE_RATE;
-      const solo: number[] = [];
-      for (const line of scene.lines)
-        solo.push((await tts(say(line))).length / SERIES_VOICE_RATE);
-      const bounds = lineBounds(take, solo);
-      let start = 0;
-      scene.lines.forEach((line, n) => {
-        const end = n < bounds.length ? bounds[n]![0] : d;
-        lines.push({
-          n,
-          text: line.text,
-          start: r3(cur + start),
-          end: r3(cur + end),
-        });
-        if (n < bounds.length) start = bounds[n]![1];
+    // Runs of lines in one voice: each run is read as the series reads a scene
+    // (one flowing take, or a take per line); a change of speaker is a short turn gap.
+    const runs: Array<Array<[number, SeriesScene["lines"][number]]>> = [];
+    scene.lines.forEach((line, n) => {
+      const last = runs[runs.length - 1];
+      if (last && voiceKey(last[0]![1]) === voiceKey(line))
+        last.push([n, line]);
+      else runs.push([[n, line]]);
+    });
+    const turnGap =
+      typeof scene.data.turnGap === "number" ? scene.data.turnGap : TURN_GAP;
+    for (const [r, run] of runs.entries()) {
+      if (r > 0) cur += turnGap;
+      const speak = synthFor(run[0]![1]);
+      const entry = (
+        n: number,
+        line: SeriesScene["lines"][number],
+        a: number,
+        b: number,
+      ) => ({
+        n,
+        text: line.text,
+        ...(line.who ? { who: line.who } : {}),
+        start: r3(a),
+        end: r3(b),
       });
-      clips.push([cur, take]);
-      cur += d;
-    } else {
-      const gap = typeof scene.data.gap === "number" ? scene.data.gap : GAP;
-      for (const [n, line] of scene.lines.entries()) {
-        const take = await tts(say(line));
+      if (flow) {
+        const take = await speak(run.map(([, l]) => say(l)).join(" "));
         const d = take.length / SERIES_VOICE_RATE;
+        const solo: number[] = [];
+        for (const [, line] of run)
+          solo.push((await speak(say(line))).length / SERIES_VOICE_RATE);
+        const bounds = lineBounds(take, solo);
+        let start = 0;
+        run.forEach(([n, line], k) => {
+          const end = k < bounds.length ? bounds[k]![0] : d;
+          lines.push(entry(n, line, cur + start, cur + end));
+          if (k < bounds.length) start = bounds[k]![1];
+        });
         clips.push([cur, take]);
-        lines.push({ n, text: line.text, start: r3(cur), end: r3(cur + d) });
-        cur += d + (n < scene.lines.length - 1 ? gap : 0);
+        cur += d;
+      } else {
+        const gap = typeof scene.data.gap === "number" ? scene.data.gap : GAP;
+        for (const [k, [n, line]] of run.entries()) {
+          const take = await speak(say(line));
+          const d = take.length / SERIES_VOICE_RATE;
+          clips.push([cur, take]);
+          lines.push(entry(n, line, cur, cur + d));
+          cur += d + (k < run.length - 1 ? gap : 0);
+        }
       }
     }
     const end = cur + (scene.tail ?? TAIL);
