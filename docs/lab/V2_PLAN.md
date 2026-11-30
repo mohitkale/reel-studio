@@ -436,3 +436,53 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   outline's 5:29) and one scene's visuals applied with no issues; the rough cut builds.
 - Not yet: running a configured AI provider (Gemini, OpenAI, a local model) automatically; its
   structured call is shaped for Storyboard v1, so it needs a per-call JSON Schema first.
+
+### M4: the stickman series (started 2026-11-30)
+
+- 2026-11-30, cast and voices: episode JSON takes an optional `cast` (id, name, colour, style,
+  Kokoro voice and speed, planner notes) and lines an optional `who`; `series` also accepts
+  `"stickman"`. Voicing reads each run of one speaker's lines in that speaker's voice with a
+  0.3 s turn gap and keeps `who` on the timeline. Episodes without a cast voice exactly as
+  before (unit test compares the timelines).
+- 2026-11-30, rig, skit, props and sets: `src/series/compose/stickman.js` (one rig, five styles,
+  sixteen poses, ten expressions, letter-timed mouths, blinks, breathing, listeners turning to
+  the speaker, lit name tags) and the `skit` compose element (cues on lines and words, eleven
+  props with effects, entrances, exits, bubbles, freeze-and-label). Sets office, server-room,
+  coffee-shop, street, stage; comic sound effects boing, thud, scratch, slip, alarm, error.
+  Verified on `examples/series/stickman-demo.json` (51.7 s): build-only project, frames at the
+  beats, text check clean; all 25 existing episode files still validate.
+- 2026-11-30, the pilot: `examples/series/stickman-pilot.json` ("Why is the site down?", Ana
+  and Bob, 35 lines, 297 words) voices to 1:54 plus the end card. It mixes skits with a
+  diagram, a code panel, a checklist and a title card that is also the thumbnail (a compose
+  scene with `data.thumbnail`). Verified by a build-only project, frames at every beat and
+  inside each freeze-and-label window, and a clean text check. Not rendered to MP4 yet.
+- 2026-11-30, planner: a plan with a `cast` (or continuing from `stickman-pilot`) asks for
+  dialogue with `who` on every line, refuses lines without a known speaker (with their paths),
+  and makes a talking rough cut (title card and thumbnail, each scene's speakers on the set its
+  brief names, end card). Scene prompts carry the cast, the skit rules and vocabulary, the
+  guide's new "Stickman skits" part and pilot/demo scenes as examples. Glimpse prompts are
+  unchanged (tested). Verified by unit tests and an integration test on real files; not tried
+  with a live writer yet.
+- 2026-11-30, MCP: `plan_series_episode` takes `cast`; new resource
+  `reel://series/stickman-example`; MCP prompts `series-explainer` and `series-stickman` (the
+  steps, the rules and the vocabulary in one read). `render_series_episode` unchanged (a job at
+  once, then progress and the contact sheet). test:parity passes.
+- 2026-11-30, dashboard: a **Cast** tab (add a character; name, style, colour, Kokoro voice
+  and speed, notes) and, on every line of an episode with a cast, a speaker picker; in a skit
+  scene also a pose and an expression picker that write a `do` cue at the line's start. Checked
+  in the app on the pilot (no console errors) and by component tests.
+- 2026-11-30, docs: `docs/SERIES.md` "Stickman skits" (the cast, the skit element, vocabulary
+  tables, mixing, the title card, planning), the pilot's row and known gaps in
+  `docs/series/episodes/README.md`, the README and `docs/FEATURES.md`.
+- Done when (Phase 4): the two-character, two-minute pilot builds from one JSON with no scene
+  code and reads with the sound off in its frames (lit name tags, mouths, freeze-and-label
+  cards, captions on). Claude can plan, save, check and render the same kind of episode over
+  MCP (`plan_series_episode` with a cast, `save_series_episode` with `checkOnly`,
+  `render_series_episode`).
+- Not yet: an MP4 render of the pilot and the demo (only build-only projects and frames were
+  checked; the first `check` render is the next step), a live writer run of the stickman
+  planner, speaker names in captions (needs a kit change), the narration pausing during a
+  freeze, phoneme-timed lip sync, and a live frame preview in the editor. Still pending after
+  this feature, not started: Phase 6 publishing (YouTube unlisted upload with your own OAuth
+  sign-in, a Viva Engage post draft) and the Phase 5 MCP gaps (job-based create and revise,
+  `review_video` checks).

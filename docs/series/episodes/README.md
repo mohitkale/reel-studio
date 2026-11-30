@@ -28,6 +28,11 @@ The format is in [Series episodes](../../SERIES.md).
 | S2E11 · The Night Shift              | [glimpse-s2e11.json](glimpse-s2e11.json)                          | Rebuilt from the original; first pass, not rendered    |
 | S2E12 · The Offer                    | [glimpse-s2e12.json](glimpse-s2e12.json)                          | Rebuilt from the original; first pass, not rendered    |
 
+A stickman skit is in `examples/series/` too:
+[stickman-pilot.json](../../../examples/series/stickman-pilot.json), "Why is the
+site down?" (two characters, two voices, about two minutes; written as a skit and
+checked by frames, not rendered yet). Its known gaps are below.
+
 S1E01 to S1E03 ship in `examples/series/`, so they also appear as examples on
 the **Series** page. Season 1 is complete. Season 2 is complete: S2E01 to S2E12 and its trailer.
 
@@ -42,6 +47,26 @@ npm run series:render -- docs/series/episodes/glimpse-s1e04.json -o out/s1e04.mp
 ```
 
 Or open **Series → New episode** and paste or upload the file.
+
+## Stickman pilot known gaps
+
+The pilot is the first stickman skit: Ana (a calm SRE) and Bob (a junior
+developer) work out why the site is down. It voices to 1:54 plus the end card,
+and every scene was checked by frames at its beats and by the text check. Not
+yet seen as a rendered video, so the caption timing, the mix of two voices,
+music and comic sound effects, and the motion between the checked frames still
+need a first check render (`--quality check`). Known limits, the biggest first:
+
+- Captions do not name the speaker (the caption code is the vendored kit); the
+  speaker's lit name tag and moving mouth carry who is talking.
+- A freeze-and-label holds the picture but not the voice: the line goes on
+  under the card, so each card sits on the line that names the term.
+- Mouths follow the letters of a line spread over its time, not measured
+  phonemes, so lip sync is close but not exact.
+- Turning round is a quick mirror, feet slide a little on a walk, and a held
+  prop hangs from the hand whatever the pose.
+- The series editor has no live frame preview of a skit; a `check` render and
+  its contact sheet are the fastest look.
 
 ## S1E04 known gaps
 

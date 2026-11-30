@@ -128,7 +128,9 @@ Regenerate these four screenshots with `npm run demo:assets -- --only screens`.
 
 A whole episode (voice, scenes, music, sound effects, thumbnail) renders from one
 JSON file. See [Series episodes](docs/SERIES.md), and the sample Glimpse episodes in
-[docs/series/episodes](docs/series/episodes/README.md).
+[docs/series/episodes](docs/series/episodes/README.md). Stickman skits (a cast of
+stickmen, each with their own voice, poses, faces, props and sets) use the same
+file; see [Stickman skits](docs/SERIES.md#stickman-skits).
 
 ## Themes and scene types
 
