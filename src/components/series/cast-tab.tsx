@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { KokoroVoicePicker } from "@/components/series/voice-picker";
+import { KokoroVoiceField } from "@/components/series/voice-picker";
 import {
   STICK_EXPRESSIONS,
   STICK_POSES,
@@ -133,9 +133,8 @@ export function CastTab({
                   onChange={(e) => update(i, { color: e.target.value })}
                 />
               </div>
-              <div className="col-span-2 grid gap-1.5 sm:col-span-3">
-                <Label htmlFor={`cast-voice-${i}`}>Voice</Label>
-                <KokoroVoicePicker
+              <div className="col-span-2 sm:col-span-3">
+                <KokoroVoiceField
                   id={`cast-voice-${i}`}
                   value={c.voice?.voiceId}
                   episodeVoice={episodeVoice}

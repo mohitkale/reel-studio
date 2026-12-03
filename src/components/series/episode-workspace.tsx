@@ -43,7 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
-import { KokoroVoicePicker } from "@/components/series/voice-picker";
+import { KokoroVoiceField } from "@/components/series/voice-picker";
 import {
   CastTab,
   castOf,
@@ -836,9 +836,8 @@ function EpisodeTab({
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
-        <div className="grid gap-1.5 sm:col-span-2">
-          <Label htmlFor="ep-voice">Voice</Label>
-          <KokoroVoicePicker
+        <div className="sm:col-span-2">
+          <KokoroVoiceField
             id="ep-voice"
             value={
               typeof voice.voiceId === "string" ? voice.voiceId : "af_heart"

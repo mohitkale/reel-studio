@@ -66,10 +66,11 @@ episode from JSON"):
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
 
-   Every voice picker lists the local Kokoro voices by language; its speaker
-   button plays a short sample ("Hi, how are you doing today?"). A sample is
-   made once per voice and cached, and it is the same one the podcast editor
-   plays.
+   Every voice field lists the local Kokoro voices by language. **View all**
+   next to it opens every voice as a table per language: play a sample, then
+   **Use**. A sample is made on this computer the first time it is played
+   (about 2 seconds) and kept, so it then plays at once here and on the
+   **Voices** page, which plays the same sample.
 
 3. The bar above the tabs checks the episode as you type and shows its estimated
    length.

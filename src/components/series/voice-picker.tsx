@@ -1,63 +1,50 @@
 "use client";
 
 /**
- * A Kokoro voice picker with a play button, for the series editor (the episode
- * voice and each cast member). It lists the local Kokoro voices by language and
- * plays the same short sample the podcast editor makes (`/api/voice-preview`,
- * cached per voice), so a voice heard once plays instantly everywhere.
+ * A Kokoro voice field for the series editor (the episode voice and each cast
+ * member): a dropdown of the local voices, and "View all", which opens the voice
+ * gallery as a table per language with a sample to play and "Use" on each row.
+ * Samples come from `/api/voice-preview`: made once per voice and line on this
+ * computer, then played from the cache wherever the same sample is asked for.
  */
 import * as React from "react";
-import { Loader2, Square, Volume2 } from "lucide-react";
-import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import { useVoices } from "@/hooks/voice";
-import { apiPost } from "@/lib/api-client";
-import { kokoroLanguageLabel } from "@/providers/voice/kokoro";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { VoiceGallery } from "@/components/voice/voice-gallery";
+import { GALLERY_VOICES } from "@/providers/voice/voice-catalog";
 
-/** The podcast editor's sample line: the same text hits the same cached sample. */
-export const VOICE_SAMPLE_LINE = "Hi, how are you doing today?";
 const EPISODE = "__episode";
 
-/** Shown while the voice list loads, or if it cannot be read. */
-const FALLBACK = [
-  "af_heart",
-  "af_bella",
-  "am_michael",
-  "am_adam",
-  "bf_emma",
-  "bm_george",
-];
-
-export function KokoroVoicePicker({
+export function KokoroVoiceField({
   id,
+  label = "Voice",
   value,
   onChange,
   episodeVoice,
 }: {
-  id?: string;
+  id: string;
+  label?: string;
   /** A Kokoro voice id, or undefined for "the episode voice" (when offered). */
   value: string | undefined;
   onChange: (voiceId: string | undefined) => void;
-  /** Offer "Episode voice" (for a cast member); its id is what plays. */
+  /** Offer "Episode voice" (for a cast member). */
   episodeVoice?: string;
 }) {
-  const voices = useVoices("kokoro-server", "");
-  const [playing, setPlaying] = React.useState<"loading" | "playing" | null>(
-    null,
-  );
-  const audio = React.useRef<HTMLAudioElement | null>(null);
-  React.useEffect(() => () => audio.current?.pause(), []);
-
+  const [open, setOpen] = React.useState(false);
   const options = React.useMemo<ComboboxOption[]>(() => {
-    const list: ComboboxOption[] = voices.data?.length
-      ? voices.data.map((v) => ({
-          value: v.id,
-          label: v.name && v.name !== v.id ? `${v.name} · ${v.id}` : v.id,
-          group: kokoroLanguageLabel(v.language),
-        }))
-      : FALLBACK.map((v) => ({ value: v, label: v }));
+    const list: ComboboxOption[] = GALLERY_VOICES.map((v) => ({
+      value: v.id,
+      label: `${v.name} · ${v.gender} · ${v.id}`,
+      group: v.languageLabel,
+    }));
     if (value && !list.some((o) => o.value === value))
       list.unshift({ value, label: value });
     if (episodeVoice !== undefined)
@@ -66,71 +53,48 @@ export function KokoroVoicePicker({
         label: `Episode voice (${episodeVoice})`,
       });
     return list;
-  }, [voices.data, value, episodeVoice]);
-
-  const heard = value ?? episodeVoice;
-  async function play() {
-    if (playing === "playing") {
-      audio.current?.pause();
-      setPlaying(null);
-      return;
-    }
-    if (!heard) return;
-    setPlaying("loading");
-    try {
-      const { audioUrl } = await apiPost<{ audioUrl: string }>(
-        "/api/voice-preview",
-        {
-          providerId: "kokoro-server",
-          voiceId: heard,
-          text: VOICE_SAMPLE_LINE,
-        },
-      );
-      audio.current?.pause();
-      const a = new Audio(audioUrl);
-      audio.current = a;
-      a.onended = () => setPlaying(null);
-      await a.play();
-      setPlaying("playing");
-    } catch (e) {
-      setPlaying(null);
-      toast.error("Could not play the voice", {
-        description: (e as Error).message,
-      });
-    }
-  }
+  }, [value, episodeVoice]);
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        <button
+          type="button"
+          className="text-primary text-xs underline-offset-2 hover:underline"
+          onClick={() => setOpen(true)}
+        >
+          View all
+        </button>
+      </div>
       <Combobox
         id={id}
-        className="min-w-0 flex-1"
         value={value ?? (episodeVoice !== undefined ? EPISODE : "")}
         options={options}
         placeholder="Pick a voice"
         searchPlaceholder="Search voices"
         onChange={(v) => onChange(v === EPISODE || !v ? undefined : v)}
       />
-      <Button
-        type="button"
-        size="icon"
-        variant="outline"
-        className="size-9 shrink-0"
-        disabled={!heard || playing === "loading"}
-        aria-label={
-          playing === "playing" ? "Stop the sample" : `Hear ${heard ?? "voice"}`
-        }
-        title={`Hear "${VOICE_SAMPLE_LINE}"`}
-        onClick={play}
-      >
-        {playing === "loading" ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : playing === "playing" ? (
-          <Square className="size-3.5" />
-        ) : (
-          <Volume2 className="size-4" />
-        )}
-      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Choose a voice</DialogTitle>
+            <DialogDescription>
+              Every Kokoro voice on this computer, by language. Play a sample,
+              then press Use. A sample is made the first time you play it and
+              then comes from the cache.
+            </DialogDescription>
+          </DialogHeader>
+          <VoiceGallery
+            grouped
+            selected={value ?? episodeVoice}
+            onPick={(voiceId) => {
+              onChange(voiceId);
+              setOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

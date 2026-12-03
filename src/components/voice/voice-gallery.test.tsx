@@ -97,3 +97,28 @@ it("plays a sample made on this computer", async () => {
   expect(fetchMock.mock.calls[0]![0]).toBe("/api/voice-preview");
   expect(JSON.parse(fetchMock.mock.calls[0]![1].body).voiceId).toBe("af_heart");
 });
+
+it("groups voices into a table per language, marks the one in use and picks one", async () => {
+  const onPick = vi.fn();
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () =>
+    root.render(<VoiceGallery grouped selected="af_heart" onPick={onPick} />),
+  );
+  const sections = [...container.querySelectorAll("section")];
+  expect(sections.map((s) => s.getAttribute("aria-label"))).toContain(
+    "British English",
+  );
+  expect(container.querySelectorAll("tbody tr")).toHaveLength(54);
+  expect(container.querySelectorAll("li")).toHaveLength(0);
+  expect(container.querySelector("tr[aria-current]")?.textContent).toContain(
+    "in use",
+  );
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>("button[aria-label='Use Bella']")!
+      .click(),
+  );
+  expect(onPick).toHaveBeenCalledWith("af_bella");
+});
