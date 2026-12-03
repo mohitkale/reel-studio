@@ -483,6 +483,10 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   -1.4 dBFS peak, no silence over 2 s. Frames from the video at speaker turns and inside each
   freeze-and-label window show the captions, lit name tags, grey frozen set and term cards; the
   contact sheet and thumbnail are as planned.
+- 2026-12-03, voices: the episode and cast voice pickers list all 54 local Kokoro voices by
+  language and play the podcast editor's cached sample (`/api/voice-preview`). Checked in the
+  app. An MCP smoke test over stdio against the running studio listed the `series-stickman`
+  prompt, read `reel://series/stickman-example` and started a plan with a cast.
 - Not yet: a full-quality render of the pilot, any render of the demo, a listen-through of the
   two voices and the comic sound effects, a live writer run of the stickman
   planner, speaker names in captions (needs a kit change), the narration pausing during a
