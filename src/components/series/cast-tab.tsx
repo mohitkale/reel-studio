@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { KokoroVoicePicker } from "@/components/series/voice-picker";
 import {
   STICK_EXPRESSIONS,
   STICK_POSES,
@@ -66,11 +67,12 @@ const idFrom = (name: string, taken: string[]) => {
 export function CastTab({
   draft,
   setDraft,
-  voices,
+  episodeVoice,
 }: {
   draft: Json;
   setDraft: (d: Json) => void;
-  voices: string[];
+  /** The episode's voice, which a character without their own uses. */
+  episodeVoice: string;
 }) {
   const cast = castOf(draft);
   const setCast = (next: CastDraft[]) =>
@@ -93,7 +95,7 @@ export function CastTab({
       {cast.map((c, i) => (
         <Card key={`${c.id}-${i}`}>
           <CardContent className="grid gap-3 p-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-8">
               <div className="grid gap-1.5">
                 <Label htmlFor={`cast-name-${i}`}>Name</Label>
                 <Input
@@ -131,34 +133,20 @@ export function CastTab({
                   onChange={(e) => update(i, { color: e.target.value })}
                 />
               </div>
-              <div className="grid gap-1.5">
+              <div className="col-span-2 grid gap-1.5 sm:col-span-3">
                 <Label htmlFor={`cast-voice-${i}`}>Voice</Label>
-                <NativeSelect
+                <KokoroVoicePicker
                   id={`cast-voice-${i}`}
-                  value={c.voice?.voiceId ?? ""}
-                  onChange={(e) =>
+                  value={c.voice?.voiceId}
+                  episodeVoice={episodeVoice}
+                  onChange={(v) =>
                     update(i, {
-                      voice: e.target.value
-                        ? {
-                            voiceId: e.target.value,
-                            speed: c.voice?.speed ?? 1,
-                          }
+                      voice: v
+                        ? { voiceId: v, speed: c.voice?.speed ?? 1 }
                         : undefined,
                     })
                   }
-                >
-                  <option value="">Episode voice</option>
-                  {[
-                    ...voices,
-                    ...(c.voice && !voices.includes(c.voice.voiceId)
-                      ? [c.voice.voiceId]
-                      : []),
-                  ].map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </NativeSelect>
+                />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={`cast-speed-${i}`}>Speed</Label>

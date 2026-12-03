@@ -62,7 +62,15 @@ episode from JSON"):
      scene's visuals.
    - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
      counters, music moments and an optional cover image.
+   - **Cast** (stickman skits): each character's name, style, colour, voice and
+     speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
+
+   Every voice picker lists the local Kokoro voices by language; its speaker
+   button plays a short sample ("Hi, how are you doing today?"). A sample is
+   made once per voice and cached, and it is the same one the podcast editor
+   plays.
+
 3. The bar above the tabs checks the episode as you type and shows its estimated
    length.
 4. **Save**, then **Render** and pick a quality. The video, its thumbnail and a

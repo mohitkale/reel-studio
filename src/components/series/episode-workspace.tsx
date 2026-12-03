@@ -43,6 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
+import { KokoroVoicePicker } from "@/components/series/voice-picker";
 import {
   CastTab,
   castOf,
@@ -96,14 +97,6 @@ const SFX_TYPES = [
   "alarm",
   "error",
 ] as const;
-const VOICES = [
-  "af_heart",
-  "af_bella",
-  "am_michael",
-  "am_adam",
-  "bf_emma",
-  "bm_george",
-];
 const STAGES: Record<string, string> = {
   voice: "Voicing the narration",
   score: "Scoring music and sound",
@@ -842,27 +835,16 @@ function EpisodeTab({
           />
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-4">
-        <div className="grid gap-1.5">
+      <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid gap-1.5 sm:col-span-2">
           <Label htmlFor="ep-voice">Voice</Label>
-          <NativeSelect
+          <KokoroVoicePicker
             id="ep-voice"
             value={
               typeof voice.voiceId === "string" ? voice.voiceId : "af_heart"
             }
-            onChange={(e) => setVoice({ voiceId: e.target.value })}
-          >
-            {[
-              ...new Set([
-                ...VOICES,
-                typeof voice.voiceId === "string" ? voice.voiceId : "af_heart",
-              ]),
-            ].map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
+            onChange={(v) => setVoice({ voiceId: v ?? "af_heart" })}
+          />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="ep-speed">Speed</Label>
@@ -1471,7 +1453,11 @@ export function EpisodeWorkspace({
             <CastTab
               draft={d}
               setDraft={(next) => setDraft(next as Draft)}
-              voices={VOICES}
+              episodeVoice={
+                isObject(d.voice) && typeof d.voice.voiceId === "string"
+                  ? d.voice.voiceId
+                  : "af_heart"
+              }
             />
           ) : (
             <p className="text-muted-foreground text-sm">

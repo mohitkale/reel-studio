@@ -27,7 +27,7 @@ it("adds a character and turns the episode into a stickman skit", () => {
     <CastTab
       draft={{ series: "glimpse", scenes: [] }}
       setDraft={setDraft}
-      voices={["af_heart"]}
+      episodeVoice="af_heart"
     />,
   );
   const add = [...div.querySelectorAll("button")].find((b) =>
