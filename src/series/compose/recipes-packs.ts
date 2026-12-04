@@ -1095,6 +1095,132 @@ function verse(r: Of<"verse">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- POV ----------
+
+function pov(r: Of<"pov">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const n = r.beats.length;
+  const beat = beats(n + (r.twist ? 1 : 0), ctx).map(
+    (b, i) => (i < n ? r.beats[i]!.at : r.twist?.at) ?? b,
+  );
+  // the twist has a line of its own when there is one, else it lands at the end of the last
+  const twistAt: Anchor =
+    r.twist?.at ??
+    (ctx.lines && ctx.lines <= n
+      ? { line: ctx.lines - 1, at: "end" as const, offset: -0.6 }
+      : beat[n]!);
+  const els: PlacedElement[] = [];
+  const add = (e: Record<string, unknown>, when: Anchor, out?: Anchor) =>
+    els.push({
+      ...timed(e as PlacedElement, when, when, ctx),
+      ...(out !== undefined ? { out } : {}),
+    } as PlacedElement);
+  // the situation, top: a POV tag and the line in bold sans, like the meme
+  const left = B.wide;
+  const x = left ? B.l : B.cx;
+  const anchor = left ? {} : { anchor: "center" };
+  const w = left ? Math.round(B.w * 0.8) : B.w;
+  const size = Math.min(
+    B.wide ? 66 : 54,
+    Math.max(28, Math.floor((w * 2.1) / (r.pov.length * EM.sans))),
+  );
+  const povLines = wrapLines(r.pov, w, size, EM.sans);
+  add(
+    {
+      type: "badge",
+      text: "POV",
+      color: "gold",
+      size: B.wide ? 30 : 26,
+      x,
+      y: B.t + 10,
+      ...anchor,
+    },
+    at,
+  );
+  add(
+    {
+      type: "text",
+      text: r.pov,
+      font: "sans",
+      size,
+      x,
+      y: B.t + (B.wide ? 70 : 62),
+      w,
+      align: left ? "left" : "center",
+      color: "paper",
+      ...anchor,
+    },
+    at,
+  );
+  // the beats, one at a time in the middle
+  const top = B.t + (B.wide ? 70 : 62) + povLines * size * 1.2 + 30;
+  const room = B.b - top - 20;
+  const emo = Math.round(Math.min(room * 0.45, B.wide ? 230 : 200));
+  r.beats.forEach((b, i) => {
+    const next = i < n - 1 ? beat[i + 1]! : r.twist ? twistAt : undefined;
+    const ts = Math.min(
+      B.wide ? 84 : 60,
+      Math.max(30, Math.floor((B.w * 0.9 * 2) / (b.text.length * EM.bebas))),
+    );
+    const lines = wrapLines(b.text.toUpperCase(), B.w * 0.9, ts, EM.bebas);
+    // an emoji's line box is taller than its glyph
+    const block = (b.emoji ? emo * 1.35 : 0) + lines * ts * 1.05;
+    const y0 = top + Math.max(0, (room - block) / 2);
+    if (b.emoji)
+      add(
+        {
+          type: "text",
+          text: b.emoji,
+          font: "sans",
+          size: emo,
+          x: B.cx,
+          y: Math.round(y0),
+          anchor: "center",
+          align: "center",
+          enter: "pop",
+        },
+        beat[i]!,
+        next,
+      );
+    add(
+      {
+        type: "text",
+        text: b.text.toUpperCase(),
+        size: ts,
+        x: B.cx,
+        y: Math.round(y0 + (b.emoji ? emo * 1.35 : 0)),
+        w: Math.round(B.w * 0.9),
+        anchor: "center",
+        align: "center",
+        color: "paper",
+        enter: "rise",
+      },
+      beat[i]!,
+      next,
+    );
+  });
+  if (r.twist) {
+    const ts = Math.min(
+      B.wide ? 150 : 96,
+      Math.floor((B.w * 0.9) / (r.twist.text.length * EM.bebas)),
+    );
+    add(
+      {
+        type: "slam",
+        text: r.twist.text.toUpperCase(),
+        size: Math.max(40, ts),
+        w: Math.round(B.w * 0.95),
+        x: B.cx,
+        y: Math.round(top + room / 2 - ts / 2),
+        anchor: "center",
+        color: "alarm",
+      },
+      twistAt,
+    );
+  }
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -1109,6 +1235,7 @@ const PACKS: {
   dateline,
   chronicle,
   verse,
+  pov,
 };
 
 /** A pack recipe's elements for this frame. */

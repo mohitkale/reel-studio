@@ -296,6 +296,7 @@ export const PACK_RECIPES = [
   "dateline",
   "chronicle",
   "verse",
+  "pov",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -793,6 +794,25 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     /** A breathing guide under the quote. */
     breathe: z.boolean().optional(),
     pace: z.number().min(0.05).max(5).optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("pov"),
+    /** The situation, after "POV:" ("you push to main at 5 pm on a Friday"). */
+    pov: z.string().min(1).max(90),
+    /** 1 to 5 beats, each a big emoji and a short line, one after another on the lines. */
+    beats: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(60),
+          emoji: z.string().min(1).max(8).optional(),
+          at: partAt,
+        }),
+      )
+      .min(1)
+      .max(5),
+    /** The punchline, slammed in at the end (default: on the last line's end). */
+    twist: z.object({ text: z.string().min(1).max(40), at: partAt }).optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;

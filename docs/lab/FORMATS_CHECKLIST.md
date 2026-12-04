@@ -308,8 +308,14 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       `calm-demo` (9:16, a spoken scene and three held music-only scenes) drafted in 9:16
       and 16:9; `glimpse-elements-demo-3` s04; format `calm`, prompt `series-calm`; text
       check clean; `packs.test.ts`.
-- [ ] **M6.10 Before/after, versus, myth vs fact, POV** (S, on top of M5.2). Packaged as
+- [x] **M6.10 Before/after, versus, myth vs fact, POV** (S, on top of M5.2). Packaged as
       formats with examples.
+      Evidence (2026-12-05): formats `versus`, `before-after`, `myth-fact` and `pov` (prompts
+      `series-versus`, `series-before-after`, `series-myth-fact`, `series-pov`), each with a
+      two-scene example and thumbnail; the new `pov` recipe (a POV tag and the situation,
+      beats one at a time with an emoji, a slammed twist). Drafted: versus in 16:9 and 9:16,
+      before-after and myth-fact in 9:16, pov in 9:16 and 16:9; text check clean;
+      `packs.test.ts`.
 
 ### M7: Stickman, round two
 

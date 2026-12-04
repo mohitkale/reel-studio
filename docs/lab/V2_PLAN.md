@@ -615,3 +615,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-05, M6.9 calm: `verse` and `breathe` elements, the `calm` set (aurora, rain,
   stars, waves), the `verse` recipe and a scene `hold` for long music-only scenes;
   `calm-demo`.
+- 2026-12-05, M6.10 quick formats: `versus`, `before-after`, `myth-fact` and `pov` formats
+  with examples, and the `pov` recipe.

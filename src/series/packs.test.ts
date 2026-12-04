@@ -491,3 +491,48 @@ describe("format packs: motivation and calm", () => {
     );
   });
 });
+
+describe("format packs: POV and the comparison formats", () => {
+  const r = recipeSchema.parse({
+    type: "recipe",
+    recipe: "pov",
+    pov: "you push to main at 5 pm on a Friday",
+    beats: [
+      { text: "Tests pass", emoji: "✅" },
+      { text: "Bag packed", emoji: "🎒" },
+    ],
+    twist: { text: "On call: you" },
+  });
+
+  it("shows the situation, then one beat at a time and the twist on its own line", () => {
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(r, { id: "s01", lines: 3 }, 0, aspect);
+      inside(els, aspect);
+      expect(els[0]).toMatchObject({ type: "badge", text: "POV" });
+      const beatsIn = els
+        .filter((e) => e.type === "text" && e.color === "paper")
+        .slice(1);
+      // each beat leaves when the next comes in
+      expect(beatsIn.map((e) => [e.in, e.out])).toEqual([
+        [{ line: 0 }, { line: 1 }],
+        [{ line: 1 }, { line: 2 }],
+      ]);
+      expect(els.at(-1)).toMatchObject({ type: "slam", in: { line: 2 } });
+    }
+  });
+
+  it("packages versus, before-after, myth-fact and pov as formats with prompts and examples", () => {
+    for (const id of ["versus", "before-after", "myth-fact", "pov"]) {
+      const f = findSeriesFormat(id)!;
+      expect(f.prompt).toBe(`series-${id}`);
+      expect(f.guide).toBeTruthy();
+      const ep = load(`examples/series/${f.examples[0]!.id}.json`);
+      const used = ep.scenes.flatMap((s) =>
+        (s.compose?.elements ?? []).map((e) =>
+          e.type === "recipe" ? e.recipe : e.type,
+        ),
+      );
+      expect(used).toContain(id);
+    }
+  });
+});

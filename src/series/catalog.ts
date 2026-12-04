@@ -311,6 +311,66 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'Each scene is one "verse" recipe on the set { "type": "calm", "kind": "aurora" | "rain" | "stars" | "waves" }, a different kind from scene to scene. Write your own short lines (never quote real people unless the user gives the quote and its author): a soft voice reads one or two lines and the verse is those lines, each word as it is said (leave "text" out); for music only, give no lines, put the words in "text" and give the scene a "hold" (seconds it lasts, up to an hour for a long calm video). "breathe": true adds a breathing guide. Set the voice speed near 0.88, a low "bpm" (60 to 72) and each scene\'s "mood" level 0 with a "warm" progression; list the scenes in "noCaps" when the verse already shows the words.',
   },
   {
+    id: "versus",
+    name: "Versus",
+    description:
+      "Two things side by side, one scene each matchup: their names, a line under each and up to three points, VS between them, and a verdict at the end.",
+    family: "explainer",
+    aspects: ["16:9", "9:16", "1:1"],
+    minutes: 1,
+    examples: [{ id: "versus-demo", thumb: { scene: "s01", at: 8 } }],
+    prompt: "series-versus",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe versus"],
+    guide:
+      'Each scene is one "versus" recipe: "left" and "right" each with a "title" (one or two words), a "sub" and up to three short "points" (two in 9:16), an "icon" each, and a short "verdict". Write three lines a scene: the left side, the right side, the verdict. Keep it fair: the same kind of points on both sides.',
+  },
+  {
+    id: "before-after",
+    name: "Before and after",
+    description:
+      "A change in two beats: what it was like before, an arrow, and what it is like after, with a title over both.",
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "before-after-demo", thumb: { scene: "s01", at: 6 } }],
+    prompt: "series-before-after",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe before-after"],
+    guide:
+      'Each scene is one "before-after" recipe: a short "title" and "before" and "after", each with a "title" (a number or two or three words), a "sub" and an "icon". Write two lines a scene: before, then after; the after is the payoff, so make it concrete (a number, a time, a result).',
+  },
+  {
+    id: "myth-fact",
+    name: "Myth or fact",
+    description:
+      "A common belief, then the truth: the myth in its own colour, then the fact under it while the myth dims.",
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "myth-fact-demo", thumb: { scene: "s01", at: 5 } }],
+    prompt: "series-myth-fact",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe myth-fact"],
+    guide:
+      'Each scene is one "myth-fact" recipe: the "myth" (what people believe, one sentence) and the "fact" (what is true, one or two short sentences). Write two lines a scene: the myth, then the fact. Only facts you are sure of, said plainly; no scare words.',
+  },
+  {
+    id: "pov",
+    name: "POV",
+    description:
+      '"POV: you are ...": the situation at the top like the meme, then beats one at a time (a big emoji and a short line), and a punchline slammed in at the end.',
+    family: "showcase",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "pov-demo", thumb: { scene: "s01", at: 6 } }],
+    prompt: "series-pov",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe pov"],
+    guide:
+      'Each scene is one "pov" recipe: "pov" (the situation after "POV:", in lower case, "you are the office printer"), 1 to 5 "beats" ({ text, emoji }) and an optional "twist" ({ text }, a few words). Write one line per beat and one for the twist, starting with "Point of view: ..." so the voice reads it naturally. Keep it kind: laugh at situations, never at people.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

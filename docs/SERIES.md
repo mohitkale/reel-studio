@@ -1063,6 +1063,32 @@ and two quiet held scenes.
   scenes in `noCaps` when the verse already shows the words. Scene s04 of
   `glimpse-elements-demo-3` shows a verse and a breathing guide.
 
+### Versus, before and after, myth or fact, POV
+
+Four quick formats on the scene recipes, each with its own example and prompt:
+`versus-demo` (16:9), `before-after-demo`, `myth-fact-demo` and `pov-demo`
+(9:16). The first three use the `versus`, `before-after` and `myth-fact`
+recipes (see Scene recipes); in 9:16 keep a versus side to two points.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "pov",
+  "pov": "you push to main at 5 pm on a Friday",
+  "beats": [
+    { "text": "Tests pass", "emoji": "✅" },
+    { "text": "Phone buzzes", "emoji": "📳" }
+  ],
+  "twist": { "text": "On call: you" }
+}
+```
+
+- **`pov`** puts a POV tag and the situation at the top, then shows 1 to 5
+  `beats` one at a time (a big `emoji` and a short line), each leaving when the
+  next comes in, on the lines in order (or their `at`). A `twist` is slammed in on
+  its own line after the beats (or at the end of the last line when there is
+  none).
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a
