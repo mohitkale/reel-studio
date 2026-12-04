@@ -369,8 +369,17 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       planner vocabulary and rules and the `series-stickman` prompt know them.
       `stickman-two-demo` s07 drafted at 11 moments; text check clean; `skit-plus.test.ts`
       checks the vocabulary, loading, the record-scratch card and the demo.
-- [ ] **M7.6 Phoneme lip sync** from the voice (Kokoro phonemes and timings) instead of
+- [x] **M7.6 Phoneme lip sync** from the voice (Kokoro phonemes and timings) instead of
       letters.
+      Evidence (2026-12-05): `episode.lipSync: "phonemes"` (opt-in; letters stay the default,
+      so existing projects and audio keys do not change). Voicing gives each line a mouth
+      track (`vis`, 24 shapes a second) from the phonemes Kokoro reads, spread over the take's
+      voiced time and resting in its pauses (`src/series/visemes.ts`); the skit add-on hands
+      the rig that track in place of the text. Kokoro has no phoneme durations, so the take's
+      own pauses set the timing. A real Kokoro voicing of `stickman-two-demo` s07 traced the
+      rendered mouth every 1/12 s against its track (an "oo" at 0.67 s, rest in the pause at
+      0.92 s). Dashboard: Episode, **Lip sync**; planner vocabulary and `series-stickman`
+      prompt; a format's lip sync carries over to planned episodes. `visemes.test.ts`.
 - [ ] **M7.7 Cast library**: characters saved once (style, colour, voice, notes) and reused
       across episodes and series.
 

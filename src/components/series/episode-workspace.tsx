@@ -1186,6 +1186,21 @@ function EpisodeTab({
             <option value="box">On a dark box (light sets)</option>
           </NativeSelect>
         </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-lipsync">Lip sync</Label>
+          <NativeSelect
+            id="ep-lipsync"
+            value={ep.lipSync === "phonemes" ? "phonemes" : "letters"}
+            onChange={(e) =>
+              setEp({
+                lipSync: e.target.value === "phonemes" ? "phonemes" : undefined,
+              })
+            }
+          >
+            <option value="letters">From the letters</option>
+            <option value="phonemes">From the voice (phonemes)</option>
+          </NativeSelect>
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
         <div className="sm:col-span-2">

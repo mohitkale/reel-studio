@@ -20,7 +20,7 @@ import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import { writeSeriesProject } from "@/series/project";
 import { monoWav, voiceEpisode } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
-import { seriesSynth } from "@/library/series-voice";
+import { seriesPhonemes, seriesSynth } from "@/library/series-voice";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
 /**
@@ -152,6 +152,7 @@ export async function buildSeriesEpisode(
         const own = seriesSynth(v.voiceId, v.speed);
         return counted(async (text) => (await own)(text));
       },
+      phonemes: seriesPhonemes,
     });
     timeline = voiced.timeline;
     // Kept with the project, so episodes that share a folder do not overwrite each other.

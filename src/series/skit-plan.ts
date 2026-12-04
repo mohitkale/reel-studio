@@ -64,6 +64,7 @@ export function skitVocabulary(): string {
     `- sets (set.type): ${[...STICK_SETS, ...SKIT_SETS].join(", ")}`,
     `- look: auto (whoever talks; the default), viewer, left, right, or a cast id`,
     `- two-character actions ("actions": [{ "at", "type", "who", "with" }]): ${SKIT_ACTIONS.join(", ")} (hand-over takes "item"; push can "fall"; they last "until" or "dur")`,
+    `- lip sync: "episode": { "lipSync": "phonemes" } moves the mouths from the voice's phonemes (the default reads the letters)`,
     `- meme reactions ("reactions": [{ "at", "type", "who" }]): ${SKIT_REACTIONS.join(", ")} (record-scratch takes "text"; each lasts "dur")`,
     `- comic sound effects: boing, thud, scratch (a freeze), slip, alarm, error`,
   ].join("\n");

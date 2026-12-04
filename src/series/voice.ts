@@ -19,6 +19,7 @@ import path from "node:path";
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
 import { scenePauses } from "./skit-pause";
+import { visemeTrack } from "./visemes";
 
 export const SERIES_VOICE_RATE = 24000;
 const LEAD = 0.5;
@@ -258,6 +259,8 @@ export async function voiceEpisode(
     flow?: (sceneId: string) => boolean;
     /** The synthesiser for a cast member's own voice (lines with `who`); default: `tts`. */
     ttsFor?: (voice: { voiceId: string; speed: number }) => Synthesize;
+    /** The phonemes Kokoro reads for a text: with `lipSync: "phonemes"`, each line gets a mouth track. */
+    phonemes?: (text: string) => Promise<string>;
   } = {},
 ): Promise<SeriesVoiceResult> {
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -282,6 +285,16 @@ export async function voiceEpisode(
       synths.set(key, options.ttsFor!(voices.get(line.who!)!));
     return synths.get(key)!;
   };
+  const phonemes =
+    episode.episode.lipSync === "phonemes" ? options.phonemes : undefined;
+  /** A line's mouth track over [a, b] of its take, when lip sync reads phonemes. */
+  const track = async (
+    line: { text: string; say?: string },
+    take: Float32Array,
+    a: number,
+    b: number,
+  ) =>
+    phonemes ? { vis: visemeTrack(await phonemes(say(line)), take, a, b) } : {};
   let t = 0;
   for (const scene of episode.scenes) {
     const s0 = t;
@@ -320,12 +333,14 @@ export async function voiceEpisode(
         line: SeriesScene["lines"][number],
         a: number,
         b: number,
+        vis: { vis?: string } = {},
       ) => ({
         n,
         text: line.text,
         ...(line.who ? { who: line.who } : {}),
         start: r3(a),
         end: r3(b),
+        ...vis,
       });
       if (flow) {
         const take = await speak(run.map(([, l]) => say(l)).join(" "));
@@ -335,11 +350,19 @@ export async function voiceEpisode(
           solo.push((await speak(say(line))).length / SERIES_VOICE_RATE);
         const bounds = lineBounds(take, solo);
         let start = 0;
-        run.forEach(([n, line], k) => {
+        for (const [k, [n, line]] of run.entries()) {
           const end = k < bounds.length ? bounds[k]![0] : d;
-          lines.push(entry(n, line, cur + start, cur + end));
+          lines.push(
+            entry(
+              n,
+              line,
+              cur + start,
+              cur + end,
+              await track(line, take, start, end),
+            ),
+          );
           if (k < bounds.length) start = bounds[k]![1];
-        });
+        }
         clips.push([cur, take]);
         cur += d;
       } else {
@@ -348,7 +371,9 @@ export async function voiceEpisode(
           const take = await speak(say(line));
           const d = take.length / SERIES_VOICE_RATE;
           clips.push([cur, take]);
-          lines.push(entry(n, line, cur, cur + d));
+          lines.push(
+            entry(n, line, cur, cur + d, await track(line, take, 0, d)),
+          );
           cur += d + (k < run.length - 1 ? gap : 0);
         }
       }

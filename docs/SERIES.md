@@ -236,6 +236,12 @@ Episode fields:
   share a phrase's time by characters, as word anchors do. On the dashboard:
   Episode, **Captions** and **Speaker names**. Captions stay in the frame's caption band (9:16 and
   1:1 included).
+- **`lipSync`** (optional) sets how a skit's mouths move: `"letters"` (the
+  default) reads them from the line's text; `"phonemes"` reads them from the
+  phonemes Kokoro speaks and the take's own pauses, so the lips close on m, b
+  and p and rest where the voice does. It needs the voice: renders and voiced
+  previews use it, draft frames still read the letters. On the dashboard:
+  Episode, **Lip sync**.
 - **`hud`** holds up to four counters at the top right, each label up to 28
   characters. Each key is
   `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count

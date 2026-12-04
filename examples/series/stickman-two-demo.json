@@ -8,7 +8,8 @@
     "captions": {
       "style": "comic",
       "speakers": true
-    }
+    },
+    "lipSync": "phonemes"
   },
   "voice": {
     "voiceId": "af_heart",

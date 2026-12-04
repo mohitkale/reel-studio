@@ -26,6 +26,12 @@ type KokoroGenerate = (
 let kokoro:
   Promise<{ generate: KokoroGenerate; precision: string }> | undefined;
 
+/** The phonemes Kokoro reads for a text (for phoneme lip sync), as the voice phonemizes it. */
+export async function seriesPhonemes(text: string): Promise<string> {
+  const { phonemize } = await import("phonemizer");
+  return phonemesOf(text, async (t) => (await phonemize(t, "en-us")).join(" "));
+}
+
 /** The series voice: Kokoro phonemized and batched the way kokoro_onnx does, cached per text. */
 export async function seriesSynth(
   voiceId: string,

@@ -202,6 +202,12 @@ export const episodeSchema = z
             .optional(),
         })
         .optional(),
+      /**
+       * How a skit's mouths move: "letters" (the default: read from the line's text) or
+       * "phonemes" (from the phonemes the voice reads and the take's own pauses; renders and
+       * voiced previews).
+       */
+      lipSync: z.enum(["letters", "phonemes"]).optional(),
       /** Per-scene background glow colours: [colour, colour, opacity]. */
       glows: z
         .record(
@@ -325,6 +331,8 @@ export const timelineSchema = z.object({
           who: z.string().optional(),
           start: z.number().min(0),
           end: z.number().min(0),
+          /** The line's mouth shapes from its phonemes, 24 a second (`lipSync: "phonemes"`). */
+          vis: z.string().optional(),
         }),
       ),
     }),

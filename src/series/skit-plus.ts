@@ -38,6 +38,7 @@ export function skitUsesPlus(skit: Skit): boolean {
 
 /** Whether an episode loads the skit add-on. */
 export function episodeUsesSkitPlus(episode: SeriesEpisode): boolean {
+  const phonemes = episode.episode.lipSync === "phonemes";
   return episode.scenes.some((s) => {
     const set = s.compose?.set;
     if (
@@ -47,7 +48,7 @@ export function episodeUsesSkitPlus(episode: SeriesEpisode): boolean {
     )
       return true;
     return (s.compose?.elements ?? []).some(
-      (e) => e.type === "skit" && skitUsesPlus(e),
+      (e) => e.type === "skit" && (phonemes || skitUsesPlus(e)),
     );
   });
 }

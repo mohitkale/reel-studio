@@ -530,7 +530,19 @@
         }
       });
 
-      const draw = base.setup(node, d, c);
+      // phoneme lip sync: a line's mouth track stands in for its text, which the rig reads mouths from
+      const TL = window.TIMELINE && window.TIMELINE.scenes;
+      const tls = TL && TL.find((s) => s.id === c.p.slice(0, -1));
+      const c2 =
+        tls && tls.lines.some((l) => l.vis)
+          ? Object.assign({}, c, {
+              lines: c.lines.map((l) => {
+                const v = tls.lines[l.n] && tls.lines[l.n].vis;
+                return v ? Object.assign({}, l, { text: v }) : l;
+              }),
+            })
+          : c;
+      const draw = base.setup(node, d, c2);
 
       // ---------- what the rig cannot draw: overlays and the arm reaches ----------
       const svg = node.querySelector("svg");

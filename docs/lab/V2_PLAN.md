@@ -640,3 +640,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   launch and money-rain effects, in the skit add-on.
 - 2026-12-05, M7.5 meme reactions: big-eyes, sweat, record-scratch, shake and speed-lines
   on a skit, with a dashboard Reaction picker.
+- 2026-12-05, M7.6 phoneme lip sync: an opt-in `lipSync: "phonemes"` gives each voiced line a
+  mouth track from Kokoro's phonemes and the take's pauses.

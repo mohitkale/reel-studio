@@ -345,6 +345,7 @@ export function episodeFromScript(input: {
       ...(base.episode.aspect ? { aspect: base.episode.aspect } : {}),
       ...(base.episode.rotate ? { rotate: base.episode.rotate } : {}),
       ...(base.episode.captions ? { captions: base.episode.captions } : {}),
+      ...(base.episode.lipSync ? { lipSync: base.episode.lipSync } : {}),
     },
     ...(base.cast?.length ? { cast: base.cast } : {}),
     voice: base.voice,

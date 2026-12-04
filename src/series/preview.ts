@@ -87,6 +87,7 @@ export function sceneEpisode(
       mark: episode.episode.mark,
       noCaps: [],
       hud: [],
+      ...(episode.episode.lipSync ? { lipSync: episode.episode.lipSync } : {}),
     },
     score: {
       ...episode.score,
@@ -118,6 +119,8 @@ export function sceneAudioKey(
     ...(scenePauses(scene).size
       ? { pauses: [...scenePauses(scene).entries()] }
       : {}),
+    // phoneme mouths are part of the voiced timing (left out by default)
+    ...(episode.episode.lipSync === "phonemes" ? { lipSync: "phonemes" } : {}),
     flow: scene.data.flow,
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,

@@ -37,7 +37,7 @@ import {
   seriesMediaUrl,
   type SeriesIssue,
 } from "@/library/series-episodes";
-import { seriesSynth } from "@/library/series-voice";
+import { seriesPhonemes, seriesSynth } from "@/library/series-voice";
 
 type SceneTiming = SeriesTimeline["scenes"][number];
 
@@ -162,6 +162,7 @@ async function voiceScene(
         const own = seriesSynth(v.voiceId, v.speed);
         return async (text) => (await own)(text);
       },
+      phonemes: seriesPhonemes,
     });
     const voicePath = path.join(tmp, "voice.wav");
     await fs.writeFile(voicePath, monoWav(voiced.voice));
