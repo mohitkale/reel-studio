@@ -17,9 +17,11 @@ import path from "node:path";
 import { mixEpisode, scoreEpisode } from "@/series/score";
 import {
   draftSceneTiming,
+  previewFrameTimes,
   sceneAudioKey,
   sceneEpisode,
   scenePreviewPage,
+  type PreviewAnchor,
 } from "@/series/preview";
 import {
   episodeSchema,
@@ -306,4 +308,69 @@ export async function seriesPreviewPage(
     timing,
     kit: "/api/series-preview/kit",
   });
+}
+
+export interface SeriesPreviewFrames {
+  scene: string;
+  /** "voiced": the scene's real timing; "draft": timing estimated from its words. */
+  timing: "voiced" | "draft";
+  dur: number;
+  frames: Array<{ t: number; label: string; jpeg: string }>;
+}
+
+/**
+ * Frames of one previewed scene at the given moments (default: the middle of
+ * each line), taken from the scene's preview page in a headless Chrome. For an
+ * agent that cannot watch the player: the same frames the render will capture.
+ */
+export async function seriesPreviewFrames(input: {
+  id: string;
+  sceneId: string;
+  at?: PreviewAnchor[];
+  /** This studio's origin, which the headless page loads the scene from. */
+  origin: string;
+}): Promise<SeriesPreviewFrames> {
+  const { id, sceneId } = input;
+  const episode = await readDraft(id);
+  const scene = episode.scenes.find((s) => s.id === sceneId);
+  if (!scene) throw new ProviderError(`No scene ${sceneId}`, 404);
+  const voiced = await readyTiming(id, sceneAudioKey(episode, scene));
+  const timing = voiced ?? draftSceneTiming(scene);
+  const moments = previewFrameTimes(timing, input.at);
+  const { default: puppeteer } = await import("puppeteer");
+  const browser = await puppeteer.launch({
+    executablePath:
+      process.env.REEL_VERIFY_CHROME || (await puppeteer.executablePath()),
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 960, height: 540 });
+    await page.goto(
+      `${input.origin}/api/series-episodes/${id}/preview/${sceneId}`,
+      { waitUntil: "load" },
+    );
+    await page.waitForFunction(
+      () => Boolean((window as { PREVIEW?: unknown }).PREVIEW),
+      { timeout: 15_000 },
+    );
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const frames: SeriesPreviewFrames["frames"] = [];
+    for (const m of moments) {
+      await page.evaluate((t) => {
+        (window as { PREVIEW?: { seek(t: number): void } }).PREVIEW!.seek(t);
+      }, m.t);
+      await new Promise((r) => setTimeout(r, 60));
+      const shot = await page.screenshot({ type: "jpeg", quality: 72 });
+      frames.push({ ...m, jpeg: Buffer.from(shot).toString("base64") });
+    }
+    return {
+      scene: sceneId,
+      timing: voiced ? "voiced" : "draft",
+      dur: timing.dur,
+      frames,
+    };
+  } finally {
+    await browser.close();
+  }
 }

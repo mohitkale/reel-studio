@@ -79,11 +79,12 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers five short series tools", () => {
+it("registers six short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "get_series_episode",
     "plan_series_episode",
+    "preview_series_episode",
     "render_series_episode",
     "save_series_episode",
     "set_series_cover",
@@ -281,4 +282,79 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
   expect(skit).toContain("facepalm");
   expect(skit).toContain("server-room");
   expect(skit).toContain("reel://series/stickman-example");
+});
+
+it("previews a scene before rendering: refreshes the preview, waits for its voice, returns frames", async () => {
+  const scenes = (state: string) => [
+    { id: "s00", slug: "title", state: "ready", dur: 1.6 },
+    { id: "s01", slug: "cold-open", state, dur: 16.7 },
+  ];
+  mocks.get
+    .mockResolvedValueOnce({ episode: { json: { saved: true } } })
+    .mockResolvedValueOnce({
+      ok: true,
+      issues: [],
+      busy: false,
+      scenes: scenes("ready"),
+    });
+  mocks.post
+    .mockResolvedValueOnce({
+      ok: true,
+      issues: [],
+      busy: true,
+      scenes: scenes("voicing"),
+    })
+    .mockResolvedValueOnce({
+      scene: "s01",
+      timing: "voiced",
+      dur: 16.7,
+      frames: [
+        { t: 2.1, label: 'line 0, "down"', jpeg: "AAAA" },
+        { t: 9.5, label: "line 3", jpeg: "BBBB" },
+      ],
+    });
+  const r = await tools()
+    .get("preview_series_episode")!
+    .run({
+      id: "ep_abcdefghij",
+      sceneId: "s01",
+      at: [{ line: 0, word: "down" }, { line: 3 }],
+      wait: true,
+      waitSeconds: 10,
+    });
+  // the saved episode is previewed, focused on the scene
+  expect(mocks.post.mock.calls[0]).toEqual([
+    "/api/series-episodes/ep_abcdefghij/preview",
+    { episode: { saved: true }, focus: "s01" },
+  ]);
+  expect(mocks.post.mock.calls[1]).toEqual([
+    "/api/series-episodes/ep_abcdefghij/preview/s01/frames",
+    { at: [{ line: 0, word: "down" }, { line: 3 }] },
+  ]);
+  const data = JSON.parse(r.content[0]!.text!) as Record<string, unknown>;
+  expect(data.timing).toMatch(/^voiced/);
+  expect(data.scenes).toEqual([
+    "s00 title: voiced 1.6s",
+    "s01 cold-open: voiced 16.7s",
+  ]);
+  expect(
+    r.content.filter((c) => c.type === "image").map((c) => c.data),
+  ).toEqual(["AAAA", "BBBB"]);
+});
+
+it("previews a draft without saving it and reports its issues", async () => {
+  mocks.post.mockResolvedValueOnce({
+    ok: false,
+    issues: [{ path: "scenes.0.id", message: "bad id" }],
+    busy: false,
+    scenes: [],
+  });
+  const r = await tools()
+    .get("preview_series_episode")!
+    .run({ id: "ep_abcdefghij", episode: { scenes: [] } });
+  expect(mocks.get).not.toHaveBeenCalled();
+  expect(JSON.parse(r.content[0]!.text!)).toMatchObject({
+    ok: false,
+    issues: [{ path: "scenes.0.id" }],
+  });
 });

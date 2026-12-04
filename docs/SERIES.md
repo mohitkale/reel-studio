@@ -96,13 +96,14 @@ episode from JSON"):
 
 **Claude, over MCP.** The default toolset has these tools:
 
-| Tool                    | What it does                                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `get_series_episode`    | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                   |
-| `save_series_episode`   | Create or replace an episode, or start from an example. `checkOnly` validates without saving                        |
-| `set_series_cover`      | Set or clear the cover image from a file on this computer                                                           |
-| `render_series_episode` | Start a render. With `jobId`: its progress, then its links and the contact sheet image to review. `cancel` stops it |
-| `plan_series_episode`   | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit               |
+| Tool                     | What it does                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                         |
+| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                              |
+| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                 |
+| `render_series_episode`  | Start a render. With `jobId`: its progress, then its links and the contact sheet image to review. `cancel` stops it       |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit                     |
+| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes) |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`

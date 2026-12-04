@@ -10,6 +10,7 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { skitVocabulary } from "@/series/skit-plan";
 import {
@@ -144,6 +145,26 @@ interface PlanResult {
   episode?: EpisodeDetail;
 }
 
+interface PreviewView {
+  ok: boolean;
+  issues: unknown[];
+  busy: boolean;
+  scenes: Array<{
+    id: string;
+    slug: string;
+    state: string;
+    dur: number;
+    error?: string;
+  }>;
+}
+
+interface PreviewFrames {
+  scene: string;
+  timing: "voiced" | "draft";
+  dur: number;
+  frames: Array<{ t: number; label: string; jpeg: string }>;
+}
+
 /** What to do next with a plan, in one line for the agent. */
 function nextStep(id: string, plan: PlanView | undefined): string {
   if (!plan) return "";
@@ -163,7 +184,8 @@ export const SERIES_INSTRUCTIONS =
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
-  "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one.";
+  "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
+  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background.";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -370,6 +392,101 @@ export function registerSeriesTools(server: McpServer): void {
   );
 
   server.registerTool(
+    "preview_series_episode",
+    {
+      description:
+        "Preview a series episode before rendering, in seconds instead of minutes. Starts (or refreshes) the editor's scene-by-scene preview of the saved episode, or of `episode` (a draft JSON, not saved), and voices its scenes in the background, sceneId first. Returns each scene's state (draft: timing estimated from its words; ready: voiced) and length. With sceneId: frames of that scene at `at` (seconds or { line, word } anchors, at most 8; a line or word is shown 0.5 s after it starts so its cues have played in, unless you give offset; default the middle of each line), the frames the render will capture. wait=true first waits (up to waitSeconds, default 90) until that scene is voiced so its timing is real. The user can watch it with sound in the editor's Preview.",
+      inputSchema: {
+        id: episodeId,
+        episode: z.unknown().optional(),
+        sceneId: z
+          .string()
+          .regex(/^s\d{2}$/)
+          .optional(),
+        at: z.array(anchorSchema).max(8).optional(),
+        wait: z.boolean().optional(),
+        waitSeconds: z.number().int().min(5).max(600).optional(),
+      },
+    },
+    guard(async ({ id, episode, sceneId, at, wait, waitSeconds }) => {
+      const base = `/api/series-episodes/${encode(id)}/preview`;
+      const draft =
+        episode === undefined
+          ? (
+              await apiGet<{ episode: { json: unknown } }>(
+                `/api/series-episodes/${encode(id)}`,
+              )
+            ).episode.json
+          : typeof episode === "string"
+            ? (JSON.parse(episode) as unknown)
+            : episode;
+      let view = await apiPost<PreviewView>(base, {
+        episode: draft,
+        ...(sceneId ? { focus: sceneId } : {}),
+      });
+      if (!view.ok)
+        return json({
+          ok: false,
+          issues: view.issues,
+          next: "Fix the issues (save_series_episode with checkOnly shows them all) and preview again.",
+        });
+      const stateOf = () => view.scenes.find((s) => s.id === sceneId)?.state;
+      if (sceneId && !view.scenes.some((s) => s.id === sceneId))
+        throw new Error(`The episode has no scene ${sceneId}.`);
+      if (sceneId && wait) {
+        const deadline = Date.now() + (waitSeconds ?? 90) * 1000;
+        while (
+          stateOf() !== "ready" &&
+          stateOf() !== "error" &&
+          Date.now() < deadline
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          view = await apiGet<PreviewView>(base);
+        }
+      }
+      const status = {
+        ok: true,
+        scenes: view.scenes.map(
+          (s) =>
+            `${s.id} ${s.slug}: ${s.state === "ready" ? "voiced" : s.state} ${s.dur.toFixed(1)}s${s.error ? ` (${s.error})` : ""}`,
+        ),
+        voicing: view.busy,
+        watch: `${absoluteUrl(`/series/${id}`)} (press Preview to play it with sound)`,
+      };
+      if (!sceneId) return json(status);
+      const shots = await apiPost<PreviewFrames>(
+        `${base}/${encode(sceneId)}/frames`,
+        at ? { at } : {},
+      );
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                ...status,
+                scene: shots.scene,
+                timing:
+                  shots.timing === "voiced"
+                    ? "voiced (real timing)"
+                    : "draft (estimated from the words; wait=true for real timing)",
+                frames: shots.frames.map((f) => `${f.t}s: ${f.label}`),
+              },
+              null,
+              1,
+            ),
+          },
+          ...shots.frames.map((f): ToolContent => ({
+            type: "image",
+            data: f.jpeg,
+            mimeType: "image/jpeg",
+          })),
+        ],
+      };
+    }),
+  );
+
+  server.registerTool(
     "render_series_episode",
     {
       description:
@@ -486,7 +603,8 @@ How:
 1. Read reel://series/guide (the compose section is the element catalogue) and reel://series/example.
 2. Write a short outline (a title line "# S1E01 · Title · m:ss", what it covers, the viewer's question, a cliffhanger) and call plan_series_episode with it. It returns the script prompt: reply with the script JSON (plan_series_episode with id and script).
 3. For each scene it lists, get its prompt (id + sceneId) and reply with the scene JSON (id + sceneId + reply). Fix any issues it returns by their JSON paths.
-4. render_series_episode with quality "check" or "preview" returns a jobId at once; call it again with the jobId for progress, then review the contact sheet it returns and fix what looks wrong.
+4. Before rendering, preview_series_episode with a sceneId shows that scene's frames in seconds (at its lines, or at { line, word } beats); fix what looks wrong and preview again.
+5. render_series_episode with quality "check" or "preview" returns a jobId at once; call it again with the jobId for progress, then review the contact sheet it returns.
 
 Rules: one narrator, short spoken sentences, one everyday comparison per idea; every element appears on the word that says it ("in": { "line": 1, "word": "waiter" }); words between x 120 and 1800, between y 110 and 900; a cue word must be copied exactly from its line.`),
   );
@@ -509,7 +627,8 @@ How:
 1. Read reel://series/stickman-example (a finished skit) and the "Stickman skits" part of reel://series/guide.
 2. Call plan_series_episode with an outline ("# Title · 2:00" and what it covers) and either cast (2 to 4 characters: id, name, style, color "#rrggbb", voice { voiceId, speed }, notes for their personality) or from "stickman-pilot" to reuse Ana and Bob. Reply to the script prompt with dialogue: every line has "who".
 3. The rough cut already shows the cast talking on a set. For each scene, get its prompt (id + sceneId) and reply with the scene JSON: a stickman set, one "skit" element, explainer elements where someone explains, "do" cues and at most one freeze-and-label.
-4. save_series_episode with checkOnly validates any edit; render_series_episode returns a jobId at once, then its progress and the contact sheet to review.
+4. save_series_episode with checkOnly validates any edit. preview_series_episode with a sceneId shows that scene's frames in seconds (wait=true for the voiced timing), so check poses, props and labels there before rendering.
+5. render_series_episode returns a jobId at once, then its progress and the contact sheet to review.
 
 Rules: a viewer must follow it with the sound off (captions are on, the speaker's name tag lights up, so each line names what it is about); one cue or two per line, on the word that motivates it; mouths, blinks, breathing and turning to the speaker are automatic; characters stand on y 820 with heads near y 480, so keep diagrams and code above y 460 or beside them.
 

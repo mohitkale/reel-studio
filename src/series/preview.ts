@@ -269,3 +269,63 @@ ${seriesRootScript()}
 </html>
 `;
 }
+
+/** A moment in a scene, as compose cues write it (seconds, `{ t }`, `{ end }` or a line and word). */
+export type PreviewAnchor =
+  | number
+  | {
+      t?: number;
+      end?: number;
+      line?: number;
+      word?: string;
+      at?: "start" | "end";
+      offset?: number;
+    };
+
+/**
+ * Where to look in a scene, in seconds: each anchor resolved the way the compose
+ * runtime resolves cues (a line or word 0.5 s after it starts, unless it has an
+ * offset), or by default the middle of each line (at most six), or the middle of
+ * a scene without lines. Labels say what each moment is.
+ */
+export function previewFrameTimes(
+  timing: SceneTiming,
+  at?: PreviewAnchor[],
+): Array<{ t: number; label: string }> {
+  const clampT = (t: number) => r3(Math.max(0, Math.min(timing.dur - 0.05, t)));
+  if (!at?.length) {
+    if (!timing.lines.length)
+      return [{ t: clampT(timing.dur / 2), label: "middle" }];
+    const step = Math.max(1, Math.ceil(timing.lines.length / 6));
+    return timing.lines
+      .filter((_, n) => n % step === 0)
+      .slice(0, 6)
+      .map((l) => ({
+        t: clampT((l.start + l.end) / 2),
+        label: `line ${l.n}: ${l.text.slice(0, 40)}`,
+      }));
+  }
+  return at.slice(0, 8).map((a) => {
+    if (typeof a === "number") return { t: clampT(a), label: `${a}s` };
+    // a line or word is looked at a moment after it starts, once the cues on it
+    // have played in (poses blend, elements enter); an explicit offset wins
+    const off = a.offset ?? (a.line != null && a.at !== "end" ? 0.5 : 0);
+    if (a.t != null) return { t: clampT(a.t + off), label: `${a.t}s` };
+    if (a.end != null)
+      return { t: clampT(timing.dur + a.end + off), label: `end ${a.end}s` };
+    const line = a.line != null ? timing.lines[a.line] : undefined;
+    if (!line) return { t: 0, label: `line ${a.line ?? "?"} (not in scene)` };
+    if (a.at === "end")
+      return { t: clampT(line.end + off), label: `end of line ${line.n}` };
+    const i = a.word ? line.text.indexOf(a.word) : 0;
+    const t =
+      line.start +
+      (Math.max(0, i) / line.text.length) * (line.end - line.start) +
+      off;
+    const after = a.offset == null ? " +0.5s" : "";
+    return {
+      t: clampT(t),
+      label: `${a.word ? `line ${line.n}, "${a.word}"` : `line ${line.n}`}${after}`,
+    };
+  });
+}

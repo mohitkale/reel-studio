@@ -83,6 +83,29 @@ describe("series preview", () => {
     expect(title).not.toMatch(/"markFrom"/);
   });
 
+  it("resolves the moments to look at like compose cues", async () => {
+    const { previewFrameTimes } = await import("./preview");
+    const t = draftSceneTiming(scene("s01"));
+    // by default the middle of each line, at most six
+    const all = previewFrameTimes(t);
+    expect(all).toHaveLength(Math.min(6, t.lines.length));
+    expect(all[0]!.t).toBeCloseTo((t.lines[0]!.start + t.lines[0]!.end) / 2, 2);
+    const [down, end, sec, past] = previewFrameTimes(t, [
+      { line: 0, word: "down" },
+      { line: 1, at: "end" },
+      3.2,
+      99,
+    ]);
+    const l0 = t.lines[0]!;
+    expect(down!.t).toBeGreaterThan(l0.start);
+    expect(down!.t).toBeLessThan(l0.end);
+    // half a second after the word, so its cues have played in
+    expect(down!.label).toBe('line 0, "down" +0.5s');
+    expect(end!.t).toBeCloseTo(t.lines[1]!.end, 2);
+    expect(sec!.t).toBe(3.2);
+    expect(past!.t).toBeLessThan(t.dur);
+  });
+
   it("serves only the kit's own files", () => {
     expect(seriesKitFile("compose.js")!.body.toString()).toContain(
       "window.COMPOSE",
