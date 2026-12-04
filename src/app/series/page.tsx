@@ -35,6 +35,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatSeconds } from "@/components/series/format";
+import { FormatGalleryDialog } from "@/components/series/format-gallery";
 
 function NewEpisodeDialog() {
   const router = useRouter();
@@ -251,7 +252,12 @@ export default function SeriesPage() {
       <PageHeader
         title="Series"
         description="Whole episodes from JSON alone: voice, scenes, captions, music, sound effects and thumbnail, made on this computer"
-        actions={<NewEpisodeDialog />}
+        actions={
+          <div className="flex items-center gap-2">
+            <FormatGalleryDialog />
+            <NewEpisodeDialog />
+          </div>
+        }
       />
       {isError && (
         <QueryError
@@ -271,7 +277,7 @@ export default function SeriesPage() {
         <EmptyState
           icon={Clapperboard}
           title="No series episodes yet"
-          description="Create one from your episode JSON, or start from a Glimpse example and change it."
+          description="Start from a format (an example in one click, or plan a new one), or create one from your episode JSON."
         />
       ) : (
         <div className={LISTING_GRID_6_CARDS}>

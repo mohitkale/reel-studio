@@ -10,6 +10,7 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { SERIES_FORMATS } from "@/series/catalog";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { skitVocabulary } from "@/series/skit-plan";
@@ -180,6 +181,7 @@ const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
 export const SERIES_INSTRUCTIONS =
+  "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
@@ -190,7 +192,48 @@ export const SERIES_INSTRUCTIONS =
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
 
+interface FormatView {
+  id: string;
+  name: string;
+  description: string;
+  family: string;
+  aspects: string[];
+  minutes: number;
+  prompt: string;
+  fields: Array<{ key: string; label: string; required?: boolean }>;
+  uses: string[];
+  examples: Array<{
+    id: string;
+    name: string;
+    scenes: number;
+    thumbUrl: string | null;
+  }>;
+}
+
 export function registerSeriesTools(server: McpServer): void {
+  server.registerTool(
+    "list_series_formats",
+    {
+      description:
+        "The kinds of video the series engine makes (narrated explainer, recipe explainer, stickman skit, cold open, building blocks, ...): each with a description, aspect ratios, typical length, the fields a new one needs, the MCP prompt that writes one, and bundled examples with thumbnails. Start from an example with save_series_episode { example }, or plan a new one with plan_series_episode { outline, from: <example id> }.",
+      inputSchema: {},
+    },
+    guard(async () => {
+      const r = await apiGet<{ formats: FormatView[] }>("/api/series-formats");
+      return json(
+        r.formats.map((f) => ({
+          ...f,
+          examples: f.examples.map((e) => ({
+            id: e.id,
+            name: e.name,
+            scenes: e.scenes,
+            thumbnail: e.thumbUrl ? absoluteUrl(e.thumbUrl) : null,
+          })),
+        })),
+      );
+    }),
+  );
+
   server.registerTool(
     "get_series_episode",
     {
@@ -561,6 +604,14 @@ export function registerSeriesResources(server: McpServer): void {
       JSON.stringify(
         z.toJSONSchema(episodeSchema, { io: "input", unrepresentable: "any" }),
       ),
+  );
+  add(
+    "series-formats",
+    "reel://series/formats",
+    "Series formats",
+    "The format catalog: every kind of series video with its description, aspect ratios, length, form fields, MCP prompt and bundled example ids (use one with save_series_episode { example }).",
+    "application/json",
+    () => JSON.stringify(SERIES_FORMATS, null, 1),
   );
   add(
     "series-example",

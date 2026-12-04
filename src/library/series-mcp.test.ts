@@ -79,10 +79,11 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers six short series tools", () => {
+it("registers seven short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "get_series_episode",
+    "list_series_formats",
     "plan_series_episode",
     "preview_series_episode",
     "render_series_episode",
@@ -165,6 +166,39 @@ it("get_series_episode lists without an id and returns the JSON with one", async
   expect(one.data.episode).toEqual({ scenes: [] });
 });
 
+it("list_series_formats returns the catalog with absolute thumbnail links", async () => {
+  mocks.get.mockResolvedValueOnce({
+    formats: [
+      {
+        id: "stickman-skit",
+        name: "Stickman skit",
+        prompt: "series-stickman",
+        examples: [
+          {
+            id: "stickman-pilot",
+            name: "Pilot",
+            scenes: 9,
+            thumbUrl: "/api/series-formats/thumbs/stickman-pilot",
+          },
+        ],
+      },
+    ],
+  });
+  const r = await tools().get("list_series_formats")!.run({});
+  expect(mocks.get).toHaveBeenLastCalledWith("/api/series-formats");
+  expect(JSON.parse(r.content[0]!.text!)).toMatchObject([
+    {
+      id: "stickman-skit",
+      examples: [
+        {
+          id: "stickman-pilot",
+          thumbnail: "http://studio/api/series-formats/thumbs/stickman-pilot",
+        },
+      ],
+    },
+  ]);
+});
+
 it("render_series_episode starts a render, then reports it with the contact sheet", async () => {
   mocks.post.mockResolvedValueOnce({
     render: {
@@ -230,9 +264,15 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
   expect([...resources.keys()]).toEqual([
     "reel://series/guide",
     "reel://series/schema",
+    "reel://series/formats",
     "reel://series/example",
     "reel://series/stickman-example",
   ]);
+  const formats = JSON.parse(
+    (await resources.get("reel://series/formats")!()).contents[0]!.text,
+  ) as Array<{ id: string; prompt: string; examples: Array<{ id: string }> }>;
+  expect(formats.map((f) => f.id)).toContain("stickman-skit");
+  expect(formats.every((f) => f.examples.length && f.prompt)).toBe(true);
   const guide = (await resources.get("reel://series/guide")!()).contents[0]!
     .text;
   expect(guide).toContain("save_series_episode");

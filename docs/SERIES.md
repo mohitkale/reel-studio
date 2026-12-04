@@ -15,7 +15,25 @@ The bundled examples are in `examples/series/`:
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
 
-## Four ways to make one
+## Five ways to make one
+
+**From a format.** On the **Series** page, **From a format** opens a gallery of
+what the series engine makes: a narrated explainer, a cold open, a stickman
+skit and the building-block demos. Each format shows a frame of its examples,
+its aspect ratios and its usual length.
+
+- **Use this example** makes an episode from the chosen example in one click.
+  Change its words, visuals and voice in the editor.
+- **New one like this…** asks for a title, a topic and a length (and a cast for
+  a skit). **Plan it** starts the planner from that outline and the example, so
+  the voice, style and cast carry on. Copy the script prompt into any chat
+  assistant, as below.
+
+The catalog lives in `src/series/catalog.ts`. Each bundled example in
+`examples/series/` belongs to one format, and its thumbnail
+(`examples/series/thumbs/<id>.jpg`) is a frame of its draft preview, made by
+`npm run series:thumbs`. Over MCP, `list_series_formats` and
+`reel://series/formats` list the same catalog, with each format's MCP prompt.
 
 **From an outline, with any chat assistant.** Write a short outline (the shape of
 a Glimpse `EP.md`):
@@ -98,6 +116,7 @@ episode from JSON"):
 
 | Tool                     | What it does                                                                                                              |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt               |
 | `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                         |
 | `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                              |
 | `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                 |
@@ -123,6 +142,13 @@ making a video. Then:
 - `npm run series:text-check -- out/ep02` finds text that is outside its box or
   overlapping.
 - `npx hyperframes preview out/ep02` lets you scrub the episode in a browser.
+
+For a faster loop without the voice, `npm run series:draft -- <episode.json>
+--project out/draft` builds the project timed from the word count (as the
+preview's draft timing) in seconds. Add `--sheet out/sheet.jpg` for a contact
+sheet of each scene at its lines (`--scenes s03,s04` for some scenes), or
+`--frames <dir>` for the frames themselves. The text check runs on the draft
+project too.
 
 ## How long a render takes
 

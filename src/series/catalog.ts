@@ -1,0 +1,173 @@
+/**
+ * The series format catalog: the kinds of video the series engine makes, each
+ * backed by bundled examples in `examples/series/`. A format is what a person
+ * picks instead of a blank page ("New → From a format"): it starts as one of
+ * its examples in a click, or is planned from a topic with the format's MCP or
+ * chat prompt. Pure data, shared by the dashboard, the API and MCP.
+ */
+export type SeriesAspect = "16:9" | "9:16" | "1:1";
+
+/** A field of a format's form: what the planner needs to write a new one. */
+export interface SeriesFormatField {
+  key: "topic" | "minutes" | "title" | "cast";
+  label: string;
+  kind: "text" | "textarea";
+  required?: boolean;
+  placeholder?: string;
+  help?: string;
+}
+
+export interface SeriesFormatExample {
+  /** The file name in examples/series without .json. */
+  id: string;
+  /** The frame its thumbnail shows (examples/series/thumbs/<id>.jpg, `npm run series:thumbs`). */
+  thumb: { scene: string; at?: number };
+}
+
+export interface SeriesFormat {
+  id: string;
+  name: string;
+  /** One or two sentences: what the video is and who it suits. */
+  description: string;
+  family: "explainer" | "stickman" | "showcase";
+  aspects: SeriesAspect[];
+  /** Typical length in minutes, as a hint for the form. */
+  minutes: number;
+  /** The bundled examples, the first being the one a click starts from. */
+  examples: SeriesFormatExample[];
+  /** The MCP prompt that writes one (prompts/get), and the chat assistant's way in. */
+  prompt: string;
+  /** What the planner asks for to make a new one; empty for a showcase. */
+  fields: SeriesFormatField[];
+  /** Elements and recipes it leans on, for agents choosing a format. */
+  uses: string[];
+}
+
+const topic: SeriesFormatField = {
+  key: "topic",
+  label: "Topic",
+  kind: "textarea",
+  required: true,
+  placeholder:
+    "What it covers, the viewer's question, an everyday comparison per idea",
+};
+const title: SeriesFormatField = {
+  key: "title",
+  label: "Title",
+  kind: "text",
+  placeholder: "The Engine Room",
+};
+const minutes = (n: number): SeriesFormatField => ({
+  key: "minutes",
+  label: "Minutes",
+  kind: "text",
+  placeholder: String(n),
+});
+
+export const SERIES_FORMATS: SeriesFormat[] = [
+  {
+    id: "explainer",
+    name: "Narrated explainer",
+    description:
+      "One narrator explains a tech idea with diagrams, phones, charts and props that appear on the words that say them: a thumbnail card, the series sting, compose scenes and an end card.",
+    family: "explainer",
+    aspects: ["16:9"],
+    minutes: 5,
+    examples: [
+      { id: "glimpse-s1e01", thumb: { scene: "s00", at: 0.3 } },
+      { id: "glimpse-s1e02", thumb: { scene: "s00", at: 0.3 } },
+      { id: "glimpse-s1e03", thumb: { scene: "s00", at: 0.3 } },
+    ],
+    prompt: "series-explainer",
+    fields: [title, topic, minutes(5)],
+    uses: [
+      "title",
+      "cards",
+      "diagram",
+      "phone",
+      "bars",
+      "badge",
+      "thumb",
+      "sting",
+    ],
+  },
+  {
+    id: "teaser",
+    name: "Cold open",
+    description:
+      "A scroll-stopping first frame, the series sting and one scene: a teaser or the opening of an episode.",
+    family: "explainer",
+    aspects: ["16:9"],
+    minutes: 0.5,
+    examples: [{ id: "glimpse-s1e01-opening", thumb: { scene: "s02" } }],
+    prompt: "series-explainer",
+    fields: [title, topic],
+    uses: ["thumb", "sting", "title", "phone"],
+  },
+  {
+    id: "stickman-skit",
+    name: "Stickman skit",
+    description:
+      "A cast of stickmen, each in their own voice, act out a tech idea on a set, with props, faces, freeze-and-label beats and explainer elements beside them.",
+    family: "stickman",
+    aspects: ["16:9"],
+    minutes: 2,
+    examples: [
+      { id: "stickman-pilot", thumb: { scene: "s02" } },
+      { id: "stickman-demo", thumb: { scene: "s01" } },
+    ],
+    prompt: "series-stickman",
+    fields: [
+      title,
+      topic,
+      minutes(2),
+      {
+        key: "cast",
+        label: "Cast",
+        kind: "text",
+        placeholder: "Ana (calm SRE), Bob (new dev)",
+        help: "Leave empty to reuse the pilot's Ana and Bob.",
+      },
+    ],
+    uses: ["skit", "stickman sets", "freeze-and-label", "cast voices"],
+  },
+  {
+    id: "building-blocks",
+    name: "Building blocks",
+    description:
+      "Short demos of every element type: open one to see what a scene can hold, then copy the parts you need.",
+    family: "showcase",
+    aspects: ["16:9"],
+    minutes: 1,
+    examples: [
+      { id: "glimpse-elements-demo", thumb: { scene: "s03" } },
+      { id: "glimpse-elements-demo-2", thumb: { scene: "s05" } },
+    ],
+    prompt: "series-explainer",
+    fields: [],
+    uses: ["every element"],
+  },
+];
+
+export function findSeriesFormat(id: string): SeriesFormat | undefined {
+  return SERIES_FORMATS.find((f) => f.id === id);
+}
+
+/**
+ * The outline the planner starts a format's episode from: a title line with
+ * the length, then what it covers. The same shape a chat assistant writes.
+ */
+export function formatOutline(
+  format: Pick<SeriesFormat, "id" | "name" | "minutes">,
+  values: Partial<Record<SeriesFormatField["key"], string>>,
+): string {
+  const m = Number.parseFloat(values.minutes ?? "");
+  const len = Number.isFinite(m) && m > 0 ? m : format.minutes;
+  const mm = Math.floor(len);
+  const ss = Math.round((len - mm) * 60);
+  const head = `# ${values.title?.trim() || "New episode"} · ${mm}:${String(ss).padStart(2, "0")}`;
+  const lines = [head, `Format: ${format.name}.`];
+  if (values.topic?.trim()) lines.push(`Covers: ${values.topic.trim()}`);
+  if (values.cast?.trim()) lines.push(`Cast: ${values.cast.trim()}`);
+  return lines.join("\n");
+}

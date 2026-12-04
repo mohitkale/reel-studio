@@ -10,6 +10,7 @@ import type {
   SeriesExample,
   SeriesRenderView,
 } from "@/library/series-episodes";
+import type { SeriesFormatView } from "@/library/series-formats";
 
 export type SeriesQuality = "check" | "preview" | "draft" | "standard" | "high";
 export type {
@@ -203,4 +204,16 @@ export async function fetchSeriesScenePrompt(id: string, sceneId: string) {
       `/api/series-episodes/${id}/plan/${sceneId}`,
     )
   ).prompt;
+}
+
+/** The series formats: what the series engine makes, with examples and thumbnails. */
+export function useSeriesFormats() {
+  return useQuery({
+    queryKey: ["series-formats"],
+    staleTime: 5 * 60_000,
+    queryFn: () =>
+      apiGet<{ formats: SeriesFormatView[] }>("/api/series-formats").then(
+        (r) => r.formats,
+      ),
+  });
 }

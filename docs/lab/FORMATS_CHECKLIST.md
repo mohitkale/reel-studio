@@ -129,11 +129,15 @@ directional, but the formats recur across all of them.
 
 ### M5: Foundations for dynamic formats
 
-- [ ] **M5.1 Format catalog** (M). A `formats` registry (id, name, description, aspect ratios,
+- [x] **M5.1 Format catalog** (M). A `formats` registry (id, name, description, aspect ratios,
       required fields, example file, preview thumbnail, MCP prompt). Dashboard: **New →
       From a format** gallery with previews. MCP: `list_series_formats` and a resource
       `reel://series/formats`. Done when every bundled example appears as a format with a
       thumbnail and making one takes a click.
+      Evidence (2026-12-04): `src/series/catalog.ts`; `src/library/series-formats.test.ts`
+      checks that all 8 examples sit in exactly one format with a thumbnail; the gallery,
+      driven in headless Chrome on the dev server, shows every format with its frame, and
+      one click on **Use this example** created an episode and opened its editor.
 - [ ] **M5.2 Scene recipes** (L). A `recipe` element (or scene field) that expands to placed
       elements at build time: `title-card`, `big-number`, `versus`, `before-after`,
       `myth-fact`, `steps`, `ranked-list`, `timeline`, `quote`, `definition`,

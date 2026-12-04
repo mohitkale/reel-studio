@@ -512,3 +512,15 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   packs (chat story, quiz, countdown, story narration, data race, iceberg, whiteboard,
   documentary, calm), with research on what people post and the gaps from the user's side, is
   in [FORMATS_CHECKLIST.md](FORMATS_CHECKLIST.md).
+
+### V3 (formats, recipes, aspect ratios): see [FORMATS_CHECKLIST.md](FORMATS_CHECKLIST.md)
+
+- 2026-12-04, M5.1 format catalog: `src/series/catalog.ts` lists four formats (narrated
+  explainer, cold open, stickman skit, building blocks) that hold all 8 bundled examples.
+  **From a format** on the Series page shows each with a frame of its draft preview
+  (`npm run series:thumbs`, 31 s for all eight, no voice), its aspect ratios, length and
+  MCP prompt; **Use this example** makes an episode in one click and **New one like this…**
+  plans one from a title, topic, length (and cast) with the example as `from`. MCP:
+  `list_series_formats` and `reel://series/formats`. New fast-loop tool:
+  `npm run series:draft` builds a project timed from the word count and takes frames or a
+  contact sheet in seconds (two scenes: 5 s).
