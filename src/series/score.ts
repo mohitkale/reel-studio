@@ -256,7 +256,10 @@ export async function scoreEpisode(
   dir: string,
 ): Promise<{ cues: number; kept: number }> {
   mkdirSync(dir, { recursive: true });
-  const { score } = (await import(pathToFileURL(SYNTH).href)) as {
+  // a runtime import the bundler leaves alone, so the studio server can score too
+  const { score } = (await import(
+    /* webpackIgnore: true */ pathToFileURL(SYNTH).href
+  )) as {
     score: (seconds: number) => SeriesSynth;
   };
   const A = score(timeline.total);

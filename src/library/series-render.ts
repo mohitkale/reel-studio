@@ -17,17 +17,9 @@ import path from "node:path";
 
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
 import { writeSeriesProject } from "@/series/project";
-import {
-  cachedSynth,
-  joinTakes,
-  monoWav,
-  phonemesOf,
-  splitPhonemes,
-  voiceEpisode,
-  type Synthesize,
-} from "@/series/voice";
+import { monoWav, voiceEpisode } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
-import { voiceModelCacheDir } from "@/library/voice-model";
+import { seriesSynth } from "@/library/series-voice";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
 /**
@@ -89,62 +81,6 @@ export interface SeriesRenderProgress {
   /** Frames captured so far and in all, while frames are rendering. */
   frames?: number;
   totalFrames?: number;
-}
-
-type KokoroGenerate = (
-  text: string,
-  voice: string,
-  speed: number,
-) => Promise<Float32Array>;
-
-let kokoro:
-  Promise<{ generate: KokoroGenerate; precision: string }> | undefined;
-
-/** The series voice: Kokoro phonemized and batched the way kokoro_onnx does, cached per text. */
-async function seriesSynth(
-  voiceId: string,
-  speed: number,
-): Promise<Synthesize> {
-  kokoro ??= (async () => {
-    const { KokoroTTS } = await import("kokoro-js");
-    const { env } = await import("@huggingface/transformers");
-    env.allowRemoteModels = false;
-    const fp32 = existsSync(
-      path.join(await voiceModelCacheDir(), "onnx", "model.onnx"),
-    );
-    const tts = await KokoroTTS.from_pretrained(
-      "onnx-community/Kokoro-82M-v1.0-ONNX",
-      { dtype: fp32 ? "fp32" : "q8" },
-    );
-    const { phonemize } = await import("phonemizer");
-    // The speaker and speed come per call; this holds only the loaded model.
-    const generate: KokoroGenerate = async (text, voice, rate) => {
-      const phonemes = await phonemesOf(text, async (t) =>
-        (await phonemize(t, "en-us")).join(" "),
-      );
-      const parts: Float32Array[] = [];
-      for (const batch of splitPhonemes(phonemes)) {
-        const { input_ids } = tts.tokenizer(batch, { truncation: true });
-        parts.push(
-          (
-            await tts.generate_from_ids(input_ids, {
-              voice: voice as "af_heart",
-              speed: rate,
-            })
-          ).audio,
-        );
-      }
-      return joinTakes(parts);
-    };
-    return { precision: fp32 ? "fp32" : "q8", generate };
-  })();
-  const { generate, precision } = await kokoro;
-  return cachedSynth(
-    (text) => generate(text, voiceId, speed),
-    `${voiceId}|${speed}|${precision}|kokoro-onnx-batches`,
-    undefined,
-    (text) => [text],
-  );
 }
 
 /** How many synth calls voicing the episode makes (one take per scene plus one per line). */

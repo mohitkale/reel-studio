@@ -25,8 +25,38 @@ const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
   path.resolve("src/series/compose", f),
 );
 
+const KIT_TYPES: Record<string, string> = {
+  js: "text/javascript; charset=utf-8",
+  woff2: "font/woff2",
+  ttf: "font/ttf",
+};
+
+/**
+ * One file of the kit a series page loads, as the project's `_kit` folder holds
+ * it (`gsap.min.js`, `compose.js`, `js/<file>`, `fonts/<file>`), or null. The
+ * preview serves these straight from the source, so it never copies the kit.
+ */
+export function seriesKitFile(
+  rel: string,
+): { body: Buffer; type: string } | null {
+  const type = KIT_TYPES[rel.split(".").pop() ?? ""];
+  if (!type) return null;
+  if (rel === "gsap.min.js") return { body: readFileSync(GSAP_FILE), type };
+  if (rel === "compose.js")
+    return {
+      body: Buffer.from(
+        COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
+      ),
+      type,
+    };
+  const m = /^(js|fonts)\/([A-Za-z0-9._-]+)$/.exec(rel);
+  if (!m) return null;
+  const file = path.join(KIT_DIR, m[1]!, m[2]!);
+  return existsSync(file) ? { body: readFileSync(file), type } : null;
+}
+
 /** The episode settings the root timeline reads (`window.EPISODE`). */
-function episodeConfig(episode: SeriesEpisode["episode"]) {
+export function episodeConfig(episode: SeriesEpisode["episode"]) {
   return {
     mark: episode.mark,
     ...(episode.markFrom ? { markFrom: episode.markFrom } : {}),
@@ -55,6 +85,97 @@ function escapeHtml(value: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+/**
+ * The page head every series page shares (the episode project and the preview):
+ * the kit's scripts and fonts from `kit`, then the series CSS. `timeline` is the
+ * script that sets window.TIMELINE (a file in the project, inline in a preview).
+ */
+export function seriesPageHead(input: {
+  W: number;
+  H: number;
+  kit?: string;
+  timeline?: string;
+}): string {
+  const { W, H } = input;
+  const kit = input.kit ?? "_kit";
+  const timeline =
+    input.timeline ?? `    <script src="${kit}/timeline.js"></script>`;
+  const font = (family: string, file: string, format: string, extra = "") =>
+    `@font-face { font-family: "${family}"; src: url("${kit}/fonts/${file}") format("${format}"); ${extra} }`;
+  return `    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=${W}, height=${H}" />
+    <script src="${kit}/gsap.min.js"></script>
+${timeline}
+    <script src="${kit}/js/kit.js"></script>
+    <script src="${kit}/js/glimpse.js"></script>
+    <script src="${kit}/js/series.js"></script>
+    <script src="${kit}/compose.js"></script>
+    <style>
+      ${font("Bebas Neue", "bebas-neue.woff2", "woff2", "font-weight: 400;")}
+      ${font("Caveat", "caveat.woff2", "woff2", "font-weight: 700;")}
+      ${font("Archivo Black", "archivo-black-latin-400-normal.woff2", "woff2", "font-weight: 400;")}
+      ${font("JetBrains Mono", "jetbrains-mono-latin-500-normal.woff2", "woff2", "font-weight: 500;")}
+      ${font("Instrument Serif", "instrument-serif-latin-400-italic.woff2", "woff2", "font-style: italic; font-weight: 400;")}
+      ${font("DM Sans", "DMSans-Regular.ttf", "truetype", "font-weight: 400;")}
+      ${font("DM Sans", "DMSans-Medium.ttf", "truetype", "font-weight: 500;")}
+      ${font("DM Sans", "DMSans-SemiBold.ttf", "truetype", "font-weight: 600;")}
+      ${font("DM Sans", "DMSans-Bold.ttf", "truetype", "font-weight: 700;")}
+      :root {
+        --ink: #06070c; --ink2: #0d1018; --ink3: #151a26; --line: #262b3a; --paper: #f2f3f7; --mute: #8a90a2;
+        --sun1: #ff9f43; --sun2: #ff5c8a; --sun3: #a78bff; --cyan: #22d3ee; --alarm: #ff4d5e; --money: #3ddc84;
+        --grad: linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: "DM Sans", sans-serif; font-weight: 500; }
+      .abs { position: absolute; }
+      .bebas { font-family: "Bebas Neue", sans-serif; font-weight: 400; line-height: 0.9; letter-spacing: 0.02em; }
+      .serif { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
+      .mono { font-family: "JetBrains Mono", monospace; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+      .code { font-family: "JetBrains Mono", monospace; font-weight: 500; }
+      .hand { font-family: "Caveat", cursive; font-weight: 700; }
+      .gtext { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .glow { position: absolute; border-radius: 50%; filter: blur(110px); }
+      .nowrap { white-space: nowrap; }
+      #bg { position: absolute; inset: 0; }
+      #bg-g1 { left: -260px; top: -220px; width: 1000px; height: 800px; }
+      #bg-g2 { left: 1180px; top: 420px; width: 1000px; height: 800px; }
+      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%); pointer-events: none; }
+      #grain { position: absolute; left: -200px; top: -200px; width: 2320px; height: 1480px; opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+      .lb { position: absolute; left: 0; width: 1920px; height: 70px; background: #000; }
+      #lbt { top: 0; } #lbb { bottom: 0; }
+      #mark { position: absolute; left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.24em; color: rgba(242,243,247,0.8); opacity: 0; }
+      #mark i { width: 10px; height: 10px; border-radius: 3px; background: var(--grad); }
+      #hud { position: absolute; right: 56px; top: 36px; display: flex; gap: 12px; opacity: 0; }
+      .hc { height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(10,12,20,0.82); border: 1.5px solid #262b3a; display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 0.18em; color: #9aa0b2; white-space: nowrap; }
+      .hc b { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0.04em; color: #f2f3f7; padding-top: 3px; }
+      .hc i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); }
+      #cap-wrap { position: absolute; left: 160px; right: 160px; bottom: 92px; display: flex; justify-content: center; pointer-events: none; }
+      #cap { font-size: 38px; font-weight: 600; line-height: 1.25; color: #f6f7fb; text-align: center; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.85); letter-spacing: 0.005em; }
+    </style>`;
+}
+
+/** The layer over the scenes: vignette, grain, letterbox, series mark, HUD and captions. */
+export function seriesFxLayer(cfg: ReturnType<typeof episodeConfig>): string {
+  const hud = cfg.hud
+    .map(
+      (h, i) =>
+        `<div class="hc"><i></i>${escapeHtml(h.label)}<b id="hv${i}"></b></div>`,
+    )
+    .join("");
+  return `<div id="vig"></div>
+        <canvas id="grain" width="580" height="370"></canvas>
+        ${cfg.letterbox ? '<div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>' : ""}
+        <div id="mark" class="mono"><i></i>${escapeHtml(cfg.mark)}</div>
+        <div id="hud" class="mono">${hud}</div>
+        <div id="cap-wrap"><div id="cap"></div></div>`;
+}
+
+/** The series root timeline (captions, mark, HUD, glows), inlined into a page. */
+export function seriesRootScript(): string {
+  return readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8");
 }
 
 export interface SeriesProjectInput {
@@ -158,68 +279,10 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     )
     .join("\n");
 
-  const font = (family: string, file: string, format: string, extra = "") =>
-    `@font-face { font-family: "${family}"; src: url("_kit/fonts/${file}") format("${format}"); ${extra} }`;
-  const hud = cfg.hud
-    .map(
-      (h, i) =>
-        `<div class="hc"><i></i>${escapeHtml(h.label)}<b id="hv${i}"></b></div>`,
-    )
-    .join("");
   const html = `<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=${W}, height=${H}" />
-    <script src="_kit/gsap.min.js"></script>
-    <script src="_kit/timeline.js"></script>
-    <script src="_kit/js/kit.js"></script>
-    <script src="_kit/js/glimpse.js"></script>
-    <script src="_kit/js/series.js"></script>
-    <script src="_kit/compose.js"></script>
-    <style>
-      ${font("Bebas Neue", "bebas-neue.woff2", "woff2", "font-weight: 400;")}
-      ${font("Caveat", "caveat.woff2", "woff2", "font-weight: 700;")}
-      ${font("Archivo Black", "archivo-black-latin-400-normal.woff2", "woff2", "font-weight: 400;")}
-      ${font("JetBrains Mono", "jetbrains-mono-latin-500-normal.woff2", "woff2", "font-weight: 500;")}
-      ${font("Instrument Serif", "instrument-serif-latin-400-italic.woff2", "woff2", "font-style: italic; font-weight: 400;")}
-      ${font("DM Sans", "DMSans-Regular.ttf", "truetype", "font-weight: 400;")}
-      ${font("DM Sans", "DMSans-Medium.ttf", "truetype", "font-weight: 500;")}
-      ${font("DM Sans", "DMSans-SemiBold.ttf", "truetype", "font-weight: 600;")}
-      ${font("DM Sans", "DMSans-Bold.ttf", "truetype", "font-weight: 700;")}
-      :root {
-        --ink: #06070c; --ink2: #0d1018; --ink3: #151a26; --line: #262b3a; --paper: #f2f3f7; --mute: #8a90a2;
-        --sun1: #ff9f43; --sun2: #ff5c8a; --sun3: #a78bff; --cyan: #22d3ee; --alarm: #ff4d5e; --money: #3ddc84;
-        --grad: linear-gradient(90deg, #ff9f43, #ff5c8a 55%, #a78bff);
-      }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: var(--ink); }
-      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: "DM Sans", sans-serif; font-weight: 500; }
-      .abs { position: absolute; }
-      .bebas { font-family: "Bebas Neue", sans-serif; font-weight: 400; line-height: 0.9; letter-spacing: 0.02em; }
-      .serif { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
-      .mono { font-family: "JetBrains Mono", monospace; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
-      .code { font-family: "JetBrains Mono", monospace; font-weight: 500; }
-      .hand { font-family: "Caveat", cursive; font-weight: 700; }
-      .gtext { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .glow { position: absolute; border-radius: 50%; filter: blur(110px); }
-      .nowrap { white-space: nowrap; }
-      #bg { position: absolute; inset: 0; }
-      #bg-g1 { left: -260px; top: -220px; width: 1000px; height: 800px; }
-      #bg-g2 { left: 1180px; top: 420px; width: 1000px; height: 800px; }
-      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%); pointer-events: none; }
-      #grain { position: absolute; left: -200px; top: -200px; width: 2320px; height: 1480px; opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
-      .lb { position: absolute; left: 0; width: 1920px; height: 70px; background: #000; }
-      #lbt { top: 0; } #lbb { bottom: 0; }
-      #mark { position: absolute; left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.24em; color: rgba(242,243,247,0.8); opacity: 0; }
-      #mark i { width: 10px; height: 10px; border-radius: 3px; background: var(--grad); }
-      #hud { position: absolute; right: 56px; top: 36px; display: flex; gap: 12px; opacity: 0; }
-      .hc { height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(10,12,20,0.82); border: 1.5px solid #262b3a; display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 0.18em; color: #9aa0b2; white-space: nowrap; }
-      .hc b { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0.04em; color: #f2f3f7; padding-top: 3px; }
-      .hc i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); }
-      #cap-wrap { position: absolute; left: 160px; right: 160px; bottom: 92px; display: flex; justify-content: center; pointer-events: none; }
-      #cap { font-size: 38px; font-weight: 600; line-height: 1.25; color: #f6f7fb; text-align: center; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.85); letter-spacing: 0.005em; }
-    </style>
+${seriesPageHead({ W, H })}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}
@@ -228,16 +291,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       </div>
 ${mounts}
       <div id="fx" class="clip" data-start="0" data-duration="${total}" data-track-index="8">
-        <div id="vig"></div>
-        <canvas id="grain" width="580" height="370"></canvas>
-        ${cfg.letterbox ? '<div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>' : ""}
-        <div id="mark" class="mono"><i></i>${escapeHtml(cfg.mark)}</div>
-        <div id="hud" class="mono">${hud}</div>
-        <div id="cap-wrap"><div id="cap"></div></div>
+        ${seriesFxLayer(cfg)}
       </div>
 ${scale !== 1 ? "      </div>\n" : ""}${audio}    </div>
     <script>
-${readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8")}
+${seriesRootScript()}
     </script>
   </body>
 </html>
