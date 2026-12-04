@@ -1277,7 +1277,15 @@ all run the same validation. It reports each problem with its JSON path.
   lost, but it cannot render until they are fixed.
 - **Warnings** still render, but probably not as meant. For example,
   `scenes.4.compose.elements.2.in.word` means a cue word that is not in its
-  line, so the cue falls back to the line's start.
+  line, so the cue falls back to the line's start. The check also warns about:
+  - a cue word said more than once in its line (the cue fires on the first; cue
+    more of the line, such as `"sad cloud"`, to pick a later one), or one that
+    first matches inside a longer word (`"app"` in "happy");
+  - a skit character whose id is not in the episode's `cast` (no name or voice
+    of its own), and a beat, action or reaction whose `who` is not on that
+    skit's stage;
+  - a `point` target outside the 1920 x 1080 stage;
+  - a freeze-and-label card on screen for less than 1 s.
 
 `npm run series:check -- <episode.json>` runs the same validation from the command
 line, without the app.

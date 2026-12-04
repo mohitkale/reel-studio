@@ -406,8 +406,10 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 - [ ] **M8.5 Automatic review loop** (M): after a planner scene is applied, take preview
       frames, run the text check and simple heuristics (empty frame, nothing moves for
       more than 2 s, text over captions), and return fixes; available as an MCP tool.
-- [ ] **M8.6 Schema warnings that matter** (S): skit cast ids not in the episode cast, a
+- [x] **M8.6 Schema warnings that matter** (S): skit cast ids not in the episode cast, a
       point target off screen, a label shorter than 1 s, a cue word that occurs twice.
+      (2026-12-05: `src/series/warnings.ts`, in every check: editor, `series:check`,
+      `save_series_episode`; found a 0.5 s card in `stickman-demo` s05.)
 
 ### M9: Ease of use
 

@@ -658,3 +658,10 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `compose/elements-source.ts` into the same `_kit/compose.js`. Draft projects of all 25
   examples: 823 files byte-identical to the pre-M8 base `fab3e17`. A unit test checks that the
   assembled script is prettier-clean, every part parses and each element type lives in one part.
+- 2026-12-05, M8.6 warnings that matter: the check (editor check bar, `series:check`,
+  `save_series_episode`) now warns about a skit character not in the episode's cast, a beat's
+  `who` not on its skit's stage, a `point` target off the 1920 x 1080 stage, a freeze card shown
+  under 1 s (draft timing) and a cue word said twice in its line or matched inside a longer word.
+  All 25 examples pass `series:check` (25 ok, 9 warnings); real finds: the 0.5 s "LATENCY" card
+  in `stickman-demo` s05 and seven cues on the first of a repeated word, which the original
+  episodes meant (pinned in the unit test).

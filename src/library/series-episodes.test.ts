@@ -21,6 +21,21 @@ const example = (name: string) =>
 
 describe("series episode check", () => {
   it("passes every bundled example episode with no warnings", () => {
+    // M8.6: cues on a word said twice in its line, where the first is the one
+    // meant (the original episode's timing); kept so the frames stay as built
+    const repeatedButMeant: Record<string, string[]> = {
+      "glimpse-elements-demo-2": [
+        "scenes.15.compose.elements.7.in.word",
+        "scenes.15.compose.elements.8.in.word",
+        "scenes.18.compose.elements.1.spikes.0.word",
+        "scenes.21.compose.elements.1.regions.1.app.word",
+      ],
+      "glimpse-s1e01": [
+        "scenes.9.compose.elements.20.in.word",
+        "scenes.9.compose.elements.21.in.word",
+        "scenes.9.compose.elements.22.in.word",
+      ],
+    };
     for (const name of [
       "glimpse-elements-demo",
       "glimpse-elements-demo-2",
@@ -30,7 +45,12 @@ describe("series episode check", () => {
     ]) {
       const check = checkSeriesEpisode(example(name));
       expect(check.issues, name).toEqual([]);
-      expect(check.warnings, name).toEqual([]);
+      expect(
+        check.warnings.map((w) => w.path),
+        name,
+      ).toEqual(repeatedButMeant[name] ?? []);
+      for (const w of check.warnings)
+        expect(w.message, name).toMatch(/occurs 2 times/);
       expect(check.ok).toBe(true);
     }
   });
@@ -86,6 +106,61 @@ describe("series episode check", () => {
       `scenes.${n}.compose.elements.0.in.word`,
       `scenes.${n}.compose.elements.0.out`,
     ]);
+  });
+
+  it("warns about skit cast, point targets, short labels and repeated cue words (M8.6)", () => {
+    const pilot = example("stickman-pilot");
+    // its one warning: a sound effect on the first of two "breaks"
+    expect(checkSeriesEpisode(pilot).warnings.map((w) => w.path)).toEqual([
+      "scenes.2.sfx.2.word",
+    ]);
+    const ep = structuredClone(pilot) as unknown as {
+      scenes: Array<{
+        id: string;
+        lines?: Array<{ text: string; who?: string }>;
+        compose?: { elements: Array<Record<string, unknown>> };
+      }>;
+    };
+    // the first skit scene with lines (s00 is the title card)
+    const n = ep.scenes.findIndex(
+      (s) =>
+        s.lines?.length && s.compose?.elements.some((e) => e.type === "skit"),
+    );
+    const scene = ep.scenes[n]!;
+    const k = scene.compose!.elements.findIndex((e) => e.type === "skit");
+    const skit = scene.compose!.elements[k] as {
+      cast: Array<{ id: string; target?: [number, number] }>;
+      do?: Array<Record<string, unknown>>;
+      labels?: Array<Record<string, unknown>>;
+    };
+    skit.cast.push({ id: "zed" });
+    skit.cast[0]!.target = [2400, 300];
+    skit.do = [
+      ...(skit.do ?? []),
+      { at: 0.5, who: "nobody", pose: "wave" },
+      { at: 1, who: skit.cast[0]!.id, pose: "point", target: [-50, 200] },
+    ];
+    skit.labels = [{ at: 1, until: 1.4, term: "QUICK" }];
+    scene.lines![0]!.text = "Look at it, look at it now.";
+    scene.compose!.elements.push({
+      type: "title",
+      text: "Hi",
+      in: { line: 0, word: "it" },
+    });
+    const at = `scenes.${n}.compose.elements.${k}`;
+    const check = checkSeriesEpisode(ep);
+    expect(check.issues).toEqual([]);
+    const paths = check.warnings.map((w) => w.path);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        `${at}.cast.${skit.cast.length - 1}.id`,
+        `${at}.cast.0.target`,
+        `${at}.do.${skit.do.length - 2}.who`,
+        `${at}.do.${skit.do.length - 1}.target`,
+        `${at}.labels.0`,
+        `scenes.${n}.compose.elements.${scene.compose!.elements.length - 1}.in.word`,
+      ]),
+    );
   });
 });
 

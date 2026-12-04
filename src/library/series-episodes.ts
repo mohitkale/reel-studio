@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
+import { seriesWarnings } from "@/series/warnings";
 import { MEDIA_IMAGE_EXT, MEDIA_VIDEO_EXT } from "@/series/compose/schema";
 import {
   renderSeriesEpisode,
@@ -212,7 +213,10 @@ export function checkSeriesEpisode(input: unknown): SeriesCheck {
   return {
     ok: !issues.length,
     issues,
-    warnings: cueWarnings(episode),
+    warnings: [...cueWarnings(episode), ...seriesWarnings(episode)].slice(
+      0,
+      80,
+    ),
     stats: stats(episode),
     episode,
   };
