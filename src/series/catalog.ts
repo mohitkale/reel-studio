@@ -215,6 +215,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'One scene per question, each one "quiz" recipe: the first line asks it, a short line gives the viewer time ("You have five seconds"), and the last line says the answer and one fact about it (the reveal comes on the last line). Mix the variants (choice with 3 or 4 options and the right "answer", "tf", "emoji" with the emoji to guess, "wyr" with a "share" per option and no answer); set "score": { "n", "of" } so it ticks up from question to question, "hard": true on the toughest, and end the last scene with "comment" (for example "Comment your score").',
   },
   {
+    id: "top-n",
+    name: "Top-N countdown and facts",
+    description:
+      'A countdown from number N to number one, a place per scene: the rank badge slams in, a ladder tracks the places, and number one is a big gold final. Also "did you know" single-fact shorts that end on a replay hook.',
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "topn-demo", thumb: { scene: "s03", at: 4 } }],
+    prompt: "series-topn",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe countdown", "recipe fact", "rank"],
+    guide:
+      'For a countdown, one scene per place from the highest number down to 1, each one "countdown" recipe: line 1 names it ("Number three. The pronghorn."), line 2 says why (it shows as "text"). Set "n" and "of" on every scene and list the places already counted in "past" (from the highest up), so the ladder fills in; number one is the final. For a fact short, one "fact" recipe: the first line states the fact, the next explains it, and the last line is the replay hook (also in "hook"); give a "source".',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

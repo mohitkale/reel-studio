@@ -9006,6 +9006,51 @@
           }
         ]
       }
+    },
+    {
+      "id": "s88",
+      "slug": "rank",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A countdown place: the badge slams in and the ladder shows the places already counted."
+        },
+        {
+          "text": "Number one gets gold, rays and confetti."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet"
+        },
+        "elements": [
+          {
+            "type": "rank",
+            "x": 160,
+            "y": 120,
+            "w": 1600,
+            "h": 740,
+            "size": 56,
+            "n": 1,
+            "of": 5,
+            "title": "Version control",
+            "text": "Every change, undoable, forever.",
+            "icon": "trophy",
+            "past": ["Code review", "Unit tests", "CI", "Feature flags"],
+            "in": {
+              "line": 0,
+              "word": "badge"
+            },
+            "textAt": {
+              "line": 1,
+              "word": "gold"
+            }
+          }
+        ]
+      }
     }
   ]
 }

@@ -830,6 +830,38 @@ the answer is revealed. `quiz-demo` is a 9:16 example with every variant.
 The `quiz` element is the same in a box of your own (`w`, `size`, `columns`);
 scene s87 of `glimpse-elements-demo-2` shows one.
 
+### Top-N countdown and facts
+
+A countdown gives each place its own scene; a fact short is one scene.
+`topn-demo` (9:16) counts down three places and ends on a fact.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "countdown",
+  "n": 2,
+  "of": 3,
+  "title": "Cheetah",
+  "text": "The fastest runner on land.",
+  "icon": "rocket",
+  "past": ["Pronghorn"]
+}
+```
+
+- **`countdown`**: place `n` of `of`. Its rank badge slams in on the first
+  line, the `title` rises, the `text` follows on the second line (or `textAt`)
+  and an `icon` floats beside it. The ladder shows every place: those named in
+  `past` (from the highest number up) are ticked, this one glows. Number one
+  (or `final: true`) is the big final: a gold badge, turning rays and confetti.
+  `ladder: false` hides the ladder.
+- **`fact`**: a "DID YOU KNOW?" label (`kicker` to change it), an `icon`, the
+  `fact` in large type, its `source` under it, and the replay `hook` as a
+  call-to-action badge at the end of the last line (or `hookAt`). Write the
+  hook as the last line too ("Watch again and count the hearts").
+
+The `rank` element is a countdown place in a box of your own; scene s88 of
+`glimpse-elements-demo-2` shows number one of five.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

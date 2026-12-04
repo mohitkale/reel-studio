@@ -11,6 +11,7 @@ import {
   EM,
   fit,
   timed,
+  wrapLines,
   type Anchor,
   type Ctx,
   type Of,
@@ -297,12 +298,164 @@ function quiz(r: Of<"quiz">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- top-N countdown and facts ----------
+
+function countdown(r: Of<"countdown">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const pad = B.wide ? 20 : 0;
+  return [
+    timed(
+      {
+        type: "rank",
+        ...own(r, ["accent"]),
+        ...(r.accent ? { color: r.accent } : {}),
+        x: B.l + pad,
+        y: B.t + pad,
+        w: B.w - 2 * pad,
+        h: B.h - 2 * pad,
+        size: B.wide ? 58 : B.aspect === "9:16" ? 44 : 38,
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+}
+
+/** The largest size (≤ max) at which text wraps into `h` in `w`. */
+function blockSize(
+  text: string,
+  w: number,
+  h: number,
+  max: number,
+  em: number,
+) {
+  let size = max;
+  while (size > 24 && wrapLines(text, w, size, em) * size * 1.22 > h) size -= 2;
+  return size;
+}
+
+function fact(r: Of<"fact">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const late: Anchor = ctx.lines > 1 ? { line: 1 } : { t: 1.2 };
+  const icon = r.icon ? Math.round(B.h * (B.wide ? 0.26 : 0.22)) : 0;
+  const kickY = B.t + (B.wide ? 30 : 10);
+  const top = kickY + 80 + (icon ? icon + 30 : 0);
+  const hookH = r.hook ? 110 : 0;
+  const srcH = r.source ? 50 : 0;
+  const tw = B.wide ? 1400 : B.w;
+  const size = blockSize(
+    r.fact,
+    tw,
+    B.b - top - hookH - srcH - 20,
+    B.wide ? 84 : 60,
+    EM.sans,
+  );
+  const lines = wrapLines(r.fact, tw, size, EM.sans);
+  const els: PlacedElement[] = [
+    timed(
+      {
+        type: "badge",
+        text: r.kicker ?? "DID YOU KNOW?",
+        ...(r.accent ? { color: r.accent } : { color: "sun" }),
+        size: B.wide ? 30 : 24,
+        x: B.cx,
+        anchor: "center",
+        y: kickY,
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+  if (r.icon)
+    els.push(
+      timed(
+        {
+          type: "prop",
+          icon: r.icon,
+          size: icon,
+          ring: true,
+          ...(r.accent ? { color: r.accent } : {}),
+          motion: "float",
+          x: B.cx - Math.round(icon / 2),
+          y: kickY + 80,
+        } as PlacedElement,
+        undefined,
+        at,
+        ctx,
+      ),
+    );
+  els.push(
+    timed(
+      {
+        type: "text",
+        text: r.fact,
+        font: "sans",
+        size,
+        x: B.cx,
+        anchor: "center",
+        align: "center",
+        y: top,
+        w: tw,
+        color: "paper",
+        enter: "rise",
+      } as PlacedElement,
+      undefined,
+      { ...(typeof at === "object" ? at : { t: at }), offset: 0.3 } as Anchor,
+      ctx,
+    ),
+  );
+  if (r.source)
+    els.push(
+      timed(
+        {
+          type: "text",
+          text: `Source: ${r.source}`,
+          font: "mono",
+          size: B.wide ? 24 : 18,
+          x: B.cx,
+          anchor: "center",
+          align: "center",
+          y: Math.round(top + lines * size * 1.22 + 24),
+          w: tw,
+          color: "#9aa3b8",
+        } as PlacedElement,
+        undefined,
+        late,
+        ctx,
+      ),
+    );
+  if (r.hook)
+    els.push(
+      timed(
+        {
+          type: "badge",
+          text: r.hook,
+          style: "cta",
+          x: B.cx,
+          anchor: "center",
+          y: B.b - 90,
+        } as PlacedElement,
+        r.hookAt ??
+          (ctx.lines
+            ? { line: ctx.lines - 1, at: "end", offset: -0.6 }
+            : { end: -2 }),
+        at,
+        ctx,
+      ),
+    );
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
   chat,
   story,
   quiz,
+  countdown,
+  fact,
 };
 
 /** A pack recipe's elements for this frame. */

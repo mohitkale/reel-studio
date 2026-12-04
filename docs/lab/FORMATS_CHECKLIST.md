@@ -255,8 +255,14 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       and a comment prompt) drafted in 9:16 and 16:9: options arrive in turn, the ring runs
       down and turns red, the answer turns green, the score goes 0→1→2→3; demo scene s87.
       Format `quiz`, prompt `series-quiz`; text check clean; `packs.test.ts`.
-- [ ] **M6.4 Top-N countdown and facts** (M). Rank badges, a reveal per item, a progress
+- [x] **M6.4 Top-N countdown and facts** (M). Rank badges, a reveal per item, a progress
       ladder, a big final; "did you know" single-fact shorts with a replay hook.
+      Evidence (2026-12-04): `topn.js` (`rank` element, loaded only when used) and the
+      `countdown` and `fact` recipes; `topn-demo` (9:16: places 3, 2, 1 and a fact) drafted
+      in 9:16 and 16:9: the badge slams in, title and text follow on their lines, the ladder
+      ticks the places counted and names them in 16:9, number one is gold with rays and
+      confetti; the fact shows its label, icon, source and replay hook; demo scene s88.
+      Format `top-n`, prompt `series-topn`; text check clean; `packs.test.ts`.
 - [ ] **M6.5 Data race** (L). `race` element: CSV or JSON table (entity, period, value),
       animated ranks, value labels, period counter, flags/icons, a commentary line per
       period; a `map-race` variant filling countries by value.

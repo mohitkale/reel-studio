@@ -21,9 +21,12 @@ function inside(els: unknown[], aspect: (typeof SERIES_ASPECTS)[number]) {
   for (const raw of els) {
     const e = raw as Placed;
     if (typeof e.x !== "number" || typeof e.y !== "number") continue;
-    expect(e.x).toBeGreaterThanOrEqual(B.l - 1);
+    // a centred element's x is its middle
+    const x =
+      e.anchor === "center" && typeof e.w === "number" ? e.x - e.w / 2 : e.x;
+    expect(x).toBeGreaterThanOrEqual(B.l - 1);
     expect(e.y).toBeGreaterThanOrEqual(B.t - 1);
-    if (typeof e.w === "number") expect(e.x + e.w).toBeLessThanOrEqual(B.r + 1);
+    if (typeof e.w === "number") expect(x + e.w).toBeLessThanOrEqual(B.r + 1);
     if (typeof e.h === "number") expect(e.y + e.h).toBeLessThanOrEqual(B.b + 1);
   }
 }
@@ -201,5 +204,49 @@ describe("format packs: quiz", () => {
     expect(seriesAddons(load("examples/series/quiz-demo.json"))).toContain(
       "quiz.js",
     );
+  });
+});
+
+describe("format packs: top-N and facts", () => {
+  it("counts down with a ladder, and lays out a fact with its hook, in every frame", () => {
+    const place = recipeSchema.parse({
+      type: "recipe",
+      recipe: "countdown",
+      n: 2,
+      of: 5,
+      title: "Cheetah",
+      past: ["Horse", "Lion", "Pronghorn"],
+    });
+    const fact = recipeSchema.parse({
+      type: "recipe",
+      recipe: "fact",
+      fact: "An octopus has three hearts: two for the gills, one for the body.",
+      icon: "bulb",
+      source: "a textbook",
+      hook: "Watch again: count the hearts",
+    });
+    for (const aspect of SERIES_ASPECTS) {
+      const [rank] = expandRecipe(place, { id: "s01", lines: 2 }, 0, aspect);
+      expect(rank).toMatchObject({ type: "rank", n: 2, of: 5 });
+      inside([rank], aspect);
+      const els = expandRecipe(fact, { id: "s02", lines: 3 }, 0, aspect);
+      expect(els.map((e) => e.type)).toEqual([
+        "badge",
+        "prop",
+        "text",
+        "text",
+        "badge",
+      ]);
+      expect(els.at(-1)).toMatchObject({
+        style: "cta",
+        in: { line: 2, at: "end" },
+      });
+      inside(els, aspect);
+    }
+    expect(seriesAddons(load("examples/series/topn-demo.json"))).toEqual([
+      "props.js",
+      "sets.js",
+      "topn.js",
+    ]);
   });
 });

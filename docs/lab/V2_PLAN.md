@@ -598,3 +598,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M6.3 quiz: `quiz` element (`quiz.js`) and recipe with choice, true/false,
   emoji and would-you-rather variants, a countdown ring, a running score and a comment
   prompt; `quiz-demo`.
+
+- 2026-12-04, M6.4 top-N and facts: `rank` element (`topn.js`) with a ladder and a gold
+  final, `countdown` and `fact` recipes (label, icon, fact, source, replay hook); `topn-demo`.

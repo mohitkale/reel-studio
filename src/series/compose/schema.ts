@@ -273,7 +273,13 @@ const holdSchema = z.union([
  * a row never look the same.
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
-export const PACK_RECIPES = ["chat", "story", "quiz"] as const;
+export const PACK_RECIPES = [
+  "chat",
+  "story",
+  "quiz",
+  "countdown",
+  "fact",
+] as const;
 export const RECIPE_NAMES = [
   "title-card",
   "big-number",
@@ -581,6 +587,34 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     /** A comment prompt at the end ("Comment your score"). */
     comment: z.string().min(1).max(40).optional(),
     commentAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("countdown"),
+    /** This item's place, counting down from `of` (number 1 is the big final). */
+    n: z.number().int().min(1).max(20),
+    of: z.number().int().min(2).max(20),
+    title: z.string().min(1).max(40),
+    text: z.string().max(120).optional(),
+    icon: z.string().max(30).optional(),
+    /** The names of the places already counted down, from `of` up (they show on the ladder). */
+    past: z.array(z.string().min(1).max(30)).max(19).optional(),
+    ladder: z.boolean().optional(),
+    final: z.boolean().optional(),
+    textAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("fact"),
+    /** The fact, said on the scene's first line. */
+    fact: z.string().min(1).max(160),
+    /** Default "DID YOU KNOW?". */
+    kicker: z.string().min(1).max(30).optional(),
+    icon: z.string().max(30).optional(),
+    source: z.string().max(80).optional(),
+    /** The replay hook at the end ("Watch again: did you spot the ...?"). */
+    hook: z.string().min(1).max(60).optional(),
+    hookAt: partAt,
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1349,6 +1383,32 @@ export const elementSchema = z.discriminatedUnion("type", [
         right: z.boolean().optional(),
       })
       .optional(),
+  }),
+  /**
+   * One item of a top-N countdown (the top-N pack, topn.js): place `n` of `of`, its badge
+   * slams in, `title` rises, `text` follows (on `textAt`, default the scene's second line),
+   * an `icon` floats beside it, and a ladder shows every place, those in `past` ticked with
+   * their names. Number one (or `final`) is gold with rays and confetti. w x h, `size`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("rank"),
+    w: z.number().min(240).max(1920).optional(),
+    h: z.number().min(200).max(1080).optional(),
+    size: z.number().min(12).max(120).optional(),
+    color: colorSchema.optional(),
+    /** This item's place, counting down from `of` (number 1 is the big final). */
+    n: z.number().int().min(1).max(20),
+    of: z.number().int().min(2).max(20),
+    title: z.string().min(1).max(40),
+    text: z.string().max(120).optional(),
+    icon: z.string().max(30).optional(),
+    /** The names of the places already counted down, from `of` up (they show on the ladder). */
+    past: z.array(z.string().min(1).max(30)).max(19).optional(),
+    ladder: z.boolean().optional(),
+    final: z.boolean().optional(),
+    titleAt: anchorSchema.optional(),
+    textAt: anchorSchema.optional(),
   }),
   z.object({
     ...base,
