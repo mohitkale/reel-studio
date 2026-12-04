@@ -280,8 +280,16 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       16:9 (depth labels left, names and items right, the view sinks as deeper tiers arrive)
       and 9:16 (the berg on top, one tier at a time under it); format `iceberg`, prompt
       `series-iceberg`; text check clean; `packs.test.ts`.
-- [ ] **M6.7 Whiteboard / doodle** (M). Paper set, stroke-draw animation for icons and
+- [x] **M6.7 Whiteboard / doodle** (M). Paper set, stroke-draw animation for icons and
       text, an optional drawing hand, marker colours.
+      Evidence (2026-12-04): `sketch.js` adds the `sketch` element (text written left to
+      right, icons traced stroke by stroke, arrows, circles, underlines, boxes, checks and
+      crosses, a hand with a marker that follows the tip) and the `whiteboard` set; the
+      `whiteboard` recipe lays out a title and 2 to 6 steps in a snake with U-turn arrows;
+      `captions.box` (episode, dashboard **Caption box**) lets captions read on light sets.
+      `whiteboard-demo` drafted in 16:9 and 9:16, `glimpse-elements-demo-3` s01 shows every
+      item kind; format `whiteboard`, prompt `series-whiteboard`; text check clean;
+      `packs.test.ts`.
 - [ ] **M6.8 Documentary / history** (M). Ken Burns stills (needs M5.4), archival grain and
       vignette, date and place cards, map zoom-ins, timeline spine.
 - [ ] **M6.9 Motivation and calm** (S). Quote recipe with slow reveal, ambient loops,

@@ -24,6 +24,7 @@ describe("series episode check", () => {
     for (const name of [
       "glimpse-elements-demo",
       "glimpse-elements-demo-2",
+      "glimpse-elements-demo-3",
       "glimpse-s1e01",
       "glimpse-s1e02",
     ]) {

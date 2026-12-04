@@ -308,3 +308,64 @@ describe("format packs: iceberg", () => {
     }
   });
 });
+
+describe("format packs: whiteboard", () => {
+  const r = recipeSchema.parse({
+    type: "recipe",
+    recipe: "whiteboard",
+    title: "How a message travels",
+    steps: [
+      { text: "You hit send", icon: "iphone" },
+      { text: "The cell tower", icon: "globe" },
+      { text: "The servers", icon: "server" },
+      { text: "Locked", icon: "lock" },
+      { text: "Delivered" },
+    ],
+    circle: 3,
+  });
+
+  it("draws the title, then per step an arrow, the icon and the label, in a box that fits", () => {
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(r, { id: "s01", lines: 5 }, 0, aspect);
+      expect(els).toHaveLength(1);
+      inside(els, aspect);
+      const sk = els[0] as unknown as {
+        type: string;
+        w: number;
+        h: number;
+        items: Array<{ draw: string; x: number; y: number; at?: unknown }>;
+      };
+      expect(sk.type).toBe("sketch");
+      expect(sk.items.map((i) => i.draw)).toEqual([
+        "text",
+        "underline",
+        "icon",
+        "text",
+        ...Array(3).fill(["arrow", "icon", "text"]).flat(),
+        "arrow",
+        "text",
+        "circle",
+      ]);
+      // each arrow comes in on its step's line; every item sits in the box
+      expect(
+        sk.items.filter((i) => i.draw === "arrow").map((i) => i.at),
+      ).toEqual([1, 2, 3, 4].map((line) => ({ line })));
+      for (const i of sk.items) {
+        expect(i.x).toBeGreaterThanOrEqual(0);
+        expect(i.x).toBeLessThanOrEqual(sk.w);
+        expect(i.y).toBeGreaterThanOrEqual(0);
+        expect(i.y).toBeLessThanOrEqual(sk.h);
+      }
+    }
+  });
+
+  it("loads sketch.js for a sketch or the whiteboard set, and no other page does", () => {
+    const ep = load("examples/series/whiteboard-demo.json");
+    expect(seriesAddons(ep)).toContain("sketch.js");
+    const story = load("examples/series/story-demo.json");
+    expect(seriesAddons(story)).not.toContain("sketch.js");
+    const onlySet = load("examples/series/story-demo.json");
+    onlySet.scenes[0]!.compose!.set = { type: "whiteboard" };
+    expect(seriesAddons(onlySet)).toContain("sketch.js");
+  });
+});

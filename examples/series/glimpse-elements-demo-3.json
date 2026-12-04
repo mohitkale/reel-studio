@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · Demo · Format pack blocks",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "captions": {
+      "box": true
+    }
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "sketch",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "A sketch: a marker writes, draws two icons, points an arrow and circles the answer."
+        },
+        {
+          "text": "Then it boxes the question, ticks one idea and crosses out the other."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "whiteboard"
+        },
+        "elements": [
+          {
+            "type": "sketch",
+            "x": 160,
+            "y": 90,
+            "w": 1600,
+            "h": 800,
+            "items": [
+              {
+                "draw": "text",
+                "x": 800,
+                "y": 70,
+                "text": "Cache or database?",
+                "size": 90
+              },
+              {
+                "draw": "underline",
+                "x": 800,
+                "y": 125,
+                "w": 620,
+                "color": "red"
+              },
+              {
+                "draw": "icon",
+                "icon": "database",
+                "x": 420,
+                "y": 360,
+                "size": 220,
+                "color": "blue"
+              },
+              {
+                "draw": "text",
+                "x": 420,
+                "y": 540,
+                "text": "Slow but sure",
+                "size": 60
+              },
+              {
+                "draw": "icon",
+                "icon": "stopwatch",
+                "x": 1180,
+                "y": 360,
+                "size": 220,
+                "color": "green"
+              },
+              {
+                "draw": "text",
+                "x": 1180,
+                "y": 540,
+                "text": "Fast but stale",
+                "size": 60
+              },
+              {
+                "draw": "arrow",
+                "x": 800,
+                "y": 690,
+                "to": [1040, 600],
+                "bend": -0.2
+              },
+              {
+                "draw": "circle",
+                "x": 1180,
+                "y": 430,
+                "w": 420,
+                "h": 380,
+                "color": "red"
+              },
+              {
+                "draw": "box",
+                "x": 800,
+                "y": 70,
+                "w": 700,
+                "h": 120,
+                "color": "purple",
+                "at": {
+                  "line": 1
+                }
+              },
+              {
+                "draw": "check",
+                "x": 1440,
+                "y": 540,
+                "w": 70,
+                "color": "green"
+              },
+              {
+                "draw": "cross",
+                "x": 160,
+                "y": 540,
+                "w": 60,
+                "color": "red"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

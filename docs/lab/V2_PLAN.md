@@ -560,7 +560,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `media.js` loads only for episodes with media, so other projects are unchanged. Fixed in
   passing: the 9:16/1:1 scene spec did not escape `<`.
 
-
 - 2026-12-04, M5.5 backdrops: `paper`, `mesh`, `studio`, `data-grid` and `ambient` sets in
   `sets.js` (loaded only by episodes that use one), and `rotate` on a scene's set or the
   episode: look, tint and glows from the scene number. Dashboard: Episode, Backdrops.
@@ -608,3 +607,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 
 - 2026-12-04, M6.6 iceberg: `iceberg` recipe over the Glimpse iceberg art, tiers with depth
   labels and items, the view sinking tier by tier in 16:9; `iceberg-demo`.
+- 2026-12-04, M6.7 whiteboard: `sketch` element (stroke-drawn icons, written text, arrows,
+  circles, a drawing hand), `whiteboard` set and recipe, `captions.box` for light sets,
+  `whiteboard-demo` and the new `glimpse-elements-demo-3`.

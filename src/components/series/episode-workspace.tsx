@@ -1057,7 +1057,7 @@ function EpisodeTab({
               const rest = isObject(ep.captions) ? ep.captions : {};
               setEp({
                 captions:
-                  style === "line" && !names && !rest.color
+                  style === "line" && !names && !rest.color && !rest.box
                     ? undefined
                     : {
                         ...rest,
@@ -1073,6 +1073,29 @@ function EpisodeTab({
             <option value="karaoke">Word by word</option>
             <option value="line+names">Lines, speaker names</option>
             <option value="karaoke+names">Word by word, speaker names</option>
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-capbox">Caption box</Label>
+          <NativeSelect
+            id="ep-capbox"
+            value={isObject(ep.captions) && ep.captions.box ? "box" : "plain"}
+            onChange={(e) => {
+              const rest = isObject(ep.captions) ? ep.captions : {};
+              const next: Record<string, unknown> = {
+                ...rest,
+                box: e.target.value === "box" ? true : undefined,
+              };
+              const plain =
+                (next.style ?? "line") === "line" &&
+                !next.speakers &&
+                !next.color &&
+                !next.box;
+              setEp({ captions: plain ? undefined : next });
+            }}
+          >
+            <option value="plain">Plain (dark sets)</option>
+            <option value="box">On a dark box (light sets)</option>
           </NativeSelect>
         </div>
       </div>

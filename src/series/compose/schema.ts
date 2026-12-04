@@ -47,6 +47,12 @@ const colorSchema = z.union([
   z.string().regex(/^#[0-9a-fA-F]{6}$/),
 ]);
 
+/** A marker colour (the whiteboard pack), or any colour. */
+const markerSchema = z.union([
+  z.enum(["black", "blue", "red", "green", "orange", "purple"]),
+  colorSchema,
+]);
+
 const base = {
   x: z.number().min(-1920).max(3840).optional(),
   y: z.number().min(-1080).max(2160).optional(),
@@ -215,7 +221,7 @@ export const EXTRA_SETS = [
 ] as const;
 /** The looks `rotate` picks from, in order (paper is light, so it is never picked unasked). */
 /** Backdrops of the format packs (each loads its pack's file): see `set`. */
-export const PACK_SETS = ["satisfying"] as const;
+export const PACK_SETS = ["satisfying", "whiteboard"] as const;
 export const ROTATE_LOOKS = [
   "night",
   "mesh",
@@ -281,6 +287,7 @@ export const PACK_RECIPES = [
   "fact",
   "race",
   "iceberg",
+  "whiteboard",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -688,6 +695,29 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
       )
       .min(2)
       .max(5),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("whiteboard"),
+    /** Written at the top and underlined. */
+    title: z.string().min(1).max(40).optional(),
+    /** 2 to 6 steps, each an icon (drawn) and a short label (written), joined by arrows. */
+    steps: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(28),
+          icon: z.string().min(1).max(40).optional(),
+          color: markerSchema.optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(6),
+    /** Circle one step (its index) at the end, or at `circleAt`. */
+    circle: z.number().int().min(0).max(5).optional(),
+    circleAt: partAt,
+    /** Leave out the drawing hand. */
+    hand: z.boolean().optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1370,6 +1400,57 @@ export const elementSchema = z.discriminatedUnion("type", [
         color: colorSchema.optional(),
       })
       .optional(),
+  }),
+  /**
+   * Marker drawings (the whiteboard pack, sketch.js) that appear stroke by stroke, one item
+   * after another: handwritten `text`, an `icon` traced stroke by stroke, an `arrow` (to
+   * `to`), a `circle` or a rough `box` (w x h) around something, an `underline` (w wide), a
+   * `check` or a `cross`. Each item's x, y is its centre in the element's w x h box; it starts
+   * on its `at` (never before the one before it ends) and takes `dur` seconds. A hand with
+   * a marker follows the tip (`hand: false` leaves it out). Marker `color`s: black, blue,
+   * red, green, orange, purple (or any colour); `stroke` is the line width.
+   */
+  z.object({
+    ...base,
+    type: z.literal("sketch"),
+    w: z.number().min(100).max(1920).optional(),
+    h: z.number().min(100).max(1280).optional(),
+    color: markerSchema.optional(),
+    size: z.number().min(16).max(200).optional(),
+    stroke: z.number().min(1).max(30).optional(),
+    hand: z.boolean().optional(),
+    handSize: z.number().min(0.2).max(2).optional(),
+    items: z
+      .array(
+        z.object({
+          draw: z.enum([
+            "text",
+            "icon",
+            "arrow",
+            "circle",
+            "underline",
+            "box",
+            "check",
+            "cross",
+          ]),
+          x: z.number().min(-400).max(2320),
+          y: z.number().min(-400).max(1680),
+          w: z.number().min(10).max(1920).optional(),
+          h: z.number().min(10).max(1280).optional(),
+          text: z.string().min(1).max(60).optional(),
+          icon: z.string().min(1).max(40).optional(),
+          to: z.tuple([z.number(), z.number()]).optional(),
+          /** An arrow's curve (0 straight, default 0.12; negative bends the other way). */
+          bend: z.number().min(-1).max(1).optional(),
+          color: markerSchema.optional(),
+          size: z.number().min(16).max(400).optional(),
+          weight: z.number().min(1).max(30).optional(),
+          at: anchorSchema.optional(),
+          dur: z.number().min(0.1).max(10).optional(),
+        }),
+      )
+      .min(1)
+      .max(40),
   }),
   /**
    * A forum post (the story pack, story.js): `community`, `author`, `ago`, `votes`, `title`

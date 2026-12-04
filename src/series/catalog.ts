@@ -260,6 +260,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'An "iceberg" recipe holds 2 to 5 tiers, surface first: each has a "name", a "depth" label ("SURFACE", "-200 M", "THE ABYSS") and up to four short "items". Write one line per tier (it is revealed on its line), from the obvious to the obscure. A longer video uses one iceberg scene per tier group, or a title card first; vary the depth labels for fun.',
   },
   {
+    id: "whiteboard",
+    name: "Whiteboard explainer",
+    description:
+      "A process drawn by hand on a whiteboard: a marker writes the title and underlines it, then draws each step's icon, writes its label and links the steps with arrows, and circles the key step at the end.",
+    family: "explainer",
+    aspects: ["16:9", "9:16", "1:1"],
+    minutes: 1,
+    examples: [{ id: "whiteboard-demo", thumb: { scene: "s01", at: 19.5 } }],
+    prompt: "series-whiteboard",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe whiteboard", "sketch", "whiteboard set"],
+    guide:
+      'Each scene is one "whiteboard" recipe on the set { "type": "whiteboard" } (or "paper"), with "captions": { "box": true } on the episode so captions read on the light board. Give it a short "title" and 2 to 6 "steps", each a short "text" (a few words) and an "icon" (iphone, globe, server, lock, cloud, database, mail, key, person, bulb, rocket, money, ...). Write one line per step (it is drawn on its line); "circle" (a step index) rings the key step at the end. For a free drawing use a "sketch" element: items to "draw" (text, icon, arrow, circle, underline, box, check, cross) at x, y in its box.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:
@@ -270,6 +285,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     examples: [
       { id: "glimpse-elements-demo", thumb: { scene: "s03" } },
       { id: "glimpse-elements-demo-2", thumb: { scene: "s05" } },
+      { id: "glimpse-elements-demo-3", thumb: { scene: "s01", at: 9 } },
     ],
     prompt: "series-explainer",
     fields: [],

@@ -655,6 +655,205 @@ function iceberg(r: Of<"iceberg">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- whiteboard ----------
+
+const MARKERS = ["blue", "red", "green", "orange", "purple", "blue"] as const;
+/** Caveat's average letter width, in ems. */
+const EM_HAND = 0.45;
+
+type SketchItem = {
+  draw: string;
+  x: number;
+  y: number;
+  [k: string]: unknown;
+};
+
+function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const n = r.steps.length;
+  const beat = beats(n, ctx).map((b, i) => r.steps[i]!.at ?? b);
+  const W = B.w,
+    H = B.h;
+  const items: SketchItem[] = [];
+  let top = B.wide ? 30 : 20;
+  if (r.title) {
+    const size = fit(r.title, W * 0.86, B.wide ? 104 : 80, EM_HAND);
+    const y = Math.round(size * 0.6) + 10;
+    const tw = Math.min(W * 0.86, r.title.length * size * EM_HAND);
+    items.push({ draw: "text", x: W / 2, y, text: r.title, size, at });
+    items.push({
+      draw: "underline",
+      x: W / 2,
+      y: Math.round(y + size * 0.55),
+      w: Math.round(tw * 1.02),
+      color: "red",
+    });
+    top = Math.round(y + size * 0.55 + 40);
+  }
+  // the grid: one row (or column) when it fits, else two, in a snake so arrows stay short
+  const cols = B.wide
+    ? n <= 4
+      ? n
+      : Math.ceil(n / 2)
+    : B.aspect === "9:16"
+      ? n <= 4
+        ? 1
+        : 2
+      : n <= 3
+        ? n
+        : Math.ceil(n / 2);
+  const rows = Math.ceil(n / cols);
+  const cellW = W / cols,
+    cellH = (H - top - 20) / rows;
+  const single = cols === 1;
+  const icon = Math.round(
+    single
+      ? Math.min(cellH * 0.7, W * 0.26, 150)
+      : Math.min(cellH * 0.6, cellW * 0.5, 240),
+  );
+  type Spot = {
+    ix: number;
+    iy: number;
+    lx: number;
+    ly: number;
+    size: number;
+    lw: number;
+  };
+  const spots: Spot[] = r.steps.map((st, i) => {
+    const row = Math.floor(i / cols);
+    const k = i % cols;
+    const col = row % 2 ? cols - 1 - k : k;
+    if (single) {
+      const iy = Math.round(top + cellH * (i + 0.5));
+      const ix = Math.round(W * 0.18);
+      const room = W - ix - icon / 2 - 50;
+      const size = fit(st.text, room, st.icon ? 76 : 92, EM_HAND);
+      const lw = Math.min(room, st.text.length * size * EM_HAND);
+      return {
+        ix,
+        iy,
+        lx: Math.round(ix + icon / 2 + 40 + lw / 2),
+        ly: iy,
+        size,
+        lw,
+      };
+    }
+    const ix = Math.round(cellW * (col + 0.5));
+    const size = fit(
+      st.text,
+      cellW * 0.9,
+      st.icon ? (B.wide ? 76 : 60) : B.wide ? 96 : 72,
+      EM_HAND,
+    );
+    const lw = Math.min(cellW * 0.9, st.text.length * size * EM_HAND);
+    // the icon and its label, centred in the cell together
+    const block = st.icon ? icon + size * 1.35 : 0;
+    const iy = Math.round(
+      top +
+        cellH * row +
+        (st.icon ? (cellH - block) / 2 + icon / 2 : cellH / 2),
+    );
+    return {
+      ix,
+      iy,
+      lx: ix,
+      ly: st.icon ? Math.round(iy + icon / 2 + size * 0.75) : iy,
+      size,
+      lw,
+    };
+  });
+  r.steps.forEach((st, i) => {
+    const s = spots[i]!;
+    const color = st.color ?? MARKERS[i % MARKERS.length]!;
+    if (i) {
+      const a = spots[i - 1]!;
+      const sameRow =
+        !single && Math.floor(i / cols) === Math.floor((i - 1) / cols);
+      const pad = 22;
+      const edge = (x: number) => Math.max(30, Math.min(W - 30, x));
+      // a new row turns at the side the snake is on: a U-shaped arrow beside both icons
+      const side =
+        (i - 1) % cols === cols - 1 && Math.floor((i - 1) / cols) % 2 === 0
+          ? 1
+          : -1;
+      const from: [number, number] = single
+        ? [a.ix, a.iy + icon / 2 + pad]
+        : sameRow
+          ? [a.ix + Math.sign(s.ix - a.ix) * (icon / 2 + pad), a.iy]
+          : [edge(a.ix + side * (Math.max(icon, a.lw) / 2 + pad)), a.iy];
+      const to: [number, number] = single
+        ? [s.ix, s.iy - icon / 2 - pad]
+        : sameRow
+          ? [s.ix - Math.sign(s.ix - a.ix) * (icon / 2 + pad), s.iy]
+          : [edge(s.ix + side * (Math.max(icon, s.lw) / 2 + pad)), s.iy];
+      items.push({
+        draw: "arrow",
+        x: Math.round(from[0]),
+        y: Math.round(from[1]),
+        to: [Math.round(to[0]), Math.round(to[1])],
+        bend: single ? 0 : sameRow ? (i % 2 ? 0.14 : -0.14) : -0.5 * side,
+        at: beat[i]!,
+      });
+    }
+    if (st.icon)
+      items.push({
+        draw: "icon",
+        icon: st.icon,
+        x: s.ix,
+        y: s.iy,
+        size: icon,
+        color,
+        ...(i ? {} : { at: beat[0]! }),
+      });
+    items.push({
+      draw: "text",
+      text: st.text,
+      x: s.lx,
+      y: s.ly,
+      size: s.size,
+      color: st.icon ? "black" : color,
+      ...(i || st.icon ? {} : { at: beat[0]! }),
+    });
+  });
+  if (r.circle !== undefined && r.circle < n) {
+    const s = spots[r.circle]!;
+    const st = r.steps[r.circle]!;
+    const y0 = st.icon ? s.iy - icon / 2 : s.ly - s.size * 0.6;
+    const y1 = s.ly + s.size * 0.6;
+    const x0 = Math.min(st.icon ? s.ix - icon / 2 : s.lx, s.lx - s.lw / 2);
+    const x1 = Math.max(st.icon ? s.ix + icon / 2 : s.lx, s.lx + s.lw / 2);
+    items.push({
+      draw: "circle",
+      x: Math.round((x0 + x1) / 2),
+      y: Math.round((y0 + y1) / 2),
+      w: Math.round((x1 - x0) * 1.2 + 40),
+      h: Math.round((y1 - y0) * 1.25 + 30),
+      color: "red",
+      ...(r.circleAt
+        ? { at: r.circleAt }
+        : ctx.lines
+          ? { at: { line: ctx.lines - 1, at: "end" as const, offset: -1 } }
+          : {}),
+    });
+  }
+  return [
+    timed(
+      {
+        type: "sketch",
+        x: B.l,
+        y: B.t,
+        w: W,
+        h: H,
+        ...(r.hand === false ? { hand: false } : {}),
+        items,
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -665,6 +864,7 @@ const PACKS: {
   fact,
   race,
   iceberg,
+  whiteboard,
 };
 
 /** A pack recipe's elements for this frame. */

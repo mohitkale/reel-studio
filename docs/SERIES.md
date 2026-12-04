@@ -7,7 +7,8 @@ The same JSON always gives the same video.
 
 The bundled examples are in `examples/series/`:
 
-- `glimpse-elements-demo.json` and `glimpse-elements-demo-2.json`: short demos of
+- `glimpse-elements-demo.json`, `glimpse-elements-demo-2.json` and
+  `glimpse-elements-demo-3.json` (the format packs' newer elements): short demos of
   every element type.
 - `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
   Glimpse episodes.
@@ -225,7 +226,8 @@ Episode fields:
 - **`captions`** (optional) sets how captions read: `"style": "karaoke"` lights
   the word being spoken (in `color`, default `#ffcf57`) and makes it a little
   bigger, with the words still to come dimmer; `"speakers": true` puts the
-  speaker's name in front of each skit line, in their cast colour. Word times
+  speaker's name in front of each skit line, in their cast colour; `"box": true`
+  sets them on a dark box so they read on a light set (whiteboard, paper). Word times
   share a phrase's time by characters, as word anchors do. On the dashboard:
   Episode, **Captions**. Captions stay in the frame's caption band (9:16 and
   1:1 included).
@@ -937,6 +939,45 @@ has five tiers.
   time.
 
 Use a plain set (night, dark, blueprint): the berg draws its own water.
+
+### Whiteboard explainer
+
+A process drawn by hand: a marker writes the title and underlines it, then per
+step draws an arrow from the step before, traces the step's icon and writes its
+label; at the end it circles the key step. `whiteboard-demo` (16:9) has five
+steps.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "whiteboard",
+  "title": "How a message travels",
+  "steps": [
+    { "text": "You hit send", "icon": "iphone" },
+    { "text": "The cell tower", "icon": "globe" },
+    { "text": "Locked all the way", "icon": "lock" }
+  ],
+  "circle": 2
+}
+```
+
+- **Steps** (2 to 6) each have a short `text` and an optional `icon` (any
+  icon name; without one the label is written larger). Step k is drawn on line
+  k (or its `at`); `color` picks its marker (black, blue, red, green, orange,
+  purple), otherwise they take turns. `circle` rings one step at the end of the
+  last line (or at `circleAt`); `hand: false` leaves out the drawing hand.
+- **Layout**: one row in 16:9 (two rows from five steps), a column in 9:16 (two
+  from five) and a grid in 1:1; rows snake, so the arrow to a new row is a
+  U-turn beside both steps.
+- **The `whiteboard` set** is a white board in a thin aluminium frame with
+  faint ghosts of erased marker (`paper` works too). Put
+  `"captions": { "box": true }` on the episode so captions read on it.
+- **The `sketch` element** is what the recipe draws with, for free drawings:
+  `items` to `draw` (`text`, `icon`, `arrow` to `to`, `circle` or `box` of
+  `w` x `h`, `underline` of `w`, `check`, `cross`), each centred on its x, y in
+  the element's box. An item starts on its `at` but never before the one before
+  it ends, and takes `dur` seconds (by default from its length). Scene s01 of
+  `glimpse-elements-demo-3` shows each kind.
 
 ## Stickman skits
 

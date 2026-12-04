@@ -6,6 +6,7 @@
      already said full white, the ones to come dimmer. Word times share the phrase's time by
      characters, the same way a compose anchor times a word.
    - speakers: the line's speaker name (window.CAST) in front, in the speaker's colour.
+   - box: a dark box behind the phrase, so it reads on a light set.
    A pure function of t, run from the root timeline. */
 (function () {
   const TLN = window.TIMELINE,
@@ -15,6 +16,14 @@
   const main = window.__timelines && window.__timelines.main;
   const cap = document.querySelector("#cap");
   if (!main || !cap || !TLN) return;
+  // box: a dark box behind the phrase, for light sets (the wrapper fades it with the text)
+  if (C.box)
+    Object.assign(cap.style, {
+      background: "rgba(16,18,26,0.86)",
+      padding: "0.14em 0.55em 0.2em",
+      borderRadius: "0.45em",
+      textShadow: "none",
+    });
   const karaoke = C.style === "karaoke";
   const lit = C.color || "#ffcf57";
   const esc = (s) =>

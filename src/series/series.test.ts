@@ -584,6 +584,7 @@ describe("compose element library", () => {
     const eps = [
       "examples/series/glimpse-elements-demo.json",
       "examples/series/glimpse-elements-demo-2.json",
+      "examples/series/glimpse-elements-demo-3.json",
       "examples/series/glimpse-s1e01.json",
       "examples/series/stickman-demo.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
