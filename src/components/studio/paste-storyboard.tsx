@@ -178,7 +178,7 @@ export function PasteStoryboard({
             <Link href="/series" className="underline">
               Series
             </Link>{" "}
-            page, which voices, scores and renders them.
+            page, which voices and scores them and makes the video.
           </p>
           <Button
             onClick={() => void openAsEpisode(result.seriesEpisode!)}
