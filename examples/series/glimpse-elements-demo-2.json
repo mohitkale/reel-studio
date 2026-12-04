@@ -8694,6 +8694,85 @@
           }
         ]
       }
+    },
+    {
+      "id": "s84",
+      "slug": "props",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Four general props: a laptop, a tower with its lights coming on, and a bell that rings."
+        },
+        { "text": "Then a meter fills up, and a notification drops in." }
+      ],
+      "compose": {
+        "set": { "type": "mesh", "tint": "navy" },
+        "elements": [
+          {
+            "type": "device",
+            "kind": "laptop",
+            "x": 120,
+            "y": 200,
+            "w": 600,
+            "in": { "line": 0, "word": "laptop" },
+            "screen": { "icon": "server", "text": "DEPLOYING" },
+            "notify": {
+              "title": "Glimpse",
+              "text": "Your build is live",
+              "at": { "line": 1, "word": "notification" }
+            }
+          },
+          {
+            "type": "place",
+            "kind": "tower",
+            "x": 860,
+            "y": 120,
+            "w": 520,
+            "in": { "line": 0, "word": "tower" },
+            "lit": [
+              { "at": { "line": 0, "word": "lights" }, "windows": "all" }
+            ],
+            "spots": [
+              {
+                "spot": "roof",
+                "badge": "alert",
+                "at": { "line": 0, "word": "lights" }
+              }
+            ]
+          },
+          {
+            "type": "prop",
+            "icon": "bell",
+            "label": "ALERTS",
+            "x": 1450,
+            "y": 200,
+            "in": { "line": 0, "word": "bell" },
+            "motion": "shake",
+            "motionAt": { "line": 0, "word": "rings" },
+            "states": [
+              {
+                "at": { "line": 0, "word": "rings" },
+                "color": "alarm",
+                "label": "3 NEW",
+                "badge": 3
+              }
+            ]
+          },
+          {
+            "type": "meter",
+            "style": "ring",
+            "value": 76,
+            "r": 120,
+            "label": "UPTIME",
+            "x": 1460,
+            "y": 600,
+            "in": { "line": 1 },
+            "until": { "line": 1, "word": "fills" }
+          }
+        ]
+      }
     }
   ]
 }

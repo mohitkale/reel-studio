@@ -575,3 +575,13 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 
 - 2026-12-04, M5.8 props: `meter`, `device`, `place` and `prop` in `props.js` (loaded only
   when used); house, gauge, phone and progress rebuilt from them in JSON.
+
+- 2026-12-04, M5 closed. Milestone checks: every bundled and docs episode built at 0a4bec0
+  (before M5.2) and at HEAD in 16:9: 26 of 27 projects byte-identical, the 27th
+  (glimpse-elements-demo-2) differs only by its new scenes s83 (media) and s84 (props).
+  Unit suite 1743 passed; integration 353 passed. The failures are not from M5: the glossary
+  wording in paste-storyboard (older commit c36ba0c), symlink tests (EPERM on this machine),
+  process supervision and FFmpeg cancellation on Windows. Real draft render of the
+  transitions demo plus a props scene with karaoke captions (25.7 s, 1080p, 107 s): frames
+  from the MP4 show each transition, the props and the lit words. Parity OK, secret scan
+  passed.

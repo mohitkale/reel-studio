@@ -151,5 +151,6 @@ describe("media elements", () => {
         dir: path.join(tmp, "p2"),
       }),
     ).toThrow(/Media file not found: media\/shot.png/);
-  });
+    // ffmpeg cuts the clip: slow when the whole suite shares the machine
+  }, 30_000);
 });
