@@ -67,6 +67,40 @@ export function SeriesPreviewPlayer({
   const frames = React.useRef(new Map<string, HTMLIFrameElement>());
   const audios = React.useRef(new Map<string, HTMLAudioElement>());
 
+  // Elements that failed in a scene's page (M8.2): the page draws a box in their
+  // place and posts each failure here; kept per page, so a fixed draft clears them.
+  const [failed, setFailed] = React.useState<
+    Record<string, { page: string; list: string[] }>
+  >({});
+  React.useEffect(() => {
+    const onMessage = (ev: MessageEvent) => {
+      const d = ev.data as {
+        type?: string;
+        scene?: string;
+        element?: number | null;
+        elementType?: string;
+        message?: string;
+      };
+      if (d?.type !== "series-preview-error" || !d.scene) return;
+      const frame = frames.current.get(d.scene);
+      if (!frame || frame.contentWindow !== ev.source) return;
+      const page = frame.getAttribute("src") ?? "";
+      const what =
+        d.element == null
+          ? `the scene: ${d.message}`
+          : `element ${d.element} (${d.elementType}): ${d.message}`;
+      setFailed((prev) => {
+        const had = prev[d.scene!];
+        const list = had && had.page === page ? had.list : [];
+        return list.includes(what)
+          ? prev
+          : { ...prev, [d.scene!]: { page, list: [...list, what] } };
+      });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   const scenes = React.useMemo(() => view?.scenes ?? [], [view]);
   const scene = scenes[Math.min(current, Math.max(0, scenes.length - 1))];
   const pinOf = React.useCallback(
@@ -236,6 +270,10 @@ export function SeriesPreviewPlayer({
   const ready = scenes.filter((s) => s.state === "ready").length;
   const pin = pinOf(scene);
   const voiced = Boolean(pin?.audio);
+  const failures =
+    scene && pin && failed[scene.id]?.page === pin.page
+      ? failed[scene.id]!.list
+      : [];
 
   return (
     <Card>
@@ -276,6 +314,12 @@ export function SeriesPreviewPlayer({
                 .slice(0, 3)
                 .map((i) => `${i.path || "episode"}: ${i.message}`)
                 .join("; ")}`}
+          </p>
+        )}
+        {failures.length > 0 && (
+          <p className="text-destructive text-xs" role="alert">
+            {`${scene!.id}: ${failures.length === 1 ? "an element fails" : `${failures.length} elements fail`} and show${failures.length === 1 ? "s" : ""} as a red box (a render stops on ${failures.length === 1 ? "it" : "them"}): `}
+            {failures.slice(0, 3).join("; ")}
           </p>
         )}
         <div className="relative mx-auto aspect-video w-full max-w-4xl overflow-hidden rounded-lg bg-black">

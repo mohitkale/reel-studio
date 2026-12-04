@@ -62,6 +62,8 @@ const ADDON_FILES: Record<string, string> = {
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
   "props.js": path.resolve("src/series/compose/props.js"),
   "skit-plus.js": path.resolve("src/series/compose/skit-plus.js"),
+  // the preview only (M8.2): failing elements draw a labelled box
+  "guard.js": path.resolve("src/series/compose/guard.js"),
   ...Object.fromEntries(
     Object.keys(PACK_ADDONS).map((f) => [
       f,

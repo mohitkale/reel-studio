@@ -394,9 +394,10 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 
 - [ ] **M8.1 Auto-fix layout** (M): the text check suggests and can apply fixes (shrink,
       nudge, wrap, move a card above a diagram), shown as a diff before saving.
-- [ ] **M8.2 Element error placeholders in preview** (S): a failing element draws a labelled
+- [x] **M8.2 Element error placeholders in preview** (S): a failing element draws a labelled
       box in the preview (renders still fail loudly), so one bad field does not blank a
-      scene.
+      scene. (2026-12-05: `compose/guard.js`, loaded by preview pages only; the player lists
+      failures.)
 - [x] **M8.3 Split `elements.js`** (M): one file per element group, same output (byte-identical
       project check), so changes are safer and reviews smaller. (2026-12-05: 12 parts in
       `src/series/compose/elements/`, assembled by `elements-source.ts`; all 25 example

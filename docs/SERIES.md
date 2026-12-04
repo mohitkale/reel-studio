@@ -1291,5 +1291,8 @@ all run the same validation. It reports each problem with its JSON path.
 line, without the app.
 
 A render fails, instead of shipping wrong frames, when a scene's script throws
-in the browser. To catch text that runs outside its box or overlaps other text,
+in the browser. The editor's **Preview** does not: an element that throws draws a
+red dashed box with its type, index and error in its place, the rest of the scene
+plays, and the player lists the failure above the picture (the whole scene is
+boxed when the failure is outside an element). To catch text that runs outside its box or overlaps other text,
 build the project and run `npm run series:text-check`.

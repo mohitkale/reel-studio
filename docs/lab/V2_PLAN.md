@@ -665,3 +665,11 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   All 25 examples pass `series:check` (25 ok, 9 warnings); real finds: the 0.5 s "LATENCY" card
   in `stickman-demo` s05 and seven cues on the first of a repeated word, which the original
   episodes meant (pinned in the unit test).
+- 2026-12-05, M8.2 error placeholders in preview: `src/series/compose/guard.js`, a preview-only
+  add-on, wraps each element's markup, setup and per-frame update (and COMPOSE itself) so a
+  throwing element draws a red labelled box in its place, lists the failure on
+  `window.COMPOSE_ERRORS` and posts it to the player, which shows it above the picture.
+  Projects never load it, so renders and the text check still fail loudly. Test scene: three
+  elements with `stat` forced to throw: one box, title and list still play, no page error;
+  the same page unbroken has no box. Text check clean. No MCP part: MCP has no preview, and
+  its render still stops on the error.

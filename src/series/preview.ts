@@ -255,7 +255,8 @@ export function scenePreviewPage(input: {
     H: FH,
     kit,
     aspect,
-    addons: seriesAddons(episode),
+    // the preview boxes a failing element instead of blanking its scene (M8.2)
+    addons: [...seriesAddons(episode), "guard.js"],
     timeline: `    <script>window.TIMELINE = ${jsonScript(timeline)};\nwindow.EPISODE = ${jsonScript(cfg)};\nwindow.SERIES_PREVIEW = true;\n${cast}</script>`,
   });
   return `<!doctype html>
