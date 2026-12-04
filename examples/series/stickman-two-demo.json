@@ -206,6 +206,237 @@
           }
         ]
       }
+    },
+    {
+      "id": "s03",
+      "slug": "actions",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.0,
+      "mood": {
+        "level": 2,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Hi, I'm Bob. Nice to meet you."
+        },
+        {
+          "who": "ana",
+          "text": "Ana. Here, your new laptop."
+        },
+        {
+          "who": "bob",
+          "text": "It builds! We shipped it!"
+        },
+        {
+          "who": "bob",
+          "text": "Let me deploy on a Friday."
+        },
+        {
+          "who": "ana",
+          "text": "Absolutely not."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 2,
+          "word": "shipped",
+          "type": "pop"
+        },
+        {
+          "line": 4,
+          "word": "not",
+          "type": "thud"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "bob",
+                "at": "far-left"
+              },
+              {
+                "id": "ana",
+                "at": "far-right"
+              }
+            ],
+            "actions": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "type": "handshake",
+                "who": "bob",
+                "with": "ana",
+                "until": {
+                  "line": 1
+                }
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Here"
+                },
+                "type": "hand-over",
+                "who": "ana",
+                "with": "bob",
+                "item": "laptop"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "shipped"
+                },
+                "type": "high-five",
+                "who": "bob",
+                "with": "ana"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "not"
+                },
+                "type": "push",
+                "who": "ana",
+                "with": "bob"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "bob",
+                "expression": "smug"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "together",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.0,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Sorry. Friday deploys are a bad idea."
+        },
+        {
+          "who": "ana",
+          "text": "Come here. We hug it out."
+        },
+        {
+          "who": "bob",
+          "text": "Hello? Is the cache warm?"
+        },
+        {
+          "who": "ana",
+          "text": "Warm and cosy. Call me later."
+        },
+        {
+          "who": "bob",
+          "text": "Coffee instead?"
+        },
+        {
+          "who": "ana",
+          "text": "Coffee. Same table as always."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "coffee-shop"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "bob",
+                "at": "left"
+              },
+              {
+                "id": "ana",
+                "at": "right"
+              }
+            ],
+            "actions": [
+              {
+                "at": {
+                  "line": 1
+                },
+                "type": "hug",
+                "who": "ana",
+                "with": "bob",
+                "until": {
+                  "line": 2
+                }
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "type": "call",
+                "who": "bob",
+                "with": "ana",
+                "until": {
+                  "line": 3,
+                  "at": "end"
+                }
+              },
+              {
+                "at": {
+                  "line": 4
+                },
+                "type": "table",
+                "who": "bob",
+                "with": "ana",
+                "x": 960
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "bob",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bob",
+                "move": "far-left",
+                "dur": 0.6
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "ana",
+                "move": "far-right",
+                "dur": 0.6
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -12,7 +12,10 @@ type Skit = Extract<Element, { type: "skit" }>;
 
 /** Whether a skit uses a round-two feature. */
 export function skitUsesPlus(skit: Skit): boolean {
-  return (skit.labels ?? []).some((l) => l.pause !== undefined);
+  return (
+    (skit.labels ?? []).some((l) => l.pause !== undefined) ||
+    (skit.actions?.length ?? 0) > 0
+  );
 }
 
 /** Whether an episode loads the skit add-on. */

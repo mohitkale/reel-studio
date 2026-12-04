@@ -7,6 +7,7 @@
  */
 import {
   composeSchema,
+  SKIT_ACTIONS,
   STICK_EXPRESSIONS,
   STICK_HOLDABLE,
   STICK_POSES,
@@ -58,6 +59,7 @@ export function skitVocabulary(): string {
     `- spots on the floor: ${STICK_SPOTS.join(", ")}, or an x in frame pixels`,
     `- sets (set.type): ${STICK_SETS.join(", ")}`,
     `- look: auto (whoever talks; the default), viewer, left, right, or a cast id`,
+    `- two-character actions ("actions": [{ "at", "type", "who", "with" }]): ${SKIT_ACTIONS.join(", ")} (hand-over takes "item"; push can "fall"; they last "until" or "dur")`,
     `- comic sound effects: boing, thud, scratch (a freeze), slip, alarm, error`,
   ].join("\n");
 }
@@ -278,6 +280,7 @@ THE SKIT
 - Put one "skit" element in the scene, with the characters who appear in it ("cast": [{ "id", "at": a spot or x }]). Its feet stand on y 820 (the stickman sets share that floor) and heads reach about y 480, so keep diagrams, code and lists between y 110 and y 460, or beside the characters.
 - Automatic: the speaker's mouth moves on their lines, their name tag lights up, everyone blinks and breathes, and listeners turn to the speaker. Do not cue those.
 - "do" cues change a character on a beat: { "at": { "line": 1, "word": "down" }, "who": "bob", "pose": "facepalm", "expression": "sad" }. Also "look", "move" (walk to a spot; with "pose": "run" they run), "hold", "say" (a short bubble, with "dur"), and "target": [x, y] for "point" (aim at a diagram box or a prop). One or two cues per line is plenty; the pose lasts until the next cue.
+- Two characters together: "actions": [{ "at": <the word>, "type": "handshake", "who": "bob", "with": "ana" }]. They step together and do it by themselves: hand-over ("item": "laptop"), high-five, handshake, push ("fall": true), hug, call (split view, both keep their places) or table (both sit at one table). Use them where the script has a greeting, a gift, a win, a fight or a phone call.
 - Entrances and exits: a cast member's "enter": { "at", "from": "left" | "right" | "top" } and "exit": { "at", "to", "run" }.
 - "props": things on the floor with effects on beats: { "kind": "server", "x": 1500, "fx": [{ "at": ..., "type": "smoke" }] }; "front": true draws a desk in front of whoever sits behind it.
 - Freeze and label, at most one per scene: "labels": [{ "at": <the word>, "until": <the next line>, "term": "LOAD BALANCER", "text": "one plain sentence" }], with a "scratch" sound on it. To let the viewer read a longer card, give it "pause": 2 (seconds) instead of "until": the voice stops after that line and the freeze holds until it goes on.

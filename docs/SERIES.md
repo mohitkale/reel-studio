@@ -1193,6 +1193,17 @@ or beside the characters.
   next line starts that much later and the freeze lasts until it does (unless
   `until` or `dur` say otherwise). Its `at` must name a line. On the dashboard, a
   line with a freeze card has a **pause the voice** box.
+- `actions`: **two-character actions.** Each has `at`, `type`, `who` (who does
+  it) and `with` (the other one). They step together, face each other and do it:
+  `hand-over` (`item` passes from `who` to `with`; default: what `who` holds),
+  `high-five` (a free hand slaps; a star bursts), `handshake`, `push` (`with`
+  stumbles back; `"fall": true` knocks them over), `hug`, `call` (a phone call in
+  split view: a jagged line between them, both with a phone at the ear and waves by
+  whoever talks; they keep their places) and `table` (both sit at one table
+  between them). An action lasts until `until` (or `dur` seconds; a short default
+  for the quick ones, the rest of the scene for a call or a table); `x` is where
+  they meet (default halfway). Put a `pop` on a high-five and a `thud` on a push.
+  On the dashboard, a skit line's **Action** picker adds one as the line starts.
 - `tags: false` hides the name tags; `seats: false` hides the stool a sitting
   character gets.
 

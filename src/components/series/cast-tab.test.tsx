@@ -131,3 +131,39 @@ it("pauses the voice while a line's freeze card shows (M7.2)", () => {
     ],
   });
 });
+
+it("adds a two-character action as a line starts (M7.3)", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const compose = {
+    elements: [{ type: "skit", cast: [{ id: "ana" }, { id: "bob" }] }],
+  };
+  const onCompose = vi.fn();
+  const div = render(
+    <SkitLinePickers
+      cast={[
+        { id: "ana", name: "Ana" },
+        { id: "bob", name: "Bob" },
+      ]}
+      line={{ who: "ana" }}
+      n={2}
+      compose={compose}
+      onLine={vi.fn()}
+      onCompose={onCompose}
+    />,
+  );
+  choose(
+    div.querySelector<HTMLSelectElement>('select[aria-label="Line 2 action"]')!,
+    "high-five",
+  );
+  expect(onCompose).toHaveBeenLastCalledWith({
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }, { id: "bob" }],
+        actions: [
+          { at: { line: 2 }, type: "high-five", who: "ana", with: "bob" },
+        ],
+      },
+    ],
+  });
+});

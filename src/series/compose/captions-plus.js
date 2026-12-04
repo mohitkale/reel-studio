@@ -100,7 +100,9 @@
         const on = i === cur;
         sp.style.opacity = i <= cur ? "1" : "0";
         sp.style.transform =
-          i <= cur ? `scale(${(1 + 0.22 * (1 - k) * (1 - k)).toFixed(3)})` : "scale(0.6)";
+          i <= cur
+            ? `scale(${(1 + 0.22 * (1 - k) * (1 - k)).toFixed(3)})`
+            : "scale(0.6)";
         sp.style.color = on && !comic ? lit : ink;
         return;
       }

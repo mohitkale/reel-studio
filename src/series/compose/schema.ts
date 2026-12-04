@@ -202,6 +202,16 @@ export const STICK_SETS = [
   "street",
   "stage",
 ] as const;
+/** Two-character actions of a skit (skit-plus.js, M7.3). */
+export const SKIT_ACTIONS = [
+  "hand-over",
+  "high-five",
+  "handshake",
+  "push",
+  "hug",
+  "call",
+  "table",
+] as const;
 /** Ways into a compose scene (transitions.js runs all but fade and cut). */
 export const TRANSITIONS = [
   "fade",
@@ -4063,6 +4073,33 @@ export const elementSchema = z.discriminatedUnion("type", [
         ),
       )
       .max(6)
+      .optional(),
+    /**
+     * Two-character actions (M7.3): on `at`, `who` and `with` step together, face each other and
+     * do it: "hand-over" (`item` passes from who to with), "high-five", "handshake", "push"
+     * (`fall`: with falls over), "hug", "call" (a phone call in split view; both keep their
+     * places) or "table" (both sit at one table between them). Lasts until `until` (or `dur`
+     * seconds; a call or a table lasts the scene). `x`: where they meet (default halfway).
+     */
+    actions: z
+      .array(
+        z
+          .object({
+            at: anchorSchema,
+            type: z.enum(SKIT_ACTIONS),
+            who: castRef,
+            with: castRef,
+            until: anchorSchema.optional(),
+            dur: z.number().min(0.3).max(60).optional(),
+            item: holdSchema.optional(),
+            x: z.number().min(100).max(1820).optional(),
+            fall: z.boolean().optional(),
+          })
+          .refine((a) => a.who !== a.with, {
+            message: "An action needs two different characters",
+          }),
+      )
+      .max(12)
       .optional(),
   }),
   recipeSchema,

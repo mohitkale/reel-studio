@@ -633,3 +633,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-05, M7.2 freeze that pauses the voice: a skit label's `pause` inserts silence after
   its line (voice, draft timing, preview key) and holds the freeze through it; the first
   feature of the skit add-on `skit-plus.js`.
+- 2026-12-05, M7.3 two-character actions: hand-over, high-five, handshake, push, hug, a call
+  in split view and a shared table, compiled into the rig's own cues plus arm reaches drawn
+  after it.

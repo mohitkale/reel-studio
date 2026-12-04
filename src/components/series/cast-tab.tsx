@@ -17,6 +17,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import {
+  SKIT_ACTIONS,
   STICK_EXPRESSIONS,
   STICK_POSES,
   STICK_STYLE_NAMES,
@@ -231,16 +232,20 @@ type Cue = Json & {
 };
 
 type Label = Json & { at?: unknown; term?: string; pause?: number };
+type Action = Json & { at?: unknown; type?: string; who?: string };
 
 /** The first skit element of a compose scene, if it has one. */
-function skitOf(
-  compose: unknown,
-): (Json & { do?: Cue[]; labels?: Label[] }) | null {
+function skitOf(compose: unknown):
+  | (Json & {
+      do?: Cue[];
+      labels?: Label[];
+      actions?: Action[];
+      cast?: Array<{ id?: string }>;
+    })
+  | null {
   if (!isObject(compose) || !Array.isArray(compose.elements)) return null;
   const el = compose.elements.find((e) => isObject(e) && e.type === "skit");
-  return isObject(el)
-    ? (el as Json & { do?: Cue[]; labels?: Label[] })
-    : null;
+  return isObject(el) ? (el as NonNullable<ReturnType<typeof skitOf>>) : null;
 }
 
 /** The cue a line's pickers edit: at the start of line n, for that speaker. */
@@ -296,6 +301,23 @@ export function SkitLinePickers({
         void _p;
         return seconds ? { ...rest, pause: seconds } : rest;
       }),
+    });
+  // a two-character action as the line starts (M7.3), with the scene's next character
+  const action =
+    who !== undefined
+      ? (skit?.actions ?? []).find((a) => isLineCue(a as Cue, n, who))
+      : undefined;
+  const partner = (skit?.cast ?? [])
+    .map((c) => c.id)
+    .find((id) => id && id !== who);
+  const setAction = (type: string) =>
+    setSkit({
+      actions: [
+        ...(skit?.actions ?? []).filter((a) => a !== action),
+        ...(type && who && partner
+          ? [{ at: { line: n }, type, who, with: partner }]
+          : []),
+      ],
     });
   const setCue = (patch: { pose?: string; expression?: string }) => {
     if (!skit || !who || !isObject(compose) || !Array.isArray(compose.elements))
@@ -361,6 +383,21 @@ export function SkitLinePickers({
               </option>
             ))}
           </NativeSelect>
+          {partner && (
+            <NativeSelect
+              className="h-8 w-40 text-xs"
+              aria-label={`Line ${n} action`}
+              value={action?.type ?? ""}
+              onChange={(e) => setAction(e.target.value)}
+            >
+              <option value="">Action: none</option>
+              {SKIT_ACTIONS.map((a) => (
+                <option key={a} value={a}>
+                  {a} with {cast.find((c) => c.id === partner)?.name ?? partner}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
         </>
       )}
       {labels.map((l, k) => (

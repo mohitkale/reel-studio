@@ -145,3 +145,48 @@ describe("freeze that pauses the voice (M7.2)", () => {
     ).toBe(true);
   });
 });
+
+describe("two-character actions (M7.3)", () => {
+  // the add-on is a browser script; load it over a stand-in skit element
+  const addon = () => {
+    const win: Record<string, unknown> = {
+      COMPOSE_ELEMENTS: { skit: { css: () => "", markup: () => "" } },
+    };
+    new Function(
+      "window",
+      readFileSync("src/series/compose/skit-plus.js", "utf8"),
+    )(win);
+    return win as { SKIT_PLUS: { actions: string[] } };
+  };
+
+  it("draws exactly the actions the schema allows", async () => {
+    const { SKIT_ACTIONS } = await import("./compose/schema");
+    expect([...addon().SKIT_PLUS.actions].sort()).toEqual(
+      [...SKIT_ACTIONS].sort(),
+    );
+  });
+
+  it("needs two different characters and loads the add-on", () => {
+    const one = skitEpisode({
+      actions: [{ at: { line: 0 }, type: "hug", who: "ana", with: "bob" }],
+    });
+    expect(seriesAddons(one)).toContain("skit-plus.js");
+    expect(() =>
+      skitEpisode({
+        actions: [{ at: { line: 0 }, type: "hug", who: "ana", with: "ana" }],
+      }),
+    ).toThrow(/two different characters/);
+  });
+
+  it("has a demo of every action", async () => {
+    const { SKIT_ACTIONS } = await import("./compose/schema");
+    const used = new Set(
+      demo.scenes.flatMap((s) =>
+        (s.compose?.elements ?? []).flatMap((e) =>
+          e.type === "skit" ? (e.actions ?? []).map((a) => a.type) : [],
+        ),
+      ),
+    );
+    for (const a of SKIT_ACTIONS) expect(used, a).toContain(a);
+  });
+});

@@ -339,8 +339,17 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       **pause the voice** box (`cast-tab.test.tsx`); planner and `series-stickman` prompts
       say how. `stickman-two-demo` s02 drafted: frozen and silent at 7.0 s with the card up,
       line 3 starts 2.5 s later; text check clean.
-- [ ] **M7.3 Two-character actions**: hand over an object, high-five, handshake, push, hug,
+- [x] **M7.3 Two-character actions**: hand over an object, high-five, handshake, push, hug,
       a phone call between two characters (split view), sitting at one table.
+      Evidence (2026-12-05): a skit's `actions` (`hand-over`, `high-five`, `handshake`, `push`,
+      `hug`, `call`, `table`; `who`, `with`, `until`/`dur`, `item`, `x`, `fall`). The add-on
+      steps the two together, turns them to each other and swaps the held item through the
+      rig's own cues, then bends their arms with a two-bone reach after the rig draws (the
+      call's split line and waves, the table and the high-five star are drawn on the skit's
+      layers). Dashboard: a skit line's **Action** picker; planner and `series-stickman`
+      vocabulary list them. `stickman-two-demo` s03–s04 drafted at 14 moments (walk-in,
+      shake, hand-over, high-five with the free hand, push, hug, call in split view, both
+      seated); text check clean; `skit-plus.test.ts` and `cast-tab.test.tsx` pass.
 - [ ] **M7.4 More sets and props**: meeting room, classroom, home, airport, hospital,
       outdoors; door, car, chart board, money, trophy, bug, rocket.
 - [ ] **M7.5 Meme reactions**: big-eyes zoom, sweat drop close-up, record-scratch freeze
