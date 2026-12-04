@@ -590,3 +590,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   (`recipes-packs.ts`), add-on files loaded per element, a `guide` per format (outline and
   `series-<pack>` prompt) and a planner that keeps an example's cast and frame. First pack:
   the `messenger` element (`chat.js`) and `chat` recipe, `chat-story-demo`.
+
+- 2026-12-04, M6.2 story narration: `post` element (body lit word by word from the voice
+  timings) and generated `satisfying` loops (marbles, runner, slime) in `story.js`; `story`
+  recipe with an optional clip; `story-demo`.

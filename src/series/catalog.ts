@@ -185,6 +185,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'Tell it as a text conversation between the cast (each line has "who" and is one message, 3 to 14 words, the way people text). Each scene is one "chat" recipe: the messages come from its lines, so leave "messages" out unless a message is a picture ("image") or is not spoken. Keep "me" the same in every scene. Build tension scene by scene and end the last chat scene with a "twist" on its final line. Pick one theme (imessage, whatsapp, discord) for the whole story.',
   },
   {
+    id: "story-narration",
+    name: "Story narration",
+    description:
+      "One voice reads a story post, its words lighting up as they are read, over a generated satisfying loop (marbles, a rooftop runner, slime) or a clip of your own; comments and an update follow, with the source and credit on screen.",
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "story-demo", thumb: { scene: "s01", at: 5 } }],
+    prompt: "series-story",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe story", "post", "satisfying set"],
+    guide:
+      'One narrator reads the story in the first person, short spoken sentences, 2 to 5 lines a scene. Each scene is one "story" recipe whose body is its lines (leave "body" out): "title" is the headline of the post (scene 1) or "UPDATE: ..." later; invent the community and author handles (never real people), and set "source" (where the story comes from: "written for this video", or a source you may use) and "credit". The backdrop is { "type": "satisfying", "kind": "marbles" | "runner" | "slime" }, a different kind from scene to scene, or "clip" for a video of your own. End with an update post that has two or three short "comments".',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

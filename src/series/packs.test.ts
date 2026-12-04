@@ -7,7 +7,7 @@ import { expandRecipe } from "./compose/recipes";
 import { frameBox } from "./compose/recipes-packs";
 import { PACK_RECIPES, recipeSchema } from "./compose/schema";
 import { buildScriptPrompt, episodeFromScript } from "./plan";
-import { seriesAddons } from "./project";
+import { seriesAddons, seriesMediaFiles } from "./project";
 import { episodeSchema } from "./schema";
 import { SERIES_ASPECTS } from "./aspect";
 
@@ -117,5 +117,41 @@ describe("format packs", () => {
         ),
     );
     for (const r of PACK_RECIPES) expect(used, r).toContain(r);
+  });
+});
+
+describe("format packs: story narration", () => {
+  const story = recipeSchema.parse({
+    type: "recipe",
+    recipe: "story",
+    title: "Who broke the build?",
+    community: "c/OfficeTales",
+    clip: "media/run.mp4",
+    source: "written for this test",
+    credit: "Reel Studio",
+  });
+
+  it("lays the post (and a clip beside or under it) inside every frame", () => {
+    for (const aspect of SERIES_ASPECTS)
+      for (const layout of [1, 2] as const) {
+        const els = expandRecipe(
+          { ...story, layout },
+          { id: "s01", lines: 4 },
+          0,
+          aspect,
+        );
+        expect(els.map((e) => e.type)).toEqual(["media", "post"]);
+        expect(els[1]).toMatchObject({ source: "written for this test" });
+        inside(els, aspect);
+      }
+  });
+
+  it("loads story.js for a post or the satisfying set, and media.js for a recipe's clip", () => {
+    const demo = load("examples/series/story-demo.json");
+    expect(seriesAddons(demo)).toEqual(["story.js"]);
+    const withClip = structuredClone(demo);
+    withClip.scenes[0]!.compose!.elements = [story];
+    expect(seriesAddons(withClip)).toEqual(["media.js", "story.js"]);
+    expect(seriesMediaFiles(withClip)).toEqual(["media/run.mp4"]);
   });
 });

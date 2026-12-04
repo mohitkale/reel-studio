@@ -214,6 +214,8 @@ export const EXTRA_SETS = [
   "ambient",
 ] as const;
 /** The looks `rotate` picks from, in order (paper is light, so it is never picked unasked). */
+/** Backdrops of the format packs (each loads its pack's file): see `set`. */
+export const PACK_SETS = ["satisfying"] as const;
 export const ROTATE_LOOKS = [
   "night",
   "mesh",
@@ -271,7 +273,7 @@ const holdSchema = z.union([
  * a row never look the same.
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
-export const PACK_RECIPES = ["chat"] as const;
+export const PACK_RECIPES = ["chat", "story"] as const;
 export const RECIPE_NAMES = [
   "title-card",
   "big-number",
@@ -511,6 +513,33 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     twist: z
       .object({ at: anchorSchema, text: z.string().min(1).max(24).optional() })
       .optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("story"),
+    community: z.string().min(1).max(32).optional(),
+    author: z.string().max(32).optional(),
+    ago: z.string().max(10).optional(),
+    votes: z.number().int().min(0).optional(),
+    title: z.string().min(1).max(160),
+    /** Left out: the scene's spoken lines, lit word by word as they are read. */
+    body: z.string().min(1).max(3000).optional(),
+    comments: z
+      .array(
+        z.object({
+          author: z.string().max(32).optional(),
+          text: z.string().min(1).max(200),
+          votes: z.number().int().min(0).optional(),
+          at: partAt,
+        }),
+      )
+      .max(4)
+      .optional(),
+    source: z.string().max(80).optional(),
+    credit: z.string().max(60).optional(),
+    theme: z.enum(["light", "dark"]).optional(),
+    /** A clip or picture (episode media) beside or under the post; else the backdrop shows. */
+    clip: mediaSrc.optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1193,6 +1222,44 @@ export const elementSchema = z.discriminatedUnion("type", [
         color: colorSchema.optional(),
       })
       .optional(),
+  }),
+  /**
+   * A forum post (the story pack, story.js): `community`, `author`, `ago`, `votes`, `title`
+   * and a body that lights up word by word as it is read (left out, the body is the scene's
+   * spoken lines; `highlight: false` turns the marking off) and scrolls when long. `comments`
+   * slide in over its lower part on their beats (default: during the last line). `source`
+   * and `credit` show in its footer. `theme` light (default) or dark; w x h, text `size`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("post"),
+    w: z.number().min(240).max(1920).optional(),
+    h: z.number().min(200).max(1080).optional(),
+    size: z.number().min(12).max(60).optional(),
+    theme: z.enum(["light", "dark"]).optional(),
+    color: colorSchema.optional(),
+    community: z.string().min(1).max(32).optional(),
+    author: z.string().max(32).optional(),
+    ago: z.string().max(10).optional(),
+    votes: z.number().int().min(0).optional(),
+    commentCount: z.number().int().min(0).optional(),
+    title: z.string().min(1).max(160).optional(),
+    titleSize: z.number().min(0.6).max(2.5).optional(),
+    body: z.string().min(1).max(3000).optional(),
+    highlight: z.boolean().optional(),
+    comments: z
+      .array(
+        z.object({
+          author: z.string().max(32).optional(),
+          text: z.string().min(1).max(200),
+          votes: z.number().int().min(0).optional(),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .max(4)
+      .optional(),
+    source: z.string().max(80).optional(),
+    credit: z.string().max(60).optional(),
   }),
   z.object({
     ...base,
@@ -3399,7 +3466,10 @@ export const composeSchema = z.object({
         "sea",
         ...STICK_SETS,
         ...EXTRA_SETS,
+        ...PACK_SETS,
       ]),
+      /** satisfying: the loop (marbles, runner or slime). */
+      kind: z.enum(["marbles", "runner", "slime"]).optional(),
       /**
        * Vary the look per scene without hand edits: true picks a backdrop (night, mesh, studio,
        * data-grid, ambient, blueprint), a tint and glows from the scene's number; a list of
@@ -3431,7 +3501,9 @@ export const composeSchema = z.object({
               "sea",
               ...STICK_SETS,
               ...EXTRA_SETS,
+              ...PACK_SETS,
             ]),
+            kind: z.enum(["marbles", "runner", "slime"]).optional(),
             tint: z.string().max(10).optional(),
             grid: z.boolean().optional(),
             lines: z.boolean().optional(),

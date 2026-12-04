@@ -760,6 +760,44 @@ The `messenger` element is the same chat with a box of your own (`x`, `y`,
 channel. Chat scenes usually turn captions off (`episode.noCaps`), since the
 messages are the words.
 
+### Story narration
+
+One voice reads a story post while its words light up, over a generated loop.
+`story-demo` is a 9:16 example.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "story",
+  "community": "c/OfficeTales",
+  "author": "u/quiet_dev",
+  "votes": 18400,
+  "title": "Who broke the build?",
+  "source": "written for this demo",
+  "credit": "Reel Studio"
+}
+```
+
+- **The body** is the scene's lines: each word lights up as it is spoken, read
+  words stay bright, and a long body scrolls to keep the current word in view
+  (a short one grows to fill the card). Give `body` to show text other than the
+  narration; its words then light up evenly over the lines. `highlight: false`
+  on the `post` element turns the marking off.
+- **The card** shows the community, the author, how long ago (`ago`), `votes`
+  and the comment count; `theme` is light or dark. `comments` (`author`,
+  `text`, `votes`, `at`) slide in over its lower part, by default during the
+  scene's last line. `source` and `credit` are printed in its footer, so the
+  story's origin is on screen.
+- **The background** is the scene's set, `satisfying`, whose `kind` is
+  `marbles` (marbles rolling down ramps), `runner` (a figure leaping across
+  rooftops) or `slime` (glossy blobs flowing and merging). They are
+  generated, so they need no footage and look the same on every render. Or give
+  the recipe a `clip` from the episode's media: it plays beside the post in
+  16:9 and under it in 9:16 and 1:1.
+
+The `post` element is the same card in a box of your own; scene s86 of
+`glimpse-elements-demo-2` shows one over the slime loop.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

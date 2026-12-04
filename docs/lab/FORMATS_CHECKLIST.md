@@ -235,10 +235,17 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       shows WhatsApp-like dark (blue ticks, group names) and Discord-like light. Format
       `chat-story` with a cast field, prompt `series-chat`, planner keeps the example's
       cast and frame; text check clean; `packs.test.ts`.
-- [ ] **M6.2 Story narration** (M). Post card (community, author, votes, title, body), body
+- [x] **M6.2 Story narration** (M). Post card (community, author, votes, title, body), body
       text that highlights as it is read, comments; background = user clip or a procedural
       loop (`satisfying` set: marble run, parkour-like runner, slime-like flow, all
       generated, no game footage); `source` and `credit` fields shown on screen.
+      Evidence (2026-12-04): `story.js` (`post` element and `satisfying` set, loaded only
+      when used) and the `story` recipe; `story-demo` (9:16) drafted in 9:16 and 16:9: the
+      body lights word by word on the spoken words, the runner leaps gaps between roofs,
+      marbles roll down ramps, comments slide in, source and credit in the footer; demo
+      scene s86 shows a dark post over the slime loop. A recipe's `clip` loads media.js
+      and is copied with the episode. Format `story-narration`, prompt `series-story`;
+      text check clean; `packs.test.ts`.
 - [ ] **M6.3 Quiz and challenge** (M). `quiz` recipe: question, 2–4 options, a countdown
       ring, a reveal with the right answer, a running score; variants: would-you-rather,
       guess-the-emoji, true/false, "only 1% get this". Comment prompt at the end.

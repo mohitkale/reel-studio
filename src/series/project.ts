@@ -42,6 +42,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "chat.js": { elements: ["messenger"] },
+  "story.js": { elements: ["post"], sets: ["satisfying"] },
 };
 
 /**
@@ -64,8 +65,6 @@ const ADDON_FILES: Record<string, string> = {
 type Element = NonNullable<
   SeriesEpisode["scenes"][number]["compose"]
 >["elements"][number];
-const elementsOf = (episode: SeriesEpisode): Element[] =>
-  episode.scenes.flatMap((s) => s.compose?.elements ?? []);
 /** The same after recipes expand (a recipe may lay out with an add-on's element). */
 const expandedElementsOf = (episode: SeriesEpisode): Element[] =>
   episode.scenes.flatMap((s) => expandSceneRecipes(s)?.elements ?? []);
@@ -73,7 +72,9 @@ const expandedElementsOf = (episode: SeriesEpisode): Element[] =>
 /** The add-ons an episode's pages load (in this order). */
 export function seriesAddons(episode: SeriesEpisode): string[] {
   const out: string[] = [];
-  if (elementsOf(episode).some((e) => e.type === "media")) out.push("media.js");
+  // a recipe may show media too (a story's clip)
+  if (expandedElementsOf(episode).some((e) => e.type === "media"))
+    out.push("media.js");
   const props = new Set(["meter", "device", "place", "prop"]);
   if (expandedElementsOf(episode).some((e) => props.has(e.type)))
     out.push("props.js");
@@ -132,7 +133,7 @@ function cutClips(
   for (const scene of episode.scenes) {
     const dur = timeline.scenes.find((s) => s.id === scene.id)?.dur;
     let k = 0;
-    for (const e of scene.compose?.elements ?? []) {
+    for (const e of expandSceneRecipes(scene)?.elements ?? []) {
       if (e.type !== "media" || !isVideoSrc(e.src)) continue;
       const ref = `${scene.id}-mv${k++}`;
       if (!dur) continue;
@@ -174,7 +175,9 @@ function cutClips(
 export function seriesMediaFiles(episode: SeriesEpisode): string[] {
   return [
     ...new Set(
-      elementsOf(episode).flatMap((e) => (e.type === "media" ? [e.src] : [])),
+      expandedElementsOf(episode).flatMap((e) =>
+        e.type === "media" ? [e.src] : [],
+      ),
     ),
   ];
 }

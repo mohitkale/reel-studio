@@ -8891,6 +8891,61 @@
           }
         ]
       }
+    },
+    {
+      "id": "s86",
+      "slug": "post",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A post card: its body lights up word by word as it is read, over a generated slime loop."
+        },
+        {
+          "text": "Comments slide in, and the source and credit sit in its footer."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "satisfying",
+          "kind": "slime"
+        },
+        "elements": [
+          {
+            "type": "post",
+            "x": 460,
+            "y": 110,
+            "w": 1000,
+            "h": 780,
+            "size": 34,
+            "theme": "dark",
+            "community": "c/TinyWins",
+            "author": "u/plant_parent",
+            "ago": "3h",
+            "votes": 2400,
+            "title": "My cactus flowered after six years",
+            "body": "I nearly gave up on it. Then one morning there was a pink flower the size of a coin, and the whole office came to look.",
+            "comments": [
+              {
+                "author": "u/green_thumb",
+                "text": "Six years of patience. Worth it.",
+                "votes": 512,
+                "at": {
+                  "line": 1,
+                  "word": "Comments"
+                }
+              }
+            ],
+            "source": "written for this demo",
+            "credit": "Reel Studio",
+            "in": {
+              "line": 0,
+              "word": "post"
+            }
+          }
+        ]
+      }
     }
   ]
 }

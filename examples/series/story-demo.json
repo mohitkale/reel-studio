@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Story narration",
+    "markFrom": "s01",
+    "noCaps": ["s01", "s02"],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": { "bpm": 92, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "the-post",
+      "format": "compose",
+      "lines": [
+        { "text": "My manager asked who broke the build on Friday." },
+        { "text": "Nobody answered, so I checked the logs myself." },
+        { "text": "The commit that broke it was signed with his own name." },
+        { "text": "He had pushed from his phone at the airport." }
+      ],
+      "compose": {
+        "set": { "type": "satisfying", "kind": "runner" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "story",
+            "community": "c/OfficeTales",
+            "author": "u/quiet_dev",
+            "ago": "7h",
+            "votes": 18400,
+            "title": "Who broke the build? I found out, and it was not who anyone expected",
+            "source": "written for this demo",
+            "credit": "Reel Studio"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "the-update",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "Update: he laughed, fixed it, and bought the whole team lunch."
+        },
+        { "text": "Now the build has a rule: no pushes from airports." }
+      ],
+      "compose": {
+        "set": { "type": "satisfying", "kind": "marbles" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "story",
+            "theme": "dark",
+            "community": "c/OfficeTales",
+            "author": "u/quiet_dev",
+            "ago": "2h",
+            "votes": 9200,
+            "title": "UPDATE: the build breaker",
+            "comments": [
+              {
+                "author": "u/devops_dan",
+                "text": "The airport rule should be industry standard.",
+                "votes": 3100
+              },
+              {
+                "author": "u/ana_sre",
+                "text": "Free lunch is the best postmortem.",
+                "votes": 1800
+              }
+            ],
+            "source": "written for this demo",
+            "credit": "Reel Studio"
+          }
+        ]
+      }
+    }
+  ]
+}

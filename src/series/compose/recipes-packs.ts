@@ -175,10 +175,74 @@ function chat(r: Of<"chat">, ctx: Ctx, B: Box): PlacedElement[] {
   ];
 }
 
+// ---------- story narration ----------
+
+function story(r: Of<"story">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  let card: { x: number; y: number; w: number; h: number };
+  let clip: { x: number; y: number; w: number; h: number } | null = null;
+  if (B.wide) {
+    const w = r.clip ? 900 : 1100;
+    const x = r.clip
+      ? ctx.layout === 2
+        ? B.r - w
+        : B.l
+      : B.cx - Math.round(w / 2);
+    card = { x, y: B.t + 10, w, h: B.h - 20 };
+    if (r.clip)
+      clip = {
+        x: ctx.layout === 2 ? B.l : B.l + w + 60,
+        y: B.t + 60,
+        w: B.w - w - 60,
+        h: B.h - 120,
+      };
+  } else {
+    const ch = r.clip ? Math.round(B.h * 0.36) : 0;
+    card = { x: B.l, y: B.t, w: B.w, h: B.h - (ch ? ch + 24 : 0) };
+    if (r.clip) clip = { x: B.l, y: B.b - ch, w: B.w, h: ch };
+  }
+  const size = Math.round(Math.min(card.w / (B.wide ? 30 : 23), 36));
+  const els: PlacedElement[] = [];
+  if (clip && r.clip)
+    els.push(
+      timed(
+        { type: "media", src: r.clip, ...clip, fit: "cover", move: "none" },
+        undefined,
+        at,
+        ctx,
+      ) as PlacedElement,
+    );
+  els.push(
+    timed(
+      {
+        type: "post",
+        ...card,
+        size,
+        title: r.title,
+        ...(r.community ? { community: r.community } : {}),
+        ...(r.author ? { author: r.author } : {}),
+        ...(r.ago ? { ago: r.ago } : {}),
+        ...(r.votes !== undefined ? { votes: r.votes } : {}),
+        ...(r.body ? { body: r.body } : {}),
+        ...(r.comments ? { comments: r.comments } : {}),
+        ...(r.source ? { source: r.source } : {}),
+        ...(r.credit ? { credit: r.credit } : {}),
+        ...(r.theme ? { theme: r.theme } : {}),
+        enter: "rise",
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  );
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
   chat,
+  story,
 };
 
 /** A pack recipe's elements for this frame. */
