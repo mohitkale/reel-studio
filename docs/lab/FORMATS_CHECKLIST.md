@@ -1,0 +1,305 @@
+# Reel Studio v3: formats, recipes and viral-ready content (checklist)
+
+Written 2026-12-04 on `lab/dynamic-visuals`, after the stickman series and the series
+preview landed. This is the plan and the checklist for the next sessions: research, gaps
+from the user's side, and every improvement with what it is, why it matters, when it is
+done and roughly how big it is.
+
+How to use it: work top to bottom by milestone. Tick a box only with evidence (test output,
+real frames, a render, a measurement), and add a dated line to the Progress section of
+`docs/lab/V2_PLAN.md` (or a new `V3` section) after each finished item. Sizes: **S** under
+half a day, **M** about a day, **L** two days or more.
+
+## Principles (do not break these)
+
+- **JSON stays the contract.** Episode JSON, Storyboard v1 and their JSON Schemas are the
+  source of truth. Everything new is an additive, optional field or a new element/recipe
+  type; old files keep validating and render the same (prove it with
+  `npm run series:check -- docs/series/episodes/*.json examples/series/*.json` and a
+  byte-identical project diff where a change touches shared code).
+- **Bare minimum AI.** An LLM may only write JSON (a script, a scene, a format's fields).
+  Voice, visuals, timing, music, captions, thumbnails and export stay local and
+  deterministic. Every format must also be usable with no AI at all (fill a form, or paste
+  data).
+- **Three equal ways in.** Every feature ships for the dashboard, for a chat assistant
+  (copy a prompt, paste the reply) and for MCP agents (tools, resources and one prompt per
+  format). MCP gets a row in `docs/FEATURES.md` (`npm run test:parity`).
+- **Seconds, not minutes, to see a result.** Every new format previews in the editor and
+  over `preview_series_episode` before any render.
+- **Original and safe by default.** Formats that copy other people's content (Reddit posts,
+  gameplay footage) ship with attribution fields, user-supplied or procedurally generated
+  backgrounds, and no bundled third-party media.
+
+## Where we are (inventory, 2026-12-04)
+
+Two engines, each strong at different things:
+
+|                 | Series engine (`src/series`)                                                                                                     | Storyboard engine (`src/storyboard`, `src/engines/hyperframes`)                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Input           | Episode JSON (scenes of placed elements, cues on words)                                                                          | Storyboard v1 (scene types filled with text)                                                                                                                                                                                           |
+| Canvas          | 1920 × 1080 only                                                                                                                 | 9:16, 16:9, 1:1                                                                                                                                                                                                                        |
+| Building blocks | 89 element types, 10 backdrops, 4 generated formats, 80 extra icons, stickman rig (5 styles, 16 poses, 10 expressions, 11 props) | 22 scene types (hook, statement, list, stat, chart, quote, code, media, cta, kinetic-text, steps, comparison, before-after, timeline, definition, terminal, diagram, media-split, device-mockup, checklist, recap, pro-tip), 18 themes |
+| Media           | Drawn illustrations only                                                                                                         | Stock media search, uploaded clips, local image generation                                                                                                                                                                             |
+| Voices          | Kokoro, per-character cast voices, voice gallery                                                                                 | Kokoro and other providers, presenter with lip sync                                                                                                                                                                                    |
+| Extras          | Score, SFX, HUD, planner, scene-by-scene preview, MCP preview frames                                                             | Podcasts, brand kits, language versions, recording repurpose, content factory                                                                                                                                                          |
+
+Glimpse usage (22 files, 321 compose scenes, 5,952 elements): `badge` 2,172, `text` 1,032,
+`cards` 471, `title` 423 do most of the work; **29 of 89 element types appear in one episode
+only** (one-off props: `orchard`, `tower`, `hospital`, `conveyor`, `fake-video`, …); **308 of
+321 scenes (96%) use the `night` backdrop.**
+
+## The user's view: can they create at will today?
+
+Three kinds of user, and where each gets stuck:
+
+1. **The no-AI creator (dashboard only).** Can open an example, edit text, poses, voices,
+   preview and render. Stuck at: starting something new needs JSON or an assistant; no
+   "pick a format, fill a form" entry; series videos are 16:9 only, so no Shorts/Reels/TikTok
+   from the series engine; no own images or clips in series; the two engines look like two
+   different products.
+2. **The chat-assistant user (copy prompt, paste reply).** The outline planner works, but
+   one prompt per scene is many round trips for a 2-minute video, and each scene prompt is
+   long because the writer places every element by pixel.
+3. **The MCP agent user (Claude, other agents).** Has plan/save/check/preview/render. Missing:
+   a way to discover formats ("what can I make?"), a one-call "make a short of this kind
+   from these facts", job-based create and revise, automatic review of frames, and
+   publishing.
+
+What makes it a breeze (the target experience):
+
+- **Pick a format, not a blank page.** A gallery of formats (stickman skit, chat story,
+  top-10 countdown, quiz, bar-chart race, …), each with a live preview, a short form, and
+  an example. One click makes an episode from the form; AI is optional (it fills the form
+  from a topic).
+- **Write in fields, not pixels.** Scene recipes lay out the elements; the writer gives
+  content (`"left": "Monolith", "right": "Microservices"`), never coordinates.
+- **Every canvas from one file.** The same episode exports 16:9 and a 9:16 cut (and 1:1)
+  with layouts that reflow.
+- **See it immediately, fix it immediately.** Preview, frame review, auto-fix of layout
+  problems, then render.
+- **Make many.** Batches from a spreadsheet (one row per short), a cast and brand kit that
+  carry across episodes, and publishing.
+
+## Research: what people post and watch (late 2026)
+
+Sources are listed at the end. Most are tool vendors and SEO blogs, so treat figures as
+directional, but the formats recur across all of them.
+
+- **Faceless long-form:** documentary/narrated history, true crime, science explainers,
+  disasters, finance, AI/tech news, sleep and relaxation, nature, "facts and mystery"
+  (including Hindi). Documentary is the leading breakout format (16 of 40 breakout channels
+  in one November 2026 sample); voice over stock footage is the most common way in.
+- **Faceless Shorts:** text-led visuals with motion graphics underneath perform best;
+  motivational content, life hacks/transformations and animated storytelling cross 1M views
+  most often. In one benchmark of 4,604 posts, **"Stick & Meme Explainer" led all formats
+  (views index 212)**, while the most common "Narrated AI Story" sat at 88: the stickman bet
+  is backed by data.
+- **Story formats:** Reddit-style story narration over background footage (its own genre;
+  attribution is a known issue), fake text-message/chat stories (message by message, twist
+  ending, dark mode, genres: romance, betrayal, scary, family drama), POV skits.
+- **Data formats:** bar-chart races (cheap to make, very high views, easy to copy), map
+  chart races and animated geography.
+- **Repeatable short formats:** "3 tips in 30 seconds", before/after, myth vs fact, "you're
+  doing it wrong", fact countdowns (high replay), quizzes and challenges (high engagement),
+  comparisons.
+- **Length:** most Shorts run under 30 s; there is disagreement between 28–35 s and 45–55 s
+  as the sweet spot, so formats must take any length.
+
+### Do we support them out of the box?
+
+| Format                             | Today                                                  | What is missing                                                                                      |
+| ---------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Stickman / meme explainer          | **Yes** (series, 16:9)                                 | 9:16 cut, more interactions, meme reaction faces                                                     |
+| Animated explainer (Glimpse style) | **Yes** (series)                                       | Recipes, backdrop variety, 9:16                                                                      |
+| Whiteboard / doodle explainer      | Partial (`note`, hand font)                            | Draw-on strokes, a hand that draws, paper set                                                        |
+| Iceberg explainer                  | Partial (`iceberg` is a Glimpse armour prop)           | A generic tiered iceberg recipe (levels, items, depth labels)                                        |
+| Documentary / narrated history     | Partial (storyboard media + stock)                     | Ken Burns on stills, archival look, map and date cards in series                                     |
+| Top-10 countdown / facts           | Partial (storyboard `list`)                            | Countdown recipe with rank reveal, timer, 9:16                                                       |
+| Quiz / would you rather / guess    | No                                                     | Question, options, countdown timer, reveal, score                                                    |
+| Chat / text-message story          | No (the `chat` element is the Glimpse assistant phone) | Generic messenger (iMessage-, WhatsApp-like themes), typing, read receipts, two voices               |
+| Reddit-style story narration       | No                                                     | Post card (subreddit, user, votes, text), scrolling text, procedural or user background, attribution |
+| Bar-chart race / data race         | No (static `bars`)                                     | CSV in, ranks over time, a year counter                                                              |
+| Map story / map race               | Partial (`world-map`, `globe`)                         | Country fills by data, zoom to region, routes                                                        |
+| Before/after, versus, myth vs fact | Partial (storyboard scene types)                       | Series recipes and 9:16                                                                              |
+| Motivational quote / calm          | Partial (`quote`)                                      | Ambient backdrop loops, long-form calm timer, slow type                                              |
+| POV skit                           | Partial (stickman)                                     | POV caption style, first-person camera framing                                                       |
+| Podcast clip / audiogram           | **Yes** (podcasts, repurpose)                          | Link from series (episode → clips)                                                                   |
+
+## The checklist
+
+### M5: Foundations for dynamic formats
+
+- [ ] **M5.1 Format catalog** (M). A `formats` registry (id, name, description, aspect ratios,
+      required fields, example file, preview thumbnail, MCP prompt). Dashboard: **New →
+      From a format** gallery with previews. MCP: `list_series_formats` and a resource
+      `reel://series/formats`. Done when every bundled example appears as a format with a
+      thumbnail and making one takes a click.
+- [ ] **M5.2 Scene recipes** (L). A `recipe` element (or scene field) that expands to placed
+      elements at build time: `title-card`, `big-number`, `versus`, `before-after`,
+      `myth-fact`, `steps`, `ranked-list`, `timeline`, `quote`, `definition`,
+      `how-it-works` (boxes and arrows), `chapter`, `skit-with-diagram`. Fields only, no
+      coordinates; text sized to fit; layouts rotate so consecutive scenes differ. The
+      expanded JSON is inspectable ("explode recipe" in the editor). Done when 12 recipes
+      render with clean text checks in 16:9 and pass a contact-sheet review, and a planner
+      scene reply using a recipe is under a third of the size of the same scene by hand.
+- [ ] **M5.3 Aspect ratios in series** (L). `episode.aspect`: `16:9` (default), `9:16`,
+      `1:1`; a vertical caption band and safe areas; recipes and the stickman floor reflow;
+      `series:render --aspect 9:16` makes a vertical cut of a 16:9 episode (scene picks,
+      crop or relayout). Done when the stickman pilot and three recipe scenes render at
+      9:16 with no text outside the safe area, and old episodes are byte-identical.
+- [ ] **M5.4 Media in series** (M). A `media` element: user image, screenshot, logo or short
+      clip (from the assets library or a path), fit/fill, Ken Burns (pan, zoom), rounded
+      frame, caption; video clips muted under the voice. Done when an episode with a
+      screenshot, a logo and a clip renders and previews, with media copied into the
+      project.
+- [ ] **M5.5 Backdrop variety** (S). Five more sets (paper, gradient mesh, studio, data
+      grid, ambient loop) and a `set.rotate` option that varies tint and glows per scene.
+      Done when a 10-scene recipe episode uses at least four looks without hand edits.
+- [ ] **M5.6 Scene transitions** (M). Between scenes: `cut`, `fade` (today), `whip`,
+      `wipe`, `zoom-through`, `match` (shared element). Deterministic and seek-safe. Done
+      when each renders in a demo and the frame check passes.
+- [ ] **M5.7 Word-highlight captions** (S). Karaoke-style captions (current word lit,
+      bigger, safe-area aware) as an episode option, plus speaker-name prefixes for skits.
+      Needs a documented change to the vendored root caption code or an overlay layer.
+- [ ] **M5.8 Generalise the one-off props** (M). Replace the need for new one-off elements
+      with `prop` (icon or drawing + label + states + motion), `place` (room/building with
+      named spots and lit windows), `device` (phone, laptop, TV with any content inside)
+      and `meter`. Done when three past one-offs can be rebuilt from them in JSON.
+
+### M6: Viral format packs (each = recipes + example + form + planner + MCP prompt)
+
+Each pack ships: the element(s) or recipes it needs, a bundled example in `examples/series/`,
+a dashboard form (fields → episode), planner support (script prompt + scene prompt), an MCP
+prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contact sheet in
+16:9 and 9:16.
+
+- [ ] **M6.1 Chat story** (M). A generic messenger (`messenger` element: iMessage-like,
+      WhatsApp-like, Discord-like themes; dark mode; typing dots; read receipts; images;
+      a twist reveal), two or more voices (cast), auto-scroll, phone frame or full screen.
+- [ ] **M6.2 Story narration** (M). Post card (community, author, votes, title, body), body
+      text that highlights as it is read, comments; background = user clip or a procedural
+      loop (`satisfying` set: marble run, parkour-like runner, slime-like flow, all
+      generated, no game footage); `source` and `credit` fields shown on screen.
+- [ ] **M6.3 Quiz and challenge** (M). `quiz` recipe: question, 2–4 options, a countdown
+      ring, a reveal with the right answer, a running score; variants: would-you-rather,
+      guess-the-emoji, true/false, "only 1% get this". Comment prompt at the end.
+- [ ] **M6.4 Top-N countdown and facts** (M). Rank badges, a reveal per item, a progress
+      ladder, a big final; "did you know" single-fact shorts with a replay hook.
+- [ ] **M6.5 Data race** (L). `race` element: CSV or JSON table (entity, period, value),
+      animated ranks, value labels, period counter, flags/icons, a commentary line per
+      period; a `map-race` variant filling countries by value.
+- [ ] **M6.6 Iceberg explainer** (S). Generic tiered iceberg recipe (surface to abyss, items
+      per tier, depth labels, camera descending), reusing the Glimpse iceberg art.
+- [ ] **M6.7 Whiteboard / doodle** (M). Paper set, stroke-draw animation for icons and
+      text, an optional drawing hand, marker colours.
+- [ ] **M6.8 Documentary / history** (M). Ken Burns stills (needs M5.4), archival grain and
+      vignette, date and place cards, map zoom-ins, timeline spine.
+- [ ] **M6.9 Motivation and calm** (S). Quote recipe with slow reveal, ambient loops,
+      long-form calm mode (minutes of gentle motion, music only or a soft voice).
+- [ ] **M6.10 Before/after, versus, myth vs fact, POV** (S, on top of M5.2). Packaged as
+      formats with examples.
+
+### M7: Stickman, round two
+
+- [ ] **M7.1 Captions with the speaker's name** and a choice of caption styles for skits
+      (shares M5.7).
+- [ ] **M7.2 Freeze that pauses the narration** (a `pause` on a label inserts silence in
+      the voice so the card can be read).
+- [ ] **M7.3 Two-character actions**: hand over an object, high-five, handshake, push, hug,
+      a phone call between two characters (split view), sitting at one table.
+- [ ] **M7.4 More sets and props**: meeting room, classroom, home, airport, hospital,
+      outdoors; door, car, chart board, money, trophy, bug, rocket.
+- [ ] **M7.5 Meme reactions**: big-eyes zoom, sweat drop close-up, record-scratch freeze
+      with "yep, that's me", screen shake, speed lines.
+- [ ] **M7.6 Phoneme lip sync** from the voice (Kokoro phonemes and timings) instead of
+      letters.
+- [ ] **M7.7 Cast library**: characters saved once (style, colour, voice, notes) and reused
+      across episodes and series.
+
+### M8: Resilience and quality
+
+- [ ] **M8.1 Auto-fix layout** (M): the text check suggests and can apply fixes (shrink,
+      nudge, wrap, move a card above a diagram), shown as a diff before saving.
+- [ ] **M8.2 Element error placeholders in preview** (S): a failing element draws a labelled
+      box in the preview (renders still fail loudly), so one bad field does not blank a
+      scene.
+- [ ] **M8.3 Split `elements.js`** (M): one file per element group, same output (byte-identical
+      project check), so changes are safer and reviews smaller.
+- [ ] **M8.4 Visual regression for elements** (M): render every demo scene at fixed
+      moments and compare to stored contact sheets (tolerant diff), run in CI on change.
+- [ ] **M8.5 Automatic review loop** (M): after a planner scene is applied, take preview
+      frames, run the text check and simple heuristics (empty frame, nothing moves for
+      more than 2 s, text over captions), and return fixes; available as an MCP tool.
+- [ ] **M8.6 Schema warnings that matter** (S): skit cast ids not in the episode cast, a
+      point target off screen, a label shorter than 1 s, a cue word that occurs twice.
+
+### M9: Ease of use
+
+- [ ] **M9.1 One box to start** (M): "What do you want to make?" with format, topic,
+      length and aspect; produces a planned episode (AI optional) or the format's form.
+- [ ] **M9.2 Batch from a sheet** (M): a CSV or spreadsheet with one row per short (format
+      fields as columns) makes N episodes and queues renders; works for quizzes, facts,
+      countdowns, chat stories.
+- [ ] **M9.3 Brand kits in series** (S): colours, fonts, logo, end card and intro sting from
+      the existing brand kits.
+- [ ] **M9.4 Platform export presets** (S): YouTube, Shorts, Reels, TikTok, LinkedIn (size,
+      length limits, safe areas, caption style, bitrate), plus thumbnail variants.
+- [ ] **M9.5 Language versions for series** (M): translate the lines (AI or by hand), pick
+      voices per language from the gallery, keep timing cues by line.
+- [ ] **M9.6 Inline help and examples** (S): each element, recipe and format shows a small
+      preview and a copyable JSON snippet in the editor.
+
+### M10: MCP completeness
+
+- [ ] **M10.1 Format discovery**: `list_series_formats`, resource `reel://series/formats`,
+      one prompt per format pack.
+- [ ] **M10.2 One-call create**: `create_series_episode` (format + fields or topic) returns
+      a job at once, then progress, preview frames and the episode id.
+- [ ] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions
+      scoped to scenes, keeping unchanged scenes' voice and preview.
+- [ ] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
+- [ ] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2).
+- [ ] **M10.6 Publish** (with Phase 6): upload as unlisted, draft the post text.
+
+### Still pending from V2 (unchanged)
+
+- [ ] Phase 6 publishing: YouTube unlisted upload with your own OAuth sign-in, a Viva Engage
+      post draft.
+- [ ] Phase 5 MCP gaps: job-based create/revise for storyboards, `review_video` checks.
+- [ ] A full-quality render of the stickman pilot, a render of the demo, a listen-through of
+      voices and comic effects, a live writer run of the stickman planner, a preview for
+      `custom` scenes.
+
+## Suggested order
+
+1. **M5.1 format catalog + M5.2 recipes** (everything else plugs into them).
+2. **M5.3 aspect ratios** (unlocks Shorts/Reels/TikTok for every format).
+3. **M6.1 chat story, M6.3 quiz, M6.4 countdown** (highest reach per effort, all text-led).
+4. **M5.4 media, M6.2 story narration, M6.8 documentary** (needs media).
+5. **M6.5 data race, M6.6 iceberg, M6.7 whiteboard, M6.9 calm**.
+6. **M7 stickman round two**, **M8 resilience**, **M9 ease of use**, alongside; **M10** items
+   ship with the feature they belong to, never after.
+
+Per AGENTS.md batching, do one milestone per branch with one commit per item, and keep the
+fast loop (one example, one scene, the unit tests of the changed files); full checks once
+per milestone.
+
+## Sources
+
+- [Best Faceless YouTube Niches & Channel Ideas in 2026 (OutlierKit)](https://outlierkit.com/resources/faceless-youtube-channels/)
+- [Faceless YouTube Niches Breaking Out in 2026 (Glock Media)](https://www.glockmedia.com/Glock-Media-Blog/faceless-youtube-niches-breaking-out-november-2026)
+- [Faceless YouTube Channels: Niches Working in 2026 (TubeMind)](https://tubemind.io/blog/faceless-youtube-channels)
+- [Top 10 Faceless YouTube Niches for 2026 (Revid)](https://www.revid.ai/blog/best-faceless-youtube-niches)
+- [Short Form Video Trends 2026 (Revid)](https://www.revid.ai/blog/short-form-video-trends)
+- [Short-Form Video Trends 2026: Data From 3.3M Videos (Viral.app)](https://viral.app/blog/insights/short-form-video-trends)
+- [10 AI Shorts Formats That Actually Go Viral in 2026 (Miraflow)](https://miraflow.ai/blog/ai-shorts-formats-that-go-viral-2026)
+- [The Faceless Shorts Benchmark 2026 (Faceless.so)](https://faceless.so/research/faceless-shorts-benchmark)
+- [We Analyzed 500 Viral Faceless Shorts (EasyViral)](https://easyviral.ai/blog/we-analyzed-500-viral-faceless-shorts)
+- [Reddit stories as a video format (Tubefilter)](https://www.tubefilter.com/2026/08/05/reddit-stories-video-format-background-listening/)
+- [I watch too many of those Reddit videos (Inkwell Creative)](https://inkwellcreative.substack.com/p/i-watch-too-many-of-those-reddit)
+- [How to Make a Fake Texting Story Video (Kapwing)](https://kapwing.com/resources/how-to-make-a-fake-texting-story-video)
+- [Text message story videos for Reels, Shorts and TikTok (Edesy)](https://edesy.in/blog/text-message-story-video-reels-shorts)
+- [Bar chart races (Big Think)](https://bigthink.com/strange-maps/bar-chart-races/)
+- [Bar Chart Races: hundreds of millions of views (OMR)](https://omr.com/de/daily/datenvisualisierung-youtube-millionen-views)
+- [Best explainer video styles (GraphicMama)](https://graphicmama.com/blog/best-explainer-video-styles/)
+- [Stick-figure explainer videos (Contra)](https://contra.com/community/bZeXikva-simple-stick-figure-explainer-videos-are)

@@ -508,3 +508,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   this feature, not started: Phase 6 publishing (YouTube unlisted upload with your own OAuth
   sign-in, a Viva Engage post draft) and the Phase 5 MCP gaps (job-based create and revise,
   `review_video` checks).
+- 2026-12-04, next: the plan for formats, scene recipes, 9:16 series, media and viral format
+  packs (chat story, quiz, countdown, story narration, data race, iceberg, whiteboard,
+  documentary, calm), with research on what people post and the gaps from the user's side, is
+  in [FORMATS_CHECKLIST.md](FORMATS_CHECKLIST.md).
