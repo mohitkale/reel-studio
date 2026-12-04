@@ -19,6 +19,7 @@ import {
   STICK_PROPS,
   STICK_SETS,
 } from "./compose/schema";
+import { composeKitSource } from "./compose/elements-source";
 import { writeSeriesProject } from "./project";
 import { seriesQualityFrame } from "@/library/series-render";
 import { episodeSchema, STICK_STYLES, type SeriesEpisode } from "./schema";
@@ -712,9 +713,7 @@ describe("stickman rig", () => {
 
 describe("compose runtime CSS", () => {
   it("never defines the same element class twice (a clash restyles another element)", () => {
-    const css = ["elements.js", "stickman.js", "runtime.js"]
-      .map((f) => readFileSync(path.join("src/series/compose", f), "utf8"))
-      .join("\n");
+    const css = composeKitSource();
     const names = [...css.matchAll(/\.\$\{p\}-([a-z0-9]+)\s*\{/g)].map(
       (m) => m[1],
     );

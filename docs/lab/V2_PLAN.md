@@ -371,7 +371,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 
 - Parity polish on the cold open (tile colour, status pill, grid dimming, the grid label
   above the vignette) and an optional uploaded cover on the thumbnail card (`data.image`).
-- Element library (`src/series/compose/elements.js`, plug-ins the runtime places and
+- Element library (`src/series/compose/elements/`, plug-ins the runtime places and
   times): title, kicker, quote, phone, bars (stacked, hidden values), stat, cards, board
   (pool to columns, card chips, column highlight), diagram (links, frame, padlocks that open
   into the gradient), browser, list, people, notes, line-chart, dots, timeline, receipt,
@@ -653,3 +653,8 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   A real draft render of `stickman-two-demo` (16:9, 70.6 s, 3 min, Kokoro with phoneme
   lip sync on all 30 lines) showed a big-eyes punch-in running into a record-scratch
   freeze; reactions now pause while a freeze holds the picture.
+- 2026-12-05, M8.3 split `elements.js`: the element library is 12 part files by group in
+  `src/series/compose/elements/` (README lists them), assembled in name order by
+  `compose/elements-source.ts` into the same `_kit/compose.js`. Draft projects of all 25
+  examples: 823 files byte-identical to the pre-M8 base `fab3e17`. A unit test checks that the
+  assembled script is prettier-clean, every part parses and each element type lives in one part.

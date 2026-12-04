@@ -397,8 +397,10 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 - [ ] **M8.2 Element error placeholders in preview** (S): a failing element draws a labelled
       box in the preview (renders still fail loudly), so one bad field does not blank a
       scene.
-- [ ] **M8.3 Split `elements.js`** (M): one file per element group, same output (byte-identical
-      project check), so changes are safer and reviews smaller.
+- [x] **M8.3 Split `elements.js`** (M): one file per element group, same output (byte-identical
+      project check), so changes are safer and reviews smaller. (2026-12-05: 12 parts in
+      `src/series/compose/elements/`, assembled by `elements-source.ts`; all 25 example
+      projects, 823 files, byte-identical to `fab3e17`.)
 - [ ] **M8.4 Visual regression for elements** (M): render every demo scene at fixed
       moments and compare to stored contact sheets (tolerant diff), run in CI on change.
 - [ ] **M8.5 Automatic review loop** (M): after a planner scene is applied, take preview

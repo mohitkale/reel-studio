@@ -10,6 +10,11 @@ const eslintConfig = defineConfig([
     files: ["vendor/phonemizer/index.js"],
     rules: { "@next/next/no-assign-module-variable": "off" },
   },
+  // Compose element parts share one closure: a helper defined in one part is used in later ones.
+  {
+    files: ["src/series/compose/elements/*.js"],
+    rules: { "@typescript-eslint/no-unused-vars": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

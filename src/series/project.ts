@@ -24,6 +24,7 @@ import {
   type ClipFrames,
 } from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
+import { composeKitSource } from "./compose/elements-source";
 import { expandSceneRecipes } from "./compose/recipes";
 import { EXTRA_SETS } from "./compose/schema";
 import { MOVING, transitionInto } from "./transitions";
@@ -31,10 +32,6 @@ import { episodeUsesSkitPlus } from "./skit-plus";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
-/** The compose element library, the stickman rig and skit, then the runtime that places and times them. */
-const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
-  path.resolve("src/series/compose", f),
-);
 /** Frames a scene for a 9:16 or 1:1 episode; only those pages load it. */
 const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
 /**
@@ -216,9 +213,7 @@ export function seriesKitFile(
   if (ADDON_FILES[rel]) return { body: readFileSync(ADDON_FILES[rel]), type };
   if (rel === "compose.js")
     return {
-      body: Buffer.from(
-        COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
-      ),
+      body: Buffer.from(composeKitSource()),
       type,
     };
   const m = /^(js|fonts)\/([A-Za-z0-9._-]+)$/.exec(rel);
@@ -498,10 +493,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     copyFileSync(from, to);
   }
   const clips = cutClips(episode, timeline, input.episodeDir, dir);
-  writeFileSync(
-    path.join(dir, "_kit", "compose.js"),
-    COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
-  );
+  writeFileSync(path.join(dir, "_kit", "compose.js"), composeKitSource());
   writeFileSync(
     path.join(dir, "_kit", "timeline.js"),
     `window.TIMELINE = ${JSON.stringify(timeline)};\nwindow.EPISODE = ${JSON.stringify(cfg)};\n${castScript(episode)}`,

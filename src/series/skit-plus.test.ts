@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { draftSceneTiming, sceneAudioKey } from "./preview";
+import { composeKitSource } from "./compose/elements-source";
 import { seriesAddons } from "./project";
 import { episodeSchema, type SeriesEpisode } from "./schema";
 import { scenePauses } from "./skit-pause";
@@ -220,9 +221,7 @@ describe("more sets and props (M7.4)", () => {
   });
 
   it("never reuses a class name of the compose runtime or another set", () => {
-    const core = ["elements.js", "stickman.js", "runtime.js"]
-      .map((f) => readFileSync(`src/series/compose/${f}`, "utf8"))
-      .join("\n");
+    const core = composeKitSource();
     const names = (css: string) =>
       [...css.matchAll(/\.\$\{p\}-([a-z0-9]+)\s*[{,:]/g)].map((m) => m[1]);
     const taken = new Set(names(core));
