@@ -13,6 +13,7 @@ import {
 import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import { MEDIA_VIDEO_EXT } from "./compose/schema";
 import type { SeriesScene } from "./schema";
+import { withLook, type Rotate } from "./looks";
 
 function escapeHtml(value: string): string {
   return value
@@ -291,6 +292,8 @@ export interface ComposeOptions {
    * by frame instead of in a <video> (a project; a preview plays the video).
    */
   clips?: Record<string, ClipFrames>;
+  /** The episode's `rotate`: vary plain backdrops per scene (looks.ts). */
+  rotate?: Rotate;
 }
 
 /** A clip cut into JPEG frames: `<dir>/0001.jpg` … `<dir>/<n>.jpg` at `fps`. */
@@ -341,7 +344,11 @@ function compose(
 ): string {
   const id = scene.id;
   if (aspect !== "16:9") return composeIn(scene, aspect, opts);
-  const { spec, videos } = withMedia(expandSceneRecipes(scene), id, opts);
+  const { spec, videos } = withMedia(
+    withLook(expandSceneRecipes(scene), id, opts.rotate),
+    id,
+    opts,
+  );
   return `<!doctype html>
 <html><head><meta charset="UTF-8" /></head>
 <body>
@@ -445,7 +452,7 @@ function composeIn(
 ) {
   const id = scene.id;
   const { spec: full, videos } = withMedia(
-    expandSceneRecipes(scene, aspect),
+    withLook(expandSceneRecipes(scene, aspect), id, opts.rotate),
     id,
     opts,
   );

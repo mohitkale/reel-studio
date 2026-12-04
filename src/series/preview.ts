@@ -175,8 +175,12 @@ function sceneMarkup(
   scene: SeriesScene,
   aspect: SeriesAspect,
   media: string | undefined,
+  rotate: SeriesEpisode["episode"]["rotate"],
 ): string {
-  const html = formatComposition(scene, aspect, media ? { media } : {});
+  const html = formatComposition(scene, aspect, {
+    ...(media ? { media } : {}),
+    ...(rotate ? { rotate } : {}),
+  });
   if (html === null)
     return `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa0b2;font-size:40px">A custom scene (${scene.id}) shows in the render only</div>`;
   return html.slice(
@@ -248,7 +252,7 @@ ${head}
     <script>window.__timelines = window.__timelines || {};</script>
     <div id="root">
       <div id="bg"><div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div></div>
-${sceneMarkup(scene, aspect, input.media)}
+${sceneMarkup(scene, aspect, input.media, episode.episode.rotate)}
       <div id="fx">
         ${seriesFxLayer(cfg)}
       </div>

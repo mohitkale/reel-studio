@@ -185,9 +185,13 @@ directional, but the formats recur across all of them.
       Editor **Add media** (checked in the app: uploaded a logo and added the element), REST
       `POST /api/series-episodes/[id]/media`, MCP `add_series_media`; dashboard preview frames
       show all three kinds. Text check clean.
-- [ ] **M5.5 Backdrop variety** (S). Five more sets (paper, gradient mesh, studio, data
+- [x] **M5.5 Backdrop variety** (S). Five more sets (paper, gradient mesh, studio, data
       grid, ambient loop) and a `set.rotate` option that varies tint and glows per scene.
       Done when a 10-scene recipe episode uses at least four looks without hand edits.
+      Evidence (2026-12-04): nine recipe-demo scenes on `night` plus one `paper` scene with
+      only `"episode": { "rotate": true }` drew mesh, studio, data-grid, ambient, blueprint,
+      night, mesh, studio, data-grid and paper (six looks) in the draft frames; text check
+      clean; `looks.test.ts`.
 - [ ] **M5.6 Scene transitions** (M). Between scenes: `cut`, `fade` (today), `whip`,
       `wipe`, `zoom-through`, `match` (shared element). Deterministic and seek-safe. Done
       when each renders in a demo and the frame check passes.

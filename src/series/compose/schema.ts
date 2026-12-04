@@ -196,6 +196,30 @@ export const STICK_SETS = [
   "street",
   "stage",
 ] as const;
+/** Backdrops from sets.js (loaded only by episodes that use one): see `set`. */
+export const EXTRA_SETS = [
+  "paper",
+  "mesh",
+  "studio",
+  "data-grid",
+  "ambient",
+] as const;
+/** The looks `rotate` picks from, in order (paper is light, so it is never picked unasked). */
+export const ROTATE_LOOKS = [
+  "night",
+  "mesh",
+  "studio",
+  "data-grid",
+  "ambient",
+  "blueprint",
+] as const;
+export const rotateSchema = z.union([
+  z.boolean(),
+  z
+    .array(z.enum(["night", "blueprint", "dark", ...EXTRA_SETS]))
+    .min(1)
+    .max(8),
+]);
 const castRef = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 /** Media files a `media` element may show. */
 export const MEDIA_IMAGE_EXT = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
@@ -3092,7 +3116,8 @@ export const elementSchema = z.discriminatedUnion("type", [
 export const composeSchema = z.object({
   /**
    * The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen), "dark", "night", "blueprint",
-   * "sea", or a stickman set ("office", "server-room", "coffee-shop", "street", "stage") whose floor
+   * "sea", "paper" (light: write dark text on it), "mesh" (soft colour fields), "studio" (a lit
+   * seamless backdrop), "data-grid" (a perspective grid floor), "ambient" (drifting orbs), or a stickman set ("office", "server-room", "coffee-shop", "street", "stage") whose floor
    * line is `floor` (default 820, where a skit stands).
    */
   set: z
@@ -3104,7 +3129,15 @@ export const composeSchema = z.object({
         "blueprint",
         "sea",
         ...STICK_SETS,
+        ...EXTRA_SETS,
       ]),
+      /**
+       * Vary the look per scene without hand edits: true picks a backdrop (night, mesh, studio,
+       * data-grid, ambient, blueprint), a tint and glows from the scene's number; a list of
+       * backdrops picks from those. The episode's `rotate` does the same for every scene on a
+       * plain set (dark, night, blueprint) that does not say `rotate: false`.
+       */
+      rotate: rotateSchema.optional(),
       /** sea: the horizon's y (default 432). */
       horizon: z.number().min(100).max(900).optional(),
       /** A stickman set's floor line (y, default 820). */
@@ -3128,6 +3161,7 @@ export const composeSchema = z.object({
               "blueprint",
               "sea",
               ...STICK_SETS,
+              ...EXTRA_SETS,
             ]),
             tint: z.string().max(10).optional(),
             grid: z.boolean().optional(),

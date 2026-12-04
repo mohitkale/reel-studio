@@ -24,6 +24,7 @@ import {
   type ClipFrames,
 } from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
+import { EXTRA_SETS } from "./compose/schema";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
@@ -39,6 +40,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  */
 const ADDON_FILES: Record<string, string> = {
   "media.js": path.resolve("src/series/compose/media.js"),
+  "sets.js": path.resolve("src/series/compose/sets.js"),
 };
 
 type Element = NonNullable<
@@ -51,6 +53,20 @@ const elementsOf = (episode: SeriesEpisode): Element[] =>
 export function seriesAddons(episode: SeriesEpisode): string[] {
   const out: string[] = [];
   if (elementsOf(episode).some((e) => e.type === "media")) out.push("media.js");
+  const extra = new Set<string>(EXTRA_SETS);
+  if (
+    episode.episode.rotate ||
+    episode.scenes.some((s) => {
+      const set = s.compose?.set;
+      return (
+        set &&
+        (set.rotate ||
+          extra.has(set.type) ||
+          (set.then ?? []).some((o) => extra.has(o.type)))
+      );
+    })
+  )
+    out.push("sets.js");
   return out;
 }
 
@@ -413,7 +429,10 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     const generated = formatComposition(
       withCover(scene, input.episodeDir, dir),
       aspect,
-      Object.keys(clips).length ? { clips } : {},
+      {
+        ...(Object.keys(clips).length ? { clips } : {}),
+        ...(episode.episode.rotate ? { rotate: episode.episode.rotate } : {}),
+      },
     );
     if (generated !== null) writeFileSync(file, generated);
     else if (aspect !== "16:9")

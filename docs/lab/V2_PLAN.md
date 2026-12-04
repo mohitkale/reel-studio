@@ -559,3 +559,8 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   frames because a `<video>` in a scene composition made HyperFrames blank earlier scenes.
   `media.js` loads only for episodes with media, so other projects are unchanged. Fixed in
   passing: the 9:16/1:1 scene spec did not escape `<`.
+
+
+- 2026-12-04, M5.5 backdrops: `paper`, `mesh`, `studio`, `data-grid` and `ambient` sets in
+  `sets.js` (loaded only by episodes that use one), and `rotate` on a scene's set or the
+  episode: look, tint and glows from the scene number. Dashboard: Episode, Backdrops.

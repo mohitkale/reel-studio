@@ -946,7 +946,7 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
-      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px_200px]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px_200px_180px]">
         <div className="grid gap-1.5">
           <Label htmlFor="ep-mark">Series mark (top left)</Label>
           <Input
@@ -989,6 +989,21 @@ function EpisodeTab({
                 {ASPECT_LABEL[a]}
               </option>
             ))}
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-rotate">Backdrops</Label>
+          <NativeSelect
+            id="ep-rotate"
+            value={ep.rotate ? "rotate" : "written"}
+            onChange={(e) =>
+              setEp({
+                rotate: e.target.value === "rotate" ? true : undefined,
+              })
+            }
+          >
+            <option value="written">As each scene says</option>
+            <option value="rotate">Vary per scene</option>
           </NativeSelect>
         </div>
       </div>

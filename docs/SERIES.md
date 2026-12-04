@@ -324,6 +324,21 @@ overlaps (a stamp, a big "?") with `overlay: true`.
   `"dawn"` or `"day"`, from the start or on beats:
   `"sky": [{ "at": { "line": 1 }, "to": "dawn" }]`.
 - `blueprint`.
+- `mesh`: soft colour fields; `studio`: a lit seamless backdrop curving into
+  the floor; `data-grid`: a perspective grid floor to a glowing horizon;
+  `ambient`: orbs that drift slowly. Each takes `tint` (the `night` tints plus
+  `teal`, or a hex colour) and `glows`.
+- `paper`: warm off-white paper, `lines` for ruled lines. It is light, so write
+  dark text on it (`"color": "#23283a"`); captions stay white.
+
+**A different look per scene.** `"rotate": true` on a scene's `set` picks its
+backdrop (night, mesh, studio, data-grid, ambient, blueprint), tint and glows
+from the scene's number, so neighbouring scenes differ and a scene keeps its
+look when others change. A list picks from those backdrops only:
+`"rotate": ["mesh", "studio"]`. `"episode": { "rotate": true }` does this for
+every scene on a plain set (`dark`, `night`, `blueprint`); a scene opts out
+with `"rotate": false`. On the dashboard: Episode, **Backdrops**, _Vary per
+scene_. A tint or glows the scene sets itself are kept.
 
 **Colours:** `alarm`, `money`, `cyan`, `sun`, `pink`, `violet`, `gold`,
 `paper`, `warm`, `gradient` (the series' orange-to-violet type), or `#rrggbb`.

@@ -7,7 +7,11 @@
 import { z } from "zod";
 
 import { SERIES_ASPECTS } from "./aspect";
-import { composeSchema, STICK_STYLE_NAMES } from "./compose/schema";
+import {
+  composeSchema,
+  rotateSchema,
+  STICK_STYLE_NAMES,
+} from "./compose/schema";
 
 const sceneId = z
   .string()
@@ -166,6 +170,11 @@ export const episodeSchema = z
        * still written for 1920 x 1080; recipes lay out natively for the frame.
        */
       aspect: z.enum(SERIES_ASPECTS).optional(),
+      /**
+       * Vary the backdrop per scene: every compose scene on a plain set (dark, night,
+       * blueprint) takes a look from its number (see a scene set's `rotate`).
+       */
+      rotate: rotateSchema.optional(),
       /** Per-scene background glow colours: [colour, colour, opacity]. */
       glows: z
         .record(

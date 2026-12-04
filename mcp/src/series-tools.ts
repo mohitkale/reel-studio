@@ -728,7 +728,7 @@ How:
 3. For each scene, reply with { "compose": { "set": { "type": "night", "tint": "..." }, "elements": [ { "type": "recipe", "recipe": "...", ...fields } ] } }: one recipe per scene, the parts appear on the lines in order, so write one line per part (a title line, then one line per step or item).
 4. preview_series_episode with a sceneId shows its frames in seconds; render_series_episode when it reads well.
 
-Rules: fields only, never x/y; keep within the field lengths (text is sized to fit); vary the recipe and the backdrop tint from scene to scene (layouts alternate on their own); a cue "at" on a part must point at a word copied exactly from its line.
+Rules: fields only, never x/y; keep within the field lengths (text is sized to fit); vary the recipe and the backdrop tint from scene to scene, or set "episode": { "rotate": true } to vary the backdrops for you (layouts alternate on their own); a cue "at" on a part must point at a word copied exactly from its line.
 
 Recipes:
 ${recipeCatalog()}`),
