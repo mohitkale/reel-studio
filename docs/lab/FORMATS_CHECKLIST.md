@@ -246,9 +246,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       scene s86 shows a dark post over the slime loop. A recipe's `clip` loads media.js
       and is copied with the episode. Format `story-narration`, prompt `series-story`;
       text check clean; `packs.test.ts`.
-- [ ] **M6.3 Quiz and challenge** (M). `quiz` recipe: question, 2–4 options, a countdown
+- [x] **M6.3 Quiz and challenge** (M). `quiz` recipe: question, 2–4 options, a countdown
       ring, a reveal with the right answer, a running score; variants: would-you-rather,
       guess-the-emoji, true/false, "only 1% get this". Comment prompt at the end.
+      Evidence (2026-12-04): `quiz.js` (`quiz` element, loaded only when used) and the
+      `quiz` recipe (reveal on the last line, comment badge at its end); `quiz-demo` (9:16:
+      a hard 4-option question, true/false, guess-the-emoji, would-you-rather with shares
+      and a comment prompt) drafted in 9:16 and 16:9: options arrive in turn, the ring runs
+      down and turns red, the answer turns green, the score goes 0→1→2→3; demo scene s87.
+      Format `quiz`, prompt `series-quiz`; text check clean; `packs.test.ts`.
 - [ ] **M6.4 Top-N countdown and facts** (M). Rank badges, a reveal per item, a progress
       ladder, a big final; "did you know" single-fact shorts with a replay hook.
 - [ ] **M6.5 Data race** (L). `race` element: CSV or JSON table (entity, period, value),

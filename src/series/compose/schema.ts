@@ -273,7 +273,7 @@ const holdSchema = z.union([
  * a row never look the same.
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
-export const PACK_RECIPES = ["chat", "story"] as const;
+export const PACK_RECIPES = ["chat", "story", "quiz"] as const;
 export const RECIPE_NAMES = [
   "title-card",
   "big-number",
@@ -540,6 +540,47 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     theme: z.enum(["light", "dark"]).optional(),
     /** A clip or picture (episode media) beside or under the post; else the backdrop shows. */
     clip: mediaSrc.optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("quiz"),
+    variant: z.enum(["choice", "wyr", "emoji", "tf"]).optional(),
+    question: z.string().min(1).max(140).optional(),
+    /** emoji: the emoji to guess, shown large. */
+    emoji: z.string().min(1).max(24).optional(),
+    /** 2 to 4 (true/false fills in True and False); `share` is a would-you-rather percentage. */
+    options: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(60),
+          emoji: z.string().max(8).optional(),
+          share: z.number().min(0).max(100).optional(),
+        }),
+      )
+      .min(2)
+      .max(4)
+      .optional(),
+    /** The right option (0-based); left out for would-you-rather. */
+    answer: z.number().int().min(0).max(3).optional(),
+    /** The countdown's length (default 5 s); it starts once the options are in. */
+    seconds: z.number().min(1).max(30).optional(),
+    countdownAt: partAt,
+    /** Default: the scene's last line (say the answer there). */
+    revealAt: partAt,
+    countdown: z.boolean().optional(),
+    hard: z.boolean().optional(),
+    kicker: z.string().max(30).optional(),
+    /** A running score: n of `of` after this question (`right: false`: no point here). */
+    score: z
+      .object({
+        n: z.number().int().min(0).max(99),
+        of: z.number().int().min(1).max(99),
+        right: z.boolean().optional(),
+      })
+      .optional(),
+    /** A comment prompt at the end ("Comment your score"). */
+    comment: z.string().min(1).max(40).optional(),
+    commentAt: partAt,
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1260,6 +1301,54 @@ export const elementSchema = z.discriminatedUnion("type", [
       .optional(),
     source: z.string().max(80).optional(),
     credit: z.string().max(60).optional(),
+  }),
+  /**
+   * A quiz (the quiz pack, quiz.js): a `question`, 2 to 4 `options` one after another, a
+   * countdown ring and the reveal (the `answer` turns green with a tick; would-you-rather
+   * fills each option to its `share`). `variant`: choice, wyr, emoji (guess the `emoji`), tf
+   * (True / False). `hard` adds an "only 1% get this" banner, `score` a running score.
+   * w, text `size`, `columns` (1 or 2), accent `color`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("quiz"),
+    w: z.number().min(240).max(1920).optional(),
+    size: z.number().min(12).max(80).optional(),
+    color: colorSchema.optional(),
+    columns: z.union([z.literal(1), z.literal(2)]).optional(),
+    variant: z.enum(["choice", "wyr", "emoji", "tf"]).optional(),
+    question: z.string().min(1).max(140).optional(),
+    /** emoji: the emoji to guess, shown large. */
+    emoji: z.string().min(1).max(24).optional(),
+    /** 2 to 4 (true/false fills in True and False); `share` is a would-you-rather percentage. */
+    options: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(60),
+          emoji: z.string().max(8).optional(),
+          share: z.number().min(0).max(100).optional(),
+        }),
+      )
+      .min(2)
+      .max(4)
+      .optional(),
+    /** The right option (0-based); left out for would-you-rather. */
+    answer: z.number().int().min(0).max(3).optional(),
+    /** The countdown's length (default 5 s); it starts once the options are in. */
+    seconds: z.number().min(1).max(30).optional(),
+    countdownAt: anchorSchema.optional(),
+    revealAt: anchorSchema.optional(),
+    countdown: z.boolean().optional(),
+    hard: z.boolean().optional(),
+    kicker: z.string().max(30).optional(),
+    /** A running score: n of `of` after this question (`right: false`: no point here). */
+    score: z
+      .object({
+        n: z.number().int().min(0).max(99),
+        of: z.number().int().min(1).max(99),
+        right: z.boolean().optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,

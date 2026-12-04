@@ -594,3 +594,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M6.2 story narration: `post` element (body lit word by word from the voice
   timings) and generated `satisfying` loops (marbles, runner, slime) in `story.js`; `story`
   recipe with an optional clip; `story-demo`.
+
+- 2026-12-04, M6.3 quiz: `quiz` element (`quiz.js`) and recipe with choice, true/false,
+  emoji and would-you-rather variants, a countdown ring, a running score and a comment
+  prompt; `quiz-demo`.

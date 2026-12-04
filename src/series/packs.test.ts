@@ -155,3 +155,51 @@ describe("format packs: story narration", () => {
     expect(seriesMediaFiles(withClip)).toEqual(["media/run.mp4"]);
   });
 });
+
+describe("format packs: quiz", () => {
+  const quiz = recipeSchema.parse({
+    type: "recipe",
+    recipe: "quiz",
+    question: "Which planet has the shortest day?",
+    options: [{ text: "Mercury" }, { text: "Jupiter" }, { text: "Mars" }],
+    answer: 1,
+    comment: "Comment your score",
+  });
+
+  it("reveals on the last line and ends on the comment prompt, in every frame", () => {
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(quiz, { id: "s01", lines: 3 }, 0, aspect);
+      expect(els[0]).toMatchObject({
+        type: "quiz",
+        answer: 1,
+        revealAt: { line: 2 },
+      });
+      expect(els[0]).not.toHaveProperty("comment");
+      expect(els[1]).toMatchObject({
+        type: "badge",
+        text: "Comment your score",
+        in: { line: 2, at: "end" },
+      });
+      inside(els, aspect);
+    }
+  });
+
+  it("takes true/false without options and no answer for would-you-rather", () => {
+    expect(
+      recipeSchema.safeParse({
+        type: "recipe",
+        recipe: "quiz",
+        variant: "tf",
+        question: "Honey never goes off.",
+        answer: 0,
+      }).success,
+    ).toBe(true);
+    expect(
+      recipeSchema.safeParse({ ...quiz, options: [{ text: "only one" }] })
+        .success,
+    ).toBe(false);
+    expect(seriesAddons(load("examples/series/quiz-demo.json"))).toContain(
+      "quiz.js",
+    );
+  });
+});

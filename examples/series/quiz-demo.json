@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Quiz",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "rotate": true
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.06 },
+  "score": { "bpm": 112, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "q1",
+      "format": "compose",
+      "lines": [
+        { "text": "Question one. Which planet has the shortest day?" },
+        { "text": "You have five seconds." },
+        { "text": "It is Jupiter. One day there lasts under ten hours." }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "violet" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quiz",
+            "hard": true,
+            "question": "Which planet has the shortest day?",
+            "options": [
+              { "text": "Mercury" },
+              { "text": "Earth" },
+              { "text": "Jupiter" },
+              { "text": "Neptune" }
+            ],
+            "answer": 2,
+            "score": { "n": 1, "of": 3 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "q2",
+      "format": "compose",
+      "lines": [
+        { "text": "True or false. Honey never goes off." },
+        {
+          "text": "True. Jars of honey thousands of years old were still good to eat."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "warm" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quiz",
+            "variant": "tf",
+            "question": "Honey never goes off.",
+            "answer": 0,
+            "seconds": 3,
+            "score": { "n": 2, "of": 3 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "q3",
+      "format": "compose",
+      "lines": [
+        { "text": "Guess the film from the emoji." },
+        { "text": "A lion, a crown and a sunrise. It is The Lion King." }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "green" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quiz",
+            "variant": "emoji",
+            "question": "Guess the film",
+            "emoji": "🦁👑🌅",
+            "options": [
+              { "text": "The Lion King" },
+              { "text": "Madagascar" },
+              { "text": "Zootopia" }
+            ],
+            "answer": 0,
+            "seconds": 4,
+            "score": { "n": 3, "of": 3 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "wyr",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "Would you rather never use a phone again, or never watch a film again?"
+        },
+        {
+          "text": "Most people keep the phone. Tell me in the comments which you picked."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "rose" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quiz",
+            "variant": "wyr",
+            "question": "Which would you give up?",
+            "options": [
+              { "text": "Never use a phone again", "emoji": "📱", "share": 38 },
+              { "text": "Never watch a film again", "emoji": "🎬", "share": 62 }
+            ],
+            "seconds": 4,
+            "comment": "Comment your pick"
+          }
+        ]
+      }
+    }
+  ]
+}

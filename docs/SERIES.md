@@ -798,6 +798,38 @@ One voice reads a story post while its words light up, over a generated loop.
 The `post` element is the same card in a box of your own; scene s86 of
 `glimpse-elements-demo-2` shows one over the slime loop.
 
+### Quiz and challenge
+
+One question per scene: the options arrive one by one, a ring counts down, and
+the answer is revealed. `quiz-demo` is a 9:16 example with every variant.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "quiz",
+  "question": "Which planet has the shortest day?",
+  "options": [{ "text": "Mercury" }, { "text": "Jupiter" }, { "text": "Mars" }],
+  "answer": 1,
+  "score": { "n": 1, "of": 3 }
+}
+```
+
+- **Timing.** The countdown (`seconds`, default 5) starts once the options are
+  in; the reveal comes on the scene's last line (or `revealAt`), so say the
+  answer there. If that line comes sooner, the ring runs faster to meet it.
+- **The reveal** turns the `answer` green with a tick and fades the others with
+  a cross. `score` (`n` of `of`) shows a running score that ticks up on the
+  reveal (`right: false` keeps it).
+- **Variants.** `choice` (default, 2 to 4 options), `tf` (True and False, no
+  options needed), `emoji` (the `emoji` to guess, shown large) and `wyr` (would
+  you rather: each option fills to its `share` and shows the percentage).
+  `hard: true` adds an "ONLY 1% GET THIS" banner; `kicker` a label of your own.
+- **The end.** `comment` puts a call-to-action badge ("Comment your score") at
+  the end of the last line, or at `commentAt`.
+
+The `quiz` element is the same in a box of your own (`w`, `size`, `columns`);
+scene s87 of `glimpse-elements-demo-2` shows one.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

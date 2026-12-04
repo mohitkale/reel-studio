@@ -8946,6 +8946,66 @@
           }
         ]
       }
+    },
+    {
+      "id": "s87",
+      "slug": "quiz",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A quiz: the options arrive one by one and the ring counts down."
+        },
+        {
+          "text": "Then the right answer lights up and the score ticks up."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "elements": [
+          {
+            "type": "quiz",
+            "x": 260,
+            "y": 200,
+            "w": 1400,
+            "size": 56,
+            "columns": 2,
+            "kicker": "QUESTION 4",
+            "question": "Which of these is not a database?",
+            "options": [
+              {
+                "text": "Postgres"
+              },
+              {
+                "text": "Redis"
+              },
+              {
+                "text": "Kafka"
+              },
+              {
+                "text": "SQLite"
+              }
+            ],
+            "answer": 2,
+            "seconds": 3,
+            "revealAt": {
+              "line": 1,
+              "word": "right"
+            },
+            "score": {
+              "n": 4,
+              "of": 5
+            },
+            "in": {
+              "line": 0,
+              "word": "quiz"
+            }
+          }
+        ]
+      }
     }
   ]
 }

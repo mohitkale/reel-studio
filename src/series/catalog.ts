@@ -200,6 +200,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'One narrator reads the story in the first person, short spoken sentences, 2 to 5 lines a scene. Each scene is one "story" recipe whose body is its lines (leave "body" out): "title" is the headline of the post (scene 1) or "UPDATE: ..." later; invent the community and author handles (never real people), and set "source" (where the story comes from: "written for this video", or a source you may use) and "credit". The backdrop is { "type": "satisfying", "kind": "marbles" | "runner" | "slime" }, a different kind from scene to scene, or "clip" for a video of your own. End with an update post that has two or three short "comments".',
   },
   {
+    id: "quiz",
+    name: "Quiz and challenge",
+    description:
+      'A quiz short: a question, options that arrive one by one, a countdown ring, the reveal and a running score; would-you-rather, guess-the-emoji, true-or-false and "only 1% get this" variants, ending on a comment prompt.',
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "quiz-demo", thumb: { scene: "s01", at: 9 } }],
+    prompt: "series-quiz",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe quiz", "quiz"],
+    guide:
+      'One scene per question, each one "quiz" recipe: the first line asks it, a short line gives the viewer time ("You have five seconds"), and the last line says the answer and one fact about it (the reveal comes on the last line). Mix the variants (choice with 3 or 4 options and the right "answer", "tf", "emoji" with the emoji to guess, "wyr" with a "share" per option and no answer); set "score": { "n", "of" } so it ticks up from question to question, "hard": true on the toughest, and end the last scene with "comment" (for example "Comment your score").',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

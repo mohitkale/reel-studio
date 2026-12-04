@@ -43,6 +43,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "chat.js": { elements: ["messenger"] },
   "story.js": { elements: ["post"], sets: ["satisfying"] },
+  "quiz.js": { elements: ["quiz"] },
 };
 
 /**

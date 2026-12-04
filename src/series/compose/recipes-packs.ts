@@ -91,6 +91,14 @@ export function packHeading(
   ];
 }
 
+/** A recipe's own fields, for the element it becomes (without the recipe's shared ones). */
+function own(r: object, drop: string[] = []): Record<string, unknown> {
+  const shared = ["type", "recipe", "layout", "in", "out", ...drop];
+  return Object.fromEntries(
+    Object.entries(r).filter(([k]) => !shared.includes(k)),
+  );
+}
+
 const first = (ctx: Ctx): Anchor => ctx.in ?? (ctx.lines ? { line: 0 } : 0.3);
 
 // ---------- chat story ----------
@@ -238,11 +246,63 @@ function story(r: Of<"story">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- quiz ----------
+
+function quiz(r: Of<"quiz">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const { comment, commentAt, accent } = r;
+  const fields = own(r, ["comment", "commentAt", "accent"]);
+  const size = B.wide ? 58 : B.aspect === "9:16" ? 40 : 34;
+  const w = B.wide ? 1440 : B.w;
+  const revealAt =
+    r.revealAt ?? (ctx.lines >= 2 ? { line: ctx.lines - 1 } : undefined);
+  const els: PlacedElement[] = [
+    timed(
+      {
+        type: "quiz",
+        ...fields,
+        ...(revealAt !== undefined ? { revealAt } : {}),
+        ...(accent ? { color: accent } : {}),
+        x: B.cx - Math.round(w / 2),
+        y: B.t + (B.wide ? 140 : 70),
+        w,
+        size,
+        ...(B.wide && (r.options?.length ?? 2) === 4 ? { columns: 2 } : {}),
+        enter: "rise",
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+  if (comment)
+    els.push(
+      timed(
+        {
+          type: "badge",
+          text: comment,
+          style: "cta",
+          x: B.cx,
+          anchor: "center",
+          y: B.b - (B.wide ? 90 : 80),
+        } as PlacedElement,
+        commentAt ??
+          (ctx.lines
+            ? { line: ctx.lines - 1, at: "end", offset: -0.4 }
+            : { end: -2 }),
+        at,
+        ctx,
+      ),
+    );
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
   chat,
   story,
+  quiz,
 };
 
 /** A pack recipe's elements for this frame. */
