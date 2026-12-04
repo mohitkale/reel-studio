@@ -200,7 +200,10 @@ export function skitTitleScene(input: {
           y: 70,
           anchor: "center",
           size: 150,
-          highlight: input.thumb.highlight,
+          // the title matches words without their punctuation ("DOWN?" lights "DOWN")
+          highlight: input.thumb.highlight?.map((w) =>
+            w.replace(/[^\p{L}\p{N}]/gu, ""),
+          ),
           accent: "alarm",
           kicker: input.kicker,
         },

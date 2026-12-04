@@ -225,7 +225,7 @@ describe("stickman skits", () => {
     "# Why are passwords hashed? · 2:00\nCovers: hashing, salt, a breach.",
   );
   const script = {
-    thumb: { lines: ["WHY HASH", "PASSWORDS?"], highlight: ["HASH"] },
+    thumb: { lines: ["WHY HASH", "PASSWORDS?"], highlight: ["PASSWORDS?"] },
     scenes: [
       ["cold-open", "office", "bob", "We got breached. Are the passwords out?"],
       ["hashing", "a server room with racks", "ana", "Only their hashes."],
@@ -263,6 +263,9 @@ describe("stickman skits", () => {
     );
     expect(ep.series).toBe("stickman");
     expect(ep.cast?.map((c) => c.id)).toEqual(["ana", "bob"]);
+    expect(
+      ep.scenes[0]!.compose!.elements.find((e) => e.type === "title"),
+    ).toMatchObject({ highlight: ["PASSWORDS"] });
     expect(ep.scenes[0]).toMatchObject({
       slug: "title",
       format: "compose",
