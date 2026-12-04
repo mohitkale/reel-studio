@@ -145,6 +145,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     examples: [
       { id: "stickman-pilot", thumb: { scene: "s02" } },
       { id: "stickman-demo", thumb: { scene: "s01" } },
+      { id: "stickman-two-demo", thumb: { scene: "s01" } },
     ],
     prompt: "series-stickman",
     fields: [

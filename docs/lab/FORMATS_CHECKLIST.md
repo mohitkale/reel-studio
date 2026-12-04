@@ -319,8 +319,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 
 ### M7: Stickman, round two
 
-- [ ] **M7.1 Captions with the speaker's name** and a choice of caption styles for skits
+- [x] **M7.1 Captions with the speaker's name** and a choice of caption styles for skits
       (shares M5.7).
+      Evidence (2026-12-05): `captions.style` "pop" (words pop in as spoken) and "comic" (a
+      white comic box with a name tab), `speakers: "above"` (the name on a tab in the
+      speaker's colour) and `tint` (the line in the speaker's colour), drawn by
+      `captions-plus.js`, which loads only for those settings (`captions.test.ts`). Dashboard:
+      Episode, **Captions** and **Speaker names**; MCP: the `series-stickman` prompt and the
+      guide. `stickman-two-demo` s01 drafted in comic and in pop + above + tint; text check
+      clean.
 - [ ] **M7.2 Freeze that pauses the narration** (a `pause` on a label inserts silence in
       the voice so the card can be read).
 - [ ] **M7.3 Two-character actions**: hand over an object, high-five, handshake, push, hug,

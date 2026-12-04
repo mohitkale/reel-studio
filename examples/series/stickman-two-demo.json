@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "Stickman · Round two · Captions, actions, sets and memes",
+    "markFrom": "s01",
+    "captions": { "style": "comic", "speakers": true }
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": { "voiceId": "af_heart", "speed": 1.04 },
+      "notes": "Site reliability engineer. Calm, dry, explains with analogies."
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "round",
+      "voice": { "voiceId": "am_michael", "speed": 1.02 },
+      "notes": "Junior developer. Eager, panics first, asks the questions the viewer has."
+    }
+  ],
+  "score": { "bpm": 100, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "captions",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 0.8,
+      "mood": { "level": 1, "progression": "warm" },
+      "lines": [
+        { "who": "bob", "text": "Who is talking right now?" },
+        { "who": "ana", "text": "Me. The caption says so, even with the sound off." },
+        { "who": "bob", "text": "And now it's me again." }
+      ],
+      "compose": {
+        "set": { "type": "office" },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              { "id": "bob", "at": "left" },
+              { "id": "ana", "at": "right" }
+            ],
+            "do": [
+              { "at": { "line": 0 }, "who": "bob", "pose": "shrug", "expression": "confused" },
+              { "at": { "line": 1 }, "who": "ana", "pose": "point", "target": [960, 960] },
+              { "at": { "line": 2 }, "who": "bob", "pose": "wave", "expression": "happy" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

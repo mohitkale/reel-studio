@@ -225,11 +225,16 @@ Episode fields:
 - **`noCaps`** lists scenes without captions.
 - **`captions`** (optional) sets how captions read: `"style": "karaoke"` lights
   the word being spoken (in `color`, default `#ffcf57`) and makes it a little
-  bigger, with the words still to come dimmer; `"speakers": true` puts the
-  speaker's name in front of each skit line, in their cast colour; `"box": true`
+  bigger, with the words still to come dimmer; `"pop"` makes each word pop in as
+  it is spoken (the caption builds with the voice); `"comic"` sets the line in a
+  white comic caption box with dark ink. `"speakers": true` puts the
+  speaker's name in front of each skit line, in their cast colour, and
+  `"speakers": "above"` puts it on a tab in their colour above the line (a comic
+  box always uses the tab); `"tint": true` writes each line in its speaker's
+  colour; `"box": true`
   sets them on a dark box so they read on a light set (whiteboard, paper). Word times
   share a phrase's time by characters, as word anchors do. On the dashboard:
-  Episode, **Captions**. Captions stay in the frame's caption band (9:16 and
+  Episode, **Captions** and **Speaker names**. Captions stay in the frame's caption band (9:16 and
   1:1 included).
 - **`hud`** holds up to four counters at the top right, each label up to 28
   characters. Each key is

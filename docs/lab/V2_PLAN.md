@@ -627,3 +627,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   as planned from the scene holds) took 2m25s, and music plays through the held scenes.
   Dashboard: **Caption box** and **Lasts at least** update the episode JSON and the
   length estimate.
+- 2026-12-05, M7.1 skit captions: `pop` and `comic` caption styles, the speaker's name on a
+  tab above the line, and lines tinted in the speaker's colour (`captions-plus.js`, loaded
+  only when used); new example `stickman-two-demo`.

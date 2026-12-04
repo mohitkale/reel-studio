@@ -387,11 +387,29 @@ export function seriesRootScript(
   cfg?: Pick<ReturnType<typeof episodeConfig>, "captions">,
 ): string {
   const root = readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8");
-  return cfg?.captions ? root + readFileSync(CAPTIONS_FILE, "utf8") : root;
+  if (!cfg?.captions) return root;
+  const styled = root + readFileSync(CAPTIONS_FILE, "utf8");
+  return skitCaptions(cfg.captions)
+    ? styled + readFileSync(CAPTIONS_PLUS_FILE, "utf8")
+    : styled;
 }
 
 /** The caption styles overlay (karaoke words, speaker names). */
 const CAPTIONS_FILE = path.resolve("src/series/compose/captions.js");
+/** The skit caption styles (pop, comic, names above, tint), after the overlay. */
+const CAPTIONS_PLUS_FILE = path.resolve("src/series/compose/captions-plus.js");
+
+/** Whether a caption style needs the skit styles (M7.1); older styles build as before. */
+export function skitCaptions(
+  captions: NonNullable<SeriesEpisode["episode"]["captions"]>,
+): boolean {
+  return (
+    captions.style === "pop" ||
+    captions.style === "comic" ||
+    captions.speakers === "above" ||
+    captions.tint === true
+  );
+}
 
 export interface SeriesProjectInput {
   episode: SeriesEpisode;

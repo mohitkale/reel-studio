@@ -316,12 +316,28 @@ function SfxEditor({
   );
 }
 
+const CAPTION_STYLES = ["line", "karaoke", "pop", "comic"];
 /** An episode's caption style, as the captions picker shows it. */
 const captionsOf = (captions: unknown): string => {
   if (!isObject(captions)) return "line";
-  const style = captions.style === "karaoke" ? "karaoke" : "line";
-  return captions.speakers ? `${style}+names` : style;
+  return typeof captions.style === "string" &&
+    CAPTION_STYLES.includes(captions.style)
+    ? captions.style
+    : "line";
 };
+/** Where a skit's captions name the speaker, as the names picker shows it. */
+const captionNamesOf = (captions: unknown): string => {
+  if (!isObject(captions) || !captions.speakers) return "off";
+  const where = captions.speakers === "above" ? "above" : "inline";
+  return captions.tint ? `${where}+tint` : where;
+};
+/** Captions with nothing set are left out of the episode (the plain default). */
+const plainCaptions = (c: Record<string, unknown>) =>
+  (c.style ?? "line") === "line" &&
+  !c.speakers &&
+  !c.tint &&
+  !c.color &&
+  !c.box;
 
 /** A compose scene's way in, as the transition picker shows it. */
 const transitionOf = (compose: Json): string => {
@@ -1070,26 +1086,39 @@ function EpisodeTab({
             id="ep-captions"
             value={captionsOf(ep.captions)}
             onChange={(e) => {
-              const [style, names] = e.target.value.split("+");
               const rest = isObject(ep.captions) ? ep.captions : {};
-              setEp({
-                captions:
-                  style === "line" && !names && !rest.color && !rest.box
-                    ? undefined
-                    : {
-                        ...rest,
-                        style,
-                        ...(names
-                          ? { speakers: true }
-                          : { speakers: undefined }),
-                      },
-              });
+              const next = { ...rest, style: e.target.value };
+              setEp({ captions: plainCaptions(next) ? undefined : next });
             }}
           >
             <option value="line">Lines</option>
             <option value="karaoke">Word by word</option>
-            <option value="line+names">Lines, speaker names</option>
-            <option value="karaoke+names">Word by word, speaker names</option>
+            <option value="pop">Words pop in</option>
+            <option value="comic">Comic box</option>
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-capnames">Speaker names</Label>
+          <NativeSelect
+            id="ep-capnames"
+            value={captionNamesOf(ep.captions)}
+            onChange={(e) => {
+              const [where, tint] = e.target.value.split("+");
+              const rest = isObject(ep.captions) ? ep.captions : {};
+              const next: Record<string, unknown> = {
+                ...rest,
+                speakers:
+                  where === "above" ? "above" : where === "inline" || undefined,
+                tint: tint ? true : undefined,
+              };
+              setEp({ captions: plainCaptions(next) ? undefined : next });
+            }}
+          >
+            <option value="off">Off</option>
+            <option value="inline">Before the line</option>
+            <option value="above">On a tab above</option>
+            <option value="inline+tint">Before, line in their colour</option>
+            <option value="above+tint">Above, line in their colour</option>
           </NativeSelect>
         </div>
         <div className="grid gap-1.5">
@@ -1103,12 +1132,7 @@ function EpisodeTab({
                 ...rest,
                 box: e.target.value === "box" ? true : undefined,
               };
-              const plain =
-                (next.style ?? "line") === "line" &&
-                !next.speakers &&
-                !next.color &&
-                !next.box;
-              setEp({ captions: plain ? undefined : next });
+              setEp({ captions: plainCaptions(next) ? undefined : next });
             }}
           >
             <option value="plain">Plain (dark sets)</option>

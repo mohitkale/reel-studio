@@ -36,6 +36,36 @@ describe("caption styles", () => {
     expect(script).toContain('C.style === "karaoke"');
   });
 
+  it("add the skit styles only for pop, comic, names above or tint (M7.1)", () => {
+    const withCaps = (captions: Record<string, unknown>) =>
+      episodeConfig(
+        episodeSchema.parse({
+          ...pilot,
+          episode: { ...pilot.episode, captions },
+        }).episode,
+      );
+    const karaoke = seriesRootScript(
+      withCaps({ style: "karaoke", speakers: true }),
+    );
+    expect(karaoke).not.toContain("cpx-comic");
+    for (const captions of [
+      { style: "pop" },
+      { style: "comic", speakers: true },
+      { speakers: "above" },
+      { tint: true },
+    ]) {
+      const script = seriesRootScript(withCaps(captions));
+      expect(script.startsWith(karaoke)).toBe(true);
+      expect(script).toContain("cpx-comic");
+    }
+    expect(
+      episodeSchema.safeParse({
+        ...pilot,
+        episode: { ...pilot.episode, captions: { speakers: "below" } },
+      }).success,
+    ).toBe(false);
+  });
+
   it("take a hex colour only", () => {
     const bad = episodeSchema.safeParse({
       ...pilot,

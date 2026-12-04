@@ -181,15 +181,19 @@ export const episodeSchema = z
        */
       rotate: rotateSchema.optional(),
       /**
-       * How captions read: `style` "line" (the default: the phrase in white) or "karaoke"
-       * (the word being spoken lit in `color` and a little bigger); `speakers` puts the
-       * speaker's name in front of a skit's lines, in their colour; `box` sets them on a
-       * dark box (for light sets).
+       * How captions read: `style` "line" (the default: the phrase in white), "karaoke"
+       * (the word being spoken lit in `color` and a little bigger), "pop" (each word pops
+       * in as it is spoken) or "comic" (a white comic caption box with dark ink); `speakers`
+       * puts the speaker's name in front of a skit's lines, in their colour ("above": on a
+       * tab above the line); `tint` writes each line in its speaker's colour; `box` sets
+       * them on a dark box (for light sets).
        */
       captions: z
         .object({
-          style: z.enum(["line", "karaoke"]).optional(),
-          speakers: z.boolean().optional(),
+          style: z.enum(["line", "karaoke", "pop", "comic"]).optional(),
+          speakers: z.union([z.boolean(), z.literal("above")]).optional(),
+          /** Each skit line in its speaker's cast colour. */
+          tint: z.boolean().optional(),
           /** A dark box behind the captions, so they read on a light set (whiteboard, paper). */
           box: z.boolean().optional(),
           color: z

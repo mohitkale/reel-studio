@@ -755,7 +755,7 @@ How:
 4. save_series_episode with checkOnly validates any edit. preview_series_episode with a sceneId shows that scene's frames in seconds (wait=true for the voiced timing), so check poses, props and labels there before rendering.
 5. render_series_episode returns a jobId at once, then its progress and the contact sheet to review.
 
-Rules: a viewer must follow it with the sound off (captions are on, the speaker's name tag lights up, so each line names what it is about; "episode": { "captions": { "style": "karaoke", "speakers": true } } lights each word and names the speaker in the caption); one cue or two per line, on the word that motivates it; mouths, blinks, breathing and turning to the speaker are automatic; characters stand on y 820 with heads near y 480, so keep diagrams and code above y 460 or beside them.
+Rules: a viewer must follow it with the sound off (captions are on, the speaker's name tag lights up, so each line names what it is about; "episode": { "captions": { "style": "karaoke", "speakers": true } } lights each word and names the speaker in the caption; "style" "pop" builds the caption word by word, "comic" puts it in a comic box, "speakers": "above" puts the name on a tab above the line and "tint": true colours each line as its speaker); one cue or two per line, on the word that motivates it; mouths, blinks, breathing and turning to the speaker are automatic; characters stand on y 820 with heads near y 480, so keep diagrams and code above y 460 or beside them.
 
 Vocabulary:
 ${skitVocabulary()}`),
