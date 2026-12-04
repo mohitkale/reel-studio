@@ -8,7 +8,7 @@
  */
 import type { z } from "zod";
 
-import type { SeriesAspect } from "../aspect";
+import { skitPlacement, type SeriesAspect } from "../aspect";
 import { expandRecipeColumn } from "./recipes-column";
 import { recipeSchema } from "./schema";
 import type { RecipeElement, elementSchema } from "./schema";
@@ -1167,6 +1167,166 @@ function chapter(r: Of<"chapter">, ctx: Ctx): PlacedElement[] {
   ];
 }
 
+/** An anchor `s` seconds later. */
+function after(at: Anchor, s: number): Anchor {
+  if (typeof at === "number") return +(at + s).toFixed(2);
+  return {
+    ...at,
+    offset: +(((at as { offset?: number }).offset ?? 0) + s).toFixed(2),
+  };
+}
+
+/**
+ * A skit in front of a diagram: the boxes appear one by one across the top,
+ * the first character points at each as it appears (then stands), the second
+ * listens. In a 9:16 or 1:1 frame the skit shows at full size and the diagram
+ * is fitted above it, so the pointing aims at where the boxes end up.
+ */
+export function skitWithDiagram(
+  r: Of<"skit-with-diagram">,
+  ctx: Ctx,
+  aspect: SeriesAspect = "16:9",
+): PlacedElement[] {
+  const n = r.boxes.length;
+  const tall = aspect !== "16:9";
+  const parts = n + (r.title ? 1 : 0);
+  const bs = beats(parts, ctx);
+  const head = r.title ? bs.shift()! : undefined;
+  const gap = n > 3 ? 80 : 120;
+  // up to three boxes keep to the middle (clear of a set's wall clock); four take the width
+  // (a tall frame shows the diagram at about half size: it takes the width, lower down)
+  const span = n > 3 || tall ? SAFE_W : 1080;
+  const x0 = 960 - span / 2;
+  const w = Math.floor((span - (n - 1) * gap) / n);
+  const h = tall ? 170 : 110;
+  // high enough that the subtitles clear the heads (and a thought mark over them)
+  // (9:16 has room between the heading and the heads: the diagram sits lower)
+  const low = aspect === "9:16";
+  const y = low ? (r.title ? 620 : 520) : r.title ? 240 : 170;
+  const nodes = r.boxes.map((b, i) => ({
+    id: `b${i}`,
+    text: b.text,
+    ...(b.icon ? { icon: b.icon } : {}),
+    ...(b.shape ? { shape: b.shape } : {}),
+    x: x0 + i * (w + gap),
+    y,
+    w,
+    h,
+    display: true,
+    size: fit(
+      b.text.toUpperCase(),
+      w - (b.icon ? 90 : 40),
+      tall ? 100 : 60,
+      EM.bebas,
+    ),
+    color: i % 2 ? second(ctx.accent) : ctx.accent,
+    at: b.at ?? bs[i]!,
+  }));
+  const last = nodes[n - 1]!.at;
+  // where a box's centre is on the skit's stage (the diagram moves in a tall frame)
+  const place = tall ? skitPlacement(aspect, 820) : undefined;
+  const aim = (x: number, yy: number): [number, number] => {
+    if (!place?.screen) return [Math.round(x), Math.round(yy)];
+    const S = place.screen;
+    return [
+      Math.round((S.x + x * S.k - place.x) / place.k),
+      Math.round((S.y + yy * S.k - place.y) / place.k),
+    ];
+  };
+  // layout 1: the explainer stands right, the listener left; layout 2 the other way round
+  const [cast0, cast1] = r.cast;
+  const right = ctx.layout === 1;
+  const cast = [
+    {
+      id: cast0!.id,
+      at: right ? 1500 : 420,
+      facing: right ? ("left" as const) : ("right" as const),
+      ...(cast0!.expression ? { expression: cast0!.expression } : {}),
+    },
+    ...(cast1
+      ? [
+          {
+            id: cast1.id,
+            at: right ? 420 : 1500,
+            facing: right ? ("right" as const) : ("left" as const),
+            ...(cast1.pose ? { pose: cast1.pose } : {}),
+            ...(cast1.expression ? { expression: cast1.expression } : {}),
+          },
+        ]
+      : []),
+  ];
+  const doBeats = [
+    ...nodes.map((node) => ({
+      at: node.at,
+      who: cast0!.id,
+      pose: "point" as const,
+      target: aim(node.x + w / 2, node.y + h / 2),
+    })),
+    {
+      at: after(last, 1.6),
+      who: cast0!.id,
+      pose: cast0!.pose ?? ("stand" as const),
+    },
+  ];
+  return [
+    // centred: a set's wall clock sits top left
+    ...heading(r.title, head!, ctx, true),
+    timed(
+      {
+        type: "diagram",
+        style: "dark",
+        nodes,
+        links: nodes.slice(1).map((node, i) => ({
+          from: `b${i}`,
+          to: node.id,
+          at: node.at,
+          route: "side" as const,
+          ...(r.flow !== false && i === 0
+            ? {
+                packets: [
+                  { at: after(last, 0.8), count: 1, color: ctx.accent },
+                ],
+              }
+            : {}),
+        })),
+      },
+      undefined,
+      nodes[0]!.at,
+      ctx,
+    ),
+    ...r.boxes.flatMap((b, i) =>
+      b.sub
+        ? [
+            timed(
+              {
+                type: "text",
+                text: b.sub,
+                font: "serif",
+                size: fit(b.sub, w, tall ? 60 : 36, EM.serif),
+                x: nodes[i]!.x + w / 2,
+                anchor: "center",
+                align: "center",
+                y: nodes[i]!.y + h + 18,
+                w,
+                color: "paper",
+              } as PlacedElement,
+              undefined,
+              nodes[i]!.at,
+              ctx,
+            ),
+          ]
+        : [],
+    ),
+    {
+      type: "skit",
+      cast,
+      do: doBeats,
+      ...(ctx.in !== undefined ? { in: ctx.in } : {}),
+      ...(ctx.out !== undefined ? { out: ctx.out } : {}),
+    } as PlacedElement,
+  ];
+}
+
 const EXPAND: {
   [K in RecipeElement["recipe"]]: (r: Of<K>, ctx: Ctx) => PlacedElement[];
 } = {
@@ -1182,6 +1342,7 @@ const EXPAND: {
   definition,
   "how-it-works": howItWorks,
   chapter,
+  "skit-with-diagram": (r, ctx) => skitWithDiagram(r, ctx),
 };
 
 /** The layout a recipe uses: its own, or alternating by scene number so neighbours differ. */
@@ -1212,6 +1373,8 @@ export function expandRecipe(
     ...(recipe.in !== undefined ? { in: recipe.in } : {}),
     ...(recipe.out !== undefined ? { out: recipe.out } : {}),
   };
+  if (recipe.recipe === "skit-with-diagram")
+    return skitWithDiagram(recipe, ctx, aspect);
   if (aspect !== "16:9") return expandRecipeColumn(recipe, ctx, aspect);
   const fn = EXPAND[recipe.recipe] as (
     r: RecipeElement,

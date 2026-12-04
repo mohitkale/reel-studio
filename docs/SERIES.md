@@ -546,20 +546,21 @@ fields only, no coordinates. At build time it becomes ordinary elements
 }
 ```
 
-| Recipe         | Fields                                                                         |
-| -------------- | ------------------------------------------------------------------------------ |
-| `title-card`   | `kicker`, `title` (up to 3 lines, split with a line break), `highlight`, `sub` |
-| `big-number`   | `value`, `from`, `decimals`, `prefix`, `suffix`, `label`, `note`               |
-| `versus`       | `left` and `right` (`title`, `sub`, `icon`, `points`), `verdict`               |
-| `before-after` | `title`, `before` and `after` (as `versus` sides)                              |
-| `myth-fact`    | `myth`, `fact`                                                                 |
-| `steps`        | `title`, `steps` (2–6: `title`, `text`)                                        |
-| `ranked-list`  | `title`, `items` (2–8, best first: `title`, `text`), `countdown`               |
-| `timeline`     | `title`, `events` (2–5: `when`, `title`, `text`)                               |
-| `quote`        | `text`, `by`, `kicker`                                                         |
-| `definition`   | `term`, `kind`, `meaning`, `example`                                           |
-| `how-it-works` | `title`, `boxes` (2–5: `text`, `sub`, `icon`), `flow` (a packet, on)           |
-| `chapter`      | `number`, `title`, `sub`                                                       |
+| Recipe              | Fields                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `title-card`        | `kicker`, `title` (up to 3 lines, split with a line break), `highlight`, `sub`                                                         |
+| `big-number`        | `value`, `from`, `decimals`, `prefix`, `suffix`, `label`, `note`                                                                       |
+| `versus`            | `left` and `right` (`title`, `sub`, `icon`, `points`), `verdict`                                                                       |
+| `before-after`      | `title`, `before` and `after` (as `versus` sides)                                                                                      |
+| `myth-fact`         | `myth`, `fact`                                                                                                                         |
+| `steps`             | `title`, `steps` (2–6: `title`, `text`)                                                                                                |
+| `ranked-list`       | `title`, `items` (2–8, best first: `title`, `text`), `countdown`                                                                       |
+| `timeline`          | `title`, `events` (2–5: `when`, `title`, `text`)                                                                                       |
+| `quote`             | `text`, `by`, `kicker`                                                                                                                 |
+| `definition`        | `term`, `kind`, `meaning`, `example`                                                                                                   |
+| `how-it-works`      | `title`, `boxes` (2–5: `text`, `sub`, `icon`), `flow` (a packet, on)                                                                   |
+| `chapter`           | `number`, `title`, `sub`                                                                                                               |
+| `skit-with-diagram` | `title`, `boxes` (2–4: `text`, `sub`, `icon`, `shape`), `cast` (1–2: `id`, `pose`, `expression`; the first points at each box), `flow` |
 
 - **Timing.** The parts appear on the scene's lines in order (a title, then
   each item), spread over the lines; parts that share a line follow 0.6 s

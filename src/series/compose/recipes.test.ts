@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { episodeSchema } from "../schema";
 import { formatComposition } from "../formats";
 import { RECIPE_NAMES, elementSchema, type RecipeElement } from "./schema";
+import { SERIES_FRAMES, skitPlacement } from "../aspect";
 import {
   explodeRecipes,
   expandRecipe,
@@ -23,9 +24,9 @@ const recipes = demo.scenes.flatMap((s) =>
 );
 
 describe("scene recipes", () => {
-  it("the demo uses every recipe", () => {
+  it("the demo uses every recipe (but the skit, which needs a cast)", () => {
     expect(new Set(recipes.map(({ r }) => r.recipe))).toEqual(
-      new Set(RECIPE_NAMES),
+      new Set(RECIPE_NAMES.filter((n) => n !== "skit-with-diagram")),
     );
   });
 
@@ -104,5 +105,78 @@ describe("scene recipes", () => {
     });
     expect(bad.exploded).toBe(0);
     expect(bad.problems[0]).toMatch(/^elements\.0\.text/);
+  });
+});
+
+describe("skit-with-diagram", () => {
+  const pilot = episodeSchema.parse(
+    JSON.parse(readFileSync("examples/series/stickman-pilot.json", "utf8")),
+  );
+  const hand = pilot.scenes.find((s) => s.id === "s02")!;
+  const recipe: RecipeElement = {
+    type: "recipe",
+    recipe: "skit-with-diagram",
+    title: "How a page loads",
+    boxes: [
+      { text: "Browser", sub: "asks for the page" },
+      { text: "Server", sub: "builds it" },
+      { text: "Database", shape: "cylinder", sub: "holds the data" },
+    ],
+    cast: [{ id: "ana" }, { id: "bob", expression: "confused" }],
+  };
+  const scene = { ...hand, compose: { ...hand.compose!, elements: [recipe] } };
+
+  it("expands to a heading, a diagram and a skit whose explainer points at each box", () => {
+    for (const layout of [1, 2] as const) {
+      const els = expandRecipe(
+        { ...recipe, layout },
+        { id: "s02", lines: hand.lines.length },
+      );
+      for (const e of els)
+        expect(elementSchema.safeParse(e).success).toBe(true);
+      const diagram = els.find((e) => e.type === "diagram") as {
+        nodes: Array<{ x: number; y: number; w: number; h: number }>;
+      };
+      const skit = els.find((e) => e.type === "skit") as {
+        cast: Array<{ id: string; at: number }>;
+        do: Array<{ who: string; pose: string; target?: [number, number] }>;
+      };
+      expect(skit.cast.map((c) => c.id)).toEqual(["ana", "bob"]);
+      const points = skit.do.filter((d) => d.pose === "point");
+      expect(points.map((d) => d.target)).toEqual(
+        diagram.nodes.map((n) => [n.x + n.w / 2, n.y + n.h / 2]),
+      );
+      expect(skit.do.at(-1)!.pose).toBe("stand");
+    }
+  });
+
+  it("aims at where the boxes end up in a tall frame", () => {
+    const els = expandRecipe(recipe, { id: "s02", lines: 4 }, 0, "9:16");
+    const diagram = els.find((e) => e.type === "diagram") as {
+      nodes: Array<{ x: number; y: number; w: number; h: number }>;
+    };
+    const skit = els.find((e) => e.type === "skit") as {
+      do: Array<{ target?: [number, number] }>;
+    };
+    const p = skitPlacement("9:16", 820);
+    const n = diagram.nodes[0]!;
+    const [tx, ty] = skit.do[0]!.target!;
+    // the box's centre on the frame, and the target on the frame, agree
+    expect(p.x + tx * p.k).toBeCloseTo(
+      p.screen!.x + (n.x + n.w / 2) * p.screen!.k,
+      -1,
+    );
+    expect(p.y + ty * p.k).toBeCloseTo(
+      p.screen!.y + (n.y + n.h / 2) * p.screen!.k,
+      -1,
+    );
+    expect(SERIES_FRAMES["9:16"].w).toBe(1080);
+  });
+
+  it("is under a third of the size of the same scene by hand", () => {
+    const visuals = (s: { compose?: unknown }) =>
+      JSON.stringify(s.compose).length;
+    expect(visuals(scene) / visuals(hand)).toBeLessThan(1 / 3);
+    expect(formatComposition(scene)).toContain('"type":"skit"');
   });
 });

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { elementSchema } from "./compose/schema";
+import { RECIPE_NAMES, elementSchema } from "./compose/schema";
 import { parseSeriesOutline } from "./outline";
 import {
   buildScenePrompt,
@@ -158,7 +158,7 @@ describe("scene visuals", () => {
       recipeCatalog()
         .split("\n")
         .filter((l) => l.startsWith("- ")),
-    ).toHaveLength(12);
+    ).toHaveLength(RECIPE_NAMES.length);
     expect(catalog).toMatch(
       /- diagram: style \(blueprint\|dark\).*nodes\[\]\{id, text/,
     );

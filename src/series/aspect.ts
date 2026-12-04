@@ -133,14 +133,20 @@ export function skitPlacement(
     ...(reframe ? { reframe } : {}),
   });
   const fit = f.w / 1920;
-  if (aspect === "1:1" || reframe?.focus) {
+  if (reframe?.focus) {
     return { ...base, screen: { k: round(fit), x: 0, y: f.safe.t - 60 } };
   }
-  // the floor 80 px over the safe area's bottom: the name tags inside it, above the captions
-  const y = Math.min(f.h - 1080 * base.k, f.safe.b - 80 - floor * base.k);
+  // the floor over the safe area's bottom: the name tags inside it, above the captions
+  // (a square frame has no room to spare above a skit's labels: just clear the tags)
+  const lift = aspect === "1:1" ? 62 : 80;
+  const y = Math.min(f.h - 1080 * base.k, f.safe.b - lift - floor * base.k);
   return {
     ...base,
     y: round(y),
-    screen: { k: round(fit), x: 0, y: f.safe.t - 30 },
+    screen: {
+      k: round(fit),
+      x: 0,
+      y: f.safe.t - (aspect === "1:1" ? 60 : 30),
+    },
   };
 }

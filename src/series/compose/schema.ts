@@ -238,6 +238,7 @@ export const RECIPE_NAMES = [
   "definition",
   "how-it-works",
   "chapter",
+  "skit-with-diagram",
 ] as const;
 
 const recipeBase = {
@@ -398,6 +399,37 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     number: z.number().int().min(1).max(99).optional(),
     title: z.string().min(1).max(36),
     sub: z.string().max(80).optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("skit-with-diagram"),
+    title: z.string().max(50).optional(),
+    /** The diagram, left to right; the first character points at each box as it appears. */
+    boxes: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(16),
+          sub: z.string().max(28).optional(),
+          icon: z.string().max(30).optional(),
+          shape: z.enum(["box", "cylinder"]).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(4),
+    /** Who explains (first) and who listens (cast ids; the scene's lines say who talks). */
+    cast: z
+      .array(
+        z.object({
+          id: castRef,
+          pose: z.enum(STICK_POSES).optional(),
+          expression: z.enum(STICK_EXPRESSIONS).optional(),
+        }),
+      )
+      .min(1)
+      .max(2),
+    /** Send a packet along the arrows once every box is in (default true). */
+    flow: z.boolean().optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;

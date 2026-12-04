@@ -934,8 +934,10 @@ function chapter(r: Of<"chapter">, c: Col): PlacedElement[] {
   ]);
 }
 
+// skit-with-diagram keeps its 16:9 layout (recipes.ts): the skit frame fits it
+type ColumnRecipe = Exclude<RecipeElement["recipe"], "skit-with-diagram">;
 const EXPAND: {
-  [K in RecipeElement["recipe"]]: (r: Of<K>, c: Col) => PlacedElement[];
+  [K in ColumnRecipe]: (r: Of<K>, c: Col) => PlacedElement[];
 } = {
   "title-card": titleCard,
   "big-number": bigNumber,
@@ -972,7 +974,7 @@ export function expandRecipeColumn(
     over: 1,
     tight: false,
   };
-  const fn = EXPAND[recipe.recipe] as (
+  const fn = EXPAND[recipe.recipe as ColumnRecipe] as (
     r: RecipeElement,
     c: Col,
   ) => PlacedElement[];

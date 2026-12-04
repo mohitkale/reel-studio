@@ -138,7 +138,7 @@ directional, but the formats recur across all of them.
       checks that all 8 examples sit in exactly one format with a thumbnail; the gallery,
       driven in headless Chrome on the dev server, shows every format with its frame, and
       one click on **Use this example** created an episode and opened its editor.
-- [ ] **M5.2 Scene recipes** (L). A `recipe` element (or scene field) that expands to placed
+- [x] **M5.2 Scene recipes** (L). A `recipe` element (or scene field) that expands to placed
       elements at build time: `title-card`, `big-number`, `versus`, `before-after`,
       `myth-fact`, `steps`, `ranked-list`, `timeline`, `quote`, `definition`,
       `how-it-works` (boxes and arrows), `chapter`, `skit-with-diagram`. Fields only, no
@@ -155,6 +155,12 @@ directional, but the formats recur across all of them.
       exploded form (0.22–0.77 per scene; recipe scenes average 270 characters against a
       4,549-character median for the 321 hand-made scenes), and no live planner reply or
       MP4 render has been made yet.
+      Evidence (2026-12-04): `skit-with-diagram` added (13 recipes): the pilot's "how a page
+      loads" scene written as the recipe is 350 characters of visuals against 1,374 by hand
+      (0.25; `recipes.test.ts` asserts under a third); recipe scenes average 270 characters
+      against a 4,549 median for hand-made ones. Text check clean for it in both layouts at
+      16:9, 9:16 and 1:1; contact sheets reviewed. The planner and `series-recipes` prompts
+      list it (generated from the schema). Not done: a live planner run (paid provider).
 - [x] **M5.3 Aspect ratios in series** (L). `episode.aspect`: `16:9` (default), `9:16`,
       `1:1`; a vertical caption band and safe areas; recipes and the stickman floor reflow;
       `series:render --aspect 9:16` makes a vertical cut of a 16:9 episode (scene picks,

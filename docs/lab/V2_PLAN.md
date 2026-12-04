@@ -546,3 +546,8 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `render_series_episode` `aspect`; the text check reports text outside the frame's safe area.
   Real draft renders at 1080x1920: stickman pilot (115 s, 5 min 29 s) and three recipe scenes
   (27 s, 1 min 51 s), both text-check clean.
+
+- 2026-12-04, M5.2 closed: `skit-with-diagram` recipe (the explainer points at each box as it
+  appears, then stands; the second character listens; in 9:16 and 1:1 the pointing aims where the
+  fitted diagram lands). The recipe form of the pilot's s02 is 0.25 the size of the hand-made
+  scene. 1:1 skits stand 18 px higher so name tags stay inside the safe area.
