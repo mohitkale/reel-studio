@@ -156,7 +156,10 @@ describe("two-character actions (M7.3)", () => {
       "window",
       readFileSync("src/series/compose/skit-plus.js", "utf8"),
     )(win);
-    return win as { SKIT_PLUS: { actions: string[] } };
+    return win as {
+      SKIT_PLUS: { actions: string[]; props: string[]; sets: string[] };
+      COMPOSE_SETS: Record<string, unknown>;
+    };
   };
 
   it("draws exactly the actions the schema allows", async () => {
@@ -188,5 +191,127 @@ describe("two-character actions (M7.3)", () => {
       ),
     );
     for (const a of SKIT_ACTIONS) expect(used, a).toContain(a);
+  });
+});
+
+describe("more sets and props (M7.4)", () => {
+  const addon = () => {
+    const win: Record<string, unknown> = {
+      COMPOSE_ELEMENTS: { skit: { css: () => "", markup: () => "" } },
+    };
+    new Function(
+      "window",
+      readFileSync("src/series/compose/skit-plus.js", "utf8"),
+    )(win);
+    return win as {
+      SKIT_PLUS: { props: string[]; sets: string[] };
+      COMPOSE_SETS: Record<string, (p: string, o: object) => { css: string }>;
+    };
+  };
+
+  it("draws exactly the sets and props the schema allows", async () => {
+    const { SKIT_PROPS, SKIT_SETS, SKIT_HOLDABLE } =
+      await import("./compose/schema");
+    const w = addon();
+    expect([...w.SKIT_PLUS.props].sort()).toEqual([...SKIT_PROPS].sort());
+    expect([...w.SKIT_PLUS.sets].sort()).toEqual([...SKIT_SETS].sort());
+    for (const h of SKIT_HOLDABLE) expect(SKIT_PROPS).toContain(h);
+    for (const set of SKIT_SETS) expect(w.COMPOSE_SETS).toHaveProperty(set);
+  });
+
+  it("never reuses a class name of the compose runtime or another set", () => {
+    const core = ["elements.js", "stickman.js", "runtime.js"]
+      .map((f) => readFileSync(`src/series/compose/${f}`, "utf8"))
+      .join("\n");
+    const names = (css: string) =>
+      [...css.matchAll(/\.\$\{p\}-([a-z0-9]+)\s*[{,:]/g)].map((m) => m[1]);
+    const taken = new Set(names(core));
+    const w = addon();
+    const mine = Object.values(w.COMPOSE_SETS).flatMap((set) =>
+      [...set("P", {}).css.matchAll(/\.P-([a-z0-9]+)/g)].map((m) => m[1]),
+    );
+    const own = new Set(mine);
+    for (const n of own) expect(taken.has(n), n).toBe(false);
+    // each set's classes are its own (qxm..., qxc..., ...)
+    const bySet = Object.values(w.COMPOSE_SETS).map(
+      (set) =>
+        new Set(
+          [...set("P", {}).css.matchAll(/\.P-([a-z0-9]+)/g)].map((m) => m[1]),
+        ),
+    );
+    bySet.forEach((a, i) =>
+      bySet.forEach((b, j) => {
+        if (i < j) for (const n of a) expect(b.has(n), n).toBe(false);
+      }),
+    );
+  });
+
+  it("loads the add-on for a new set alone, a new prop or a new held prop", () => {
+    const withSet = structuredClone(skitEpisode({}));
+    withSet.scenes[0]!.compose!.set = { type: "airport" };
+    withSet.scenes[0]!.compose!.elements = [];
+    expect(seriesAddons(withSet)).toContain("skit-plus.js");
+    expect(
+      seriesAddons(skitEpisode({ props: [{ kind: "rocket", x: 1500 }] })),
+    ).toContain("skit-plus.js");
+    expect(
+      seriesAddons(
+        skitEpisode({
+          do: [{ at: { line: 0 }, who: "ana", hold: { kind: "trophy" } }],
+        }),
+      ),
+    ).toContain("skit-plus.js");
+    expect(
+      seriesAddons(skitEpisode({ props: [{ kind: "server", x: 1500 }] })),
+    ).not.toContain("skit-plus.js");
+  });
+
+  it("has a demo of every new set, prop, held prop and effect", async () => {
+    const { SKIT_PROPS, SKIT_SETS, SKIT_HOLDABLE, SKIT_PROP_FX } =
+      await import("./compose/schema");
+    const skits = demo.scenes.flatMap((s) =>
+      (s.compose?.elements ?? []).flatMap((e) =>
+        e.type === "skit" ? [e] : [],
+      ),
+    );
+    const sets = new Set(
+      demo.scenes.flatMap((s) =>
+        s.compose
+          ? [
+              s.compose.set.type,
+              ...(s.compose.set.then ?? []).map((o) => o.type),
+            ]
+          : [],
+      ),
+    );
+    for (const x of SKIT_SETS) expect(sets, x).toContain(x);
+    const props = new Set(
+      skits.flatMap((k) => (k.props ?? []).map((p) => p.kind)),
+    );
+    for (const x of SKIT_PROPS.filter(
+      (p) => !SKIT_HOLDABLE.includes(p as never),
+    ))
+      expect(props, x).toContain(x);
+    const held = new Set(
+      skits.flatMap((k) =>
+        (k.do ?? []).map((d) =>
+          typeof d.hold === "string" ? d.hold : d.hold?.kind,
+        ),
+      ),
+    );
+    for (const x of SKIT_HOLDABLE) expect(held, x).toContain(x);
+    const fx = new Set(
+      skits.flatMap((k) =>
+        (k.props ?? []).flatMap((p) => (p.fx ?? []).map((f) => f.type)),
+      ),
+    );
+    for (const x of [...SKIT_PROP_FX, "open"]) expect(fx, x).toContain(x);
+  });
+
+  it("picks a round-two set from a brief", async () => {
+    const { setFromBrief } = await import("./skit-plan");
+    expect(setFromBrief("They meet at the airport gate")).toBe("airport");
+    expect(setFromBrief("A picnic in the park")).toBe("outdoors");
+    expect(setFromBrief("Ana at her desk")).toBe("office");
   });
 });

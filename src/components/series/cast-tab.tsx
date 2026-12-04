@@ -18,6 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import {
   SKIT_ACTIONS,
+  SKIT_HOLDABLE,
+  STICK_HOLDABLE,
   STICK_EXPRESSIONS,
   STICK_POSES,
   STICK_STYLE_NAMES,
@@ -229,7 +231,10 @@ type Cue = Json & {
   who?: string;
   pose?: string;
   expression?: string;
+  hold?: unknown;
 };
+/** What a character can hold (the round-two props included). */
+const HOLDABLE: readonly string[] = [...STICK_HOLDABLE, ...SKIT_HOLDABLE];
 
 type Label = Json & { at?: unknown; term?: string; pause?: number };
 type Action = Json & { at?: unknown; type?: string; who?: string };
@@ -319,13 +324,18 @@ export function SkitLinePickers({
           : []),
       ],
     });
-  const setCue = (patch: { pose?: string; expression?: string }) => {
+  const setCue = (patch: {
+    pose?: string;
+    expression?: string;
+    hold?: string;
+  }) => {
     if (!skit || !who || !isObject(compose) || !Array.isArray(compose.elements))
       return;
     const others = (skit.do ?? []).filter((c) => !isLineCue(c, n, who));
     const next: Cue = { ...(cue ?? { at: { line: n }, who }), ...patch };
     if (!next.pose) delete next.pose;
     if (!next.expression) delete next.expression;
+    if (!next.hold) delete next.hold;
     const keep = Object.keys(next).some((k) => k !== "at" && k !== "who");
     const cues = keep ? [...others, next] : others;
     onCompose({
@@ -380,6 +390,20 @@ export function SkitLinePickers({
             {STICK_EXPRESSIONS.map((x) => (
               <option key={x} value={x}>
                 {x}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            className="h-8 w-32 text-xs"
+            aria-label={`Line ${n} hold`}
+            value={typeof cue?.hold === "string" ? cue.hold : ""}
+            onChange={(e) => setCue({ hold: e.target.value || undefined })}
+          >
+            <option value="">Hold: keep</option>
+            <option value="none">Put it down</option>
+            {HOLDABLE.map((h) => (
+              <option key={h} value={h}>
+                {h}
               </option>
             ))}
           </NativeSelect>

@@ -437,6 +437,270 @@
           }
         ]
       }
+    },
+    {
+      "id": "s05",
+      "slug": "sets",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Meeting room. Numbers on the wall."
+        },
+        {
+          "who": "ana",
+          "text": "Classroom. Two plus two."
+        },
+        {
+          "who": "bob",
+          "text": "Home, on the sofa."
+        },
+        {
+          "who": "ana",
+          "text": "Airport. My flight is delayed."
+        },
+        {
+          "who": "bob",
+          "text": "Hospital. Just a check up."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "meeting-room",
+          "then": [
+            {
+              "at": {
+                "line": 1
+              },
+              "type": "classroom",
+              "dur": 0.4
+            },
+            {
+              "at": {
+                "line": 2
+              },
+              "type": "home",
+              "dur": 0.4
+            },
+            {
+              "at": {
+                "line": 3
+              },
+              "type": "airport",
+              "dur": 0.4
+            },
+            {
+              "at": {
+                "line": 4
+              },
+              "type": "hospital",
+              "dur": 0.4
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "bob",
+                "at": "center-left"
+              },
+              {
+                "id": "ana",
+                "at": "center-right"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 3,
+                  "word": "delayed"
+                },
+                "who": "ana",
+                "expression": "angry"
+              },
+              {
+                "at": {
+                  "line": 4
+                },
+                "who": "bob",
+                "expression": "worried"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "props",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "mood": {
+        "level": 2,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Outside: a door, a car and a chart that only goes up."
+        },
+        {
+          "who": "ana",
+          "text": "A bug. Then the fix, and a trophy."
+        },
+        {
+          "who": "bob",
+          "text": "Money! And a rocket for launch day."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 2,
+          "word": "rocket",
+          "type": "whoosh"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "outdoors"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "bob",
+                "at": 760
+              },
+              {
+                "id": "ana",
+                "at": 1160
+              }
+            ],
+            "props": [
+              {
+                "kind": "door",
+                "x": 230,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "door"
+                    },
+                    "type": "open",
+                    "until": {
+                      "line": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "car",
+                "x": 520,
+                "color": "#a78bff",
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2
+                    },
+                    "type": "drive"
+                  }
+                ]
+              },
+              {
+                "kind": "chart",
+                "x": 1440,
+                "text": "GROWTH",
+                "in": {
+                  "line": 0,
+                  "word": "chart"
+                }
+              },
+              {
+                "kind": "rocket",
+                "x": 1730,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "rocket"
+                    },
+                    "type": "launch"
+                  }
+                ]
+              },
+              {
+                "kind": "money",
+                "x": 960,
+                "in": {
+                  "line": 2
+                },
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "Money"
+                    },
+                    "type": "rain",
+                    "until": {
+                      "end": -0.2
+                    }
+                  }
+                ]
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "bug"
+                },
+                "who": "ana",
+                "hold": "bug",
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "trophy"
+                },
+                "who": "ana",
+                "hold": "trophy",
+                "pose": "celebrate",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Money"
+                },
+                "who": "bob",
+                "hold": "money",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "rocket"
+                },
+                "who": "bob",
+                "hold": "rocket",
+                "pose": "point",
+                "target": [1730, 300]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

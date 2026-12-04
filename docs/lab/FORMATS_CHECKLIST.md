@@ -350,8 +350,16 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       vocabulary list them. `stickman-two-demo` s03–s04 drafted at 14 moments (walk-in,
       shake, hand-over, high-five with the free hand, push, hug, call in split view, both
       seated); text check clean; `skit-plus.test.ts` and `cast-tab.test.tsx` pass.
-- [ ] **M7.4 More sets and props**: meeting room, classroom, home, airport, hospital,
+- [x] **M7.4 More sets and props**: meeting room, classroom, home, airport, hospital,
       outdoors; door, car, chart board, money, trophy, bug, rocket.
+      Evidence (2026-12-05): sets `meeting-room`, `classroom`, `home`, `airport`, `hospital`,
+      `outdoors` and props `door`, `car`, `chart`, `money`, `trophy`, `bug`, `rocket` (the last
+      four can be held), with effects `open` (a door), `drive`, `launch` and `rain`, all in the
+      skit add-on (loaded for a new set alone too). Dashboard: a skit scene's **Set** picker and
+      a line's **Hold** picker; planner, `series-stickman` vocabulary and `setFromBrief` know
+      them. `stickman-two-demo` s05 (five sets through `set.then`) and s06 (every prop, held
+      props, door, drive, launch, money rain) drafted at 9 moments; text check clean;
+      `skit-plus.test.ts` checks the vocabulary, class names, loading and the demo.
 - [ ] **M7.5 Meme reactions**: big-eyes zoom, sweat drop close-up, record-scratch freeze
       with "yep, that's me", screen shake, speed lines.
 - [ ] **M7.6 Phoneme lip sync** from the voice (Kokoro phonemes and timings) instead of

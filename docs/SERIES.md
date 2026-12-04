@@ -1207,18 +1207,23 @@ or beside the characters.
 - `tags: false` hides the name tags; `seats: false` hides the stool a sitting
   character gets.
 
-| Vocabulary          | Words                                                                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styles              | `classic` (thin lines, outlined head), `round` (a big coloured head), `thick` (marker lines), `chibi` (huge head, short legs), `robot`               |
-| Poses               | `stand`, `point`, `wave`, `shrug`, `think`, `facepalm`, `type`, `walk`, `run`, `jump`, `celebrate`, `fall`, `sit`, `hold`, `cross`, `panic`          |
-| Expressions         | `neutral`, `happy`, `confused` (?), `shocked` (!), `smug`, `worried` (sweat), `angry` (a vein), `sad` (a tear), `excited` (sparkles), `sleepy` (zzz) |
-| Look                | `auto` (whoever talks; the default), `viewer`, `left`, `right`, or a cast id                                                                         |
-| Spots               | `far-left` 260, `left` 560, `center-left` 760, `center` 960, `center-right` 1160, `right` 1360, `far-right` 1660, or any x                           |
-| Props               | `laptop`, `phone`, `server`, `padlock`, `cloud`, `database`, `whiteboard`, `coffee`, `desk`, `plant`, `sign`                                         |
-| Held props          | `laptop`, `phone`, `coffee`, `padlock`, `sign`, `database`, `cloud`, `server` (or `{ "kind": "sign", "text": "DOWN" }`)                              |
-| Prop effects        | `smoke`, `fire`, `sparks`, `shake`, `alarm` (red, blinking), `ok` (green), `glow`, `open` (a padlock), `off` (dark)                                  |
-| Sets (`set.type`)   | `office` (`window: false`, `clock: false` leave those out), `server-room`, `coffee-shop`, `street`, `stage`; `floor` moves the floor line            |
-| Comic sound effects | `boing`, `thud`, `scratch` (a freeze), `slip`, `alarm`, `error`                                                                                      |
+| Vocabulary          | Words                                                                                                                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styles              | `classic` (thin lines, outlined head), `round` (a big coloured head), `thick` (marker lines), `chibi` (huge head, short legs), `robot`                                                                                                    |
+| Poses               | `stand`, `point`, `wave`, `shrug`, `think`, `facepalm`, `type`, `walk`, `run`, `jump`, `celebrate`, `fall`, `sit`, `hold`, `cross`, `panic`                                                                                               |
+| Expressions         | `neutral`, `happy`, `confused` (?), `shocked` (!), `smug`, `worried` (sweat), `angry` (a vein), `sad` (a tear), `excited` (sparkles), `sleepy` (zzz)                                                                                      |
+| Look                | `auto` (whoever talks; the default), `viewer`, `left`, `right`, or a cast id                                                                                                                                                              |
+| Spots               | `far-left` 260, `left` 560, `center-left` 760, `center` 960, `center-right` 1160, `right` 1360, `far-right` 1660, or any x                                                                                                                |
+| Props               | `laptop`, `phone`, `server`, `padlock`, `cloud`, `database`, `whiteboard`, `coffee`, `desk`, `plant`, `sign`, `door`, `car` (`color`), `chart` (`text`: its title), `money`, `trophy`, `bug`, `rocket`                                    |
+| Held props          | `laptop`, `phone`, `coffee`, `padlock`, `sign`, `database`, `cloud`, `server`, `money`, `trophy`, `bug`, `rocket` (or `{ "kind": "sign", "text": "DOWN" }`)                                                                               |
+| Prop effects        | `smoke`, `fire`, `sparks`, `shake`, `alarm` (red, blinking), `ok` (green), `glow`, `open` (a padlock, or a door swings open until `until`), `off` (dark), `launch` (a rocket lifts off), `drive` (a car drives off), `rain` (money falls) |
+| Sets (`set.type`)   | `office` (`window: false`, `clock: false` leave those out), `server-room`, `coffee-shop`, `street`, `stage`, `meeting-room`, `classroom`, `home`, `airport`, `hospital`, `outdoors`; `floor` moves the floor line                         |
+| Comic sound effects | `boing`, `thud`, `scratch` (a freeze), `slip`, `alarm`, `error`                                                                                                                                                                           |
+
+The round-two sets (`meeting-room` to `outdoors`), props (`door` to `rocket`) and
+their effects come with the skit add-on, which only episodes that use them load.
+On the dashboard, a skit scene has a **Set** picker, and each skit line a **Hold**
+picker (what the speaker picks up as the line starts).
 
 **Mixing with explainer elements.** A skit is one element among others, so a
 scene can hold a diagram, a code panel or a checklist next to the characters,

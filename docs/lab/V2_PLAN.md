@@ -636,3 +636,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-05, M7.3 two-character actions: hand-over, high-five, handshake, push, hug, a call
   in split view and a shared table, compiled into the rig's own cues plus arm reaches drawn
   after it.
+- 2026-12-05, M7.4 sets and props: six stickman sets and seven props with door, drive,
+  launch and money-rain effects, in the skit add-on.

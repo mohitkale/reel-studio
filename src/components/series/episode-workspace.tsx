@@ -52,7 +52,7 @@ import {
   type SeriesAspect,
 } from "@/series/aspect";
 import { explodeRecipes } from "@/series/compose/recipes";
-import { TRANSITIONS } from "@/series/compose/schema";
+import { SKIT_SETS, STICK_SETS, TRANSITIONS } from "@/series/compose/schema";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
@@ -339,6 +339,13 @@ const plainCaptions = (c: Record<string, unknown>) =>
   !c.color &&
   !c.box;
 
+/** The stickman sets a skit scene can stand in (the round-two ones included). */
+const SKIT_SET_CHOICES: readonly string[] = [...STICK_SETS, ...SKIT_SETS];
+/** Whether a compose scene has a skit in it. */
+const hasSkit = (compose: Json): boolean =>
+  Array.isArray(compose.elements) &&
+  compose.elements.some((e) => isObject(e) && e.type === "skit");
+
 /** A compose scene's way in, as the transition picker shows it. */
 const transitionOf = (compose: Json): string => {
   const t = compose.transition;
@@ -476,6 +483,46 @@ function SceneForm({
             </NativeSelect>
           </div>
         )}
+        {scene.format === "compose" &&
+          isObject(scene.compose) &&
+          hasSkit(scene.compose) && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="scene-skit-set">Set</Label>
+              <NativeSelect
+                id="scene-skit-set"
+                value={
+                  isObject(scene.compose.set) &&
+                  typeof scene.compose.set.type === "string"
+                    ? scene.compose.set.type
+                    : "office"
+                }
+                onChange={(e) => {
+                  const compose = scene.compose as Json;
+                  const old = isObject(compose.set) ? compose.set : {};
+                  // a new set keeps the floor line and the beats; set-only fields go
+                  onChange({
+                    ...scene,
+                    compose: {
+                      ...compose,
+                      set: {
+                        type: e.target.value,
+                        ...(old.floor !== undefined
+                          ? { floor: old.floor }
+                          : {}),
+                        ...(old.then !== undefined ? { then: old.then } : {}),
+                      },
+                    },
+                  });
+                }}
+              >
+                {SKIT_SET_CHOICES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          )}
       </div>
 
       <div className="grid gap-2">

@@ -592,7 +592,7 @@ const GLIMPSE_RULES = `RULES
 /** The rules for a skit scene: the frame, then the cast and the skit vocabulary. */
 function skitRules(episode: SeriesEpisode): string {
   return `RULES
-- The frame is 1920 × 1080. The series mark sits above y 110 and captions below y 900. Use a stickman set ("set": { "type": "office" }, server-room, coffee-shop, street or stage).
+- The frame is 1920 × 1080. The series mark sits above y 110 and captions below y 900. Use a stickman set ("set": { "type": "office" }, server-room, coffee-shop, street, stage, meeting-room, classroom, home, airport, hospital or outdoors).
 - 1 to 8 elements: the skit, plus explainer elements (diagram, code, checklist, title, badge, ...) only where the dialogue explains something. Make each appear on the word that says it.
 - One strong moment per scene (a freeze and label, a fall, smoke from a server, a celebration).
 - "sfx": sounds on visual events, anchored like cues: { "line": 0, "word": "down", "type": "error" }.

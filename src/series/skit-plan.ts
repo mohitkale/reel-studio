@@ -8,6 +8,9 @@
 import {
   composeSchema,
   SKIT_ACTIONS,
+  SKIT_HOLDABLE,
+  SKIT_PROPS,
+  SKIT_SETS,
   STICK_EXPRESSIONS,
   STICK_HOLDABLE,
   STICK_POSES,
@@ -54,10 +57,10 @@ export function skitVocabulary(): string {
   return [
     `- poses: ${STICK_POSES.join(", ")} (walk and run happen by themselves when a cue has "move")`,
     `- expressions: ${STICK_EXPRESSIONS.join(", ")} (several show an emote: ? ! sweat, an anger vein, a tear, sparkles, zzz)`,
-    `- props: ${STICK_PROPS.join(", ")}; a character can hold ${STICK_HOLDABLE.join(", ")} ("hold": "coffee" or { "kind": "sign", "text": "DOWN" }; "none" puts it down)`,
-    `- prop effects ("fx"): smoke, fire, sparks, shake, alarm, ok, glow, open (a padlock), off`,
+    `- props: ${[...STICK_PROPS, ...SKIT_PROPS].join(", ")}; a character can hold ${[...STICK_HOLDABLE, ...SKIT_HOLDABLE].join(", ")} ("hold": "coffee" or { "kind": "sign", "text": "DOWN" }; "none" puts it down)`,
+    `- prop effects ("fx"): smoke, fire, sparks, shake, alarm, ok, glow, open (a padlock or a door), off, launch (a rocket), drive (a car drives off), rain (money)`,
     `- spots on the floor: ${STICK_SPOTS.join(", ")}, or an x in frame pixels`,
-    `- sets (set.type): ${STICK_SETS.join(", ")}`,
+    `- sets (set.type): ${[...STICK_SETS, ...SKIT_SETS].join(", ")}`,
     `- look: auto (whoever talks; the default), viewer, left, right, or a cast id`,
     `- two-character actions ("actions": [{ "at", "type", "who", "with" }]): ${SKIT_ACTIONS.join(", ")} (hand-over takes "item"; push can "fall"; they last "until" or "dur")`,
     `- comic sound effects: boing, thud, scratch (a freeze), slip, alarm, error`,
@@ -99,7 +102,7 @@ WHAT TO WRITE
 - At most one jargon term per scene, and say it plainly right after it is named; the designer freezes the frame and defines it on screen.
 - End with a short tag or a "next time" tease. Do not write the title card or the end card; they are added for you.
 - "say": only where the voice must pronounce something differently from the caption (API as "Eh P I").
-- "title": the scene's name, 2 to 6 words. "visual": the brief for the designer: the set (${STICK_SETS.join(", ")}), who stands where, what they do and hold on which words (poses: ${STICK_POSES.join(", ")}; faces: ${STICK_EXPRESSIONS.join(", ")}), props, the jargon term to freeze on, and any diagram, code or checklist a character points at. 1 to 3 sentences.
+- "title": the scene's name, 2 to 6 words. "visual": the brief for the designer: the set (${[...STICK_SETS, ...SKIT_SETS].join(", ")}), who stands where, what they do and hold on which words (poses: ${STICK_POSES.join(", ")}; faces: ${STICK_EXPRESSIONS.join(", ")}), props, the jargon term to freeze on, and any diagram, code or checklist a character points at. 1 to 3 sentences.
 - "mood": the music: level 0 to 3, progression "Am", "warm" (good news) or "dark" (tension).
 - "thumb": the title card and thumbnail: 2 or 3 punchy upper-case lines of at most 18 letters (the episode's question works well), one word to "highlight", and an "expression" (shock, smug, worry, angry or happy) for the character in trouble.
 
@@ -107,15 +110,22 @@ THE REPLY: JSON matching this JSON Schema
 ${schema}`;
 }
 
-const SET_WORDS: Array<[(typeof STICK_SETS)[number], RegExp]> = [
+type SkitSet = (typeof STICK_SETS)[number] | (typeof SKIT_SETS)[number];
+const SET_WORDS: Array<[SkitSet, RegExp]> = [
   ["server-room", /server room|data ?cent(er|re)|racks?\b/i],
+  ["meeting-room", /meeting|conference|stand-?up|boardroom/i],
+  ["classroom", /class ?room|school|lesson|teacher|chalkboard/i],
+  ["hospital", /hospital|doctor|clinic|ward|nurse/i],
+  ["airport", /airport|flight|gate|plane|boarding/i],
+  ["home", /\bhome\b|sofa|couch|living room|kitchen/i],
+  ["outdoors", /outdoors?|park|garden|picnic|field/i],
   ["coffee-shop", /coffee|caf[eé]|barista/i],
   ["street", /street|outside|road|city/i],
   ["stage", /stage|audience|spotlight|show/i],
 ];
 
 /** The set a brief asks for (office when it names none). */
-export function setFromBrief(brief: string): (typeof STICK_SETS)[number] {
+export function setFromBrief(brief: string): SkitSet {
   return SET_WORDS.find(([, re]) => re.test(brief))?.[0] ?? "office";
 }
 

@@ -202,6 +202,27 @@ export const STICK_SETS = [
   "street",
   "stage",
 ] as const;
+/** Round-two sets, props and held props (skit-plus.js, M7.4). */
+export const SKIT_SETS = [
+  "meeting-room",
+  "classroom",
+  "home",
+  "airport",
+  "hospital",
+  "outdoors",
+] as const;
+export const SKIT_PROPS = [
+  "door",
+  "car",
+  "chart",
+  "money",
+  "trophy",
+  "bug",
+  "rocket",
+] as const;
+export const SKIT_HOLDABLE = ["money", "trophy", "bug", "rocket"] as const;
+/** Prop effects the add-on runs: a door opens, a car drives off, a rocket launches, money rains. */
+export const SKIT_PROP_FX = ["launch", "drive", "rain"] as const;
 /** Two-character actions of a skit (skit-plus.js, M7.3). */
 export const SKIT_ACTIONS = [
   "hand-over",
@@ -277,9 +298,9 @@ const lookSchema = z.union([
 ]);
 /** A prop in the hand: a kind, or { kind, text } for a screen or a sign. */
 const holdSchema = z.union([
-  z.enum(STICK_HOLDABLE),
+  z.enum([...STICK_HOLDABLE, ...SKIT_HOLDABLE]),
   z.object({
-    kind: z.enum(STICK_HOLDABLE),
+    kind: z.enum([...STICK_HOLDABLE, ...SKIT_HOLDABLE]),
     text: z.string().min(1).max(16).optional(),
     color: colorHex.optional(),
   }),
@@ -3993,7 +4014,7 @@ export const elementSchema = z.discriminatedUnion("type", [
     props: z
       .array(
         z.object({
-          kind: z.enum(STICK_PROPS),
+          kind: z.enum([...STICK_PROPS, ...SKIT_PROPS]),
           x: z.number().min(-400).max(2320),
           /** The prop's bottom edge (default: the floor). */
           y: z.number().min(0).max(1080).optional(),
@@ -4015,7 +4036,10 @@ export const elementSchema = z.discriminatedUnion("type", [
             .optional(),
           in: anchorSchema.optional(),
           out: anchorSchema.optional(),
-          /** Effects: smoke, fire, sparks, shake, alarm (red, blinking), ok (green), glow, open (a padlock), off (dark). */
+          /**
+           * Effects: smoke, fire, sparks, shake, alarm (red, blinking), ok (green), glow, open (a
+           * padlock or a door), off (dark), launch (a rocket), drive (a car drives off), rain (money).
+           */
           fx: z
             .array(
               z.object({
@@ -4030,6 +4054,7 @@ export const elementSchema = z.discriminatedUnion("type", [
                   "glow",
                   "open",
                   "off",
+                  ...SKIT_PROP_FX,
                 ]),
                 until: anchorSchema.optional(),
               }),
@@ -4046,31 +4071,32 @@ export const elementSchema = z.discriminatedUnion("type", [
      */
     labels: z
       .array(
-        z.object({
-          at: anchorSchema,
-          until: anchorSchema.optional(),
-          dur: z.number().min(0.5).max(15).optional(),
-          term: z.string().min(1).max(28),
-          text: z.string().min(1).max(140).optional(),
-          kicker: z.string().min(1).max(28).optional(),
-          x: z.number().optional(),
-          y: z.number().optional(),
-          color: colorHex.optional(),
-          /** false: show the card without freezing the skit. */
-          freeze: z.boolean().optional(),
-          /**
-           * Seconds of silence in the voice after the line `at` names, so the card can be
-           * read; the freeze lasts until the voice goes on (unless `until` or `dur` say).
-           * `at` must name a line ({ "line": 2, "word": "cache" }).
-           */
-          pause: z.number().min(0.3).max(10).optional(),
-        })
-        .refine(
-          (l) =>
-            l.pause === undefined ||
-            (typeof l.at === "object" && l.at.line !== undefined),
-          { message: "A label with pause needs an at on a line" },
-        ),
+        z
+          .object({
+            at: anchorSchema,
+            until: anchorSchema.optional(),
+            dur: z.number().min(0.5).max(15).optional(),
+            term: z.string().min(1).max(28),
+            text: z.string().min(1).max(140).optional(),
+            kicker: z.string().min(1).max(28).optional(),
+            x: z.number().optional(),
+            y: z.number().optional(),
+            color: colorHex.optional(),
+            /** false: show the card without freezing the skit. */
+            freeze: z.boolean().optional(),
+            /**
+             * Seconds of silence in the voice after the line `at` names, so the card can be
+             * read; the freeze lasts until the voice goes on (unless `until` or `dur` say).
+             * `at` must name a line ({ "line": 2, "word": "cache" }).
+             */
+            pause: z.number().min(0.3).max(10).optional(),
+          })
+          .refine(
+            (l) =>
+              l.pause === undefined ||
+              (typeof l.at === "object" && l.at.line !== undefined),
+            { message: "A label with pause needs an at on a line" },
+          ),
       )
       .max(6)
       .optional(),
@@ -4121,6 +4147,7 @@ export const composeSchema = z.object({
         "blueprint",
         "sea",
         ...STICK_SETS,
+        ...SKIT_SETS,
         ...EXTRA_SETS,
         ...PACK_SETS,
       ]),
@@ -4166,6 +4193,7 @@ export const composeSchema = z.object({
               "blueprint",
               "sea",
               ...STICK_SETS,
+              ...SKIT_SETS,
               ...EXTRA_SETS,
               ...PACK_SETS,
             ]),

@@ -45,6 +45,11 @@
     const s = HOLD[kind] || 0.5;
     return kind === "sign" ? 40 * s : kind === "laptop" ? 20 : 12;
   };
+  const esc = (v) =>
+    String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   const nums = (s) =>
     (String(s || "").match(/-?\d+(\.\d+)?/g) || []).map(Number);
 
@@ -58,6 +63,173 @@
     call: { gap: null, dur: null },
     table: { gap: 330, dur: null },
   };
+
+  // ---------- round-two props (M7.4): SVG with the origin at the bottom centre ----------
+  const PROPS2 = {
+    door: () =>
+      `<rect x="-92" y="-312" width="184" height="312" fill="#3a2c22" stroke="#6b4a2e" stroke-width="10"/><rect x="-80" y="-300" width="160" height="300" fill="#0b0e18"/>
+      <g data-door><rect x="-80" y="-300" width="160" height="300" fill="#8a5a34" stroke="#6b4a2e" stroke-width="4"/><rect x="-62" y="-280" width="124" height="110" rx="6" fill="none" stroke="#6b4a2e" stroke-width="5"/><rect x="-62" y="-150" width="124" height="120" rx="6" fill="none" stroke="#6b4a2e" stroke-width="5"/><circle cx="56" cy="-150" r="9" fill="#ffc857"/></g>`,
+    car: (o) =>
+      `<path d="M-180 -40 V -78 Q -176 -96 -150 -100 L -96 -104 L -54 -150 Q -46 -158 -30 -158 H 70 Q 88 -158 100 -146 L 136 -104 L 162 -100 Q 182 -96 182 -74 V -40 Z" fill="${o.color || "#ff4d5e"}" stroke="#0d1018" stroke-width="5"/>
+      <path d="M-40 -144 H 10 V -108 H -74 Z M24 -144 H 70 Q 80 -144 88 -136 L 112 -108 H 24 Z" fill="#9fd4ff" stroke="#0d1018" stroke-width="4"/><rect x="-186" y="-60" width="20" height="12" rx="4" fill="#ffc857"/>
+      ${[-110, 110].map((x) => `<g transform="translate(${x} -36)"><g data-wheel><circle r="36" fill="#1a1d26" stroke="#0d1018" stroke-width="5"/><circle r="15" fill="#9aa0b2"/><path d="M-15 0 H15 M0 -15 V15" stroke="#5c6680" stroke-width="5"/></g></g>`).join("")}`,
+    chart: (o) =>
+      `<path d="M-130 0 L-100 -330 M130 0 L100 -330 M0 -60 V0" stroke="#8a90a2" stroke-width="10" stroke-linecap="round"/><rect x="-140" y="-400" width="280" height="300" rx="8" fill="#f2f3f7" stroke="#9aa0b2" stroke-width="6"/>
+      ${o.text ? `<text x="0" y="-362" text-anchor="middle" font-family="Bebas Neue" font-size="34" fill="#151a26" style="white-space:normal">${esc(o.text)}</text>` : ""}
+      ${[0, 1, 2, 3].map((i) => `<rect data-bar="${i}" x="${-100 + i * 54}" y="${-130 - (40 + i * 38)}" width="36" height="${40 + i * 38}" fill="${i === 3 ? "#3ddc84" : "#8fb4ff"}"/>`).join("")}
+      <path data-trend d="M-96 -170 L-42 -210 L12 -236 L80 -300" fill="none" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+    money: () =>
+      [0, 1, 2, 3]
+        .map(
+          (i) =>
+            `<g transform="translate(${(i % 2) * 6 - 3} ${-14 - i * 16})"><rect x="-64" y="-14" width="128" height="28" rx="4" fill="#3ddc84" stroke="#138a4a" stroke-width="4"/><circle r="9" fill="none" stroke="#138a4a" stroke-width="3"/></g>`,
+        )
+        .join(""),
+    trophy: () =>
+      `<rect x="-52" y="-26" width="104" height="26" rx="4" fill="#6b4a2e"/><path d="M-14 -26 V -56 H 14 V -26 Z" fill="#e0a92e"/><path d="M-50 -150 H 50 V -120 Q 50 -60 0 -56 Q -50 -60 -50 -120 Z" fill="#ffc857" stroke="#c98a1a" stroke-width="5"/>
+      <path d="M-50 -136 Q -86 -136 -80 -106 Q -74 -84 -46 -86 M50 -136 Q 86 -136 80 -106 Q 74 -84 46 -86" fill="none" stroke="#ffc857" stroke-width="9" stroke-linecap="round"/><path data-glint d="M-22 -128 l6 -14 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 Z" fill="#fff8e0"/>`,
+    bug: () =>
+      `<g data-legs stroke="#0d1018" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-30 -30 L-56 -6 M-34 -44 L-62 -40 M-30 -58 L-54 -76 M30 -30 L56 -6 M34 -44 L62 -40 M30 -58 L54 -76"/></g>
+      <ellipse cx="0" cy="-44" rx="38" ry="34" fill="#ff4d5e" stroke="#0d1018" stroke-width="5"/><path d="M0 -78 V -10" stroke="#0d1018" stroke-width="4"/><circle cx="-16" cy="-50" r="7" fill="#0d1018"/><circle cx="16" cy="-34" r="7" fill="#0d1018"/><circle cx="14" cy="-60" r="5" fill="#0d1018"/>
+      <circle cx="0" cy="-84" r="18" fill="#0d1018"/><circle cx="-7" cy="-88" r="4" fill="#f2f3f7"/><circle cx="7" cy="-88" r="4" fill="#f2f3f7"/><path d="M-8 -100 Q -16 -120 -26 -118 M8 -100 Q 16 -120 26 -118" fill="none" stroke="#0d1018" stroke-width="4" stroke-linecap="round"/>`,
+    rocket: () =>
+      `<path data-flm d="M-26 -40 Q 0 60 26 -40 Z" fill="#ff9f43" opacity="0"/><path d="M-34 -40 L-70 0 V -60 L-40 -100 Z M34 -40 L70 0 V -60 L40 -100 Z" fill="#ff4d5e" stroke="#0d1018" stroke-width="5"/>
+      <path d="M-40 -40 V -200 Q -40 -270 0 -300 Q 40 -270 40 -200 V -40 Z" fill="#f2f3f7" stroke="#0d1018" stroke-width="5"/><circle cx="0" cy="-190" r="20" fill="#22d3ee" stroke="#0d1018" stroke-width="5"/><path d="M-40 -60 H 40" stroke="#ff4d5e" stroke-width="10"/>`,
+  };
+  // how big a round-two prop is in the hand
+  Object.assign(HOLD, { money: 0.6, trophy: 0.7, bug: 0.7, rocket: 0.35 });
+
+  // ---------- round-two sets (M7.4), on the stickman floor line (o.floor, default 820) ----------
+  const floorCss = (p, cls, top, bg) =>
+    `.${p}-${cls} { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1500 - top}px; background: ${bg}; }`;
+  const wallCss = (p, cls, bg) =>
+    `.${p}-${cls} { position: absolute; left: -400px; top: -400px; width: 2720px; height: 1800px; background: ${bg}; }`;
+  const vig = (p, cls, rgba) =>
+    `.${p}-${cls} { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0,0,0,0) 52%, ${rgba} 100%); }`;
+  const SETS2 = {
+    /** A meeting room: a wall screen with a chart, a glass wall and a long table edge. */
+    "meeting-room": (p, o) => {
+      const fl = o.floor || 820;
+      return {
+        world: `<div class="${p}-qxmw"></div><div class="${p}-qxmg"></div><div class="${p}-qxms"><i></i><i></i><i></i><i></i></div><div class="${p}-qxmf" style="top:${fl}px"></div><div class="${p}-qxmt" style="top:${fl - 170}px"></div>`,
+        screen: `<div class="${p}-qxmv"></div>`,
+        css: `
+          ${wallCss(p, "qxmw", "linear-gradient(180deg, #1d2333, #283047 70%)")}
+          .${p}-qxmg { position: absolute; left: 1500px; top: -200px; width: 900px; height: 1400px; background: repeating-linear-gradient(90deg, rgba(160,200,255,0.10) 0 6px, transparent 6px 180px), linear-gradient(180deg, rgba(120,170,255,0.08), rgba(120,170,255,0.02)); border-left: 8px solid #3a4152; }
+          .${p}-qxms { position: absolute; left: 560px; top: 150px; width: 640px; height: 340px; border-radius: 12px; background: #0b1020; border: 14px solid #10131c; box-shadow: 0 20px 50px rgba(0,0,0,0.5); display: flex; align-items: flex-end; gap: 34px; padding: 0 70px 50px; }
+          .${p}-qxms i { flex: 1; background: linear-gradient(180deg, #22d3ee, #1a5a8a); border-radius: 6px 6px 0 0; }
+          .${p}-qxms i:nth-child(1) { height: 30%; } .${p}-qxms i:nth-child(2) { height: 52%; } .${p}-qxms i:nth-child(3) { height: 44%; } .${p}-qxms i:nth-child(4) { height: 78%; background: linear-gradient(180deg, #3ddc84, #1a6a40); }
+          ${floorCss(p, "qxmf", fl, "linear-gradient(180deg, #2a3042, #151925)")}
+          .${p}-qxmt { position: absolute; left: -200px; width: 2320px; height: 26px; background: #4a3a2c; border-radius: 6px; box-shadow: 0 10px 0 #2e241b; opacity: 0.55; }
+          ${vig(p, "qxmv", "rgba(3,4,8,0.6)")}`,
+        bg: "#1d2333",
+        ambience: false,
+      };
+    },
+    /** A classroom: a green chalkboard with a chalk sum, a map poster and a wooden floor. */
+    classroom: (p, o) => {
+      const fl = o.floor || 820;
+      return {
+        world: `<div class="${p}-qxcw"></div><div class="${p}-qxcb"><b>2 + 2 = 4</b><i></i><i></i><u></u></div><div class="${p}-qxcm"></div><div class="${p}-qxcf"></div><div class="${p}-qxct" style="top:${fl}px"></div>`,
+        screen: `<div class="${p}-qxcv"></div>`,
+        css: `
+          ${wallCss(p, "qxcw", "linear-gradient(180deg, #e8dcc0, #d8c8a4 70%)")}
+          .${p}-qxcb { position: absolute; left: 520px; top: 120px; width: 880px; height: 380px; border-radius: 8px; background: radial-gradient(ellipse at 40% 40%, #2f5a43, #1f3d2e); border: 18px solid #8a6a45; padding: 40px 60px; }
+          .${p}-qxcb b { display: block; font-family: "Caveat", cursive; font-size: 84px; color: rgba(242,243,247,0.85); }
+          .${p}-qxcb i { display: block; height: 6px; width: 60%; margin-top: 30px; border-radius: 3px; background: rgba(242,243,247,0.35); }
+          .${p}-qxcb u { position: absolute; left: 0; right: 0; bottom: -40px; height: 18px; background: #6b4a2e; }
+          .${p}-qxcm { position: absolute; left: 1520px; top: 160px; width: 280px; height: 190px; background: radial-gradient(circle at 30% 40%, #8fd18f 0 18%, transparent 19%), radial-gradient(circle at 70% 60%, #8fd18f 0 22%, transparent 23%), #7fb6e0; border: 8px solid #f2f3f7; }
+          ${floorCss(p, "qxcf", fl, "repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 3px, transparent 3px 160px), linear-gradient(180deg, #a87a4e, #6b4a2e)")}
+          .${p}-qxct { position: absolute; left: -400px; width: 2720px; height: 12px; background: #5c4026; }
+          ${vig(p, "qxcv", "rgba(20,12,4,0.45)")}`,
+        bg: "#e8dcc0",
+        ambience: false,
+      };
+    },
+    /** Home: a living room with striped wallpaper, a window with curtains, a sofa and a lamp. */
+    home: (p, o) => {
+      const fl = o.floor || 820;
+      return {
+        world: `<div class="${p}-qxhw"></div><div class="${p}-qxhn"><s></s></div><div class="${p}-qxhp"></div><div class="${p}-qxhs" style="top:${fl - 190}px"><i></i></div><div class="${p}-qxhl" style="top:${fl - 380}px"></div><div class="${p}-qxhf"></div>`,
+        screen: `<div class="${p}-qxhv"></div>`,
+        css: `
+          ${wallCss(p, "qxhw", "repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 40px, transparent 40px 80px), linear-gradient(180deg, #4a3346, #3a2838 70%)")}
+          .${p}-qxhn { position: absolute; left: 1180px; top: 150px; width: 420px; height: 330px; border: 12px solid #e8dcc0; background: linear-gradient(180deg, #1a2350, #3c3f78 70%, #6a5a8a); }
+          .${p}-qxhn::before, .${p}-qxhn::after { content: ""; position: absolute; top: -30px; width: 110px; height: 420px; background: repeating-linear-gradient(90deg, #a83a4a 0 20px, #8a2a3a 20px 36px); }
+          .${p}-qxhn::before { left: -90px; } .${p}-qxhn::after { right: -90px; }
+          .${p}-qxhn s { position: absolute; left: 60px; top: 50px; width: 70px; height: 70px; border-radius: 50%; background: #f2ebd0; box-shadow: 0 0 40px rgba(242,235,208,0.6); }
+          .${p}-qxhp { position: absolute; left: 330px; top: 190px; width: 220px; height: 160px; border: 10px solid #c9a46a; background: linear-gradient(160deg, #ff9f43, #a78bff); }
+          .${p}-qxhs { position: absolute; left: 160px; width: 640px; height: 190px; border-radius: 40px 40px 10px 10px; background: linear-gradient(180deg, #2f6a74, #1f4a52); box-shadow: inset 0 -60px 0 #285a62; opacity: 0.9; }
+          .${p}-qxhs i { position: absolute; left: -30px; right: -30px; bottom: 40px; height: 90px; border-radius: 30px; border-left: 50px solid #24545c; border-right: 50px solid #24545c; }
+          .${p}-qxhl { position: absolute; left: 1760px; width: 12px; height: 380px; background: #c9a46a; }
+          .${p}-qxhl::before { content: ""; position: absolute; left: -58px; top: -60px; width: 128px; height: 80px; clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); background: #f2ebd0; box-shadow: 0 0 60px #ffc857; }
+          ${floorCss(p, "qxhf", fl, "repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0 3px, transparent 3px 200px), linear-gradient(180deg, #7a5236, #4a3220)")}
+          ${vig(p, "qxhv", "rgba(10,4,8,0.55)")}`,
+        bg: "#3a2838",
+        ambience: false,
+      };
+    },
+    /** An airport: tall windows on the runway with a plane, a departures board, a glossy floor. */
+    airport: (p, o) => {
+      const fl = o.floor || 820;
+      return {
+        world: `<div class="${p}-qxaw"></div><div class="${p}-qxap"></div><div class="${p}-qxab"><b>DEPARTURES</b>${["LIS 09:40 BOARDING", "NYC 10:15 DELAYED", "TYO 11:05 ON TIME"].map((r) => `<i>${r}</i>`).join("")}</div><div class="${p}-qxaf"></div>`,
+        screen: `<div class="${p}-qxav"></div>`,
+        css: `
+          ${wallCss(p, "qxaw", "repeating-linear-gradient(90deg, #2a3048 0 14px, transparent 14px 320px), linear-gradient(180deg, #7fb6e0 0%, #b8d8f0 55%, #6a7088 55.2%, #4a5068 100%)")}
+          .${p}-qxap { position: absolute; left: 1150px; top: 250px; width: 420px; height: 120px; background: #f2f3f7; clip-path: polygon(0 45%, 10% 30%, 85% 30%, 100% 45%, 85% 60%, 55% 60%, 40% 100%, 30% 100%, 38% 60%, 10% 60%, 4% 100%, 0 100%, 2% 55%); opacity: 0.9; }
+          .${p}-qxab { position: absolute; left: 140px; top: 120px; width: 620px; height: 250px; border-radius: 10px; background: #10131c; border: 8px solid #262c40; padding: 18px 26px; font-family: "JetBrains Mono", monospace; }
+          .${p}-qxab b { display: block; font-size: 30px; letter-spacing: 0.2em; color: #f2f3f7; margin-bottom: 14px; }
+          .${p}-qxab i { display: block; font-style: normal; font-size: 30px; letter-spacing: 0.08em; color: #ffc857; line-height: 1.6; white-space: nowrap; }
+          ${floorCss(p, "qxaf", fl, "linear-gradient(180deg, #c9ccd8, #8a90a2 30%, #5c6680)")}
+          ${vig(p, "qxav", "rgba(4,6,12,0.45)")}`,
+        bg: "#7fb6e0",
+        ambience: false,
+      };
+    },
+    /** A hospital room: pale teal walls, a heart monitor, a curtain and a red cross. */
+    hospital: (p, o) => {
+      const fl = o.floor || 820;
+      return {
+        world: `<div class="${p}-qxpw"></div><div class="${p}-qxpc"></div><div class="${p}-qxpm"><svg width="300" height="170" viewBox="0 0 300 170"><path d="M0 90 H90 L110 40 L130 140 L150 70 L165 90 H300" fill="none" stroke="#3ddc84" stroke-width="6"/></svg></div><div class="${p}-qxpx"></div><div class="${p}-qxpf"></div>`,
+        screen: `<div class="${p}-qxpv"></div>`,
+        css: `
+          ${wallCss(p, "qxpw", "linear-gradient(180deg, #cfe8e4, #b4d8d2 70%)")}
+          .${p}-qxpc { position: absolute; left: 1380px; top: 80px; width: 520px; height: ${fl - 60}px; background: repeating-linear-gradient(90deg, #8ccfc4 0 40px, #a4dcd2 40px 70px); border-top: 14px solid #8a90a2; }
+          .${p}-qxpm { position: absolute; left: 740px; top: 150px; width: 340px; height: 210px; border-radius: 14px; background: #10131c; border: 12px solid #5c6680; padding: 8px 8px; }
+          .${p}-qxpx { position: absolute; left: 300px; top: 170px; width: 160px; height: 160px; background: linear-gradient(90deg, transparent 35%, #ff4d5e 35% 65%, transparent 65%), linear-gradient(180deg, transparent 35%, #ff4d5e 35% 65%, transparent 65%); }
+          ${floorCss(p, "qxpf", fl, "linear-gradient(45deg, rgba(0,0,0,0.04) 25%, transparent 25% 75%, rgba(0,0,0,0.04) 75%) 0 0 / 100px 100px, linear-gradient(180deg, #e8eef0, #b8c4c8)")}
+          ${vig(p, "qxpv", "rgba(10,30,30,0.3)")}`,
+        bg: "#cfe8e4",
+        ambience: false,
+      };
+    },
+    /** Outdoors: a park on a sunny day: sky, sun, clouds, hills, trees and grass. */
+    outdoors: (p, o) => {
+      const fl = o.floor || 820;
+      const trees = [180, 520, 1440, 1780]
+        .map(
+          (x, i) =>
+            `<div class="${p}-qxot" style="left:${x - 90}px;top:${fl - 420 + (i % 2) * 40}px"></div>`,
+        )
+        .join("");
+      return {
+        world: `<div class="${p}-qxow"></div><div class="${p}-qxos"></div><div class="${p}-qxoc" style="left:420px;top:120px"></div><div class="${p}-qxoc" style="left:1180px;top:200px"></div><div class="${p}-qxoh" style="top:${fl - 220}px"></div>${trees}<div class="${p}-qxof"></div>`,
+        screen: `<div class="${p}-qxov"></div>`,
+        css: `
+          ${wallCss(p, "qxow", "linear-gradient(180deg, #5aa8e8, #a8d8f8 70%)")}
+          .${p}-qxos { position: absolute; left: 1560px; top: 90px; width: 150px; height: 150px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 80px #ffd84a; }
+          .${p}-qxoc { position: absolute; width: 260px; height: 70px; border-radius: 40px; background: #f2f8ff; box-shadow: 60px -30px 0 -6px #f2f8ff, -50px -14px 0 -10px #f2f8ff; }
+          .${p}-qxoh { position: absolute; left: -400px; width: 2720px; height: 260px; background: radial-gradient(ellipse 30% 100% at 20% 100%, #5fb85a 0 98%, transparent 100%), radial-gradient(ellipse 34% 100% at 70% 100%, #4fa84a 0 98%, transparent 100%); }
+          .${p}-qxot { position: absolute; width: 180px; height: 420px; background: radial-gradient(circle at 50% 30%, #3f9a48 0 34%, transparent 35%) no-repeat, linear-gradient(90deg, transparent 44%, #7a5236 44% 56%, transparent 56%) no-repeat; background-size: 180px 260px, 180px 420px; }
+          ${floorCss(p, "qxof", fl, "linear-gradient(180deg, #6cc05c, #3e8a3a)")}
+          ${vig(p, "qxov", "rgba(4,20,8,0.3)")}`,
+        bg: "#5aa8e8",
+        ambience: false,
+      };
+    },
+  };
+  window.COMPOSE_SETS = Object.assign(window.COMPOSE_SETS || {}, SETS2);
 
   // The element the rig sees: a copy with what it already understands filled in.
   const derive = (e) => {
@@ -237,6 +409,75 @@
         })
         .filter(Boolean);
 
+      // round-two props: drawn over the rig's placeholder before it reads them; the rig
+      // treats each as a known prop of about the same height (for its smoke and fire)
+      const LIKE = {
+        door: "server",
+        car: "desk",
+        chart: "whiteboard",
+        money: "coffee",
+        trophy: "sign",
+        bug: "laptop",
+        rocket: "server",
+      };
+      const props2 = (e.props || [])
+        .map((pr, i) => {
+          if (!PROPS2[pr.kind]) return null;
+          d.props[i] = Object.assign({}, pr, { kind: LIKE[pr.kind] });
+          const g = node.querySelector(`[data-prop="${i}"]`);
+          const pin = g && g.querySelector("[data-pin]");
+          if (!pin) return null;
+          pin.innerHTML = PROPS2[pr.kind](pr);
+          const q = {
+            pr,
+            g,
+            pin,
+            fx: (pr.fx || []).map((f) => ({
+              type: f.type,
+              t: c.T(f.at, 0),
+              u: f.until != null ? c.T(f.until, DUR) : null,
+            })),
+            door: pin.querySelector("[data-door]"),
+            wheels: Array.from(pin.querySelectorAll("[data-wheel]")),
+            legs: pin.querySelector("[data-legs]"),
+            glint: pin.querySelector("[data-glint]"),
+            flm: pin.querySelector("[data-flm]"),
+            trend: pin.querySelector("[data-trend]"),
+            inT: pr.in != null ? c.T(pr.in, 0) : 0,
+          };
+          if (q.fx.some((f) => f.type === "rain")) {
+            q.rain = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "g",
+            );
+            q.rain.innerHTML = Array.from(
+              { length: 12 },
+              (_, k) =>
+                `<g data-bill="${k}"><rect x="-30" y="-13" width="60" height="26" rx="3" fill="#3ddc84" stroke="#138a4a" stroke-width="3"/><circle r="6" fill="none" stroke="#138a4a" stroke-width="2"/></g>`,
+            ).join("");
+            g.appendChild(q.rain);
+            q.bills = Array.from(q.rain.children).map((el, k) => ({
+              el,
+              x: ((k * 97) % 360) - 180,
+              ph: (k * 0.37) % 1,
+              sp: 0.8 + ((k * 53) % 10) / 20,
+            }));
+          }
+          return q;
+        })
+        .filter(Boolean);
+      // an effect's strength at t: in over `inn` seconds from its start, out after its `until`
+      const phase = (q, type, t, inn, out) => {
+        let best = null;
+        q.fx.forEach((f) => {
+          if (f.type === type && t >= f.t) best = f;
+        });
+        if (!best) return null;
+        const kIn = ease(clamp((t - best.t) / inn));
+        const kOut = best.u != null ? 1 - ease(clamp((t - best.u) / out)) : 1;
+        return { f: best, k: kIn * kOut, s: t - best.t };
+      };
+
       const draw = base.setup(node, d, c);
 
       // ---------- what the rig cannot draw: overlays and the arm reaches ----------
@@ -345,8 +586,87 @@
       const win = (t, a, b, inn, out) =>
         ease(clamp((t - a) / inn)) * (1 - ease(clamp((t - (b - out)) / out)));
 
+      const drawProps2 = (t) => {
+        const tr = rigT(t);
+        props2.forEach((q) => {
+          // a door swings open on "open" and shuts at the effect's until
+          if (q.door) {
+            const o = phase(q, "open", t, 0.45, 0.35);
+            const k = o ? o.k : 0;
+            q.door.setAttribute(
+              "transform",
+              `translate(-80 0) scale(${(1 - 0.84 * k).toFixed(3)} 1) translate(80 0)`,
+            );
+          }
+          // a car drives off to the right on "drive", wheels turning
+          const dr = q.wheels.length ? phase(q, "drive", t, 0.01, 0.01) : null;
+          if (dr) {
+            const dx = 520 * dr.s * dr.s + 40 * dr.s;
+            q.pin.setAttribute("transform", `translate(${f1(dx)} 0)`);
+            q.wheels.forEach((w) =>
+              w.setAttribute("transform", `rotate(${f1((dx / 36) * 57.3)})`),
+            );
+          }
+          // a rocket shakes, lights up and climbs out of the frame on "launch"
+          if (q.flm) {
+            const l = phase(q, "launch", t, 0.01, 0.01);
+            if (l) {
+              const s = Math.max(0, l.s - 0.5);
+              const dy = -(380 * s * s + 60 * s);
+              const sh = l.s < 0.7 ? Math.sin(tr * 50) * 4 : 0;
+              q.pin.setAttribute("transform", `translate(${f1(sh)} ${f1(dy)})`);
+              q.flm.setAttribute("opacity", "1");
+              q.flm.setAttribute(
+                "transform",
+                `scale(${(1 + 0.2 * Math.sin(tr * 31)).toFixed(3)} ${(1.1 + 0.5 * clamp(l.s / 0.6) + 0.25 * Math.sin(tr * 23)).toFixed(3)})`,
+              );
+            } else q.flm.setAttribute("opacity", "0");
+          }
+          // a bug's legs scuttle; a trophy glints; a chart's trend line draws on
+          if (q.legs)
+            q.legs.setAttribute(
+              "transform",
+              `translate(0 -44) skewX(${f1(Math.sin(tr * 16) * 14)}) translate(0 44)`,
+            );
+          if (q.glint)
+            q.glint.setAttribute(
+              "opacity",
+              (0.35 + 0.65 * Math.max(0, Math.sin(tr * 2.4))).toFixed(3),
+            );
+          if (q.trend) {
+            const k = ease(clamp((t - q.inT - 0.3) / 1));
+            q.trend.setAttribute("stroke-dasharray", "320");
+            q.trend.setAttribute("stroke-dashoffset", f1(320 * (1 - k)));
+          }
+          // money rain: bills tumble down over the prop
+          if (q.bills) {
+            const r = phase(q, "rain", t, 0.3, 0.4);
+            q.bills.forEach((b) => {
+              if (!r || r.k <= 0) return b.el.setAttribute("opacity", "0");
+              const ph = (r.s * 0.45 * b.sp + b.ph) % 1;
+              b.el.setAttribute("opacity", (r.k * (1 - ph * 0.3)).toFixed(3));
+              b.el.setAttribute(
+                "transform",
+                `translate(${f1(b.x + Math.sin(tr * 2 + b.ph * 6) * 30)} ${f1(-760 + ph * 760)}) rotate(${f1(Math.sin(tr * 3 + b.ph * 9) * 50)})`,
+              );
+            });
+          }
+        });
+        // round-two props in a hand: drawn over the rig's placeholder (it redraws on a change)
+        plan.forEach((P0) => {
+          const R = rig[P0.i];
+          if (!R || !R.held) return;
+          const v = heldAt(P0, t);
+          const o = typeof v === "string" ? { kind: v } : v;
+          if (!o || !PROPS2[o.kind] || R.held.querySelector("[data-sp]"))
+            return;
+          R.held.innerHTML = `<g data-sp transform="scale(${HOLD[o.kind]})">${PROPS2[o.kind](o)}</g>`;
+        });
+      };
+
       return (t) => {
         draw(t);
+        drawProps2(t);
         const tr = rigT(t);
         actions.forEach((act) => {
           const { A, B, kind } = act;
@@ -509,5 +829,9 @@
     },
   });
   // for the planner and tests: the vocabulary the add-on understands
-  window.SKIT_PLUS = { actions: Object.keys(ACT) };
+  window.SKIT_PLUS = {
+    actions: Object.keys(ACT),
+    props: Object.keys(PROPS2),
+    sets: Object.keys(SETS2),
+  };
 })();

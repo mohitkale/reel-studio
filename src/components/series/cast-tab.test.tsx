@@ -167,3 +167,32 @@ it("adds a two-character action as a line starts (M7.3)", () => {
     ],
   });
 });
+
+it("picks up a round-two prop as a line starts (M7.4)", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const compose = { elements: [{ type: "skit", cast: [{ id: "ana" }] }] };
+  const onCompose = vi.fn();
+  const div = render(
+    <SkitLinePickers
+      cast={[{ id: "ana", name: "Ana" }]}
+      line={{ who: "ana" }}
+      n={0}
+      compose={compose}
+      onLine={vi.fn()}
+      onCompose={onCompose}
+    />,
+  );
+  choose(
+    div.querySelector<HTMLSelectElement>('select[aria-label="Line 0 hold"]')!,
+    "trophy",
+  );
+  expect(onCompose).toHaveBeenLastCalledWith({
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }],
+        do: [{ at: { line: 0 }, who: "ana", hold: "trophy" }],
+      },
+    ],
+  });
+});
