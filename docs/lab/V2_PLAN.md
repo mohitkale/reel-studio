@@ -564,3 +564,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M5.5 backdrops: `paper`, `mesh`, `studio`, `data-grid` and `ambient` sets in
   `sets.js` (loaded only by episodes that use one), and `rotate` on a scene's set or the
   episode: look, tint and glows from the scene number. Dashboard: Episode, Backdrops.
+
+- 2026-12-04, M5.6 transitions: `compose.transition` (fade, cut, whip, wipe, zoom-through,
+  match). Each side of a cut plays its half from a hidden `transition` element run by
+  `transitions.js` (loaded only when used). Dashboard: a compose scene's Way in.

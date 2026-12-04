@@ -331,6 +331,18 @@ overlaps (a stamp, a big "?") with `overlay: true`.
 - `paper`: warm off-white paper, `lines` for ruled lines. It is light, so write
   dark text on it (`"color": "#23283a"`); captions stay white.
 
+**The way into a scene.** `compose.transition` is how a scene takes over from
+the one before: `"fade"` (through black, the default), `"cut"`, `"whip"` (a fast
+blurred slide), `"wipe"` (a colour panel sweeps across; `{ "type": "wipe",
+"color": "cyan" }`), `"zoom-through"` (the camera flies into the scene and lands
+in this one) or `"match"` (a shared element glides from where it stood to its
+new place). A match finds the first element with the same type and text in
+both scenes, or takes `"from"` and `"to"` element indexes (after recipes
+expand). `dur` sets the seconds each side of the cut takes. Scenes never
+overlap: the scene before plays its half to the cut and this one plays the
+rest, so a seek always shows the same frame. On the dashboard: a compose
+scene's **Way in**. `examples/series/transitions-demo.json` shows each one.
+
 **A different look per scene.** `"rotate": true` on a scene's `set` picks its
 backdrop (night, mesh, studio, data-grid, ambient, blueprint), tint and glows
 from the scene's number, so neighbouring scenes differ and a scene keeps its

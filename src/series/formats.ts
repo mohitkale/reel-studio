@@ -14,6 +14,7 @@ import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import { MEDIA_VIDEO_EXT } from "./compose/schema";
 import type { SeriesScene } from "./schema";
 import { withLook, type Rotate } from "./looks";
+import { withTransition } from "./transitions";
 
 function escapeHtml(value: string): string {
   return value
@@ -294,6 +295,9 @@ export interface ComposeOptions {
   clips?: Record<string, ClipFrames>;
   /** The episode's `rotate`: vary plain backdrops per scene (looks.ts). */
   rotate?: Rotate;
+  /** The scenes either side, for the transitions into and out of this one. */
+  prev?: SeriesScene | undefined;
+  next?: SeriesScene | undefined;
 }
 
 /** A clip cut into JPEG frames: `<dir>/0001.jpg` … `<dir>/<n>.jpg` at `fps`. */
@@ -345,7 +349,12 @@ function compose(
   const id = scene.id;
   if (aspect !== "16:9") return composeIn(scene, aspect, opts);
   const { spec, videos } = withMedia(
-    withLook(expandSceneRecipes(scene), id, opts.rotate),
+    withTransition(withLook(expandSceneRecipes(scene), id, opts.rotate), {
+      scene,
+      prev: opts.prev,
+      next: opts.next,
+      aspect: "16:9",
+    }),
     id,
     opts,
   );
@@ -452,7 +461,10 @@ function composeIn(
 ) {
   const id = scene.id;
   const { spec: full, videos } = withMedia(
-    withLook(expandSceneRecipes(scene, aspect), id, opts.rotate),
+    withTransition(
+      withLook(expandSceneRecipes(scene, aspect), id, opts.rotate),
+      { scene, prev: opts.prev, next: opts.next, aspect },
+    ),
     id,
     opts,
   );

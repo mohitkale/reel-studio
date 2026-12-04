@@ -25,6 +25,7 @@ import {
 } from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
 import { EXTRA_SETS } from "./compose/schema";
+import { MOVING, transitionInto } from "./transitions";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
@@ -41,6 +42,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
 const ADDON_FILES: Record<string, string> = {
   "media.js": path.resolve("src/series/compose/media.js"),
   "sets.js": path.resolve("src/series/compose/sets.js"),
+  "transitions.js": path.resolve("src/series/compose/transitions.js"),
 };
 
 type Element = NonNullable<
@@ -67,6 +69,13 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
     })
   )
     out.push("sets.js");
+  if (
+    episode.scenes.some((s) => {
+      const t = transitionInto(s);
+      return t && MOVING.has(t.type);
+    })
+  )
+    out.push("transitions.js");
   return out;
 }
 
@@ -420,7 +429,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   );
 
   mkdirSync(path.join(dir, "compositions"), { recursive: true });
-  for (const scene of episode.scenes) {
+  episode.scenes.forEach((scene, i) => {
     const file = path.join(
       dir,
       "compositions",
@@ -432,6 +441,8 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       {
         ...(Object.keys(clips).length ? { clips } : {}),
         ...(episode.episode.rotate ? { rotate: episode.episode.rotate } : {}),
+        prev: episode.scenes[i - 1],
+        next: episode.scenes[i + 1],
       },
     );
     if (generated !== null) writeFileSync(file, generated);
@@ -444,7 +455,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
         ),
       );
     else copyFileSync(path.resolve(input.episodeDir, scene.src!), file);
-  }
+  });
 
   let audio = "";
   if (input.audioPath) {

@@ -101,7 +101,10 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     family: "explainer",
     aspects: ["16:9", "9:16", "1:1"],
     minutes: 2,
-    examples: [{ id: "recipes-demo", thumb: { scene: "s03" } }],
+    examples: [
+      { id: "recipes-demo", thumb: { scene: "s03" } },
+      { id: "transitions-demo", thumb: { scene: "s06" } },
+    ],
     prompt: "series-recipes",
     fields: [title, topic, minutes(2)],
     uses: ["recipe"],

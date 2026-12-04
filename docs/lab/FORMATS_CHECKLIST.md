@@ -192,9 +192,14 @@ directional, but the formats recur across all of them.
       only `"episode": { "rotate": true }` drew mesh, studio, data-grid, ambient, blueprint,
       night, mesh, studio, data-grid and paper (six looks) in the draft frames; text check
       clean; `looks.test.ts`.
-- [ ] **M5.6 Scene transitions** (M). Between scenes: `cut`, `fade` (today), `whip`,
+- [x] **M5.6 Scene transitions** (M). Between scenes: `cut`, `fade` (today), `whip`,
       `wipe`, `zoom-through`, `match` (shared element). Deterministic and seek-safe. Done
       when each renders in a demo and the frame check passes.
+      Evidence (2026-12-04): `examples/series/transitions-demo.json` (one scene per kind);
+      HyperFrames snapshots at seeked times either side of each cut show the hard cut, the
+      blurred whip out and in, the gradient panel covering the wipe, the zoom landing and
+      CACHE gliding from (1100, 620) to its new place; text check clean;
+      `transitions.test.ts` (scenes beside plain fades build byte-identical).
 - [ ] **M5.7 Word-highlight captions** (S). Karaoke-style captions (current word lit,
       bigger, safe-area aware) as an episode option, plus speaker-name prefixes for skits.
       Needs a documented change to the vendored root caption code or an overlay layer.

@@ -52,6 +52,7 @@ import {
   type SeriesAspect,
 } from "@/series/aspect";
 import { explodeRecipes } from "@/series/compose/recipes";
+import { TRANSITIONS } from "@/series/compose/schema";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
@@ -315,6 +316,13 @@ function SfxEditor({
   );
 }
 
+/** A compose scene's way in, as the transition picker shows it. */
+const transitionOf = (compose: Json): string => {
+  const t = compose.transition;
+  if (typeof t === "string") return t;
+  return isObject(t) && typeof t.type === "string" ? t.type : "fade";
+};
+
 function SceneForm({
   scene,
   onChange,
@@ -343,7 +351,7 @@ function SceneForm({
   const mood = scene.mood ?? {};
   return (
     <div className="grid gap-5">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <div className="grid gap-1.5">
           <Label>Id</Label>
           <Input value={scene.id} disabled />
@@ -402,6 +410,32 @@ function SceneForm({
             }
           />
         </div>
+        {scene.format === "compose" && isObject(scene.compose) && (
+          <div className="grid gap-1.5">
+            <Label htmlFor="scene-transition">Way in</Label>
+            <NativeSelect
+              id="scene-transition"
+              value={transitionOf(scene.compose)}
+              onChange={(e) => {
+                const { transition: _old, ...rest } = scene.compose as Json;
+                void _old;
+                onChange({
+                  ...scene,
+                  compose:
+                    e.target.value === "fade"
+                      ? rest
+                      : { ...rest, transition: e.target.value },
+                });
+              }}
+            >
+              {TRANSITIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-2">

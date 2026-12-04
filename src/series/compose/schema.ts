@@ -196,6 +196,15 @@ export const STICK_SETS = [
   "street",
   "stage",
 ] as const;
+/** Ways into a compose scene (transitions.js runs all but fade and cut). */
+export const TRANSITIONS = [
+  "fade",
+  "cut",
+  "whip",
+  "wipe",
+  "zoom-through",
+  "match",
+] as const;
 /** Backdrops from sets.js (loaded only by episodes that use one): see `set`. */
 export const EXTRA_SETS = [
   "paper",
@@ -3256,6 +3265,25 @@ export const composeSchema = z.object({
   elements: z.array(elementSchema).max(40).default([]),
   fadeIn: z.number().min(0).max(3).optional(),
   fadeOut: z.number().min(0).max(3).optional(),
+  /**
+   * The way into this scene from the one before: "fade" (through black, the default), "cut",
+   * "whip" (a fast blurred slide), "wipe" (a colour panel sweeps across; `color`),
+   * "zoom-through" (the camera flies through into this scene) or "match" (a shared element,
+   * the same type and text in both scenes or `from`/`to` element indexes, glides from its old
+   * place to its new one). `dur` is the seconds each side of the cut takes.
+   */
+  transition: z
+    .union([
+      z.enum(TRANSITIONS),
+      z.object({
+        type: z.enum(TRANSITIONS),
+        dur: z.number().min(0.1).max(2).optional(),
+        color: colorSchema.optional(),
+        from: z.number().int().min(0).optional(),
+        to: z.number().int().min(0).optional(),
+      }),
+    ])
+    .optional(),
   seed: z.number().int().optional(),
 });
 
