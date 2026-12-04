@@ -853,6 +853,13 @@
               : [],
           )
         : [];
+      // The freeze frame and its term cards go on top of everything, above the
+      // screen-layer elements too (a diagram would otherwise cover the card).
+      const fade = document.getElementById(`${c.p}-blk`);
+      if (fade && fade.parentElement)
+        [frz, ...labels.map((l) => l.el)].forEach(
+          (el) => el && fade.parentElement.insertBefore(el, fade),
+        );
 
       const emoteSvg = (kind, r, col) => {
         const x = r * 0.95,
