@@ -196,3 +196,34 @@ it("picks up a round-two prop as a line starts (M7.4)", () => {
     ],
   });
 });
+
+it("adds a meme reaction on the speaker as a line starts (M7.5)", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const compose = { elements: [{ type: "skit", cast: [{ id: "ana" }] }] };
+  const onCompose = vi.fn();
+  const div = render(
+    <SkitLinePickers
+      cast={[{ id: "ana", name: "Ana" }]}
+      line={{ who: "ana" }}
+      n={2}
+      compose={compose}
+      onLine={vi.fn()}
+      onCompose={onCompose}
+    />,
+  );
+  choose(
+    div.querySelector<HTMLSelectElement>(
+      'select[aria-label="Line 2 reaction"]',
+    )!,
+    "big-eyes",
+  );
+  expect(onCompose).toHaveBeenLastCalledWith({
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }],
+        reactions: [{ at: { line: 2 }, type: "big-eyes", who: "ana" }],
+      },
+    ],
+  });
+});

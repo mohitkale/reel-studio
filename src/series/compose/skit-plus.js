@@ -237,6 +237,21 @@
     d.labels = (e.labels || []).map((l) => Object.assign({}, l));
     d.do = (e.do || []).slice();
     d.props = (e.props || []).slice();
+    // a record scratch is a freeze card (the rig holds, the picture greys) beside its character
+    (e.reactions || []).forEach((q) => {
+      if (q.type !== "record-scratch") return;
+      const i = (e.cast || []).findIndex((m) => m.id === q.who);
+      const x0 = i >= 0 ? spotX(e.cast[i].at, 300 + i * 400) : 960;
+      q.__lab = d.labels.length;
+      d.labels.push({
+        at: q.at,
+        term: q.text || "Yep, that's me.",
+        kicker: "* RECORD SCRATCH *",
+        dur: q.dur || 2.2,
+        x: x0 < 960 ? Math.min(x0 + 170, 1060) : Math.max(60, x0 - 170 - 830),
+        y: 90,
+      });
+    });
     return d;
   };
 
@@ -478,6 +493,43 @@
         return { f: best, k: kIn * kOut, s: t - best.t };
       };
 
+      // ---------- meme reactions: their windows; a shake is the camera's own ----------
+      const RX = {
+        "big-eyes": 1.4,
+        sweat: 1.6,
+        "record-scratch": 2.2,
+        shake: 0.6,
+        "speed-lines": 1.2,
+      };
+      const reactions = (e.reactions || []).map((q) => {
+        const t0 = c.T(q.at, 0);
+        const P0 = q.who != null ? byId(q.who) : null;
+        return { q, t0, t1: t0 + (q.dur || RX[q.type]), P0 };
+      });
+      reactions.forEach((x) => {
+        if (x.q.type === "shake")
+          for (let s = x.t0; s < x.t1 - 0.05; s += 0.2) c.shake(+s.toFixed(3));
+        // big eyes go with a shocked face, sweat with a worried one
+        const face = { "big-eyes": "shocked", sweat: "worried" }[x.q.type];
+        if (face && x.P0) {
+          cue(x.t0, x.P0.id, { expression: face });
+          const before = d.do
+            .filter(
+              (q) =>
+                q.who === x.P0.id &&
+                q.expression &&
+                c.T(q.at, 0) < x.t0 - 0.001,
+            )
+            .sort((a, b) => c.T(a.at, 0) - c.T(b.at, 0))
+            .pop();
+          cue(x.t1, x.P0.id, {
+            expression: before
+              ? before.expression
+              : x.P0.spec.expression || "neutral",
+          });
+        }
+      });
+
       const draw = base.setup(node, d, c);
 
       // ---------- what the rig cannot draw: overlays and the arm reaches ----------
@@ -518,6 +570,136 @@
             `<path d="M0 -46 L11 -14 L44 -14 L17 6 L28 40 L0 19 L-28 40 L-17 6 L-44 -14 L-11 -14 Z" fill="#ffc857" stroke="#0d1018" stroke-width="4"/>`,
           );
       });
+      const world = document.getElementById(`${c.p}-world`);
+      const fade = document.getElementById(`${c.p}-blk`);
+      reactions.forEach((x) => {
+        const k = x.q.type;
+        if (k === "big-eyes")
+          x.el = add(
+            svg,
+            `<g data-eyes><circle cx="-0.36" cy="-0.06" r="0.4" fill="#fff" stroke="#0d1018" stroke-width="0.07"/><circle cx="0.36" cy="-0.06" r="0.4" fill="#fff" stroke="#0d1018" stroke-width="0.07"/>
+              <circle data-pu cx="-0.3" cy="-0.02" r="0.13" fill="#0d1018"/><circle data-pu cx="0.42" cy="-0.02" r="0.13" fill="#0d1018"/>
+              <circle cx="-0.26" cy="-0.08" r="0.04" fill="#fff"/><circle cx="0.46" cy="-0.08" r="0.04" fill="#fff"/></g>`,
+          );
+        if (k === "sweat")
+          x.el = add(
+            svg,
+            `<path d="M0 -0.5 C 0.08 -0.3 0.3 -0.02 0.3 0.16 A 0.3 0.3 0 0 1 -0.3 0.16 C -0.3 -0.02 -0.08 -0.3 0 -0.5 Z" fill="#7fd3ff" stroke="#0d1018" stroke-width="0.05"/><path d="M-0.12 0.06 q0 0.12 0.1 0.18" fill="none" stroke="#fff" stroke-width="0.05" stroke-linecap="round"/>`,
+          );
+        if (k === "speed-lines") {
+          let s = 7;
+          const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+          let path = "";
+          for (let n = 0; n < 44; n++) {
+            const a = (n / 44) * Math.PI * 2 + rnd() * 0.08;
+            const r0 = 330 + rnd() * 180,
+              w = 6 + rnd() * 10;
+            const ca = Math.cos(a),
+              sa = Math.sin(a);
+            path += `M${f1(ca * r0 - sa * w)} ${f1(sa * r0 + ca * w)} L${f1(ca * 1600)} ${f1(sa * 1600)} L${f1(ca * r0 + sa * w)} ${f1(sa * r0 - ca * w)} Z `;
+          }
+          x.el = add(svg, `<path d="${path}" fill="#f2f3f7" opacity="0.9"/>`);
+        }
+        if (k === "record-scratch" && fade && fade.parentElement) {
+          // the arrow sits with the freeze card, on top of the greyed picture
+          const a = document.createElement("div");
+          a.style.cssText =
+            "position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;opacity:0";
+          a.innerHTML = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="overflow:visible"><path data-ar fill="none" stroke="#ffc857" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          fade.parentElement.insertBefore(a, fade);
+          x.el = a;
+        }
+        if (x.el && k !== "record-scratch") x.el.setAttribute("opacity", "0");
+      });
+      // a character's head in frame pixels (centre and radius)
+      const headAt = (P0) => {
+        const R = rig[P0.i];
+        if (!R || !R.n || !R.head) return null;
+        const F = frameOf(R);
+        const hd = nums(R.head.getAttribute("transform"));
+        return {
+          x: F.x + F.a * (hd[0] || 0),
+          y: F.y + F.b * (hd[1] || 0),
+          r: P0.S.head * Math.abs(F.b),
+          dir: Math.sign(F.a) || 1,
+        };
+      };
+      const drawReactions = (t) => {
+        let zoom = 1,
+          zx = 960,
+          zy = 540;
+        reactions.forEach((x) => {
+          const k = x.q.type;
+          const on = t >= x.t0 && t < x.t1;
+          const kk = on
+            ? win(t, x.t0, x.t1, k === "big-eyes" ? 0.12 : 0.3, 0.25)
+            : 0;
+          const H = x.P0 ? headAt(x.P0) : null;
+          const zIn = { "big-eyes": 2.2, sweat: 1.7, "speed-lines": 1.15 }[k];
+          if (zIn && kk > 0) {
+            zoom = 1 + (zIn - 1) * kk;
+            zx = H ? H.x : 960;
+            zy = H ? H.y + (k === "speed-lines" ? 0 : H.r * 0.4) : 540;
+          }
+          if (!x.el) return;
+          if (k === "record-scratch") {
+            const lab = d.labels[x.q.__lab];
+            const frz = rigT(t) !== t;
+            x.el.style.opacity = on && frz ? "1" : "0";
+            if (on && H && lab) {
+              const cx = lab.x < H.x ? lab.x + 800 : lab.x + 30;
+              const cy = lab.y + 210;
+              const ex = H.x - (H.x > cx ? 1 : -1) * H.r * 1.4,
+                ey = H.y - H.r * 0.6;
+              const mx = (cx + ex) / 2,
+                my = Math.min(cy, ey) - 60;
+              const ang = Math.atan2(ey - my, ex - mx);
+              const hx = (s) => f1(ex - 34 * Math.cos(ang + s)),
+                hy = (s) => f1(ey - 34 * Math.sin(ang + s));
+              x.el
+                .querySelector("[data-ar]")
+                .setAttribute(
+                  "d",
+                  `M${f1(cx)} ${f1(cy)} Q${f1(mx)} ${f1(my)} ${f1(ex)} ${f1(ey)} M${hx(0.5)} ${hy(0.5)} L${f1(ex)} ${f1(ey)} L${hx(-0.5)} ${hy(-0.5)}`,
+                );
+            }
+            return;
+          }
+          if (kk <= 0 || (x.P0 && !H)) return x.el.setAttribute("opacity", "0");
+          x.el.setAttribute("opacity", kk.toFixed(3));
+          if (k === "big-eyes") {
+            const s = H.r * (0.7 + 0.3 * ease(clamp((t - x.t0) / 0.18)));
+            const fx = H.dir > 0 ? H.r * 0.2 : -H.r * 0.2;
+            x.el.setAttribute(
+              "transform",
+              `translate(${f1(H.x + fx)} ${f1(H.y)}) scale(${f1(s * H.dir)} ${f1(s)})`,
+            );
+            const j = Math.sin(t * 40) * 0.015;
+            x.el
+              .querySelectorAll("[data-pu]")
+              .forEach((p) =>
+                p.setAttribute("transform", `translate(${j.toFixed(3)} 0)`),
+              );
+          } else if (k === "sweat") {
+            const s = H.r * 1.05;
+            const slide = clamp((t - x.t0 - 0.2) / (x.t1 - x.t0 - 0.2));
+            x.el.setAttribute(
+              "transform",
+              `translate(${f1(H.x - H.dir * H.r * 0.95)} ${f1(H.y - H.r * 0.6 + slide * H.r * 0.9)}) scale(${f1(s)})`,
+            );
+          } else if (k === "speed-lines") {
+            const spin = (t - x.t0) * 0.6;
+            x.el.setAttribute(
+              "transform",
+              `translate(${f1(H ? H.x : 960)} ${f1(H ? H.y : 540)}) rotate(${f1(spin * 57.3 * (Math.floor(t * 12) % 2 ? 1 : -1) * 0.02)}) scale(${(1 + 0.04 * Math.sin(t * 30)).toFixed(3)})`,
+            );
+          }
+        });
+        // the punch-in: the head stays put while the world grows around it
+        if (world && zoom > 1.0005)
+          world.style.transform += ` translate(${f1(zx)}px,${f1(zy)}px) scale(${zoom.toFixed(4)}) translate(${f1(-zx)}px,${f1(-zy)}px)`;
+      };
+
       // per character: the parts the reaches redraw
       const rig = chars.map((ch, i) => {
         const n = node.querySelector(`[data-char="${i}"]`);
@@ -667,6 +849,7 @@
       return (t) => {
         draw(t);
         drawProps2(t);
+        drawReactions(t);
         const tr = rigT(t);
         actions.forEach((act) => {
           const { A, B, kind } = act;
@@ -831,6 +1014,7 @@
   // for the planner and tests: the vocabulary the add-on understands
   window.SKIT_PLUS = {
     actions: Object.keys(ACT),
+    reactions: ["big-eyes", "sweat", "record-scratch", "shake", "speed-lines"],
     props: Object.keys(PROPS2),
     sets: Object.keys(SETS2),
   };

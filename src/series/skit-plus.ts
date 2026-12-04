@@ -30,6 +30,7 @@ export function skitUsesPlus(skit: Skit): boolean {
   return (
     (skit.labels ?? []).some((l) => l.pause !== undefined) ||
     (skit.actions?.length ?? 0) > 0 ||
+    (skit.reactions?.length ?? 0) > 0 ||
     (skit.props ?? []).some((p) => NEW_PROPS.has(p.kind)) ||
     held.some((k) => k !== undefined && NEW_HELD.has(k))
   );

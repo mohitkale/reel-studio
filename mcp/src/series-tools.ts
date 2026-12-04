@@ -751,7 +751,7 @@ ${cast ? `Cast wanted: ${cast}\n` : ""}
 How:
 1. Read reel://series/stickman-example (a finished skit) and the "Stickman skits" part of reel://series/guide.
 2. Call plan_series_episode with an outline ("# Title · 2:00" and what it covers) and either cast (2 to 4 characters: id, name, style, color "#rrggbb", voice { voiceId, speed }, notes for their personality) or from "stickman-pilot" to reuse Ana and Bob. Reply to the script prompt with dialogue: every line has "who".
-3. The rough cut already shows the cast talking on a set. For each scene, get its prompt (id + sceneId) and reply with the scene JSON: a stickman set, one "skit" element, explainer elements where someone explains, "do" cues and at most one freeze-and-label (a label's "pause": 2 stops the voice after its line so the card can be read).
+3. The rough cut already shows the cast talking on a set. For each scene, get its prompt (id + sceneId) and reply with the scene JSON: a stickman set, one "skit" element, explainer elements where someone explains, "do" cues and at most one freeze-and-label (a label's "pause": 2 stops the voice after its line so the card can be read), and a meme reaction ("reactions") on a punchline at most.
 4. save_series_episode with checkOnly validates any edit. preview_series_episode with a sceneId shows that scene's frames in seconds (wait=true for the voiced timing), so check poses, props and labels there before rendering.
 5. render_series_episode returns a jobId at once, then its progress and the contact sheet to review.
 

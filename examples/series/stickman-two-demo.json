@@ -99,7 +99,10 @@
                 },
                 "who": "ana",
                 "pose": "point",
-                "target": [960, 960]
+                "target": [
+                  960,
+                  960
+                ]
               },
               {
                 "at": {
@@ -179,7 +182,10 @@
                 },
                 "who": "ana",
                 "pose": "point",
-                "target": [900, 300]
+                "target": [
+                  900,
+                  300
+                ]
               },
               {
                 "at": {
@@ -695,7 +701,119 @@
                 "who": "bob",
                 "hold": "rocket",
                 "pose": "point",
-                "target": [1730, 300]
+                "target": [
+                  1730,
+                  300
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "reactions",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.0,
+      "mood": {
+        "level": 2,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "So who deployed on a Friday?"
+        },
+        {
+          "who": "bob",
+          "text": "Me. It was me."
+        },
+        {
+          "who": "ana",
+          "text": "Production is down."
+        },
+        {
+          "who": "bob",
+          "text": "Okay. Okay. Very okay."
+        },
+        {
+          "who": "ana",
+          "text": "Then we fix it. Fast."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "type": "scratch"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": "center-left"
+              },
+              {
+                "id": "bob",
+                "at": "center-right"
+              }
+            ],
+            "reactions": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Friday"
+                },
+                "type": "big-eyes",
+                "who": "bob"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "type": "record-scratch",
+                "who": "bob"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "down"
+                },
+                "type": "shake"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "type": "sweat",
+                "who": "bob",
+                "dur": 2
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "Fast"
+                },
+                "type": "speed-lines",
+                "who": "ana"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 4
+                },
+                "who": "ana",
+                "pose": "point",
+                "expression": "angry"
               }
             ]
           }

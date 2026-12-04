@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import {
   SKIT_ACTIONS,
+  SKIT_REACTIONS,
   SKIT_HOLDABLE,
   STICK_HOLDABLE,
   STICK_EXPRESSIONS,
@@ -245,6 +246,7 @@ function skitOf(compose: unknown):
       do?: Cue[];
       labels?: Label[];
       actions?: Action[];
+      reactions?: Action[];
       cast?: Array<{ id?: string }>;
     })
   | null {
@@ -322,6 +324,18 @@ export function SkitLinePickers({
         ...(type && who && partner
           ? [{ at: { line: n }, type, who, with: partner }]
           : []),
+      ],
+    });
+  // a meme reaction on the speaker as the line starts (M7.5)
+  const reaction =
+    who !== undefined
+      ? (skit?.reactions ?? []).find((a) => isLineCue(a as Cue, n, who))
+      : undefined;
+  const setReaction = (type: string) =>
+    setSkit({
+      reactions: [
+        ...(skit?.reactions ?? []).filter((a) => a !== reaction),
+        ...(type && who ? [{ at: { line: n }, type, who }] : []),
       ],
     });
   const setCue = (patch: {
@@ -404,6 +418,19 @@ export function SkitLinePickers({
             {HOLDABLE.map((h) => (
               <option key={h} value={h}>
                 {h}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            className="h-8 w-36 text-xs"
+            aria-label={`Line ${n} reaction`}
+            value={reaction?.type ?? ""}
+            onChange={(e) => setReaction(e.target.value)}
+          >
+            <option value="">Reaction: none</option>
+            {SKIT_REACTIONS.map((a) => (
+              <option key={a} value={a}>
+                {a}
               </option>
             ))}
           </NativeSelect>

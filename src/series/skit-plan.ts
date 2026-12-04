@@ -9,6 +9,7 @@ import {
   composeSchema,
   SKIT_ACTIONS,
   SKIT_HOLDABLE,
+  SKIT_REACTIONS,
   SKIT_PROPS,
   SKIT_SETS,
   STICK_EXPRESSIONS,
@@ -63,6 +64,7 @@ export function skitVocabulary(): string {
     `- sets (set.type): ${[...STICK_SETS, ...SKIT_SETS].join(", ")}`,
     `- look: auto (whoever talks; the default), viewer, left, right, or a cast id`,
     `- two-character actions ("actions": [{ "at", "type", "who", "with" }]): ${SKIT_ACTIONS.join(", ")} (hand-over takes "item"; push can "fall"; they last "until" or "dur")`,
+    `- meme reactions ("reactions": [{ "at", "type", "who" }]): ${SKIT_REACTIONS.join(", ")} (record-scratch takes "text"; each lasts "dur")`,
     `- comic sound effects: boing, thud, scratch (a freeze), slip, alarm, error`,
   ].join("\n");
 }
@@ -291,6 +293,7 @@ THE SKIT
 - Automatic: the speaker's mouth moves on their lines, their name tag lights up, everyone blinks and breathes, and listeners turn to the speaker. Do not cue those.
 - "do" cues change a character on a beat: { "at": { "line": 1, "word": "down" }, "who": "bob", "pose": "facepalm", "expression": "sad" }. Also "look", "move" (walk to a spot; with "pose": "run" they run), "hold", "say" (a short bubble, with "dur"), and "target": [x, y] for "point" (aim at a diagram box or a prop). One or two cues per line is plenty; the pose lasts until the next cue.
 - Two characters together: "actions": [{ "at": <the word>, "type": "handshake", "who": "bob", "with": "ana" }]. They step together and do it by themselves: hand-over ("item": "laptop"), high-five, handshake, push ("fall": true), hug, call (split view, both keep their places) or table (both sit at one table). Use them where the script has a greeting, a gift, a win, a fight or a phone call.
+- A punchline can get a meme reaction: "reactions": [{ "at": <the word>, "type": "big-eyes", "who": "bob" }]: big-eyes (a punch-in on a shocked face), sweat (a slow push-in, a big drop), record-scratch (a freeze with "Yep, that's me." or your "text", put a "scratch" sound on it), shake or speed-lines. One or two per scene at most.
 - Entrances and exits: a cast member's "enter": { "at", "from": "left" | "right" | "top" } and "exit": { "at", "to", "run" }.
 - "props": things on the floor with effects on beats: { "kind": "server", "x": 1500, "fx": [{ "at": ..., "type": "smoke" }] }; "front": true draws a desk in front of whoever sits behind it.
 - Freeze and label, at most one per scene: "labels": [{ "at": <the word>, "until": <the next line>, "term": "LOAD BALANCER", "text": "one plain sentence" }], with a "scratch" sound on it. To let the viewer read a longer card, give it "pause": 2 (seconds) instead of "until": the voice stops after that line and the freeze holds until it goes on.

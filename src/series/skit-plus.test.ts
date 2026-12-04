@@ -315,3 +315,78 @@ describe("more sets and props (M7.4)", () => {
     expect(setFromBrief("Ana at her desk")).toBe("office");
   });
 });
+
+describe("meme reactions (M7.5)", () => {
+  const addon = () => {
+    const win: Record<string, unknown> = {
+      COMPOSE_ELEMENTS: { skit: { css: () => "", markup: () => "" } },
+    };
+    new Function(
+      "window",
+      readFileSync("src/series/compose/skit-plus.js", "utf8"),
+    )(win);
+    return win as { SKIT_PLUS: { reactions: string[] } };
+  };
+
+  it("draws exactly the reactions the schema allows", async () => {
+    const { SKIT_REACTIONS } = await import("./compose/schema");
+    expect([...addon().SKIT_PLUS.reactions].sort()).toEqual(
+      [...SKIT_REACTIONS].sort(),
+    );
+  });
+
+  it("loads the add-on for a reaction alone", () => {
+    expect(
+      seriesAddons(
+        skitEpisode({ reactions: [{ at: { line: 0 }, type: "shake" }] }),
+      ),
+    ).toContain("skit-plus.js");
+    expect(() =>
+      skitEpisode({ reactions: [{ at: { line: 0 }, type: "wink" }] }),
+    ).toThrow();
+  });
+
+  it("turns a record scratch into a freeze card beside its character", () => {
+    const win = {
+      COMPOSE_ELEMENTS: {
+        skit: { css: () => "", markup: (d: unknown) => JSON.stringify(d) },
+      },
+    } as Record<string, unknown>;
+    new Function(
+      "window",
+      readFileSync("src/series/compose/skit-plus.js", "utf8"),
+    )(win);
+    const skit = (
+      win.COMPOSE_ELEMENTS as Record<
+        string,
+        { markup: (e: object, p: string) => string }
+      >
+    ).skit;
+    const e = {
+      cast: [
+        { id: "ana", at: "left" },
+        { id: "bob", at: "right" },
+      ],
+      reactions: [{ at: { line: 1 }, type: "record-scratch", who: "bob" }],
+    };
+    const d = JSON.parse(skit.markup(e, "P")) as {
+      labels: Array<{ term: string; dur: number; x: number }>;
+    };
+    expect(d.labels).toHaveLength(1);
+    expect(d.labels[0]).toMatchObject({ term: "Yep, that's me.", dur: 2.2 });
+    // bob stands right, so the card sits to his left
+    expect(d.labels[0]!.x).toBeLessThan(960);
+  });
+
+  it("has a demo of every reaction", async () => {
+    const { SKIT_REACTIONS } = await import("./compose/schema");
+    const used = new Set(
+      demo.scenes.flatMap((s) =>
+        (s.compose?.elements ?? []).flatMap((e) =>
+          e.type === "skit" ? (e.reactions ?? []).map((a) => a.type) : [],
+        ),
+      ),
+    );
+    for (const a of SKIT_REACTIONS) expect(used, a).toContain(a);
+  });
+});

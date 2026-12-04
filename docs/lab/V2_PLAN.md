@@ -638,3 +638,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   after it.
 - 2026-12-05, M7.4 sets and props: six stickman sets and seven props with door, drive,
   launch and money-rain effects, in the skit add-on.
+- 2026-12-05, M7.5 meme reactions: big-eyes, sweat, record-scratch, shake and speed-lines
+  on a skit, with a dashboard Reaction picker.

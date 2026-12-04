@@ -1204,6 +1204,14 @@ or beside the characters.
   for the quick ones, the rest of the scene for a call or a table); `x` is where
   they meet (default halfway). Put a `pop` on a high-five and a `thud` on a push.
   On the dashboard, a skit line's **Action** picker adds one as the line starts.
+- `reactions`: **meme reactions.** Each has `at`, `type`, `who` (optional) and
+  `dur`: `big-eyes` (the camera punches in on `who`'s face, which goes shocked
+  with huge eyes; 1.4 s), `sweat` (a slow push-in and a big drop of sweat; 1.6 s),
+  `record-scratch` (the picture freezes and greys, a card says `text`, default
+  "Yep, that's me.", with an arrow at `who`; 2.2 s; put a `scratch` sound on it),
+  `shake` (the camera shakes; 0.6 s) and `speed-lines` (lines rush in around
+  `who`, or the middle; 1.2 s). On the dashboard, a skit line's **Reaction**
+  picker adds one on its speaker as the line starts.
 - `tags: false` hides the name tags; `seats: false` hides the stool a sitting
   character gets.
 

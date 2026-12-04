@@ -233,6 +233,14 @@ export const SKIT_ACTIONS = [
   "call",
   "table",
 ] as const;
+/** Meme reactions of a skit (skit-plus.js, M7.5). */
+export const SKIT_REACTIONS = [
+  "big-eyes",
+  "sweat",
+  "record-scratch",
+  "shake",
+  "speed-lines",
+] as const;
 /** Ways into a compose scene (transitions.js runs all but fade and cut). */
 export const TRANSITIONS = [
   "fade",
@@ -4126,6 +4134,25 @@ export const elementSchema = z.discriminatedUnion("type", [
           }),
       )
       .max(12)
+      .optional(),
+    /**
+     * Meme reactions (M7.5), each on `at` for `dur` seconds: "big-eyes" (the camera punches in
+     * on `who`'s face and the eyes go huge), "sweat" (a slow push-in and a big drop of sweat),
+     * "record-scratch" (the picture freezes and a card says `text`, default "Yep, that's me.",
+     * with an arrow at `who`), "shake" (the camera shakes) or "speed-lines" (lines rush in
+     * around `who`, or the middle without one).
+     */
+    reactions: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          type: z.enum(SKIT_REACTIONS),
+          who: castRef.optional(),
+          dur: z.number().min(0.3).max(6).optional(),
+          text: z.string().min(1).max(40).optional(),
+        }),
+      )
+      .max(8)
       .optional(),
   }),
   recipeSchema,

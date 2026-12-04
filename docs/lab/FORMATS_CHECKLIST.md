@@ -360,8 +360,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       them. `stickman-two-demo` s05 (five sets through `set.then`) and s06 (every prop, held
       props, door, drive, launch, money rain) drafted at 9 moments; text check clean;
       `skit-plus.test.ts` checks the vocabulary, class names, loading and the demo.
-- [ ] **M7.5 Meme reactions**: big-eyes zoom, sweat drop close-up, record-scratch freeze
+- [x] **M7.5 Meme reactions**: big-eyes zoom, sweat drop close-up, record-scratch freeze
       with "yep, that's me", screen shake, speed lines.
+      Evidence (2026-12-05): a skit's `reactions` (`big-eyes`, `sweat`, `record-scratch`,
+      `shake`, `speed-lines`) in the skit add-on: a punch-in on the face composed onto the
+      camera, huge eyes or a big sweat drop, a greyed freeze card with an arrow at the
+      character, camera shakes, rushing lines. Dashboard: a skit line's **Reaction** picker;
+      planner vocabulary and rules and the `series-stickman` prompt know them.
+      `stickman-two-demo` s07 drafted at 11 moments; text check clean; `skit-plus.test.ts`
+      checks the vocabulary, loading, the record-scratch card and the demo.
 - [ ] **M7.6 Phoneme lip sync** from the voice (Kokoro phonemes and timings) instead of
       letters.
 - [ ] **M7.7 Cast library**: characters saved once (style, colour, voice, notes) and reused
