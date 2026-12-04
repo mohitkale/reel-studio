@@ -568,3 +568,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M5.6 transitions: `compose.transition` (fade, cut, whip, wipe, zoom-through,
   match). Each side of a cut plays its half from a hidden `transition` element run by
   `transitions.js` (loaded only when used). Dashboard: a compose scene's Way in.
+
+- 2026-12-04, M5.7 captions: `episode.captions` (`style` line or karaoke, `speakers`,
+  `color`) drawn by an overlay after root.js, so episodes without it build as before.
+  Dashboard: Episode, Captions.

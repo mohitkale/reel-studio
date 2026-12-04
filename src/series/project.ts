@@ -186,6 +186,7 @@ export function episodeConfig(episode: SeriesEpisode["episode"]) {
     hud: episode.hud,
     ...(episode.letterbox ? { letterbox: true } : {}),
     ...(episode.glows ? { glows: episode.glows } : {}),
+    ...(episode.captions ? { captions: episode.captions } : {}),
   };
 }
 
@@ -331,10 +332,19 @@ export function seriesFxLayer(cfg: ReturnType<typeof episodeConfig>): string {
         <div id="cap-wrap"><div id="cap"></div></div>`;
 }
 
-/** The series root timeline (captions, mark, HUD, glows), inlined into a page. */
-export function seriesRootScript(): string {
-  return readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8");
+/**
+ * The series root timeline (captions, mark, HUD, glows), inlined into a page;
+ * with a caption style (`episode.captions`), the overlay that draws it after.
+ */
+export function seriesRootScript(
+  cfg?: Pick<ReturnType<typeof episodeConfig>, "captions">,
+): string {
+  const root = readFileSync(path.join(KIT_DIR, "js", "root.js"), "utf8");
+  return cfg?.captions ? root + readFileSync(CAPTIONS_FILE, "utf8") : root;
 }
+
+/** The caption styles overlay (karaoke words, speaker names). */
+const CAPTIONS_FILE = path.resolve("src/series/compose/captions.js");
 
 export interface SeriesProjectInput {
   episode: SeriesEpisode;
@@ -487,7 +497,7 @@ ${mounts}
       </div>
 ${scale !== 1 ? "      </div>\n" : ""}${audio}    </div>
     <script>
-${seriesRootScript()}
+${seriesRootScript(cfg)}
     </script>
   </body>
 </html>

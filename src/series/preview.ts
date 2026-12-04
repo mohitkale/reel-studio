@@ -262,7 +262,7 @@ ${sceneMarkup(scene, aspect, input.media, episode)}
       </div>
     </div>
     <script>
-${seriesRootScript()}
+${seriesRootScript(cfg)}
     </script>
     <script>
       (function () {

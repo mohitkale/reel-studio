@@ -200,9 +200,14 @@ directional, but the formats recur across all of them.
       blurred whip out and in, the gradient panel covering the wipe, the zoom landing and
       CACHE gliding from (1100, 620) to its new place; text check clean;
       `transitions.test.ts` (scenes beside plain fades build byte-identical).
-- [ ] **M5.7 Word-highlight captions** (S). Karaoke-style captions (current word lit,
+- [x] **M5.7 Word-highlight captions** (S). Karaoke-style captions (current word lit,
       bigger, safe-area aware) as an episode option, plus speaker-name prefixes for skits.
       Needs a documented change to the vendored root caption code or an overlay layer.
+      Evidence (2026-12-04): an overlay (`captions.js`, inlined after root.js only when
+      `episode.captions` is set; root.js unchanged). Three stickman-pilot scenes with
+      `{ "style": "karaoke", "speakers": true }`: draft frames in 16:9 and 9:16 show the
+      speaker's name in their colour, the spoken word lit and the rest dimmer, inside the
+      caption band; text check clean; `captions.test.ts`.
 - [ ] **M5.8 Generalise the one-off props** (M). Replace the need for new one-off elements
       with `prop` (icon or drawing + label + states + motion), `place` (room/building with
       named spots and lit windows), `device` (phone, laptop, TV with any content inside)

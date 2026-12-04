@@ -316,6 +316,13 @@ function SfxEditor({
   );
 }
 
+/** An episode's caption style, as the captions picker shows it. */
+const captionsOf = (captions: unknown): string => {
+  if (!isObject(captions)) return "line";
+  const style = captions.style === "karaoke" ? "karaoke" : "line";
+  return captions.speakers ? `${style}+names` : style;
+};
+
 /** A compose scene's way in, as the transition picker shows it. */
 const transitionOf = (compose: Json): string => {
   const t = compose.transition;
@@ -980,7 +987,7 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
-      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px_200px_180px]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px_170px_170px_210px]">
         <div className="grid gap-1.5">
           <Label htmlFor="ep-mark">Series mark (top left)</Label>
           <Input
@@ -1038,6 +1045,34 @@ function EpisodeTab({
           >
             <option value="written">As each scene says</option>
             <option value="rotate">Vary per scene</option>
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-captions">Captions</Label>
+          <NativeSelect
+            id="ep-captions"
+            value={captionsOf(ep.captions)}
+            onChange={(e) => {
+              const [style, names] = e.target.value.split("+");
+              const rest = isObject(ep.captions) ? ep.captions : {};
+              setEp({
+                captions:
+                  style === "line" && !names && !rest.color
+                    ? undefined
+                    : {
+                        ...rest,
+                        style,
+                        ...(names
+                          ? { speakers: true }
+                          : { speakers: undefined }),
+                      },
+              });
+            }}
+          >
+            <option value="line">Lines</option>
+            <option value="karaoke">Word by word</option>
+            <option value="line+names">Lines, speaker names</option>
+            <option value="karaoke+names">Word by word, speaker names</option>
           </NativeSelect>
         </div>
       </div>

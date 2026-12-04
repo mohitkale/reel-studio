@@ -221,6 +221,13 @@ Episode fields:
 - **`episode.mark`** is the small series mark at the top left, shown from
   `markFrom` to `markTo`.
 - **`noCaps`** lists scenes without captions.
+- **`captions`** (optional) sets how captions read: `"style": "karaoke"` lights
+  the word being spoken (in `color`, default `#ffcf57`) and makes it a little
+  bigger, with the words still to come dimmer; `"speakers": true` puts the
+  speaker's name in front of each skit line, in their cast colour. Word times
+  share a phrase's time by characters, as word anchors do. On the dashboard:
+  Episode, **Captions**. Captions stay in the frame's caption band (9:16 and
+  1:1 included).
 - **`hud`** holds up to four counters at the top right, each label up to 28
   characters. Each key is
   `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count

@@ -175,6 +175,21 @@ export const episodeSchema = z
        * blueprint) takes a look from its number (see a scene set's `rotate`).
        */
       rotate: rotateSchema.optional(),
+      /**
+       * How captions read: `style` "line" (the default: the phrase in white) or "karaoke"
+       * (the word being spoken lit in `color` and a little bigger); `speakers` puts the
+       * speaker's name in front of a skit's lines, in their colour.
+       */
+      captions: z
+        .object({
+          style: z.enum(["line", "karaoke"]).optional(),
+          speakers: z.boolean().optional(),
+          color: z
+            .string()
+            .regex(/^#[0-9a-fA-F]{6}$/)
+            .optional(),
+        })
+        .optional(),
       /** Per-scene background glow colours: [colour, colour, opacity]. */
       glows: z
         .record(
