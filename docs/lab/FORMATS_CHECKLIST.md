@@ -172,11 +172,19 @@ directional, but the formats recur across all of them.
       safe-area check included. All 12 recipes in both layouts pass the text check at 9:16
       and 1:1. 16:9 builds of all 28 episode files are byte-identical (980 files). Vertical
       cuts are by relayout (recipes) and reframe (everything else); scene picks are not done.
-- [ ] **M5.4 Media in series** (M). A `media` element: user image, screenshot, logo or short
+- [x] **M5.4 Media in series** (M). A `media` element: user image, screenshot, logo or short
       clip (from the assets library or a path), fit/fill, Ken Burns (pan, zoom), rounded
       frame, caption; video clips muted under the voice. Done when an episode with a
       screenshot, a logo and a clip renders and previews, with media copied into the
       project.
+      Evidence (2026-12-04): a `media` element (`compose/media.js`, loaded only by episodes
+      that use it). A three-scene test episode (a screenshot in a browser frame with a zoom, a
+      logo, a clip with a pan, a screenshot in a phone) rendered at draft quality: every scene
+      shows and the clip plays (frames 0.6 s apart differ). Clips are cut into 30 fps frames at
+      build time (a `<video>` in a scene blanked the earlier scenes in HyperFrames 0.8.110).
+      Editor **Add media** (checked in the app: uploaded a logo and added the element), REST
+      `POST /api/series-episodes/[id]/media`, MCP `add_series_media`; dashboard preview frames
+      show all three kinds. Text check clean.
 - [ ] **M5.5 Backdrop variety** (S). Five more sets (paper, gradient mesh, studio, data
       grid, ambient loop) and a `set.rotate` option that varies tint and glows per scene.
       Done when a 10-scene recipe episode uses at least four looks without hand edits.

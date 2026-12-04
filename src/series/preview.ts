@@ -20,6 +20,7 @@ import { formatComposition } from "./formats";
 import {
   episodeConfig,
   seriesFxLayer,
+  seriesAddons,
   seriesPageHead,
   seriesRootScript,
 } from "./project";
@@ -170,8 +171,12 @@ function sceneConfig(episode: SeriesEpisode, scene: SeriesScene) {
 }
 
 /** The contents of a scene composition's <template>, as the page inlines it. */
-function sceneMarkup(scene: SeriesScene, aspect: SeriesAspect): string {
-  const html = formatComposition(scene, aspect);
+function sceneMarkup(
+  scene: SeriesScene,
+  aspect: SeriesAspect,
+  media: string | undefined,
+): string {
+  const html = formatComposition(scene, aspect, media ? { media } : {});
   if (html === null)
     return `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa0b2;font-size:40px">A custom scene (${scene.id}) shows in the render only</div>`;
   return html.slice(
@@ -195,6 +200,8 @@ export function scenePreviewPage(input: {
   kit: string;
   /** Preview in this frame instead of the episode's own. */
   aspect?: SeriesAspect;
+  /** Where the page finds the episode's media files (default "assets/media/", a project's copies). */
+  media?: string;
 }): string {
   const { episode, timing, kit } = input;
   const aspect = input.aspect ?? episode.episode.aspect ?? "16:9";
@@ -225,7 +232,8 @@ export function scenePreviewPage(input: {
     H: FH,
     kit,
     aspect,
-    timeline: `    <script>window.TIMELINE = ${jsonScript(timeline)};\nwindow.EPISODE = ${jsonScript(cfg)};\n${cast}</script>`,
+    addons: seriesAddons(episode),
+    timeline: `    <script>window.TIMELINE = ${jsonScript(timeline)};\nwindow.EPISODE = ${jsonScript(cfg)};\nwindow.SERIES_PREVIEW = true;\n${cast}</script>`,
   });
   return `<!doctype html>
 <html lang="en">
@@ -240,7 +248,7 @@ ${head}
     <script>window.__timelines = window.__timelines || {};</script>
     <div id="root">
       <div id="bg"><div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div></div>
-${sceneMarkup(scene, aspect)}
+${sceneMarkup(scene, aspect, input.media)}
       <div id="fx">
         ${seriesFxLayer(cfg)}
       </div>

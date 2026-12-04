@@ -4,13 +4,16 @@
  * renders made from it. Renders run as durable `series_episode` production jobs
  * on the worker, through the same path as `npm run series:render`.
  */
+import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import { z } from "zod";
 
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
+import { MEDIA_IMAGE_EXT, MEDIA_VIDEO_EXT } from "@/series/compose/schema";
 import {
   renderSeriesEpisode,
   type SeriesRenderProgress,
@@ -24,6 +27,8 @@ import {
 } from "@/library/repositories/production-jobs";
 import { createProgressWriter } from "@/library/progress-writer";
 import { ProviderError } from "@/providers/voice/types";
+
+const execFileAsync = promisify(execFile);
 
 export const SERIES_EPISODE_ID = /^ep_[a-z0-9]{10}$/;
 const ROOT = () => path.join(process.cwd(), "media", "series");
@@ -572,6 +577,115 @@ export async function setSeriesCover(
   }
   await writeMeta({ ...meta, cover, updatedAt: new Date().toISOString() });
   return getSeriesEpisode(id);
+}
+
+export interface SeriesMediaAdded {
+  /** The path a `media` element's `src` takes (relative to the episode file). */
+  src: string;
+  /** Where the studio serves it. */
+  url: string;
+  kind: "image" | "video";
+}
+
+const MEDIA_MAX = 200 * 1024 * 1024;
+
+/**
+ * Add an image or a short clip to the episode's media/ folder, from bytes or an
+ * asset in the library, for `media` elements to show (as `src`). The file name
+ * is cleaned and made unique.
+ */
+export async function addSeriesMedia(
+  id: string,
+  input: { bytes: Buffer; name: string } | { assetId: string },
+): Promise<SeriesMediaAdded> {
+  const dir = dirOf(id);
+  if (!existsSync(dir)) notFound();
+  let bytes: Buffer;
+  let name: string;
+  if ("assetId" in input) {
+    const { prisma } = await import("@/library/db");
+    const { getAssetStore } = await import("@/library/storage");
+    const asset = await prisma.asset.findUnique({
+      where: { id: input.assetId },
+    });
+    if (!asset) throw new ProviderError("No such asset", 404);
+    bytes = await getAssetStore().get(asset.path);
+    name = asset.name ?? path.basename(asset.path);
+    if (!path.extname(name)) name += path.extname(asset.path);
+  } else {
+    bytes = input.bytes;
+    name = input.name;
+  }
+  const ext = path.extname(name).toLowerCase();
+  const kind = MEDIA_VIDEO_EXT.includes(ext)
+    ? "video"
+    : MEDIA_IMAGE_EXT.includes(ext)
+      ? "image"
+      : null;
+  if (!kind)
+    throw new ProviderError(
+      "Media must be a .jpg, .png, .webp or .gif image, or an .mp4 or .webm clip",
+      400,
+    );
+  if (bytes.length > MEDIA_MAX)
+    throw new ProviderError("The file is larger than 200 MB", 400);
+  const stem =
+    path
+      .basename(name, path.extname(name))
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "media";
+  await fs.mkdir(path.join(dir, "media"), { recursive: true });
+  let file = `${stem}${ext}`;
+  for (let n = 2; existsSync(path.join(dir, "media", file)); n++)
+    file = `${stem}-${n}${ext}`;
+  const target = path.join(dir, "media", file);
+  if (kind === "video") {
+    // A keyframe every second and no audio: the render seeks clips frame by
+    // frame (sparse keyframes freeze them) and plays them muted.
+    const raw = `${target}.upload`;
+    await fs.writeFile(raw, bytes);
+    try {
+      await execFileAsync(
+        "ffmpeg",
+        [
+          "-v",
+          "error",
+          "-y",
+          "-i",
+          raw,
+          "-an",
+          "-c:v",
+          "libx264",
+          "-pix_fmt",
+          "yuv420p",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "20",
+          "-g",
+          "30",
+          "-keyint_min",
+          "30",
+          "-movflags",
+          "+faststart",
+          ...(ext === ".webm" ? ["-f", "mp4"] : []),
+          target,
+        ],
+        { timeout: 300_000 },
+      );
+    } catch (e) {
+      throw new ProviderError(
+        `Could not read the clip: ${(e as Error).message.split(/\r?\n/)[0]}`,
+        400,
+      );
+    } finally {
+      await fs.rm(raw, { force: true });
+    }
+  } else await fs.writeFile(target, bytes);
+  const src = `media/${file}`;
+  return { src, url: seriesMediaUrl(id, src), kind };
 }
 
 /** The episode as it renders: the uploaded cover goes on the thumbnail card (added when missing). */

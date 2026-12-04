@@ -34,6 +34,7 @@ import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesEpisode,
   seriesEpisodeDir,
+  seriesMediaUrl,
   type SeriesIssue,
 } from "@/library/series-episodes";
 import { seriesSynth } from "@/library/series-voice";
@@ -307,6 +308,7 @@ export async function seriesPreviewPage(
     sceneId,
     timing,
     kit: "/api/series-preview/kit",
+    media: seriesMediaUrl(id, ""),
   });
 }
 

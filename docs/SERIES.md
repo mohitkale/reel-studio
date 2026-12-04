@@ -116,15 +116,16 @@ episode from JSON"):
 
 **Claude, over MCP.** The default toolset has these tools:
 
-| Tool                     | What it does                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt               |
-| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                         |
-| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                              |
-| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                 |
-| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId`: its progress, links and contact sheet. `cancel` stops it      |
-| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit                     |
-| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes) |
+| Tool                     | What it does                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                |
+| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                          |
+| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                               |
+| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                  |
+| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses |
+| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId`: its progress, links and contact sheet. `cancel` stops it       |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit                      |
+| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)  |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
@@ -579,6 +580,42 @@ fields only, no coordinates. At build time it becomes ordinary elements
 
 The planner's scene prompt lists the recipes first, and the MCP prompt
 `series-recipes` writes a whole episode in them.
+
+### Media: screenshots, logos, photos and clips
+
+A `media` element shows one of your files in a compose scene:
+
+```json
+{
+  "type": "media",
+  "src": "media/dashboard.png",
+  "x": 360,
+  "y": 200,
+  "w": 1200,
+  "h": 675,
+  "frame": "browser",
+  "move": "zoom-in",
+  "focus": [0.3, 0.4],
+  "caption": "Your home screen"
+}
+```
+
+- **`src`** is a path relative to the episode file: an image (`.jpg`, `.png`, `.webp`,
+  `.gif`) or a clip (`.mp4`, `.webm`). In the studio, **Add media** under a scene's visuals
+  uploads a file into the episode's `media/` folder and adds the element;
+  `add_series_media` does the same over MCP (from a file on this computer or the assets
+  library). The build copies each file into the project (`assets/media/`).
+- **`fit`**: `cover` (fills the box, default) or `contain`. **`frame`**: `rounded`
+  (default), `none`, `browser` (a window bar) or `phone` (a bezel; default box 400 x 820).
+- **`move`** (Ken Burns over the time it shows): `zoom-in` (an image's default),
+  `zoom-out`, `pan-left`, `pan-right`, `pan-up`, `pan-down` or `none` (a clip's default);
+  `amount` (0.02–0.4) and `focus` (where a zoom aims, 0–1 across and down).
+- **Clips** play muted under the voice from when the element appears; `start` skips into
+  the clip. The build cuts each clip into JPEG frames (30 fps, as long as its scene, in
+  `assets/media/frames/`) and the render shows them frame by frame, so seeking is exact; the
+  preview plays the clip itself. Uploaded clips are re-encoded with a keyframe every second.
+- Only episodes with media load the media runtime (`_kit/media.js`), so others build as
+  before.
 
 ### Frames: 16:9, 9:16 and 1:1
 

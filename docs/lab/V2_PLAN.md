@@ -551,3 +551,11 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   appears, then stands; the second character listens; in 9:16 and 1:1 the pointing aims where the
   fitted diagram lands). The recipe form of the pilot's s02 is 0.25 the size of the hand-made
   scene. 1:1 skits stand 18 px higher so name tags stay inside the safe area.
+
+- 2026-12-04, M5.4 media: `media` element for images and clips (fit, frame: rounded, browser,
+  phone; Ken Burns zoom and pan; caption; clip `start`). Files live in the episode's `media/`
+  folder (editor **Add media**, `add_series_media`, `POST .../media`; clips re-encoded with a
+  keyframe a second) and are copied into the project; the render shows clips as 30 fps JPEG
+  frames because a `<video>` in a scene composition made HyperFrames blank earlier scenes.
+  `media.js` loads only for episodes with media, so other projects are unchanged. Fixed in
+  passing: the 9:16/1:1 scene spec did not escape `<`.

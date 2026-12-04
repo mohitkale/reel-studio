@@ -24,6 +24,7 @@ import {
 import { toast } from "sonner";
 
 import {
+  useAddSeriesMedia,
   useCancelSeriesRender,
   useCheckSeriesEpisode,
   useRenderSeriesEpisode,
@@ -319,7 +320,10 @@ function SceneForm({
   onChange,
   cast,
   aspect,
+  episodeId,
 }: {
+  /** The saved episode: media uploads go to its folder. */
+  episodeId: string;
   scene: Scene;
   onChange: (scene: Scene) => void;
   /** The episode's characters: each line can name its speaker. */
@@ -556,6 +560,19 @@ function SceneForm({
             rows={18}
             onChange={(compose) => onChange({ ...scene, compose })}
           />
+          <AddMediaButton
+            episodeId={episodeId}
+            onAdded={(element) => {
+              const compose = isObject(scene.compose) ? scene.compose : {};
+              const elements = Array.isArray(compose.elements)
+                ? compose.elements
+                : [];
+              onChange({
+                ...scene,
+                compose: { ...compose, elements: [...elements, element] },
+              });
+            }}
+          />
           {isObject(scene.compose) &&
             Array.isArray(scene.compose.elements) &&
             scene.compose.elements.some(
@@ -610,7 +627,9 @@ function SceneForm({
 function ScenesTab({
   draft,
   setDraft,
+  episodeId,
 }: {
+  episodeId: string;
   draft: Draft;
   setDraft: (d: Draft) => void;
 }) {
@@ -749,6 +768,7 @@ function ScenesTab({
               scene={scene}
               cast={castOf(draft)}
               aspect={aspectOf(draft)}
+              episodeId={episodeId}
               onChange={(s) =>
                 setScenes(scenes.map((x, j) => (j === index ? s : x)))
               }
@@ -758,6 +778,74 @@ function ScenesTab({
       ) : (
         <p className="text-muted-foreground text-sm">No scenes yet.</p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Upload an image or a short clip into the episode's media/ folder and add a
+ * `media` element showing it (centred, on the scene's first line), to place
+ * and style in the visuals JSON.
+ */
+function AddMediaButton({
+  episodeId,
+  onAdded,
+}: {
+  episodeId: string;
+  onAdded: (element: Record<string, unknown>) => void;
+}) {
+  const add = useAddSeriesMedia(episodeId);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={add.isPending}
+        onClick={() => fileRef.current?.click()}
+      >
+        {add.isPending ? (
+          <Loader2 className="size-3.5 animate-spin" />
+        ) : (
+          <ImagePlus className="size-3.5" />
+        )}
+        Add media
+      </Button>
+      <span className="text-muted-foreground text-xs">
+        An image, screenshot, logo or short clip (muted under the voice).
+      </span>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+        className="hidden"
+        data-testid="add-media-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file)
+            add.mutate(file, {
+              onSuccess: (m) => {
+                onAdded({
+                  type: "media",
+                  src: m.src,
+                  x: 360,
+                  y: 200,
+                  w: 1200,
+                  h: 675,
+                  in: { line: 0 },
+                });
+                toast.success(`Added ${m.src}`, {
+                  description: "Move or style it in the visuals above.",
+                });
+              },
+              onError: (err) =>
+                toast.error("Could not add the media", {
+                  description: (err as Error).message,
+                }),
+            });
+        }}
+      />
     </div>
   );
 }
@@ -1552,7 +1640,7 @@ export function EpisodeWorkspace({
         )}
         <TabsContent value="scenes" className="mt-4">
           {d ? (
-            <ScenesTab draft={d} setDraft={setDraft} />
+            <ScenesTab draft={d} setDraft={setDraft} episodeId={episode.id} />
           ) : (
             <p className="text-muted-foreground text-sm">
               This JSON has no scenes list. Fix it in the JSON tab.

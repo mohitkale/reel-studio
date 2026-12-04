@@ -439,6 +439,40 @@ export function registerSeriesTools(server: McpServer): void {
   );
 
   server.registerTool(
+    "add_series_media",
+    {
+      description:
+        'Add an image (screenshot, logo, photo: .jpg, .png, .webp, .gif) or a short clip (.mp4, .webm) to a series episode\'s media/ folder, from a file on this computer (path) or from the assets library (assetId). Returns `src`: show it in a compose scene with { "type": "media", "src": <src>, "x", "y", "w", "h", "fit": cover|contain, "frame": rounded|none|browser|phone, "move": zoom-in|zoom-out|pan-left|pan-right|pan-up|pan-down|none, "caption", "start" (a clip\'s first second) }. Clips play muted under the voice; the media is copied into the project when it builds.',
+      inputSchema: {
+        id: episodeId,
+        path: z.string().min(1).max(4096).optional(),
+        assetId: z.string().min(1).max(64).optional(),
+      },
+    },
+    guard(async ({ id, path: file, assetId }) => {
+      if (!file === !assetId)
+        throw new Error("Give either the file's path or an assetId.");
+      if (assetId) {
+        const r = await apiPost<{ media: unknown }>(
+          `/api/series-episodes/${encode(id)}/media`,
+          { assetId },
+        );
+        return json(r.media);
+      }
+      const bytes = readFileSync(path.resolve(file!));
+      if (bytes.length > 25 * 1024 * 1024)
+        throw new Error(
+          "Files over 25 MB go through the editor's Add media button or the assets library.",
+        );
+      const r = await apiPost<{ media: unknown }>(
+        `/api/series-episodes/${encode(id)}/media`,
+        { base64: bytes.toString("base64"), name: path.basename(file!) },
+      );
+      return json(r.media);
+    }),
+  );
+
+  server.registerTool(
     "preview_series_episode",
     {
       description:

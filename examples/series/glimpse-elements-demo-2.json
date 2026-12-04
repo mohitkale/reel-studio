@@ -8642,6 +8642,58 @@
           }
         ]
       }
+    },
+    {
+      "id": "s83",
+      "slug": "media",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Your own media fits in too: a screenshot in a browser, a logo, and a short clip."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night" },
+        "elements": [
+          {
+            "type": "media",
+            "src": "media/screenshot.jpg",
+            "x": 160,
+            "y": 200,
+            "w": 900,
+            "h": 506,
+            "frame": "browser",
+            "move": "zoom-in",
+            "caption": "A screenshot",
+            "in": { "line": 0, "word": "screenshot" }
+          },
+          {
+            "type": "media",
+            "src": "media/logo.png",
+            "x": 1240,
+            "y": 160,
+            "w": 240,
+            "h": 240,
+            "fit": "contain",
+            "frame": "none",
+            "move": "none",
+            "caption": "A logo",
+            "in": { "line": 0, "word": "logo" }
+          },
+          {
+            "type": "media",
+            "src": "media/clip.mp4",
+            "x": 1180,
+            "y": 520,
+            "w": 580,
+            "h": 326,
+            "caption": "A clip",
+            "in": { "line": 0, "word": "clip" }
+          }
+        ]
+      }
     }
   ]
 }

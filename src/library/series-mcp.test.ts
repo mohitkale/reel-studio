@@ -79,9 +79,10 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers seven short series tools", () => {
+it("registers eight short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
+    "add_series_media",
     "get_series_episode",
     "list_series_formats",
     "plan_series_episode",
@@ -405,4 +406,30 @@ it("previews a draft without saving it and reports its issues", async () => {
     ok: false,
     issues: [{ path: "scenes.0.id" }],
   });
+});
+
+it("add_series_media uploads a file from this computer or copies a library asset", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(`${tmpdir()}/reel-media-`);
+  writeFileSync(`${dir}/Logo Final.png`, Buffer.from("not really a png"));
+  const media = { src: "media/logo-final.png", url: "/m", kind: "image" };
+  mocks.post.mockResolvedValue({ media });
+  const run = tools().get("add_series_media")!.run;
+  const r = await run({ id: "ep_abcdefghij", path: `${dir}/Logo Final.png` });
+  expect(mocks.post).toHaveBeenCalledWith(
+    "/api/series-episodes/ep_abcdefghij/media",
+    {
+      base64: Buffer.from("not really a png").toString("base64"),
+      name: "Logo Final.png",
+    },
+  );
+  expect(JSON.parse(r.content[0]!.text!)).toEqual(media);
+  await run({ id: "ep_abcdefghij", assetId: "a1" });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/media",
+    { assetId: "a1" },
+  );
+  const bad = await run({ id: "ep_abcdefghij" });
+  expect(bad.isError).toBe(true);
 });

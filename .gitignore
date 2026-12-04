@@ -76,5 +76,6 @@ next-env.d.ts
 *.mov
 *.webm
 !docs/assets/examples/*.mp4
+!examples/series/media/*.mp4
 *.thumbnail.jpg
 *.sheet.jpg

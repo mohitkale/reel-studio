@@ -150,8 +150,9 @@ full-size images decoded from the MP4. After a headline-only update,
 finished video's narration, timing, and media. Chaptered and short native
 exports reuse eligible sections. Structural changes make a new project.
 
-Five series tools are also on by default: `get_series_episode`, `save_series_episode`,
-`plan_series_episode`, `set_series_cover` and `render_series_episode`. They make a whole episode
+Series tools are also on by default: `list_series_formats`, `get_series_episode`,
+`save_series_episode`, `plan_series_episode`, `preview_series_episode`, `set_series_cover`,
+`add_series_media` and `render_series_episode`. They make a whole episode
 (thumbnail card, sting, compose scenes, voice, music, sound effects) from one JSON file; the
 agent reads `reel://series/guide`, `reel://series/schema` and `reel://series/example` first.
 `plan_series_episode` writes one from an outline in steps: the script, then each scene's visuals.

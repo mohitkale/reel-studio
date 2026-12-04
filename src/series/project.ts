@@ -5,6 +5,7 @@
  * This is the series build step, kept byte-for-byte compatible with the
  * hand-made episodes so their scenes render unchanged.
  */
+import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -16,7 +17,12 @@ import {
 import path from "node:path";
 
 import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
-import { formatComposition, reframed } from "./formats";
+import {
+  formatComposition,
+  isVideoSrc,
+  reframed,
+  type ClipFrames,
+} from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
@@ -27,6 +33,91 @@ const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
 );
 /** Frames a scene for a 9:16 or 1:1 episode; only those pages load it. */
 const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
+/**
+ * Add-ons to the compose runtime, each loaded only by episodes that use it (so
+ * every other project stays byte-identical): file name → source.
+ */
+const ADDON_FILES: Record<string, string> = {
+  "media.js": path.resolve("src/series/compose/media.js"),
+};
+
+type Element = NonNullable<
+  SeriesEpisode["scenes"][number]["compose"]
+>["elements"][number];
+const elementsOf = (episode: SeriesEpisode): Element[] =>
+  episode.scenes.flatMap((s) => s.compose?.elements ?? []);
+
+/** The add-ons an episode's pages load (in this order). */
+export function seriesAddons(episode: SeriesEpisode): string[] {
+  const out: string[] = [];
+  if (elementsOf(episode).some((e) => e.type === "media")) out.push("media.js");
+  return out;
+}
+
+/** Frames per second a clip is cut into for the render. */
+const CLIP_FPS = 30;
+
+/**
+ * Every clip a `media` element plays, cut into JPEG frames under
+ * assets/media/frames/<scene>-mv<k>/ (from its `start`, as long as its scene):
+ * the render shows them frame by frame (see media.js).
+ */
+function cutClips(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+  episodeDir: string,
+  dir: string,
+): Record<string, ClipFrames> {
+  const clips: Record<string, ClipFrames> = {};
+  for (const scene of episode.scenes) {
+    const dur = timeline.scenes.find((s) => s.id === scene.id)?.dur;
+    let k = 0;
+    for (const e of scene.compose?.elements ?? []) {
+      if (e.type !== "media" || !isVideoSrc(e.src)) continue;
+      const ref = `${scene.id}-mv${k++}`;
+      if (!dur) continue;
+      const rel = `assets/media/frames/${ref}`;
+      const out = path.join(dir, ...rel.split("/"));
+      mkdirSync(out, { recursive: true });
+      const w = Math.min(
+        1920,
+        Math.round((e.w ?? (e.frame === "phone" ? 400 : 960)) / 2) * 2,
+      );
+      execFileSync(
+        "ffmpeg",
+        [
+          "-v",
+          "error",
+          "-y",
+          "-ss",
+          String(e.start ?? 0),
+          "-i",
+          path.resolve(episodeDir, e.src),
+          "-t",
+          String(dur),
+          "-vf",
+          `fps=${CLIP_FPS},scale=${w}:-2`,
+          "-q:v",
+          "4",
+          path.join(out, "%04d.jpg"),
+        ],
+        { stdio: ["ignore", "ignore", "pipe"] },
+      );
+      const n = readdirSync(out).filter((f) => f.endsWith(".jpg")).length;
+      if (n) clips[ref] = { dir: rel, n, fps: CLIP_FPS };
+    }
+  }
+  return clips;
+}
+
+/** The media files an episode shows (paths relative to the episode file). */
+export function seriesMediaFiles(episode: SeriesEpisode): string[] {
+  return [
+    ...new Set(
+      elementsOf(episode).flatMap((e) => (e.type === "media" ? [e.src] : [])),
+    ),
+  ];
+}
 
 const KIT_TYPES: Record<string, string> = {
   js: "text/javascript; charset=utf-8",
@@ -46,6 +137,7 @@ export function seriesKitFile(
   if (!type) return null;
   if (rel === "gsap.min.js") return { body: readFileSync(GSAP_FILE), type };
   if (rel === "aspect.js") return { body: readFileSync(ASPECT_FILE), type };
+  if (ADDON_FILES[rel]) return { body: readFileSync(ADDON_FILES[rel]), type };
   if (rel === "compose.js")
     return {
       body: Buffer.from(
@@ -103,6 +195,8 @@ export function seriesPageHead(input: {
   timeline?: string;
   /** A 9:16 or 1:1 episode: the framing script and the frame's furniture. */
   aspect?: SeriesAspect;
+  /** Runtime add-ons the episode uses (`seriesAddons`). */
+  addons?: string[];
 }): string {
   const { W, H } = input;
   const kit = input.kit ?? "_kit";
@@ -118,7 +212,12 @@ ${timeline}
     <script src="${kit}/js/glimpse.js"></script>
     <script src="${kit}/js/series.js"></script>
     <script src="${kit}/compose.js"></script>
-${aspectScript(input.aspect, kit)}    <style>
+${aspectScript(input.aspect, kit)}${(input.addons ?? [])
+    .map(
+      (a) => `    <script src="${kit}/${a}"></script>
+`,
+    )
+    .join("")}    <style>
       ${font("Bebas Neue", "bebas-neue.woff2", "woff2", "font-weight: 400;")}
       ${font("Caveat", "caveat.woff2", "woff2", "font-weight: 700;")}
       ${font("Archivo Black", "archivo-black-latin-400-normal.woff2", "woff2", "font-weight: 400;")}
@@ -282,6 +381,19 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   copyFileSync(GSAP_FILE, path.join(dir, "_kit", "gsap.min.js"));
   if (aspect !== "16:9")
     copyFileSync(ASPECT_FILE, path.join(dir, "_kit", "aspect.js"));
+  const addons = seriesAddons(episode);
+  for (const a of addons)
+    copyFileSync(ADDON_FILES[a]!, path.join(dir, "_kit", a));
+  // the files media elements show, copied in under assets/media/<their path>
+  for (const src of seriesMediaFiles(episode)) {
+    const from = path.resolve(input.episodeDir, src);
+    if (!existsSync(from))
+      throw new Error(`Media file not found: ${src} (looked in ${from})`);
+    const to = path.join(dir, "assets", "media", ...src.split("/"));
+    mkdirSync(path.dirname(to), { recursive: true });
+    copyFileSync(from, to);
+  }
+  const clips = cutClips(episode, timeline, input.episodeDir, dir);
   writeFileSync(
     path.join(dir, "_kit", "compose.js"),
     COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
@@ -301,6 +413,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     const generated = formatComposition(
       withCover(scene, input.episodeDir, dir),
       aspect,
+      Object.keys(clips).length ? { clips } : {},
     );
     if (generated !== null) writeFileSync(file, generated);
     else if (aspect !== "16:9")
@@ -331,7 +444,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   const html = `<!doctype html>
 <html lang="en">
   <head>
-${seriesPageHead({ W, H, aspect })}
+${seriesPageHead({ W, H, aspect, addons })}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: ${frame.w}px; height: ${frame.h}px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}

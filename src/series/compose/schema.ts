@@ -197,6 +197,18 @@ export const STICK_SETS = [
   "stage",
 ] as const;
 const castRef = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
+/** Media files a `media` element may show. */
+export const MEDIA_IMAGE_EXT = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+export const MEDIA_VIDEO_EXT = [".mp4", ".webm"];
+/** A relative path inside the episode's folder: no "..", no drive or leading slash. */
+const mediaSrc = z
+  .string()
+  .min(1)
+  .max(160)
+  .regex(
+    /^(?!.*(^|\/)\.\.(\/|$))[A-Za-z0-9_][A-Za-z0-9 ._\-/]*\.(jpe?g|png|webp|gif|mp4|webm)$/i,
+    "a relative path to a .jpg, .png, .webp, .gif, .mp4 or .webm file",
+  );
 const colorHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const spotSchema = z.union([
   z.enum(STICK_SPOTS),
@@ -888,6 +900,45 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .min(1)
       .max(10),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("media"),
+    /**
+     * An image (.jpg, .png, .webp, .gif) or a short clip (.mp4, .webm), relative to the
+     * episode file (the studio keeps uploads in the episode's media/ folder). Copied into
+     * the project when it is built; a clip plays muted under the voice.
+     */
+    src: mediaSrc,
+    /** The box (frame pixels; x, y its top-left). */
+    w: z.number().min(60).max(1920).optional(),
+    h: z.number().min(60).max(1080).optional(),
+    /** "cover" fills the box and crops (default); "contain" shows all of it. */
+    fit: z.enum(["cover", "contain"]).optional(),
+    /** The box's frame: rounded corners (default), none, a browser window, a phone. */
+    frame: z.enum(["rounded", "none", "browser", "phone"]).optional(),
+    /** Ken Burns over the time it shows: zoom in or out, or pan (default: a slow zoom in on an image, none on a clip). */
+    move: z
+      .enum([
+        "none",
+        "zoom-in",
+        "zoom-out",
+        "pan-left",
+        "pan-right",
+        "pan-up",
+        "pan-down",
+      ])
+      .optional(),
+    /** How far the move goes (0.02–0.4 of the size, default 0.12). */
+    amount: z.number().min(0.02).max(0.4).optional(),
+    /** Where a zoom aims, 0–1 across and down the picture (default the middle). */
+    focus: z
+      .tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
+      .optional(),
+    /** A line under the picture. */
+    caption: z.string().min(1).max(80).optional(),
+    /** A clip: where in it to start, in seconds (default 0). */
+    start: z.number().min(0).max(3600).optional(),
   }),
   z.object({
     ...base,

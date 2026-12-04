@@ -11,6 +11,7 @@ import {
   type StagePlacement,
 } from "./aspect";
 import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
+import { MEDIA_VIDEO_EXT } from "./compose/schema";
 import type { SeriesScene } from "./schema";
 
 function escapeHtml(value: string): string {
@@ -281,10 +282,66 @@ function thumb(scene: SeriesScene): string {
  * A scene written as data: the compose runtime builds and animates it from the
  * scene's backdrop, camera and elements. Recipes are expanded to elements here.
  */
-function compose(scene: SeriesScene, aspect: SeriesAspect): string {
+/** Where a build finds the files `media` elements show (a URL prefix). */
+export interface ComposeOptions {
+  /** Default "assets/media/": the project's copies (project.ts). */
+  media?: string;
+  /**
+   * Clips the build cut into frames, by their ref (`<scene>-mv<k>`): shown frame
+   * by frame instead of in a <video> (a project; a preview plays the video).
+   */
+  clips?: Record<string, ClipFrames>;
+}
+
+/** A clip cut into JPEG frames: `<dir>/0001.jpg` … `<dir>/<n>.jpg` at `fps`. */
+export interface ClipFrames {
+  dir: string;
+  n: number;
+  fps: number;
+}
+
+type ComposeSpec = NonNullable<SeriesScene["compose"]>;
+
+export const isVideoSrc = (src: string) =>
+  MEDIA_VIDEO_EXT.some((x) => src.toLowerCase().endsWith(x));
+
+/**
+ * A scene's `media` elements pointed at their files, and the <video> tags its
+ * clips play in (written into the scene's markup, where HyperFrames finds and
+ * drives them; media.js moves each into its box). Nothing changes for a scene
+ * without media.
+ */
+function withMedia<T extends ComposeSpec | null | undefined>(
+  spec: T,
+  id: string,
+  opts: ComposeOptions,
+): { spec: T; videos: string } {
+  if (!spec || !spec.elements.some((e) => e.type === "media"))
+    return { spec, videos: "" };
+  const base = opts.media ?? "assets/media/";
+  let videos = "";
+  let k = 0;
+  const elements = spec.elements.map((e) => {
+    if (e.type !== "media") return e;
+    const url = base + e.src.split("/").map(encodeURIComponent).join("/");
+    if (!isVideoSrc(e.src)) return { ...e, src: url };
+    const ref = `${id}-mv${k++}`;
+    const frames = opts.clips?.[ref];
+    if (frames) return { ...e, src: url, frames };
+    videos += `<video id="${ref}" src="${escapeHtml(url)}" muted playsinline preload="auto" data-media-start="${e.start ?? 0}" data-track-index="${40 + k}" style="opacity: 0"></video>`;
+    return { ...e, src: url, ref };
+  });
+  return { spec: { ...spec, elements } as T, videos };
+}
+
+function compose(
+  scene: SeriesScene,
+  aspect: SeriesAspect,
+  opts: ComposeOptions = {},
+): string {
   const id = scene.id;
-  if (aspect !== "16:9") return composeIn(scene, aspect);
-  const spec = expandSceneRecipes(scene);
+  if (aspect !== "16:9") return composeIn(scene, aspect, opts);
+  const { spec, videos } = withMedia(expandSceneRecipes(scene), id, opts);
   return `<!doctype html>
 <html><head><meta charset="UTF-8" /></head>
 <body>
@@ -293,7 +350,7 @@ function compose(scene: SeriesScene, aspect: SeriesAspect): string {
     #${id}-root { position: absolute; inset: 0; overflow: hidden; background: #07050a; }
   </style>
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
-  <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div></div>
+  <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div>${videos}</div>
   <script>
     COMPOSE(${jsString(id)}, ${JSON.stringify(spec ?? {}).replace(/</g, "\\u003c")});
   </script>
@@ -381,9 +438,18 @@ export function reflowSkit(skit: Skit, view: [number, number]): Skit {
  * a backdrop that covers the frame; other scenes show their 16:9 stage in a
  * window (a skit at full size on a narrower floor).
  */
-function composeIn(scene: SeriesScene, aspect: Exclude<SeriesAspect, "16:9">) {
+function composeIn(
+  scene: SeriesScene,
+  aspect: Exclude<SeriesAspect, "16:9">,
+  opts: ComposeOptions,
+) {
   const id = scene.id;
-  const spec = expandSceneRecipes(scene, aspect)!;
+  const { spec: full, videos } = withMedia(
+    expandSceneRecipes(scene, aspect),
+    id,
+    opts,
+  );
+  const spec = full!;
   const skit = spec.elements.some((e) => e.type === "skit");
   const native = hasRecipes(scene) && !skit;
   const skitEl = spec.elements.find((e) => e.type === "skit");
@@ -409,7 +475,7 @@ function composeIn(scene: SeriesScene, aspect: Exclude<SeriesAspect, "16:9">) {
     #${id}-root { position: absolute; inset: 0; overflow: hidden; background: #07050a; }
   </style>
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
-  <div id="${id}-root" data-composition-id="${id}" data-width="${w}" data-height="${h}"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div></div>
+  <div id="${id}-root" data-composition-id="${id}" data-width="${w}" data-height="${h}"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div>${videos}</div>
   <script>
     COMPOSE(${jsString(id)}, ${jsonScript({ ...spec, elements, frame })});
   </script>
@@ -447,15 +513,16 @@ export function reframed(html: string, aspect: SeriesAspect): string {
 export function formatComposition(
   scene: SeriesScene,
   aspect: SeriesAspect = "16:9",
+  opts: ComposeOptions = {},
 ): string | null {
   if (scene.format === "thumb") return reframed(thumb(scene), aspect);
   if (scene.format === "sting") return reframed(sting(scene), aspect);
   if (scene.format === "end") return reframed(end(scene), aspect);
-  if (scene.format === "compose") return compose(scene, aspect);
+  if (scene.format === "compose") return compose(scene, aspect, opts);
   return null;
 }
 
 /** A value as JSON inside an inline script (no "</script>" can close it). */
 function jsonScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\u003c");
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
