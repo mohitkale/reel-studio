@@ -487,10 +487,24 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   language and play the podcast editor's cached sample (`/api/voice-preview`). Checked in the
   app. An MCP smoke test over stdio against the running studio listed the `series-stickman`
   prompt, read `reel://series/stickman-example` and started a plan with a cast.
+- 2026-12-04, voice modal: "View all" next to each series voice field opens every voice as a
+  table per language (the Voices page gallery in a new grouped mode) with a sample and Use.
+- 2026-12-04, preview before render: **Preview** in the series editor plays the draft (saved or
+  not) scene by scene in the render's own page. Every scene plays at once with draft timing
+  from its word count; scenes are voiced, scored and mixed one at a time in the studio server
+  (the watched one first), and a voiced scene plays with its real timing and sound from its next
+  start. The next scene is loaded behind the current one, so scenes follow without a gap. A
+  scene's audio key covers only what is heard, so visual edits keep its sound. Measured on the
+  sample comedy night: the player opened in 0.9 s with cached voice; a reworded line was voiced
+  again in about 7.5 s; a pose change showed in about 1 s; the audio clock and the scene clock
+  stayed equal (5.96 s / 5.96 s); a preview frame matched the render project's frame at 12.5 s.
+  Also: the series page head is shared between the project and the preview (project output
+  byte-identical, checked by diff), the series voice is its own module so the studio server
+  does not load frame capture, and the scorer's runtime import is left unbundled.
 - Not yet: a full-quality render of the pilot, any render of the demo, a listen-through of the
   two voices and the comic sound effects, a live writer run of the stickman
   planner, speaker names in captions (needs a kit change), the narration pausing during a
-  freeze, phoneme-timed lip sync, and a live frame preview in the editor. Still pending after
+  freeze, phoneme-timed lip sync, a preview over MCP, and a preview for `custom` scenes. Still pending after
   this feature, not started: Phase 6 publishing (YouTube unlisted upload with your own OAuth
   sign-in, a Viva Engage post draft) and the Phase 5 MCP gaps (job-based create and revise,
   `review_video` checks).

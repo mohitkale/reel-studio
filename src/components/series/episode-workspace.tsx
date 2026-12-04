@@ -15,6 +15,7 @@ import {
   Play,
   Plus,
   Save,
+  MonitorPlay,
   Square,
   Trash2,
   Upload,
@@ -44,6 +45,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
+import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
   CastTab,
   castOf,
@@ -1287,6 +1289,7 @@ export function EpisodeWorkspace({
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
+  const [previewing, setPreviewing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
   const check = useCheckSeriesEpisode();
   const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
@@ -1348,12 +1351,28 @@ export function EpisodeWorkspace({
               Unsaved changes
             </span>
           )}
+          <Button
+            variant="outline"
+            onClick={() => setPreviewing((v) => !v)}
+            aria-pressed={previewing}
+          >
+            <MonitorPlay />
+            Preview
+          </Button>
           <Button onClick={saveNow} disabled={!dirty || save.isPending}>
             {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
             Save
           </Button>
         </div>
       </div>
+
+      {previewing && (
+        <SeriesPreviewPlayer
+          episodeId={episode.id}
+          draft={draft}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
 
       <Card>
         <CardContent className="flex flex-wrap items-start gap-x-6 gap-y-2 p-3 text-sm">

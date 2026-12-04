@@ -74,9 +74,25 @@ episode from JSON"):
 
 3. The bar above the tabs checks the episode as you type and shows its estimated
    length.
-4. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
+4. **Preview** plays the episode in the page before any render, scene by scene,
+   with its captions, series mark and counters:
+   - Every scene plays at once. A scene that is not voiced yet plays silently
+     with its timing estimated from its words (grey in the scene strip).
+   - In the background the scenes are voiced one at a time, the one you are
+     watching first, then the ones after it. A voiced scene (green) plays with
+     its real timing and its sound from the next time it starts.
+   - Edits show as you make them, saved or not. Changing visuals (poses, props,
+     elements, positions, cues) keeps a scene's sound and shows in about a
+     second; changing what is heard (a line, a voice, a pause, the mood, a sound
+     cue) voices that scene again, and only the edited lines go through Kokoro.
+   - The frames are the render's own (the same page, scene and timeline). The
+     sound is mixed scene by scene, so its levels can differ slightly from the
+     render, which mixes the whole episode. A `custom` scene shows only in the
+     render.
+5. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
    contact sheet (one frame per scene) appear on the Render tab. You can leave
-   the page while it renders.
+   the page while it renders. Voice is cached per line, so lines heard in the
+   preview are not voiced again.
 
 **Claude, over MCP.** The default toolset has these tools:
 

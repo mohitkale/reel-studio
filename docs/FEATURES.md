@@ -213,6 +213,10 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 | `POST /api/series-episodes/[id]/plan`                | SER01      |
 | `GET /api/series-episodes/[id]/plan/[sceneId]`       | SER01      |
 | `POST /api/series-episodes/[id]/plan/[sceneId]`      | SER01      |
+| `GET /api/series-episodes/[id]/preview`              | SER01      |
+| `POST /api/series-episodes/[id]/preview`             | SER01      |
+| `GET /api/series-episodes/[id]/preview/[sceneId]`    | SER01      |
+| `GET /api/series-preview/kit/[...path]`              | SER01      |
 | `POST /api/podcasts`                                 | POD01      |
 | `POST /api/production-batches/[id]/approve`          | PRD01      |
 | `GET /api/production-batches/[id]/bundle`            | PRD01      |
