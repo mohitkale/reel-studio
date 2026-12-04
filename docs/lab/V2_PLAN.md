@@ -617,3 +617,13 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `calm-demo`.
 - 2026-12-05, M6.10 quick formats: `versus`, `before-after`, `myth-fact` and `pov` formats
   with examples, and the `pov` recipe.
+- 2026-12-05, M6 closed: 28 of 29 pre-M6 example projects build byte-identical to the
+  pre-M6 base (`c97a0a9`); the 29th, `glimpse-elements-demo-2`, only gained scenes
+  s85–s89 and their add-ons. `npm run test:parity` OK (103 MCP tools); unit suite 1763
+  passed. Of the 4 unit failures, 3 were timeouts under load that pass on rerun, and 1
+  was a glossary wording failure from before M6, fixed in `ad4bb3e`. Integration suite
+  355 passed; its 3 failures happen at the base too (Windows symlink EPERM and FFmpeg
+  cancellation timing on this host). A real draft render of `calm-demo` (9:16, 58.18 s,
+  as planned from the scene holds) took 2m25s, and music plays through the held scenes.
+  Dashboard: **Caption box** and **Lasts at least** update the episode JSON and the
+  length estimate.
