@@ -651,6 +651,31 @@ A `media` element shows one of your files in a compose scene:
 - Only episodes with media load the media runtime (`_kit/media.js`), so others build as
   before.
 
+### Props: meter, device, place and prop
+
+Four general elements cover most one-off visuals in JSON, so a new idea rarely
+needs a new element type:
+
+- **`meter`**: a `bar`, `ring` or `dial` that fills from `start` to `value` of
+  `max` by `until`, moves again on `steps`, turns red past `limit`, and shows
+  `marks`, `prefix` and `unit`. It replaces `gauge` and `progress`:
+  `{ "type": "meter", "style": "dial", "value": 12, "from": "FULL", "to": "LOW" }`.
+- **`device`**: a `phone`, `tablet`, `laptop`, `tv` or `watch` (`theme` dark,
+  warm or light). Its `screen` shows a `title` and `badge`, `rows` that arrive
+  on their beats (`highlight` lights one), or a big `icon` and `text`; `notify`
+  drops a notification in, and `on` lights a dark screen. It replaces `phone`.
+- **`place`**: a `house`, `shop`, `office` or `tower`. `lit` lights windows on
+  beats, and each of `spots` (house: `window-left`, `window-right`,
+  `window-low`, `door`, `back-door`, `roof`) carries a `badge` (lock, check,
+  cross, alert, dot or short text) that turns green on `check` or red on
+  `cross`. It replaces `house`.
+- **`prop`**: any icon with a `label`, `states` that change its icon, colour,
+  label or `badge` on beats, and a `motion` (float, spin, shake, pulse, bounce,
+  swing).
+
+The older elements still work. On the dashboard these are written in a scene's
+compose JSON like any element; the scene writer lists them with their fields.
+
 ### Frames: 16:9, 9:16 and 1:1
 
 An episode is 16:9 (1920 × 1080) unless `episode.aspect` says `"9:16"`

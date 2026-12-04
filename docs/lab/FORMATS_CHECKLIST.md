@@ -208,10 +208,15 @@ directional, but the formats recur across all of them.
       `{ "style": "karaoke", "speakers": true }`: draft frames in 16:9 and 9:16 show the
       speaker's name in their colour, the spoken word lit and the rest dimmer, inside the
       caption band; text check clean; `captions.test.ts`.
-- [ ] **M5.8 Generalise the one-off props** (M). Replace the need for new one-off elements
+- [x] **M5.8 Generalise the one-off props** (M). Replace the need for new one-off elements
       with `prop` (icon or drawing + label + states + motion), `place` (room/building with
       named spots and lit windows), `device` (phone, laptop, TV with any content inside)
       and `meter`. Done when three past one-offs can be rebuilt from them in JSON.
+      Evidence (2026-12-04): S2E05's `house` (place with four spots that check on their
+      beats), S1E06's `gauge` (meter dial) and S1E04's `phone` (device with five rows)
+      rebuilt from JSON, plus S2E04's `progress` (meter bar); draft frames of each pair match
+      their originals; a showcase scene shows a laptop with a notification, a tower lighting
+      up, a prop bell with states and a ring meter; text check clean; `props.test.ts`.
 
 ### M6: Viral format packs (each = recipes + example + form + planner + MCP prompt)
 

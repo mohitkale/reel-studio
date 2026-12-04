@@ -572,3 +572,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M5.7 captions: `episode.captions` (`style` line or karaoke, `speakers`,
   `color`) drawn by an overlay after root.js, so episodes without it build as before.
   Dashboard: Episode, Captions.
+
+- 2026-12-04, M5.8 props: `meter`, `device`, `place` and `prop` in `props.js` (loaded only
+  when used); house, gauge, phone and progress rebuilt from them in JSON.

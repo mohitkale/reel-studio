@@ -934,6 +934,177 @@ export const elementSchema = z.discriminatedUnion("type", [
       .min(1)
       .max(10),
   }),
+  /**
+   * A meter: a `bar` (w, h), `ring` (r) or `dial` (r; `from`, `to` at its ends; `scale` "down"
+   * runs green to red) that fills from `start` to `value` of `max` (default 100) by `until`,
+   * moves again on `steps`, turns red past `limit`, and shows `marks` (a dial's first is a red
+   * limit line). `prefix` and `unit` go before and after the number (unit default "%" when
+   * max is 100).
+   */
+  z.object({
+    ...base,
+    type: z.literal("meter"),
+    style: z.enum(["bar", "ring", "dial"]).optional(),
+    value: z.number().min(0),
+    max: z.number().positive().optional(),
+    start: z.number().min(0).optional(),
+    until: anchorSchema.optional(),
+    steps: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          value: z.number().min(0),
+          dur: z.number().min(0.05).max(10).optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+    limit: z.number().min(0).optional(),
+    marks: z
+      .array(
+        z.object({
+          value: z.number().min(0),
+          label: z.string().max(14).optional(),
+        }),
+      )
+      .max(6)
+      .optional(),
+    label: z.string().max(40).optional(),
+    /** Before and after the number ("$", "%"). */
+    prefix: z.string().max(4).optional(),
+    unit: z.string().max(6).optional(),
+    showValue: z.boolean().optional(),
+    color: colorSchema.optional(),
+    from: z.string().max(16).optional(),
+    to: z.string().max(16).optional(),
+    scale: z.enum(["up", "down"]).optional(),
+    w: z.number().min(200).max(1800).optional(),
+    h: z.number().min(10).max(200).optional(),
+    r: z.number().min(60).max(600).optional(),
+  }),
+  /**
+   * A device: a `phone` (default), `tablet`, `laptop`, `tv` or `watch` (`w` its screen width),
+   * `theme` dark, warm or light. Its screen shows a `title` and `badge`, `rows` that arrive on
+   * their beats (one can light up with `highlight`), or a big `icon` and `text`. `notify` drops
+   * a notification in on its beat; `on` lights a dark screen.
+   */
+  z.object({
+    ...base,
+    type: z.literal("device"),
+    kind: z.enum(["phone", "tablet", "laptop", "tv", "watch"]).optional(),
+    w: z.number().min(120).max(1400).optional(),
+    theme: z.enum(["dark", "warm", "light"]).optional(),
+    label: short.optional(),
+    labelColor: colorSchema.optional(),
+    on: anchorSchema.optional(),
+    screen: z
+      .object({
+        title: z.string().max(30).optional(),
+        color: colorSchema.optional(),
+        badge: z.union([z.string().max(4), z.number()]).optional(),
+        rowGap: z.number().min(50).max(120).optional(),
+        rows: z
+          .array(
+            z.object({
+              text: z.string().min(1).max(24),
+              color: colorSchema.optional(),
+              count: z.union([z.string().max(4), z.number()]).optional(),
+              at: anchorSchema.optional(),
+            }),
+          )
+          .max(8)
+          .optional(),
+        highlight: z
+          .object({
+            item: z.number().int().min(0),
+            at: anchorSchema,
+            color: colorSchema.optional(),
+          })
+          .optional(),
+        icon: z.string().max(30).optional(),
+        text: z.string().max(40).optional(),
+      })
+      .optional(),
+    notify: z
+      .object({
+        text: z.string().min(1).max(60),
+        title: z.string().max(30).optional(),
+        icon: z.string().max(30).optional(),
+        at: anchorSchema.optional(),
+      })
+      .optional(),
+  }),
+  /**
+   * A place: a `house` (spots window-left, window-right, window-low, door, back-door, roof),
+   * `shop` (window, door, sign), `office` (roof, top, lobby, door) or `tower` (roof, top, door),
+   * `w` wide (default 800). `lit` lights windows on beats ("all" or window indexes; `off` puts
+   * them out). Each of `spots` shows a `badge` (lock, check, cross, alert, dot or a short text)
+   * from `at`, and turns green with a tick on `check` or red with a cross on `cross`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("place"),
+    kind: z.enum(["house", "shop", "office", "tower"]).optional(),
+    w: z.number().min(200).max(1400).optional(),
+    color: colorSchema.optional(),
+    lit: z
+      .array(
+        z.object({
+          at: anchorSchema.optional(),
+          windows: z
+            .union([z.literal("all"), z.array(z.number().int().min(0)).max(40)])
+            .optional(),
+          color: colorSchema.optional(),
+          off: z.boolean().optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+    spots: z
+      .array(
+        z.object({
+          spot: z.string().max(20),
+          badge: z.string().max(6).optional(),
+          label: z.string().max(20).optional(),
+          color: colorSchema.optional(),
+          at: anchorSchema.optional(),
+          check: anchorSchema.optional(),
+          cross: anchorSchema.optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+  }),
+  /**
+   * A prop: any `icon` (`size`, default 160) in a soft ring (`ring: false` leaves it out) with a
+   * `label`. Each of `states` changes its icon, colour, label or `badge` on its beat; `motion`
+   * (float, spin, shake, pulse, bounce, swing) runs from `motionAt`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("prop"),
+    icon: z.string().min(1).max(30),
+    size: z.number().min(40).max(600).optional(),
+    color: colorSchema.optional(),
+    label: z.string().max(30).optional(),
+    ring: z.boolean().optional(),
+    states: z
+      .array(
+        z.object({
+          at: anchorSchema,
+          icon: z.string().max(30).optional(),
+          color: colorSchema.optional(),
+          label: z.string().max(30).optional(),
+          badge: z.union([z.string().max(6), z.number(), z.null()]).optional(),
+        }),
+      )
+      .max(8)
+      .optional(),
+    motion: z
+      .enum(["none", "float", "spin", "shake", "pulse", "bounce", "swing"])
+      .optional(),
+    motionAt: anchorSchema.optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("media"),

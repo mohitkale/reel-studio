@@ -24,6 +24,7 @@ import {
   type ClipFrames,
 } from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
+import { expandSceneRecipes } from "./compose/recipes";
 import { EXTRA_SETS } from "./compose/schema";
 import { MOVING, transitionInto } from "./transitions";
 
@@ -43,6 +44,7 @@ const ADDON_FILES: Record<string, string> = {
   "media.js": path.resolve("src/series/compose/media.js"),
   "sets.js": path.resolve("src/series/compose/sets.js"),
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
+  "props.js": path.resolve("src/series/compose/props.js"),
 };
 
 type Element = NonNullable<
@@ -50,11 +52,17 @@ type Element = NonNullable<
 >["elements"][number];
 const elementsOf = (episode: SeriesEpisode): Element[] =>
   episode.scenes.flatMap((s) => s.compose?.elements ?? []);
+/** The same after recipes expand (a recipe may lay out with an add-on's element). */
+const expandedElementsOf = (episode: SeriesEpisode): Element[] =>
+  episode.scenes.flatMap((s) => expandSceneRecipes(s)?.elements ?? []);
 
 /** The add-ons an episode's pages load (in this order). */
 export function seriesAddons(episode: SeriesEpisode): string[] {
   const out: string[] = [];
   if (elementsOf(episode).some((e) => e.type === "media")) out.push("media.js");
+  const props = new Set(["meter", "device", "place", "prop"]);
+  if (expandedElementsOf(episode).some((e) => props.has(e.type)))
+    out.push("props.js");
   const extra = new Set<string>(EXTRA_SETS);
   if (
     episode.episode.rotate ||
