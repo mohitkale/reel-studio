@@ -18,18 +18,18 @@
 
   X.rank = {
     css: (p) => `
-      .${p}-rk { position: relative; font-family: Inter, "Segoe UI", Roboto, sans-serif; color: #f4f5fa; }
-      .${p}-rkb { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-family: "Bebas Neue", sans-serif; color: #14151c; box-shadow: 0 0.3em 1.2em rgba(0,0,0,0.45); }
-      .${p}-rkb small { font-size: 0.42em; margin-right: 0.04em; transform: translateY(-0.5em); }
-      .${p}-rkt { font-family: "Bebas Neue", sans-serif; line-height: 0.95; letter-spacing: 0.01em; }
-      .${p}-rkx { line-height: 1.3; color: #c9ccd8; }
-      .${p}-rki { display: flex; align-items: center; justify-content: center; border-radius: 0.5em; background: rgba(255,255,255,0.07); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12); }
-      .${p}-rkl { display: flex; gap: 0.45em; }
-      .${p}-rks { display: flex; align-items: center; gap: 0.5em; font-size: 0.6em; white-space: nowrap; }
-      .${p}-rks i { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: "Bebas Neue", sans-serif; font-size: 1.15em; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18); }
-      .${p}-rkr { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-      .${p}-rkr div { position: absolute; left: -0.06em; bottom: 0; width: 0.12em; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255,212,59,0.5), rgba(255,212,59,0)); }
-      .${p}-rkc { position: absolute; width: 0.28em; height: 0.5em; border-radius: 0.06em; }`,
+      .${p}-xrk { position: relative; font-family: Inter, "Segoe UI", Roboto, sans-serif; color: #f4f5fa; }
+      .${p}-xrkb { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-family: "Bebas Neue", sans-serif; color: #14151c; box-shadow: 0 0.3em 1.2em rgba(0,0,0,0.45); }
+      .${p}-xrkb small { font-size: 0.42em; margin-right: 0.04em; transform: translateY(-0.5em); }
+      .${p}-xrkt { font-family: "Bebas Neue", sans-serif; line-height: 0.95; letter-spacing: 0.01em; }
+      .${p}-xrkx { line-height: 1.3; color: #c9ccd8; }
+      .${p}-xrki { display: flex; align-items: center; justify-content: center; border-radius: 0.5em; background: rgba(255,255,255,0.07); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12); }
+      .${p}-xrkl { display: flex; gap: 0.45em; }
+      .${p}-xrks { display: flex; align-items: center; gap: 0.5em; font-size: 0.6em; white-space: nowrap; }
+      .${p}-xrks i { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: "Bebas Neue", sans-serif; font-size: 1.15em; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18); }
+      .${p}-xrkr { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+      .${p}-xrkr div { position: absolute; left: -0.06em; bottom: 0; width: 0.12em; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255,212,59,0.5), rgba(255,212,59,0)); }
+      .${p}-xrkc { position: absolute; width: 0.28em; height: 0.5em; border-radius: 0.06em; }`,
     markup: (e, p, h) => {
       const W = e.w || 1600,
         H = e.h || 800,
@@ -45,30 +45,30 @@
         .map((r) => {
           const done = r > n,
             name = done ? past[N - r] : r === n ? e.title : "";
-          return `<div class="${p}-rks" data-rs="${r}"><i style="${r === n ? `background:${col};color:#14151c;box-shadow:none` : done ? "color:#9aa3b8" : "color:#5c6378"}">${r}</i>${wide && name ? `<span style="opacity:${done ? 0.65 : 1}">${h.esc(name)}</span>` : ""}</div>`;
+          return `<div class="${p}-xrks" data-rs="${r}"><i style="${r === n ? `background:${col};color:#14151c;box-shadow:none` : done ? "color:#9aa3b8" : "color:#5c6378"}">${r}</i>${wide && name ? `<span style="opacity:${done ? 0.65 : 1}">${h.esc(name)}</span>` : ""}</div>`;
         })
         .join("");
       const ladderW = wide ? Math.round(W * 0.26) : W;
       const ladder =
         e.ladder === false
           ? ""
-          : `<div class="${p}-rkl" data-rl style="${wide ? `width:${ladderW}px;flex:none;flex-direction:column-reverse;justify-content:center` : `justify-content:center;flex-wrap:wrap;margin-bottom:${size}px`}">${slots}</div>`;
+          : `<div class="${p}-xrkl" data-rl style="${wide ? `width:${ladderW}px;flex:none;flex-direction:column-reverse;justify-content:center` : `justify-content:center;flex-wrap:wrap;margin-bottom:${size}px`}">${slots}</div>`;
       const mainW = wide && e.ladder !== false ? W - ladderW - size : W;
       const B = Math.round(
         size * (wide ? (final ? 3.4 : 2.8) : final ? 4.6 : 4),
       );
       const iconPx = wide ? B : Math.round(size * 3.6);
       const icon = e.icon
-        ? `<div class="${p}-rki" data-ri style="position:relative;width:${iconPx}px;height:${iconPx}px;color:${col}">${h.icon(e.icon, Math.round(iconPx * 0.55), 1.6)}</div>`
+        ? `<div class="${p}-xrki" data-ri style="position:relative;width:${iconPx}px;height:${iconPx}px;color:${col}">${h.icon(e.icon, Math.round(iconPx * 0.55), 1.6)}</div>`
         : "";
       const rays = final
-        ? `<div class="${p}-rkr" data-rr>${Array.from({ length: 14 }, (_, k) => `<div style="height:${(B * 1.1).toFixed(0)}px;font-size:${size}px;transform:rotate(${(k * 360) / 14}deg)"></div>`).join("")}</div>`
+        ? `<div class="${p}-xrkr" data-rr>${Array.from({ length: 14 }, (_, k) => `<div style="height:${(B * 1.1).toFixed(0)}px;font-size:${size}px;transform:rotate(${(k * 360) / 14}deg)"></div>`).join("")}</div>`
         : "";
       const conf = final
         ? Array.from(
             { length: 36 },
             (_, k) =>
-              `<div class="${p}-rkc" data-rc="${k}" style="left:${B / 2}px;top:${B / 2}px;background:${CONF[k % CONF.length]};font-size:${size}px;opacity:0"></div>`,
+              `<div class="${p}-xrkc" data-rc="${k}" style="left:${B / 2}px;top:${B / 2}px;background:${CONF[k % CONF.length]};font-size:${size}px;opacity:0"></div>`,
           ).join("")
         : "";
       const title = e.title || "";
@@ -78,12 +78,12 @@
           mainW / Math.max(3, title.length * 0.47),
         ),
       );
-      const badge = `<div style="position:relative;flex:none;width:${B}px;height:${B}px">${rays}${conf}<div class="${p}-rkb" data-rb style="left:0;top:0;width:${B}px;height:${B}px;font-size:${Math.round(B * 0.54)}px;background:${col}"><small>#</small>${n}</div></div>`;
+      const badge = `<div style="position:relative;flex:none;width:${B}px;height:${B}px">${rays}${conf}<div class="${p}-xrkb" data-rb style="left:0;top:0;width:${B}px;height:${B}px;font-size:${Math.round(B * 0.54)}px;background:${col}"><small>#</small>${n}</div></div>`;
       const head = wide
         ? `<div style="display:flex;align-items:center;justify-content:space-between;width:100%">${badge}${icon}</div>`
         : badge;
-      const main = `<div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:${wide ? "center" : "flex-start"};align-items:${wide ? "flex-start" : "center"};text-align:${wide ? "left" : "center"};gap:${(size * 0.45).toFixed(0)}px">${head}<div class="${p}-rkt" data-rt style="position:relative;width:100%;font-size:${titleSize}px;color:${final ? GOLD : "#fff"};margin-top:${(size * 0.3).toFixed(0)}px">${h.esc(title)}</div>${e.text ? `<div class="${p}-rkx" data-rx style="position:relative;font-size:${Math.round(size * (wide ? 0.92 : 1))}px">${h.esc(e.text)}</div>` : ""}${wide ? "" : `<div style="margin-top:${size * 0.4}px">${icon}</div>`}</div>`;
-      return `<div class="${p}-rk" style="width:${W}px;height:${H}px;font-size:${size}px;display:flex;flex-direction:${wide ? "row" : "column"};${wide ? `gap:${size}px` : ""}">${ladder}${main}</div>`;
+      const main = `<div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:${wide ? "center" : "flex-start"};align-items:${wide ? "flex-start" : "center"};text-align:${wide ? "left" : "center"};gap:${(size * 0.45).toFixed(0)}px">${head}<div class="${p}-xrkt" data-rt style="position:relative;width:100%;font-size:${titleSize}px;color:${final ? GOLD : "#fff"};margin-top:${(size * 0.3).toFixed(0)}px">${h.esc(title)}</div>${e.text ? `<div class="${p}-xrkx" data-rx style="position:relative;font-size:${Math.round(size * (wide ? 0.92 : 1))}px">${h.esc(e.text)}</div>` : ""}${wide ? "" : `<div style="margin-top:${size * 0.4}px">${icon}</div>`}</div>`;
+      return `<div class="${p}-xrk" style="width:${W}px;height:${H}px;font-size:${size}px;display:flex;flex-direction:${wide ? "row" : "column"};${wide ? `gap:${size}px` : ""}">${ladder}${main}</div>`;
     },
     setup: (node, e, c) => {
       const final = e.final != null ? e.final : e.n === 1;
