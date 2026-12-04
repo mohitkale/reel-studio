@@ -13,6 +13,7 @@ import { z } from "zod";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
+import { recipeCatalog } from "@/series/plan";
 import { skitVocabulary } from "@/series/skit-plan";
 import {
   absoluteUrl,
@@ -187,7 +188,8 @@ export const SERIES_INSTRUCTIONS =
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
-  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background.";
+  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background. " +
+  'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes.';
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -658,6 +660,28 @@ How:
 5. render_series_episode with quality "check" or "preview" returns a jobId at once; call it again with the jobId for progress, then review the contact sheet it returns.
 
 Rules: one narrator, short spoken sentences, one everyday comparison per idea; every element appears on the word that says it ("in": { "line": 1, "word": "waiter" }); words between x 120 and 1800, between y 110 and 900; a cue word must be copied exactly from its line.`),
+  );
+  server.registerPrompt(
+    "series-recipes",
+    {
+      title: "Recipe explainer episode",
+      description:
+        "A fast narrated explainer where every scene is one recipe (title card, big number, versus, before/after, myth vs fact, steps, ranked list, timeline, quote, definition, how it works, chapter): content in fields, laid out at build time.",
+      argsSchema: { topic: z.string(), minutes: z.string().optional() },
+    },
+    ({ topic, minutes }) =>
+      promptText(`Make a recipe explainer episode of about ${minutes ?? "2"} minutes about: ${topic}
+
+How:
+1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json uses all twelve (start from it with save_series_episode { example: "recipes-demo" } if you like).
+2. plan_series_episode with an outline ("# Title · 2:00", what it covers) and from "recipes-demo". Reply to the script prompt with the script JSON.
+3. For each scene, reply with { "compose": { "set": { "type": "night", "tint": "..." }, "elements": [ { "type": "recipe", "recipe": "...", ...fields } ] } }: one recipe per scene, the parts appear on the lines in order, so write one line per part (a title line, then one line per step or item).
+4. preview_series_episode with a sceneId shows its frames in seconds; render_series_episode when it reads well.
+
+Rules: fields only, never x/y; keep within the field lengths (text is sized to fit); vary the recipe and the backdrop tint from scene to scene (layouts alternate on their own); a cue "at" on a part must point at a word copied exactly from its line.
+
+Recipes:
+${recipeCatalog()}`),
   );
   server.registerPrompt(
     "series-stickman",

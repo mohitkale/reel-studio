@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Recipes · Demo · Why the second visit is fast",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.4,
+      "data": {
+        "lines": ["WHY IT'S", "FAST THE", "SECOND TIME"],
+        "highlight": ["FAST"],
+        "kicker": "RECIPES · DEMO",
+        "badge": "12 RECIPES",
+        "expression": "smug",
+        "icon": "fridge",
+        "hold": 1
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "chapter",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Chapter one."
+        },
+        {
+          "text": "Why the second visit to a site feels instant."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chapter",
+            "number": 1,
+            "title": "The second visit",
+            "sub": "Why a page you opened before loads at once"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "title",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "It is fast because it remembers."
+        },
+        {
+          "text": "That memory has a name: a cache."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "kicker": "CACHING",
+            "title": "Fast because\nit remembers",
+            "highlight": ["remembers"],
+            "sub": "A cache keeps a copy close, so nobody fetches it twice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "number",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "From a cache, a page can arrive in a hundred milliseconds."
+        },
+        {
+          "text": "From the server, it can take two whole seconds."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "green",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "big-number",
+            "value": 100,
+            "from": 2000,
+            "suffix": " ms",
+            "label": "A PAGE FROM THE CACHE",
+            "note": "instead of about two seconds from the server",
+            "accent": "money"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "versus",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "The server is far away and does the work every time."
+        },
+        {
+          "text": "The cache is right here, with the answer ready."
+        },
+        {
+          "text": "You want both."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "versus",
+            "left": {
+              "title": "Server",
+              "sub": "far away, always right",
+              "icon": "server",
+              "points": ["does the work", "every request"]
+            },
+            "right": {
+              "title": "Cache",
+              "sub": "close by, maybe stale",
+              "icon": "fridge",
+              "points": ["answer ready", "copies only"]
+            },
+            "verdict": "Use both"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "versus-2",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Your browser keeps its own copy."
+        },
+        {
+          "text": "A CDN keeps one near your city, for everyone."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "blue",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "versus",
+            "left": {
+              "title": "Browser",
+              "sub": "just for you",
+              "icon": "laptop"
+            },
+            "right": {
+              "title": "CDN",
+              "sub": "for your whole city",
+              "icon": "globe"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "before-after",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Without a cache, every visit starts from scratch."
+        },
+        {
+          "text": "With one, the second visit skips the trip."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "ink",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "before-after",
+            "title": "One page, two visits",
+            "before": {
+              "title": "No cache",
+              "points": ["2 s every time", "server busy"]
+            },
+            "after": {
+              "title": "Cached",
+              "points": ["0.1 s second time", "server rests"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "myth",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "People say a cache makes data wrong."
+        },
+        {
+          "text": "In fact it only serves a copy until that copy expires."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "rose",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "myth-fact",
+            "myth": "A cache makes your data wrong",
+            "fact": "It serves a copy until the copy expires, then fetches a fresh one"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "steps",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Here is how a cache answers."
+        },
+        {
+          "text": "First, it checks whether it has the thing."
+        },
+        {
+          "text": "If it does, it sends it straight back."
+        },
+        {
+          "text": "If not, it asks the server and keeps a copy."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "steps",
+            "title": "How a cache answers",
+            "steps": [
+              {
+                "title": "Check",
+                "text": "is it already here?"
+              },
+              {
+                "title": "Hit",
+                "text": "send the copy back"
+              },
+              {
+                "title": "Miss",
+                "text": "ask the server"
+              },
+              {
+                "title": "Keep",
+                "text": "store a copy for next time"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "ranked",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "What is worth caching?"
+        },
+        {
+          "text": "Images are the biggest win."
+        },
+        {
+          "text": "Then scripts and styles, then fonts."
+        },
+        {
+          "text": "Number five: whole pages, if they rarely change."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "warm",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "ranked-list",
+            "title": "Worth caching",
+            "countdown": true,
+            "items": [
+              {
+                "title": "Images",
+                "text": "the biggest files"
+              },
+              {
+                "title": "Scripts",
+                "text": "same on every page"
+              },
+              {
+                "title": "Styles"
+              },
+              {
+                "title": "Fonts"
+              },
+              {
+                "title": "Whole pages",
+                "text": "if they rarely change"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "timeline",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "A cached file has a short life."
+        },
+        {
+          "text": "It is fetched, then served for a minute."
+        },
+        {
+          "text": "Then it goes stale, and the next request fetches it again."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "timeline",
+            "title": "A cached file's life",
+            "events": [
+              {
+                "when": "0 s",
+                "title": "Fetched",
+                "text": "from the server"
+              },
+              {
+                "when": "1 s – 60 s",
+                "title": "Served",
+                "text": "straight from cache"
+              },
+              {
+                "when": "60 s",
+                "title": "Stale",
+                "text": "too old to trust"
+              },
+              {
+                "when": "61 s",
+                "title": "Refetched"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "quote",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Engineers joke about it."
+        },
+        {
+          "text": "There are only two hard things in computer science: cache invalidation and naming things."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote",
+            "text": "There are only two hard things in computer science: cache invalidation and naming things.",
+            "by": "Phil Karlton"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "definition",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "One word to know: TTL."
+        },
+        {
+          "text": "Time to live is how long a copy counts as fresh."
+        },
+        {
+          "text": "A TTL of sixty means one minute."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "definition",
+            "term": "TTL",
+            "kind": "acronym",
+            "meaning": "Time to live: how long a cached copy counts as fresh before it is fetched again.",
+            "example": "a TTL of 60 means one minute"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "how-it-works",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "So where does your request go?"
+        },
+        {
+          "text": "Your browser asks first."
+        },
+        {
+          "text": "Then the CDN near you."
+        },
+        {
+          "text": "Only then the server, and last the database."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "how-it-works",
+            "title": "Where your request goes",
+            "boxes": [
+              {
+                "text": "Browser",
+                "icon": "laptop"
+              },
+              {
+                "text": "CDN",
+                "icon": "globe"
+              },
+              {
+                "text": "Server",
+                "icon": "server"
+              },
+              {
+                "text": "Database",
+                "icon": "database"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "how-it-works-2",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Each layer that answers saves the ones behind it."
+        },
+        {
+          "text": "That is the whole trick."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "green",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "how-it-works",
+            "boxes": [
+              {
+                "text": "Ask",
+                "sub": "a request comes in"
+              },
+              {
+                "text": "Answer close",
+                "sub": "from the nearest copy"
+              },
+              {
+                "text": "Save work",
+                "sub": "the server rests"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "steps-2",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "To try it yourself:"
+        },
+        {
+          "text": "open the network tab, load a page, then load it again."
+        },
+        {
+          "text": "The second time, most files say: from cache."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "blue",
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "steps",
+            "steps": [
+              {
+                "title": "Open",
+                "text": "the network tab"
+              },
+              {
+                "title": "Load twice",
+                "text": "the same page"
+              },
+              {
+                "title": "Look",
+                "text": "\"from cache\""
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

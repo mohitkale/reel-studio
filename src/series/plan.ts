@@ -14,7 +14,7 @@
  */
 import { z } from "zod";
 
-import { elementSchema, composeSchema } from "./compose/schema";
+import { elementSchema, composeSchema, recipeSchema } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
 import {
   buildSkitScriptPrompt,
@@ -442,8 +442,12 @@ export function elementCatalog(): string {
     properties?: Record<string, Json>;
     anyOf?: Json[];
   };
-  const options = (elementSchema as unknown as { options: z.ZodType[] })
-    .options;
+  // recipes are listed on their own (recipeCatalog): they are a union, not one shape
+  const options = (
+    elementSchema as unknown as {
+      options: Array<z.ZodType & { shape?: unknown }>;
+    }
+  ).options.filter((o) => o.shape !== undefined);
   const shapes = options.map(
     (o) =>
       (z.toJSONSchema(o, { io: "input", unrepresentable: "any" }) as Json)
@@ -477,6 +481,43 @@ export function elementCatalog(): string {
   return `Every element also takes: ${common.filter((k) => k !== "type").join(", ")}.
 Colour fields take alarm, money, cyan, sun, pink, violet, gold, paper, warm, gradient or a "#rrggbb".
 ${rows.join("\n").split(colours).join("")}`;
+}
+
+/**
+ * Every scene recipe and its fields, generated from the schema: a scene written
+ * as one recipe element is a few lines of content, laid out at build time.
+ */
+export function recipeCatalog(): string {
+  type Json = {
+    const?: unknown;
+    type?: string;
+    items?: Json;
+    properties?: Record<string, Json>;
+    anyOf?: Json[];
+  };
+  const shared = new Set(["type", "recipe", "in", "out", "layout", "accent"]);
+  const field = (k: string, v: Json): string => {
+    const one = v.anyOf?.find((a) => a.type !== "null") ?? v;
+    const inner = one.type === "array" ? one.items : one;
+    return inner?.type === "object" && inner.properties
+      ? `${k}${one.type === "array" ? "[]" : ""}{${Object.keys(inner.properties).join(", ")}}`
+      : k;
+  };
+  const rows = recipeSchema.options.map((o) => {
+    const props =
+      (z.toJSONSchema(o, { io: "input", unrepresentable: "any" }) as Json)
+        .properties ?? {};
+    const name = String(props.recipe?.const ?? "?");
+    return `- ${name}: ${Object.entries(props)
+      .filter(([k]) => !shared.has(k))
+      .map(([k, v]) => field(k, v))
+      .join(", ")}`;
+  });
+  return `A recipe is one element that lays out a whole scene from content, no coordinates:
+{ "type": "recipe", "recipe": "versus", "left": { "title": "Server", "icon": "server" }, "right": { "title": "Cache", "icon": "fridge" } }
+Its parts appear on the scene's lines in order (or give a part "at"); "layout": 1 or 2 picks the arrangement (left out, scenes alternate);
+"accent" sets its colour; "in"/"out" time the whole recipe. Text is sized to fit, so keep within the field lengths.
+${rows.join("\n")}`;
 }
 
 const STOP = new Set(
@@ -577,7 +618,14 @@ ${near(episode.scenes[i - 1], "Before it:")}
 ${near(episode.scenes[i + 1], "After it:")}
 
 ${skit ? skitRules(episode) : GLIMPSE_RULES}
-THE ELEMENTS (type: fields)
+${
+  skit
+    ? ""
+    : `THE RECIPES (prefer one when the scene is a title, a number, a comparison, a before/after, a myth, steps, a ranking, a timeline, a quote, a definition, a flow or a chapter card)
+${recipeCatalog()}
+
+`
+}THE ELEMENTS (type: fields)
 ${elementCatalog()}
 
 THE GUIDE

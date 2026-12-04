@@ -591,7 +591,10 @@ describe("compose element library", () => {
     const types = new Set(
       scenes.flatMap((s) => (s.compose?.elements ?? []).map((e) => e.type)),
     );
-    const known = elementSchema.options.map((o) => o.shape.type.value);
+    // recipes expand to other elements at build time (recipes.ts), so no demo draws one
+    const known = elementSchema.options.flatMap((o) =>
+      "shape" in o ? [o.shape.type.value] : [],
+    );
     const builtIn = [
       "note",
       "icon-grid",

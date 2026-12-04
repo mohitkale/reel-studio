@@ -217,6 +217,191 @@ const holdSchema = z.union([
   }),
 ]);
 
+/**
+ * Scene recipes: a whole scene layout written as fields, never coordinates.
+ * `{ "type": "recipe", "recipe": "versus", "left": {...}, "right": {...} }`
+ * expands at build time (recipes.ts) into ordinary placed elements, with text
+ * sized to fit and parts that appear on the scene's lines in order. `layout`
+ * picks one of two arrangements; without it scenes alternate, so two scenes in
+ * a row never look the same.
+ */
+export const RECIPE_NAMES = [
+  "title-card",
+  "big-number",
+  "versus",
+  "before-after",
+  "myth-fact",
+  "steps",
+  "ranked-list",
+  "timeline",
+  "quote",
+  "definition",
+  "how-it-works",
+  "chapter",
+] as const;
+
+const recipeBase = {
+  type: z.literal("recipe"),
+  /** When the first part appears (default: the scene's first line). */
+  in: anchorSchema.optional(),
+  /** Every part leaves here (default: the scene's end). */
+  out: anchorSchema.optional(),
+  /** 1 or 2; without it scenes alternate between the two. */
+  layout: z.union([z.literal(1), z.literal(2)]).optional(),
+  /** The accent colour of highlights, numbers and the first side. */
+  accent: colorSchema.optional(),
+};
+/** When a part appears: an anchor, or left out to spread the parts over the lines. */
+const partAt = anchorSchema.optional();
+const recipeSide = z.object({
+  title: z.string().min(1).max(24),
+  sub: z.string().max(40).optional(),
+  icon: z.string().max(30).optional(),
+  points: z.array(z.string().min(1).max(32)).max(3).optional(),
+  at: partAt,
+});
+
+export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("title-card"),
+    kicker: z.string().max(40).optional(),
+    /** Up to three lines, split with "\n". */
+    title: z.string().min(1).max(60),
+    highlight: z.array(z.string().min(1)).max(6).optional(),
+    sub: z.string().max(90).optional(),
+    subAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("big-number"),
+    value: z.number(),
+    from: z.number().optional(),
+    decimals: z.number().int().min(0).max(3).optional(),
+    prefix: z.string().max(4).optional(),
+    suffix: z.string().max(8).optional(),
+    label: z.string().max(40).optional(),
+    note: z.string().max(90).optional(),
+    noteAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("versus"),
+    left: recipeSide,
+    right: recipeSide,
+    verdict: z.string().max(40).optional(),
+    verdictAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("before-after"),
+    title: z.string().max(50).optional(),
+    before: recipeSide,
+    after: recipeSide,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("myth-fact"),
+    myth: z.string().min(1).max(100),
+    fact: z.string().min(1).max(100),
+    mythAt: partAt,
+    factAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("steps"),
+    title: z.string().max(50).optional(),
+    steps: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(22),
+          text: z.string().max(48).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(6),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("ranked-list"),
+    title: z.string().max(50).optional(),
+    /** Best first: items[0] is number one. */
+    items: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(22),
+          text: z.string().max(40).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(8),
+    /** Reveal from the last place up to number one. */
+    countdown: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("timeline"),
+    title: z.string().max(50).optional(),
+    events: z
+      .array(
+        z.object({
+          when: z.string().min(1).max(14),
+          title: z.string().min(1).max(20),
+          text: z.string().max(36).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(5),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("quote"),
+    text: z.string().min(1).max(140),
+    by: z.string().max(40).optional(),
+    kicker: z.string().max(40).optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("definition"),
+    term: z.string().min(1).max(28),
+    /** What kind of word it is ("noun", "acronym"), shown beside the term. */
+    kind: z.string().max(20).optional(),
+    meaning: z.string().min(1).max(120),
+    example: z.string().max(80).optional(),
+    meaningAt: partAt,
+    exampleAt: partAt,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("how-it-works"),
+    title: z.string().max(50).optional(),
+    boxes: z
+      .array(
+        z.object({
+          text: z.string().min(1).max(16),
+          sub: z.string().max(28).optional(),
+          icon: z.string().max(30).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(5),
+    /** Send a packet along the arrows once every box is in (default true). */
+    flow: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("chapter"),
+    number: z.number().int().min(1).max(99).optional(),
+    title: z.string().min(1).max(36),
+    sub: z.string().max(80).optional(),
+  }),
+]);
+export type RecipeElement = z.infer<typeof recipeSchema>;
+
 export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
@@ -2818,6 +3003,7 @@ export const elementSchema = z.discriminatedUnion("type", [
       .max(6)
       .optional(),
   }),
+  recipeSchema,
 ]);
 
 export const composeSchema = z.object({

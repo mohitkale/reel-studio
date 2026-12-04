@@ -92,6 +92,19 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     ],
   },
   {
+    id: "recipe-explainer",
+    name: "Recipe explainer",
+    description:
+      "A fast explainer written in fields, not pixels: every scene is a recipe (versus, steps, big number, myth vs fact, timeline, …) that lays itself out and changes layout from scene to scene.",
+    family: "explainer",
+    aspects: ["16:9"],
+    minutes: 2,
+    examples: [{ id: "recipes-demo", thumb: { scene: "s03" } }],
+    prompt: "series-recipes",
+    fields: [title, topic, minutes(2)],
+    uses: ["recipe"],
+  },
+  {
     id: "teaser",
     name: "Cold open",
     description:
@@ -169,5 +182,9 @@ export function formatOutline(
   const lines = [head, `Format: ${format.name}.`];
   if (values.topic?.trim()) lines.push(`Covers: ${values.topic.trim()}`);
   if (values.cast?.trim()) lines.push(`Cast: ${values.cast.trim()}`);
+  if (format.id === "recipe-explainer")
+    lines.push(
+      "Write each scene's visuals as one recipe element (fields only), a different recipe or layout from the scene before.",
+    );
   return lines.join("\n");
 }

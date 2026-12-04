@@ -3,6 +3,7 @@
  * data, generated here instead of written by hand. Each returns a scene
  * composition in the series scene contract, identical to the hand-made ones.
  */
+import { expandSceneRecipes } from "./compose/recipes";
 import type { SeriesScene } from "./schema";
 
 function escapeHtml(value: string): string {
@@ -271,10 +272,11 @@ function thumb(scene: SeriesScene): string {
 
 /**
  * A scene written as data: the compose runtime builds and animates it from the
- * scene's backdrop, camera and elements.
+ * scene's backdrop, camera and elements. Recipes are expanded to elements here.
  */
 function compose(scene: SeriesScene): string {
   const id = scene.id;
+  const spec = expandSceneRecipes(scene);
   return `<!doctype html>
 <html><head><meta charset="UTF-8" /></head>
 <body>
@@ -285,7 +287,7 @@ function compose(scene: SeriesScene): string {
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
   <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div></div>
   <script>
-    COMPOSE(${jsString(id)}, ${JSON.stringify(scene.compose ?? {}).replace(/</g, "\\u003c")});
+    COMPOSE(${jsString(id)}, ${JSON.stringify(spec ?? {}).replace(/</g, "\\u003c")});
   </script>
 </template>
 </body>

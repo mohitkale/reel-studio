@@ -146,6 +146,15 @@ directional, but the formats recur across all of them.
       expanded JSON is inspectable ("explode recipe" in the editor). Done when 12 recipes
       render with clean text checks in 16:9 and pass a contact-sheet review, and a planner
       scene reply using a recipe is under a third of the size of the same scene by hand.
+      Status (2026-12-04), not ticked: 12 recipes (no `skit-with-diagram` yet) with two
+      layouts each, `examples/series/recipes-demo.json`, editor **Explode recipe**, planner
+      recipe catalog and the `series-recipes` MCP prompt. `series:text-check` is clean for
+      all 12 in both layouts (draft projects of the demo and of a copy with every layout
+      flipped); contact sheets of both reviewed; voiced `preview_series_episode` frames of
+      two scenes checked. Open: the size test is 0.40 overall against each scene's own
+      exploded form (0.22–0.77 per scene; recipe scenes average 270 characters against a
+      4,549-character median for the 321 hand-made scenes), and no live planner reply or
+      MP4 render has been made yet.
 - [ ] **M5.3 Aspect ratios in series** (L). `episode.aspect`: `16:9` (default), `9:16`,
       `1:1`; a vertical caption band and safe areas; recipes and the stickman floor reflow;
       `series:render --aspect 9:16` makes a vertical cut of a 16:9 episode (scene picks,
@@ -256,7 +265,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 ### M10: MCP completeness
 
 - [ ] **M10.1 Format discovery**: `list_series_formats`, resource `reel://series/formats`,
-      one prompt per format pack.
+      one prompt per format pack. (2026-12-04: the tool, the resource and `series-recipes`
+      ship; prompts for the M6 packs come with each pack.)
 - [ ] **M10.2 One-call create**: `create_series_episode` (format + fields or topic) returns
       a job at once, then progress, preview frames and the episode id.
 - [ ] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions

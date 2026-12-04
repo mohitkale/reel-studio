@@ -11,6 +11,8 @@ The bundled examples are in `examples/series/`:
   every element type.
 - `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
   Glimpse episodes.
+- `recipes-demo.json`: a two-minute explainer written only in scene recipes
+  (see [Scene recipes](#scene-recipes)).
 - `stickman-pilot.json` and `stickman-demo.json`: a two-minute stickman skit and
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
@@ -18,8 +20,8 @@ The bundled examples are in `examples/series/`:
 ## Five ways to make one
 
 **From a format.** On the **Series** page, **From a format** opens a gallery of
-what the series engine makes: a narrated explainer, a cold open, a stickman
-skit and the building-block demos. Each format shows a frame of its examples,
+what the series engine makes: a narrated explainer, a recipe explainer, a cold
+open, a stickman skit and the building-block demos. Each format shows a frame of its examples,
 its aspect ratios and its usual length.
 
 - **Use this example** makes an episode from the chosen example in one click.
@@ -126,7 +128,7 @@ episode from JSON"):
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
-for a skit). The MCP prompts `series-explainer` and `series-stickman` give Claude
+for a skit). The MCP prompts `series-explainer`, `series-recipes` and `series-stickman` give Claude
 the steps, the rules and the vocabulary of each series type in one read. Ask for example: "write a
 40-second Glimpse episode about passkeys and render a draft".
 
@@ -525,6 +527,57 @@ with `"open"`, so one episode can unlock just the boxes it decided.
 | Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                                  |
 | Paper               | `receipt`, `ticket`                                                                                                      |
 | Brand               | `logo`                                                                                                                   |
+
+### Scene recipes
+
+A recipe is one compose element that lays out a whole scene from its content:
+fields only, no coordinates. At build time it becomes ordinary elements
+(titles, cards, a list, a timeline, a diagram), with text sized to fit.
+
+```json
+"compose": {
+  "set": { "type": "night", "tint": "blue", "grid": true },
+  "elements": [
+    { "type": "recipe", "recipe": "versus",
+      "left": { "title": "Server", "sub": "far away", "icon": "server" },
+      "right": { "title": "Cache", "sub": "right here", "icon": "fridge" },
+      "verdict": "Use both" }
+  ]
+}
+```
+
+| Recipe         | Fields                                                                         |
+| -------------- | ------------------------------------------------------------------------------ |
+| `title-card`   | `kicker`, `title` (up to 3 lines, split with a line break), `highlight`, `sub` |
+| `big-number`   | `value`, `from`, `decimals`, `prefix`, `suffix`, `label`, `note`               |
+| `versus`       | `left` and `right` (`title`, `sub`, `icon`, `points`), `verdict`               |
+| `before-after` | `title`, `before` and `after` (as `versus` sides)                              |
+| `myth-fact`    | `myth`, `fact`                                                                 |
+| `steps`        | `title`, `steps` (2–6: `title`, `text`)                                        |
+| `ranked-list`  | `title`, `items` (2–8, best first: `title`, `text`), `countdown`               |
+| `timeline`     | `title`, `events` (2–5: `when`, `title`, `text`)                               |
+| `quote`        | `text`, `by`, `kicker`                                                         |
+| `definition`   | `term`, `kind`, `meaning`, `example`                                           |
+| `how-it-works` | `title`, `boxes` (2–5: `text`, `sub`, `icon`), `flow` (a packet, on)           |
+| `chapter`      | `number`, `title`, `sub`                                                       |
+
+- **Timing.** The parts appear on the scene's lines in order (a title, then
+  each item), spread over the lines; parts that share a line follow 0.6 s
+  apart. Give a part `at` (or `subAt`, `noteAt`, `verdictAt`, `mythAt`,
+  `factAt`, `meaningAt`, `exampleAt`) to place it on a word instead. `in` moves
+  the first part and `out` takes every part away.
+- **Layouts.** Each recipe has two arrangements. `"layout": 1` or `2` picks
+  one; without it, even and odd scenes alternate, so two scenes in a row never
+  look the same. `accent` sets the colour.
+- **Fitting.** Field lengths are capped so each layout holds them; text is
+  sized from its length, and the text check passes for every recipe in both
+  layouts (`recipes-demo.json`).
+- **Explode.** In the editor, **Explode recipe** under a scene's visuals
+  replaces the recipe with the elements it builds, to move or restyle them one
+  by one. The build uses the same expansion, so the frames do not change.
+
+The planner's scene prompt lists the recipes first, and the MCP prompt
+`series-recipes` writes a whole episode in them.
 
 ## Stickman skits
 

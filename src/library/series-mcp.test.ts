@@ -315,7 +315,15 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
     registerPrompt: (name: string, _meta: unknown, cb: never) =>
       prompts.set(name, cb),
   } as unknown as McpServer);
-  expect([...prompts.keys()]).toEqual(["series-explainer", "series-stickman"]);
+  expect([...prompts.keys()]).toEqual([
+    "series-explainer",
+    "series-recipes",
+    "series-stickman",
+  ]);
+  const recipes = prompts.get("series-recipes")!({ topic: "caches" })
+    .messages[0]!.content.text;
+  expect(recipes).toContain("- how-it-works: title, boxes[]");
+  expect(recipes).toContain("recipes-demo");
   const skit = prompts.get("series-stickman")!({ topic: "passwords" })
     .messages[0]!.content.text;
   expect(skit).toContain("plan_series_episode");

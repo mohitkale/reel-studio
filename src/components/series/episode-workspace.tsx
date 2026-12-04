@@ -19,6 +19,7 @@ import {
   Square,
   Trash2,
   Upload,
+  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,6 +45,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
+import { explodeRecipes } from "@/series/compose/recipes";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
@@ -538,13 +540,51 @@ function SceneForm({
       />
 
       {scene.format === "compose" ? (
-        <JsonField
-          label="Visuals (compose: backdrop, camera and elements)"
-          hint="Element types and fields: see the episode guide"
-          value={scene.compose}
-          rows={18}
-          onChange={(compose) => onChange({ ...scene, compose })}
-        />
+        <div className="grid gap-1.5">
+          <JsonField
+            label="Visuals (compose: backdrop, camera and elements)"
+            hint="Element types and fields: see the episode guide"
+            value={scene.compose}
+            rows={18}
+            onChange={(compose) => onChange({ ...scene, compose })}
+          />
+          {isObject(scene.compose) &&
+            Array.isArray(scene.compose.elements) &&
+            scene.compose.elements.some(
+              (e) => isObject(e) && e.type === "recipe",
+            ) && (
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const r = explodeRecipes(scene);
+                    if (r.problems.length)
+                      toast.error("Fix the recipe first", {
+                        description: r.problems.join(" · "),
+                      });
+                    if (r.exploded) {
+                      onChange({ ...scene, compose: r.compose });
+                      toast.success(
+                        `Exploded ${r.exploded} recipe${r.exploded > 1 ? "s" : ""} into elements`,
+                        {
+                          description:
+                            "Each element can now be edited or moved.",
+                        },
+                      );
+                    }
+                  }}
+                >
+                  <Wand2 className="size-3.5" />
+                  Explode recipe
+                </Button>
+                <span className="text-muted-foreground text-xs">
+                  Replaces the recipe with the placed elements it builds, to
+                  edit them one by one.
+                </span>
+              </div>
+            )}
+        </div>
       ) : (
         <JsonField
           label={`Card data (${scene.format})`}

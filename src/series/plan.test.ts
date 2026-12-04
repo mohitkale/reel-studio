@@ -8,6 +8,7 @@ import {
   buildScenePrompt,
   buildScriptPrompt,
   elementCatalog,
+  recipeCatalog,
   episodeFromScript,
   normaliseSceneReply,
   sceneReplySchema,
@@ -147,11 +148,17 @@ describe("script", () => {
 describe("scene visuals", () => {
   it("lists every element type with its own fields", () => {
     const catalog = elementCatalog();
-    const types = (elementSchema as unknown as { options: unknown[] }).options
-      .length;
+    // every element type but the recipe, which recipeCatalog lists one by one
+    const types =
+      (elementSchema as unknown as { options: unknown[] }).options.length - 1;
     expect(catalog.split("\n").filter((l) => l.startsWith("- "))).toHaveLength(
       types,
     );
+    expect(
+      recipeCatalog()
+        .split("\n")
+        .filter((l) => l.startsWith("- ")),
+    ).toHaveLength(12);
     expect(catalog).toMatch(
       /- diagram: style \(blueprint\|dark\).*nodes\[\]\{id, text/,
     );

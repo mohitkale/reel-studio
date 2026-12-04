@@ -524,3 +524,14 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `list_series_formats` and `reel://series/formats`. New fast-loop tool:
   `npm run series:draft` builds a project timed from the word count and takes frames or a
   contact sheet in seconds (two scenes: 5 s).
+- 2026-12-04, M5.2 scene recipes: a `recipe` compose element (`src/series/compose/recipes.ts`)
+  expands at build time into placed elements, in 12 recipes (title card, big number, versus,
+  before/after, myth vs fact, steps, ranked list with countdown, timeline, quote,
+  definition, how it works, chapter), two layouts each that alternate by scene. Parts
+  appear on the lines in order; text is sized from its length. `recipes-demo.json` (2:00,
+  every recipe) is the new **Recipe explainer** format. The text check is clean for all 12
+  in both layouts; the 27 existing episodes build byte-identical draft projects (947 files)
+  with and without the change. Editor: **Explode recipe** (checked in the app: one recipe
+  became its 8 elements). Planner scene prompts list the recipes first; MCP prompt
+  `series-recipes`. Not done: the size target (0.40 of the exploded scene, aim was under a
+  third), a live planner run, an MP4 render, `skit-with-diagram`.
