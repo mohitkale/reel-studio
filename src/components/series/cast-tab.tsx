@@ -230,11 +230,17 @@ type Cue = Json & {
   expression?: string;
 };
 
+type Label = Json & { at?: unknown; term?: string; pause?: number };
+
 /** The first skit element of a compose scene, if it has one. */
-function skitOf(compose: unknown): (Json & { do?: Cue[] }) | null {
+function skitOf(
+  compose: unknown,
+): (Json & { do?: Cue[]; labels?: Label[] }) | null {
   if (!isObject(compose) || !Array.isArray(compose.elements)) return null;
   const el = compose.elements.find((e) => isObject(e) && e.type === "skit");
-  return isObject(el) ? (el as Json & { do?: Cue[] }) : null;
+  return isObject(el)
+    ? (el as Json & { do?: Cue[]; labels?: Label[] })
+    : null;
 }
 
 /** The cue a line's pickers edit: at the start of line n, for that speaker. */
@@ -269,6 +275,28 @@ export function SkitLinePickers({
   const who = line.who;
   const cue =
     skit && who ? (skit.do ?? []).find((c) => isLineCue(c, n, who)) : undefined;
+  const setSkit = (patch: Json) => {
+    if (!skit || !isObject(compose) || !Array.isArray(compose.elements)) return;
+    onCompose({
+      ...compose,
+      elements: compose.elements.map((e) =>
+        e === skit ? { ...skit, ...patch } : e,
+      ),
+    });
+  };
+  // freeze-and-label cards on this line: the voice can pause while one shows (M7.2)
+  const labels = (skit?.labels ?? []).filter(
+    (l) => isObject(l.at) && l.at.line === n,
+  );
+  const setPause = (label: Label, seconds: number | undefined) =>
+    setSkit({
+      labels: (skit?.labels ?? []).map((l) => {
+        if (l !== label) return l;
+        const { pause: _p, ...rest } = l;
+        void _p;
+        return seconds ? { ...rest, pause: seconds } : rest;
+      }),
+    });
   const setCue = (patch: { pose?: string; expression?: string }) => {
     if (!skit || !who || !isObject(compose) || !Array.isArray(compose.elements))
       return;
@@ -335,6 +363,28 @@ export function SkitLinePickers({
           </NativeSelect>
         </>
       )}
+      {labels.map((l, k) => (
+        <label
+          key={k}
+          className="text-muted-foreground flex items-center gap-1.5 text-xs"
+        >
+          Freeze card {l.term ? `“${l.term}”` : ""}: pause the voice
+          <Input
+            className="h-8 w-16 text-xs"
+            type="number"
+            min={0}
+            max={10}
+            step={0.5}
+            aria-label={`Line ${n} freeze pause`}
+            value={l.pause ?? ""}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setPause(l, v >= 0.3 ? Math.min(10, v) : undefined);
+            }}
+          />
+          s
+        </label>
+      ))}
     </div>
   );
 }

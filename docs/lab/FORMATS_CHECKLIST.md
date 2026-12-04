@@ -328,8 +328,17 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       Episode, **Captions** and **Speaker names**; MCP: the `series-stickman` prompt and the
       guide. `stickman-two-demo` s01 drafted in comic and in pop + above + tint; text check
       clean.
-- [ ] **M7.2 Freeze that pauses the narration** (a `pause` on a label inserts silence in
+- [x] **M7.2 Freeze that pauses the narration** (a `pause` on a label inserts silence in
       the voice so the card can be read).
+      Evidence (2026-12-05): a label's `pause` (0.3–10 s, its `at` on a line) ends the voice
+      take after that line and leaves that much silence (`voiceEpisode`, the draft timing and
+      the preview's audio key all read `scenePauses`); the freeze holds until the voice goes
+      on (`skit-plus.js`, loaded only when used). `skit-plus.test.ts` checks the takes, the
+      silence, the timing and that the pilot's audio keys are unchanged
+      (`29c08c56c202299e7833`, as at `ad43a88`). Dashboard: a line with a freeze card has a
+      **pause the voice** box (`cast-tab.test.tsx`); planner and `series-stickman` prompts
+      say how. `stickman-two-demo` s02 drafted: frozen and silent at 7.0 s with the card up,
+      line 3 starts 2.5 s later; text check clean.
 - [ ] **M7.3 Two-character actions**: hand over an object, high-five, handshake, push, hug,
       a phone call between two characters (split view), sitting at one table.
 - [ ] **M7.4 More sets and props**: meeting room, classroom, home, airport, hospital,

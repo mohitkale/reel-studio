@@ -4048,7 +4048,19 @@ export const elementSchema = z.discriminatedUnion("type", [
           color: colorHex.optional(),
           /** false: show the card without freezing the skit. */
           freeze: z.boolean().optional(),
-        }),
+          /**
+           * Seconds of silence in the voice after the line `at` names, so the card can be
+           * read; the freeze lasts until the voice goes on (unless `until` or `dur` say).
+           * `at` must name a line ({ "line": 2, "word": "cache" }).
+           */
+          pause: z.number().min(0.3).max(10).optional(),
+        })
+        .refine(
+          (l) =>
+            l.pause === undefined ||
+            (typeof l.at === "object" && l.at.line !== undefined),
+          { message: "A label with pause needs an at on a line" },
+        ),
       )
       .max(6)
       .optional(),

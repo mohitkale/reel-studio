@@ -1188,7 +1188,11 @@ or beside the characters.
 - `labels`: **freeze and label.** On `at` the skit and its set hold still and
   turn grey, and a card defines a term (`kicker`, default "JARGON ALERT",
   `term`, `text`) until `until` (or for `dur` seconds). `freeze: false` shows the
-  card without freezing. Put a `scratch` sound on it.
+  card without freezing. Put a `scratch` sound on it. **`pause`** (seconds)
+  makes the voice stop after the line `at` names, so the card can be read: the
+  next line starts that much later and the freeze lasts until it does (unless
+  `until` or `dur` say otherwise). Its `at` must name a line. On the dashboard, a
+  line with a freeze card has a **pause the voice** box.
 - `tags: false` hides the name tags; `seats: false` hides the stool a sitting
   character gets.
 

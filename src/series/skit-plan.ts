@@ -280,7 +280,7 @@ THE SKIT
 - "do" cues change a character on a beat: { "at": { "line": 1, "word": "down" }, "who": "bob", "pose": "facepalm", "expression": "sad" }. Also "look", "move" (walk to a spot; with "pose": "run" they run), "hold", "say" (a short bubble, with "dur"), and "target": [x, y] for "point" (aim at a diagram box or a prop). One or two cues per line is plenty; the pose lasts until the next cue.
 - Entrances and exits: a cast member's "enter": { "at", "from": "left" | "right" | "top" } and "exit": { "at", "to", "run" }.
 - "props": things on the floor with effects on beats: { "kind": "server", "x": 1500, "fx": [{ "at": ..., "type": "smoke" }] }; "front": true draws a desk in front of whoever sits behind it.
-- Freeze and label, at most one per scene: "labels": [{ "at": <the word>, "until": <the next line>, "term": "LOAD BALANCER", "text": "one plain sentence" }], with a "scratch" sound on it.
+- Freeze and label, at most one per scene: "labels": [{ "at": <the word>, "until": <the next line>, "term": "LOAD BALANCER", "text": "one plain sentence" }], with a "scratch" sound on it. To let the viewer read a longer card, give it "pause": 2 (seconds) instead of "until": the voice stops after that line and the freeze holds until it goes on.
 - The vocabulary:
 ${skitVocabulary()}
 - "sfx" types: ${sfx}.`;

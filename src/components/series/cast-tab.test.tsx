@@ -93,3 +93,41 @@ it("sets a line's speaker, and its pose and expression as a cue at the line star
     ],
   });
 });
+
+it("pauses the voice while a line's freeze card shows (M7.2)", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const label = { at: { line: 0, word: "cache" }, term: "CACHE" };
+  const compose = {
+    elements: [{ type: "skit", cast: [{ id: "ana" }], labels: [label] }],
+  };
+  const onCompose = vi.fn();
+  const div = render(
+    <SkitLinePickers
+      cast={[{ id: "ana", name: "Ana" }]}
+      line={{ who: "ana" }}
+      n={0}
+      compose={compose}
+      onLine={vi.fn()}
+      onCompose={onCompose}
+    />,
+  );
+  const input = div.querySelector<HTMLInputElement>(
+    'input[aria-label="Line 0 freeze pause"]',
+  )!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!.call(input, "2.5");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(onCompose).toHaveBeenLastCalledWith({
+    elements: [
+      {
+        type: "skit",
+        cast: [{ id: "ana" }],
+        labels: [{ ...label, pause: 2.5 }],
+      },
+    ],
+  });
+});

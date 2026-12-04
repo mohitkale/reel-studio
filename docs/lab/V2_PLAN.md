@@ -630,3 +630,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-05, M7.1 skit captions: `pop` and `comic` caption styles, the speaker's name on a
   tab above the line, and lines tinted in the speaker's colour (`captions-plus.js`, loaded
   only when used); new example `stickman-two-demo`.
+- 2026-12-05, M7.2 freeze that pauses the voice: a skit label's `pause` inserts silence after
+  its line (voice, draft timing, preview key) and holds the freeze through it; the first
+  feature of the skit add-on `skit-plus.js`.

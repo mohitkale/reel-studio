@@ -18,6 +18,7 @@ import path from "node:path";
 
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { scenePauses } from "./skit-pause";
 
 export const SERIES_VOICE_RATE = 24000;
 const LEAD = 0.5;
@@ -291,17 +292,28 @@ export async function voiceEpisode(
       : scene.data.flow !== false;
     // Runs of lines in one voice: each run is read as the series reads a scene
     // (one flowing take, or a take per line); a change of speaker is a short turn gap.
+    // A freeze that pauses the voice (a label's `pause`) ends a run and adds its silence.
+    const pauses = scenePauses(scene);
     const runs: Array<Array<[number, SeriesScene["lines"][number]]>> = [];
     scene.lines.forEach((line, n) => {
       const last = runs[runs.length - 1];
-      if (last && voiceKey(last[0]![1]) === voiceKey(line))
+      if (
+        last &&
+        voiceKey(last[0]![1]) === voiceKey(line) &&
+        !pauses.has(n - 1)
+      )
         last.push([n, line]);
       else runs.push([[n, line]]);
     });
     const turnGap =
       typeof scene.data.turnGap === "number" ? scene.data.turnGap : TURN_GAP;
     for (const [r, run] of runs.entries()) {
-      if (r > 0) cur += turnGap;
+      if (r > 0) {
+        const prev = runs[r - 1]!;
+        const [n0, last] = prev[prev.length - 1]!;
+        cur += pauses.get(n0) ?? 0;
+        if (voiceKey(last) !== voiceKey(run[0]![1])) cur += turnGap;
+      }
       const speak = synthFor(run[0]![1]);
       const entry = (
         n: number,
@@ -341,6 +353,8 @@ export async function voiceEpisode(
         }
       }
     }
+    // a pause after the last line holds the scene before its tail
+    cur += pauses.get(scene.lines.length - 1) ?? 0;
     const end = Math.max(
       cur + (scene.tail ?? TAIL),
       scene.hold != null ? s0 + scene.hold : 0,

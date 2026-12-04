@@ -27,6 +27,7 @@ import type { SeriesEpisode, SeriesTimeline } from "./schema";
 import { expandSceneRecipes } from "./compose/recipes";
 import { EXTRA_SETS } from "./compose/schema";
 import { MOVING, transitionInto } from "./transitions";
+import { episodeUsesSkitPlus } from "./skit-plus";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
 const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
@@ -63,6 +64,7 @@ const ADDON_FILES: Record<string, string> = {
   "sets.js": path.resolve("src/series/compose/sets.js"),
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
   "props.js": path.resolve("src/series/compose/props.js"),
+  "skit-plus.js": path.resolve("src/series/compose/skit-plus.js"),
   ...Object.fromEntries(
     Object.keys(PACK_ADDONS).map((f) => [
       f,
@@ -121,6 +123,8 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
       (use.sets ?? []).some((t) => sets.has(t))
     )
       out.push(file);
+  // stickman, round two (M7): actions, reactions, sets and props, lip sync, pauses
+  if (episodeUsesSkitPlus(episode)) out.push("skit-plus.js");
   return out;
 }
 

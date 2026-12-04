@@ -25,6 +25,7 @@ import {
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { scenePauses } from "./skit-pause";
 
 type SceneTiming = SeriesTimeline["scenes"][number];
 
@@ -43,9 +44,13 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
   const gap = typeof scene.data.gap === "number" ? scene.data.gap : 0.45;
   const turn =
     typeof scene.data.turnGap === "number" ? scene.data.turnGap : 0.3;
+  // a freeze that pauses the voice adds its silence after its line (M7.2)
+  const pauses = scenePauses(scene);
   const lines = scene.lines.map((line, n) => {
     if (n > 0)
-      t += line.who !== scene.lines[n - 1]!.who ? turn + gap * 0.5 : gap;
+      t +=
+        (line.who !== scene.lines[n - 1]!.who ? turn + gap * 0.5 : gap) +
+        (pauses.get(n - 1) ?? 0);
     const words = (line.say ?? line.text).split(/\s+/).filter(Boolean).length;
     const dur = Math.max(0.8, words / PREVIEW_WORDS_PER_SECOND);
     const entry = {
@@ -58,6 +63,7 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
     t += dur;
     return entry;
   });
+  t += pauses.get(scene.lines.length - 1) ?? 0;
   return {
     id: scene.id,
     slug: scene.slug,
@@ -108,6 +114,10 @@ export function sceneAudioKey(
     tail: scene.tail,
     // a held scene is longer, so its music is too (left out otherwise: older keys stay the same)
     ...(scene.hold != null ? { hold: scene.hold } : {}),
+    // freezes that pause the voice change the timing (left out when none)
+    ...(scenePauses(scene).size
+      ? { pauses: [...scenePauses(scene).entries()] }
+      : {}),
     flow: scene.data.flow,
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,
