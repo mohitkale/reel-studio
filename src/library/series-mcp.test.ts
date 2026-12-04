@@ -19,6 +19,7 @@ vi.mock("../../mcp/src/client.js", () => ({
   absoluteUrl: (p: string) => `http://studio${p}`,
   encode: encodeURIComponent,
 }));
+import { SERIES_FORMATS } from "@/series/catalog";
 import {
   registerSeriesPrompts,
   registerSeriesResources,
@@ -320,7 +321,18 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
     "series-explainer",
     "series-recipes",
     "series-stickman",
+    // one per format pack, from the catalog
+    ...SERIES_FORMATS.filter((f) => f.guide)
+      .map((f) => f.prompt)
+      .filter((n, i, a) => a.indexOf(n) === i),
   ]);
+  const chat = prompts.get("series-chat")!({
+    topic: "a lost dog",
+    cast: "Mia, Leo",
+  }).messages[0]!.content.text;
+  expect(chat).toContain("chat-story-demo");
+  expect(chat).toContain("Cast wanted: Mia, Leo");
+  expect(chat).toContain("- chat: title, theme");
   const recipes = prompts.get("series-recipes")!({ topic: "caches" })
     .messages[0]!.content.text;
   expect(recipes).toContain("- how-it-works: title, boxes[]");

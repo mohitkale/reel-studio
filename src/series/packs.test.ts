@@ -1,0 +1,121 @@
+// @vitest-environment node
+import { readFileSync, readdirSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import { findSeriesFormat, formatOutline } from "./catalog";
+import { expandRecipe } from "./compose/recipes";
+import { frameBox } from "./compose/recipes-packs";
+import { PACK_RECIPES, recipeSchema } from "./compose/schema";
+import { buildScriptPrompt, episodeFromScript } from "./plan";
+import { seriesAddons } from "./project";
+import { episodeSchema } from "./schema";
+import { SERIES_ASPECTS } from "./aspect";
+
+const load = (file: string) =>
+  episodeSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+
+type Placed = Record<string, unknown>;
+/** Every placed element with a box stays inside the frame's safe box. */
+function inside(els: unknown[], aspect: (typeof SERIES_ASPECTS)[number]) {
+  const B = frameBox(aspect);
+  for (const raw of els) {
+    const e = raw as Placed;
+    if (typeof e.x !== "number" || typeof e.y !== "number") continue;
+    expect(e.x).toBeGreaterThanOrEqual(B.l - 1);
+    expect(e.y).toBeGreaterThanOrEqual(B.t - 1);
+    if (typeof e.w === "number") expect(e.x + e.w).toBeLessThanOrEqual(B.r + 1);
+    if (typeof e.h === "number") expect(e.y + e.h).toBeLessThanOrEqual(B.b + 1);
+  }
+}
+
+describe("format packs: chat story", () => {
+  const chat = recipeSchema.parse({
+    type: "recipe",
+    recipe: "chat",
+    title: "The missing cake",
+    theme: "whatsapp",
+    twist: { at: { line: 2 } },
+  });
+
+  it("lays the chat out inside the safe box of every frame", () => {
+    for (const aspect of SERIES_ASPECTS)
+      for (const layout of [1, 2] as const) {
+        const els = expandRecipe(
+          { ...chat, layout },
+          { id: "s02", lines: 3 },
+          0,
+          aspect,
+        );
+        const m = els.find((e) => e.type === "messenger") as unknown as Placed;
+        expect(m).toMatchObject({ theme: "whatsapp", in: { line: 0 } });
+        // a phone on a wide frame, the full screen on a tall one
+        expect(m.frame).toBe(aspect === "16:9" ? "phone" : "full");
+        inside(els, aspect);
+      }
+  });
+
+  it("loads chat.js only for episodes with a messenger", () => {
+    expect(seriesAddons(load("examples/series/chat-story-demo.json"))).toEqual([
+      "sets.js",
+      "chat.js",
+    ]);
+    expect(
+      seriesAddons(load("examples/series/recipes-demo.json")),
+    ).not.toContain("chat.js");
+  });
+
+  it("is a format with a cast field, a guide and its own prompt", () => {
+    const f = findSeriesFormat("chat-story")!;
+    expect(f.prompt).toBe("series-chat");
+    expect(f.fields.map((x) => x.key)).toContain("cast");
+    const outline = formatOutline(f, {
+      title: "Cake",
+      topic: "a roommate ate the cake",
+      cast: "Mia, Sam",
+    });
+    expect(outline).toContain('"chat" recipe');
+    expect(outline).toContain("Cast: Mia, Sam");
+  });
+
+  it("plans a story spoken by the example's cast, in its frame", () => {
+    const base = load("examples/series/chat-story-demo.json");
+    const outline = {
+      title: "Cake",
+      text: "# Cake · 1:00\nA twist.",
+      facts: [],
+    };
+    const prompt = buildScriptPrompt({ outline, base });
+    expect(prompt).toContain('"mia": Mia');
+    expect(prompt).not.toContain("One narrator");
+    const script = {
+      thumb: { lines: ["WHO ATE", "THE CAKE"] },
+      scenes: Array.from({ length: 6 }, (_, i) => ({
+        slug: `chat-${i + 1}`,
+        title: "The cake",
+        lines: [{ text: "Where is it?", who: "mia" }],
+        visual: "A chat recipe.",
+      })),
+    };
+    const ep = episodeFromScript({ script, outline, base });
+    expect(ep.cast?.map((c) => c.id)).toEqual(["mia", "sam"]);
+    expect(ep.episode.aspect).toBe("9:16");
+    expect(episodeSchema.safeParse(ep).success).toBe(true);
+  });
+});
+
+describe("format packs", () => {
+  it("each pack recipe is used by a bundled example", () => {
+    const used = new Set(
+      readdirSync("examples/series")
+        .filter((f) => f.endsWith(".json"))
+        .flatMap((f) =>
+          load(`examples/series/${f}`).scenes.flatMap((s) =>
+            (s.compose?.elements ?? []).flatMap((e) =>
+              e.type === "recipe" ? [e.recipe] : [],
+            ),
+          ),
+        ),
+    );
+    for (const r of PACK_RECIPES) expect(used, r).toContain(r);
+  });
+});

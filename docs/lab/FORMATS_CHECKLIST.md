@@ -225,9 +225,16 @@ a dashboard form (fields → episode), planner support (script prompt + scene pr
 prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contact sheet in
 16:9 and 9:16.
 
-- [ ] **M6.1 Chat story** (M). A generic messenger (`messenger` element: iMessage-like,
+- [x] **M6.1 Chat story** (M). A generic messenger (`messenger` element: iMessage-like,
       WhatsApp-like, Discord-like themes; dark mode; typing dots; read receipts; images;
       a twist reveal), two or more voices (cast), auto-scroll, phone frame or full screen.
+      Evidence (2026-12-04): `chat.js` (loaded only by episodes with a messenger) and the
+      `chat` recipe; `chat-story-demo` (9:16, Mia and Sam in their own voices) drafted in
+      9:16 and 16:9: messages arrive on their lines, the other side types first, receipts
+      turn to Read, the list scrolls, a picture card, and the twist slams in; demo scene s85
+      shows WhatsApp-like dark (blue ticks, group names) and Discord-like light. Format
+      `chat-story` with a cast field, prompt `series-chat`, planner keeps the example's
+      cast and frame; text check clean; `packs.test.ts`.
 - [ ] **M6.2 Story narration** (M). Post card (community, author, votes, title, body), body
       text that highlights as it is read, comments; background = user clip or a procedural
       loop (`satisfying` set: marble run, parkour-like runner, slime-like flow, all

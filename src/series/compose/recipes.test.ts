@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 
 import { episodeSchema } from "../schema";
 import { formatComposition } from "../formats";
-import { RECIPE_NAMES, elementSchema, type RecipeElement } from "./schema";
+import {
+  PACK_RECIPES,
+  RECIPE_NAMES,
+  elementSchema,
+  type RecipeElement,
+} from "./schema";
 import { SERIES_FRAMES, skitPlacement } from "../aspect";
 import {
   explodeRecipes,
@@ -24,9 +29,15 @@ const recipes = demo.scenes.flatMap((s) =>
 );
 
 describe("scene recipes", () => {
-  it("the demo uses every recipe (but the skit, which needs a cast)", () => {
+  it("the demo uses every recipe (but the skit, which needs a cast, and the packs', which have their own examples)", () => {
     expect(new Set(recipes.map(({ r }) => r.recipe))).toEqual(
-      new Set(RECIPE_NAMES.filter((n) => n !== "skit-with-diagram")),
+      new Set(
+        RECIPE_NAMES.filter(
+          (n) =>
+            n !== "skit-with-diagram" &&
+            !(PACK_RECIPES as readonly string[]).includes(n),
+        ),
+      ),
     );
   });
 

@@ -10,6 +10,11 @@ import type { z } from "zod";
 
 import { skitPlacement, type SeriesAspect } from "../aspect";
 import { expandRecipeColumn } from "./recipes-column";
+import {
+  expandPackRecipe,
+  isPackRecipe,
+  type PackRecipe,
+} from "./recipes-packs";
 import { recipeSchema } from "./schema";
 import type { RecipeElement, elementSchema } from "./schema";
 
@@ -1328,7 +1333,10 @@ export function skitWithDiagram(
 }
 
 const EXPAND: {
-  [K in RecipeElement["recipe"]]: (r: Of<K>, ctx: Ctx) => PlacedElement[];
+  [K in Exclude<RecipeElement["recipe"], PackRecipe>]: (
+    r: Of<K>,
+    ctx: Ctx,
+  ) => PlacedElement[];
 } = {
   "title-card": titleCard,
   "big-number": bigNumber,
@@ -1375,6 +1383,7 @@ export function expandRecipe(
   };
   if (recipe.recipe === "skit-with-diagram")
     return skitWithDiagram(recipe, ctx, aspect);
+  if (isPackRecipe(recipe.recipe)) return expandPackRecipe(recipe, ctx, aspect);
   if (aspect !== "16:9") return expandRecipeColumn(recipe, ctx, aspect);
   const fn = EXPAND[recipe.recipe] as (
     r: RecipeElement,

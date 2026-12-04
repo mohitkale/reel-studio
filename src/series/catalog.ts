@@ -43,6 +43,11 @@ export interface SeriesFormat {
   fields: SeriesFormatField[];
   /** Elements and recipes it leans on, for agents choosing a format. */
   uses: string[];
+  /**
+   * A format pack's own instructions for the writer (M6): added to the outline the
+   * planner starts from, and to the pack's MCP prompt.
+   */
+  guide?: string;
 }
 
 const topic: SeriesFormatField = {
@@ -59,6 +64,13 @@ const title: SeriesFormatField = {
   kind: "text",
   placeholder: "The Engine Room",
 };
+const castField = (placeholder: string, help: string): SeriesFormatField => ({
+  key: "cast",
+  label: "Cast",
+  kind: "text",
+  placeholder,
+  help,
+});
 const minutes = (n: number): SeriesFormatField => ({
   key: "minutes",
   label: "Minutes",
@@ -150,6 +162,29 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     uses: ["skit", "stickman sets", "freeze-and-label", "cast voices"],
   },
   {
+    id: "chat-story",
+    name: "Chat story",
+    description:
+      "A story told as a text conversation: messages pop in on an iMessage-, WhatsApp- or Discord-like screen, the other side types first, receipts turn to Read, and a twist lands at the end. Each person has their own voice.",
+    family: "explainer",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "chat-story-demo", thumb: { scene: "s02", at: 6 } }],
+    prompt: "series-chat",
+    fields: [
+      title,
+      topic,
+      minutes(1),
+      castField(
+        "Mia (me), Leo (the ex)",
+        "Two or three people; the first is the one whose phone it is.",
+      ),
+    ],
+    uses: ["recipe chat", "messenger"],
+    guide:
+      'Tell it as a text conversation between the cast (each line has "who" and is one message, 3 to 14 words, the way people text). Each scene is one "chat" recipe: the messages come from its lines, so leave "messages" out unless a message is a picture ("image") or is not spoken. Keep "me" the same in every scene. Build tension scene by scene and end the last chat scene with a "twist" on its final line. Pick one theme (imessage, whatsapp, discord) for the whole story.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:
@@ -176,7 +211,7 @@ export function findSeriesFormat(id: string): SeriesFormat | undefined {
  * the length, then what it covers. The same shape a chat assistant writes.
  */
 export function formatOutline(
-  format: Pick<SeriesFormat, "id" | "name" | "minutes">,
+  format: Pick<SeriesFormat, "id" | "name" | "minutes" | "guide">,
   values: Partial<Record<SeriesFormatField["key"], string>>,
 ): string {
   const m = Number.parseFloat(values.minutes ?? "");
@@ -191,5 +226,6 @@ export function formatOutline(
     lines.push(
       "Write each scene's visuals as one recipe element (fields only), a different recipe or layout from the scene before.",
     );
+  if (format.guide) lines.push(format.guide);
   return lines.join("\n");
 }

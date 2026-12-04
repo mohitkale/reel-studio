@@ -15,10 +15,16 @@
 import { z } from "zod";
 
 import type { SeriesAspect } from "./aspect";
-import { elementSchema, composeSchema, recipeSchema } from "./compose/schema";
+import {
+  PACK_RECIPES,
+  elementSchema,
+  composeSchema,
+  recipeSchema,
+} from "./compose/schema";
 import type { SeriesOutline } from "./outline";
 import {
   buildSkitScriptPrompt,
+  castLines,
   isSkitEpisode,
   roughCutSkit,
   skitSceneRules,
@@ -137,7 +143,13 @@ ${outline.text}
 THE SERIES
 - Previous episode: "${base.episode.mark}". Its narration, as a sample of the voice to match:
 ${voiceSamples(base)}
-- One narrator, warm and plain: short spoken sentences, everyday words, "you" and "we". No jargon without a one-line everyday comparison (a waiter, a fridge, a ticket rail). No em dashes.
+${
+  base.cast?.length
+    ? `- The cast speaks the lines: give every line "who" (a cast id below), each in its own voice. Short, natural sentences; no em dashes.
+THE CAST
+${castLines(base.cast)}`
+    : `- One narrator, warm and plain: short spoken sentences, everyday words, "you" and "we". No jargon without a one-line everyday comparison (a waiter, a fridge, a ticket rail). No em dashes.`
+}
 - Facts: only the outline's real facts may be presented as real. Other numbers belong to the fictional app and stay illustrative.
 
 WHAT TO WRITE
@@ -329,7 +341,12 @@ export function episodeFromScript(input: {
       noCaps: [endId],
       hud,
       ...(base.episode.letterbox ? { letterbox: true } : {}),
+      // a format pack's frame, look and captions carry over from its example
+      ...(base.episode.aspect ? { aspect: base.episode.aspect } : {}),
+      ...(base.episode.rotate ? { rotate: base.episode.rotate } : {}),
+      ...(base.episode.captions ? { captions: base.episode.captions } : {}),
     },
+    ...(base.cast?.length ? { cast: base.cast } : {}),
     voice: base.voice,
     score: {
       bpm: base.score.bpm,
@@ -622,7 +639,7 @@ ${skit ? skitRules(episode) : GLIMPSE_RULES}
 ${
   skit
     ? ""
-    : `THE RECIPES (prefer one when the scene is a title, a number, a comparison, a before/after, a myth, steps, a ranking, a timeline, a quote, a definition, a flow or a chapter card)
+    : `THE RECIPES (prefer one when the scene is a title, a number, a comparison, a before/after, a myth, steps, a ranking, a timeline, a quote, a definition, a flow or a chapter card; a format pack's scenes use its own: ${PACK_RECIPES.join(", ")})
 ${recipeCatalog()}
 ${frameNote(episode.episode.aspect)}
 `

@@ -129,8 +129,9 @@ episode from JSON"):
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
-for a skit). The MCP prompts `series-explainer`, `series-recipes` and `series-stickman` give Claude
-the steps, the rules and the vocabulary of each series type in one read. Ask for example: "write a
+for a skit). The MCP prompts `series-explainer`, `series-recipes`, `series-stickman` and one per format
+pack (`series-chat`, ...) give Claude the steps, the rules and the vocabulary of each series
+type in one read. Ask for example: "write a
 40-second Glimpse episode about passkeys and render a draft".
 
 **Command line:**
@@ -711,6 +712,53 @@ A 16:9 episode can also be cut in another frame without changing its file:
 own frame under **Episode, voice & cover → Frame**. Explode recipe gives the
 layout of the episode's frame. A 16:9 build is byte-for-byte what it was
 before frames existed.
+
+## Format packs
+
+A format pack is a kind of short video made from one recipe of its own (and,
+mostly, one element of its own that fills a box). Each pack is a format on
+**New → From a format** with its own form, a bundled example to start from, the
+MCP prompt `series-<pack>`, and recipes that lay out for 16:9, 9:16 and 1:1
+alike. A pack's element files (`chat.js`, ...) load only in episodes that use
+them, so other projects build exactly as before. When the example has a cast,
+the planner writes every line for a cast member (`who`) and keeps the cast, the
+frame, the captions and the backdrops of the example.
+
+### Chat story
+
+A story told as a text conversation, one message per line, each person in
+their own voice (`cast`). `chat-story-demo` is a 9:16 example.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "chat",
+  "theme": "imessage",
+  "twist": { "at": { "line": 2, "word": "Happy" }, "text": "SURPRISE!" }
+}
+```
+
+- **Messages** come from the scene's lines: each line becomes a message from
+  its speaker, on the beat it is spoken. Give `messages` (`from`, `text`,
+  `image` { `icon`, `label` }, `at`) to add a picture or a message nobody says.
+- **Sides.** `me` is the phone's owner, on the right. Without it, the cast's
+  first member is `me` whenever they write in the scene, so the sides stay put
+  from scene to scene.
+- **Themes.** `theme` is `imessage`, `whatsapp` (ticks that turn blue when read)
+  or `discord` (names in colour); `dark` switches to dark mode. `frame` is
+  `phone` (the default in 16:9) or `full` (the default in 9:16 and 1:1).
+- **Motion.** The other side types first (dots, and "typing…" in the header),
+  messages pop in and push the list up, "Delivered" turns to "Read" when the
+  other side answers, and `twist` slams a card over the chat with a flash and a
+  shake. `name` sets the chat's name (default: the other speaker), `group`
+  shows names over messages (on by default with three or more people), and
+  `title` adds a heading beside or above the chat.
+
+The `messenger` element is the same chat with a box of your own (`x`, `y`,
+`w`, `h`, text `size`) for explainer scenes; scene s85 of
+`glimpse-elements-demo-2` shows a WhatsApp-like group and a Discord-like
+channel. Chat scenes usually turn captions off (`episode.noCaps`), since the
+messages are the words.
 
 ## Stickman skits
 

@@ -37,6 +37,14 @@ const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
 /** Frames a scene for a 9:16 or 1:1 episode; only those pages load it. */
 const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
 /**
+ * The format packs' add-ons (M6): file → the element types and set types that
+ * load it. An episode loads a pack file only when it uses one of them.
+ */
+const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
+  "chat.js": { elements: ["messenger"] },
+};
+
+/**
  * Add-ons to the compose runtime, each loaded only by episodes that use it (so
  * every other project stays byte-identical): file name → source.
  */
@@ -45,6 +53,12 @@ const ADDON_FILES: Record<string, string> = {
   "sets.js": path.resolve("src/series/compose/sets.js"),
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
   "props.js": path.resolve("src/series/compose/props.js"),
+  ...Object.fromEntries(
+    Object.keys(PACK_ADDONS).map((f) => [
+      f,
+      path.resolve("src/series/compose", f),
+    ]),
+  ),
 };
 
 type Element = NonNullable<
@@ -84,6 +98,19 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
     })
   )
     out.push("transitions.js");
+  const types = new Set<string>(expandedElementsOf(episode).map((e) => e.type));
+  const sets = new Set<string>(
+    episode.scenes.flatMap((s) => {
+      const set = s.compose?.set;
+      return set ? [set.type, ...(set.then ?? []).map((o) => o.type)] : [];
+    }),
+  );
+  for (const [file, use] of Object.entries(PACK_ADDONS))
+    if (
+      use.elements.some((t) => types.has(t)) ||
+      (use.sets ?? []).some((t) => sets.has(t))
+    )
+      out.push(file);
   return out;
 }
 

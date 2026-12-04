@@ -760,4 +760,49 @@ Rules: a viewer must follow it with the sound off (captions are on, the speaker'
 Vocabulary:
 ${skitVocabulary()}`),
   );
+  // the format packs (M6): one prompt each, written from the catalog
+  const done = new Set([
+    "series-explainer",
+    "series-recipes",
+    "series-stickman",
+  ]);
+  for (const f of SERIES_FORMATS) {
+    if (!f.guide || done.has(f.prompt)) continue;
+    done.add(f.prompt);
+    const example = f.examples[0]!.id;
+    const withCast = f.fields.some((x) => x.key === "cast");
+    server.registerPrompt(
+      f.prompt,
+      {
+        title: `${f.name} episode`,
+        description: f.description,
+        argsSchema: {
+          topic: z.string(),
+          minutes: z.string().optional(),
+          aspect: z.string().optional(),
+          cast: z.string().optional(),
+        },
+      },
+      ({ topic, minutes, aspect, cast }) =>
+        promptText(`Make a ${f.name.toLowerCase()} of about ${minutes ?? f.minutes} minute${(minutes ?? String(f.minutes)) === "1" ? "" : "s"} about: ${topic}
+Frame: ${aspect ?? f.aspects[0]} (set "episode": { "aspect": ... } in the JSON when it is not 16:9; the pack's recipes lay out for any of ${f.aspects.join(", ")}).
+${
+  withCast && cast
+    ? `Cast wanted: ${cast}
+`
+    : ""
+}
+How:
+1. Read reel://series/formats (format "${f.id}") and the "${f.name}" part of reel://series/guide; examples/series/${example}.json is a finished one (start from it with save_series_episode { example: "${example}" } if you like).
+2. plan_series_episode with an outline ("# Title · 1:00", what it covers, and the format's instructions below) and from "${example}"${withCast ? " (or a cast of your own: id, name, color, voice)" : ""}. Reply to the script prompt with the script JSON.
+3. For each scene, reply with its compose JSON: one of the pack's recipes (fields only, no coordinates), the parts appearing on the lines.
+4. preview_series_episode with a sceneId shows its frames in seconds; render_series_episode when it reads well.
+
+The format: ${f.guide}
+It uses: ${f.uses.join(", ")}.
+
+Recipes:
+${recipeCatalog()}`),
+    );
+  }
 }

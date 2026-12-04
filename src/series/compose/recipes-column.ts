@@ -17,6 +17,7 @@ import {
   type Of,
   type PlacedElement,
 } from "./recipes";
+import type { PackRecipe } from "./recipes-packs";
 import type { RecipeElement } from "./schema";
 
 /** A part of the column: its height and its elements at a top y. */
@@ -935,7 +936,10 @@ function chapter(r: Of<"chapter">, c: Col): PlacedElement[] {
 }
 
 // skit-with-diagram keeps its 16:9 layout (recipes.ts): the skit frame fits it
-type ColumnRecipe = Exclude<RecipeElement["recipe"], "skit-with-diagram">;
+type ColumnRecipe = Exclude<
+  RecipeElement["recipe"],
+  "skit-with-diagram" | PackRecipe
+>;
 const EXPAND: {
   [K in ColumnRecipe]: (r: Of<K>, c: Col) => PlacedElement[];
 } = {

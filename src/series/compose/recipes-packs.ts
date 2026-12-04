@@ -1,0 +1,196 @@
+/**
+ * Recipes of the format packs (chat story, quiz, countdown, race, ...): each is
+ * laid out by one function for every frame, from the frame's safe box. In 16:9
+ * that is stage pixels (x 160–1760, y 90–900); in 9:16 and 1:1 it is the
+ * frame's canvas (the scene lays out natively, see formats.ts). Most packs
+ * lean on one element of their own (messenger, quiz, race, ...) that fills a
+ * box, so the recipe only picks the box, the type size and the heading.
+ */
+import { SERIES_FRAMES, type SeriesAspect } from "../aspect";
+import {
+  EM,
+  fit,
+  timed,
+  type Anchor,
+  type Ctx,
+  type Of,
+  type PlacedElement,
+} from "./recipes";
+import { PACK_RECIPES, type RecipeElement } from "./schema";
+
+export type PackRecipe = (typeof PACK_RECIPES)[number];
+
+/** The safe box of a frame, in the pixels its screen elements use. */
+export interface Box {
+  aspect: SeriesAspect;
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+  w: number;
+  h: number;
+  cx: number;
+  /** The whole canvas. */
+  W: number;
+  H: number;
+  wide: boolean;
+}
+
+export function frameBox(aspect: SeriesAspect): Box {
+  const f = SERIES_FRAMES[aspect];
+  const k = f.canvas.k;
+  const l = Math.round(f.safe.l / k),
+    r = Math.round(f.safe.r / k),
+    t = Math.round(f.safe.t / k),
+    b = Math.round(f.safe.b / k);
+  return {
+    aspect,
+    l,
+    r,
+    t,
+    b,
+    w: r - l,
+    h: b - t,
+    cx: Math.round((l + r) / 2),
+    W: f.canvas.w,
+    H: f.canvas.h,
+    wide: aspect === "16:9",
+  };
+}
+
+export function isPackRecipe(name: string): name is PackRecipe {
+  return (PACK_RECIPES as readonly string[]).includes(name);
+}
+
+/** A display heading in a box (one or two lines, sized to fit), or nothing. */
+export function packHeading(
+  text: string | undefined,
+  at: Anchor,
+  ctx: Ctx,
+  box: { x: number; y: number; w: number },
+  o: { max?: number; align?: "left" | "center"; kicker?: string } = {},
+): PlacedElement[] {
+  if (!text) return [];
+  return [
+    timed(
+      {
+        type: "title",
+        text,
+        ...(o.kicker ? { kicker: o.kicker } : {}),
+        x: box.x,
+        y: box.y,
+        w: box.w,
+        align: o.align ?? "center",
+        size: fit(text.toUpperCase(), box.w, o.max ?? 96, EM.bebas),
+        enter: "rise",
+      },
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+}
+
+const first = (ctx: Ctx): Anchor => ctx.in ?? (ctx.lines ? { line: 0 } : 0.3);
+
+// ---------- chat story ----------
+
+function chat(r: Of<"chat">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const frame = r.frame ?? (B.wide ? "phone" : "full");
+  let x: number, y: number, w: number, h: number;
+  let head: PlacedElement[] = [];
+  if (B.wide) {
+    h = B.h - 10;
+    w = Math.round(h * 0.62);
+    y = B.t + 5;
+    if (r.title && ctx.layout === 2) {
+      x = B.r - w - 40;
+      head = packHeading(
+        r.title,
+        at,
+        ctx,
+        { x: B.l, y: 380, w: x - B.l - 80 },
+        {
+          max: 120,
+          align: "left",
+        },
+      );
+    } else {
+      x = B.cx - Math.round(w / 2);
+      if (r.title)
+        head = packHeading(
+          r.title,
+          at,
+          ctx,
+          { x: B.l, y: 420, w: x - B.l - 60 },
+          {
+            max: 84,
+            align: "left",
+          },
+        );
+    }
+  } else {
+    const hh = r.title ? Math.round(B.w / 7) + 24 : 0;
+    w = B.aspect === "1:1" ? Math.round(B.h * 0.8) : B.w;
+    h = B.h - hh;
+    x = B.cx - Math.round(w / 2);
+    y = B.t + hh;
+    if (r.title)
+      head = packHeading(
+        r.title,
+        at,
+        ctx,
+        { x: B.l, y: B.t, w: B.w },
+        {
+          max: Math.round(B.w / 7),
+        },
+      );
+  }
+  const size = Math.round(Math.min(w / (frame === "phone" ? 16.5 : 22), 32));
+  return [
+    ...head,
+    timed(
+      {
+        type: "messenger",
+        x,
+        y,
+        w,
+        h,
+        size,
+        frame,
+        ...(r.theme ? { theme: r.theme } : {}),
+        ...(r.dark ? { dark: true } : {}),
+        ...(r.name ? { title: r.name } : {}),
+        ...(r.me ? { me: r.me } : {}),
+        ...(r.group !== undefined ? { group: r.group } : {}),
+        ...(r.messages ? { messages: r.messages } : {}),
+        ...(r.twist ? { twist: r.twist } : {}),
+        enter: "rise",
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+}
+
+const PACKS: {
+  [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
+} = {
+  chat,
+};
+
+/** A pack recipe's elements for this frame. */
+export function expandPackRecipe(
+  recipe: RecipeElement,
+  ctx: Ctx,
+  aspect: SeriesAspect,
+): PlacedElement[] {
+  const fn = PACKS[recipe.recipe as PackRecipe] as (
+    r: RecipeElement,
+    c: Ctx,
+    b: Box,
+  ) => PlacedElement[];
+  return fn(recipe, ctx, frameBox(aspect));
+}

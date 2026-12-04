@@ -270,6 +270,8 @@ const holdSchema = z.union([
  * picks one of two arrangements; without it scenes alternate, so two scenes in
  * a row never look the same.
  */
+/** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
+export const PACK_RECIPES = ["chat"] as const;
 export const RECIPE_NAMES = [
   "title-card",
   "big-number",
@@ -284,6 +286,7 @@ export const RECIPE_NAMES = [
   "how-it-works",
   "chapter",
   "skit-with-diagram",
+  ...PACK_RECIPES,
 ] as const;
 
 const recipeBase = {
@@ -475,6 +478,39 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
       .max(2),
     /** Send a packet along the arrows once every box is in (default true). */
     flow: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("chat"),
+    /** A heading beside the chat (16:9 layout 2) or above it. */
+    title: z.string().max(40).optional(),
+    theme: z.enum(["imessage", "whatsapp", "discord"]).optional(),
+    dark: z.boolean().optional(),
+    frame: z.enum(["phone", "full"]).optional(),
+    /** The chat's name (default: the other speaker). */
+    name: z.string().min(1).max(30).optional(),
+    me: z.string().min(1).max(24).optional(),
+    group: z.boolean().optional(),
+    /** Left out: one message per spoken line, from its speaker. */
+    messages: z
+      .array(
+        z.object({
+          from: z.string().min(1).max(24),
+          text: z.string().min(1).max(220).optional(),
+          image: z
+            .object({
+              icon: z.string().max(30).optional(),
+              label: z.string().max(30).optional(),
+            })
+            .optional(),
+          at: partAt,
+        }),
+      )
+      .max(40)
+      .optional(),
+    twist: z
+      .object({ at: anchorSchema, text: z.string().min(1).max(24).optional() })
+      .optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1104,6 +1140,59 @@ export const elementSchema = z.discriminatedUnion("type", [
       .enum(["none", "float", "spin", "shake", "pulse", "bounce", "swing"])
       .optional(),
     motionAt: anchorSchema.optional(),
+  }),
+  /**
+   * A messenger (the chat story pack, chat.js): an "imessage", "whatsapp" or "discord" chat,
+   * light or `dark`, in a phone `frame` or filling its box ("full"; w x h, text `size`).
+   * `messages` arrive on their beats; left out, every spoken line becomes a message from its
+   * speaker (`who`). `me` is the side on the right (default: the first sender); the other side
+   * types first (`typing: false` skips the dots). `from` is a cast id (name and colour from
+   * the cast) or any name. `image` is a picture card. Read receipts show under the last sent
+   * message (`receipts: false` hides them). A `twist` slams a card over the chat and shakes the
+   * scene on its beat.
+   */
+  z.object({
+    ...base,
+    type: z.literal("messenger"),
+    theme: z.enum(["imessage", "whatsapp", "discord"]).optional(),
+    dark: z.boolean().optional(),
+    frame: z.enum(["phone", "full"]).optional(),
+    w: z.number().min(240).max(1920).optional(),
+    h: z.number().min(300).max(1080).optional(),
+    size: z.number().min(12).max(60).optional(),
+    /** The chat's name in the header (default: the other speaker's name). */
+    title: z.string().min(1).max(30).optional(),
+    status: z.string().max(24).optional(),
+    me: z.string().min(1).max(24).optional(),
+    group: z.boolean().optional(),
+    avatar: colorSchema.optional(),
+    receipts: z.boolean().optional(),
+    readAt: anchorSchema.optional(),
+    messages: z
+      .array(
+        z.object({
+          from: z.string().min(1).max(24),
+          text: z.string().min(1).max(220).optional(),
+          image: z
+            .object({
+              icon: z.string().max(30).optional(),
+              label: z.string().max(30).optional(),
+              color: colorSchema.optional(),
+            })
+            .optional(),
+          at: anchorSchema.optional(),
+          typing: z.boolean().optional(),
+        }),
+      )
+      .max(40)
+      .optional(),
+    twist: z
+      .object({
+        at: anchorSchema,
+        text: z.string().min(1).max(24).optional(),
+        color: colorSchema.optional(),
+      })
+      .optional(),
   }),
   z.object({
     ...base,

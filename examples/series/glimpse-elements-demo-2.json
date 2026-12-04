@@ -8773,6 +8773,124 @@
           }
         ]
       }
+    },
+    {
+      "id": "s85",
+      "slug": "messenger",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A messenger: a WhatsApp-like group in dark mode, where the others type first and the ticks turn blue."
+        },
+        {
+          "text": "And a Discord-like channel, light, with names in colour."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy"
+        },
+        "elements": [
+          {
+            "type": "messenger",
+            "theme": "whatsapp",
+            "dark": true,
+            "title": "Launch crew",
+            "group": true,
+            "x": 260,
+            "y": 100,
+            "w": 520,
+            "h": 800,
+            "size": 26,
+            "me": "you",
+            "in": {
+              "line": 0,
+              "word": "messenger"
+            },
+            "messages": [
+              {
+                "from": "you",
+                "text": "Is the build green?",
+                "at": {
+                  "line": 0,
+                  "word": "WhatsApp-like"
+                }
+              },
+              {
+                "from": "Priya",
+                "text": "Green. Shipping now.",
+                "at": {
+                  "line": 0,
+                  "word": "others"
+                }
+              },
+              {
+                "from": "Tom",
+                "image": {
+                  "icon": "camera",
+                  "label": "latency.png"
+                },
+                "at": {
+                  "line": 0,
+                  "word": "ticks"
+                }
+              },
+              {
+                "from": "you",
+                "text": "Nice graph",
+                "at": {
+                  "line": 0,
+                  "word": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "type": "messenger",
+            "theme": "discord",
+            "frame": "full",
+            "title": "release-notes",
+            "x": 1000,
+            "y": 140,
+            "w": 660,
+            "h": 700,
+            "size": 26,
+            "in": {
+              "line": 1,
+              "word": "Discord-like"
+            },
+            "messages": [
+              {
+                "from": "Ana",
+                "text": "v2.4 is out",
+                "at": {
+                  "line": 1,
+                  "word": "Discord-like"
+                }
+              },
+              {
+                "from": "Bob",
+                "text": "The search is so fast now",
+                "at": {
+                  "line": 1,
+                  "word": "light"
+                }
+              },
+              {
+                "from": "Ana",
+                "text": "Thank the cache",
+                "at": {
+                  "line": 1,
+                  "word": "colour"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

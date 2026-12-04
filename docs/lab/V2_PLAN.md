@@ -585,3 +585,8 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   transitions demo plus a props scene with karaoke captions (25.7 s, 1080p, 107 s): frames
   from the MP4 show each transition, the props and the lit words. Parity OK, secret scan
   passed.
+
+- 2026-12-04, M6.1 chat story: format packs get one aspect-aware recipe module
+  (`recipes-packs.ts`), add-on files loaded per element, a `guide` per format (outline and
+  `series-<pack>` prompt) and a planner that keeps an example's cast and frame. First pack:
+  the `messenger` element (`chat.js`) and `chat` recipe, `chat-story-demo`.
