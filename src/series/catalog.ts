@@ -230,6 +230,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'For a countdown, one scene per place from the highest number down to 1, each one "countdown" recipe: line 1 names it ("Number three. The pronghorn."), line 2 says why (it shows as "text"). Set "n" and "of" on every scene and list the places already counted in "past" (from the highest up), so the ladder fills in; number one is the final. For a fact short, one "fact" recipe: the first line states the fact, the next explains it, and the last line is the replay hook (also in "hook"); give a "source".',
   },
   {
+    id: "data-race",
+    name: "Data race",
+    description:
+      "A bar chart race from a table of entity, period and value (CSV or JSON): bars overtake each other with value labels, flags or icons, a period counter and a line of commentary per period; or a map race where countries light up by value.",
+    family: "explainer",
+    aspects: ["16:9", "9:16", "1:1"],
+    minutes: 1,
+    examples: [{ id: "race-demo", thumb: { scene: "s01", at: 7 } }],
+    prompt: "series-race",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe race", "race"],
+    guide:
+      'Each scene is one "race" recipe over a table ("rows" of entity, period, value, or "csv" with that header line): use real figures only with their source named in a line or the title, and mark invented ones "(demo data)". The periods pass during the scene, so write one line per two or three periods saying who leads and why, and the same in "commentary" ({ period, text }). Give "entities" a flag (emoji) or an icon each; for "style": "map" give each a "lon" and "lat". "top" picks how many bars show.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

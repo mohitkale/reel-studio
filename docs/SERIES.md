@@ -862,6 +862,44 @@ A countdown gives each place its own scene; a fact short is one scene.
 The `rank` element is a countdown place in a box of your own; scene s88 of
 `glimpse-elements-demo-2` shows number one of five.
 
+### Data race
+
+A bar chart race (or a map race) from a table. `race-demo` (16:9) has one of
+each, with demo data.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "race",
+  "title": "Cups sold a month (demo data)",
+  "csv": "entity,period,value
+Bean There,Jan,420
+Brew Lab,Jan,200
+Bean There,Feb,520
+Brew Lab,Feb,330",
+  "commentary": [{ "period": "Feb", "text": "Brew Lab opens a window counter" }]
+}
+```
+
+- **The data** is `rows` (`entity`, `period`, `value`) or `csv` with the header
+  `entity,period,value`. Periods play in the order they first appear; a missing
+  value carries the last one on.
+- **Timing.** The periods pass from the scene's start to the end of its last
+  line (or `until`), resting a moment on each. Values grow smoothly in between
+  and the bars glide past each other.
+- **Bars** (default): the `top` (default 8) with names, value labels
+  (`prefix`, `suffix`, `decimals`) and a flag (an emoji) or an icon per entity
+  from `entities` (`name`, `color`, `icon`, `flag`). A big counter shows the
+  period and `commentary` (`period`, `text`) shows a line from that period on.
+- **Map** (`style: "map"`): a dotted world map where the land around each
+  entity's point (`lon`, `lat` in `entities`) takes its colour and brightens as
+  its value grows, beside a leaderboard (under it in tall frames). The regions
+  are drawn around the points, not along borders.
+
+Use real figures only with their source named; mark invented ones as demo data.
+The `race` element is the same chart in a box of your own; scene s89 of
+`glimpse-elements-demo-2` shows four bars.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

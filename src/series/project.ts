@@ -45,6 +45,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "story.js": { elements: ["post"], sets: ["satisfying"] },
   "quiz.js": { elements: ["quiz"] },
   "topn.js": { elements: ["rank"] },
+  "race.js": { elements: ["race"] },
 };
 
 /**

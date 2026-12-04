@@ -601,3 +601,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 
 - 2026-12-04, M6.4 top-N and facts: `rank` element (`topn.js`) with a ladder and a gold
   final, `countdown` and `fact` recipes (label, icon, fact, source, replay hook); `topn-demo`.
+
+- 2026-12-04, M6.5 data race: `race` element (`race.js`) from rows or CSV with smooth
+  overtaking, value labels, flags or icons, a period counter, commentary, and a map style;
+  `race` recipe; `race-demo`.

@@ -250,3 +250,28 @@ describe("format packs: top-N and facts", () => {
     ]);
   });
 });
+
+describe("format packs: data race", () => {
+  it("takes rows or csv, and lays out under its title in every frame", () => {
+    const race = recipeSchema.parse({
+      type: "recipe",
+      recipe: "race",
+      title: "Cups sold (demo data)",
+      csv: "entity,period,value\nA,Jan,1\nB,Jan,2\nA,Feb,3\nB,Feb,2",
+      commentary: [{ period: "Feb", text: "A takes the lead" }],
+    });
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(race, { id: "s01", lines: 2 }, 0, aspect);
+      expect(els.map((e) => e.type)).toEqual(["title", "race"]);
+      expect(els[1]).toMatchObject({ csv: (race as { csv?: string }).csv });
+      inside(els, aspect);
+    }
+    expect(
+      recipeSchema.safeParse({ type: "recipe", recipe: "race", title: "x" })
+        .success,
+    ).toBe(false);
+    expect(seriesAddons(load("examples/series/race-demo.json"))).toEqual([
+      "race.js",
+    ]);
+  });
+});

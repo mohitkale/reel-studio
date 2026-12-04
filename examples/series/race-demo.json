@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Data race",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 104,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cafes",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "Six cafés on one street, and the cups each sold every month."
+        },
+        {
+          "text": "Daily Grind starts in front, Bean There keeps pace."
+        },
+        {
+          "text": "Then Brew Lab opens a window counter, and by June nobody can catch it."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "race",
+            "title": "Cups sold a month (demo data)",
+            "csv": "entity,period,value\nBean There,Jan,420\nBean There,Feb,520\nBean There,Mar,610\nBean There,Apr,700\nBean There,May,760\nBean There,Jun,820\nDaily Grind,Jan,500\nDaily Grind,Feb,560\nDaily Grind,Mar,600\nDaily Grind,Apr,640\nDaily Grind,May,690\nDaily Grind,Jun,720\nBrew Lab,Jan,200\nBrew Lab,Feb,330\nBrew Lab,Mar,520\nBrew Lab,Apr,720\nBrew Lab,May,910\nBrew Lab,Jun,1080\nSteam Room,Jan,380\nSteam Room,Feb,400\nSteam Room,Mar,430\nSteam Room,Apr,450\nSteam Room,May,470\nSteam Room,Jun,500\nCup & Co,Jan,300\nCup & Co,Feb,360\nCup & Co,Mar,380\nCup & Co,Apr,520\nCup & Co,May,560\nCup & Co,Jun,610\nPour Over,Jan,150\nPour Over,Feb,190\nPour Over,Mar,260\nPour Over,Apr,300\nPour Over,May,420\nPour Over,Jun,540",
+            "entities": [
+              {
+                "name": "Bean There",
+                "icon": "star"
+              },
+              {
+                "name": "Daily Grind",
+                "icon": "fire"
+              },
+              {
+                "name": "Brew Lab",
+                "icon": "bulb"
+              },
+              {
+                "name": "Steam Room",
+                "icon": "cloud"
+              },
+              {
+                "name": "Cup & Co",
+                "icon": "gift"
+              },
+              {
+                "name": "Pour Over",
+                "icon": "music"
+              }
+            ],
+            "commentary": [
+              {
+                "period": "Jan",
+                "text": "Daily Grind leads the street"
+              },
+              {
+                "period": "Mar",
+                "text": "Brew Lab opens a window counter"
+              },
+              {
+                "period": "May",
+                "text": "Brew Lab takes first place"
+              }
+            ],
+            "top": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "readers",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "Now the same race on a map: readers of a newsletter by country."
+        },
+        {
+          "text": "Germany leads at first, then India and Brazil light up the map."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "blue"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "race",
+            "style": "map",
+            "title": "Readers by country (demo data)",
+            "rows": [
+              {
+                "entity": "Brazil",
+                "period": "2021",
+                "value": 200
+              },
+              {
+                "entity": "Brazil",
+                "period": "2022",
+                "value": 420
+              },
+              {
+                "entity": "Brazil",
+                "period": "2023",
+                "value": 700
+              },
+              {
+                "entity": "Brazil",
+                "period": "2024",
+                "value": 900
+              },
+              {
+                "entity": "India",
+                "period": "2021",
+                "value": 300
+              },
+              {
+                "entity": "India",
+                "period": "2022",
+                "value": 600
+              },
+              {
+                "entity": "India",
+                "period": "2023",
+                "value": 1100
+              },
+              {
+                "entity": "India",
+                "period": "2024",
+                "value": 1700
+              },
+              {
+                "entity": "Germany",
+                "period": "2021",
+                "value": 500
+              },
+              {
+                "entity": "Germany",
+                "period": "2022",
+                "value": 620
+              },
+              {
+                "entity": "Germany",
+                "period": "2023",
+                "value": 700
+              },
+              {
+                "entity": "Germany",
+                "period": "2024",
+                "value": 760
+              },
+              {
+                "entity": "Japan",
+                "period": "2021",
+                "value": 400
+              },
+              {
+                "entity": "Japan",
+                "period": "2022",
+                "value": 480
+              },
+              {
+                "entity": "Japan",
+                "period": "2023",
+                "value": 560
+              },
+              {
+                "entity": "Japan",
+                "period": "2024",
+                "value": 600
+              },
+              {
+                "entity": "Nigeria",
+                "period": "2021",
+                "value": 100
+              },
+              {
+                "entity": "Nigeria",
+                "period": "2022",
+                "value": 260
+              },
+              {
+                "entity": "Nigeria",
+                "period": "2023",
+                "value": 520
+              },
+              {
+                "entity": "Nigeria",
+                "period": "2024",
+                "value": 880
+              },
+              {
+                "entity": "Canada",
+                "period": "2021",
+                "value": 350
+              },
+              {
+                "entity": "Canada",
+                "period": "2022",
+                "value": 420
+              },
+              {
+                "entity": "Canada",
+                "period": "2023",
+                "value": 470
+              },
+              {
+                "entity": "Canada",
+                "period": "2024",
+                "value": 520
+              }
+            ],
+            "entities": [
+              {
+                "name": "Brazil",
+                "flag": "🇧🇷",
+                "lon": -52,
+                "lat": -12
+              },
+              {
+                "name": "India",
+                "flag": "🇮🇳",
+                "lon": 79,
+                "lat": 22
+              },
+              {
+                "name": "Germany",
+                "flag": "🇩🇪",
+                "lon": 10,
+                "lat": 51
+              },
+              {
+                "name": "Japan",
+                "flag": "🇯🇵",
+                "lon": 138,
+                "lat": 37
+              },
+              {
+                "name": "Nigeria",
+                "flag": "🇳🇬",
+                "lon": 8,
+                "lat": 9
+              },
+              {
+                "name": "Canada",
+                "flag": "🇨🇦",
+                "lon": -100,
+                "lat": 58
+              }
+            ],
+            "commentary": [
+              {
+                "period": "2021",
+                "text": "Germany has the most readers"
+              },
+              {
+                "period": "2023",
+                "text": "India passes Germany"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

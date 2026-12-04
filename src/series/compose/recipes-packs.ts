@@ -79,7 +79,8 @@ export function packHeading(
         text,
         ...(o.kicker ? { kicker: o.kicker } : {}),
         x: box.x,
-        y: box.y,
+        // display type draws a little above its box: start under the safe top
+        y: box.y + 16,
         w: box.w,
         align: o.align ?? "center",
         size: fit(text.toUpperCase(), box.w, o.max ?? 96, EM.bebas),
@@ -140,7 +141,7 @@ function chat(r: Of<"chat">, ctx: Ctx, B: Box): PlacedElement[] {
         );
     }
   } else {
-    const hh = r.title ? Math.round(B.w / 7) + 24 : 0;
+    const hh = r.title ? Math.round(B.w / 7) + 40 : 0;
     w = B.aspect === "1:1" ? Math.round(B.h * 0.8) : B.w;
     h = B.h - hh;
     x = B.cx - Math.round(w / 2);
@@ -448,6 +449,41 @@ function fact(r: Of<"fact">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- data race ----------
+
+function race(r: Of<"race">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const headH = r.title ? (B.wide ? 130 : Math.round(B.w / 7) + 36) : 0;
+  const head = packHeading(
+    r.title,
+    at,
+    ctx,
+    { x: B.l, y: B.t, w: B.w },
+    {
+      max: B.wide ? 96 : Math.round(B.w / 7),
+      align: B.wide ? "left" : "center",
+    },
+  );
+  return [
+    ...head,
+    timed(
+      {
+        type: "race",
+        ...own(r, ["title", "accent"]),
+        x: B.l,
+        y: B.t + headH,
+        w: B.w,
+        h: B.h - headH,
+        size: B.wide ? 30 : B.aspect === "9:16" ? 24 : 22,
+        ...(B.wide ? {} : { nameWidth: 0.26 }),
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -456,6 +492,7 @@ const PACKS: {
   quiz,
   countdown,
   fact,
+  race,
 };
 
 /** A pack recipe's elements for this frame. */

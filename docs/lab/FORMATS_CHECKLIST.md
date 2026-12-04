@@ -263,9 +263,16 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       ticks the places counted and names them in 16:9, number one is gold with rays and
       confetti; the fact shows its label, icon, source and replay hook; demo scene s88.
       Format `top-n`, prompt `series-topn`; text check clean; `packs.test.ts`.
-- [ ] **M6.5 Data race** (L). `race` element: CSV or JSON table (entity, period, value),
+- [x] **M6.5 Data race** (L). `race` element: CSV or JSON table (entity, period, value),
       animated ranks, value labels, period counter, flags/icons, a commentary line per
       period; a `map-race` variant filling countries by value.
+      Evidence (2026-12-04): `race.js` (`race` element, loaded only when used) and the
+      `race` recipe; `race-demo` (CSV bars with icons and commentary; a map race with flags
+      and lon/lat) drafted in 16:9 and 9:16: bars overtake on the period changes (Brew Lab
+      from fifth in Feb to first in May), values and the counter move together, map regions
+      brighten with value and the leaderboard reorders. The map fills land around each
+      point rather than true borders (no country shapes are bundled). Demo scene s89;
+      format `data-race`, prompt `series-race`; text check clean; `packs.test.ts`.
 - [ ] **M6.6 Iceberg explainer** (S). Generic tiered iceberg recipe (surface to abyss, items
       per tier, depth labels, camera descending), reusing the Glimpse iceberg art.
 - [ ] **M6.7 Whiteboard / doodle** (M). Paper set, stroke-draw animation for icons and

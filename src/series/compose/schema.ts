@@ -279,6 +279,7 @@ export const PACK_RECIPES = [
   "quiz",
   "countdown",
   "fact",
+  "race",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -616,6 +617,59 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     hook: z.string().min(1).max(60).optional(),
     hookAt: partAt,
   }),
+  z
+    .object({
+      ...recipeBase,
+      recipe: z.literal("race"),
+      title: z.string().max(60).optional(),
+      /** The data: rows of entity, period, value (or the same as `csv` with that header). */
+      rows: z
+        .array(
+          z.object({
+            entity: z.string().min(1).max(40),
+            period: z.union([z.string().min(1).max(20), z.number()]),
+            value: z.number(),
+          }),
+        )
+        .max(800)
+        .optional(),
+      csv: z.string().min(1).max(40000).optional(),
+      /** Colour, icon, flag (an emoji) and, for the map, the point (lon, lat) per entity. */
+      entities: z
+        .array(
+          z.object({
+            name: z.string().min(1).max(40),
+            color: colorSchema.optional(),
+            icon: z.string().max(30).optional(),
+            flag: z.string().max(8).optional(),
+            lon: z.number().min(-180).max(180).optional(),
+            lat: z.number().min(-60).max(75).optional(),
+          }),
+        )
+        .max(40)
+        .optional(),
+      /** A line of commentary from a period on. */
+      commentary: z
+        .array(
+          z.object({
+            period: z.union([z.string().min(1).max(20), z.number()]),
+            text: z.string().min(1).max(80),
+          }),
+        )
+        .max(30)
+        .optional(),
+      style: z.enum(["bars", "map"]).optional(),
+      /** How many bars (or leaderboard rows on the map) show (default 8). */
+      top: z.number().int().min(3).max(15).optional(),
+      /** When the last period is reached (default: the end of the scene's last line). */
+      until: anchorSchema.optional(),
+      prefix: z.string().max(4).optional(),
+      suffix: z.string().max(8).optional(),
+      decimals: z.number().int().min(0).max(3).optional(),
+    })
+    .refine((r) => (r.rows?.length ?? 0) > 0 || !!r.csv, {
+      message: "A race needs rows or csv",
+    }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
@@ -1410,6 +1464,70 @@ export const elementSchema = z.discriminatedUnion("type", [
     titleAt: anchorSchema.optional(),
     textAt: anchorSchema.optional(),
   }),
+  /**
+   * A data race (the race pack, race.js): `rows` (entity, period, value) or `csv` play over
+   * the scene, the periods passing until `until`; bars overtake each other with value labels,
+   * flags or icons, a period counter and `commentary` per period. `style: "map"` fills the
+   * land around each entity's point (`lon`, `lat` in `entities`) in its colour by value,
+   * beside a leaderboard (`reach`: how far in degrees). w x h, `size`.
+   */
+  z
+    .object({
+      ...base,
+      type: z.literal("race"),
+      w: z.number().min(300).max(1920).optional(),
+      h: z.number().min(200).max(1080).optional(),
+      size: z.number().min(12).max(60).optional(),
+      nameWidth: z.number().min(0.08).max(0.4).optional(),
+      reach: z.number().min(3).max(40).optional(),
+      /** The data: rows of entity, period, value (or the same as `csv` with that header). */
+      rows: z
+        .array(
+          z.object({
+            entity: z.string().min(1).max(40),
+            period: z.union([z.string().min(1).max(20), z.number()]),
+            value: z.number(),
+          }),
+        )
+        .max(800)
+        .optional(),
+      csv: z.string().min(1).max(40000).optional(),
+      /** Colour, icon, flag (an emoji) and, for the map, the point (lon, lat) per entity. */
+      entities: z
+        .array(
+          z.object({
+            name: z.string().min(1).max(40),
+            color: colorSchema.optional(),
+            icon: z.string().max(30).optional(),
+            flag: z.string().max(8).optional(),
+            lon: z.number().min(-180).max(180).optional(),
+            lat: z.number().min(-60).max(75).optional(),
+          }),
+        )
+        .max(40)
+        .optional(),
+      /** A line of commentary from a period on. */
+      commentary: z
+        .array(
+          z.object({
+            period: z.union([z.string().min(1).max(20), z.number()]),
+            text: z.string().min(1).max(80),
+          }),
+        )
+        .max(30)
+        .optional(),
+      style: z.enum(["bars", "map"]).optional(),
+      /** How many bars (or leaderboard rows on the map) show (default 8). */
+      top: z.number().int().min(3).max(15).optional(),
+      /** When the last period is reached (default: the end of the scene's last line). */
+      until: anchorSchema.optional(),
+      prefix: z.string().max(4).optional(),
+      suffix: z.string().max(8).optional(),
+      decimals: z.number().int().min(0).max(3).optional(),
+    })
+    .refine((e) => (e.rows?.length ?? 0) > 0 || !!e.csv, {
+      message: "A race needs rows or csv",
+    }),
   z.object({
     ...base,
     type: z.literal("media"),

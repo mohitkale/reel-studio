@@ -9051,6 +9051,130 @@
           }
         ]
       }
+    },
+    {
+      "id": "s89",
+      "slug": "race",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "A data race: bars overtake each other as the years pass, with a counter and a note per year."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy"
+        },
+        "elements": [
+          {
+            "type": "race",
+            "x": 160,
+            "y": 140,
+            "w": 1600,
+            "h": 720,
+            "size": 30,
+            "top": 4,
+            "suffix": " GB",
+            "in": {
+              "line": 0,
+              "word": "race"
+            },
+            "rows": [
+              {
+                "entity": "Photos",
+                "period": "2022",
+                "value": 20
+              },
+              {
+                "entity": "Photos",
+                "period": "2023",
+                "value": 45
+              },
+              {
+                "entity": "Photos",
+                "period": "2024",
+                "value": 80
+              },
+              {
+                "entity": "Video",
+                "period": "2022",
+                "value": 10
+              },
+              {
+                "entity": "Video",
+                "period": "2023",
+                "value": 60
+              },
+              {
+                "entity": "Video",
+                "period": "2024",
+                "value": 140
+              },
+              {
+                "entity": "Music",
+                "period": "2022",
+                "value": 30
+              },
+              {
+                "entity": "Music",
+                "period": "2023",
+                "value": 40
+              },
+              {
+                "entity": "Music",
+                "period": "2024",
+                "value": 45
+              },
+              {
+                "entity": "Docs",
+                "period": "2022",
+                "value": 5
+              },
+              {
+                "entity": "Docs",
+                "period": "2023",
+                "value": 8
+              },
+              {
+                "entity": "Docs",
+                "period": "2024",
+                "value": 12
+              }
+            ],
+            "entities": [
+              {
+                "name": "Photos",
+                "icon": "camera"
+              },
+              {
+                "name": "Video",
+                "icon": "film"
+              },
+              {
+                "name": "Music",
+                "icon": "music"
+              },
+              {
+                "name": "Docs",
+                "icon": "folder"
+              }
+            ],
+            "commentary": [
+              {
+                "period": "2022",
+                "text": "Music fills the drive first"
+              },
+              {
+                "period": "2023",
+                "text": "Video overtakes everything"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
