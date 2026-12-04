@@ -640,9 +640,12 @@
         let zoom = 1,
           zx = 960,
           zy = 540;
+        // a freeze holds the picture: no punch-in or overlay over it (its own card aside)
+        const frozen = rigT(t) !== t;
         reactions.forEach((x) => {
           const k = x.q.type;
-          const on = t >= x.t0 && t < x.t1;
+          const on =
+            t >= x.t0 && t < x.t1 && (!frozen || k === "record-scratch");
           const kk = on
             ? win(t, x.t0, x.t1, k === "big-eyes" ? 0.12 : 0.3, 0.25)
             : 0;

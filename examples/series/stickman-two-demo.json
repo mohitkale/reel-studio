@@ -774,7 +774,8 @@
                   "word": "Friday"
                 },
                 "type": "big-eyes",
-                "who": "bob"
+                "who": "bob",
+                "dur": 0.8
               },
               {
                 "at": {

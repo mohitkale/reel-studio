@@ -125,8 +125,9 @@ episode from JSON"):
 | `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                  |
 | `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses |
 | `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId`: its progress, links and contact sheet. `cancel` stops it       |
-| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit                      |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit      |
 | `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)  |
+| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                 |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`

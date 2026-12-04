@@ -644,3 +644,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   mouth track from Kokoro's phonemes and the take's pauses.
 - 2026-12-05, M7.7 cast library: characters saved once in `media/series/cast.json`, on the
   Cast tab, over REST and the `series_cast` MCP tool, and in planning with `castFrom`.
+- 2026-12-05, M7 closed: all 24 pre-M7 example projects build identical to the pre-M7 base
+  (`ad43a88`), 798 files. The only byte differences are two kit files that are CRLF in this
+  checkout's working copy and unchanged in git. All 25 examples pass `series:check`.
+  Unit suite: 1800 passed. Integration suite: 349 passed plus the preview test after its
+  voice mock gained `seriesPhonemes`; its 3 other failures also happen at the base
+  (Windows symlink EPERM, FFmpeg cancellation). `npm run test:parity` OK (104 MCP tools).
+  A real draft render of `stickman-two-demo` (16:9, 70.6 s, 3 min, Kokoro with phoneme
+  lip sync on all 30 lines) showed a big-eyes punch-in running into a record-scratch
+  freeze; reactions now pause while a freeze holds the picture.

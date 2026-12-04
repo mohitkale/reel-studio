@@ -18,6 +18,7 @@ vi.mock("@/library/repositories/production-jobs", () => ({
 // A stand-in voice: speech-like noise, 0.06 s a word, so no model is needed.
 const calls: string[] = [];
 vi.mock("@/library/series-voice", () => ({
+  seriesPhonemes: async () => "",
   seriesSynth: async (voiceId: string) => async (text: string) => {
     calls.push(`${voiceId}:${text}`);
     const n = Math.round(text.split(/\s+/).length * 0.06 * 24000);
