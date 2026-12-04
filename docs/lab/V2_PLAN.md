@@ -535,3 +535,14 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   became its 8 elements). Planner scene prompts list the recipes first; MCP prompt
   `series-recipes`. Not done: the size target (0.40 of the exploded scene, aim was under a
   third), a live planner run, an MP4 render, `skit-with-diagram`.
+
+- 2026-12-04, M5.3 aspect ratios: `episode.aspect` ("16:9" default, "9:16", "1:1";
+  `src/series/aspect.ts`). Recipes lay out natively in one column on a canvas scaled 1.5x
+  (1.25x square) with a shrink pass (`recipes-column.ts`); skits stand full size on a lower
+  floor with cast and props moved in and bubbles kept in frame; other scenes and cards show
+  their 16:9 stage at the frame's width. The framing runs in `compose/aspect.js`, loaded only
+  by 9:16 and 1:1 pages, so 16:9 builds are unchanged (28 projects, 980 files identical).
+  `series:render|draft --aspect`, Renders tab **Frame**, Episode tab **Frame**,
+  `render_series_episode` `aspect`; the text check reports text outside the frame's safe area.
+  Real draft renders at 1080x1920: stickman pilot (115 s, 5 min 29 s) and three recipe scenes
+  (27 s, 1 min 51 s), both text-check clean.

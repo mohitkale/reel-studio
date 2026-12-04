@@ -155,11 +155,17 @@ directional, but the formats recur across all of them.
       exploded form (0.22–0.77 per scene; recipe scenes average 270 characters against a
       4,549-character median for the 321 hand-made scenes), and no live planner reply or
       MP4 render has been made yet.
-- [ ] **M5.3 Aspect ratios in series** (L). `episode.aspect`: `16:9` (default), `9:16`,
+- [x] **M5.3 Aspect ratios in series** (L). `episode.aspect`: `16:9` (default), `9:16`,
       `1:1`; a vertical caption band and safe areas; recipes and the stickman floor reflow;
       `series:render --aspect 9:16` makes a vertical cut of a 16:9 episode (scene picks,
       crop or relayout). Done when the stickman pilot and three recipe scenes render at
       9:16 with no text outside the safe area, and old episodes are byte-identical.
+      Evidence (2026-12-04): `series:render --aspect 9:16 --quality draft` made 1080x1920
+      MP4s of `stickman-pilot` (115 s) and a three-recipe cut of `recipes-demo` (versus,
+      ranked list, how it works); `series:text-check` on both rendered projects: no issues,
+      safe-area check included. All 12 recipes in both layouts pass the text check at 9:16
+      and 1:1. 16:9 builds of all 28 episode files are byte-identical (980 files). Vertical
+      cuts are by relayout (recipes) and reframe (everything else); scene picks are not done.
 - [ ] **M5.4 Media in series** (M). A `media` element: user image, screenshot, logo or short
       clip (from the assets library or a path), fit/fill, Ken Burns (pan, zoom), rounded
       frame, caption; video clips muted under the voice. Done when an episode with a

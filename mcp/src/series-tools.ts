@@ -11,6 +11,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { SERIES_FORMATS } from "@/series/catalog";
+import { SERIES_ASPECTS } from "@/series/aspect";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { recipeCatalog } from "@/series/plan";
@@ -189,7 +190,8 @@ export const SERIES_INSTRUCTIONS =
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background. " +
-  'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes.';
+  'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
+  'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode.';
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -535,39 +537,44 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. With jobId: that render's progress, and once done its video, thumbnail and contact sheet image (one frame per scene) to review; cancel=true stops it. wait=true blocks up to waitSeconds.",
+        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). With jobId: that render's progress, and once done its video, thumbnail and contact sheet image (one frame per scene) to review; cancel=true stops it. wait=true blocks up to waitSeconds.",
       inputSchema: {
         id: episodeId,
         jobId: z.string().min(1).optional(),
         quality: quality.optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
         cancel: z.boolean().optional(),
         wait: z.boolean().optional(),
         waitSeconds: z.number().int().min(10).max(3600).optional(),
       },
     },
-    guard(async ({ id, jobId, quality: q, cancel, wait, waitSeconds }) => {
-      if (cancel) {
-        if (!jobId) throw new Error("Give the jobId of the render to cancel.");
-        await apiPost(`/api/production-jobs/${encode(jobId)}/cancel`, {});
-      }
-      let view = jobId
-        ? (await apiGet<{ render: RenderView }>(renderPath(id, jobId))).render
-        : (
-            await apiPost<{ render: RenderView }>(renderPath(id), {
-              quality: q ?? "standard",
-            })
-          ).render;
-      if (wait) {
-        const deadline = Date.now() + (waitSeconds ?? 600) * 1000;
-        while (!TERMINAL.includes(view.state) && Date.now() < deadline) {
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          view = (
-            await apiGet<{ render: RenderView }>(renderPath(id, view.jobId))
-          ).render;
+    guard(
+      async ({ id, jobId, quality: q, aspect, cancel, wait, waitSeconds }) => {
+        if (cancel) {
+          if (!jobId)
+            throw new Error("Give the jobId of the render to cancel.");
+          await apiPost(`/api/production-jobs/${encode(jobId)}/cancel`, {});
         }
-      }
-      return json(renderSummary(view), await sheet(view));
-    }),
+        let view = jobId
+          ? (await apiGet<{ render: RenderView }>(renderPath(id, jobId))).render
+          : (
+              await apiPost<{ render: RenderView }>(renderPath(id), {
+                quality: q ?? "standard",
+                ...(aspect ? { aspect } : {}),
+              })
+            ).render;
+        if (wait) {
+          const deadline = Date.now() + (waitSeconds ?? 600) * 1000;
+          while (!TERMINAL.includes(view.state) && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 5000));
+            view = (
+              await apiGet<{ render: RenderView }>(renderPath(id, view.jobId))
+            ).render;
+          }
+        }
+        return json(renderSummary(view), await sheet(view));
+      },
+    ),
   );
 }
 
@@ -667,11 +674,20 @@ Rules: one narrator, short spoken sentences, one everyday comparison per idea; e
       title: "Recipe explainer episode",
       description:
         "A fast narrated explainer where every scene is one recipe (title card, big number, versus, before/after, myth vs fact, steps, ranked list, timeline, quote, definition, how it works, chapter): content in fields, laid out at build time.",
-      argsSchema: { topic: z.string(), minutes: z.string().optional() },
+      argsSchema: {
+        topic: z.string(),
+        minutes: z.string().optional(),
+        aspect: z.string().optional(),
+      },
     },
-    ({ topic, minutes }) =>
+    ({ topic, minutes, aspect }) =>
       promptText(`Make a recipe explainer episode of about ${minutes ?? "2"} minutes about: ${topic}
-
+${
+  aspect && aspect !== "16:9"
+    ? `Frame: ${aspect}. Set "episode": { "aspect": "${aspect}" } in the JSON; every recipe lays out for that frame (keep titles and items short: the column is narrow).
+`
+    : ""
+}
 How:
 1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json uses all twelve (start from it with save_series_episode { example: "recipes-demo" } if you like).
 2. plan_series_episode with an outline ("# Title · 2:00", what it covers) and from "recipes-demo". Reply to the script prompt with the script JSON.

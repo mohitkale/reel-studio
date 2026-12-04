@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 
+import { SERIES_ASPECTS } from "./aspect";
 import { composeSchema, STICK_STYLE_NAMES } from "./compose/schema";
 
 const sceneId = z
@@ -160,6 +161,11 @@ export const episodeSchema = z
       noCaps: z.array(sceneId).default([]),
       hud: z.array(hudSchema).max(4).default([]),
       letterbox: z.boolean().optional(),
+      /**
+       * The frame: "16:9" (default), "9:16" (Shorts, Reels) or "1:1". Scenes are
+       * still written for 1920 x 1080; recipes lay out natively for the frame.
+       */
+      aspect: z.enum(SERIES_ASPECTS).optional(),
       /** Per-scene background glow colours: [colour, colour, opacity]. */
       glows: z
         .record(

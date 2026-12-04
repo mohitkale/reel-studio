@@ -3,7 +3,14 @@
  * data, generated here instead of written by hand. Each returns a scene
  * composition in the series scene contract, identical to the hand-made ones.
  */
-import { expandSceneRecipes } from "./compose/recipes";
+import {
+  SERIES_FRAMES,
+  skitPlacement,
+  stagePlacement,
+  type SeriesAspect,
+  type StagePlacement,
+} from "./aspect";
+import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import type { SeriesScene } from "./schema";
 
 function escapeHtml(value: string): string {
@@ -274,8 +281,9 @@ function thumb(scene: SeriesScene): string {
  * A scene written as data: the compose runtime builds and animates it from the
  * scene's backdrop, camera and elements. Recipes are expanded to elements here.
  */
-function compose(scene: SeriesScene): string {
+function compose(scene: SeriesScene, aspect: SeriesAspect): string {
   const id = scene.id;
+  if (aspect !== "16:9") return composeIn(scene, aspect);
   const spec = expandSceneRecipes(scene);
   return `<!doctype html>
 <html><head><meta charset="UTF-8" /></head>
@@ -295,11 +303,159 @@ function compose(scene: SeriesScene): string {
 `;
 }
 
-/** The composition for a generated format, or null for a custom scene. */
-export function formatComposition(scene: SeriesScene): string | null {
-  if (scene.format === "thumb") return thumb(scene);
-  if (scene.format === "sting") return sting(scene);
-  if (scene.format === "end") return end(scene);
-  if (scene.format === "compose") return compose(scene);
+/** Floor spots of a skit (stickman.js SPOT), in stage pixels. */
+const SPOT: Record<string, number> = {
+  "far-left": 260,
+  left: 560,
+  "center-left": 760,
+  center: 960,
+  "center-right": 1160,
+  right: 1360,
+  "far-right": 1660,
+};
+
+type Skit = Extract<
+  NonNullable<SeriesScene["compose"]>["elements"][number],
+  { type: "skit" }
+>;
+
+/**
+ * A skit on a narrower floor: everyone (where they stand and walk to, the
+ * props, where they point) moves towards the centre so the cast and their
+ * speech bubbles stay in the frame's visible part of the stage.
+ */
+export function reflowSkit(skit: Skit, view: [number, number]): Skit {
+  const spot = (v: unknown, fallback: number) =>
+    typeof v === "number"
+      ? v
+      : typeof v === "string"
+        ? (SPOT[v] ?? fallback)
+        : fallback;
+  const xs = [
+    ...(skit.props ?? []).map((p) => p.x),
+    ...skit.cast.map((c, i) => spot(c.at, 760 + i * 400)),
+    ...(skit.do ?? []).flatMap((d) =>
+      d.move !== undefined ? [spot(d.move, 960)] : [],
+    ),
+  ];
+  const mid = (view[0] + view[1]) / 2;
+  // room for half a prop or a name tag on each side (speech bubbles are kept
+  // in the frame on their own)
+  const half = Math.max(80, (view[1] - view[0]) / 2 - 170);
+  const reach = Math.max(1, ...xs.map((x) => Math.abs(x - mid)));
+  const k = Math.min(1, half / reach);
+  if (k === 1) return skit;
+  const at = (x: number) => Math.round(mid + (x - mid) * k);
+  const target = (t: [number, number] | undefined) =>
+    t ? ([at(t[0]), t[1]] as [number, number]) : undefined;
+  return {
+    ...skit,
+    cast: skit.cast.map((c, i) => {
+      const t = target(c.target);
+      return {
+        ...c,
+        at: at(spot(c.at, 760 + i * 400)),
+        ...(t ? { target: t } : {}),
+      };
+    }),
+    ...(skit.do
+      ? {
+          do: skit.do.map((d) => {
+            const t = target(d.target);
+            return {
+              ...d,
+              ...(d.move !== undefined ? { move: at(spot(d.move, 960)) } : {}),
+              ...(t ? { target: t } : {}),
+            };
+          }),
+        }
+      : {}),
+    ...(skit.props
+      ? { props: skit.props.map((p) => ({ ...p, x: at(p.x) })) }
+      : {}),
+  };
+}
+
+/**
+ * A compose scene in a 9:16 or 1:1 frame: recipe scenes lay out natively over
+ * a backdrop that covers the frame; other scenes show their 16:9 stage in a
+ * window (a skit at full size on a narrower floor).
+ */
+function composeIn(scene: SeriesScene, aspect: Exclude<SeriesAspect, "16:9">) {
+  const id = scene.id;
+  const spec = expandSceneRecipes(scene, aspect)!;
+  const skit = spec.elements.some((e) => e.type === "skit");
+  const native = hasRecipes(scene) && !skit;
+  const skitEl = spec.elements.find((e) => e.type === "skit");
+  const canvas = SERIES_FRAMES[aspect].canvas;
+  const place = skitEl
+    ? skitPlacement(aspect, skitEl.floor ?? spec.set.floor ?? 820, spec.reframe)
+    : stagePlacement(aspect, native ? "native" : "window", {
+        ...(spec.reframe ? { reframe: spec.reframe } : {}),
+      });
+  if (native) place.screen = { k: canvas.k, x: 0, y: 0 };
+  const elements = skit
+    ? spec.elements.map((e) =>
+        e.type === "skit" ? reflowSkit(e, place.view) : e,
+      )
+    : spec.elements;
+  const frame: StagePlacement = place;
+  const { w, h } = SERIES_FRAMES[aspect];
+  return `<!doctype html>
+<html><head><meta charset="UTF-8" /></head>
+<body>
+<template>
+  <style>
+    #${id}-root { position: absolute; inset: 0; overflow: hidden; background: #07050a; }
+  </style>
+  <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
+  <div id="${id}-root" data-composition-id="${id}" data-width="${w}" data-height="${h}"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div></div>
+  <script>
+    COMPOSE(${jsString(id)}, ${jsonScript({ ...spec, elements, frame })});
+  </script>
+</template>
+</body>
+</html>
+`;
+}
+
+/**
+ * A generated 16:9 scene (thumb, sting, end card) in a 9:16 or 1:1 frame: its
+ * stage fitted to the frame's width, centred on the safe area.
+ */
+export function reframed(html: string, aspect: SeriesAspect): string {
+  if (aspect === "16:9") return html;
+  const { w, h } = SERIES_FRAMES[aspect];
+  const open = 'data-width="1920" data-height="1080">';
+  const close = "\n  </div>\n  <script>";
+  // a custom scene written another way is left as it is (it renders cropped)
+  if (html.split(open).length !== 2 || html.split(close).length !== 2)
+    return html;
+  const p = stagePlacement(aspect, "window");
+  return html
+    .replace(
+      open,
+      `data-width="${w}" data-height="${h}"><div data-aspect-box="window" style="position: absolute; left: ${p.x}px; top: ${p.y}px; width: 1920px; height: 1080px; transform: scale(${p.k}); transform-origin: 0 0">`,
+    )
+    .replace(close, "\n  </div></div>\n  <script>");
+}
+
+/**
+ * The composition for a generated format, or null for a custom scene. A 9:16
+ * or 1:1 episode reframes it; 16:9 (the default) is unchanged.
+ */
+export function formatComposition(
+  scene: SeriesScene,
+  aspect: SeriesAspect = "16:9",
+): string | null {
+  if (scene.format === "thumb") return reframed(thumb(scene), aspect);
+  if (scene.format === "sting") return reframed(sting(scene), aspect);
+  if (scene.format === "end") return reframed(end(scene), aspect);
+  if (scene.format === "compose") return compose(scene, aspect);
   return null;
+}
+
+/** A value as JSON inside an inline script (no "</script>" can close it). */
+function jsonScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\u003c");
 }

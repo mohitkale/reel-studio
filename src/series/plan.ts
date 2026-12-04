@@ -14,6 +14,7 @@
  */
 import { z } from "zod";
 
+import type { SeriesAspect } from "./aspect";
 import { elementSchema, composeSchema, recipeSchema } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
 import {
@@ -623,7 +624,7 @@ ${
     ? ""
     : `THE RECIPES (prefer one when the scene is a title, a number, a comparison, a before/after, a myth, steps, a ranking, a timeline, a quote, a definition, a flow or a chapter card)
 ${recipeCatalog()}
-
+${frameNote(episode.episode.aspect)}
 `
 }THE ELEMENTS (type: fields)
 ${elementCatalog()}
@@ -653,4 +654,11 @@ export function normaliseSceneReply(value: unknown): unknown {
   )
     return { compose: value };
   return value;
+}
+
+/** What a scene writer needs to know about a 9:16 or 1:1 frame (nothing for 16:9). */
+export function frameNote(aspect: SeriesAspect | undefined): string {
+  if (!aspect || aspect === "16:9") return "";
+  return `THE FRAME is ${aspect}: a recipe lays out natively for it, so use one recipe per scene; placed elements keep their 1920 x 1080 layout and are shown at the frame's width (about half size), so keep them few and large.
+`;
 }

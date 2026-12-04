@@ -8,6 +8,9 @@
  * the scene's template), sought to each spoken line and every second between.
  *
  *   node scripts/series-text-check.mjs <projectDir> [sceneId ...]
+ * A 9:16 or 1:1 project (index.html says so) is checked in its own frame, and
+ * text must also stay inside that frame's safe area (above the captions, clear
+ * of the platform's buttons).
  * Only issues seen at two or more sample times are reported (a crossfade is brief).
  * Exits 1 when it finds an issue. Build the project first (series-render --build-only).
  */
@@ -26,6 +29,15 @@ if (!projectDir) {
 const dir = path.resolve(projectDir);
 const index = readFileSync(path.join(dir, "index.html"), "utf8");
 const head = index.slice(0, index.indexOf("</style>") + "</style>".length);
+// the frame and its safe area (src/series/aspect.ts SERIES_FRAMES)
+const FRAMES = {
+  "16:9": { w: 1920, h: 1080, safe: null },
+  "9:16": { w: 1080, h: 1920, safe: { l: 90, r: 990, t: 250, b: 1400 } },
+  "1:1": { w: 1080, h: 1080, safe: { l: 80, r: 1000, t: 110, b: 860 } },
+};
+const frame =
+  FRAMES[/<meta name="series-aspect" content="([^"]+)"/.exec(index)?.[1]] ??
+  FRAMES["16:9"];
 const scenes = readdirSync(path.join(dir, "compositions"))
   .filter((f) => f.endsWith(".html"))
   .map((f) => ({
@@ -38,7 +50,7 @@ const scenes = readdirSync(path.join(dir, "compositions"))
   );
 
 // Runs in the page: what is wrong with the text on screen right now.
-function inspect() {
+function inspect(safe) {
   const memo = new Map();
   const vis = (el) => {
     if (!el || el.nodeType !== 1) return 1;
@@ -138,6 +150,22 @@ function inspect() {
       );
     const tr = textRect(t);
     if (area(tr) < 50) continue;
+    // off the frame altogether: nobody sees it (a set's sign past the crop)
+    const offFrame =
+      tr.right <= 0 ||
+      tr.bottom <= 0 ||
+      tr.left >= innerWidth ||
+      tr.top >= innerHeight;
+    if (safe && !offFrame) {
+      const out = Math.max(
+        safe.l - tr.left,
+        tr.right - safe.r,
+        safe.t - tr.top,
+        tr.bottom - safe.b,
+      );
+      if (out > 4)
+        issues.push(`outside safe area: "${label(t)}" by ${Math.round(out)}px`);
+    }
     // clipped: an ancestor that hides overflow cuts the text (the scene's own frame excepted)
     for (let n = t.parentElement; n && n !== stage; n = n.parentElement) {
       const cs = getComputedStyle(n);
@@ -215,7 +243,7 @@ const browser = await puppeteer.launch({
   protocolTimeout: 120000,
 });
 const page = await browser.newPage();
-await page.setViewport({ width: 1920, height: 1080 });
+await page.setViewport({ width: frame.w, height: frame.h });
 let total = 0;
 for (const s of scenes) {
   const tpl = s.html.slice(
@@ -226,7 +254,7 @@ for (const s of scenes) {
   writeFileSync(
     file,
     // the series root normally creates the timeline registry before any scene runs
-    `<script>window.__timelines = {};</script>${head}</head><body><div id="root" style="position:relative;width:1920px;height:1080px;overflow:hidden">${tpl}</div></body></html>`,
+    `<script>window.__timelines = {};</script>${head}</head><body><div id="root" style="position:relative;width:${frame.w}px;height:${frame.h}px;overflow:hidden">${tpl}</div></body></html>`,
   );
   process.stdout.write(`${s.id} … `);
   const errors = [];
@@ -256,7 +284,7 @@ for (const s of scenes) {
       s.id,
       t,
     );
-    for (const issue of new Set(await page.evaluate(inspect))) {
+    for (const issue of new Set(await page.evaluate(inspect, frame.safe))) {
       const f = found.get(issue) ?? { t, seen: 0 };
       f.seen += 1;
       found.set(issue, f);

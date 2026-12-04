@@ -9,6 +9,7 @@ import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
 import {
   renderSeriesEpisode,
@@ -39,6 +40,8 @@ export const seriesQualitySchema = z.enum([
 export const seriesEpisodeJobInputSchema = z.object({
   episodeId: z.string().regex(SERIES_EPISODE_ID),
   quality: seriesQualitySchema.default("standard"),
+  /** A cut in another frame than the episode's own (a 9:16 cut of a 16:9 episode). */
+  aspect: z.enum(SERIES_ASPECTS).optional(),
   /** The episode exactly as it was when the render was asked for. */
   episode: z.unknown(),
 });
@@ -55,6 +58,7 @@ const metaSchema = z.object({
       z.object({
         jobId: z.string(),
         quality: seriesQualitySchema,
+        aspect: z.enum(SERIES_ASPECTS).optional(),
         createdAt: z.string(),
       }),
     )
@@ -245,6 +249,8 @@ export interface SeriesEpisodeSummary {
 export interface SeriesRenderView {
   jobId: string;
   quality: z.infer<typeof seriesQualitySchema>;
+  /** The frame it was rendered in (the episode's own, or a cut's). */
+  aspect: SeriesAspect;
   createdAt: string;
   state: string;
   stage: SeriesRenderProgress["stage"] | null;
@@ -375,6 +381,7 @@ async function renderView(
   return {
     jobId: r.jobId,
     quality: r.quality,
+    aspect: r.aspect ?? "16:9",
     createdAt: r.createdAt,
     state: job?.state ?? "missing",
     stage: d.stage ?? null,
@@ -594,6 +601,8 @@ export function withStudioCover(
 export async function submitSeriesRender(
   id: string,
   quality: z.infer<typeof seriesQualitySchema> = "standard",
+  /** Render in this frame instead of the episode's own (a vertical cut). */
+  aspectCut?: SeriesAspect,
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const json = JSON.parse(
@@ -619,9 +628,20 @@ export async function submitSeriesRender(
   const job = await enqueueProductionJob({
     kind: "series_episode",
     idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,
-    inputSnapshot: { episodeId: id, quality, episode: json },
+    inputSnapshot: {
+      episodeId: id,
+      quality,
+      ...(aspectCut ? { aspect: aspectCut } : {}),
+      episode: json,
+    },
   });
-  const entry = { jobId: job.id, quality, createdAt: new Date().toISOString() };
+  const aspect = aspectCut ?? check.episode?.episode.aspect;
+  const entry = {
+    jobId: job.id,
+    quality,
+    ...(aspect && aspect !== "16:9" ? { aspect } : {}),
+    createdAt: new Date().toISOString(),
+  };
   // Re-read: the cover may have changed while the job was being queued.
   const latest = await readMeta(id);
   await writeMeta({
@@ -688,6 +708,7 @@ export async function executeSeriesEpisodeJob(
       projectDir,
       out,
       quality: input.quality,
+      ...(input.aspect ? { aspect: input.aspect } : {}),
       signal: context.signal,
       onProgress: (p) => {
         context.signal.throwIfAborted();

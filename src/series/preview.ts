@@ -15,6 +15,7 @@
  */
 import { createHash } from "node:crypto";
 
+import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
 import { formatComposition } from "./formats";
 import {
   episodeConfig,
@@ -169,8 +170,8 @@ function sceneConfig(episode: SeriesEpisode, scene: SeriesScene) {
 }
 
 /** The contents of a scene composition's <template>, as the page inlines it. */
-function sceneMarkup(scene: SeriesScene): string {
-  const html = formatComposition(scene);
+function sceneMarkup(scene: SeriesScene, aspect: SeriesAspect): string {
+  const html = formatComposition(scene, aspect);
   if (html === null)
     return `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa0b2;font-size:40px">A custom scene (${scene.id}) shows in the render only</div>`;
   return html.slice(
@@ -192,8 +193,12 @@ export function scenePreviewPage(input: {
   sceneId: string;
   timing: SceneTiming;
   kit: string;
+  /** Preview in this frame instead of the episode's own. */
+  aspect?: SeriesAspect;
 }): string {
   const { episode, timing, kit } = input;
+  const aspect = input.aspect ?? episode.episode.aspect ?? "16:9";
+  const { w: FW, h: FH } = SERIES_FRAMES[aspect];
   const scene = episode.scenes.find((s) => s.id === input.sceneId);
   if (!scene) throw new Error(`No scene ${input.sceneId}`);
   const cfg = sceneConfig(episode, scene);
@@ -216,9 +221,10 @@ export function scenePreviewPage(input: {
       )};`
     : "";
   const head = seriesPageHead({
-    W: 1920,
-    H: 1080,
+    W: FW,
+    H: FH,
     kit,
+    aspect,
     timeline: `    <script>window.TIMELINE = ${jsonScript(timeline)};\nwindow.EPISODE = ${jsonScript(cfg)};\n${cast}</script>`,
   });
   return `<!doctype html>
@@ -234,7 +240,7 @@ ${head}
     <script>window.__timelines = window.__timelines || {};</script>
     <div id="root">
       <div id="bg"><div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div></div>
-${sceneMarkup(scene)}
+${sceneMarkup(scene, aspect)}
       <div id="fx">
         ${seriesFxLayer(cfg)}
       </div>
@@ -246,8 +252,8 @@ ${seriesRootScript()}
       (function () {
         var root = document.getElementById("root");
         var fit = function () {
-          var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-          root.style.transform = "translate(" + (window.innerWidth - 1920 * k) / 2 + "px," + (window.innerHeight - 1080 * k) / 2 + "px) scale(" + k + ")";
+          var k = Math.min(window.innerWidth / ${FW}, window.innerHeight / ${FH});
+          root.style.transform = "translate(" + (window.innerWidth - ${FW} * k) / 2 + "px," + (window.innerHeight - ${FH} * k) / 2 + "px) scale(" + k + ")";
         };
         fit();
         window.addEventListener("resize", fit);

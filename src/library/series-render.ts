@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
+import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import { writeSeriesProject } from "@/series/project";
 import { monoWav, voiceEpisode } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
@@ -108,6 +109,8 @@ export interface BuildSeriesEpisodeInput {
   signal?: AbortSignal;
   /** Render the frame smaller (a preview); 1 is 1920×1080. */
   scale?: number;
+  /** Build in this frame instead of the episode's own (a 9:16 cut of a 16:9 episode). */
+  aspect?: SeriesAspect;
 }
 
 export interface BuiltSeriesEpisode {
@@ -196,6 +199,7 @@ export async function buildSeriesEpisode(
     dir,
     audioPath,
     scale: input.scale,
+    ...(input.aspect ? { aspect: input.aspect } : {}),
   });
   onProgress?.({ stage: "build", progress: 1 });
   return { projectDir: dir, timeline, audioPath, cues };
@@ -226,6 +230,7 @@ export async function renderSeriesEpisode(
   });
   const { onProgress } = input;
   const out = path.resolve(input.out);
+  const aspect = input.aspect ?? input.episode.episode.aspect ?? "16:9";
   mkdirSync(path.dirname(out), { recursive: true });
   onProgress?.({ stage: "prepare", progress: 0, message: "Preparing frames" });
   // A scene script that throws still renders (as empty frames), so page errors fail the run.
@@ -272,13 +277,14 @@ export async function renderSeriesEpisode(
     thumbnail = `${base}.thumbnail.jpg`;
     execFileSync("ffmpeg", [
       ...["-v", "error", "-y", "-i", out, "-frames:v", "1"],
-      ...["-vf", "scale=1280:720", "-q:v", "2", thumbnail],
+      ...["-vf", `scale=${tile(aspect, 1280)}`, "-q:v", "2", thumbnail],
     ]);
   }
   const contactSheet = writeContactSheet(
     out,
     built.timeline,
     `${base}.sheet.jpg`,
+    aspect,
   );
   onProgress?.({ stage: "finish", progress: 1 });
   return {
@@ -337,6 +343,7 @@ export function writeContactSheet(
   video: string,
   timeline: SeriesTimeline,
   out: string,
+  aspect: SeriesAspect = "16:9",
 ): string | undefined {
   const scenes = timeline.scenes.filter((s) => s.dur > 0.5);
   if (!scenes.length) return undefined;
@@ -346,11 +353,11 @@ export function writeContactSheet(
       const t = s.start + s.dur * (s.lines.length ? 0.55 : 0.5);
       execFileSync("ffmpeg", [
         ...["-v", "error", "-y", "-ss", t.toFixed(2), "-i", video],
-        ...["-frames:v", "1", "-vf", "scale=480:270"],
+        ...["-frames:v", "1", "-vf", `scale=${tile(aspect, 480)}`],
         path.join(tmp, `f${String(i).padStart(3, "0")}.png`),
       ]);
     });
-    const cols = Math.min(4, scenes.length);
+    const cols = Math.min(aspect === "9:16" ? 6 : 4, scenes.length);
     const rows = Math.ceil(scenes.length / cols);
     execFileSync("ffmpeg", [
       ...["-v", "error", "-y", "-i", path.join(tmp, "f%03d.png")],
@@ -362,4 +369,11 @@ export function writeContactSheet(
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+/** A frame's size (ffmpeg scale) with its longer side `long` pixels: 480:270 for 16:9. */
+function tile(aspect: SeriesAspect, long: number): string {
+  const { w, h } = SERIES_FRAMES[aspect];
+  const k = long / Math.max(w, h);
+  return `${Math.round(w * k)}:${Math.round(h * k)}`;
 }

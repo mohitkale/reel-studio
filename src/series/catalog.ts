@@ -5,7 +5,9 @@
  * its examples in a click, or is planned from a topic with the format's MCP or
  * chat prompt. Pure data, shared by the dashboard, the API and MCP.
  */
-export type SeriesAspect = "16:9" | "9:16" | "1:1";
+import type { SeriesAspect } from "./aspect";
+
+export type { SeriesAspect };
 
 /** A field of a format's form: what the planner needs to write a new one. */
 export interface SeriesFormatField {
@@ -97,7 +99,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     description:
       "A fast explainer written in fields, not pixels: every scene is a recipe (versus, steps, big number, myth vs fact, timeline, …) that lays itself out and changes layout from scene to scene.",
     family: "explainer",
-    aspects: ["16:9"],
+    aspects: ["16:9", "9:16", "1:1"],
     minutes: 2,
     examples: [{ id: "recipes-demo", thumb: { scene: "s03" } }],
     prompt: "series-recipes",
@@ -123,7 +125,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     description:
       "A cast of stickmen, each in their own voice, act out a tech idea on a set, with props, faces, freeze-and-label beats and explainer elements beside them.",
     family: "stickman",
-    aspects: ["16:9"],
+    aspects: ["16:9", "9:16", "1:1"],
     minutes: 2,
     examples: [
       { id: "stickman-pilot", thumb: { scene: "s02" } },

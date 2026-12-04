@@ -3112,6 +3112,16 @@ export const composeSchema = z.object({
         .optional(),
     })
     .default({ type: "dark" }),
+  /**
+   * In a 9:16 or 1:1 episode, how this 16:9 scene sits in the frame: `scale`
+   * (default: fit the width; 1 for a skit) and the stage point at the centre.
+   */
+  reframe: z
+    .object({
+      scale: z.number().min(0.3).max(2).optional(),
+      focus: z.tuple([z.number(), z.number()]).optional(),
+    })
+    .optional(),
   /** Camera keyframes for the "world" layer; the first one is the opening framing. */
   camera: z
     .array(

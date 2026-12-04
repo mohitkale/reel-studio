@@ -11,6 +11,7 @@ import type {
   SeriesRenderView,
 } from "@/library/series-episodes";
 import type { SeriesFormatView } from "@/library/series-formats";
+import type { SeriesAspect } from "@/series/aspect";
 
 export type SeriesQuality = "check" | "preview" | "draft" | "standard" | "high";
 export type {
@@ -132,10 +133,10 @@ export function useSeriesCover(id: string) {
 export function useRenderSeriesEpisode(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (quality: SeriesQuality) =>
+    mutationFn: (input: { quality: SeriesQuality; aspect?: SeriesAspect }) =>
       apiPost<{ render: SeriesRenderView }>(
         `/api/series-episodes/${id}/renders`,
-        { quality },
+        input,
       ).then((r) => r.render),
     onSuccess: () =>
       void qc.invalidateQueries({ queryKey: ["series-episode", id] }),

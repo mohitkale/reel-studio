@@ -3,15 +3,18 @@
  *
  *   node --import tsx scripts/series-render.ts <episode.json> -o out.mp4
  *     [--timeline timeline.json] [--audio mix.wav] [--quality check|preview|draft|standard|high]
- *     [--project dir] [--build-only] [--no-score]
+ *     [--project dir] [--build-only] [--no-score] [--aspect 9:16|1:1|16:9]
  *
  * --timeline and --audio supply an existing timing and mix (parity checks
  * against a hand-made episode); without them the episode is voiced first.
+ * --aspect renders a cut in that frame instead of the episode's own: a 9:16
+ * cut of a 16:9 episode (recipes lay out for it, the rest is reframed).
  * The studio runs the same steps as a job (Series page, or the MCP tools).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { isSeriesAspect } from "../src/series/aspect";
 import { episodeSchema, timelineSchema } from "../src/series/schema";
 import {
   buildSeriesEpisode,
@@ -50,8 +53,12 @@ async function main(): Promise<void> {
     shown = step;
     console.log(`  ${step}${p.message ? ` (${p.message})` : ""}`);
   };
+  const aspect = value("--aspect");
+  if (aspect !== undefined && !isSeriesAspect(aspect))
+    throw new Error(`--aspect must be 16:9, 9:16 or 1:1 (got "${aspect}")`);
   const input = {
     episode,
+    ...(aspect ? { aspect } : {}),
     episodeDir: path.dirname(path.resolve(episodeFile)),
     projectDir: value("--project"),
     score: !args.includes("--no-score"),

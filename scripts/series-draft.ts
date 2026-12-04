@@ -5,7 +5,7 @@
  *
  *   node --import tsx scripts/series-draft.ts <episode.json> --project <dir>
  *     [--frames <dir>] [--scenes s01,s02] [--sheet <file.jpg>]
- *     [--thumb <file.jpg> --scene s03 [--at 2.5]]
+ *     [--thumb <file.jpg> --scene s03 [--at 2.5]] [--aspect 9:16|1:1]
  *
  * --project   writes the project (index.html, compositions, kit); the text check
  *             runs on it: node scripts/series-text-check.mjs <dir>
@@ -13,11 +13,14 @@
  * --sheet     the same frames on one contact sheet
  * --thumb     one small frame (480 x 270) of --scene at --at seconds (default: the
  *             middle of its second line, or of the scene): a format's thumbnail
+ * --aspect    build and shoot in this frame instead of the episode's own (a
+ *             vertical cut of a 16:9 episode)
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { SERIES_FRAMES, isSeriesAspect } from "../src/series/aspect";
 import { draftSceneTiming, previewFrameTimes } from "../src/series/preview";
 import { writeSeriesProject } from "../src/series/project";
 import { scenePreviewPage } from "../src/series/preview";
@@ -39,6 +42,13 @@ if (!file || !projectDir) {
   process.exit(2);
 }
 const episode = episodeSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+const aspectArg = value("--aspect");
+if (aspectArg !== undefined && !isSeriesAspect(aspectArg)) {
+  console.error(`--aspect must be 16:9, 9:16 or 1:1 (got "${aspectArg}")`);
+  process.exit(2);
+}
+const aspect = aspectArg ?? episode.episode.aspect ?? "16:9";
+const frame = SERIES_FRAMES[aspect];
 const dir = path.resolve(projectDir);
 
 // the draft timeline: each scene's draft timing, one after another
@@ -64,6 +74,7 @@ writeSeriesProject({
   timeline,
   episodeDir: path.dirname(path.resolve(file)),
   dir,
+  aspect,
 });
 console.log(`Draft project (${timeline.total.toFixed(1)} s): ${dir}`);
 
@@ -88,7 +99,7 @@ async function shoot(): Promise<void> {
   const shots: Array<{ name: string; jpeg: Buffer }> = [];
   try {
     const page = await browser.newPage();
-    await page.setViewport({ width: 960, height: 540 });
+    await page.setViewport({ width: frame.w / 2, height: frame.h / 2 });
     const scenes = episode.scenes.filter((s) =>
       thumb ? s.id === thumbScene : !only || only.includes(s.id),
     );
@@ -99,7 +110,13 @@ async function shoot(): Promise<void> {
       const html = path.join(dir, `_draft-${scene.id}.html`);
       writeFileSync(
         html,
-        scenePreviewPage({ episode, sceneId: scene.id, timing, kit: "_kit" }),
+        scenePreviewPage({
+          episode,
+          sceneId: scene.id,
+          timing,
+          kit: "_kit",
+          aspect,
+        }),
       );
       await page.goto(pathToFileURL(html).href, { waitUntil: "load" });
       await page.waitForFunction(
@@ -133,7 +150,7 @@ async function shoot(): Promise<void> {
   if (thumb) {
     mkdirSync(path.dirname(path.resolve(thumb)), { recursive: true });
     await sharp(shots[0]!.jpeg)
-      .resize(480, 270)
+      .resize(frame.w / 4, frame.h / 4)
       .jpeg({ quality: 74, mozjpeg: true })
       .toFile(thumb);
     console.log(`Thumbnail: ${thumb}`);
@@ -145,9 +162,9 @@ async function shoot(): Promise<void> {
     console.log(`${shots.length} frame(s): ${framesDir}`);
   }
   if (sheet) {
-    const cols = 4;
-    const w = 480;
-    const h = 270;
+    const cols = aspect === "9:16" ? 6 : aspect === "1:1" ? 5 : 4;
+    const w = frame.w / 4;
+    const h = frame.h / 4;
     const rows = Math.ceil(shots.length / cols);
     const tiles = await Promise.all(
       shots.map(async (s, i) => ({

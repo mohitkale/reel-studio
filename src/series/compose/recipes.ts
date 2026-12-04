@@ -8,15 +8,17 @@
  */
 import type { z } from "zod";
 
+import type { SeriesAspect } from "../aspect";
+import { expandRecipeColumn } from "./recipes-column";
 import { recipeSchema } from "./schema";
 import type { RecipeElement, elementSchema } from "./schema";
 
-type Anchor = NonNullable<RecipeElement["in"]>;
-type Color = NonNullable<RecipeElement["accent"]>;
+export type Anchor = NonNullable<RecipeElement["in"]>;
+export type Color = NonNullable<RecipeElement["accent"]>;
 /** An element as JSON writes it (input side of the schema). */
 export type PlacedElement = z.input<typeof elementSchema>;
 
-interface Ctx {
+export interface Ctx {
   /** The scene's spoken lines (count). */
   lines: number;
   layout: 1 | 2;
@@ -31,16 +33,26 @@ const R = 1760;
 const SAFE_W = R - L;
 
 /** Width of one character, in em, for each face (rough, on the safe side). */
-const EM = { bebas: 0.46, serif: 0.47, sans: 0.56, mono: 0.62 };
+export const EM = { bebas: 0.46, serif: 0.47, sans: 0.56, mono: 0.62 };
 
 /** The largest font size (px) that fits `text`'s longest line in `width`, at most `max`. */
-function fit(text: string, width: number, max: number, em: number): number {
+export function fit(
+  text: string,
+  width: number,
+  max: number,
+  em: number,
+): number {
   const longest = Math.max(1, ...text.split("\n").map((l) => l.length));
   return Math.max(24, Math.min(max, Math.floor(width / (longest * em))));
 }
 
 /** Lines a wrapped text takes at `size` in `width`. */
-function wrapLines(text: string, width: number, size: number, em: number) {
+export function wrapLines(
+  text: string,
+  width: number,
+  size: number,
+  em: number,
+) {
   const perLine = Math.max(1, Math.floor(width / (size * em)));
   return text
     .split("\n")
@@ -52,7 +64,7 @@ function wrapLines(text: string, width: number, size: number, em: number) {
  * ⌊i·lines/n⌋; parts sharing a line follow 0.6 s apart), or every 0.7 s in a
  * scene without lines. The recipe's `in` moves the first part.
  */
-function beats(n: number, ctx: Ctx): Anchor[] {
+export function beats(n: number, ctx: Ctx): Anchor[] {
   const out: Anchor[] = [];
   const used = new Map<number, number>();
   for (let i = 0; i < n; i++) {
@@ -73,7 +85,7 @@ function beats(n: number, ctx: Ctx): Anchor[] {
 }
 
 /** Shared timing: a part's own `at` wins over its beat; every part leaves on `out`. */
-function timed<T extends PlacedElement>(
+export function timed<T extends PlacedElement>(
   el: T,
   at: Anchor | undefined,
   beat: Anchor,
@@ -86,9 +98,10 @@ function timed<T extends PlacedElement>(
   };
 }
 
-const second = (accent: Color): Color => (accent === "pink" ? "cyan" : "pink");
+export const second = (accent: Color): Color =>
+  accent === "pink" ? "cyan" : "pink";
 
-type Of<K extends RecipeElement["recipe"]> = Extract<
+export type Of<K extends RecipeElement["recipe"]> = Extract<
   RecipeElement,
   { recipe: K }
 >;
@@ -1182,11 +1195,15 @@ export function recipeLayout(
   return (n + index) % 2 === 0 ? 2 : 1;
 }
 
-/** One recipe's elements, for a scene with `lines` spoken lines. */
+/**
+ * One recipe's elements, for a scene with `lines` spoken lines, in a 16:9
+ * frame or (aspect 9:16, 1:1) stacked in that frame's pixels.
+ */
 export function expandRecipe(
   recipe: RecipeElement,
   scene: { id: string; lines: number },
   index = 0,
+  aspect: SeriesAspect = "16:9",
 ): PlacedElement[] {
   const ctx: Ctx = {
     lines: scene.lines,
@@ -1195,6 +1212,7 @@ export function expandRecipe(
     ...(recipe.in !== undefined ? { in: recipe.in } : {}),
     ...(recipe.out !== undefined ? { out: recipe.out } : {}),
   };
+  if (aspect !== "16:9") return expandRecipeColumn(recipe, ctx, aspect);
   const fn = EXPAND[recipe.recipe] as (
     r: RecipeElement,
     c: Ctx,
@@ -1222,6 +1240,7 @@ export function hasRecipes(scene: SceneLike): boolean {
  */
 export function expandSceneRecipes<C extends { elements?: unknown[] }>(
   scene: SceneLike & { compose?: C | null },
+  aspect: SeriesAspect = "16:9",
 ): C | null | undefined {
   if (!scene.compose || !hasRecipes(scene)) return scene.compose;
   let k = 0;
@@ -1231,6 +1250,7 @@ export function expandSceneRecipes<C extends { elements?: unknown[] }>(
           e as RecipeElement,
           { id: scene.id, lines: scene.lines.length },
           k++,
+          aspect,
         )
       : [e],
   );
@@ -1242,11 +1262,14 @@ export function expandSceneRecipes<C extends { elements?: unknown[] }>(
  * elements, which can then be edited one by one. A recipe that does not
  * validate is kept and reported.
  */
-export function explodeRecipes(scene: {
-  id: string;
-  lines?: unknown[];
-  compose?: unknown;
-}): { compose: unknown; exploded: number; problems: string[] } {
+export function explodeRecipes(
+  scene: {
+    id: string;
+    lines?: unknown[];
+    compose?: unknown;
+  },
+  aspect: SeriesAspect = "16:9",
+): { compose: unknown; exploded: number; problems: string[] } {
   const compose = scene.compose as { elements?: unknown[] } | undefined;
   if (!compose || !Array.isArray(compose.elements))
     return { compose: scene.compose, exploded: 0, problems: [] };
@@ -1266,6 +1289,7 @@ export function explodeRecipes(scene: {
       parsed.data,
       { id: scene.id, lines: scene.lines?.length ?? 0 },
       exploded++,
+      aspect,
     );
   });
   return { compose: { ...compose, elements }, exploded, problems };

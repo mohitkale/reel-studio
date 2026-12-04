@@ -15,7 +15,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { formatComposition } from "./formats";
+import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
+import { formatComposition, reframed } from "./formats";
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
 
 const KIT_DIR = path.resolve("src/series/glimpse/kit");
@@ -24,6 +25,8 @@ const GSAP_FILE = path.resolve("public/reel-runtime/gsap.min.js");
 const COMPOSE_FILES = ["elements.js", "stickman.js", "runtime.js"].map((f) =>
   path.resolve("src/series/compose", f),
 );
+/** Frames a scene for a 9:16 or 1:1 episode; only those pages load it. */
+const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
 
 const KIT_TYPES: Record<string, string> = {
   js: "text/javascript; charset=utf-8",
@@ -42,6 +45,7 @@ export function seriesKitFile(
   const type = KIT_TYPES[rel.split(".").pop() ?? ""];
   if (!type) return null;
   if (rel === "gsap.min.js") return { body: readFileSync(GSAP_FILE), type };
+  if (rel === "aspect.js") return { body: readFileSync(ASPECT_FILE), type };
   if (rel === "compose.js")
     return {
       body: Buffer.from(
@@ -97,6 +101,8 @@ export function seriesPageHead(input: {
   H: number;
   kit?: string;
   timeline?: string;
+  /** A 9:16 or 1:1 episode: the framing script and the frame's furniture. */
+  aspect?: SeriesAspect;
 }): string {
   const { W, H } = input;
   const kit = input.kit ?? "_kit";
@@ -112,7 +118,7 @@ ${timeline}
     <script src="${kit}/js/glimpse.js"></script>
     <script src="${kit}/js/series.js"></script>
     <script src="${kit}/compose.js"></script>
-    <style>
+${aspectScript(input.aspect, kit)}    <style>
       ${font("Bebas Neue", "bebas-neue.woff2", "woff2", "font-weight: 400;")}
       ${font("Caveat", "caveat.woff2", "woff2", "font-weight: 700;")}
       ${font("Archivo Black", "archivo-black-latin-400-normal.woff2", "woff2", "font-weight: 400;")}
@@ -154,7 +160,35 @@ ${timeline}
       .hc i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); }
       #cap-wrap { position: absolute; left: 160px; right: 160px; bottom: 92px; display: flex; justify-content: center; pointer-events: none; }
       #cap { font-size: 38px; font-weight: 600; line-height: 1.25; color: #f6f7fb; text-align: center; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.85); letter-spacing: 0.005em; }
-    </style>`;
+${aspectCss(input.aspect)}    </style>`;
+}
+
+/** The framing script for a 9:16 or 1:1 page (nothing for 16:9). */
+function aspectScript(aspect: SeriesAspect | undefined, kit: string): string {
+  if (!aspect || aspect === "16:9") return "";
+  return `    <meta name="series-aspect" content="${aspect}" />
+    <script src="${kit}/aspect.js"></script>
+`;
+}
+
+/**
+ * The series furniture in a 9:16 or 1:1 frame: the mark and HUD stacked at the
+ * top, captions wrapping in a band above the platform's buttons, grain and
+ * glows over the whole frame, no letterbox.
+ */
+function aspectCss(aspect: SeriesAspect | undefined): string {
+  if (!aspect || aspect === "16:9") return "";
+  const { w, h } = SERIES_FRAMES[aspect];
+  const tall = aspect === "9:16";
+  return `      #root { width: ${w}px; height: ${h}px; }
+      #grain { width: ${h + 400}px !important; height: ${h + 400}px !important; }
+      #bg-g2 { left: ${w - 700}px; top: ${h - 640}px; }
+      .lb { display: none; }
+      #mark { left: ${tall ? 90 : 56}px; top: ${tall ? 196 : 40}px; }
+      #hud { left: ${tall ? 90 : 56}px; right: auto; top: ${tall ? 236 : 76}px; }
+      #cap-wrap { left: ${tall ? 90 : 80}px; right: ${tall ? 90 : 80}px; bottom: ${tall ? 360 : 56}px; align-items: flex-end; }
+      #cap { font-size: ${tall ? 50 : 40}px; line-height: 1.22; white-space: normal; max-width: ${tall ? 900 : 920}px; }
+`;
 }
 
 /** The layer over the scenes: vignette, grain, letterbox, series mark, HUD and captions. */
@@ -189,6 +223,8 @@ export interface SeriesProjectInput {
   audioPath?: string;
   /** Render the 1920×1080 stage smaller, as a whole (a 720p preview is 2/3). */
   scale?: number;
+  /** Build for this frame instead of the episode's own (a vertical cut). */
+  aspect?: SeriesAspect;
 }
 
 const COVER_TYPES = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -228,8 +264,10 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   // a preview renders the same 1920×1080 stage, scaled down as a whole
   const scale =
     input.scale && input.scale > 0 && input.scale < 1 ? input.scale : 1;
-  const W = Math.round(1920 * scale);
-  const H = Math.round(1080 * scale);
+  const aspect = input.aspect ?? episode.episode.aspect ?? "16:9";
+  const frame = SERIES_FRAMES[aspect];
+  const W = Math.round(frame.w * scale);
+  const H = Math.round(frame.h * scale);
   const cfg = episodeConfig(episode.episode);
   const total = +(timeline.total + 0.05).toFixed(3);
 
@@ -242,6 +280,8 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       );
   }
   copyFileSync(GSAP_FILE, path.join(dir, "_kit", "gsap.min.js"));
+  if (aspect !== "16:9")
+    copyFileSync(ASPECT_FILE, path.join(dir, "_kit", "aspect.js"));
   writeFileSync(
     path.join(dir, "_kit", "compose.js"),
     COMPOSE_FILES.map((f) => readFileSync(f, "utf8")).join("\n"),
@@ -260,8 +300,17 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     );
     const generated = formatComposition(
       withCover(scene, input.episodeDir, dir),
+      aspect,
     );
     if (generated !== null) writeFileSync(file, generated);
+    else if (aspect !== "16:9")
+      writeFileSync(
+        file,
+        reframed(
+          readFileSync(path.resolve(input.episodeDir, scene.src!), "utf8"),
+          aspect,
+        ),
+      );
     else copyFileSync(path.resolve(input.episodeDir, scene.src!), file);
   }
 
@@ -275,17 +324,17 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   const mounts = timeline.scenes
     .map(
       (s, i) =>
-        `      <div id="${s.id}" data-composition-id="${s.id}" data-composition-src="compositions/${s.id}-${s.slug}.html" data-start="${s.start}" data-duration="${s.dur}" data-track-index="${1 + (i % 2)}" data-width="1920" data-height="1080"></div>`,
+        `      <div id="${s.id}" data-composition-id="${s.id}" data-composition-src="compositions/${s.id}-${s.slug}.html" data-start="${s.start}" data-duration="${s.dur}" data-track-index="${1 + (i % 2)}" data-width="${frame.w}" data-height="${frame.h}"></div>`,
     )
     .join("\n");
 
   const html = `<!doctype html>
 <html lang="en">
   <head>
-${seriesPageHead({ W, H })}
+${seriesPageHead({ W, H, aspect })}
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: ${frame.w}px; height: ${frame.h}px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}
       <div id="bg" class="clip" data-start="0" data-duration="${total}" data-track-index="0">
         <div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div>
       </div>

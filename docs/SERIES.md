@@ -122,7 +122,7 @@ episode from JSON"):
 | `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                         |
 | `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                              |
 | `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                 |
-| `render_series_episode`  | Start a render. With `jobId`: its progress, then its links and the contact sheet image to review. `cancel` stops it       |
+| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId`: its progress, links and contact sheet. `cancel` stops it      |
 | `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast`, a stickman skit                     |
 | `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes) |
 
@@ -139,7 +139,7 @@ npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4
 ```
 
 Add `--build-only --project out/ep02` to voice and build the scenes without
-making a video. Then:
+making a video, and `--aspect 9:16` (or `1:1`) for a cut in another frame. Then:
 
 - `npm run series:text-check -- out/ep02` finds text that is outside its box or
   overlapping.
@@ -578,6 +578,42 @@ fields only, no coordinates. At build time it becomes ordinary elements
 
 The planner's scene prompt lists the recipes first, and the MCP prompt
 `series-recipes` writes a whole episode in them.
+
+### Frames: 16:9, 9:16 and 1:1
+
+An episode is 16:9 (1920 × 1080) unless `episode.aspect` says `"9:16"`
+(1080 × 1920, for Shorts, Reels and TikTok) or `"1:1"` (1080 × 1080). Scenes
+are still written for the 1920 × 1080 stage; the build fits each one to the
+frame:
+
+- **Recipes** lay out natively: their parts stack in one column inside the
+  frame's safe area, on a canvas drawn 1.5 times larger in 9:16 (1.25 times in
+  1:1), so list rows and card labels read on a phone. Type shrinks when a
+  recipe is too tall; a square frame puts two cards side by side. The backdrop
+  covers the whole frame.
+- **Skits** keep their characters at full size on a lower floor. The cast and
+  the props move towards the centre so everyone stays in the picture, and speech
+  bubbles stay inside it. Titles, diagrams and other screen elements are
+  fitted to the frame's width above the stage.
+- **Other scenes** (placed elements, thumbnails, stings and end cards) show
+  their whole 16:9 stage at the frame's width, centred on the safe area, with
+  its top and bottom edges faded into the backdrop. `compose.reframe`
+  (`scale`, `focus: [x, y]`) zooms in on part of a scene instead.
+- **Furniture.** In 9:16 the captions wrap to two lines in a band above the
+  platform's buttons, and the series mark and HUD sit under the top bar. The
+  letterbox is not drawn.
+
+The safe area, where words stay, is x 90–990 and y 250–1400 in 9:16, and
+x 80–1000 and y 110–860 in 1:1. `series:text-check` reports text outside it
+for those frames.
+
+A 16:9 episode can also be cut in another frame without changing its file:
+`npm run series:render -- <episode.json> --aspect 9:16 -o short.mp4` (and
+`series:draft --aspect 9:16` for frames in seconds), **Frame** on the
+**Renders** tab, or `render_series_episode` with `aspect`. Set the episode's
+own frame under **Episode, voice & cover → Frame**. Explode recipe gives the
+layout of the episode's frame. A 16:9 build is byte-for-byte what it was
+before frames existed.
 
 ## Stickman skits
 

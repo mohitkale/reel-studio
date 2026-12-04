@@ -45,6 +45,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
+import {
+  SERIES_ASPECTS,
+  isSeriesAspect,
+  type SeriesAspect,
+} from "@/series/aspect";
 import { explodeRecipes } from "@/series/compose/recipes";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
@@ -313,11 +318,14 @@ function SceneForm({
   scene,
   onChange,
   cast,
+  aspect,
 }: {
   scene: Scene;
   onChange: (scene: Scene) => void;
   /** The episode's characters: each line can name its speaker. */
   cast: CastDraft[];
+  /** The episode's frame: a recipe explodes to the layout it renders in. */
+  aspect: SeriesAspect;
 }) {
   const lines = scene.lines ?? [];
   const setLine = (i: number, line: Line | null) =>
@@ -558,7 +566,7 @@ function SceneForm({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    const r = explodeRecipes(scene);
+                    const r = explodeRecipes(scene, aspect);
                     if (r.problems.length)
                       toast.error("Fix the recipe first", {
                         description: r.problems.join(" · "),
@@ -740,6 +748,7 @@ function ScenesTab({
               key={`${scene.id}-${index}`}
               scene={scene}
               cast={castOf(draft)}
+              aspect={aspectOf(draft)}
               onChange={(s) =>
                 setScenes(scenes.map((x, j) => (j === index ? s : x)))
               }
@@ -849,7 +858,7 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
-      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_120px_120px_200px]">
         <div className="grid gap-1.5">
           <Label htmlFor="ep-mark">Series mark (top left)</Label>
           <Input
@@ -875,6 +884,24 @@ function EpisodeTab({
             value={typeof ep.markTo === "string" ? ep.markTo : ""}
             onChange={(e) => setEp({ markTo: e.target.value || undefined })}
           />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="ep-aspect">Frame</Label>
+          <NativeSelect
+            id="ep-aspect"
+            value={aspectOf(draft)}
+            onChange={(e) =>
+              setEp({
+                aspect: e.target.value === "16:9" ? undefined : e.target.value,
+              })
+            }
+          >
+            {SERIES_ASPECTS.map((a) => (
+              <option key={a} value={a}>
+                {ASPECT_LABEL[a]}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
@@ -1035,6 +1062,18 @@ function useNow(on: boolean) {
   return now;
 }
 
+const ASPECT_LABEL: Record<SeriesAspect, string> = {
+  "16:9": "16:9 (YouTube)",
+  "9:16": "9:16 (Shorts, Reels)",
+  "1:1": "1:1 (square)",
+};
+
+/** The frame a draft episode is set to (16:9 unless it says otherwise). */
+function aspectOf(draft: Draft): SeriesAspect {
+  const a = isObject(draft.episode) ? draft.episode.aspect : undefined;
+  return isSeriesAspect(a) ? a : "16:9";
+}
+
 const QUALITY_LABEL: Record<string, string> = {
   check: "check 360p",
   preview: "preview 720p",
@@ -1140,7 +1179,7 @@ function RenderRow({
 }) {
   const active = ["queued", "running"].includes(render.state);
   const label = `Version ${version}`;
-  const file = `${fileBase}-v${version}-${render.quality}`;
+  const file = `${fileBase}-v${version}-${render.quality}${render.aspect !== "16:9" ? `-${render.aspect.replace(":", "x")}` : ""}`;
   return (
     <Card>
       <CardContent className="grid gap-3 p-4">
@@ -1159,6 +1198,7 @@ function RenderRow({
           <span className="text-sm font-medium">{label}</span>
           <span className="text-muted-foreground text-xs">
             {QUALITY_LABEL[render.quality] ?? render.quality} ·{" "}
+            {render.aspect !== "16:9" ? `${render.aspect} · ` : ""}
             {new Date(render.createdAt).toLocaleString()}
             {render.durationSeconds
               ? ` · ${formatSeconds(render.durationSeconds)} long`
@@ -1246,6 +1286,8 @@ function RendersTab({
   saveFirst: () => Promise<boolean>;
 }) {
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
+  // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
+  const [cut, setCut] = React.useState<SeriesAspect | "">("");
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
@@ -1271,17 +1313,37 @@ function RendersTab({
               </NativeSelect>
             </div>
           </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="render-aspect">Frame</Label>
+            <div className="w-56">
+              <NativeSelect
+                id="render-aspect"
+                value={cut}
+                onChange={(e) => setCut(e.target.value as SeriesAspect | "")}
+              >
+                <option value="">The episode&apos;s own</option>
+                {SERIES_ASPECTS.map((a) => (
+                  <option key={a} value={a}>
+                    {`${ASPECT_LABEL[a]} cut`}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          </div>
           <Button
             disabled={render.isPending || busy || !episode.ok}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
-              render.mutate(quality, {
-                onSuccess: () => toast.success("Render started"),
-                onError: (e) =>
-                  toast.error("Could not start the render", {
-                    description: (e as Error).message,
-                  }),
-              });
+              render.mutate(
+                { quality, ...(cut ? { aspect: cut } : {}) },
+                {
+                  onSuccess: () => toast.success("Render started"),
+                  onError: (e) =>
+                    toast.error("Could not start the render", {
+                      description: (e as Error).message,
+                    }),
+                },
+              );
             }}
           >
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
