@@ -80,7 +80,7 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers eight short series tools", () => {
+it("registers nine short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
@@ -90,6 +90,7 @@ it("registers eight short series tools", () => {
     "preview_series_episode",
     "render_series_episode",
     "save_series_episode",
+    "series_cast",
     "set_series_cover",
   ]);
   const size = [...map.entries()].reduce(
@@ -444,4 +445,32 @@ it("add_series_media uploads a file from this computer or copies a library asset
   );
   const bad = await run({ id: "ep_abcdefghij" });
   expect(bad.isError).toBe(true);
+});
+
+it("lists, saves and deletes cast library characters, and plans with them", async () => {
+  const ana = { id: "ana", name: "Ana", style: "classic" };
+  mocks.get.mockResolvedValue({ cast: [ana] });
+  expect((await call("series_cast", {})).data).toEqual([ana]);
+  expect(mocks.get).toHaveBeenLastCalledWith("/api/series-cast");
+  mocks.post.mockResolvedValue({ member: ana });
+  await call("series_cast", { save: ana });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-cast", ana);
+  mocks.del.mockResolvedValue({ ok: true });
+  await call("series_cast", { remove: "ana" });
+  expect(mocks.del).toHaveBeenLastCalledWith("/api/series-cast/ana");
+  mocks.post.mockResolvedValue({
+    episode,
+    plan: { step: "script", scenes: [] },
+    prompt: "write it",
+  });
+  await tools()
+    .get("plan_series_episode")!
+    .run({
+      outline: "A skit",
+      castFrom: ["ana"],
+    });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/plan", {
+    outline: "A skit",
+    castFrom: ["ana"],
+  });
 });

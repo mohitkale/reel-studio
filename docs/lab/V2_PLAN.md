@@ -642,3 +642,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   on a skit, with a dashboard Reaction picker.
 - 2026-12-05, M7.6 phoneme lip sync: an opt-in `lipSync: "phonemes"` gives each voiced line a
   mouth track from Kokoro's phonemes and the take's pauses.
+- 2026-12-05, M7.7 cast library: characters saved once in `media/series/cast.json`, on the
+  Cast tab, over REST and the `series_cast` MCP tool, and in planning with `castFrom`.

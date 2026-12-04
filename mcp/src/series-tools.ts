@@ -216,6 +216,24 @@ interface FormatView {
 
 export function registerSeriesTools(server: McpServer): void {
   server.registerTool(
+    "series_cast",
+    {
+      description:
+        "The cast library: stickman characters saved once (id, name, style, color, Kokoro voice, notes) for any episode. No args: list them. save: a character (replaces its id). remove: an id. Plan a skit with them: plan_series_episode { castFrom: [ids] }.",
+      inputSchema: {
+        save: castMemberSchema.optional(),
+        remove: z.string().min(1).max(24).optional(),
+      },
+    },
+    guard(async ({ save, remove }) => {
+      if (save) return json(await apiPost("/api/series-cast", save));
+      if (remove)
+        return json(await apiDelete(`/api/series-cast/${encode(remove)}`));
+      return json((await apiGet<{ cast: unknown[] }>("/api/series-cast")).cast);
+    }),
+  );
+
+  server.registerTool(
     "list_series_formats",
     {
       description:
@@ -321,12 +339,13 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast: the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
+        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast, or castFrom: ids from the cast library (series_cast): the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
         from: z.string().min(1).max(80).optional(),
         name: z.string().min(1).max(120).optional(),
         cast: z.array(castMemberSchema).min(1).max(6).optional(),
+        castFrom: z.array(z.string().min(1).max(24)).min(1).max(6).optional(),
         id: episodeId.optional(),
         script: z.unknown().optional(),
         sceneId: z
@@ -336,75 +355,93 @@ export function registerSeriesTools(server: McpServer): void {
         reply: z.unknown().optional(),
       },
     },
-    guard(async ({ outline, from, name, cast, id, script, sceneId, reply }) => {
-      if (!id) {
-        if (!outline) throw new Error("Give an outline to start, or an id.");
-        const r = await apiPost<{
-          episode: EpisodeDetail;
-          plan: PlanView;
-          prompt: string;
-        }>("/api/series-episodes/plan", { outline, from, name, cast });
+    guard(
+      async ({
+        outline,
+        from,
+        name,
+        cast,
+        castFrom,
+        id,
+        script,
+        sceneId,
+        reply,
+      }) => {
+        if (!id) {
+          if (!outline) throw new Error("Give an outline to start, or an id.");
+          const r = await apiPost<{
+            episode: EpisodeDetail;
+            plan: PlanView;
+            prompt: string;
+          }>("/api/series-episodes/plan", {
+            outline,
+            from,
+            name,
+            cast,
+            castFrom,
+          });
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  id: r.episode.id,
+                  editor: absoluteUrl(`/series/${r.episode.id}`),
+                  next: nextStep(r.episode.id, r.plan),
+                }),
+              },
+              { type: "text", text: r.prompt },
+            ],
+          };
+        }
+        const base = `/api/series-episodes/${encode(id)}/plan`;
+        const result = (r: PlanResult) =>
+          json({
+            ok: r.ok,
+            issues: r.issues,
+            warnings: r.warnings,
+            ...(r.fix ? { fix: r.fix } : {}),
+            scenes: r.plan?.scenes.map((s) => `${s.id} ${s.slug}: ${s.status}`),
+            next: r.ok
+              ? nextStep(id, r.plan)
+              : "Fix the issues and send the corrected JSON again.",
+          });
+        if (script !== undefined)
+          return result(
+            await apiPost<PlanResult>(base, { script: stringify(script) }),
+          );
+        if (sceneId && reply !== undefined)
+          return result(
+            await apiPost<PlanResult>(`${base}/${encode(sceneId)}`, {
+              reply: stringify(reply),
+            }),
+          );
+        if (sceneId) {
+          const r = await apiGet<{ prompt: string }>(
+            `${base}/${encode(sceneId)}`,
+          );
+          return { content: [{ type: "text", text: r.prompt }] };
+        }
+        const r = await apiGet<{ plan: PlanView; scriptPrompt: string }>(base);
         return {
           content: [
             {
               type: "text",
               text: JSON.stringify({
-                id: r.episode.id,
-                editor: absoluteUrl(`/series/${r.episode.id}`),
-                next: nextStep(r.episode.id, r.plan),
+                step: r.plan.step,
+                scenes: r.plan.scenes.map(
+                  (s) => `${s.id} ${s.slug}: ${s.status}`,
+                ),
+                next: nextStep(id, r.plan),
               }),
             },
-            { type: "text", text: r.prompt },
+            ...(r.plan.step === "script"
+              ? [{ type: "text" as const, text: r.scriptPrompt }]
+              : []),
           ],
         };
-      }
-      const base = `/api/series-episodes/${encode(id)}/plan`;
-      const result = (r: PlanResult) =>
-        json({
-          ok: r.ok,
-          issues: r.issues,
-          warnings: r.warnings,
-          ...(r.fix ? { fix: r.fix } : {}),
-          scenes: r.plan?.scenes.map((s) => `${s.id} ${s.slug}: ${s.status}`),
-          next: r.ok
-            ? nextStep(id, r.plan)
-            : "Fix the issues and send the corrected JSON again.",
-        });
-      if (script !== undefined)
-        return result(
-          await apiPost<PlanResult>(base, { script: stringify(script) }),
-        );
-      if (sceneId && reply !== undefined)
-        return result(
-          await apiPost<PlanResult>(`${base}/${encode(sceneId)}`, {
-            reply: stringify(reply),
-          }),
-        );
-      if (sceneId) {
-        const r = await apiGet<{ prompt: string }>(
-          `${base}/${encode(sceneId)}`,
-        );
-        return { content: [{ type: "text", text: r.prompt }] };
-      }
-      const r = await apiGet<{ plan: PlanView; scriptPrompt: string }>(base);
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify({
-              step: r.plan.step,
-              scenes: r.plan.scenes.map(
-                (s) => `${s.id} ${s.slug}: ${s.status}`,
-              ),
-              next: nextStep(id, r.plan),
-            }),
-          },
-          ...(r.plan.step === "script"
-            ? [{ type: "text" as const, text: r.scriptPrompt }]
-            : []),
-        ],
-      };
-    }),
+      },
+    ),
   );
 
   server.registerTool(
@@ -750,7 +787,7 @@ ${recipeCatalog()}`),
 ${cast ? `Cast wanted: ${cast}\n` : ""}
 How:
 1. Read reel://series/stickman-example (a finished skit) and the "Stickman skits" part of reel://series/guide.
-2. Call plan_series_episode with an outline ("# Title · 2:00" and what it covers) and either cast (2 to 4 characters: id, name, style, color "#rrggbb", voice { voiceId, speed }, notes for their personality) or from "stickman-pilot" to reuse Ana and Bob. Reply to the script prompt with dialogue: every line has "who".
+2. Call plan_series_episode with an outline ("# Title · 2:00" and what it covers) and either cast (2 to 4 characters: id, name, style, color "#rrggbb", voice { voiceId, speed }, notes for their personality) or from "stickman-pilot" to reuse Ana and Bob, or castFrom with ids from the cast library (series_cast). Reply to the script prompt with dialogue: every line has "who".
 3. The rough cut already shows the cast talking on a set. For each scene, get its prompt (id + sceneId) and reply with the scene JSON: a stickman set, one "skit" element, explainer elements where someone explains, "do" cues and at most one freeze-and-label (a label's "pause": 2 stops the voice after its line so the card can be read), and a meme reaction ("reactions") on a punchline at most.
 4. save_series_episode with checkOnly validates any edit. preview_series_episode with a sceneId shows that scene's frames in seconds (wait=true for the voiced timing), so check poses, props and labels there before rendering.
 5. render_series_episode returns a jobId at once, then its progress and the contact sheet to review.

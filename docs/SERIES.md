@@ -1164,8 +1164,18 @@ is spoken in that character's voice; a character without a voice, or a line
 without `who`, uses the episode voice. Lines in a row by one speaker are read as
 one take; a change of speaker leaves a 0.3 s gap (`data.turnGap` changes it).
 
+**The cast library.** Save a character once and reuse it in any episode or
+series: on the dashboard's Cast tab, the bookmark button beside a character saves
+it and **Add from the cast library** puts a saved one in the episode. Over MCP,
+`series_cast` lists, saves (`save`) and removes (`remove`) them, and
+`plan_series_episode { outline, castFrom: ["ana", "bob"] }` starts a skit with
+them (REST: `GET`/`POST /api/series-cast`, `DELETE /api/series-cast/[id]`; the
+plan route takes `castFrom` too). They live in `media/series/cast.json`; an
+episode keeps its own copy, so changing the library does not change it.
+
 **What happens by itself.** The speaker's mouth follows their words (the twelve
-mouth shapes of the presenter), their name tag lights up under their feet,
+mouth shapes of the presenter; `episode.lipSync: "phonemes"` follows the voice's
+phonemes instead), their name tag lights up under their feet,
 everyone blinks and breathes, and listeners turn to whoever is talking. Captions
 show every line, so with the name tags a viewer can follow a skit with the sound
 off.

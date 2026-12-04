@@ -12,6 +12,7 @@ import type {
 } from "@/library/series-episodes";
 import type { SeriesFormatView } from "@/library/series-formats";
 import type { SeriesAspect } from "@/series/aspect";
+import type { CastMember } from "@/series/schema";
 
 export type SeriesQuality = "check" | "preview" | "draft" | "standard" | "high";
 export type {
@@ -229,6 +230,25 @@ export async function fetchSeriesScenePrompt(id: string, sceneId: string) {
 }
 
 /** The series formats: what the series engine makes, with examples and thumbnails. */
+/** The cast library: characters saved once for every episode (M7.7). */
+export function useSeriesCast() {
+  return useQuery({
+    queryKey: ["series-cast"],
+    queryFn: () =>
+      apiGet<{ cast: CastMember[] }>("/api/series-cast").then((r) => r.cast),
+  });
+}
+
+/** Save a character to the cast library (replaces the one with its id). */
+export function useSaveSeriesCastMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (member: unknown) =>
+      apiPost<{ member: CastMember }>("/api/series-cast", member),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["series-cast"] }),
+  });
+}
+
 export function useSeriesFormats() {
   return useQuery({
     queryKey: ["series-formats"],

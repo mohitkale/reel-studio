@@ -29,6 +29,8 @@ import {
   useCheckSeriesEpisode,
   useRenderSeriesEpisode,
   useSaveSeriesEpisode,
+  useSaveSeriesCastMember,
+  useSeriesCast,
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
@@ -1691,6 +1693,8 @@ export function EpisodeWorkspace({
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
   const [previewing, setPreviewing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
+  const castLibrary = useSeriesCast();
+  const saveCastMember = useSaveSeriesCastMember();
   const check = useCheckSeriesEpisode();
   const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
   const setDraft = React.useCallback((d: unknown) => setDraftRaw(d), []);
@@ -1875,6 +1879,14 @@ export function EpisodeWorkspace({
                 isObject(d.voice) && typeof d.voice.voiceId === "string"
                   ? d.voice.voiceId
                   : "af_heart"
+              }
+              library={castLibrary.data}
+              onSaveToLibrary={(c) =>
+                saveCastMember.mutate(c, {
+                  onSuccess: () =>
+                    toast.success(`${c.name} saved to the cast library`),
+                  onError: (e) => toast.error(e.message),
+                })
               }
             />
           ) : (

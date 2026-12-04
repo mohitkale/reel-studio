@@ -7,7 +7,7 @@
  * the same draft JSON the JSON tab shows, which stays the source of truth.
  */
 import * as React from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { BookmarkPlus, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -72,11 +72,17 @@ export function CastTab({
   draft,
   setDraft,
   episodeVoice,
+  library,
+  onSaveToLibrary,
 }: {
   draft: Json;
   setDraft: (d: Json) => void;
   /** The episode's voice, which a character without their own uses. */
   episodeVoice: string;
+  /** The cast library (M7.7): characters saved once, to add to this episode. */
+  library?: CastDraft[];
+  /** Save a character to the cast library. */
+  onSaveToLibrary?: (c: CastDraft) => void;
 }) {
   const cast = castOf(draft);
   const setCast = (next: CastDraft[]) =>
@@ -184,6 +190,18 @@ export function CastTab({
                   update(i, { notes: e.target.value || undefined })
                 }
               />
+              {onSaveToLibrary && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-8 shrink-0"
+                  aria-label={`Save ${c.name} to the cast library`}
+                  title="Save to the cast library"
+                  onClick={() => onSaveToLibrary(c)}
+                >
+                  <BookmarkPlus className="size-3.5" />
+                </Button>
+              )}
               <Button
                 size="icon"
                 variant="ghost"
@@ -222,6 +240,32 @@ export function CastTab({
           <Plus className="size-3.5" />
           Add a character
         </Button>
+        {library && library.length > 0 && (
+          <NativeSelect
+            className="ml-2 inline-flex h-8 w-56 text-xs"
+            aria-label="Add from the cast library"
+            value=""
+            disabled={cast.length >= 6}
+            onChange={(e) => {
+              const m = library.find((x) => x.id === e.target.value);
+              if (!m) return;
+              // a character already in the episode is replaced by the library's copy
+              setCast(
+                cast.some((c) => c.id === m.id)
+                  ? cast.map((c) => (c.id === m.id ? { ...m } : c))
+                  : [...cast, { ...m }],
+              );
+            }}
+          >
+            <option value="">Add from the cast library…</option>
+            {library.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name} ({m.style ?? "classic"}
+                {cast.some((c) => c.id === m.id) ? ", in this episode" : ""})
+              </option>
+            ))}
+          </NativeSelect>
+        )}
       </div>
     </div>
   );

@@ -380,8 +380,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       rendered mouth every 1/12 s against its track (an "oo" at 0.67 s, rest in the pause at
       0.92 s). Dashboard: Episode, **Lip sync**; planner vocabulary and `series-stickman`
       prompt; a format's lip sync carries over to planned episodes. `visemes.test.ts`.
-- [ ] **M7.7 Cast library**: characters saved once (style, colour, voice, notes) and reused
+- [x] **M7.7 Cast library**: characters saved once (style, colour, voice, notes) and reused
       across episodes and series.
+      Evidence (2026-12-05): `media/series/cast.json` (`src/library/series-cast.ts`), REST
+      `GET`/`POST /api/series-cast` and `DELETE /api/series-cast/[id]`, `castFrom` on
+      `POST /api/series-episodes/plan`, one MCP tool `series_cast` (list, `save`, `remove`)
+      and `castFrom` on `plan_series_episode`. Cast tab: a save-to-library button per
+      character and **Add from the cast library**. An episode keeps its own copy.
+      `docs/FEATURES.md` rows; `npm run test:parity` OK; `series-cast.test.ts` (store, routes,
+      plan with `castFrom`), `series-mcp.test.ts`, `cast-tab.test.tsx`.
 
 ### M8: Resilience and quality
 

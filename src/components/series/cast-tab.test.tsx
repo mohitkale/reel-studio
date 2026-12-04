@@ -227,3 +227,44 @@ it("adds a meme reaction on the speaker as a line starts (M7.5)", () => {
     ],
   });
 });
+
+it("adds a character from the cast library and saves one to it (M7.7)", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const setDraft = vi.fn();
+  const onSave = vi.fn();
+  const ana = { id: "ana", name: "Ana", style: "classic", color: "#22d3ee" };
+  const bob = {
+    id: "bob",
+    name: "Bob",
+    style: "round",
+    voice: { voiceId: "am_michael", speed: 1 },
+    notes: "dry jokes",
+  };
+  const div = render(
+    <CastTab
+      draft={{ series: "stickman", cast: [ana] }}
+      setDraft={setDraft}
+      episodeVoice="af_heart"
+      library={[ana, bob]}
+      onSaveToLibrary={onSave}
+    />,
+  );
+  choose(
+    div.querySelector<HTMLSelectElement>(
+      'select[aria-label="Add from the cast library"]',
+    )!,
+    "bob",
+  );
+  expect(setDraft).toHaveBeenLastCalledWith({
+    series: "stickman",
+    cast: [ana, bob],
+  });
+  act(() =>
+    div
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Save Ana to the cast library"]',
+      )!
+      .click(),
+  );
+  expect(onSave).toHaveBeenCalledWith(ana);
+});
