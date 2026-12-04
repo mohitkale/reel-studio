@@ -900,6 +900,44 @@ Use real figures only with their source named; mark invented ones as demo data.
 The `race` element is the same chart in a box of your own; scene s89 of
 `glimpse-elements-demo-2` shows four bars.
 
+### Iceberg explainer
+
+A topic as an iceberg, from the surface to the abyss. `iceberg-demo` (16:9)
+has five tiers.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "iceberg",
+  "title": "The iceberg of loading a page",
+  "tiers": [
+    {
+      "name": "The page appears",
+      "depth": "SURFACE",
+      "items": ["Address bar", "Tabs"]
+    },
+    {
+      "name": "Undersea cables",
+      "depth": "THE ABYSS",
+      "items": ["Light in glass"]
+    }
+  ]
+}
+```
+
+- **Tiers** (2 to 5, surface first) each have a `name`, a `depth` label and up
+  to four `items`. Tier k is revealed on line k (or its `at`), so write one
+  line per tier.
+- **The art** is the Glimpse iceberg (the `iceberg` element with its water
+  line); the tiers are spread over its five depth lines.
+- **In 16:9** the depth labels sit at the left end of each line and the names
+  and items at the right; as the deeper tiers arrive, the whole view sinks so
+  the newest tier stays above the captions. **In 9:16 and 1:1** the whole berg
+  shows at the top and the current tier is written large under it, one at a
+  time.
+
+Use a plain set (night, dark, blueprint): the berg draws its own water.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

@@ -275,3 +275,36 @@ describe("format packs: data race", () => {
     ]);
   });
 });
+
+describe("format packs: iceberg", () => {
+  it("reuses the iceberg art, reveals a tier per line and sinks in 16:9", () => {
+    const r = recipeSchema.parse({
+      type: "recipe",
+      recipe: "iceberg",
+      title: "The iceberg of loading a page",
+      tiers: [
+        { name: "Surface", depth: "0 M", items: ["Tabs"] },
+        { name: "DNS" },
+        { name: "TLS" },
+        { name: "Cables", depth: "THE ABYSS" },
+      ],
+    });
+    const wide = expandRecipe(r, { id: "s01", lines: 4 }, 0, "16:9");
+    const berg = wide.find((e) => e.type === "iceberg") as unknown as Placed;
+    expect(berg).toMatchObject({ water: true, reveal: { length: 5 } });
+    // the deeper tiers move the whole view up
+    expect((berg.moves as unknown[]).length).toBeGreaterThan(0);
+    for (const aspect of ["9:16", "1:1"] as const) {
+      const els = expandRecipe(r, { id: "s01", lines: 4 }, 0, aspect);
+      const names = els.filter((e) => e.type === "title").slice(1);
+      expect(names.map((e) => (e as { text: string }).text)).toEqual([
+        "SURFACE",
+        "DNS",
+        "TLS",
+        "CABLES",
+      ]);
+      // one tier at a time under the berg
+      expect(names[0]).toMatchObject({ in: { line: 0 }, out: { line: 1 } });
+    }
+  });
+});

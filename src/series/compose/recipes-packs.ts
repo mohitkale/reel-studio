@@ -9,6 +9,7 @@
 import { SERIES_FRAMES, type SeriesAspect } from "../aspect";
 import {
   EM,
+  beats,
   fit,
   timed,
   wrapLines,
@@ -484,6 +485,176 @@ function race(r: Of<"race">, ctx: Ctx, B: Box): PlacedElement[] {
   ];
 }
 
+// ---------- iceberg ----------
+
+/** The iceberg art's depth lines and waterline (viewBox 0 -120 1600 1320). */
+const ICE_DEPTHS = [300, 470, 640, 810, 980];
+
+function iceberg(r: Of<"iceberg">, ctx: Ctx, B: Box): PlacedElement[] {
+  const n = r.tiers.length;
+  const at = beats(n, ctx).map((b, i) => r.tiers[i]!.at ?? b);
+  // the art's five lines: tier k takes one spread from the surface to the abyss
+  const line = r.tiers.map((_, k) => Math.round((k * 4) / (n - 1)));
+  const reveal = ICE_DEPTHS.map((_, d) => {
+    const k = line.findIndex((l) => l >= d);
+    return at[k < 0 ? n - 1 : k]!;
+  });
+  const els: PlacedElement[] = [];
+  const out = ctx.out !== undefined ? { out: ctx.out } : {};
+  if (B.wide) {
+    const w = 1100,
+      s = w / 1600,
+      x = 100,
+      y = B.t + (r.title ? 150 : 60);
+    const lineY = (k: number) => y + (ICE_DEPTHS[line[k]!]! + 120) * s;
+    // sink so each tier's line sits above the bottom of the safe area as it is revealed
+    const shift = r.tiers.map((_, k) => Math.max(0, lineY(k) - (B.b - 170)));
+    const moves = (y0: number) =>
+      shift.flatMap((d, k) =>
+        k && d !== shift[k - 1] ? [{ at: at[k]!, y: y0 - d, dur: 0.9 }] : [],
+      );
+    if (r.title)
+      els.push(
+        ...packHeading(
+          r.title,
+          at[0]!,
+          ctx,
+          { x: B.l, y: B.t, w: B.w },
+          {
+            max: 96,
+            align: "left",
+          },
+        ).map((e) => ({ ...e, moves: moves(B.t + 16) }) as PlacedElement),
+      );
+    els.push({
+      type: "iceberg",
+      x,
+      y,
+      w,
+      water: true,
+      labels: ICE_DEPTHS.map(() => " "),
+      reveal,
+      in: ctx.in ?? 0.2,
+      ...out,
+      moves: moves(y),
+    } as PlacedElement);
+    const tx = Math.round(x + 1520 * s),
+      tw = B.r + 120 - tx;
+    r.tiers.forEach((t, k) => {
+      const ly = Math.round(lineY(k));
+      const name = t.name.toUpperCase();
+      // the depth sits at the left end of its line, the name and items at the right
+      const parts: Array<[string, number, string, number, number, number]> = [
+        ...(t.depth
+          ? [
+              [t.depth, 20, "mono", ly - 32, Math.round(x + 130 * s), 300] as [
+                string,
+                number,
+                string,
+                number,
+                number,
+                number,
+              ],
+            ]
+          : []),
+        [name, fit(name, tw, 44, EM.bebas), "display", ly - 52, tx, tw],
+        ...(t.items?.length
+          ? [
+              [t.items.join(" · "), 22, "sans", ly + 10, tx, tw] as [
+                string,
+                number,
+                string,
+                number,
+                number,
+                number,
+              ],
+            ]
+          : []),
+      ];
+      parts.forEach(([text, size, font, ty, px, pw]) =>
+        els.push({
+          type: "text",
+          text,
+          font,
+          size,
+          x: px,
+          y: ty,
+          w: pw,
+          color:
+            font === "mono" ? "#9beeff" : font === "sans" ? "#c9ccd8" : "paper",
+          in: at[k]!,
+          ...out,
+          moves: moves(ty),
+        } as PlacedElement),
+      );
+    });
+    return els;
+  }
+  // tall and square frames: the whole berg on top, the current tier written under it
+  const w = B.w + 120,
+    s = w / 1600,
+    x = B.l - 60;
+  const headH = r.title ? Math.round(B.w / 8) + 40 : 0;
+  if (r.title)
+    els.push(
+      ...packHeading(
+        r.title,
+        at[0]!,
+        ctx,
+        { x: B.l, y: B.t, w: B.w },
+        {
+          max: Math.round(B.w / 8),
+        },
+      ),
+    );
+  const y = B.t + headH;
+  const bergH = Math.round(1320 * s);
+  els.push({
+    type: "iceberg",
+    x,
+    y,
+    w,
+    water: true,
+    labels: ICE_DEPTHS.map(() => " "),
+    reveal,
+    in: ctx.in ?? 0.2,
+    ...out,
+  } as PlacedElement);
+  const ty = Math.min(B.b - 150, y + bergH - Math.round(80 * s * 4));
+  r.tiers.forEach((t, k) => {
+    const until = k < n - 1 ? { out: at[k + 1]! } : out;
+    const name = t.name.toUpperCase();
+    els.push({
+      type: "title",
+      text: name,
+      ...(t.depth ? { kicker: t.depth } : {}),
+      x: B.l,
+      y: ty,
+      w: B.w,
+      align: "center",
+      size: fit(name, B.w, 64, EM.bebas),
+      in: at[k]!,
+      ...until,
+    } as PlacedElement);
+    if (t.items?.length)
+      els.push({
+        type: "text",
+        text: t.items.join(" · "),
+        font: "sans",
+        size: 26,
+        x: B.cx,
+        anchor: "center",
+        align: "center",
+        y: ty + (t.depth ? 120 : 76),
+        w: B.w,
+        color: "#c9ccd8",
+        in: at[k]!,
+        ...until,
+      } as PlacedElement);
+  });
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -493,6 +664,7 @@ const PACKS: {
   countdown,
   fact,
   race,
+  iceberg,
 };
 
 /** A pack recipe's elements for this frame. */

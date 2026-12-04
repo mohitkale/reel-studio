@@ -273,8 +273,13 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       brighten with value and the leaderboard reorders. The map fills land around each
       point rather than true borders (no country shapes are bundled). Demo scene s89;
       format `data-race`, prompt `series-race`; text check clean; `packs.test.ts`.
-- [ ] **M6.6 Iceberg explainer** (S). Generic tiered iceberg recipe (surface to abyss, items
+- [x] **M6.6 Iceberg explainer** (S). Generic tiered iceberg recipe (surface to abyss, items
       per tier, depth labels, camera descending), reusing the Glimpse iceberg art.
+      Evidence (2026-12-04): the `iceberg` recipe (no new runtime file: it places the
+      existing `iceberg` element, text and titles); `iceberg-demo` (five tiers) drafted in
+      16:9 (depth labels left, names and items right, the view sinks as deeper tiers arrive)
+      and 9:16 (the berg on top, one tier at a time under it); format `iceberg`, prompt
+      `series-iceberg`; text check clean; `packs.test.ts`.
 - [ ] **M6.7 Whiteboard / doodle** (M). Paper set, stroke-draw animation for icons and
       text, an optional drawing hand, marker colours.
 - [ ] **M6.8 Documentary / history** (M). Ken Burns stills (needs M5.4), archival grain and

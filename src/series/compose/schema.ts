@@ -280,6 +280,7 @@ export const PACK_RECIPES = [
   "countdown",
   "fact",
   "race",
+  "iceberg",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -670,6 +671,24 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     .refine((r) => (r.rows?.length ?? 0) > 0 || !!r.csv, {
       message: "A race needs rows or csv",
     }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("iceberg"),
+    title: z.string().max(60).optional(),
+    /** Surface first, abyss last: each tier is revealed in turn and the view sinks to it. */
+    tiers: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(30),
+          /** A depth label ("0 M", "LEVEL 3"). */
+          depth: z.string().max(16).optional(),
+          items: z.array(z.string().min(1).max(40)).max(4).optional(),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(5),
+  }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
 

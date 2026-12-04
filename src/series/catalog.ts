@@ -245,6 +245,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'Each scene is one "race" recipe over a table ("rows" of entity, period, value, or "csv" with that header line): use real figures only with their source named in a line or the title, and mark invented ones "(demo data)". The periods pass during the scene, so write one line per two or three periods saying who leads and why, and the same in "commentary" ({ period, text }). Give "entities" a flag (emoji) or an icon each; for "style": "map" give each a "lon" and "lat". "top" picks how many bars show.',
   },
   {
+    id: "iceberg",
+    name: "Iceberg explainer",
+    description:
+      "A topic as an iceberg, from what everyone sees at the surface to what almost nobody knows in the abyss: tier by tier the view sinks, each with a depth label and a few items.",
+    family: "explainer",
+    aspects: ["16:9", "9:16", "1:1"],
+    minutes: 1,
+    examples: [{ id: "iceberg-demo", thumb: { scene: "s01", at: 14 } }],
+    prompt: "series-iceberg",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe iceberg", "iceberg"],
+    guide:
+      'An "iceberg" recipe holds 2 to 5 tiers, surface first: each has a "name", a "depth" label ("SURFACE", "-200 M", "THE ABYSS") and up to four short "items". Write one line per tier (it is revealed on its line), from the obvious to the obscure. A longer video uses one iceberg scene per tier group, or a title card first; vary the depth labels for fun.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:
