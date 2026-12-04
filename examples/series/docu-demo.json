@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Documentary",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.0 },
+  "score": { "bpm": 72, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "proposal",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "March 1989. At CERN, near Geneva, a physicist writes a proposal."
+        },
+        {
+          "text": "He wants scientists to share their documents by linking them together."
+        }
+      ],
+      "compose": {
+        "set": { "type": "archive" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "dateline",
+            "date": "MARCH 1989",
+            "place": "CERN, Geneva",
+            "note": "A proposal for linked documents",
+            "map": { "lon": 6.05, "lat": 46.23, "zoom": 6, "label": "CERN" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "first-page",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.2,
+      "lines": [
+        { "text": "By the end of 1990, the first web page is live." },
+        { "text": "It is served from a single computer on a desk." }
+      ],
+      "compose": {
+        "set": { "type": "archive" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "dateline",
+            "date": "20 DECEMBER 1990",
+            "place": "The first web page",
+            "note": "Served from one desk at CERN",
+            "photo": "media/archive-desk.jpg",
+            "focus": [0.45, 0.45],
+            "card": "card"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "timeline",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.4,
+      "lines": [
+        { "text": "It starts as a proposal for linked documents." },
+        { "text": "The first page goes live before the year is out." },
+        {
+          "text": "In the summer of 1991, the web is announced to the public."
+        },
+        { "text": "And in 1993, CERN makes the software free for everyone." }
+      ],
+      "compose": {
+        "set": { "type": "archive" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chronicle",
+            "title": "From a proposal to everyone",
+            "events": [
+              { "date": "MAR 1989", "text": "A proposal for linked documents" },
+              { "date": "DEC 1990", "text": "The first web page goes live" },
+              {
+                "date": "AUG 1991",
+                "text": "The web is announced to the public"
+              },
+              { "date": "APR 1993", "text": "CERN makes it free for all" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

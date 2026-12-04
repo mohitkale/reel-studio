@@ -134,6 +134,139 @@
           }
         ]
       }
+    },
+    {
+      "id": "s02",
+      "slug": "atlas",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "An atlas flies from the whole world to a place and drops a pin."
+        },
+        {
+          "text": "Then it flies on to the next one, drawing the route, while a date is typed out."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy"
+        },
+        "elements": [
+          {
+            "type": "atlas",
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "style": "night",
+            "stops": [
+              {
+                "lon": -0.13,
+                "lat": 51.5,
+                "zoom": 5,
+                "label": "London"
+              },
+              {
+                "lon": -74,
+                "lat": 40.7,
+                "zoom": 4,
+                "label": "New York",
+                "at": {
+                  "line": 1
+                }
+              }
+            ]
+          },
+          {
+            "type": "dateline",
+            "x": 160,
+            "y": 700,
+            "w": 900,
+            "date": "1 JUNE 1999",
+            "place": "Two offices, one network",
+            "note": "Demo text",
+            "in": {
+              "line": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "chronicle",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "A chronicle: a spine where dated events appear in turn."
+        },
+        {
+          "text": "It slides along so the newest event stays in view."
+        },
+        {
+          "text": "And a film overlay gives it grain, dust and a black and white tone."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "archive"
+        },
+        "elements": [
+          {
+            "type": "chronicle",
+            "x": 160,
+            "y": 150,
+            "w": 1600,
+            "h": 620,
+            "events": [
+              {
+                "date": "1901",
+                "text": "The first event"
+              },
+              {
+                "date": "1925",
+                "text": "Something changes",
+                "at": {
+                  "line": 1
+                }
+              },
+              {
+                "date": "1950",
+                "text": "It spreads everywhere",
+                "at": {
+                  "line": 2
+                }
+              }
+            ]
+          },
+          {
+            "type": "dateline",
+            "x": 1300,
+            "y": 660,
+            "style": "card",
+            "date": "DEMO ARCHIVE",
+            "place": "Box 12, folder 3"
+          },
+          {
+            "type": "archival",
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "tone": "bw",
+            "grain": 0.6,
+            "vignette": 0.7,
+            "in": {
+              "line": 2
+            }
+          }
+        ]
+      }
     }
   ]
 }

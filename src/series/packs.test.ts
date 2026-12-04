@@ -369,3 +369,76 @@ describe("format packs: whiteboard", () => {
     expect(seriesAddons(onlySet)).toContain("sketch.js");
   });
 });
+
+describe("format packs: documentary", () => {
+  it("lays a dateline over a photo with the film look, or over a map that flies there", () => {
+    const photo = recipeSchema.parse({
+      type: "recipe",
+      recipe: "dateline",
+      date: "20 DECEMBER 1990",
+      place: "The first web page",
+      photo: "media/archive-desk.jpg",
+      card: "card",
+    });
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(photo, { id: "s01", lines: 2 }, 0, aspect);
+      expect(els.map((e) => e.type)).toEqual(["media", "archival", "dateline"]);
+      expect(els[1]).toMatchObject({ tone: "sepia" });
+      const card = els[2] as unknown as Placed;
+      expect(card).toMatchObject({ style: "card" });
+      inside([card], aspect);
+    }
+    const map = recipeSchema.parse({
+      type: "recipe",
+      recipe: "dateline",
+      date: "MARCH 1989",
+      place: "CERN, Geneva",
+      map: { lon: 6.05, lat: 46.23, label: "CERN" },
+    });
+    const els = expandRecipe(map, { id: "s01", lines: 2 }, 0, "16:9");
+    expect(els.map((e) => e.type)).toEqual(["atlas", "archival", "dateline"]);
+    expect(els[0]).toMatchObject({
+      stops: [{ lon: 6.05, zoom: 8, label: "CERN" }],
+    });
+    expect(els[1]).toMatchObject({ tone: "none" });
+  });
+
+  it("puts a chronicle's events on the lines, down the frame in 9:16", () => {
+    const r = recipeSchema.parse({
+      type: "recipe",
+      recipe: "chronicle",
+      title: "From a proposal to everyone",
+      events: [
+        { date: "1989", text: "A proposal" },
+        { date: "1990", text: "The first page" },
+        { date: "1993", text: "Free for all" },
+      ],
+    });
+    for (const aspect of SERIES_ASPECTS) {
+      const els = expandRecipe(r, { id: "s01", lines: 3 }, 0, aspect);
+      const ch = els.find(
+        (e) => e.type === "chronicle",
+      ) as unknown as Placed & {
+        events: Array<{ at: unknown }>;
+      };
+      expect(ch.events.map((e) => e.at)).toEqual([
+        { line: 0 },
+        { line: 1 },
+        { line: 2 },
+      ]);
+      expect(ch.direction).toBe(aspect === "9:16" ? "down" : undefined);
+      inside([ch], aspect);
+      expect(els.at(-1)).toMatchObject({ type: "archival", tone: "none" });
+    }
+  });
+
+  it("loads docu.js for its elements or the archive set, and copies the photo", () => {
+    const ep = load("examples/series/docu-demo.json");
+    expect(seriesAddons(ep)).toContain("docu.js");
+    expect(seriesAddons(ep)).toContain("media.js");
+    expect(seriesMediaFiles(ep)).toContain("media/archive-desk.jpg");
+    expect(seriesAddons(load("examples/series/quiz-demo.json"))).not.toContain(
+      "docu.js",
+    );
+  });
+});

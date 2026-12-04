@@ -979,6 +979,46 @@ steps.
   it ends, and takes `dur` seconds (by default from its length). Scene s01 of
   `glimpse-elements-demo-3` shows each kind.
 
+### Documentary and history
+
+History told like a documentary, on the warm dark `archive` set.
+`docu-demo` (16:9) has a map scene, a photo scene and a timeline.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "dateline",
+  "date": "20 DECEMBER 1990",
+  "place": "The first web page",
+  "note": "Served from one desk at CERN",
+  "photo": "media/archive-desk.jpg",
+  "card": "card"
+}
+```
+
+- **`dateline`** types the `date` out letter by letter, then shows the `place`
+  and a `note` under it, over a `photo` (it drifts with a slow Ken Burns `move`,
+  default zoom in, toward `focus`) or a `map` (`lon`, `lat`, `zoom`, `label`: the
+  camera flies from the whole world to it and drops a pin). The film look covers
+  the scene: grain, dust, a scratch now and then, a flicker and a vignette, with
+  a `tone` of sepia (default on a photo), bw or none. `card: "card"` pins the
+  date on the picture like a museum label; the default is a lower third on a soft
+  shade. A `title` goes at the top.
+- **`chronicle`** is a timeline spine: 2 to 10 `events` (`date`, `text`), one per
+  line (or `at`). The newest sits in view, the one before is dimmed, older ones
+  slide out; it runs across a wide frame and down a 9:16 one. `film: false`
+  leaves out the grain.
+- **The elements** are usable alone: `archival` (the film overlay over its
+  box: `tone`, `grain`, `vignette`, `scratches`, `flicker`; put it after the
+  picture), `dateline` (`date`, `place`, `note`, `style` lower or card, `size`,
+  `rate`), `atlas` (`stops` with `lon`, `lat`, `zoom`, `label`, `at`, `dur`; a
+  dashed `route` between them; `style` archive or night) and `chronicle`. Scenes
+  s02 and s03 of `glimpse-elements-demo-3` show them.
+
+The map's land is drawn from a few dozen ellipses: it reads as an old map at a
+continent or country scale, not a street map. Use real dates and places, with
+the source in a line or the note.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

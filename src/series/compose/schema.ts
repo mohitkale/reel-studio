@@ -221,7 +221,7 @@ export const EXTRA_SETS = [
 ] as const;
 /** The looks `rotate` picks from, in order (paper is light, so it is never picked unasked). */
 /** Backdrops of the format packs (each loads its pack's file): see `set`. */
-export const PACK_SETS = ["satisfying", "whiteboard"] as const;
+export const PACK_SETS = ["satisfying", "whiteboard", "archive"] as const;
 export const ROTATE_LOOKS = [
   "night",
   "mesh",
@@ -288,6 +288,8 @@ export const PACK_RECIPES = [
   "race",
   "iceberg",
   "whiteboard",
+  "dateline",
+  "chronicle",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -718,6 +720,61 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     circleAt: partAt,
     /** Leave out the drawing hand. */
     hand: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("dateline"),
+    /** Typed out first ("12 APRIL 1961"). */
+    date: z.string().min(1).max(40),
+    place: z.string().min(1).max(60).optional(),
+    note: z.string().min(1).max(80).optional(),
+    title: z.string().min(1).max(60).optional(),
+    /** A still (or clip) behind the card, with a slow Ken Burns move and the film look. */
+    photo: mediaSrc.optional(),
+    move: z
+      .enum([
+        "zoom-in",
+        "zoom-out",
+        "pan-left",
+        "pan-right",
+        "pan-up",
+        "pan-down",
+      ])
+      .optional(),
+    focus: z
+      .tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
+      .optional(),
+    /** Instead of a photo: the map flies to this place. */
+    map: z
+      .object({
+        lon: z.number().min(-180).max(180),
+        lat: z.number().min(-80).max(80),
+        zoom: z.number().min(1).max(200).optional(),
+        label: z.string().min(1).max(30).optional(),
+      })
+      .optional(),
+    /** The film look over the scene: sepia (default), bw, or none (no overlay). */
+    tone: z.enum(["sepia", "bw", "none"]).optional(),
+    /** The card's look: a lower third (default) or a museum label. */
+    card: z.enum(["lower", "card"]).optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("chronicle"),
+    title: z.string().min(1).max(60).optional(),
+    /** 2 to 10 dated events, oldest first; each appears on its line. */
+    events: z
+      .array(
+        z.object({
+          date: z.string().min(1).max(20),
+          text: z.string().min(1).max(90),
+          at: partAt,
+        }),
+      )
+      .min(2)
+      .max(10),
+    /** The film look over the spine (grain and vignette, no tone) unless false. */
+    film: z.boolean().optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1400,6 +1457,106 @@ export const elementSchema = z.discriminatedUnion("type", [
         color: colorSchema.optional(),
       })
       .optional(),
+  }),
+  /**
+   * A film overlay (the documentary pack, docu.js) over its w x h box (default the frame):
+   * `tone` sepia (default), bw or none of what is under it, film `grain` (0 to 1), dust, a
+   * scratch now and then (`scratches: false` stops them), a soft `flicker` and a `vignette`
+   * (0 to 1). Put it after the picture it covers.
+   */
+  z.object({
+    ...base,
+    type: z.literal("archival"),
+    w: z.number().min(100).max(1920).optional(),
+    h: z.number().min(100).max(1280).optional(),
+    tone: z.enum(["sepia", "bw", "none"]).optional(),
+    grain: z.number().min(0).max(1).optional(),
+    vignette: z.number().min(0).max(1).optional(),
+    scratches: z.boolean().optional(),
+    flicker: z.boolean().optional(),
+    fps: z.number().int().min(4).max(30).optional(),
+  }),
+  /**
+   * A date typed out letter by letter, then the `place` (and a `note`) under it (the
+   * documentary pack): `style` "lower" (default, a lower third) or "card" (a museum label,
+   * `tilt` degrees). `size` is the date's size; `rate` seconds a letter; `placeAt` when the
+   * place shows (default: once the date is typed).
+   */
+  z.object({
+    ...base,
+    type: z.literal("dateline"),
+    date: z.string().min(1).max(40),
+    place: z.string().min(1).max(60).optional(),
+    note: z.string().min(1).max(80).optional(),
+    style: z.enum(["lower", "card"]).optional(),
+    w: z.number().min(100).max(1800).optional(),
+    size: z.number().min(12).max(120).optional(),
+    color: colorSchema.optional(),
+    tilt: z.number().min(-15).max(15).optional(),
+    rate: z.number().min(0.01).max(0.5).optional(),
+    placeAt: anchorSchema.optional(),
+    /** A lower third sits on a soft dark shade so it reads on a picture (false: none). */
+    shade: z.boolean().optional(),
+  }),
+  /**
+   * A dotted map (the documentary pack) that flies from `from` (default the whole world) to
+   * each of its `stops` in turn (lon, lat, `zoom` 1 to 200, default 6), drawing a dashed route
+   * and dropping a pin with its `label` on arrival. A flight starts on its stop's `at` (never
+   * before the one before lands) and takes `dur` seconds. `style` archive (default, sepia
+   * paper) or night. w x h, label `size`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("atlas"),
+    w: z.number().min(100).max(1920).optional(),
+    h: z.number().min(100).max(1280).optional(),
+    style: z.enum(["archive", "night"]).optional(),
+    size: z.number().min(10).max(80).optional(),
+    route: z.boolean().optional(),
+    from: z
+      .object({
+        lon: z.number().min(-180).max(180),
+        lat: z.number().min(-80).max(80),
+        zoom: z.number().min(1).max(200).optional(),
+      })
+      .optional(),
+    stops: z
+      .array(
+        z.object({
+          lon: z.number().min(-180).max(180),
+          lat: z.number().min(-80).max(80),
+          zoom: z.number().min(1).max(200).optional(),
+          label: z.string().min(1).max(30).optional(),
+          at: anchorSchema.optional(),
+          dur: z.number().min(0.3).max(10).optional(),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
+  /**
+   * A timeline spine (the documentary pack): dated `events` appear on their beats and the
+   * spine slides so the newest is in view; across a wide box, down a tall one (`direction`).
+   * w x h, `size`, `color`.
+   */
+  z.object({
+    ...base,
+    type: z.literal("chronicle"),
+    w: z.number().min(200).max(1920).optional(),
+    h: z.number().min(150).max(1280).optional(),
+    direction: z.enum(["across", "down"]).optional(),
+    size: z.number().min(12).max(120).optional(),
+    color: colorSchema.optional(),
+    events: z
+      .array(
+        z.object({
+          date: z.string().min(1).max(20),
+          text: z.string().min(1).max(90),
+          at: anchorSchema.optional(),
+        }),
+      )
+      .min(2)
+      .max(10),
   }),
   /**
    * Marker drawings (the whiteboard pack, sketch.js) that appear stroke by stroke, one item

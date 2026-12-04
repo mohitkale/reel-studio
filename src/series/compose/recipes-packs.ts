@@ -854,6 +854,180 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
   ];
 }
 
+// ---------- documentary ----------
+
+/** JetBrains Mono's advance with the dateline's letter spacing, in ems. */
+const EM_TYPED = 0.78;
+
+function dateline(r: Of<"dateline">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const els: PlacedElement[] = [];
+  const add = (e: Record<string, unknown>) =>
+    els.push(timed(e as PlacedElement, undefined, at, ctx));
+  if (r.map)
+    add({
+      type: "atlas",
+      x: 0,
+      y: 0,
+      w: B.W,
+      h: B.H,
+      size: Math.round(Math.min(B.W, B.H) / 26),
+      stops: [
+        {
+          lon: r.map.lon,
+          lat: r.map.lat,
+          zoom: r.map.zoom ?? 8,
+          ...(r.map.label ? { label: r.map.label } : {}),
+        },
+      ],
+    });
+  else if (r.photo) {
+    // full bleed where the frame allows it; a tall frame keeps a band above and below
+    const h = Math.min(B.H, 1080);
+    add({
+      type: "media",
+      src: r.photo,
+      x: 0,
+      y: Math.round((B.H - h) / 2),
+      w: B.W,
+      h,
+      frame: "none",
+      move: r.move ?? "zoom-in",
+      amount: 0.1,
+      ...(r.focus ? { focus: r.focus } : {}),
+    });
+  }
+  const tone = r.tone ?? (r.photo && !r.map ? "sepia" : "none");
+  if (r.tone !== "none" || r.photo || r.map)
+    add({
+      type: "archival",
+      x: 0,
+      y: 0,
+      w: B.W,
+      h: B.H,
+      tone,
+      ...(r.tone === "none" ? { grain: 0.35 } : {}),
+    });
+  if (r.title)
+    els.push(
+      ...packHeading(
+        r.title,
+        at,
+        ctx,
+        { x: B.l, y: B.t, w: B.w },
+        {
+          max: B.wide ? 96 : 64,
+          align: "left",
+        },
+      ),
+    );
+  const card = r.card ?? "lower";
+  const w =
+    card === "card"
+      ? Math.round(B.wide ? 640 : B.w * 0.9)
+      : B.wide
+        ? Math.round(B.w * 0.62)
+        : B.w;
+  const pad = card === "card" ? 1.1 * 2 : 0;
+  const base = B.wide ? 40 : 30;
+  const size = Math.max(
+    16,
+    Math.min(
+      base,
+      Math.floor(
+        (w * (card === "card" ? 0.8 : 0.95)) /
+          (Math.max(8, r.date.length) * EM_TYPED + pad),
+      ),
+    ),
+  );
+  // the card's height, from its parts (the rule, date, place and note)
+  const tall =
+    size *
+    ((card === "card" ? 2.1 : 0.5) +
+      1 +
+      (r.place
+        ? 0.25 +
+          1.8 *
+            Math.max(
+              1,
+              wrapLines(
+                r.place,
+                w - (card === "card" ? size * 2.2 : 0),
+                size * 1.7,
+                EM.serif,
+              ),
+            )
+        : 0) +
+      (r.note ? 1.1 : 0) +
+      0.2);
+  add({
+    type: "dateline",
+    x: card === "card" && B.wide ? B.r - w - 20 : B.l,
+    y: Math.round(B.b - tall - (card === "card" ? 30 : 10)),
+    w,
+    size,
+    date: r.date,
+    ...(r.place ? { place: r.place } : {}),
+    ...(r.note ? { note: r.note } : {}),
+    ...(card === "card" ? { style: "card" } : {}),
+  });
+  return els;
+}
+
+function chronicle(r: Of<"chronicle">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const beat = beats(r.events.length, ctx).map((b, i) => r.events[i]!.at ?? b);
+  const hh = r.title ? (B.wide ? 140 : Math.round(B.w / 6) + 30) : 0;
+  const els: PlacedElement[] = [
+    ...packHeading(
+      r.title,
+      at,
+      ctx,
+      { x: B.l, y: B.t, w: B.w },
+      {
+        max: B.wide ? 96 : Math.round(B.w / 6),
+        align: B.wide ? "left" : "center",
+      },
+    ),
+    timed(
+      {
+        type: "chronicle",
+        ...(B.aspect === "9:16" ? { direction: "down" } : {}),
+        x: B.l,
+        y: B.t + hh,
+        w: B.w,
+        h: B.h - hh,
+        events: r.events.map((e, i) => ({
+          date: e.date,
+          text: e.text,
+          at: beat[i]!,
+        })),
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  ];
+  if (r.film !== false)
+    els.push(
+      timed(
+        {
+          type: "archival",
+          x: 0,
+          y: 0,
+          w: B.W,
+          h: B.H,
+          tone: "none",
+          grain: 0.35,
+        } as PlacedElement,
+        undefined,
+        at,
+        ctx,
+      ),
+    );
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -865,6 +1039,8 @@ const PACKS: {
   race,
   iceberg,
   whiteboard,
+  dateline,
+  chronicle,
 };
 
 /** A pack recipe's elements for this frame. */

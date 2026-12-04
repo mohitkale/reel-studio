@@ -290,8 +290,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       `whiteboard-demo` drafted in 16:9 and 9:16, `glimpse-elements-demo-3` s01 shows every
       item kind; format `whiteboard`, prompt `series-whiteboard`; text check clean;
       `packs.test.ts`.
-- [ ] **M6.8 Documentary / history** (M). Ken Burns stills (needs M5.4), archival grain and
+- [x] **M6.8 Documentary / history** (M). Ken Burns stills (needs M5.4), archival grain and
       vignette, date and place cards, map zoom-ins, timeline spine.
+      Evidence (2026-12-05): `docu.js` adds `archival` (sepia or bw tone, grain, dust,
+      scratches, flicker, vignette), `dateline` (typed date, place, note; lower third or
+      museum card), `atlas` (a dotted map that flies to stops with a route and pins),
+      `chronicle` (a timeline spine, across or down) and the `archive` set; recipes
+      `dateline` (over a Ken Burns photo or a map) and `chronicle`. `docu-demo` (a synthetic
+      archive still) drafted in 16:9 and 9:16; `glimpse-elements-demo-3` s02 and s03;
+      format `documentary`, prompt `series-documentary`; text check clean; `packs.test.ts`.
 - [ ] **M6.9 Motivation and calm** (S). Quote recipe with slow reveal, ambient loops,
       long-form calm mode (minutes of gentle motion, music only or a soft voice).
 - [ ] **M6.10 Before/after, versus, myth vs fact, POV** (S, on top of M5.2). Packaged as

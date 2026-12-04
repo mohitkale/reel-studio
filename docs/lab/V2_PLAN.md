@@ -610,3 +610,5 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-04, M6.7 whiteboard: `sketch` element (stroke-drawn icons, written text, arrows,
   circles, a drawing hand), `whiteboard` set and recipe, `captions.box` for light sets,
   `whiteboard-demo` and the new `glimpse-elements-demo-3`.
+- 2026-12-05, M6.8 documentary: `archival`, `dateline`, `atlas` and `chronicle` elements,
+  the `archive` set, `dateline` and `chronicle` recipes; `docu-demo`.

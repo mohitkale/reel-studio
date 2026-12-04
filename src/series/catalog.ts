@@ -275,6 +275,27 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'Each scene is one "whiteboard" recipe on the set { "type": "whiteboard" } (or "paper"), with "captions": { "box": true } on the episode so captions read on the light board. Give it a short "title" and 2 to 6 "steps", each a short "text" (a few words) and an "icon" (iphone, globe, server, lock, cloud, database, mail, key, person, bulb, rocket, money, ...). Write one line per step (it is drawn on its line); "circle" (a step index) rings the key step at the end. For a free drawing use a "sketch" element: items to "draw" (text, icon, arrow, circle, underline, box, check, cross) at x, y in its box.',
   },
   {
+    id: "documentary",
+    name: "Documentary and history",
+    description:
+      "History told like a documentary: archive stills that drift slowly under film grain and a sepia tone, a date typed out with the place under it, an old map that flies to where it happened, and a timeline spine that walks through the years.",
+    family: "explainer",
+    aspects: ["16:9", "9:16", "1:1"],
+    minutes: 2,
+    examples: [{ id: "docu-demo", thumb: { scene: "s02", at: 3 } }],
+    prompt: "series-documentary",
+    fields: [title, topic, minutes(2)],
+    uses: [
+      "recipe dateline",
+      "recipe chronicle",
+      "atlas",
+      "archival",
+      "archive set",
+    ],
+    guide:
+      'Tell it in order, one moment per scene, on the set { "type": "archive" }. A moment is a "dateline" recipe: "date" ("12 APRIL 1961"), "place" and a short "note", over a "photo" (an archive still of your own, in the media folder; it drifts slowly and gets the film look: "tone" sepia or bw) or a "map" ({ lon, lat, zoom 3 to 12, label }) that the camera flies to. "card": "card" pins the date on the picture like a museum label. Close with a "chronicle" recipe: 3 to 8 "events" ({ date, text }), one line each. Use real dates and places only, and name the source of facts in a line or the note; never invent quotes.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:
