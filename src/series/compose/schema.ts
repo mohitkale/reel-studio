@@ -221,7 +221,12 @@ export const EXTRA_SETS = [
 ] as const;
 /** The looks `rotate` picks from, in order (paper is light, so it is never picked unasked). */
 /** Backdrops of the format packs (each loads its pack's file): see `set`. */
-export const PACK_SETS = ["satisfying", "whiteboard", "archive"] as const;
+export const PACK_SETS = [
+  "satisfying",
+  "whiteboard",
+  "archive",
+  "calm",
+] as const;
 export const ROTATE_LOOKS = [
   "night",
   "mesh",
@@ -290,6 +295,7 @@ export const PACK_RECIPES = [
   "whiteboard",
   "dateline",
   "chronicle",
+  "verse",
 ] as const;
 export const RECIPE_NAMES = [
   "title-card",
@@ -775,6 +781,18 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
       .max(10),
     /** The film look over the spine (grain and vignette, no tone) unless false. */
     film: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("verse"),
+    /** The quote; left out, the scene's spoken lines are the quote, each word as it is said. */
+    text: z.string().min(1).max(280).optional(),
+    by: z.string().min(1).max(60).optional(),
+    kicker: z.string().min(1).max(40).optional(),
+    font: z.enum(["serif", "sans", "hand"]).optional(),
+    /** A breathing guide under the quote. */
+    breathe: z.boolean().optional(),
+    pace: z.number().min(0.05).max(5).optional(),
   }),
 ]);
 export type RecipeElement = z.infer<typeof recipeSchema>;
@@ -1557,6 +1575,51 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .min(2)
       .max(10),
+  }),
+  /**
+   * A quote that surfaces slowly, word by word out of a blur (the calm pack, calm.js), with
+   * its attribution (`by`) after and an optional `kicker` above. Without `text` it is the
+   * scene's spoken lines, each word arriving as it is said; with `text` the words spread
+   * evenly (`pace` seconds a word, or until `until`). With `h` it is centred in that height. `font` serif (default), sans or hand;
+   * w, `size`, `align`, `color`, `accent` (kicker and attribution), `fade` seconds a word.
+   */
+  z.object({
+    ...base,
+    type: z.literal("verse"),
+    text: z.string().min(1).max(280).optional(),
+    /** A box height: the quote sits in its middle. */
+    h: z.number().min(40).max(1280).optional(),
+    by: z.string().min(1).max(60).optional(),
+    kicker: z.string().min(1).max(40).optional(),
+    font: z.enum(["serif", "sans", "hand"]).optional(),
+    w: z.number().min(100).max(1800).optional(),
+    size: z.number().min(16).max(200).optional(),
+    align: z.enum(["left", "center", "right"]).optional(),
+    color: colorSchema.optional(),
+    accent: colorSchema.optional(),
+    pace: z.number().min(0.05).max(5).optional(),
+    until: anchorSchema.optional(),
+    fade: z.number().min(0.2).max(6).optional(),
+  }),
+  /**
+   * A breathing guide (the calm pack): a soft circle (radius `r`) that grows while you
+   * breathe in (`inhale` seconds, default 4), rests (`hold`, default 0), shrinks while you
+   * breathe out (`exhale`, default 6) and waits (`rest`), with the words under it
+   * (`inText`, `holdText`, `outText`). `cycles` stops it after that many breaths.
+   */
+  z.object({
+    ...base,
+    type: z.literal("breathe"),
+    r: z.number().min(40).max(500).optional(),
+    color: colorSchema.optional(),
+    inhale: z.number().min(1).max(20).optional(),
+    hold: z.number().min(0).max(20).optional(),
+    exhale: z.number().min(1).max(20).optional(),
+    rest: z.number().min(0).max(20).optional(),
+    cycles: z.number().int().min(1).max(200).optional(),
+    inText: z.string().min(1).max(24).optional(),
+    holdText: z.string().min(1).max(24).optional(),
+    outText: z.string().min(1).max(24).optional(),
   }),
   /**
    * Marker drawings (the whiteboard pack, sketch.js) that appear stroke by stroke, one item
@@ -3992,8 +4055,18 @@ export const composeSchema = z.object({
         ...EXTRA_SETS,
         ...PACK_SETS,
       ]),
-      /** satisfying: the loop (marbles, runner or slime). */
-      kind: z.enum(["marbles", "runner", "slime"]).optional(),
+      /** satisfying: the loop (marbles, runner or slime); calm: aurora, rain, stars or waves. */
+      kind: z
+        .enum([
+          "marbles",
+          "runner",
+          "slime",
+          "aurora",
+          "rain",
+          "stars",
+          "waves",
+        ])
+        .optional(),
       /**
        * Vary the look per scene without hand edits: true picks a backdrop (night, mesh, studio,
        * data-grid, ambient, blueprint), a tint and glows from the scene's number; a list of
@@ -4027,7 +4100,17 @@ export const composeSchema = z.object({
               ...EXTRA_SETS,
               ...PACK_SETS,
             ]),
-            kind: z.enum(["marbles", "runner", "slime"]).optional(),
+            kind: z
+              .enum([
+                "marbles",
+                "runner",
+                "slime",
+                "aurora",
+                "rain",
+                "stars",
+                "waves",
+              ])
+              .optional(),
             tint: z.string().max(10).optional(),
             grid: z.boolean().optional(),
             lines: z.boolean().optional(),

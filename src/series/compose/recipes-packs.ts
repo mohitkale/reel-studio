@@ -1028,6 +1028,73 @@ function chronicle(r: Of<"chronicle">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+// ---------- motivation and calm ----------
+
+function verse(r: Of<"verse">, ctx: Ctx, B: Box): PlacedElement[] {
+  const at = first(ctx);
+  const font = r.font ?? "serif";
+  const em = font === "sans" ? EM.sans : font === "hand" ? 0.45 : EM.serif;
+  // the quote's words; without text, an estimate from the line count
+  const text = r.text ?? "x".repeat(Math.max(40, (ctx.lines || 2) * 52));
+  const w = Math.round(B.w * (B.wide ? 0.78 : 1));
+  const room = (r.breathe ? 0.5 : 0.78) * B.h;
+  const lh = font === "hand" ? 1.05 : 1.15;
+  let size = B.wide ? 110 : 76;
+  while (
+    size > 28 &&
+    wrapLines(text, w, size, em) * size * lh +
+      (r.by ? size * 0.85 : 0) +
+      (r.kicker ? size * 0.8 : 0) >
+      room
+  )
+    size -= 2;
+  const tall =
+    wrapLines(text, w, size, em) * size * lh +
+    (r.by ? size * 0.85 : 0) +
+    (r.kicker ? size * 0.8 : 0);
+  const els: PlacedElement[] = [];
+  // the quote is centred in its band at run time (its words may be the spoken lines)
+  const band = r.breathe ? Math.max(room, tall) : Math.max(B.h * 0.9, tall);
+  els.push(
+    timed(
+      {
+        type: "verse",
+        x: B.cx - Math.round(w / 2),
+        y: B.t,
+        w,
+        h: Math.round(Math.min(B.h, band)),
+        size,
+        ...(r.text ? { text: r.text } : {}),
+        ...(r.by ? { by: r.by } : {}),
+        ...(r.kicker ? { kicker: r.kicker } : {}),
+        ...(r.font ? { font: r.font } : {}),
+        ...(r.pace ? { pace: r.pace } : {}),
+      } as PlacedElement,
+      undefined,
+      at,
+      ctx,
+    ),
+  );
+  if (r.breathe) {
+    const rr = Math.round(Math.min(B.w * 0.3, B.h * 0.17));
+    const lab = Math.round(rr * 0.2);
+    els.push(
+      timed(
+        {
+          type: "breathe",
+          x: B.cx - rr,
+          y: Math.round(B.b - 2 * rr - lab * 2 - 10),
+          r: rr,
+        } as PlacedElement,
+        undefined,
+        at,
+        ctx,
+      ),
+    );
+  }
+  return els;
+}
+
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
@@ -1041,6 +1108,7 @@ const PACKS: {
   whiteboard,
   dateline,
   chronicle,
+  verse,
 };
 
 /** A pack recipe's elements for this frame. */

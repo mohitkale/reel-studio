@@ -62,7 +62,7 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
     id: scene.id,
     slug: scene.slug,
     start: 0,
-    dur: r3(t + scene.tail),
+    dur: r3(Math.max(t + scene.tail, scene.hold ?? 0)),
     lines,
   };
 }
@@ -106,6 +106,8 @@ export function sceneAudioKey(
     lines: scene.lines,
     lead: scene.lead,
     tail: scene.tail,
+    // a held scene is longer, so its music is too (left out otherwise: older keys stay the same)
+    ...(scene.hold != null ? { hold: scene.hold } : {}),
     flow: scene.data.flow,
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,

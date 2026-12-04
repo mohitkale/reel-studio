@@ -128,11 +128,13 @@ function stats(episode: SeriesEpisode): SeriesEpisodeStats {
     words += w;
     elements += scene.compose?.elements.length ?? 0;
     // About 3 words a second at the series pace, plus the pauses around lines (within ~5% of the real voice).
-    seconds +=
+    seconds += Math.max(
       (scene.lines.length ? scene.lead : 0) +
-      scene.tail +
-      w / (3 * episode.voice.speed) +
-      Math.max(0, scene.lines.length - 1) * 0.2;
+        scene.tail +
+        w / (3 * episode.voice.speed) +
+        Math.max(0, scene.lines.length - 1) * 0.2,
+      scene.hold ?? 0,
+    );
   }
   return {
     scenes: episode.scenes.length,

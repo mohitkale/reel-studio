@@ -116,6 +116,11 @@ export const sceneSchema = z
     /** Seconds of silence before the first line and after the last. */
     lead: z.number().min(0).max(10).default(0.5),
     tail: z.number().min(0).max(30).default(0.7),
+    /**
+     * The scene lasts at least this many seconds from its start (calm mode: minutes of
+     * gentle motion with music only, or a few soft lines and a long rest after them).
+     */
+    hold: z.number().min(1).max(3600).optional(),
     lines: z.array(lineSchema).max(40).default([]),
     /** Music for this scene: groove level 0 to 3, chord progression and pad level. */
     mood: z

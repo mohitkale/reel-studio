@@ -341,7 +341,10 @@ export async function voiceEpisode(
         }
       }
     }
-    const end = cur + (scene.tail ?? TAIL);
+    const end = Math.max(
+      cur + (scene.tail ?? TAIL),
+      scene.hold != null ? s0 + scene.hold : 0,
+    );
     scenes.push({
       id: scene.id,
       slug: scene.slug,

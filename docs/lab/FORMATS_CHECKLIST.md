@@ -299,8 +299,15 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       `dateline` (over a Ken Burns photo or a map) and `chronicle`. `docu-demo` (a synthetic
       archive still) drafted in 16:9 and 9:16; `glimpse-elements-demo-3` s02 and s03;
       format `documentary`, prompt `series-documentary`; text check clean; `packs.test.ts`.
-- [ ] **M6.9 Motivation and calm** (S). Quote recipe with slow reveal, ambient loops,
+- [x] **M6.9 Motivation and calm** (S). Quote recipe with slow reveal, ambient loops,
       long-form calm mode (minutes of gentle motion, music only or a soft voice).
+      Evidence (2026-12-05): `calm.js` adds `verse` (word-by-word reveal out of a blur, from
+      `text` or the spoken lines), `breathe` (a breathing guide) and the `calm` set (aurora,
+      rain, stars, waves, looping); the `verse` recipe; a scene `hold` (up to an hour,
+      voice, draft timing, estimate and audio key; dashboard **Lasts at least**).
+      `calm-demo` (9:16, a spoken scene and three held music-only scenes) drafted in 9:16
+      and 16:9; `glimpse-elements-demo-3` s04; format `calm`, prompt `series-calm`; text
+      check clean; `packs.test.ts`.
 - [ ] **M6.10 Before/after, versus, myth vs fact, POV** (S, on top of M5.2). Packaged as
       formats with examples.
 

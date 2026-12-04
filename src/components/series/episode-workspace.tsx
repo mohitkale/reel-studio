@@ -417,6 +417,23 @@ function SceneForm({
             }
           />
         </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="scene-hold">Lasts at least (s)</Label>
+          <Input
+            id="scene-hold"
+            type="number"
+            step="1"
+            min="0"
+            placeholder="as the lines"
+            value={typeof scene.hold === "number" ? scene.hold : ""}
+            onChange={(e) => {
+              const { hold: _old, ...rest } = scene;
+              void _old;
+              const v = num(e.target.value, 0);
+              onChange(v >= 1 ? { ...rest, hold: v } : rest);
+            }}
+          />
+        </div>
         {scene.format === "compose" && isObject(scene.compose) && (
           <div className="grid gap-1.5">
             <Label htmlFor="scene-transition">Way in</Label>

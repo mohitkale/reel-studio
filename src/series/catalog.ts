@@ -296,6 +296,21 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       'Tell it in order, one moment per scene, on the set { "type": "archive" }. A moment is a "dateline" recipe: "date" ("12 APRIL 1961"), "place" and a short "note", over a "photo" (an archive still of your own, in the media folder; it drifts slowly and gets the film look: "tone" sepia or bw) or a "map" ({ lon, lat, zoom 3 to 12, label }) that the camera flies to. "card": "card" pins the date on the picture like a museum label. Close with a "chronicle" recipe: 3 to 8 "events" ({ date, text }), one line each. Use real dates and places only, and name the source of facts in a line or the note; never invent quotes.',
   },
   {
+    id: "calm",
+    name: "Motivation and calm",
+    description:
+      "A quote that surfaces slowly, word by word, over a gentle ambient loop (aurora, rain on glass, a turning night sky, evening waves); a soft voice or music only, a breathing guide, and scenes that can rest for minutes.",
+    family: "showcase",
+    aspects: ["9:16", "16:9", "1:1"],
+    minutes: 1,
+    examples: [{ id: "calm-demo", thumb: { scene: "s02", at: 9 } }],
+    prompt: "series-calm",
+    fields: [title, topic, minutes(1)],
+    uses: ["recipe verse", "verse", "breathe", "calm set", "scene hold"],
+    guide:
+      'Each scene is one "verse" recipe on the set { "type": "calm", "kind": "aurora" | "rain" | "stars" | "waves" }, a different kind from scene to scene. Write your own short lines (never quote real people unless the user gives the quote and its author): a soft voice reads one or two lines and the verse is those lines, each word as it is said (leave "text" out); for music only, give no lines, put the words in "text" and give the scene a "hold" (seconds it lasts, up to an hour for a long calm video). "breathe": true adds a breathing guide. Set the voice speed near 0.88, a low "bpm" (60 to 72) and each scene\'s "mood" level 0 with a "warm" progression; list the scenes in "noCaps" when the verse already shows the words.',
+  },
+  {
     id: "building-blocks",
     name: "Building blocks",
     description:

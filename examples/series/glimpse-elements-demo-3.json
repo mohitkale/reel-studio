@@ -267,6 +267,50 @@
           }
         ]
       }
+    },
+    {
+      "id": "s04",
+      "slug": "verse",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1.0,
+      "hold": 16,
+      "lines": [
+        {
+          "text": "A verse surfaces word by word, as it is said."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "calm",
+          "kind": "stars"
+        },
+        "elements": [
+          {
+            "type": "verse",
+            "x": 260,
+            "y": 120,
+            "w": 1400,
+            "size": 84,
+            "kicker": "Demo text",
+            "by": "The calm pack"
+          },
+          {
+            "type": "breathe",
+            "x": 810,
+            "y": 520,
+            "r": 150,
+            "inhale": 3,
+            "hold": 1,
+            "exhale": 4,
+            "cycles": 2,
+            "in": {
+              "line": 0,
+              "at": "end"
+            }
+          }
+        ]
+      }
     }
   ]
 }

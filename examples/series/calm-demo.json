@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Calm",
+    "markFrom": "s01",
+    "aspect": "9:16",
+    "noCaps": ["s01", "s02", "s03", "s04"],
+    "hud": []
+  },
+  "voice": { "voiceId": "af_heart", "speed": 0.88 },
+  "score": { "bpm": 64, "musicVolume": 0.6, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "begin",
+      "format": "compose",
+      "lead": 1.2,
+      "tail": 2.4,
+      "lines": [
+        { "text": "You do not have to finish today." },
+        { "text": "You only have to begin, and then begin again." }
+      ],
+      "mood": { "level": 0, "progression": "warm", "pad": 0.9 },
+      "compose": {
+        "set": { "type": "calm", "kind": "aurora" },
+        "elements": [{ "type": "recipe", "recipe": "verse", "by": "Demo text" }]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "breathe",
+      "format": "compose",
+      "hold": 24,
+      "lines": [],
+      "mood": { "level": 0, "progression": "warm", "pad": 1 },
+      "compose": {
+        "set": { "type": "calm", "kind": "rain" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "verse",
+            "kicker": "Take a minute",
+            "text": "Let the rain do the busy work for a while.",
+            "font": "sans",
+            "breathe": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "stars",
+      "format": "compose",
+      "hold": 14,
+      "lines": [],
+      "mood": { "level": 0, "progression": "Am", "pad": 0.9 },
+      "compose": {
+        "set": { "type": "calm", "kind": "stars" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "verse",
+            "text": "Small steps still cover the whole sky, given enough nights.",
+            "pace": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "waves",
+      "format": "compose",
+      "hold": 12,
+      "lines": [],
+      "mood": { "level": 0, "progression": "warm", "pad": 0.8 },
+      "compose": {
+        "set": { "type": "calm", "kind": "waves" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "verse",
+            "text": "Rest is part of the work.",
+            "font": "hand"
+          }
+        ]
+      }
+    }
+  ]
+}

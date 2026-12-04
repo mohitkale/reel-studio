@@ -612,3 +612,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   `whiteboard-demo` and the new `glimpse-elements-demo-3`.
 - 2026-12-05, M6.8 documentary: `archival`, `dateline`, `atlas` and `chronicle` elements,
   the `archive` set, `dateline` and `chronicle` recipes; `docu-demo`.
+- 2026-12-05, M6.9 calm: `verse` and `breathe` elements, the `calm` set (aurora, rain,
+  stars, waves), the `verse` recipe and a scene `hold` for long music-only scenes;
+  `calm-demo`.

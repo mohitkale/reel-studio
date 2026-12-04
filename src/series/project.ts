@@ -51,6 +51,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
     elements: ["archival", "dateline", "atlas", "chronicle"],
     sets: ["archive"],
   },
+  "calm.js": { elements: ["verse", "breathe"], sets: ["calm"] },
 };
 
 /**

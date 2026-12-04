@@ -7,6 +7,7 @@ import { expandRecipe } from "./compose/recipes";
 import { frameBox } from "./compose/recipes-packs";
 import { PACK_RECIPES, recipeSchema } from "./compose/schema";
 import { buildScriptPrompt, episodeFromScript } from "./plan";
+import { draftSceneTiming } from "./preview";
 import { seriesAddons, seriesMediaFiles } from "./project";
 import { episodeSchema } from "./schema";
 import { SERIES_ASPECTS } from "./aspect";
@@ -439,6 +440,54 @@ describe("format packs: documentary", () => {
     expect(seriesMediaFiles(ep)).toContain("media/archive-desk.jpg");
     expect(seriesAddons(load("examples/series/quiz-demo.json"))).not.toContain(
       "docu.js",
+    );
+  });
+});
+
+describe("format packs: motivation and calm", () => {
+  it("centres a verse in its band, with a breathing guide under it when asked", () => {
+    for (const aspect of SERIES_ASPECTS) {
+      const plain = expandRecipe(
+        recipeSchema.parse({ type: "recipe", recipe: "verse", by: "Demo" }),
+        { id: "s01", lines: 2 },
+        0,
+        aspect,
+      );
+      expect(plain.map((e) => e.type)).toEqual(["verse"]);
+      // no text: the spoken lines are the quote
+      expect(plain[0]).not.toHaveProperty("text");
+      inside(plain, aspect);
+      const both = expandRecipe(
+        recipeSchema.parse({
+          type: "recipe",
+          recipe: "verse",
+          text: "Let the rain do the busy work for a while.",
+          breathe: true,
+        }),
+        { id: "s01", lines: 0 },
+        0,
+        aspect,
+      );
+      expect(both.map((e) => e.type)).toEqual(["verse", "breathe"]);
+      inside(both, aspect);
+      const [v, b] = both as unknown as Array<{ y: number; h?: number }>;
+      expect(v!.y + v!.h!).toBeLessThanOrEqual(b!.y + 1);
+    }
+  });
+
+  it("holds a scene with no lines for as long as asked, in every estimate", () => {
+    const ep = load("examples/series/calm-demo.json");
+    const held = ep.scenes.find((s) => s.id === "s02")!;
+    expect(held.lines).toEqual([]);
+    expect(draftSceneTiming(held).dur).toBe(24);
+    // a short scene with lines is unchanged, a hold only ever lengthens it
+    const s01 = ep.scenes[0]!;
+    expect(draftSceneTiming({ ...s01, hold: 1 }).dur).toBe(
+      draftSceneTiming(s01).dur,
+    );
+    expect(seriesAddons(ep)).toContain("calm.js");
+    expect(seriesAddons(load("examples/series/race-demo.json"))).not.toContain(
+      "calm.js",
     );
   });
 });

@@ -264,7 +264,8 @@ Every scene has these fields:
 - **`lines`** is the narration. Each `text` becomes a caption; use `say` for a
   different pronunciation.
 - **`lead`** and **`tail`** are the seconds of silence before the first line and
-  after the last.
+  after the last. **`hold`** (optional) makes the scene last at least that many
+  seconds, with or without lines (calm videos; dashboard: **Lasts at least**).
 - **`mood`** sets the music for the scene: `level` 0–3 for the groove,
   `progression` (`Am`, `warm` or `dark`) and `pad`.
 - **`sfx`** holds the sound effects. Each one is either
@@ -1018,6 +1019,49 @@ History told like a documentary, on the warm dark `archive` set.
 The map's land is drawn from a few dozen ellipses: it reads as an old map at a
 continent or country scale, not a street map. Use real dates and places, with
 the source in a line or the note.
+
+### Motivation and calm
+
+A quote that surfaces slowly over a gentle loop, read by a soft voice or left to
+the music. `calm-demo` (9:16) has a spoken verse, a music-only breathing scene
+and two quiet held scenes.
+
+```json
+{
+  "id": "s02",
+  "hold": 24,
+  "lines": [],
+  "compose": {
+    "set": { "type": "calm", "kind": "rain" },
+    "elements": [
+      {
+        "type": "recipe",
+        "recipe": "verse",
+        "text": "Let the rain do the busy work for a while.",
+        "breathe": true
+      }
+    ]
+  }
+}
+```
+
+- **`verse`** (recipe and element) brings the quote in word by word, each word
+  sharpening out of a blur, then the attribution (`by`); a `kicker` sits above.
+  Without `text` the quote is the scene's spoken lines and each word arrives as it
+  is said; with `text` the words spread evenly (`pace` seconds a word). `font`:
+  serif (default), sans or hand. The recipe sizes it to fit and centres it.
+- **`breathe`** is a breathing guide: a soft circle grows while you breathe in
+  (`inhale`, default 4 s), rests (`hold`), shrinks while you breathe out
+  (`exhale`, default 6 s), with the words under it; `cycles` stops it. The
+  recipe's `breathe: true` puts one under the quote.
+- **The `calm` set** loops slowly for as long as the scene lasts: `kind` aurora
+  (drifting colour bands and faint stars), rain (falling streaks over soft
+  bokeh), stars (a turning sky with a shooting star now and then) or waves
+  (swells under a low sun).
+- **A long calm video** uses scenes with no lines and a `hold` (seconds, up to an
+  hour): the music plays, the set moves and the verse shows its `text`. Put the
+  scenes in `noCaps` when the verse already shows the words. Scene s04 of
+  `glimpse-elements-demo-3` shows a verse and a breathing guide.
 
 ## Stickman skits
 
