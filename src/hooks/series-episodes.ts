@@ -265,15 +265,30 @@ import type { SeriesLayoutView } from "@/library/series-layout";
 
 /** Auto-fix layout (M8.1): the text check on a draft, its fixes as a diff; saves only with apply. */
 export function useFixSeriesLayout(id: string) {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
+    /** review: the review (M8.5) instead: also empty and still frames, text over captions, and frames. */
+    mutationFn: ({
+      review,
+      ...input
+    }: {
       episode?: unknown;
       scenes?: string[];
       apply?: boolean;
+      review?: boolean;
     }) =>
-      apiPost<{ layout: SeriesLayoutView }>(
-        `/api/series-episodes/${id}/layout`,
-        input,
-      ).then((r) => r.layout),
+      review
+        ? apiPost<{ review: SeriesLayoutView }>(
+            `/api/series-episodes/${id}/review`,
+            input,
+          ).then((r) => r.review)
+        : apiPost<{ layout: SeriesLayoutView }>(
+            `/api/series-episodes/${id}/layout`,
+            input,
+          ).then((r) => r.layout),
+    onSuccess: (r) => {
+      if (r.applied)
+        void qc.invalidateQueries({ queryKey: ["series-episode", id] });
+    },
   });
 }

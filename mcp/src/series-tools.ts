@@ -189,7 +189,7 @@ export const SERIES_INSTRUCTIONS =
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
-  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them). " +
+  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode.';
 
@@ -212,6 +212,17 @@ interface FormatView {
     scenes: number;
     thumbUrl: string | null;
   }>;
+}
+
+interface ReviewView {
+  before: unknown[];
+  after: unknown[];
+  fixes: unknown[];
+  skipped: unknown[];
+  rounds: number;
+  diff: string;
+  applied: boolean;
+  frames?: Array<{ scene: string; t: number; jpeg: string }>;
 }
 
 export function registerSeriesTools(server: McpServer): void {
@@ -339,7 +350,7 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast, or castFrom: ids from the cast library (series_cast): the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON. id alone: the plan's status. Problems come back with paths and a fix message.",
+        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast, or castFrom: ids from the cast library (series_cast): the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON (review=true then reviews that scene: empty or still frames, text over the captions, layout issues, with fixes as a diff; save them with review_series_episode apply=true). id alone: the plan's status. Problems come back with paths and a fix message.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
         from: z.string().min(1).max(80).optional(),
@@ -353,6 +364,7 @@ export function registerSeriesTools(server: McpServer): void {
           .regex(/^s\d{2}$/)
           .optional(),
         reply: z.unknown().optional(),
+        review: z.boolean().optional(),
       },
     },
     guard(
@@ -366,6 +378,7 @@ export function registerSeriesTools(server: McpServer): void {
         script,
         sceneId,
         reply,
+        review,
       }) => {
         if (!id) {
           if (!outline) throw new Error("Give an outline to start, or an id.");
@@ -395,13 +408,23 @@ export function registerSeriesTools(server: McpServer): void {
           };
         }
         const base = `/api/series-episodes/${encode(id)}/plan`;
-        const result = (r: PlanResult) =>
+        const result = (r: PlanResult & { review?: ReviewView }) =>
           json({
             ok: r.ok,
             issues: r.issues,
             warnings: r.warnings,
             ...(r.fix ? { fix: r.fix } : {}),
             scenes: r.plan?.scenes.map((s) => `${s.id} ${s.slug}: ${s.status}`),
+            ...(r.review
+              ? {
+                  review: {
+                    issues: r.review.before,
+                    diff: r.review.diff,
+                    skipped: r.review.skipped,
+                    left: r.review.after,
+                  },
+                }
+              : {}),
             next: r.ok
               ? nextStep(id, r.plan)
               : "Fix the issues and send the corrected JSON again.",
@@ -412,9 +435,10 @@ export function registerSeriesTools(server: McpServer): void {
           );
         if (sceneId && reply !== undefined)
           return result(
-            await apiPost<PlanResult>(`${base}/${encode(sceneId)}`, {
-              reply: stringify(reply),
-            }),
+            await apiPost<PlanResult & { review?: ReviewView }>(
+              `${base}/${encode(sceneId)}`,
+              { reply: stringify(reply), ...(review ? { review } : {}) },
+            ),
           );
         if (sceneId) {
           const r = await apiGet<{ prompt: string }>(
@@ -649,6 +673,62 @@ export function registerSeriesTools(server: McpServer): void {
           ? "Saved. Check it with preview_series_episode."
           : "Nothing saved: call again with apply=true to save these changes.",
       });
+    }),
+  );
+
+  server.registerTool(
+    "review_series_episode",
+    {
+      description:
+        "Review a series episode (M8.5) on a draft build (no voice): the text check (overflow, clipping, safe area, text on text) plus heuristics: an empty frame (nothing on screen for a second), a still frame (nothing moves for more than 2 s), text over the captions while a line is spoken. Returns the issues with their JSON paths, a frame (image) at the first issue of each scene, and the fixes it can make as a diff: moves (off the captions, inside the frame), widen or shrink, and a pulse on the biggest element in a still stretch; what it cannot fix comes back with a suggestion. Nothing is saved unless apply=true. scenes: only these; frames: images per scene (0-4, default 1).",
+      inputSchema: {
+        id: episodeId,
+        episode: z.unknown().optional(),
+        scenes: z
+          .array(z.string().regex(/^s\d{2}$/))
+          .max(99)
+          .optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
+        apply: z.boolean().optional(),
+        frames: z.number().int().min(0).max(4).optional(),
+      },
+    },
+    guard(async ({ id, episode, scenes, aspect, apply, frames }) => {
+      const { review } = await apiPost<{ review: ReviewView }>(
+        `/api/series-episodes/${encode(id)}/review`,
+        {
+          ...(episode !== undefined ? { episode } : {}),
+          ...(scenes ? { scenes } : {}),
+          ...(aspect ? { aspect } : {}),
+          ...(apply ? { apply } : {}),
+          ...(frames !== undefined ? { frames } : {}),
+        },
+      );
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: JSON.stringify({
+              applied: review.applied,
+              issues: review.before,
+              diff: review.diff,
+              fixes: review.fixes,
+              skipped: review.skipped,
+              left: review.after,
+              next: review.applied
+                ? "Saved. Check it with preview_series_episode."
+                : review.fixes.length
+                  ? "Nothing saved: call again with apply=true to save these fixes."
+                  : "Nothing to fix automatically; see skipped for suggestions.",
+            }),
+          },
+          ...(review.frames ?? []).map((f) => ({
+            type: "image" as const,
+            data: f.jpeg,
+            mimeType: "image/jpeg",
+          })),
+        ],
+      };
     }),
   );
 

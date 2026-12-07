@@ -49,6 +49,7 @@ npm run series:render -- examples/series/glimpse-s1e03.json -o out/ep03-check.mp
 npm run series:render -- examples/series/glimpse-s1e02.json --project out/ep02 --build-only
 npm run series:text-check -- out/ep02
 npm run series:fix -- examples/series/glimpse-s1e03.json   # add --apply to write the fixes
+npm run series:fix -- examples/series/glimpse-s1e03.json --review --frames out/review   # also empty or still frames, text over captions
 npm run series:check -- examples/series/glimpse-s1e03.json
 ```
 

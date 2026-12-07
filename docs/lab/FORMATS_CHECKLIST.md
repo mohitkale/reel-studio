@@ -407,9 +407,12 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       projects, 823 files, byte-identical to `fab3e17`.)
 - [ ] **M8.4 Visual regression for elements** (M): render every demo scene at fixed
       moments and compare to stored contact sheets (tolerant diff), run in CI on change.
-- [ ] **M8.5 Automatic review loop** (M): after a planner scene is applied, take preview
+- [x] **M8.5 Automatic review loop** (M): after a planner scene is applied, take preview
       frames, run the text check and simple heuristics (empty frame, nothing moves for
       more than 2 s, text over captions), and return fixes; available as an MCP tool.
+      (2026-12-07: `review` in `text-check.mjs`, `review_series_episode`, `POST .../review`,
+      `plan_series_episode review: true`, Plan tab review after a scene; test scene 4 issues
+      to 0 with a pulse in the still stretch.)
 - [x] **M8.6 Schema warnings that matter** (S): skit cast ids not in the episode cast, a
       point target off screen, a label shorter than 1 s, a cue word that occurs twice.
       (2026-12-05: `src/series/warnings.ts`, in every check: editor, `series:check`,
@@ -440,7 +443,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       a job at once, then progress, preview frames and the episode id.
 - [ ] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions
       scoped to scenes, keeping unchanged scenes' voice and preview.
-- [ ] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
+- [x] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
+      (2026-12-07, with M8.5.)
 - [ ] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2).
 - [ ] **M10.6 Publish** (with Phase 6): upload as unlisted, draft the post text.
 

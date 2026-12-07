@@ -40,7 +40,11 @@ export interface TextIssue {
     | "shows-through"
     | "straddles"
     | "text-on-text"
-    | "page-error";
+    | "page-error"
+    // the review's heuristics (M8.5)
+    | "empty"
+    | "still"
+    | "over-captions";
   message: string;
   /** Index of the compose element (after recipes expand), or null. */
   element: number | null;
@@ -55,6 +59,9 @@ export interface TextIssue {
   have?: number;
   dx?: number;
   dy?: number;
+  /** empty, still: when the stretch ends; still: its middle (where a beat goes). */
+  until?: number;
+  at?: number;
   /** clipped: the box that cuts it is outside its element (the stage, a framed column). */
   outer?: boolean;
   clip?: Rect;
@@ -66,14 +73,21 @@ export interface TextCheckResult {
   aspect: string;
   /** Element types that lay themselves out in frame pixels (their x and y do nothing). */
   absolute: string[];
-  scenes: Array<{ id: string; file: string; issues: TextIssue[] }>;
+  scenes: Array<{
+    id: string;
+    file: string;
+    issues: TextIssue[];
+    /** With the check's `frames` option: JPEGs (base64) at issue moments. */
+    frames?: Array<{ t: number; jpeg: string }>;
+  }>;
 }
 
 export interface FieldChange {
   /** JSON path, dot-separated (`scenes.2.compose.elements.4.y`). */
   path: string;
-  from: number | undefined;
-  to: number;
+  from: unknown;
+  /** A number (x, y, w, size, scale) or, for a pulse, the anchor or anchors. */
+  to: unknown;
 }
 
 export interface LayoutFix {
@@ -82,7 +96,7 @@ export interface LayoutFix {
   path: string;
   element: number;
   type: string;
-  action: "widen" | "shrink" | "scale" | "nudge" | "move-above";
+  action: "widen" | "shrink" | "scale" | "nudge" | "move-above" | "pulse";
   reason: string;
   changes: FieldChange[];
 }
@@ -243,7 +257,11 @@ export function planLayoutFixes(
         skip(
           issue.kind === "page-error"
             ? "a script error: fix the element's fields"
-            : "the text belongs to the backdrop, not an element",
+            : issue.kind === "empty"
+              ? "bring an element in earlier (its in) or add one for this stretch"
+              : issue.kind === "still"
+                ? "nothing to give a beat to: add an element, or camera keyframes"
+                : "the text belongs to the backdrop, not an element",
         );
         continue;
       }
@@ -391,6 +409,34 @@ export function planLayoutFixes(
         continue;
       }
 
+      // still: a beat on the biggest element in the middle of the stretch
+      if (issue.kind === "still") {
+        const at = { t: +(issue.at ?? issue.t).toFixed(2) };
+        const had = el.pulse;
+        const to =
+          had === undefined
+            ? at
+            : Array.isArray(had)
+              ? [...had, at]
+              : [had, at];
+        if (Array.isArray(to) && to.length > 12) {
+          skip("this element has as many pulses as it can take");
+          continue;
+        }
+        fix(
+          "pulse",
+          `nothing moves ${issue.t.toFixed(1)}–${(issue.until ?? issue.t).toFixed(1)} s: a pulse at ${at.t} s`,
+          [{ path: `${path}.pulse`, from: had, to }],
+        );
+        continue;
+      }
+      if (issue.kind === "empty") {
+        skip(
+          "bring an element in earlier (its in) or add one for this stretch",
+        );
+        continue;
+      }
+
       // everything else moves the element
       if (absolute.has(el.type)) {
         skip(`a ${el.type} places its parts itself: move them in its fields`);
@@ -402,6 +448,7 @@ export function planLayoutFixes(
         reason = "";
       if (
         issue.kind === "outside-safe" ||
+        issue.kind === "over-captions" ||
         (issue.kind === "clipped" && issue.outer)
       ) {
         // a little past the edge, so it does not sit on it
@@ -411,7 +458,9 @@ export function planLayoutFixes(
         reason =
           issue.kind === "outside-safe"
             ? "back inside the frame's safe area"
-            : "back inside the box that cuts it off";
+            : issue.kind === "over-captions"
+              ? "up, off the captions"
+              : "back inside the box that cuts it off";
       } else {
         const box = issue.box ?? issue.text;
         const other = issue.otherBox;
@@ -485,6 +534,13 @@ export function applyLayoutFixes(
   return out as unknown as SeriesEpisode;
 }
 
+const show = (v: unknown) =>
+  v === undefined
+    ? "(unset)"
+    : typeof v === "number"
+      ? String(v)
+      : JSON.stringify(v);
+
 /** The fixes as a readable diff, one element per block. */
 export function layoutDiff(episode: SeriesEpisode, fixes: LayoutFix[]): string {
   if (!fixes.length) return "No layout changes.";
@@ -505,7 +561,7 @@ export function layoutDiff(episode: SeriesEpisode, fixes: LayoutFix[]): string {
         f.changes
           .map(
             (c) =>
-              `  - ${c.path.slice(f.path.length + 1)}: ${c.from ?? "(unset)"}\n  + ${c.path.slice(f.path.length + 1)}: ${c.to}`,
+              `  - ${c.path.slice(f.path.length + 1)}: ${show(c.from)}\n  + ${c.path.slice(f.path.length + 1)}: ${show(c.to)}`,
           )
           .join("\n"),
     )

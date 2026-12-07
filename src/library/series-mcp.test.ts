@@ -80,7 +80,7 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers ten short series tools", () => {
+it("registers eleven short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
@@ -90,6 +90,7 @@ it("registers ten short series tools", () => {
     "plan_series_episode",
     "preview_series_episode",
     "render_series_episode",
+    "review_series_episode",
     "save_series_episode",
     "series_cast",
     "set_series_cover",
@@ -509,4 +510,82 @@ it("fix_series_layout returns the diff and saves only with apply", async () => {
     { apply: true },
   );
   expect(saved.data.applied).toBe(true);
+});
+
+it("review_series_episode returns issues, the diff and frames as images", async () => {
+  const review = {
+    before: [
+      {
+        scene: "s01",
+        issues: [
+          {
+            kind: "still",
+            message: "still frame: nothing moves 4.3–6.8 s",
+            element: 1,
+            t: 4.3,
+            path: "scenes.0.compose.elements.1",
+          },
+        ],
+      },
+    ],
+    after: [],
+    fixes: [{ path: "scenes.0.compose.elements.1", action: "pulse" }],
+    skipped: [],
+    rounds: 1,
+    diff: "s01 cards (scenes.0.compose.elements.1): pulse",
+    applied: false,
+    json: { scenes: [] },
+    frames: [{ scene: "s01", t: 4.3, jpeg: "AAAA" }],
+  };
+  mocks.post.mockResolvedValueOnce({ review });
+  const r = await call("review_series_episode", {
+    id: "ep_abcdefghij",
+    scenes: ["s01"],
+    frames: 2,
+  });
+  expect(mocks.post).toHaveBeenCalledWith(
+    "/api/series-episodes/ep_abcdefghij/review",
+    { scenes: ["s01"], frames: 2 },
+  );
+  expect(r.data).toMatchObject({ applied: false, diff: review.diff });
+  expect(r.data.issues).toEqual(review.before);
+  expect(r.data.next).toMatch(/apply=true/);
+  expect(r.data).not.toHaveProperty("json");
+  expect(r.content[1]).toEqual({
+    type: "image",
+    data: "AAAA",
+    mimeType: "image/jpeg",
+  });
+});
+
+it("plan_series_episode review=true passes review and returns it", async () => {
+  mocks.post.mockResolvedValueOnce({
+    ok: true,
+    issues: [],
+    warnings: [],
+    plan: {
+      step: "visuals",
+      scenes: [{ id: "s01", slug: "a", status: "written" }],
+    },
+    review: {
+      before: [],
+      after: [],
+      fixes: [],
+      skipped: [],
+      rounds: 0,
+      diff: "No changes.",
+      applied: false,
+    },
+  });
+  const r = await call("plan_series_episode", {
+    id: "ep_abcdefghij",
+    sceneId: "s01",
+    reply: { compose: {} },
+    review: true,
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/plan/s01",
+    { reply: JSON.stringify({ compose: {} }), review: true },
+  );
+  expect(r.data.review).toMatchObject({ issues: [], diff: "No changes." });
 });

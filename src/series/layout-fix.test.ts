@@ -194,3 +194,74 @@ describe("layout fixes (M8.1)", () => {
     expect(layoutDiff(episode, fixes)).toContain("- w: 700\n  + w: 1686");
   });
 });
+
+describe("review fixes (M8.5)", () => {
+  it("moves text up off the captions by the check's dy", () => {
+    const { fixes } = planLayoutFixes(
+      episode,
+      check([
+        issue({
+          kind: "over-captions",
+          element: 2,
+          box: { l: 520, t: 900, r: 1000, b: 960 },
+          text: { l: 520, t: 900, r: 1000, b: 960 },
+          dx: 0,
+          dy: -42,
+        }),
+      ]),
+    );
+    expect(fixes).toHaveLength(1);
+    expect(fixes[0]).toMatchObject({
+      action: "nudge",
+      path: "scenes.0.compose.elements.2",
+    });
+    expect(fixes[0]!.reason).toMatch(/off the captions/);
+    const y = fixes[0]!.changes.find((c) => c.path.endsWith(".y"))!;
+    expect(y.to as number).toBeLessThanOrEqual(400 - 42);
+  });
+
+  it("adds a pulse in the middle of a still stretch, keeping pulses already there", () => {
+    const still = issue({
+      kind: "still",
+      element: 1,
+      t: 4.3,
+      until: 6.8,
+      at: 5.55,
+    });
+    const first = planLayoutFixes(episode, check([still]));
+    expect(first.fixes[0]).toMatchObject({
+      action: "pulse",
+      changes: [
+        {
+          path: "scenes.0.compose.elements.1.pulse",
+          from: undefined,
+          to: { t: 5.55 },
+        },
+      ],
+    });
+    const pulsed = applyLayoutFixes(episode, first.fixes);
+    const again = planLayoutFixes(pulsed, check([{ ...still, at: 9 }]))
+      .fixes[0]!;
+    expect(again.changes[0]!.to).toEqual([{ t: 5.55 }, { t: 9 }]);
+    expect(layoutDiff(episode, first.fixes)).toContain('+ pulse: {"t":5.55}');
+    // the schema still takes it
+    expect(
+      episodeSchema.safeParse(applyFieldChanges(raw, first.fixes)).success,
+    ).toBe(true);
+  });
+
+  it("reports an empty frame and a still frame with no element as suggestions", () => {
+    const { fixes, skipped } = planLayoutFixes(
+      episode,
+      check([
+        issue({ kind: "empty", element: null, t: 0.75, until: 2 }),
+        issue({ kind: "still", element: null, t: 3, until: 6 }),
+      ]),
+    );
+    expect(fixes).toEqual([]);
+    expect(skipped.map((s) => s.why)).toEqual([
+      expect.stringMatching(/bring an element in earlier/),
+      expect.stringMatching(/add an element/),
+    ]);
+  });
+});

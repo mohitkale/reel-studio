@@ -354,12 +354,128 @@ function inspect(safe) {
   return issues;
 }
 
+// Runs in the page, for the review (M8.5): how many elements show, a signature
+// of everything that moves (so two equal signatures mean a still frame), and
+// text that sits on the caption band while a line is spoken.
+function observe(zone) {
+  const memo = new Map();
+  const vis = (el) => {
+    if (!el || el.nodeType !== 1) return 1;
+    if (memo.has(el)) return memo.get(el);
+    const cs = getComputedStyle(el);
+    const v =
+      cs.display === "none" || cs.visibility === "hidden"
+        ? 0
+        : parseFloat(cs.opacity) * vis(el.parentElement);
+    memo.set(el, v);
+    return v;
+  };
+  const stage = document.querySelector("[id$='-stage']") || document.body;
+  const wrappers = Array.from(stage.querySelectorAll("*")).filter((n) =>
+    /c-e\d+$/.test(n.id),
+  );
+  let visible = 0,
+    biggest = null,
+    biggestArea = 0;
+  const sig = [];
+  const over = [];
+  for (const w of wrappers) {
+    const index = +/c-e(\d+)$/.exec(w.id)[1];
+    if (vis(w) <= 0.1) continue;
+    let shown = false,
+      area = 0;
+    for (const n of w.querySelectorAll("*")) {
+      const r = n.getBoundingClientRect();
+      const a = r.width * r.height;
+      if (a < 100 || vis(n) <= 0.1) continue;
+      if (
+        r.right <= 0 ||
+        r.bottom <= 0 ||
+        r.left >= innerWidth ||
+        r.top >= innerHeight
+      )
+        continue;
+      shown = true;
+      area = Math.max(area, a);
+    }
+    if (!shown) continue;
+    visible += 1;
+    if (area > biggestArea) {
+      biggestArea = area;
+      biggest = index;
+    }
+    // what an element's update changes: inline styles, text, drawn paths
+    sig.push(w.getAttribute("style") || "");
+    for (const n of w.querySelectorAll("*")) {
+      const st = n.getAttribute("style");
+      if (st) sig.push(st);
+      if (
+        n.tagName === "path" ||
+        n.tagName === "line" ||
+        n.tagName === "circle"
+      )
+        sig.push(
+          (n.getAttribute("d") || "") +
+            (n.getAttribute("x2") || "") +
+            (n.getAttribute("r") || ""),
+        );
+      if (!n.firstElementChild && n.textContent) sig.push(n.textContent);
+    }
+    if (zone && !w.hasAttribute("data-overlay")) {
+      const walker = document.createTreeWalker(w, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        if (!t.textContent.trim() || vis(t.parentElement) <= 0.35) continue;
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        const r = range.getBoundingClientRect();
+        if (
+          r.width * r.height > 50 &&
+          r.bottom > zone.t &&
+          r.top < zone.b &&
+          r.right > zone.l &&
+          r.left < zone.r
+        ) {
+          const host = t.parentElement;
+          over.push({
+            element: index,
+            text: t.textContent.trim().replace(/\s+/g, " ").slice(0, 40),
+            rect: {
+              l: Math.round(r.left),
+              t: Math.round(r.top),
+              r: Math.round(r.right),
+              b: Math.round(r.bottom),
+            },
+            k:
+              host.offsetWidth > 0
+                ? +(
+                    host.getBoundingClientRect().width / host.offsetWidth
+                  ).toFixed(4)
+                : 1,
+          });
+          break;
+        }
+      }
+    }
+  }
+  return { visible, biggest, sig: sig.join("|"), over };
+}
+
+/**
+ * Where the captions sit in a 16:9 frame (src/series/project.ts #cap-wrap: one
+ * line, 92 px above the bottom). 9:16 and 1:1 keep text inside a safe area above
+ * them already.
+ */
+export const CAPTION_BAND = { l: 160, r: 1760, t: 930, b: 996 };
+
 /**
  * Check a built project. Returns each compose scene's issues (the first sample
  * time each was seen, and how often) and the element types that place
  * themselves (their x and y do nothing).
  * @param {string} projectDir
- * @param {{ only?: string[], launch?: object, onScene?: (id: string, issues: object[], file: string) => void }} [options]
+ * With `review`, also the review's heuristics (empty frame, nothing moving for
+ * more than 2 s, text over the captions); with `frames: n`, a JPEG of the frame
+ * at each of the first n issue moments of a scene.
+ * @param {{ only?: string[], launch?: object, review?: boolean, frames?: number, onScene?: (id: string, issues: object[], file: string) => void }} [options]
  */
 export async function checkSeriesProjectText(projectDir, options = {}) {
   const only = options.only ?? [];
@@ -457,6 +573,14 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       for (const [message, f] of found)
         if (f.seen < 2 && f.kind !== "overflow") found.delete(message);
       const issues = [...found.values()];
+      if (options.review)
+        issues.push(
+          ...(await reviewScene(
+            page,
+            s.id,
+            aspect === "16:9" ? CAPTION_BAND : null,
+          )),
+        );
       for (const e of errors)
         issues.push({
           kind: "page-error",
@@ -466,11 +590,138 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
           t: 0,
           seen: 1,
         });
-      out.scenes.push({ id: s.id, file: s.file, issues });
+      // a frame at each issue's moment (the first few), to look at
+      const frames = [];
+      if (options.frames)
+        for (const t of [...new Set(issues.map((i) => i.t))].slice(
+          0,
+          options.frames,
+        )) {
+          await page.evaluate(
+            (id, t) => {
+              window.__timelines[id].seek(t, false);
+            },
+            s.id,
+            t,
+          );
+          frames.push({
+            t,
+            jpeg: Buffer.from(
+              await page.screenshot({ type: "jpeg", quality: 70 }),
+            ).toString("base64"),
+          });
+        }
+      out.scenes.push({
+        id: s.id,
+        file: s.file,
+        issues,
+        ...(frames.length ? { frames } : {}),
+      });
       options.onScene?.(s.id, issues, s.file);
     }
   } finally {
     await browser.close();
   }
   return out;
+}
+
+/**
+ * The review's heuristics for one scene (M8.5), sampled every half second:
+ * nothing on screen for a second or more, nothing moving for more than 2 s,
+ * and text on the caption band while a line is spoken.
+ */
+async function reviewScene(page, id, zone) {
+  const { DUR, lines } = await page.evaluate((id) => {
+    const { DUR, sc, at, end } = window.KIT.scene(id);
+    return { DUR, lines: sc.lines.map((_, n) => [at(n), end(n)]) };
+  }, id);
+  const speaking = (t) => lines.some(([a, b]) => t >= a && t <= b);
+  const samples = [];
+  for (let t = 0.75; t < DUR - 0.35; t += 0.5) {
+    await page.evaluate(
+      (id, t) => {
+        window.__timelines[id].seek(t, false);
+      },
+      id,
+      t,
+    );
+    samples.push({ t: +t.toFixed(2), ...(await page.evaluate(observe, zone)) });
+  }
+  const issues = [];
+  const span = (from, to) => `${from.toFixed(1)}–${to.toFixed(1)} s`;
+  // runs of samples where a test holds: [first index, last index]
+  const runs = (test) => {
+    const out = [];
+    let start = null;
+    samples.forEach((x, i) => {
+      if (test(x, i)) {
+        if (start == null) start = i;
+      } else if (start != null) {
+        out.push([start, i - 1]);
+        start = null;
+      }
+    });
+    if (start != null) out.push([start, samples.length - 1]);
+    return out;
+  };
+  for (const [a, b] of runs((x) => x.visible === 0)) {
+    const from = samples[a].t,
+      to = samples[b].t;
+    if (to - from < 1) continue;
+    issues.push({
+      kind: "empty",
+      message: `empty frame: nothing on screen ${span(from, to)}`,
+      element: null,
+      other: null,
+      t: from,
+      until: to,
+      seen: b - a + 1,
+    });
+  }
+  // still: a sample whose signature equals the one before it
+  for (const [a, b] of runs(
+    (x, i) => i > 0 && x.visible > 0 && x.sig === samples[i - 1].sig,
+  )) {
+    const from = samples[a - 1].t,
+      to = samples[b].t;
+    if (to - from <= 2) continue;
+    const mid = samples[Math.floor((a - 1 + b) / 2)];
+    issues.push({
+      kind: "still",
+      message: `still frame: nothing moves ${span(from, to)}`,
+      element: mid.biggest,
+      other: null,
+      t: from,
+      until: to,
+      at: +((from + to) / 2).toFixed(2),
+      seen: b - a + 2,
+    });
+  }
+  const over = new Map();
+  for (const x of samples) {
+    if (!speaking(x.t)) continue;
+    for (const o of x.over) {
+      const key = `${o.element}|${o.text}`;
+      const f = over.get(key) ?? { ...o, t: x.t, seen: 0 };
+      f.seen += 1;
+      over.set(key, f);
+    }
+  }
+  for (const o of over.values())
+    if (o.seen >= 2)
+      issues.push({
+        kind: "over-captions",
+        message: `over captions: "${o.text}" sits where the captions show`,
+        element: o.element,
+        other: null,
+        text: o.rect,
+        box: o.rect,
+        k: o.k,
+        // up until its bottom clears the caption band
+        dx: 0,
+        dy: zone.t - 12 - o.rect.b,
+        t: o.t,
+        seen: o.seen,
+      });
+  return issues;
 }

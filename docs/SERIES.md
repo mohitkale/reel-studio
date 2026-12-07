@@ -148,7 +148,8 @@ making a video, and `--aspect 9:16` (or `1:1`) for a cut in another frame. Then:
 - `npm run series:text-check -- out/ep02` finds text that is outside its box or
   overlapping (`--json` for each issue's element index and rectangles).
 - `npm run series:fix -- <episode.json>` fixes what it finds (see
-  [Fixing layout](#fixing-layout)).
+  [Fixing layout](#fixing-layout)); `--review` also looks for empty and still
+  frames and text over the captions ([Reviewing an episode](#reviewing-an-episode)).
 - `npx hyperframes preview out/ep02` lets you scrub the episode in a browser.
 
 For a faster loop without the voice, `npm run series:draft -- <episode.json>
@@ -1320,3 +1321,25 @@ writes the file with `--apply`. Only `x`, `y`, `w`, `size` and `scale` change (a
 `moves` that glide to an x or y move with them). Elements a recipe lays out are not
 changed (explode the recipe first), nor elements that place their own parts (a
 diagram's boxes); the result lists them with the reason.
+
+### Reviewing an episode
+
+The review adds what a viewer notices to the text check: **Motion and captions** in
+the Fix layout panel, **Review** on a written scene in the Plan tab (it opens by
+itself after a scene's visuals are applied), `review_series_episode` over MCP (also
+`plan_series_episode` with `review: true`), `POST /api/series-episodes/[id]/review`
+and `npm run series:fix -- <episode.json> --review`. It steps through each scene of
+the draft every half second and reports:
+
+| The review finds                                                   | The fix                                                              |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| an empty frame: nothing on screen for a second or more             | none: a suggestion to bring an element in earlier or add one         |
+| a still frame: nothing moves for more than 2 s                     | a `pulse` on the biggest element, in the middle of the still stretch |
+| text over the captions (16:9: the caption band) while a line plays | move it up, clear of the band                                        |
+| everything the text check finds                                    | as in [Fixing layout](#fixing-layout)                                |
+
+Each issue comes with its element's JSON path, and the review returns a frame at the
+first issue of each scene (`frames`, 0 to 4 per scene; `--frames <dir>` on the CLI
+writes them as JPEGs) so an assistant can look before it changes anything. Fixes are
+a diff as above; nothing is saved without `apply` (the Plan tab's **Save these
+changes**).

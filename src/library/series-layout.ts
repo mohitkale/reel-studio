@@ -1,5 +1,6 @@
 /**
- * Auto-fix layout (M8.1), the loop the CLI, the REST route and MCP share:
+ * Auto-fix layout (M8.1) and the review (M8.5), the loop the CLI, the REST
+ * routes and MCP share:
  * build a draft project (word-count timing, nothing voiced), run the text check,
  * plan fixes, apply them to a copy and check again, up to three rounds. Returns
  * the fixes as field changes and a diff to show before saving; nothing is saved
@@ -20,6 +21,7 @@ import {
 import {
   applyFieldChanges,
   applyLayoutFixes,
+  expandedSources,
   layoutDiff,
   planLayoutFixes,
   type LayoutFix,
@@ -33,7 +35,19 @@ import { checkSeriesProjectText } from "@/series/text-check.mjs";
 
 export interface SceneIssues {
   scene: string;
-  issues: Array<Pick<TextIssue, "kind" | "message" | "element" | "t">>;
+  issues: Array<
+    Pick<TextIssue, "kind" | "message" | "element" | "t"> & {
+      /** The element's JSON path, when it is a plain element (not a recipe part). */
+      path?: string;
+    }
+  >;
+}
+
+/** A frame of a scene at an issue's moment (JPEG, base64), from the review. */
+export interface ReviewFrame {
+  scene: string;
+  t: number;
+  jpeg: string;
 }
 
 export interface SeriesLayoutResult {
@@ -48,20 +62,37 @@ export interface SeriesLayoutResult {
   /** The fixed episode (the input with `fixes` made). */
   episode: SeriesEpisode;
   diff: string;
+  /** With `frames`: the frames at the first issues of each scene, before any fix. */
+  frames?: ReviewFrame[];
 }
 
-const brief = (check: TextCheckResult): SceneIssues[] =>
+const brief = (
+  check: TextCheckResult,
+  episode: SeriesEpisode,
+  aspect: SeriesAspect,
+): SceneIssues[] =>
   check.scenes
     .filter((s) => s.issues.length)
-    .map((s) => ({
-      scene: s.id,
-      issues: s.issues.map(({ kind, message, element, t }) => ({
-        kind,
-        message,
-        element,
-        t,
-      })),
-    }));
+    .map((s) => {
+      const index = episode.scenes.findIndex((x) => x.id === s.id);
+      const sources =
+        index >= 0 ? expandedSources(episode.scenes[index]!, aspect) : [];
+      return {
+        scene: s.id,
+        issues: s.issues.map(({ kind, message, element, t }) => {
+          const j = element == null ? null : sources[element];
+          return {
+            kind,
+            message,
+            element,
+            t,
+            ...(j != null
+              ? { path: `scenes.${index}.compose.elements.${j}` }
+              : {}),
+          };
+        }),
+      };
+    });
 
 /** Build a draft project of the episode in a temp folder and run the text check on it. */
 export async function checkEpisodeText(input: {
@@ -69,6 +100,10 @@ export async function checkEpisodeText(input: {
   episodeDir: string;
   scenes?: string[];
   aspect?: SeriesAspect;
+  /** Also the review's heuristics (empty frame, still frame, text over captions). */
+  review?: boolean;
+  /** A JPEG of up to this many issue moments per scene. */
+  frames?: number;
 }): Promise<TextCheckResult> {
   const dir = mkdtempSync(path.join(os.tmpdir(), "reel-text-check-"));
   try {
@@ -81,6 +116,8 @@ export async function checkEpisodeText(input: {
     });
     return (await checkSeriesProjectText(dir, {
       only: input.scenes ?? [],
+      ...(input.review ? { review: true } : {}),
+      ...(input.frames ? { frames: input.frames } : {}),
       launch: process.env.REEL_VERIFY_CHROME
         ? { executablePath: process.env.REEL_VERIFY_CHROME }
         : {},
@@ -96,11 +133,17 @@ export async function fixSeriesLayout(input: {
   scenes?: string[];
   aspect?: SeriesAspect;
   maxRounds?: number;
+  review?: boolean;
+  frames?: number;
 }): Promise<SeriesLayoutResult> {
   const aspect = input.aspect ?? input.episode.episode.aspect ?? "16:9";
   let episode = input.episode;
-  let check = await checkEpisodeText({ ...input, aspect });
-  const before = brief(check);
+  const first = await checkEpisodeText({ ...input, aspect });
+  let check: TextCheckResult = first;
+  const before = brief(check, input.episode, aspect);
+  const frames: ReviewFrame[] = first.scenes.flatMap((s, i) =>
+    (s.frames ?? []).map((f) => ({ scene: check.scenes[i]!.id, ...f })),
+  );
   const fixes: LayoutFix[] = [];
   let skipped: LayoutSkip[] = [];
   let rounds = 0;
@@ -118,6 +161,7 @@ export async function fixSeriesLayout(input: {
       episodeDir: input.episodeDir,
       scenes: touched,
       aspect,
+      ...(input.review ? { review: true } : {}),
     });
     check = {
       ...check,
@@ -148,10 +192,13 @@ export async function fixSeriesLayout(input: {
     before,
     fixes,
     skipped,
-    after: brief(check).sort((a, b) => order(a.scene) - order(b.scene)),
+    after: brief(check, episode, aspect).sort(
+      (a, b) => order(a.scene) - order(b.scene),
+    ),
     rounds,
     episode,
     diff: layoutDiff(input.episode, [...merged.values()]),
+    ...(frames.length ? { frames } : {}),
   };
 }
 
@@ -173,6 +220,8 @@ export async function fixSavedSeriesLayout(
     scenes?: string[];
     aspect?: SeriesAspect;
     apply?: boolean;
+    review?: boolean;
+    frames?: number;
   } = {},
 ): Promise<SeriesLayoutView> {
   const raw = input.episode ?? (await getSeriesEpisode(id)).json;
@@ -190,10 +239,37 @@ export async function fixSavedSeriesLayout(
     episodeDir: seriesEpisodeDir(id),
     ...(input.scenes?.length ? { scenes: input.scenes } : {}),
     ...(input.aspect ? { aspect: input.aspect } : {}),
+    ...(input.review ? { review: true } : {}),
+    ...(input.frames ? { frames: input.frames } : {}),
   });
   void _fixed;
   const json = applyFieldChanges(raw, result.fixes);
   const applied = Boolean(input.apply && result.fixes.length);
   if (applied) await updateSeriesEpisode(id, { episode: json });
   return { ...result, json, applied };
+}
+
+/**
+ * The review (M8.5): the text check plus its heuristics (nothing on screen for
+ * a second, nothing moving for more than 2 s, text over the captions) on a
+ * draft build, with a frame at the first issues of each scene and the fixes
+ * it can make (moves off the captions, a pulse in a still stretch, the layout
+ * fixes). Saved only with `apply`.
+ */
+export function reviewSavedSeriesEpisode(
+  id: string,
+  input: {
+    episode?: unknown;
+    scenes?: string[];
+    aspect?: SeriesAspect;
+    apply?: boolean;
+    /** Frames per scene (0 for none); default 1. */
+    frames?: number;
+  } = {},
+): Promise<SeriesLayoutView> {
+  return fixSavedSeriesLayout(id, {
+    ...input,
+    review: true,
+    frames: input.frames ?? 1,
+  });
 }

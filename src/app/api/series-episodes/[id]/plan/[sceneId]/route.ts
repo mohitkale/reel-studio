@@ -7,6 +7,7 @@ import {
   parseClientInput,
   readRequestJson,
 } from "@/server/api-helpers";
+import { reviewSavedSeriesEpisode } from "@/library/series-layout";
 import { applySeriesScene, seriesScenePrompt } from "@/library/series-planner";
 
 export const runtime = "nodejs";
@@ -25,16 +26,28 @@ export async function GET(req: Request, context: Context) {
   }
 }
 
-/** POST /api/series-episodes/[id]/plan/[sceneId] { reply }: apply that scene's visuals. */
+/**
+ * POST /api/series-episodes/[id]/plan/[sceneId] { reply, review? }: apply that
+ * scene's visuals. With review=true, a saved scene is then reviewed (M8.5) and
+ * the result carries `review`: its issues, frames and suggested fixes (not saved).
+ */
 export async function POST(req: Request, context: Context) {
   try {
     authorize(req);
     const { id, sceneId } = await context.params;
-    const { reply } = parseClientInput(
-      z.object({ reply: z.string().min(1).max(400_000) }),
+    const { reply, review } = parseClientInput(
+      z.object({
+        reply: z.string().min(1).max(400_000),
+        review: z.boolean().optional(),
+      }),
       await readRequestJson(req),
     );
-    return NextResponse.json(await applySeriesScene(id, sceneId, reply));
+    const result = await applySeriesScene(id, sceneId, reply);
+    if (!review || !result.ok) return NextResponse.json(result);
+    return NextResponse.json({
+      ...result,
+      review: await reviewSavedSeriesEpisode(id, { scenes: [sceneId] }),
+    });
   } catch (error) {
     return errorResponse(error);
   }

@@ -688,3 +688,19 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   card row): 3 issues to 0 in one round in 16:9; the same scene in 9:16 with a big stat: 10 to
   0 in two rounds; frames checked by contact sheet. Skipped, with the reason: elements a recipe
   lays out and types that place their own parts. Parity OK (105 MCP tools).
+- 2026-12-07, M8.5 automatic review loop: the text check's `review` option steps each scene
+  every 0.5 s and adds three heuristics: an empty frame (nothing on screen for 1 s or more),
+  a still frame (no style, text or path changes for more than 2 s, with the biggest element
+  in the middle) and text on the 16:9 caption band while a line plays; `frames: n` adds a
+  JPEG at each scene's first issues. The fixer moves text up off the captions, adds a `pulse`
+  (appended to any already there) in the middle of a still stretch, and lists an empty frame
+  as a suggestion. Issues carry their element's JSON path. `reviewSavedSeriesEpisode`; REST
+  `POST /api/series-episodes/[id]/review`; MCP `review_series_episode` (frames as images;
+  also M10.4) and `plan_series_episode review: true`, which reviews a scene after its visuals
+  are applied (`POST .../plan/[sceneId] { review }`); Plan tab: the review opens after a scene
+  is applied (**Review** on any written scene, **Save these changes**); editor: **Motion and
+  captions** in the Fix layout panel; CLI `series:fix --review --frames <dir>`. Test scene: 4
+  issues (with a 4.3–6.8 s still stretch) to 0 in one round, the pulse checked in draft frames
+  at 5.6 and 6.2 s; in the app a planned episode's s05 with text at y 920: one over-captions
+  issue, saved as y 863 from the Plan tab, no console errors. Pilot reviewed clean in 3.4 s.
+  Parity OK (106 MCP tools, 249 REST handlers).

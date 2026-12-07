@@ -3,12 +3,14 @@
  * Check the text of a built series project's compose scenes, frame by frame
  * (src/series/text-check.mjs says what it looks for).
  *
- *   node scripts/series-text-check.mjs <projectDir> [sceneId ...] [--json]
+ *   node scripts/series-text-check.mjs <projectDir> [sceneId ...] [--json] [--review]
  * A 9:16 or 1:1 project (index.html says so) is checked in its own frame, and
  * text must also stay inside that frame's safe area (above the captions, clear
  * of the platform's buttons).
  * Only issues seen at two or more sample times are reported (a crossfade is brief).
  * --json prints the structured result (element indexes, rectangles) instead.
+ * --review adds the review's checks (M8.5): an empty frame, nothing moving for
+ * more than 2 s, text over the captions.
  * Exits 1 when it finds an issue. Build the project first (series-render --build-only).
  * To fix what it finds: npm run series:fix -- <episode.json>
  */
@@ -16,15 +18,17 @@ import { checkSeriesProjectText } from "../src/series/text-check.mjs";
 
 const args = process.argv.slice(2);
 const json = args.includes("--json");
-const [projectDir, ...only] = args.filter((a) => a !== "--json");
+const review = args.includes("--review");
+const [projectDir, ...only] = args.filter((a) => !a.startsWith("--"));
 if (!projectDir) {
   console.error(
-    "Usage: node scripts/series-text-check.mjs <projectDir> [sceneId ...] [--json]",
+    "Usage: node scripts/series-text-check.mjs <projectDir> [sceneId ...] [--json] [--review]",
   );
   process.exit(2);
 }
 const result = await checkSeriesProjectText(projectDir, {
   only,
+  review,
   onScene: json
     ? undefined
     : (id, issues, file) => {

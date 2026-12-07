@@ -6,6 +6,7 @@ import {
   ClipboardCopy,
   Circle,
   Loader2,
+  ScanEye,
   Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ import {
   useSeriesPlan,
   type SeriesPlanResult,
 } from "@/hooks/series-episodes";
+import { LayoutPanel } from "@/components/series/layout-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -140,6 +142,8 @@ export function PlanTab({
   const { data, isLoading, error } = useSeriesPlan(episodeId, true);
   const apply = useApplySeriesPlan(episodeId);
   const [open, setOpen] = React.useState<string | null>(null);
+  // the scene under review (M8.5): opened after its visuals are applied
+  const [reviewing, setReviewing] = React.useState<string | null>(null);
   if (isLoading)
     return <p className="text-muted-foreground text-sm">Loading the plan…</p>;
   if (error || !data)
@@ -264,6 +268,17 @@ export function PlanTab({
                         <ClipboardCopy />
                         Copy prompt
                       </Button>
+                      {s.status === "written" && reviewing !== s.id && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={dirty}
+                          onClick={() => setReviewing(s.id)}
+                        >
+                          <ScanEye />
+                          Review
+                        </Button>
+                      )}
                       {open !== s.id && (
                         <Button
                           size="sm"
@@ -283,8 +298,21 @@ export function PlanTab({
                       onApply={async (reply) => {
                         const r = await run(reply, s.id);
                         if (r.ok && !r.warnings.length) setOpen(null);
+                        if (r.ok) setReviewing(s.id);
                         return r;
                       }}
+                    />
+                  )}
+                  {reviewing === s.id && (
+                    <LayoutPanel
+                      key={s.id}
+                      episodeId={episodeId}
+                      scenes={[s.id]}
+                      review
+                      autoRun
+                      saveOnUse
+                      onUse={onApplied}
+                      onClose={() => setReviewing(null)}
                     />
                   )}
                 </li>
