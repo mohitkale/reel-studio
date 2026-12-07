@@ -715,3 +715,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   requests touching `src/series/`, the examples or the baseline, with a manual `update` run
   that uploads a Linux baseline. Not run in CI yet (nothing is pushed); the baseline was made
   on Windows, so the first Linux run may need that update.
+- 2026-12-07, M8 closed (M8.1 to M8.6; M10.4 came with M8.5): all 25 pre-M8 example projects
+  build identical to the pre-M8 base (`fab3e17`), 823 files, compared with CRs stripped. All 25
+  examples pass `series:check` (4 with the warnings M8.6 pinned). Unit suite: 1824 passed, 1
+  skipped (a first run under load from the byte comparison had 3 failures in 2 files; the
+  rerun was clean). Integration suite: 355 passed, and the 3 failures are the known ones on
+  this host (2 symlink EPERM, 1 FFmpeg cancellation). `npm run test:parity` OK (106 MCP tools,
+  249 REST handlers); `security:scan` clean. `series:visual` clean on all 20 demos. A real draft
+  render of `glimpse-elements-demo` (16:9, 44.3 s, 117 s, H.264 and AAC) gave a contact sheet
+  with every scene drawn.
