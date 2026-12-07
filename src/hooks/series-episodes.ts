@@ -259,3 +259,21 @@ export function useSeriesFormats() {
       ),
   });
 }
+
+export type { SeriesLayoutView } from "@/library/series-layout";
+import type { SeriesLayoutView } from "@/library/series-layout";
+
+/** Auto-fix layout (M8.1): the text check on a draft, its fixes as a diff; saves only with apply. */
+export function useFixSeriesLayout(id: string) {
+  return useMutation({
+    mutationFn: (input: {
+      episode?: unknown;
+      scenes?: string[];
+      apply?: boolean;
+    }) =>
+      apiPost<{ layout: SeriesLayoutView }>(
+        `/api/series-episodes/${id}/layout`,
+        input,
+      ).then((r) => r.layout),
+  });
+}

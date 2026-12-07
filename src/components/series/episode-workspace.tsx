@@ -56,6 +56,7 @@ import {
 import { explodeRecipes } from "@/series/compose/recipes";
 import { SKIT_SETS, STICK_SETS, TRANSITIONS } from "@/series/compose/schema";
 import { KokoroVoiceField } from "@/components/series/voice-picker";
+import { LayoutPanel } from "@/components/series/layout-panel";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
   CastTab,
@@ -1692,6 +1693,7 @@ export function EpisodeWorkspace({
   const [name, setName] = React.useState(episode.name);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
   const [previewing, setPreviewing] = React.useState(false);
+  const [fixing, setFixing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
   const castLibrary = useSeriesCast();
   const saveCastMember = useSaveSeriesCastMember();
@@ -1763,6 +1765,14 @@ export function EpisodeWorkspace({
             <MonitorPlay />
             Preview
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => setFixing((v) => !v)}
+            aria-pressed={fixing}
+          >
+            <Wand2 />
+            Fix layout
+          </Button>
           <Button onClick={saveNow} disabled={!dirty || save.isPending}>
             {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
             Save
@@ -1775,6 +1785,20 @@ export function EpisodeWorkspace({
           episodeId={episode.id}
           draft={draft}
           onClose={() => setPreviewing(false)}
+        />
+      )}
+
+      {fixing && (
+        <LayoutPanel
+          episodeId={episode.id}
+          draft={draft}
+          onUse={(json) => {
+            setDraftRaw(clone(json));
+            toast.success(
+              "Layout changes are in the draft: preview, then save",
+            );
+          }}
+          onClose={() => setFixing(false)}
         />
       )}
 

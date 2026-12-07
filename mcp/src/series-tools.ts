@@ -189,7 +189,7 @@ export const SERIES_INSTRUCTIONS =
   "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
-  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background. " +
+  "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode.';
 
@@ -601,6 +601,54 @@ export function registerSeriesTools(server: McpServer): void {
           })),
         ],
       };
+    }),
+  );
+
+  server.registerTool(
+    "fix_series_layout",
+    {
+      description:
+        "Auto-fix a series episode's layout (M8.1): builds a draft (no voice), runs the text check (text wider than its box, cut off, outside a 9:16 or 1:1 safe area, across a dashed frame, half on another element's box, on other text) and returns fixes as a diff of the episode JSON: widen (w), shrink (size, scale) or move (x, y; a move above a bigger element says so), checked again after each round (up to three). Returns the issues before and after, the fixes with their JSON paths, what it could not fix and why (elements a recipe lays out: explode the recipe first). Nothing is saved unless apply=true. episode: check a draft instead of the saved JSON; scenes: only these.",
+      inputSchema: {
+        id: episodeId,
+        episode: z.unknown().optional(),
+        scenes: z
+          .array(z.string().regex(/^s\d{2}$/))
+          .max(99)
+          .optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
+        apply: z.boolean().optional(),
+      },
+    },
+    guard(async ({ id, episode, scenes, aspect, apply }) => {
+      const { layout } = await apiPost<{
+        layout: {
+          before: unknown[];
+          after: unknown[];
+          fixes: unknown[];
+          skipped: unknown[];
+          rounds: number;
+          diff: string;
+          applied: boolean;
+        };
+      }>(`/api/series-episodes/${encode(id)}/layout`, {
+        ...(episode !== undefined ? { episode } : {}),
+        ...(scenes ? { scenes } : {}),
+        ...(aspect ? { aspect } : {}),
+        ...(apply ? { apply } : {}),
+      });
+      return json({
+        applied: layout.applied,
+        rounds: layout.rounds,
+        diff: layout.diff,
+        fixes: layout.fixes,
+        skipped: layout.skipped,
+        issuesBefore: layout.before,
+        issuesAfter: layout.after,
+        next: layout.applied
+          ? "Saved. Check it with preview_series_episode."
+          : "Nothing saved: call again with apply=true to save these changes.",
+      });
     }),
   );
 

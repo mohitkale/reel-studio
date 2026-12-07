@@ -24,7 +24,8 @@ import { SERIES_FRAMES, isSeriesAspect } from "../src/series/aspect";
 import { draftSceneTiming, previewFrameTimes } from "../src/series/preview";
 import { writeSeriesProject } from "../src/series/project";
 import { scenePreviewPage } from "../src/series/preview";
-import { episodeSchema, type SeriesTimeline } from "../src/series/schema";
+import { draftTimeline } from "../src/series/draft";
+import { episodeSchema } from "../src/series/schema";
 
 const args = process.argv.slice(2);
 const value = (flag: string) => {
@@ -52,22 +53,7 @@ const frame = SERIES_FRAMES[aspect];
 const dir = path.resolve(projectDir);
 
 // the draft timeline: each scene's draft timing, one after another
-let t = 0;
-const timeline: SeriesTimeline = { total: 0, scenes: [] };
-for (const scene of episode.scenes) {
-  const d = draftSceneTiming(scene);
-  timeline.scenes.push({
-    ...d,
-    start: +t.toFixed(3),
-    lines: d.lines.map((l) => ({
-      ...l,
-      start: +(l.start + t).toFixed(3),
-      end: +(l.end + t).toFixed(3),
-    })),
-  });
-  t += d.dur;
-}
-timeline.total = +t.toFixed(3);
+const timeline = draftTimeline(episode);
 rmSync(dir, { recursive: true, force: true });
 writeSeriesProject({
   episode,

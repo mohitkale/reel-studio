@@ -48,6 +48,7 @@ npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4 --qu
 npm run series:render -- examples/series/glimpse-s1e03.json -o out/ep03-check.mp4 --quality check
 npm run series:render -- examples/series/glimpse-s1e02.json --project out/ep02 --build-only
 npm run series:text-check -- out/ep02
+npm run series:fix -- examples/series/glimpse-s1e03.json   # add --apply to write the fixes
 npm run series:check -- examples/series/glimpse-s1e03.json
 ```
 

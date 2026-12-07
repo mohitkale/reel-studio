@@ -63,6 +63,7 @@
     "series:text-check": "node scripts/series-text-check.mjs",
     "series:check": "node --import tsx scripts/series-check.ts",
     "series:draft": "node --import tsx scripts/series-draft.ts",
+    "series:fix": "node --import tsx scripts/series-fix.ts",
     "series:thumbs": "node --import tsx scripts/series-thumbs.ts",
     "test:copy-fit": "node --import tsx scripts/verify-copy-fit.mjs",
     "niches:variety": "tsx scripts/niche-variety.ts",

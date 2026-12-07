@@ -392,8 +392,11 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 
 ### M8: Resilience and quality
 
-- [ ] **M8.1 Auto-fix layout** (M): the text check suggests and can apply fixes (shrink,
+- [x] **M8.1 Auto-fix layout** (M): the text check suggests and can apply fixes (shrink,
       nudge, wrap, move a card above a diagram), shown as a diff before saving.
+      (2026-12-07: `src/series/layout-fix.ts`; editor **Fix layout**, `fix_series_layout`,
+      `POST .../layout`, `npm run series:fix`; test scene 3 issues to 0 in 16:9 and 10 to 0
+      in 9:16. "Wrap" is a wider box: text boxes here are one line.)
 - [x] **M8.2 Element error placeholders in preview** (S): a failing element draws a labelled
       box in the preview (renders still fail loudly), so one bad field does not blank a
       scene. (2026-12-05: `compose/guard.js`, loaded by preview pages only; the player lists

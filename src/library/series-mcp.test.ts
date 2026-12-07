@@ -80,10 +80,11 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers nine short series tools", () => {
+it("registers ten short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
+    "fix_series_layout",
     "get_series_episode",
     "list_series_formats",
     "plan_series_episode",
@@ -473,4 +474,39 @@ it("lists, saves and deletes cast library characters, and plans with them", asyn
     outline: "A skit",
     castFrom: ["ana"],
   });
+});
+
+it("fix_series_layout returns the diff and saves only with apply", async () => {
+  const layout = {
+    before: [{ scene: "s01", issues: [{ kind: "overflow" }] }],
+    after: [],
+    fixes: [{ path: "scenes.0.compose.elements.0", action: "widen" }],
+    skipped: [],
+    rounds: 1,
+    diff: "s01 title (scenes.0.compose.elements.0): widen",
+    applied: false,
+    json: { scenes: [] },
+  };
+  mocks.post.mockResolvedValueOnce({ layout });
+  const dry = await call("fix_series_layout", {
+    id: "ep_abcdefghij",
+    scenes: ["s01"],
+  });
+  expect(mocks.post).toHaveBeenCalledWith(
+    "/api/series-episodes/ep_abcdefghij/layout",
+    { scenes: ["s01"] },
+  );
+  expect(dry.data).toMatchObject({ applied: false, diff: layout.diff });
+  expect(dry.data.next).toMatch(/apply=true/);
+  expect(dry.data).not.toHaveProperty("json");
+  mocks.post.mockResolvedValueOnce({ layout: { ...layout, applied: true } });
+  const saved = await call("fix_series_layout", {
+    id: "ep_abcdefghij",
+    apply: true,
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/layout",
+    { apply: true },
+  );
+  expect(saved.data.applied).toBe(true);
 });

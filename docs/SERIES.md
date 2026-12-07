@@ -146,7 +146,9 @@ Add `--build-only --project out/ep02` to voice and build the scenes without
 making a video, and `--aspect 9:16` (or `1:1`) for a cut in another frame. Then:
 
 - `npm run series:text-check -- out/ep02` finds text that is outside its box or
-  overlapping.
+  overlapping (`--json` for each issue's element index and rectangles).
+- `npm run series:fix -- <episode.json>` fixes what it finds (see
+  [Fixing layout](#fixing-layout)).
 - `npx hyperframes preview out/ep02` lets you scrub the episode in a browser.
 
 For a faster loop without the voice, `npm run series:draft -- <episode.json>
@@ -1295,4 +1297,26 @@ in the browser. The editor's **Preview** does not: an element that throws draws 
 red dashed box with its type, index and error in its place, the rest of the scene
 plays, and the player lists the failure above the picture (the whole scene is
 boxed when the failure is outside an element). To catch text that runs outside its box or overlaps other text,
-build the project and run `npm run series:text-check`.
+build the project and run `npm run series:text-check`, or let the fixer do both.
+
+### Fixing layout
+
+**Fix layout** in the editor, `fix_series_layout` over MCP, `POST
+/api/series-episodes/[id]/layout` and `npm run series:fix -- <episode.json>` build a
+draft of the episode (no voice), run the text check and turn what it finds into changes
+to the JSON:
+
+| The check finds                                   | The fix                                                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| text wider than its box                           | widen the element (`w`) if the wider box still fits the frame, else shrink `size` (or `scale`)  |
+| text cut off by its own box                       | the same                                                                                        |
+| text cut off by the stage, outside the safe area  | move it back inside (`x`, `y`); make it smaller first when it is bigger than the room           |
+| text on other text, half on a box, across a frame | move it clear by the shortest move that stays in frame and lands on nothing else ("move above") |
+
+The fixes are checked again (up to three rounds) and shown as a diff, field by field,
+before anything changes: in the editor **Use these changes** puts them into the draft
+(preview, then save); over MCP and the REST route `apply: true` saves them; the CLI
+writes the file with `--apply`. Only `x`, `y`, `w`, `size` and `scale` change (and
+`moves` that glide to an x or y move with them). Elements a recipe lays out are not
+changed (explode the recipe first), nor elements that place their own parts (a
+diagram's boxes); the result lists them with the reason.

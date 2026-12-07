@@ -673,3 +673,18 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   elements with `stat` forced to throw: one box, title and list still play, no page error;
   the same page unbroken has no box. Text check clean. No MCP part: MCP has no preview, and
   its render still stops on the error.
+- 2026-12-07, M8.1 auto-fix layout: the text check is a module (`src/series/text-check.mjs`,
+  the CLI is a wrapper with the same output plus `--json`) whose issues name the compose
+  element, its rectangle, the element it runs into and the frame scale. `src/series/layout-fix.ts`
+  turns them into field changes: widen `w` when the wider box fits the frame, else shrink
+  `size` or `scale`; move text off other text, boxes and dashed frames by the shortest move that
+  stays in frame and lands on nothing else (reported as "move above" over a bigger element);
+  move or shrink back into a 9:16 or 1:1 safe area. `src/library/series-layout.ts` builds a
+  draft, checks, fixes and checks again (up to three rounds) and returns a diff. Editor:
+  **Fix layout** shows the diff and **Use these changes** puts it into the draft (checked in
+  the app: 3 fixes shown in 9 s, re-check clean, no console errors). REST `POST
+/api/series-episodes/[id]/layout` (`apply` saves), MCP `fix_series_layout`, CLI
+  `npm run series:fix`. Test scene (a too-wide title, two overlapping kickers, a caption on a
+  card row): 3 issues to 0 in one round in 16:9; the same scene in 9:16 with a big stat: 10 to
+  0 in two rounds; frames checked by contact sheet. Skipped, with the reason: elements a recipe
+  lays out and types that place their own parts. Parity OK (105 MCP tools).
