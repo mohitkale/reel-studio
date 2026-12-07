@@ -704,3 +704,14 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   at 5.6 and 6.2 s; in the app a planned episode's s05 with text at y 920: one over-captions
   issue, saved as y 863 from the Plan tab, no console errors. Pilot reviewed clean in 3.4 s.
   Parity OK (106 MCP tools, 249 REST handlers).
+- 2026-12-07, M8.4 visual regression: `npm run series:visual` builds the 20 demo episodes as
+  drafts and shoots each scene at up to three line middles (288 frames at an eighth of the
+  frame), compared tile by tile with the sheets in `tests/visual/series` (1.4 MB) by
+  `src/series/visual-diff.ts`: a tile fails when over 1 % of its pixels move by more than 48.
+  Page errors and elements boxed by the preview guard fail too; failing tiles are written as
+  baseline | now | changed pixels. A clean run passes (292 s); a title `line-height` of 1.25
+  instead of 0.95 fails 25 frames in `glimpse-elements-demo` and `recipes-demo`, with the
+  diff pictures showing the moved heading. CI: `.github/workflows/series-visual.yml` on pull
+  requests touching `src/series/`, the examples or the baseline, with a manual `update` run
+  that uploads a Linux baseline. Not run in CI yet (nothing is pushed); the baseline was made
+  on Windows, so the first Linux run may need that update.

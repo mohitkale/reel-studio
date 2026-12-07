@@ -1322,6 +1322,26 @@ writes the file with `--apply`. Only `x`, `y`, `w`, `size` and `scale` change (a
 changed (explode the recipe first), nor elements that place their own parts (a
 diagram's boxes); the result lists them with the reason.
 
+### Visual regression
+
+`npm run series:visual` builds every demo episode (`examples/series/*demo*.json`) as
+a draft, shoots each scene at fixed moments (the middles of up to three of its lines,
+at an eighth of the frame) and compares them with the contact sheets in
+`tests/visual/series/`, tile by tile. The diff is tolerant: a tile fails only when
+more than 1 % of its pixels change by more than 48 in a channel (`--ratio`, `--delta`),
+so JPEG noise and antialiasing pass, while an element that moved, changed colour or
+vanished fails. A page that throws, or an element the preview's guard boxes, fails
+too. Failing tiles go to `.artifacts/series-visual/` as baseline | now | changed
+pixels.
+
+- The whole set takes about five minutes; `--only glimpse-elements-demo,recipes-demo`
+  checks a few.
+- When a change is meant (a new look, a new scene in a demo), look at the diffs, then
+  `npm run series:visual -- --update` and commit the sheets with the change.
+- CI runs it on pull requests that touch `src/series/`, the examples or the baseline
+  (`.github/workflows/series-visual.yml`); started by hand with `update` it writes a
+  baseline from the Linux runner as an artifact.
+
 ### Reviewing an episode
 
 The review adds what a viewer notices to the text check: **Motion and captions** in

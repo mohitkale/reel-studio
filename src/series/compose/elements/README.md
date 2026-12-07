@@ -28,3 +28,6 @@ Rules:
   their own; `elements-source.test.ts` checks the assembled script instead.
 - Every existing project must stay byte-identical: moving code between parts changes
   nothing as long as the order of the code does not change.
+- A change to how an element looks is checked by frames, not strings:
+  `npm run series:visual -- --only glimpse-elements-demo` compares the demo episodes'
+  frames with `tests/visual/series` (see [docs/SERIES.md](../../../../docs/SERIES.md#visual-regression)).

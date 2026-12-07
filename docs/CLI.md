@@ -51,6 +51,7 @@ npm run series:text-check -- out/ep02
 npm run series:fix -- examples/series/glimpse-s1e03.json   # add --apply to write the fixes
 npm run series:fix -- examples/series/glimpse-s1e03.json --review --frames out/review   # also empty or still frames, text over captions
 npm run series:check -- examples/series/glimpse-s1e03.json
+npm run series:visual -- --only glimpse-elements-demo   # demo frames against tests/visual/series; --update after a meant change
 ```
 
 `--build-only` voices the narration and writes the scenes, without making a video. Besides the
