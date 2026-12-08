@@ -15,6 +15,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import { extractJson } from "@/lib/paste-storyboard";
+import type { SeriesAspect } from "@/series/aspect";
 import { ProviderError } from "@/providers/voice/types";
 import { parseSeriesOutline } from "@/series/outline";
 import {
@@ -60,6 +61,8 @@ const planSchema = z.object({
   from: z.string(),
   /** A cast that replaces the base episode's (a new stickman series). */
   cast: z.array(castMemberSchema).min(1).max(6).optional(),
+  /** A frame that replaces the base episode's (M9.1). */
+  aspect: z.enum(["16:9", "9:16", "1:1"]).optional(),
   createdAt: z.string(),
   step: z.enum(["script", "visuals", "done"]),
   scenes: z
@@ -124,8 +127,11 @@ async function writePlan(id: string, plan: Plan): Promise<void> {
 }
 
 /** The episode a plan continues from, with the plan's own cast when it has one. */
-async function planBase(plan: Pick<Plan, "from" | "cast">) {
-  const base = await loadBase(plan.from);
+async function planBase(plan: Pick<Plan, "from" | "cast" | "aspect">) {
+  const loaded = await loadBase(plan.from);
+  const base = plan.aspect
+    ? { ...loaded, episode: { ...loaded.episode, aspect: plan.aspect } }
+    : loaded;
   return plan.cast
     ? { ...base, series: "stickman" as const, cast: plan.cast }
     : base;
@@ -197,6 +203,8 @@ export async function startSeriesPlan(input: {
   name?: string;
   /** Characters for a stickman episode; they replace the base episode's cast. */
   cast?: CastMember[];
+  /** The frame, when not the base episode's. */
+  aspect?: SeriesAspect;
 }): Promise<{
   episode: SeriesEpisodeDetail;
   plan: SeriesPlanView;
@@ -209,7 +217,11 @@ export async function startSeriesPlan(input: {
     : undefined;
   const from =
     input.from?.trim() || (cast ? DEFAULT_SKIT_BASE : DEFAULT_PLAN_BASE);
-  const base = await planBase({ from, cast });
+  const base = await planBase({
+    from,
+    cast,
+    ...(input.aspect ? { aspect: input.aspect } : {}),
+  });
   // until the script arrives: the thumbnail card, the sting and the end card
   const skeleton = episodeFromScript({
     script: {
@@ -239,6 +251,7 @@ export async function startSeriesPlan(input: {
     outline: outline.text,
     from,
     ...(cast ? { cast } : {}),
+    ...(input.aspect ? { aspect: input.aspect } : {}),
     createdAt: new Date().toISOString(),
     step: "script",
     scenes: {},

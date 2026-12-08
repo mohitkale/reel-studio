@@ -423,8 +423,11 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 
 ### M9: Ease of use
 
-- [ ] **M9.1 One box to start** (M): "What do you want to make?" with format, topic,
+- [x] **M9.1 One box to start** (M): "What do you want to make?" with format, topic,
       length and aspect; produces a planned episode (AI optional) or the format's form.
+      (2026-12-08: `StartBox` on Series, `POST .../start`, `create_series_episode`; forms for
+      quiz, countdown, fact and chat build without AI, other topics are planned for a chat
+      assistant; a two-question quiz built in the app renders its reveal and score.)
 - [ ] **M9.2 Batch from a sheet** (M): a CSV or spreadsheet with one row per short (format
       fields as columns) makes N episodes and queues renders; works for quizzes, facts,
       countdowns, chat stories.

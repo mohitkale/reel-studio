@@ -18,7 +18,28 @@ The bundled examples are in `examples/series/`:
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
 
-## Five ways to make one
+## Six ways to make one
+
+**From one box.** The **Series** page opens with **What do you want to make?**:
+a few words about the topic, and optionally a format, a length, a frame (16:9,
+9:16 or 1:1) and a title. Left on **Pick for me**, the format is picked from
+the words (a quiz, a top 5, a chat story, history, a process, …; otherwise the
+recipe explainer).
+
+- **Plan it** starts the planner for that format from its example, in the frame
+  chosen, and opens the **Plan** tab: a chat assistant writes the script (below).
+- A quiz, a top-N countdown, a "did you know" fact or a chat story can instead
+  be **filled in as a form** (questions with options and the answer, the places
+  from number one up, the fact and its source, or the messages as "Name: text").
+  **Build it** makes the episode from the fields on this computer, with no AI:
+  the format's example gives the look, voice and music, and it is ready to
+  preview and render.
+- A showcase format (the building blocks) starts as its example.
+
+The same goes through `POST /api/series-episodes/start` and the MCP tool
+`create_series_episode` (`form` + `fields`, or `topic`); `list_series_formats`
+lists each format's forms and their columns. The forms live in
+`src/series/forms.ts`.
 
 **From a format.** On the **Series** page, **From a format** opens a gallery of
 what the series engine makes: a narrated explainer, a recipe explainer, a cold

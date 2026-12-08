@@ -724,3 +724,16 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   249 REST handlers); `security:scan` clean. `series:visual` clean on all 20 demos. A real draft
   render of `glimpse-elements-demo` (16:9, 44.3 s, 117 s, H.264 and AAC) gave a contact sheet
   with every scene drawn.
+- 2026-12-08, M9.1 one box to start: **What do you want to make?** on the Series page takes
+  a topic and, optionally, a format (picked from the words when left on "Pick for me":
+  `src/series/start.ts`), minutes, a frame and a title. Text-led formats can be filled in as
+  a form (`src/series/forms.ts`: quiz with up to five questions of four variants, top-N
+  countdown, "did you know" fact, chat story as "Name: message" lines) and are built at once
+  from the fields, no AI, on the format example's look, voice and music; any other topic is
+  planned (the planner now keeps a chosen frame, `aspect` in plan.json) and a showcase starts
+  as its example. `startSeriesEpisode`, `POST /api/series-episodes/start`, MCP
+  `create_series_episode`, and the forms with their columns in `list_series_formats`. "AI
+  optional" here means the planner's prompts: no model runs in the studio. In the app a
+  two-question quiz form built a ready episode; draft frames show the countdown, reveal and
+  score, `series:check` ok, text check clean apart from a review still stretch during the
+  reveal line (the demo holds the same way). Parity OK (107 MCP tools, 250 REST handlers).

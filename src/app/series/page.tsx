@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatSeconds } from "@/components/series/format";
 import { FormatGalleryDialog } from "@/components/series/format-gallery";
+import { StartBox } from "@/components/series/start-box";
 
 function NewEpisodeDialog() {
   const router = useRouter();
@@ -259,6 +260,7 @@ export default function SeriesPage() {
           </div>
         }
       />
+      <StartBox />
       {isError && (
         <QueryError
           title="Could not load series episodes"

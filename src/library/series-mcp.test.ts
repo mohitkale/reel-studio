@@ -80,10 +80,11 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers eleven short series tools", () => {
+it("registers twelve short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
+    "create_series_episode",
     "fix_series_layout",
     "get_series_episode",
     "list_series_formats",
@@ -588,4 +589,74 @@ it("plan_series_episode review=true passes review and returns it", async () => {
     { reply: JSON.stringify({ compose: {} }), review: true },
   );
   expect(r.data.review).toMatchObject({ issues: [], diff: "No changes." });
+});
+
+it("create_series_episode builds from a form or returns the script prompt", async () => {
+  mocks.post.mockResolvedValueOnce({
+    mode: "built",
+    format: "quiz",
+    suggested: false,
+    aspect: "9:16",
+    episode,
+    next: "Built from the form: preview it, then render.",
+  });
+  const built = await call("create_series_episode", {
+    form: "quiz",
+    fields: { title: "Q", q1: "Why?" },
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/start", {
+    form: "quiz",
+    fields: { title: "Q", q1: "Why?" },
+  });
+  expect(built.data).toMatchObject({
+    mode: "built",
+    id: "ep_abcdefghij",
+    next: expect.stringMatching(/render/),
+  });
+  mocks.post.mockResolvedValueOnce({
+    mode: "planned",
+    format: "whiteboard",
+    suggested: true,
+    aspect: "16:9",
+    episode,
+    prompt: "SCRIPT PROMPT",
+    next: "x",
+  });
+  const planned = await call("create_series_episode", {
+    topic: "How an index works",
+  });
+  expect(planned.data).toMatchObject({
+    formatPickedFromTopic: true,
+    next: expect.stringMatching(/plan_series_episode/),
+  });
+  expect(planned.content[1]).toEqual({ type: "text", text: "SCRIPT PROMPT" });
+});
+
+it("list_series_formats shows each format's forms with the first column group", async () => {
+  mocks.get.mockResolvedValueOnce({
+    formats: [
+      {
+        id: "quiz",
+        name: "Quiz",
+        description: "",
+        family: "explainer",
+        aspects: ["9:16"],
+        minutes: 1,
+        prompt: "series-quiz",
+        fields: [],
+        uses: [],
+        examples: [],
+      },
+    ],
+  });
+  const r = await call("list_series_formats", {});
+  const forms = (
+    r.data as unknown as Array<{
+      forms: Array<{ id: string; columns: Array<{ key: string }> }>;
+    }>
+  )[0]!.forms;
+  expect(forms.map((f) => f.id)).toEqual(["quiz"]);
+  const keys = forms[0]!.columns.map((c) => c.key);
+  expect(keys).toContain("q1_options");
+  expect(keys).not.toContain("q2");
 });

@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { authorize } from "@/server/auth";
+import {
+  errorResponse,
+  parseClientInput,
+  readRequestJson,
+} from "@/server/api-helpers";
+import { startSeriesEpisode } from "@/library/series-start";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const seriesStartSchema = z.object({
+  topic: z.string().max(4000).optional(),
+  format: z.string().max(40).optional(),
+  form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
+  fields: z.record(z.string().max(60), z.string().max(8000)).optional(),
+  minutes: z.number().positive().max(60).optional(),
+  aspect: z.enum(["16:9", "9:16", "1:1"]).optional(),
+  title: z.string().max(120).optional(),
+  cast: z.string().max(400).optional(),
+});
+
+/**
+ * POST /api/series-episodes/start { topic?, format?, form?, fields?, minutes?, aspect?, title?, cast? }:
+ * one box to start (M9.1). A form with its fields builds the episode at once
+ * (no AI); a topic plans one (the script prompt goes to a chat assistant); a
+ * showcase starts as its example. The format is picked from the topic when
+ * left out.
+ */
+export async function POST(req: Request) {
+  try {
+    authorize(req);
+    const body = parseClientInput(
+      seriesStartSchema,
+      await readRequestJson(req),
+    );
+    return NextResponse.json(await startSeriesEpisode(body), { status: 201 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

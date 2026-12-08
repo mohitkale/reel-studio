@@ -11,6 +11,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { SERIES_FORMATS } from "@/series/catalog";
+import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
@@ -183,6 +184,7 @@ const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
 export const SERIES_INSTRUCTIONS =
+  "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (list_series_formats shows each form's columns); with a topic it plans any format. " +
   "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
@@ -262,8 +264,71 @@ export function registerSeriesTools(server: McpServer): void {
             scenes: e.scenes,
             thumbnail: e.thumbUrl ? absoluteUrl(e.thumbUrl) : null,
           })),
+          // forms build an episode from fields at once (create_series_episode { form, fields })
+          forms: seriesFormsFor(f.id).map((form) => ({
+            id: form.id,
+            name: form.name,
+            description: form.description,
+            // numbered columns repeat (q1..q5, item1..item10): the first group shows the pattern
+            columns: form.columns
+              .filter((c) => !/^(q|item|why|icon)([2-9]|1\d)/.test(c.key))
+              .map(({ key, label, required, help }) => ({
+                key,
+                label,
+                ...(required ? { required } : {}),
+                ...(help ? { help } : {}),
+              })),
+          })),
         })),
       );
+    }),
+  );
+
+  server.registerTool(
+    "create_series_episode",
+    {
+      description:
+        "Make a series episode in one call. form + fields (a form from list_series_formats: quiz, countdown, fact, chat) builds it at once from the fields, no writing needed, ready to render. topic (+ optional format, minutes, title, cast) plans it: the format is picked from the topic when left out, and the reply has the script prompt to answer with plan_series_episode { id, script }. A showcase format starts as its example. aspect: 16:9, 9:16 or 1:1 when the format has it.",
+      inputSchema: {
+        topic: z.string().min(1).max(4000).optional(),
+        format: z.string().min(1).max(40).optional(),
+        form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
+        fields: z.record(z.string().max(60), z.string().max(8000)).optional(),
+        minutes: z.number().positive().max(60).optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
+        title: z.string().min(1).max(120).optional(),
+        cast: z.string().min(1).max(400).optional(),
+      },
+    },
+    guard(async (input) => {
+      const r = await apiPost<{
+        mode: "built" | "planned" | "example";
+        format: string;
+        suggested: boolean;
+        aspect: string;
+        episode: EpisodeDetail;
+        prompt?: string;
+        next: string;
+      }>("/api/series-episodes/start", input);
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: JSON.stringify({
+              mode: r.mode,
+              format: r.format,
+              ...(r.suggested ? { formatPickedFromTopic: true } : {}),
+              aspect: r.aspect,
+              ...summary(r.episode, false),
+              next:
+                r.mode === "planned"
+                  ? `Write the script JSON from the prompt below, then call plan_series_episode with id "${r.episode.id}" and script.`
+                  : r.next,
+            }),
+          },
+          ...(r.prompt ? [{ type: "text" as const, text: r.prompt }] : []),
+        ],
+      };
     }),
   );
 

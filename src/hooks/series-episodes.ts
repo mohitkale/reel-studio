@@ -187,6 +187,25 @@ export function useSeriesPlan(id: string, enabled: boolean) {
   });
 }
 
+export type {
+  SeriesStartInput,
+  SeriesStartResult,
+} from "@/library/series-start";
+import type {
+  SeriesStartInput,
+  SeriesStartResult,
+} from "@/library/series-start";
+
+/** One box to start (M9.1): build from a form, plan from a topic, or start an example. */
+export function useStartSeriesEpisode() {
+  const update = useEpisodeCache();
+  return useMutation({
+    mutationFn: (body: SeriesStartInput) =>
+      apiPost<SeriesStartResult>("/api/series-episodes/start", body),
+    onSuccess: (r) => update(r.episode),
+  });
+}
+
 export function useStartSeriesPlan() {
   const update = useEpisodeCache();
   return useMutation({
