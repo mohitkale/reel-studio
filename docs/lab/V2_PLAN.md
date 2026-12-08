@@ -838,3 +838,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   host (2 symlink EPERM, 1 FFmpeg cancellation). `npm run test:parity` OK (111 MCP tools, 259
   REST handlers, 16 resources); `series:visual` clean on all demos. Real draft render of the
   revised M9.2 countdown: 18 s, 1080x1920, H.264 and AAC 48 kHz, every scene drawn.
+- 2026-12-08, M9.5 skipped by the maintainer's decision: the language copies, prompt, MCP tool
+  and cue conversion stay as shipped; rebuilding the phonemizer for other languages is not
+  pursued for now.
