@@ -8,6 +8,8 @@ import {
   readRequestJson,
 } from "@/server/api-helpers";
 import { startSeriesEpisode } from "@/library/series-start";
+import { seriesQualitySchema } from "@/library/series-episodes";
+import { SERIES_PLATFORMS } from "@/series/platforms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,14 +23,17 @@ const seriesStartSchema = z.object({
   aspect: z.enum(["16:9", "9:16", "1:1"]).optional(),
   title: z.string().max(120).optional(),
   cast: z.string().max(400).optional(),
+  render: seriesQualitySchema.optional(),
+  platform: z.enum(SERIES_PLATFORMS).optional(),
 });
 
 /**
- * POST /api/series-episodes/start { topic?, format?, form?, fields?, minutes?, aspect?, title?, cast? }:
+ * POST /api/series-episodes/start { topic?, format?, form?, fields?, minutes?, aspect?, title?, cast?, render?, platform? }:
  * one box to start (M9.1). A form with its fields builds the episode at once
  * (no AI); a topic plans one (the script prompt goes to a chat assistant); a
  * showcase starts as its example. The format is picked from the topic when
- * left out.
+ * left out. With `render` (a quality) or `platform`, a ready episode's render
+ * is queued at once and returned (M10.2).
  */
 export async function POST(req: Request) {
   try {

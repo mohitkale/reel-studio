@@ -795,7 +795,7 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   tile cropped from the visual-regression sheet (139 of 149) or the example's thumbnail.
   Every element and recipe snippet from an example parses as an element (unit test); one
   recipe (skit-with-diagram) has no example use yet and shows its bare shape. REST `GET
-  /api/series-help` and `/api/series-help/sheets/[name]`, MCP resource
+/api/series-help` and `/api/series-help/sheets/[name]`, MCP resource
   `reel://series/snippets`. In the app the search ("chart") and the recipe tab (versus,
   before-after, myth-fact tiles) showed the right frames.
 - 2026-12-08, M9 closed (M9.1 to M9.4 and M9.6 ticked; M9.5 shipped but not ticked, since the
@@ -809,3 +809,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
 - 2026-12-08, M10.1 format discovery: `list_series_formats` and `reel://series/formats` were
   already served; a unit test now checks that each of the 18 formats names a prompt the MCP
   server registers (all do).
+- 2026-12-08, M10.2 one-call create: `create_series_episode` (and `POST
+/api/series-episodes/start`) take `render` (check, preview or draft) and `platform`; a built
+  form or a showcase queues its render at once and returns the `jobId`, a planned episode
+  returns `renderError` instead. `render_series_episode { jobId }` finds the episode itself
+  through the new `GET /api/series-episodes/renders/[jobId]` (404 for an unknown job) and
+  returns progress, the contact sheet and the episode id. The Series box has **Then** (just
+  make it, or render a check, preview or draft). In the app a "did you know" form with a check
+  render queued at once and was followed by its job alone (90%, encode); **Plan it** with a
+  render showed "Not rendering yet". Unit and integration tests cover both paths.

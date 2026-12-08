@@ -853,6 +853,29 @@ export async function submitSeriesRender(
   return renderView(id, entry);
 }
 
+/** The episode a render belongs to, found by its jobId alone (M10.2). */
+export async function findSeriesRender(
+  jobId: string,
+): Promise<{ episodeId: string; name: string; render: SeriesRenderView }> {
+  let ids: string[] = [];
+  try {
+    ids = (await fs.readdir(ROOT())).filter((d) => SERIES_EPISODE_ID.test(d));
+  } catch {
+    /* no episodes */
+  }
+  for (const id of ids) {
+    const meta = await readMeta(id).catch(() => null);
+    const entry = meta?.renders.find((r) => r.jobId === jobId);
+    if (meta && entry)
+      return {
+        episodeId: id,
+        name: meta.name,
+        render: await renderView(id, entry),
+      };
+  }
+  throw new ProviderError("Render not found", 404);
+}
+
 export async function getSeriesRender(
   id: string,
   jobId: string,

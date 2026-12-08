@@ -310,7 +310,7 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Make a series episode in one call. form + fields (a form from list_series_formats: quiz, countdown, fact, chat) builds it at once from the fields, no writing needed, ready to render. topic (+ optional format, minutes, title, cast) plans it: the format is picked from the topic when left out, and the reply has the script prompt to answer with plan_series_episode { id, script }. A showcase format starts as its example. aspect: 16:9, 9:16 or 1:1 when the format has it.",
+        "Make a series episode in one call. form + fields (a form from list_series_formats: quiz, countdown, fact, chat) builds it at once from the fields, no writing needed, ready to render. topic (+ optional format, minutes, title, cast) plans it: the format is picked from the topic when left out, and the reply has the script prompt to answer with plan_series_episode { id, script }. A showcase format starts as its example. aspect: 16:9, 9:16 or 1:1 when the format has it. render (a quality: check for a fast look) or platform queues the render at once when it is ready, and returns its jobId: follow it with render_series_episode { jobId } (progress, then the video and a contact sheet of frames).",
       inputSchema: {
         topic: z.string().min(1).max(4000).optional(),
         format: z.string().min(1).max(40).optional(),
@@ -320,10 +320,14 @@ export function registerSeriesTools(server: McpServer): void {
         aspect: z.enum(SERIES_ASPECTS).optional(),
         title: z.string().min(1).max(120).optional(),
         cast: z.string().min(1).max(400).optional(),
+        render: quality.optional(),
+        platform: z.enum(SERIES_PLATFORMS).optional(),
       },
     },
     guard(async (input) => {
       const r = await apiPost<{
+        render?: RenderView;
+        renderError?: string;
         mode: "built" | "planned" | "example";
         format: string;
         suggested: boolean;
@@ -342,10 +346,14 @@ export function registerSeriesTools(server: McpServer): void {
               ...(r.suggested ? { formatPickedFromTopic: true } : {}),
               aspect: r.aspect,
               ...summary(r.episode, false),
+              ...(r.render ? { jobId: r.render.jobId } : {}),
+              ...(r.renderError ? { renderError: r.renderError } : {}),
               next:
                 r.mode === "planned"
                   ? `Write the script JSON from the prompt below, then call plan_series_episode with id "${r.episode.id}" and script.`
-                  : r.next,
+                  : r.render
+                    ? `Rendering: call render_series_episode { jobId: "${r.render.jobId}" } (wait=true to block) for progress, then the video and its frames.`
+                    : r.next,
             }),
           },
           ...(r.prompt ? [{ type: "text" as const, text: r.prompt }] : []),
@@ -991,7 +999,7 @@ export function registerSeriesTools(server: McpServer): void {
       description:
         "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). platform (youtube 16:9, shorts, reels and tiktok 9:16, linkedin 1:1) renders in its frame and caption style, then encodes it at its bitrate with its thumbnails (refused when clearly too long). With jobId: that render's progress, and once done its video, thumbnail, platform exports and contact sheet image (one frame per scene) to review; with jobId and platform: encode that finished render for the platform (it must be in the platform's frame); cancel=true stops it. wait=true blocks up to waitSeconds.",
       inputSchema: {
-        id: episodeId,
+        id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -1012,6 +1020,16 @@ export function registerSeriesTools(server: McpServer): void {
         wait,
         waitSeconds,
       }) => {
+        // a render followed by its jobId alone: find its episode first
+        if (!id) {
+          if (!jobId)
+            throw new Error("Give the episode id, or a render's jobId.");
+          id = (
+            await apiGet<{ episodeId: string }>(
+              `/api/series-episodes/renders/${encode(jobId)}`,
+            )
+          ).episodeId;
+        }
         if (jobId && platform && !cancel) {
           const r = await apiPost<{ render: RenderView }>(
             `${renderPath(id, jobId)}/export`,
@@ -1042,7 +1060,7 @@ export function registerSeriesTools(server: McpServer): void {
             ).render;
           }
         }
-        return json(renderSummary(view), await sheet(view));
+        return json({ id, ...renderSummary(view) }, await sheet(view));
       },
     ),
   );

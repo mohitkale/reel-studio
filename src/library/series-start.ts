@@ -19,10 +19,16 @@ import {
 } from "@/series/forms";
 import { startAspect, suggestSeriesFormat } from "@/series/start";
 import { ProviderError } from "@/providers/voice/types";
+import type { z } from "zod";
+
+import type { SeriesPlatform } from "@/series/platforms";
 import {
   createSeriesEpisode,
   readSeriesExample,
+  submitSeriesRender,
+  type seriesQualitySchema,
   type SeriesEpisodeDetail,
+  type SeriesRenderView,
 } from "@/library/series-episodes";
 import { startSeriesPlan, type SeriesPlanView } from "@/library/series-planner";
 
@@ -39,6 +45,10 @@ export interface SeriesStartInput {
   title?: string;
   /** "Ana (calm SRE), Bob (new dev)" for a skit or chat story. */
   cast?: string;
+  /** Queue a render of this quality once it is built (M10.2); a planned episode renders after its plan. */
+  render?: z.infer<typeof seriesQualitySchema>;
+  /** Render for a platform (its frame, caption style and encode). */
+  platform?: SeriesPlatform;
 }
 
 export interface SeriesStartResult {
@@ -52,11 +62,50 @@ export interface SeriesStartResult {
   /** The script prompt, for a planned episode. */
   prompt?: string;
   next: string;
+  /** The queued render (M10.2): follow it by its jobId. */
+  render?: SeriesRenderView;
+  /** Why the render was not queued. */
+  renderError?: string;
 }
 
+/**
+ * Start an episode and, when asked and it is ready, queue its render (M10.2),
+ * so one call returns a job to follow.
+ */
 export async function startSeriesEpisode(
   input: SeriesStartInput,
 ): Promise<SeriesStartResult> {
+  const result = await startCore(input);
+  if (!input.render && !input.platform) return result;
+  if (result.mode === "planned")
+    return {
+      ...result,
+      renderError:
+        "A planned episode renders once its script and scenes are written.",
+    };
+  if (!result.episode.ok)
+    return {
+      ...result,
+      renderError: `Fix ${result.episode.issues.length} issue(s) first.`,
+    };
+  try {
+    const render = await submitSeriesRender(
+      result.episode.id,
+      input.render ?? "standard",
+      undefined,
+      input.platform,
+    );
+    return {
+      ...result,
+      render,
+      next: "Rendering: follow it with its jobId.",
+    };
+  } catch (e) {
+    return { ...result, renderError: (e as Error).message };
+  }
+}
+
+async function startCore(input: SeriesStartInput): Promise<SeriesStartResult> {
   const formId = input.form?.trim();
   const form = formId ? findSeriesForm(formId) : undefined;
   if (formId && !form)

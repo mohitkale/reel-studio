@@ -36,6 +36,11 @@ recipe explainer).
   preview and render.
 - A showcase format (the building blocks) starts as its example.
 
+**Then** (next to the frame) can queue a render as soon as the episode is made:
+a check (360p), a preview (720p) or a draft (1080p). A built form or a showcase
+starts rendering at once; a planned episode renders once its script and scenes
+are written, and the toast says so.
+
 **From a sheet.** **From a sheet** on the Series page makes many shorts at once:
 one row per short, a form's fields as columns (quiz, countdown, fact or chat
 story). **Template** downloads a CSV with the header and a sample row; fill it in
@@ -48,8 +53,10 @@ problems are skipped. `POST /api/series-episodes/batch` and the MCP tool
 check).
 
 The same goes through `POST /api/series-episodes/start` and the MCP tool
-`create_series_episode` (`form` + `fields`, or `topic`); `list_series_formats`
-lists each format's forms and their columns. The forms live in
+`create_series_episode` (`form` + `fields`, or `topic`; `render` and `platform`
+queue a render and return its `jobId`); `list_series_formats`
+lists each format's forms and their columns. `GET /api/series-episodes/renders/[jobId]` finds a
+render, and the episode it belongs to, by its job alone. The forms live in
 `src/series/forms.ts`.
 
 **From a format.** On the **Series** page, **From a format** opens a gallery of
@@ -149,17 +156,17 @@ episode from JSON"):
 
 **Claude, over MCP.** The default toolset has these tools:
 
-| Tool                     | What it does                                                                                                               |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                |
-| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                          |
-| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                               |
-| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                  |
-| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses |
-| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId`: its progress, links and contact sheet. `cancel` stops it       |
-| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit      |
-| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)  |
-| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                 |
+| Tool                     | What it does                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                                     |
+| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                                               |
+| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                                                    |
+| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                                       |
+| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses                      |
+| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId` (the `id` may be left out): its progress, links and contact sheet. `cancel` stops it |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit                           |
+| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)                       |
+| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                                      |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`

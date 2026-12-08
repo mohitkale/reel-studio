@@ -101,13 +101,16 @@ export function StartBox() {
   const [minutes, setMinutes] = React.useState("");
   const [aspect, setAspect] = React.useState<"" | SeriesAspect>("");
   const [title, setTitle] = React.useState("");
+  // queue a render once it is built (M10.2)
+  const [render, setRender] = React.useState<
+    "" | "check" | "preview" | "draft"
+  >("");
   const [formId, setFormId] = React.useState("");
   const [values, setValues] = React.useState<Record<string, string>>({});
   const suggested = topic.trim() ? suggestSeriesFormat(topic) : "";
   const chosen = findSeriesFormat(format || suggested);
   const forms = chosen ? seriesFormsFor(chosen.id) : [];
   const form = forms.find((f) => f.id === formId);
-
 
   const submit = () =>
     start.mutate(
@@ -118,9 +121,12 @@ export function StartBox() {
         ...(Number(minutes) > 0 ? { minutes: Number(minutes) } : {}),
         ...(aspect ? { aspect } : {}),
         ...(title.trim() ? { title: title.trim() } : {}),
+        ...(render ? { render } : {}),
       },
       {
         onSuccess: (r) => {
+          if (r.renderError)
+            toast.message("Not rendering yet", { description: r.renderError });
           toast.success(
             r.mode === "built"
               ? "Built from the form"
@@ -207,6 +213,24 @@ export function StartBox() {
                   {a}
                 </option>
               ))}
+            </NativeSelect>
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="start-render" className="text-xs">
+              Then
+            </Label>
+            <NativeSelect
+              id="start-render"
+              value={render}
+              onChange={(e) =>
+                setRender(e.target.value as "" | "check" | "preview" | "draft")
+              }
+              className="h-8 text-xs"
+            >
+              <option value="">Just make it</option>
+              <option value="check">Render a check (360p)</option>
+              <option value="preview">Render a preview (720p)</option>
+              <option value="draft">Render a draft (1080p)</option>
             </NativeSelect>
           </div>
           <div className="grid min-w-40 flex-1 gap-1">

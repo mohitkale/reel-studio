@@ -859,3 +859,58 @@ it("translate_series_episode lists what to translate, then makes the copy", asyn
     warnings: [{ path: "voice.voiceId" }],
   });
 });
+
+it("create_series_episode queues a render and render_series_episode follows it by jobId alone (M10.2)", async () => {
+  mocks.post.mockResolvedValueOnce({
+    mode: "built",
+    format: "top-n",
+    suggested: false,
+    aspect: "9:16",
+    episode,
+    next: "Rendering: follow it with its jobId.",
+    render: { jobId: "j42", state: "queued" },
+  });
+  const made = await call("create_series_episode", {
+    form: "countdown",
+    fields: { title: "T", item1: "a", item2: "b" },
+    render: "check",
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/start", {
+    form: "countdown",
+    fields: { title: "T", item1: "a", item2: "b" },
+    render: "check",
+  });
+  expect(made.data).toMatchObject({
+    id: "ep_abcdefghij",
+    jobId: "j42",
+    next: expect.stringContaining('render_series_episode { jobId: "j42" }'),
+  });
+  mocks.get
+    .mockResolvedValueOnce({ episodeId: "ep_abcdefghij" })
+    .mockResolvedValueOnce({
+      render: {
+        jobId: "j42",
+        state: "running",
+        stage: "render",
+        percent: 40,
+        error: null,
+        videoUrl: null,
+        thumbnailUrl: null,
+        contactSheetUrl: null,
+        durationSeconds: null,
+        seconds: null,
+      },
+    });
+  const followed = await call("render_series_episode", { jobId: "j42" });
+  expect(mocks.get.mock.calls.slice(-2).map((c) => c[0])).toEqual([
+    "/api/series-episodes/renders/j42",
+    "/api/series-episodes/ep_abcdefghij/renders/j42",
+  ]);
+  expect(followed.data).toMatchObject({
+    id: "ep_abcdefghij",
+    jobId: "j42",
+    percent: 40,
+  });
+  const none = await tools().get("render_series_episode")!.run({});
+  expect(none.isError).toBe(true);
+});
