@@ -428,9 +428,12 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       (2026-12-08: `StartBox` on Series, `POST .../start`, `create_series_episode`; forms for
       quiz, countdown, fact and chat build without AI, other topics are planned for a chat
       assistant; a two-question quiz built in the app renders its reveal and score.)
-- [ ] **M9.2 Batch from a sheet** (M): a CSV or spreadsheet with one row per short (format
+- [x] **M9.2 Batch from a sheet** (M): a CSV or spreadsheet with one row per short (format
       fields as columns) makes N episodes and queues renders; works for quizzes, facts,
       countdowns, chat stories.
+      (2026-12-08: **From a sheet** on Series, `POST .../batch`, `batch_series_episodes`; CSV
+      or pasted TSV, up to 50 rows, checked by column first; a countdown row rendered to a
+      15.2 s video from the queue.)
 - [ ] **M9.3 Brand kits in series** (S): colours, fonts, logo, end card and intro sting from
       the existing brand kits.
 - [ ] **M9.4 Platform export presets** (S): YouTube, Shorts, Reels, TikTok, LinkedIn (size,
@@ -451,7 +454,7 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       scoped to scenes, keeping unchanged scenes' voice and preview.
 - [x] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
       (2026-12-07, with M8.5.)
-- [ ] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2).
+- [x] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2). (2026-12-08, with M9.2.)
 - [ ] **M10.6 Publish** (with Phase 6): upload as unlisted, draft the post text.
 
 ### Still pending from V2 (unchanged)

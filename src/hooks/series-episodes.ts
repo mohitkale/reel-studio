@@ -196,6 +196,28 @@ import type {
   SeriesStartResult,
 } from "@/library/series-start";
 
+export type {
+  SeriesBatchInput,
+  SeriesBatchResult,
+} from "@/library/series-batch";
+import type {
+  SeriesBatchInput,
+  SeriesBatchResult,
+} from "@/library/series-batch";
+
+/** Batch from a sheet (M9.2): check the rows, or make one episode (and render) per row. */
+export function useSeriesBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SeriesBatchInput) =>
+      apiPost<SeriesBatchResult>("/api/series-episodes/batch", body),
+    onSuccess: (r) => {
+      if (r.created)
+        void qc.invalidateQueries({ queryKey: ["series-episodes"] });
+    },
+  });
+}
+
 /** One box to start (M9.1): build from a form, plan from a topic, or start an example. */
 export function useStartSeriesEpisode() {
   const update = useEpisodeCache();

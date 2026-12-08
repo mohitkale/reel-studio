@@ -184,7 +184,7 @@ const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
 export const SERIES_INSTRUCTIONS =
-  "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (list_series_formats shows each form's columns); with a topic it plans any format. " +
+  "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (many at once from a sheet: batch_series_episodes) (list_series_formats shows each form's columns); with a topic it plans any format. " +
   "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
   "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
@@ -329,6 +329,62 @@ export function registerSeriesTools(server: McpServer): void {
           ...(r.prompt ? [{ type: "text" as const, text: r.prompt }] : []),
         ],
       };
+    }),
+  );
+
+  server.registerTool(
+    "batch_series_episodes",
+    {
+      description:
+        "Many shorts at once from a sheet: one row per short, a form's fields as columns (forms and columns: list_series_formats). Give sheet (CSV or TSV text, header first) or rows (objects). check=true only reports each row's problems by column; otherwise each valid row becomes an episode built from its fields (no writing needed) and, with render, a queued render (follow each with render_series_episode { id, jobId }). Up to 50 rows.",
+      inputSchema: {
+        form: z.enum(["quiz", "countdown", "fact", "chat"]),
+        sheet: z.string().min(1).max(400_000).optional(),
+        rows: z
+          .array(z.record(z.string().max(60), z.string().max(8000)))
+          .min(1)
+          .max(50)
+          .optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
+        render: quality.optional(),
+        check: z.boolean().optional(),
+      },
+    },
+    guard(async (input) => {
+      if (input.sheet === undefined && input.rows === undefined)
+        throw new Error("Give the sheet (CSV or TSV) or the rows.");
+      const r = await apiPost<{
+        checked: boolean;
+        created: number;
+        queued: number;
+        unknownColumns: string[];
+        rows: Array<{
+          row: number;
+          title: string;
+          ok: boolean;
+          issues: Array<{ column: string; message: string }>;
+          id?: string;
+          jobId?: string;
+          renderError?: string;
+        }>;
+      }>("/api/series-episodes/batch", input);
+      return json({
+        checked: r.checked,
+        created: r.created,
+        queued: r.queued,
+        ...(r.unknownColumns.length
+          ? { unknownColumns: r.unknownColumns }
+          : {}),
+        rows: r.rows.map((row) => ({
+          ...row,
+          ...(row.id ? { editor: absoluteUrl(`/series/${row.id}`) } : {}),
+        })),
+        next: r.checked
+          ? "Fix the rows with issues, then call again without check to make them."
+          : r.queued
+            ? "Follow each render with render_series_episode { id, jobId }."
+            : "Preview or render each with its id.",
+      });
     }),
   );
 

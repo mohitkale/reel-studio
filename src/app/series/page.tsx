@@ -37,6 +37,7 @@ import {
 import { formatSeconds } from "@/components/series/format";
 import { FormatGalleryDialog } from "@/components/series/format-gallery";
 import { StartBox } from "@/components/series/start-box";
+import { BatchDialog } from "@/components/series/batch-dialog";
 
 function NewEpisodeDialog() {
   const router = useRouter();
@@ -256,6 +257,7 @@ export default function SeriesPage() {
         actions={
           <div className="flex items-center gap-2">
             <FormatGalleryDialog />
+            <BatchDialog />
             <NewEpisodeDialog />
           </div>
         }

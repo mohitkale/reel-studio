@@ -737,3 +737,15 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   two-question quiz form built a ready episode; draft frames show the countdown, reveal and
   score, `series:check` ok, text check clean apart from a review still stretch during the
   reveal line (the demo holds the same way). Parity OK (107 MCP tools, 250 REST handlers).
+- 2026-12-08, M9.2 batch from a sheet (and M10.5): `batchSeriesEpisodes` reads a CSV, or
+  cells pasted from a spreadsheet (tab separated), with a form's fields as columns, one row
+  per short, up to 50; each row is built with the M9.1 form builder and checked by the
+  schema, problems come back by column, columns the form does not use are named, and
+  `check` saves nothing. Valid rows become episodes and, with `render`, queued renders.
+  Dashboard: **From a sheet** (form, frame, "then render", a CSV template download, **Check
+  the rows**, **Make N episodes**); REST `POST /api/series-episodes/batch`; MCP
+  `batch_series_episodes`. In the app a two-row countdown sheet (one row missing number two)
+  made one episode and queued a check render. Its first attempt failed when the worker's
+  Chrome crashed on launch (0xC0000005); a second render of the same episode succeeded:
+  15.2 s, contact sheet with the three places, the ladder and the captions. `series:check`
+  ok and text check clean on the built episode. Parity OK (108 MCP tools, 251 REST handlers).

@@ -80,10 +80,11 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers twelve short series tools", () => {
+it("registers thirteen short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
+    "batch_series_episodes",
     "create_series_episode",
     "fix_series_layout",
     "get_series_episode",
@@ -659,4 +660,53 @@ it("list_series_formats shows each format's forms with the first column group", 
   const keys = forms[0]!.columns.map((c) => c.key);
   expect(keys).toContain("q1_options");
   expect(keys).not.toContain("q2");
+});
+
+it("batch_series_episodes checks or makes the rows, with editor links", async () => {
+  const SHEET = ["fact,source", "A,b", "B,"].join(String.fromCharCode(10));
+  mocks.post.mockResolvedValueOnce({
+    checked: false,
+    created: 1,
+    queued: 1,
+    unknownColumns: ["colour"],
+    rows: [
+      {
+        row: 1,
+        title: "A",
+        ok: true,
+        issues: [],
+        id: "ep_abcdefghij",
+        jobId: "j1",
+      },
+      {
+        row: 2,
+        title: "B",
+        ok: false,
+        issues: [{ column: "source", message: "Source is required" }],
+      },
+    ],
+  });
+  const r = await call("batch_series_episodes", {
+    form: "fact",
+    sheet: SHEET,
+    render: "check",
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/batch", {
+    form: "fact",
+    sheet: SHEET,
+    render: "check",
+  });
+  expect(r.data).toMatchObject({
+    created: 1,
+    queued: 1,
+    unknownColumns: ["colour"],
+  });
+  expect((r.data.rows as Array<{ editor?: string }>)[0]!.editor).toMatch(
+    /\/series\/ep_abcdefghij$/,
+  );
+  expect(r.data.next).toMatch(/render_series_episode/);
+  const none = await tools()
+    .get("batch_series_episodes")!
+    .run({ form: "fact" });
+  expect(none.isError).toBe(true);
 });

@@ -36,6 +36,17 @@ recipe explainer).
   preview and render.
 - A showcase format (the building blocks) starts as its example.
 
+**From a sheet.** **From a sheet** on the Series page makes many shorts at once:
+one row per short, a form's fields as columns (quiz, countdown, fact or chat
+story). **Template** downloads a CSV with the header and a sample row; fill it in
+a spreadsheet, save it as CSV (or paste the cells, tab separated) and **Check
+the rows**: each row's problems are listed by column, and columns the form does
+not use are named (a typo, usually). **Make N episodes** builds every valid row
+(up to 50) and, with **Then render**, queues a render of each. Rows with
+problems are skipped. `POST /api/series-episodes/batch` and the MCP tool
+`batch_series_episodes` take the same sheet or rows (`check: true` to only
+check).
+
 The same goes through `POST /api/series-episodes/start` and the MCP tool
 `create_series_episode` (`form` + `fields`, or `topic`); `list_series_formats`
 lists each format's forms and their columns. The forms live in
