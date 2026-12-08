@@ -763,6 +763,46 @@ own frame under **Episode, voice & cover → Frame**. Explode recipe gives the
 layout of the episode's frame. A 16:9 build is byte-for-byte what it was
 before frames existed.
 
+### Brand
+
+An episode can wear one of your brand kits: pick it under **Episode, voice &
+cover → Brand kit** and **Apply brand** (or `brand_series_episode` over MCP,
+`POST /api/series-episodes/[id]/brand` with `kitId`). The kit's colours, font,
+logo, handle and stings go into the episode's optional `brand` field and the
+episode is saved (with any unsaved edits):
+
+```json
+"brand": {
+  "name": "Harbor Labs",
+  "colors": { "accent": "#1fd1a5", "accent2": "#3a86ff", "accent3": "#8338ec",
+              "background": "#0a1422", "text": "#eaf6ff" },
+  "font": "Archivo Black",
+  "logo": "media/brand-logo.png",
+  "handle": "@harborlabs",
+  "intro": "media/brand-intro.mp3",
+  "outro": "media/brand-outro.mp3"
+}
+```
+
+- `colors.accent`, `accent2` and `accent3` replace the series' orange, pink and
+  violet everywhere they appear: the gradient, the mark, highlights, badges and
+  glows. A missing stop takes the one before it. `background` is the page
+  behind the scenes; `text` is body text and captions. Backdrops (sets) keep
+  their own looks.
+- `font` is the body and caption face: one of the bundled fonts (DM Sans,
+  Archivo Black, Bebas Neue, Instrument Serif, JetBrains Mono, Caveat) or one
+  installed on the machine that renders.
+- `logo` is an image in the episode folder, shown in the series mark.
+- `handle` signs the end card (`data.by` of every `end` scene). The end card's
+  spoken line is not changed.
+- `intro` plays from the first frame; `outro` ends with the episode. Stings
+  are audio files in the episode folder (.mp3, .wav, .m4a, .ogg or .aac),
+  mixed over the music; keep them short.
+
+Applying a kit copies its logo and stings into the episode's `media/` folder.
+**Remove brand** (or `kitId: null`) takes the field off. An episode without
+`brand` builds byte for byte as before.
+
 ## Format packs
 
 A format pack is a kind of short video made from one recipe of its own (and,

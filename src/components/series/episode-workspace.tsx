@@ -48,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
+import { BrandPanel } from "@/components/series/brand-panel";
 import {
   SERIES_ASPECTS,
   isSeriesAspect,
@@ -1053,10 +1054,13 @@ function EpisodeTab({
   draft,
   setDraft,
   episode,
+  onReplaced,
 }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
   episode: SeriesEpisodeDetail;
+  /** The episode was saved on the server with changes (a brand kit). */
+  onReplaced: (json: unknown) => void;
 }) {
   const ep = isObject(draft.episode) ? draft.episode : {};
   const voice = isObject(draft.voice) ? draft.voice : {};
@@ -1070,6 +1074,7 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
+      <BrandPanel episodeId={episode.id} draft={draft} onApplied={onReplaced} />
       <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px_170px_170px_210px]">
         <div className="grid gap-1.5">
           <Label htmlFor="ep-mark">Series mark (top left)</Label>
@@ -1887,7 +1892,15 @@ export function EpisodeWorkspace({
         </TabsContent>
         <TabsContent value="episode" className="mt-4">
           {d ? (
-            <EpisodeTab draft={d} setDraft={setDraft} episode={episode} />
+            <EpisodeTab
+              draft={d}
+              setDraft={setDraft}
+              episode={episode}
+              onReplaced={(json) => {
+                setDraftRaw(clone(json));
+                setSaved(JSON.stringify(json));
+              }}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">
               Fix the JSON in the JSON tab first.

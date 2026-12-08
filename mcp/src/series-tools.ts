@@ -193,7 +193,8 @@ export const SERIES_INSTRUCTIONS =
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
-  'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode.';
+  'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode. ' +
+  "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode.";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -384,6 +385,59 @@ export function registerSeriesTools(server: McpServer): void {
           : r.queued
             ? "Follow each render with render_series_episode { id, jobId }."
             : "Preview or render each with its id.",
+      });
+    }),
+  );
+
+  server.registerTool(
+    "brand_series_episode",
+    {
+      description:
+        "Put a brand kit on a series episode: its colours (accent gradient, page, text), font, logo (in the series mark), handle (signs the end card) and start and end stings (in the mix) go into the episode's brand and are saved. Without kitId: the brand kits to pick from and the episode's current brand. kitId null takes the brand off. An episode without a brand keeps the series look.",
+      inputSchema: {
+        id: episodeId,
+        kitId: z.string().min(1).max(60).nullable().optional(),
+      },
+    },
+    guard(async ({ id, kitId }) => {
+      if (kitId === undefined) {
+        const [kits, detail] = await Promise.all([
+          apiGet<
+            Array<{
+              id: string;
+              name: string;
+              isDefault: boolean;
+              handle: string | null;
+            }>
+          >("/api/brandkits"),
+          apiGet<{ episode: { json: { brand?: unknown } | null } }>(
+            `/api/series-episodes/${encode(id)}`,
+          ),
+        ]);
+        return json({
+          brand: detail.episode.json?.brand ?? null,
+          kits: kits.map((k) => ({
+            id: k.id,
+            name: k.name,
+            isDefault: k.isDefault,
+            handle: k.handle,
+          })),
+          next: "Call again with kitId to put one on the episode.",
+        });
+      }
+      const r = await apiPost<{
+        id: string;
+        ok: boolean;
+        issues: unknown[];
+        brand: unknown;
+      }>(`/api/series-episodes/${encode(id)}/brand`, { kitId });
+      return json({
+        id: r.id,
+        ok: r.ok,
+        issues: r.issues,
+        brand: r.brand,
+        editor: absoluteUrl(`/series/${r.id}`),
+        next: "Preview a scene or render the episode to see it.",
       });
     }),
   );

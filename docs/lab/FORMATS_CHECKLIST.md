@@ -434,8 +434,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       (2026-12-08: **From a sheet** on Series, `POST .../batch`, `batch_series_episodes`; CSV
       or pasted TSV, up to 50 rows, checked by column first; a countdown row rendered to a
       15.2 s video from the queue.)
-- [ ] **M9.3 Brand kits in series** (S): colours, fonts, logo, end card and intro sting from
-      the existing brand kits.
+- [x] **M9.3 Brand kits in series** (S): colours, fonts, logo, end card and intro sting from
+      the existing brand kits. (2026-12-08: optional `brand`, `brand_series_episode`.)
 - [ ] **M9.4 Platform export presets** (S): YouTube, Shorts, Reels, TikTok, LinkedIn (size,
       length limits, safe areas, caption style, bitrate), plus thumbnail variants.
 - [ ] **M9.5 Language versions for series** (M): translate the lines (AI or by hand), pick

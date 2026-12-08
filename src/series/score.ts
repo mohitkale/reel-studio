@@ -380,15 +380,33 @@ export function mixEpisode(input: {
   total: number;
   musicVolume: number;
   sfxVolume: number;
+  /** The brand's stings (M9.3): the intro plays from the start, the outro ends with the episode. */
+  stings?: { intro?: string; outro?: string };
 }): void {
   const total = (input.total + 0.05).toFixed(3);
+  const stings = [input.stings?.intro, input.stings?.outro];
+  const extra: string[] = [];
+  const graphExtra: string[] = [];
+  const labels: string[] = [];
+  stings.forEach((file, i) => {
+    if (!file) return;
+    const k = 3 + extra.length / 2;
+    const at = i === 0 ? 0 : Math.max(0, input.total - probeSeconds(file));
+    const delay = Math.round(at * 1000);
+    labels.push(`[st${k}]`);
+    extra.push("-i", file);
+    graphExtra.push(
+      `[${k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${delay}|${delay}[st${k}]`,
+    );
+  });
   const graph = [
     "[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.7,apad[vo]",
     "[vo]asplit=2[vo1][vo2]",
     `[1:a]volume=${input.musicVolume}[mus]`,
     "[mus][vo1]sidechaincompress=threshold=0.025:ratio=6:attack=30:release=420:makeup=1[duck]",
     `[2:a]volume=${input.sfxVolume}[fx]`,
-    `[duck][fx][vo2]amix=inputs=3:normalize=0,alimiter=limit=0.89,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:${total}[out]`,
+    ...graphExtra,
+    `[duck][fx][vo2]${labels.join("")}amix=inputs=${3 + labels.length}:normalize=0,alimiter=limit=0.89,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:${total}[out]`,
   ].join(";");
   execFileSync(
     "ffmpeg",
@@ -402,6 +420,7 @@ export function mixEpisode(input: {
       input.music,
       "-i",
       input.sfx,
+      ...extra,
       "-filter_complex",
       graph,
       "-map",
@@ -414,4 +433,27 @@ export function mixEpisode(input: {
     ],
     { stdio: "inherit" },
   );
+}
+
+/** A file's length in seconds (0 when ffprobe cannot read it). */
+function probeSeconds(file: string): number {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      [
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "csv=p=0",
+        file,
+      ],
+      { encoding: "utf8" },
+    );
+    const s = Number(out.trim());
+    return Number.isFinite(s) && s > 0 ? s : 0;
+  } catch {
+    return 0;
+  }
 }

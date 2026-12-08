@@ -142,6 +142,70 @@ export const sceneSchema = z
       });
   });
 
+const brandHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+/** A file in the episode's folder (no "..", no drive or leading slash). */
+const brandFile = (ext: string, what: string) =>
+  z
+    .string()
+    .min(1)
+    .max(160)
+    .regex(
+      new RegExp(
+        String.raw`^(?!.*(^|/)\.\.(/|$))[A-Za-z0-9_][A-Za-z0-9 ._\-/]*\.(${ext})$`,
+        "i",
+      ),
+      what,
+    );
+
+/**
+ * The brand an episode wears (M9.3): colours for the accent gradient, the
+ * backdrop and the text, a font, a logo in the series mark, a handle for the
+ * end card and start and end stings in the mix. Every field is optional; an
+ * episode without `brand` looks and sounds as before.
+ */
+export const seriesBrandSchema = z.object({
+  /** The brand kit it was taken from (informational). */
+  kit: z.string().max(60).optional(),
+  name: z.string().min(1).max(60).optional(),
+  colors: z
+    .object({
+      /** The three accent stops: highlights, the series gradient and the mark. */
+      accent: brandHex.optional(),
+      accent2: brandHex.optional(),
+      accent3: brandHex.optional(),
+      /** The page behind every scene. */
+      background: brandHex.optional(),
+      /** Body text and captions. */
+      text: brandHex.optional(),
+    })
+    .optional(),
+  /** A font family for body text and captions (a bundled one, or one installed on the rendering machine). */
+  font: z
+    .string()
+    .regex(
+      /^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$/,
+      "letters, digits, spaces and dashes",
+    )
+    .optional(),
+  /** An image in the episode folder, shown in the series mark. */
+  logo: brandFile(
+    "jpe?g|png|webp|gif",
+    "a relative path to a .jpg, .png, .webp or .gif image",
+  ).optional(),
+  /** The end card's "by" line when it has none. */
+  handle: z.string().min(1).max(40).optional(),
+  /** Audio files in the episode folder played at the very start and ending with the episode (30 seconds at most). */
+  intro: brandFile(
+    "mp3|wav|m4a|ogg|aac",
+    "a relative path to an .mp3, .wav, .m4a, .ogg or .aac file",
+  ).optional(),
+  outro: brandFile(
+    "mp3|wav|m4a|ogg|aac",
+    "a relative path to an .mp3, .wav, .m4a, .ogg or .aac file",
+  ).optional(),
+});
+export type SeriesBrand = z.infer<typeof seriesBrandSchema>;
+
 const hudSchema = z.object({
   /** Up to 28 characters ("HOURS TO TELL REGULATOR"); the HUD sits top right, so keep it short. */
   label: z.string().min(1).max(28),
@@ -224,6 +288,8 @@ export const episodeSchema = z
       .default({ voiceId: "af_heart", speed: 1.04 }),
     /** The characters of a skit episode (stickman series); lines name them with `who`. */
     cast: z.array(castMemberSchema).max(6).optional(),
+    /** The brand the episode wears (colours, font, logo, handle, stings). */
+    brand: seriesBrandSchema.optional(),
     /** The episode score: tempo, levels, and story moments over the scene moods. */
     score: z
       .object({

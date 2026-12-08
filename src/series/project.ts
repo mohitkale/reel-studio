@@ -23,7 +23,7 @@ import {
   reframed,
   type ClipFrames,
 } from "./formats";
-import type { SeriesEpisode, SeriesTimeline } from "./schema";
+import type { SeriesBrand, SeriesEpisode, SeriesTimeline } from "./schema";
 import { composeKitSource } from "./compose/elements-source";
 import { expandSceneRecipes } from "./compose/recipes";
 import { EXTRA_SETS } from "./compose/schema";
@@ -62,6 +62,7 @@ const ADDON_FILES: Record<string, string> = {
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
   "props.js": path.resolve("src/series/compose/props.js"),
   "skit-plus.js": path.resolve("src/series/compose/skit-plus.js"),
+  "brand.js": path.resolve("src/series/compose/brand.js"),
   // the preview only (M8.2): failing elements draw a labelled box
   "guard.js": path.resolve("src/series/compose/guard.js"),
   ...Object.fromEntries(
@@ -124,6 +125,9 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
       out.push(file);
   // stickman, round two (M7): actions, reactions, sets and props, lip sync, pauses
   if (episodeUsesSkitPlus(episode)) out.push("skit-plus.js");
+  // a brand's accents over the series' fixed accent colours (M9.3)
+  const c = episode.brand?.colors;
+  if (c?.accent || c?.accent2 || c?.accent3) out.push("brand.js");
   return out;
 }
 
@@ -183,14 +187,15 @@ function cutClips(
   return clips;
 }
 
-/** The media files an episode shows (paths relative to the episode file). */
+/** The media files an episode shows (paths relative to the episode file), its brand logo included. */
 export function seriesMediaFiles(episode: SeriesEpisode): string[] {
   return [
-    ...new Set(
-      expandedElementsOf(episode).flatMap((e) =>
+    ...new Set([
+      ...expandedElementsOf(episode).flatMap((e) =>
         e.type === "media" ? [e.src] : [],
       ),
-    ),
+      ...(episode.brand?.logo ? [episode.brand.logo] : []),
+    ]),
   ];
 }
 
@@ -271,6 +276,9 @@ export function seriesPageHead(input: {
   aspect?: SeriesAspect;
   /** Runtime add-ons the episode uses (`seriesAddons`). */
   addons?: string[];
+  /** The episode's brand, and where the page finds its logo (default "assets/media/"). */
+  brand?: SeriesBrand;
+  media?: string;
 }): string {
   const { W, H } = input;
   const kit = input.kit ?? "_kit";
@@ -333,7 +341,46 @@ ${aspectScript(input.aspect, kit)}${(input.addons ?? [])
       .hc i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); }
       #cap-wrap { position: absolute; left: 160px; right: 160px; bottom: 92px; display: flex; justify-content: center; pointer-events: none; }
       #cap { font-size: 38px; font-weight: 600; line-height: 1.25; color: #f6f7fb; text-align: center; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.85); letter-spacing: 0.005em; }
-${aspectCss(input.aspect)}    </style>`;
+${aspectCss(input.aspect)}${brandCss(input.brand, input.media ?? "assets/media/")}    </style>`;
+}
+
+/**
+ * The brand over the series look (M9.3): its colours replace the accent stops,
+ * the page and the text, its font the body face, its logo the mark's dot.
+ * Nothing without a brand, so unbranded episodes build byte for byte as before.
+ */
+export function brandCss(
+  brand: SeriesBrand | undefined,
+  media: string,
+): string {
+  if (!brand) return "";
+  const c = brand.colors ?? {};
+  const out: string[] = [];
+  const vars: string[] = [];
+  if (c.background) vars.push(`--ink: ${c.background};`);
+  if (c.text) vars.push(`--paper: ${c.text};`);
+  if (c.accent || c.accent2 || c.accent3) {
+    const s1 = c.accent ?? "#ff9f43";
+    const s2 = c.accent2 ?? c.accent ?? "#ff5c8a";
+    const s3 = c.accent3 ?? c.accent2 ?? c.accent ?? "#a78bff";
+    vars.push(
+      `--sun1: ${s1}; --sun2: ${s2}; --sun3: ${s3}; --grad: linear-gradient(90deg, ${s1}, ${s2} 55%, ${s3});`,
+    );
+    out.push(
+      `      .hc i { background: linear-gradient(135deg, ${s1}, ${s2} 55%, ${s3}); }`,
+    );
+  }
+  if (vars.length) out.unshift(`      :root { ${vars.join(" ")} }`);
+  if (c.text) out.push(`      #cap { color: ${c.text}; }`);
+  if (brand.font)
+    out.push(
+      `      #root { font-family: "${brand.font}", "DM Sans", sans-serif; }`,
+    );
+  if (brand.logo)
+    out.push(
+      `      #mark i { width: 30px; height: 30px; border-radius: 6px; background: url("${media}${brand.logo}") center / contain no-repeat; }`,
+    );
+  return out.length ? `${out.join("\n")}\n` : "";
 }
 
 /** The framing script for a 9:16 or 1:1 page (nothing for 16:9). */
@@ -547,7 +594,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   const html = `<!doctype html>
 <html lang="en">
   <head>
-${seriesPageHead({ W, H, aspect, addons })}
+${seriesPageHead({ W, H, aspect, addons, brand: episode.brand })}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: ${frame.w}px; height: ${frame.h}px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}

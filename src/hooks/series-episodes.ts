@@ -333,3 +333,13 @@ export function useFixSeriesLayout(id: string) {
     },
   });
 }
+
+/** Put a brand kit on the episode (null takes it off), on the editor's draft; saves it (M9.3). */
+export function useSeriesBrand(id: string) {
+  const update = useEpisodeCache();
+  return useMutation({
+    mutationFn: (body: { kitId: string | null; episode?: unknown }) =>
+      apiPost<SeriesEpisodeDetail>(`/api/series-episodes/${id}/brand`, body),
+    onSuccess: (episode) => update(episode),
+  });
+}

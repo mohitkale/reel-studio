@@ -180,6 +180,7 @@ export async function buildSeriesEpisode(
         total: timeline.total,
         musicVolume: episode.score.musicVolume,
         sfxVolume: episode.score.sfxVolume,
+        stings: brandStings(episode, input.episodeDir),
       });
       cues = { kept: scored.kept, total: scored.cues };
       onProgress?.({ stage: "score", progress: 1 });
@@ -377,4 +378,23 @@ function tile(aspect: SeriesAspect, long: number): string {
   const { w, h } = SERIES_FRAMES[aspect];
   const k = long / Math.max(w, h);
   return `${Math.round(w * k)}:${Math.round(h * k)}`;
+}
+
+/** The brand's intro and outro stings, as files (M9.3); a missing one is an error. */
+function brandStings(
+  episode: SeriesEpisode,
+  episodeDir: string,
+): { intro?: string; outro?: string } {
+  const out: { intro?: string; outro?: string } = {};
+  for (const key of ["intro", "outro"] as const) {
+    const rel = episode.brand?.[key];
+    if (!rel) continue;
+    const file = path.resolve(episodeDir, rel);
+    if (!existsSync(file))
+      throw new Error(
+        `Brand ${key} sting not found: ${rel} (looked in ${file})`,
+      );
+    out[key] = file;
+  }
+  return out;
 }

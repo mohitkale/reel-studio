@@ -80,11 +80,12 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers thirteen short series tools", () => {
+it("registers fourteen short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
     "batch_series_episodes",
+    "brand_series_episode",
     "create_series_episode",
     "fix_series_layout",
     "get_series_episode",
@@ -709,4 +710,33 @@ it("batch_series_episodes checks or makes the rows, with editor links", async ()
     .get("batch_series_episodes")!
     .run({ form: "fact" });
   expect(none.isError).toBe(true);
+});
+
+it("brand_series_episode lists the kits, or puts one on and saves", async () => {
+  mocks.get
+    .mockResolvedValueOnce([
+      { id: "k1", name: "Coral", isDefault: true, handle: "@coral" },
+    ])
+    .mockResolvedValueOnce({ episode: { json: { brand: { name: "Coral" } } } });
+  const list = await call("brand_series_episode", { id: "ep_abcdefghij" });
+  expect(list.data).toMatchObject({
+    brand: { name: "Coral" },
+    kits: [{ id: "k1", name: "Coral", isDefault: true }],
+  });
+  mocks.post.mockResolvedValueOnce({
+    id: "ep_abcdefghij",
+    ok: true,
+    issues: [],
+    brand: { name: "Coral", handle: "@coral" },
+  });
+  const put = await call("brand_series_episode", {
+    id: "ep_abcdefghij",
+    kitId: "k1",
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/brand",
+    { kitId: "k1" },
+  );
+  expect(put.data).toMatchObject({ ok: true, brand: { handle: "@coral" } });
+  expect(put.data.editor).toMatch(/\/series\/ep_abcdefghij$/);
 });

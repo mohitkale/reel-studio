@@ -749,3 +749,16 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   Chrome crashed on launch (0xC0000005); a second render of the same episode succeeded:
   15.2 s, contact sheet with the three places, the ladder and the captions. `series:check`
   ok and text check clean on the built episode. Parity OK (108 MCP tools, 251 REST handlers).
+- 2026-12-08, M9.3 brand kits in series: an optional `brand` on the episode (kit, name,
+  colours, font, logo, handle, intro and outro stings). The page head adds the brand's
+  `:root` colours, font and logo only when it is there, and a `brand.js` add-on (loaded only
+  by branded episodes) swaps the series' fixed orange, pink and violet in built scenes for
+  the brand's; `mixEpisode` mixes the intro from 0 s and ends the outro with the episode.
+  Applying a kit copies its logo and stings into `media/brand-*` and signs end cards with
+  its handle. Dashboard: **Brand kit** under Episode, voice & cover (applies to the unsaved
+  draft and saves); REST `POST /api/series-episodes/[id]/brand`; MCP `brand_series_episode`.
+  Test scene: topn-demo with a teal/blue brand and a logo; draft sheet shows the logo in the
+  mark, blue badges and teal chips in place of pink and orange; text check with review
+  clean. FFmpeg test: intro loud at 0.1 s, silence at 2.5 s, outro loud at 5.2 s of 6 s. In
+  the app Coral Harbor applied (swatches, font, handle) and removed with no unsaved edits.
+  Parity OK (109 MCP tools, 252 REST handlers).
