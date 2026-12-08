@@ -798,3 +798,11 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   /api/series-help` and `/api/series-help/sheets/[name]`, MCP resource
   `reel://series/snippets`. In the app the search ("chart") and the recipe tab (versus,
   before-after, myth-fact tiles) showed the right frames.
+- 2026-12-08, M9 closed (M9.1 to M9.4 and M9.6 ticked; M9.5 shipped but not ticked, since the
+  bundled phonemizer speaks English only; M10.5 came with M9.2): all 25 example projects build
+  identical to `2e2663e`, 823 files, 0 differing, compared with CRs stripped. Unit suite: 1850
+  passed (2 `registry-refresh` timeouts under load pass alone). Integration suite: 362 passed,
+  2 skipped; 4 failures, the 3 known on this host (2 symlink EPERM, 1 FFmpeg cancellation) and
+  1 `worker-supervision` timeout under load that passes alone. `npm run test:parity` OK (110
+  MCP tools, 257 REST handlers, 16 resources); `series:visual` clean on all demos. Real draft
+  render: the M9.2 countdown for Reels (M9.4), 72 s, 1080x1920, H.264 and AAC 48 kHz.
