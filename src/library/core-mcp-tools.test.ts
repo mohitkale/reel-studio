@@ -174,16 +174,17 @@ it("list_options is one compact answer", async () => {
   expect(options.formats).toEqual(["9:16", "16:9", "1:1"]);
 });
 
-it("the default toolset is the core tools plus the fifteen series tools; REEL_STUDIO_MCP_TOOLS=all adds the rest", () => {
+it("the default toolset is the core tools plus the sixteen series tools; REEL_STUDIO_MCP_TOOLS=all adds the rest", () => {
   const byDefault = register((server) => registerTools(server, undefined));
-  expect(byDefault.size).toBe(23);
+  expect(byDefault.size).toBe(24);
   expect(byDefault.has("fix_series_layout")).toBe(true);
   expect(byDefault.has("review_series_episode")).toBe(true);
+  expect(byDefault.has("revise_series_episode")).toBe(true);
   expect(byDefault.has("render_series_episode")).toBe(true);
   expect(byDefault.has("series_cast")).toBe(true);
   expect(byDefault.has("list_series_formats")).toBe(true);
   const core = register((server) => registerTools(server, "core"));
-  expect(core.size).toBe(23);
+  expect(core.size).toBe(24);
   const all = register((server) => registerTools(server, "all"));
   expect(all.size).toBeGreaterThan(80);
   expect(all.has("create_video")).toBe(true);
