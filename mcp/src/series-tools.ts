@@ -215,7 +215,7 @@ export const SERIES_INSTRUCTIONS =
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
-  "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode.";
+  "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode; to change some scenes in place, revise_series_episode.";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -524,6 +524,70 @@ export function registerSeriesTools(server: McpServer): void {
         voiceId: r.voiceId,
         wordCuesMovedToLines: r.cues,
         next: "Preview or render the new episode with its id.",
+      });
+    }),
+  );
+
+  server.registerTool(
+    "revise_series_episode",
+    {
+      description:
+        'Revise a series episode in place, scene by scene. With instructions (and scenes: the scene ids they are about) and no patch: the scenes in scope as JSON and how to answer; write the change yourself as a JSON Patch and call again with patch. A patch is RFC 6902 (add, remove, replace, move, copy, test); a path segment @<scene id> after /scenes names a scene, e.g. { op: "replace", path: "/scenes/@intro/lines/0/text", value: "..." }. With scenes, every operation must stay inside them. The result is checked the way a render reads it and saved (checkOnly: report only); nothing is saved when it has issues. changes says which scenes kept their voice and preview (unchanged, visual: only what is on screen changed) and which are voiced again (revoiced, added); a previewed episode re-voices only those.',
+      inputSchema: {
+        id: episodeId,
+        instructions: z.string().min(1).max(4000).optional(),
+        scenes: z.array(z.string().min(1).max(80)).max(100).optional(),
+        patch: z
+          .array(
+            z.object({
+              op: z.enum(["add", "remove", "replace", "move", "copy", "test"]),
+              path: z.string().max(400),
+              from: z.string().max(400).optional(),
+              value: z.unknown().optional(),
+            }),
+          )
+          .min(1)
+          .max(200)
+          .optional(),
+        checkOnly: z.boolean().optional(),
+      },
+    },
+    guard(async ({ id, ...rest }) => {
+      if (!rest.patch && !rest.instructions)
+        throw new Error("Give instructions (to see the scenes) or a patch");
+      const r = await apiPost<{
+        mode: "prompt" | "invalid" | "checked" | "revised";
+        prompt?: string;
+        scenes?: string[];
+        saved?: boolean;
+        issues?: unknown[];
+        changes?: Record<string, string[]>;
+        warnings?: unknown[];
+        preview?: boolean;
+      }>(`/api/series-episodes/${encode(id)}/revise`, rest);
+      if (r.mode === "prompt")
+        return json({
+          id,
+          scenes: r.scenes,
+          prompt: r.prompt,
+          next: "Write the JSON Patch the prompt asks for and call again with patch (and the same scenes).",
+        });
+      if (r.mode === "invalid")
+        return json({
+          id,
+          saved: false,
+          issues: r.issues,
+          next: "Nothing was saved: fix the patch and call again.",
+        });
+      return json({
+        id,
+        saved: r.saved,
+        changes: r.changes,
+        warnings: r.warnings ?? [],
+        previewRefreshed: r.preview,
+        next: r.saved
+          ? "Preview the changed scenes with preview_series_episode { sceneId }, or render."
+          : "Call again without checkOnly to save it.",
       });
     }),
   );

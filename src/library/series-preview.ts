@@ -279,6 +279,11 @@ export async function startSeriesPreview(
   return view(id, episode, run);
 }
 
+/** Whether the episode has been previewed (a draft is stored). */
+export function hasSeriesPreview(id: string): boolean {
+  return existsSync(draftFile(id));
+}
+
 /** Every scene's preview state for the last draft previewed. */
 export async function getSeriesPreview(id: string): Promise<SeriesPreviewView> {
   await getSeriesEpisode(id);

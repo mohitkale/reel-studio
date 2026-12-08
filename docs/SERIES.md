@@ -156,17 +156,18 @@ episode from JSON"):
 
 **Claude, over MCP.** The default toolset has these tools:
 
-| Tool                     | What it does                                                                                                                                    |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                                     |
-| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                                               |
-| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                                                    |
-| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                                       |
-| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses                      |
-| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId` (the `id` may be left out): its progress, links and contact sheet. `cancel` stops it |
-| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit                           |
-| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)                       |
-| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                                      |
+| Tool                     | What it does                                                                                                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                                                                                                            |
+| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                                                                                                                      |
+| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                                                                                                                           |
+| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                                                                                                              |
+| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses                                                                                             |
+| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId` (the `id` may be left out): its progress, links and contact sheet. `cancel` stops it                                                                        |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit                                                                                                  |
+| `revise_series_episode`  | Change some scenes in place: with `instructions` (and `scenes`) the scenes as JSON and how to answer; with `patch` (JSON Patch, `/scenes/@<id>/…`) checked and saved, saying which scenes keep their voice and preview |
+| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)                                                                                              |
+| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                                                                                                             |
 
 Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
 JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
@@ -822,6 +823,44 @@ first), the frames from the visual-regression sheets (`tests/visual/series`,
 refreshed by `npm run series:visual -- --update`), or the example's
 thumbnail. Over MCP the same catalog, without frames, is the resource
 `reel://series/snippets`; REST `GET /api/series-help`.
+
+### Revising in place
+
+**Revise** in the episode's toolbar changes some scenes of this episode and
+keeps the rest as they are. Pick the scenes (none picked: the whole episode),
+say what to change and **Copy prompt**: paste it into any chat assistant, which
+answers with a JSON Patch (RFC 6902), and paste the reply back. **Check** says
+which scenes keep their voice and preview and which are voiced again; **Apply
+and save** saves it (the editor's unsaved edits included). A path segment
+`@<scene id>` right after `/scenes` names a scene by its id:
+
+```json
+[
+  {
+    "op": "replace",
+    "path": "/scenes/@s02/lines/0/text",
+    "value": "Number two. The cheetah, flat out."
+  },
+  {
+    "op": "replace",
+    "path": "/scenes/@s02/compose/elements/0/title",
+    "value": "CHEETAH"
+  }
+]
+```
+
+With scenes picked, every operation must stay inside them. The result is
+checked the way a render reads it; nothing is saved when an operation fails or
+the episode has issues. A scene whose lines, timing, mood, sound and voice are
+unchanged keeps its voice (the voice cache) and its preview: when the episode
+has been previewed, the preview is refreshed and only the changed scenes are
+voiced again. Changing the episode's voice re-voices every scene.
+
+Over MCP, `revise_series_episode { id, instructions, scenes }` returns the
+scenes as JSON and how to answer; the agent writes the patch and calls again
+with `patch` (`checkOnly` to only report). REST: `POST
+/api/series-episodes/[id]/revise` with `instructions` or `patch`, `scenes`,
+`checkOnly` and `episode` (a draft to revise instead of the saved one).
 
 ### Language versions
 

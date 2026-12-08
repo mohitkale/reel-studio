@@ -80,7 +80,7 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers fifteen short series tools", () => {
+it("registers sixteen short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
@@ -94,6 +94,7 @@ it("registers fifteen short series tools", () => {
     "preview_series_episode",
     "render_series_episode",
     "review_series_episode",
+    "revise_series_episode",
     "save_series_episode",
     "series_cast",
     "set_series_cover",
@@ -912,5 +913,65 @@ it("create_series_episode queues a render and render_series_episode follows it b
     percent: 40,
   });
   const none = await tools().get("render_series_episode")!.run({});
+  expect(none.isError).toBe(true);
+});
+
+it("revise_series_episode asks for a scoped patch, then saves it and says what is re-voiced (M10.3)", async () => {
+  mocks.post.mockResolvedValueOnce({
+    mode: "prompt",
+    prompt: "Revise this video episode…",
+    scenes: ["s02"],
+  });
+  const asked = await call("revise_series_episode", {
+    id: "ep_abcdefghij",
+    instructions: "Punchier",
+    scenes: ["s02"],
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/revise",
+    { instructions: "Punchier", scenes: ["s02"] },
+  );
+  expect(asked.data).toMatchObject({
+    scenes: ["s02"],
+    prompt: expect.stringContaining("Revise"),
+  });
+  const patch = [
+    { op: "replace", path: "/scenes/@s02/lines/0/text", value: "Two!" },
+  ];
+  mocks.post.mockResolvedValueOnce({
+    mode: "revised",
+    saved: true,
+    changes: { unchanged: ["s01"], visual: [], revoiced: ["s02"] },
+    warnings: [],
+    preview: true,
+    json: {},
+  });
+  const done = await call("revise_series_episode", {
+    id: "ep_abcdefghij",
+    patch,
+    scenes: ["s02"],
+  });
+  expect(done.data).toMatchObject({
+    saved: true,
+    changes: { revoiced: ["s02"] },
+    previewRefreshed: true,
+  });
+  expect(done.data).not.toHaveProperty("json");
+  mocks.post.mockResolvedValueOnce({
+    mode: "invalid",
+    saved: false,
+    issues: [{ path: "scenes.0.format", message: "custom" }],
+  });
+  const bad = await call("revise_series_episode", {
+    id: "ep_abcdefghij",
+    patch,
+  });
+  expect(bad.data).toMatchObject({
+    saved: false,
+    issues: [{ path: "scenes.0.format" }],
+  });
+  const none = await tools()
+    .get("revise_series_episode")!
+    .run({ id: "ep_abcdefghij" });
   expect(none.isError).toBe(true);
 });

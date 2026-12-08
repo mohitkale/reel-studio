@@ -455,8 +455,10 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       a job at once, then progress, preview frames and the episode id. (2026-12-08: `render`
       and `platform` on create queue the render and return its `jobId`;
       `render_series_episode { jobId }` follows it without the episode id.)
-- [ ] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions
-      scoped to scenes, keeping unchanged scenes' voice and preview.
+- [x] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions
+      scoped to scenes, keeping unchanged scenes' voice and preview. (2026-12-08: JSON
+      Patch with `/scenes/@<id>` paths, a scene scope, instructions return a prompt; a
+      previewed episode re-voices only the changed scenes.)
 - [x] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
       (2026-12-07, with M8.5.)
 - [x] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2). (2026-12-08, with M9.2.)

@@ -403,3 +403,20 @@ export function useSeriesLanguageVersion(id: string) {
       void qc.invalidateQueries({ queryKey: ["series-episodes"] }),
   });
 }
+
+import type {
+  SeriesReviseInput,
+  SeriesReviseResult,
+} from "@/library/series-revise";
+
+/** Revise an episode in place (M10.3): a prompt, a check or a saved patch. */
+export function useSeriesRevise(id: string) {
+  const update = useEpisodeCache();
+  return useMutation({
+    mutationFn: (body: SeriesReviseInput) =>
+      apiPost<SeriesReviseResult>(`/api/series-episodes/${id}/revise`, body),
+    onSuccess: (r) => {
+      if (r.mode === "revised" && r.episode) update(r.episode);
+    },
+  });
+}

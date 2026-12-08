@@ -818,3 +818,14 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   make it, or render a check, preview or draft). In the app a "did you know" form with a check
   render queued at once and was followed by its job alone (90%, encode); **Plan it** with a
   render showed "Not rendering yet". Unit and integration tests cover both paths.
+- 2026-12-08, M10.3 revise in place: `revise_series_episode` (REST `POST
+/api/series-episodes/[id]/revise`, **Revise** in the episode toolbar) takes instructions and
+  scene ids (a prompt for any chat assistant or agent, which answers with a JSON Patch) or a
+  patch (RFC 6902; `/scenes/@<id>/…` names a scene; with scenes, operations must stay inside
+  them). The result is checked like a render reads it and saved, or nothing is saved; the
+  answer lists the scenes kept (unchanged, or changed on screen only: same audio key) and those
+  voiced again. In the app, on the M9.2 countdown, a two-operation patch for s02 checked as
+  "keep s01, s03; voiced again s02", an s01 operation scoped to s02 was refused, and Apply
+  saved it. With a preview made, a REST revise of s03's line kept the s01 and s02 preview
+  folders (their first-preview times) and voiced only s03 into a new one. `series:check` ok,
+  draft frames of s02 and s03 show the new line and title, text check with `--review` clean.

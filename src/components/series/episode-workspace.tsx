@@ -51,6 +51,7 @@ import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
 import { HelpDialog } from "@/components/series/help-dialog";
+import { ReviseDialog } from "@/components/series/revise-dialog";
 import {
   PlatformPicker,
   RenderExports,
@@ -1812,6 +1813,14 @@ export function EpisodeWorkspace({
             Preview
           </Button>
           <HelpDialog />
+          <ReviseDialog
+            episodeId={episode.id}
+            draft={draft}
+            onRevised={(json) => {
+              setDraftRaw(clone(json));
+              setSaved(JSON.stringify(json));
+            }}
+          />
           <LanguageDialog episodeId={episode.id} dirty={dirty} />
           <Button
             variant="outline"
