@@ -4,7 +4,7 @@
  * studio's /api/series-episodes routes, so the dashboard shows the same
  * episodes and renders.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -17,6 +17,7 @@ import { SERIES_PLATFORMS } from "@/series/platforms";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { recipeCatalog } from "@/series/plan";
+import { seriesHelpCatalog } from "@/series/help";
 import { skitVocabulary } from "@/series/skit-plan";
 import {
   absoluteUrl,
@@ -1098,6 +1099,42 @@ export function registerSeriesResources(server: McpServer): void {
     "A short complete episode (thumbnail, sting and compose scenes) that uses the main element types.",
     "application/json",
     () => read("examples", "series", "glimpse-elements-demo.json"),
+  );
+  add(
+    "series-snippets",
+    "reel://series/snippets",
+    "Series snippets",
+    "Every compose element, scene recipe and format with its fields and a JSON snippet from its first use in the bundled examples (example and scene named): copy one into a scene.",
+    "application/json",
+    () => {
+      const dir = path.join(root, "examples", "series");
+      const examples = readdirSync(dir)
+        .filter((f) => f.endsWith(".json"))
+        .sort(
+          (a, b) =>
+            Number(!/demo/.test(a)) - Number(!/demo/.test(b)) ||
+            a.localeCompare(b),
+        )
+        .map((f) => ({
+          id: f.replace(/\.json$/, ""),
+          json: JSON.parse(readFileSync(path.join(dir, f), "utf8")) as unknown,
+        }));
+      return JSON.stringify(
+        seriesHelpCatalog(
+          examples,
+          SERIES_FORMATS.map((f) => ({
+            id: f.id,
+            name: f.name,
+            examples: f.examples.map((e) => e.id),
+          })),
+        ).map((e) => ({
+          ...e,
+          snippet: e.snippet ? JSON.parse(e.snippet) : null,
+        })),
+        null,
+        1,
+      );
+    },
   );
   add(
     "series-stickman-example",

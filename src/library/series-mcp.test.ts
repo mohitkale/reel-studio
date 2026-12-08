@@ -275,8 +275,22 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
     "reel://series/schema",
     "reel://series/formats",
     "reel://series/example",
+    "reel://series/snippets",
     "reel://series/stickman-example",
   ]);
+  const snippets = JSON.parse(
+    (await resources.get("reel://series/snippets")!()).contents[0]!.text,
+  ) as Array<{ kind: string; name: string; snippet: unknown; from: unknown }>;
+  const versus = snippets.find(
+    (e) => e.kind === "recipe" && e.name === "versus",
+  );
+  expect(versus).toMatchObject({
+    snippet: { type: "recipe", recipe: "versus" },
+  });
+  expect(versus!.from).toMatchObject({ example: expect.any(String) });
+  expect(snippets.filter((e) => e.kind === "element").length).toBeGreaterThan(
+    80,
+  );
   const formats = JSON.parse(
     (await resources.get("reel://series/formats")!()).contents[0]!.text,
   ) as Array<{ id: string; prompt: string; examples: Array<{ id: string }> }>;

@@ -50,6 +50,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
+import { HelpDialog } from "@/components/series/help-dialog";
 import {
   PlatformPicker,
   RenderExports,
@@ -1810,6 +1811,7 @@ export function EpisodeWorkspace({
             <MonitorPlay />
             Preview
           </Button>
+          <HelpDialog />
           <LanguageDialog episodeId={episode.id} dirty={dirty} />
           <Button
             variant="outline"

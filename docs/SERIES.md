@@ -805,6 +805,17 @@ These are conservative defaults from the platforms' upload guides; platforms
 change their limits, so check theirs before a campaign. They live in
 `src/series/platforms.ts`.
 
+### Help in the editor
+
+**Help** in the episode's toolbar lists every compose element (106), scene
+recipe (25) and format (18) with its own fields, a frame of an example scene
+that uses it and that use's JSON with **Copy JSON**; search by name or field.
+The snippets come from the first use in the bundled examples (the demos
+first), the frames from the visual-regression sheets (`tests/visual/series`,
+refreshed by `npm run series:visual -- --update`), or the example's
+thumbnail. Over MCP the same catalog, without frames, is the resource
+`reel://series/snippets`; REST `GET /api/series-help`.
+
 ### Language versions
 
 **Language version** in the episode's toolbar makes a translated copy as a new

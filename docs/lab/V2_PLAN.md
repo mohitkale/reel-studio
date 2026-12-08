@@ -789,3 +789,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   dictionary only (`scripts/build-phonemizer.sh` deletes the rest), so `series:check` warns
   on any non-English voice. Voicing other languages needs that build redone with the other
   dictionaries (Emscripten 3.1.30): a maintainer decision.
+- 2026-12-08, M9.6 inline help: **Help** in the episode toolbar lists 106 elements, 25
+  recipes and 18 formats with their own fields (from the schema), the JSON of their first
+  use in the bundled examples (demos first) with **Copy JSON**, and a frame of that scene: a
+  tile cropped from the visual-regression sheet (139 of 149) or the example's thumbnail.
+  Every element and recipe snippet from an example parses as an element (unit test); one
+  recipe (skit-with-diagram) has no example use yet and shows its bare shape. REST `GET
+  /api/series-help` and `/api/series-help/sheets/[name]`, MCP resource
+  `reel://series/snippets`. In the app the search ("chart") and the recipe tab (versus,
+  before-after, myth-fact tiles) showed the right frames.
