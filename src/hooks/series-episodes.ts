@@ -362,3 +362,44 @@ export function useExportSeriesRender(id: string) {
       void qc.invalidateQueries({ queryKey: ["series-episode", id] }),
   });
 }
+
+/** What to translate for a language version, and the chat prompt (M9.5). */
+export function useSeriesLanguageSource(id: string, language: string) {
+  return useQuery({
+    queryKey: ["series-language", id, language],
+    enabled: Boolean(id && language),
+    queryFn: () =>
+      apiGet<{
+        voiceId: string | null;
+        lines: Array<{
+          path: string;
+          scene: string;
+          text: string;
+          say?: string;
+        }>;
+        screen: Array<{ path: string; text: string }>;
+        prompt: string;
+      }>(
+        `/api/series-episodes/${id}/language?language=${encodeURIComponent(language)}`,
+      ),
+  });
+}
+
+/** Make a translated copy as a new episode (M9.5). */
+export function useSeriesLanguageVersion(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      language: string;
+      lines: string[];
+      screen?: Record<string, string>;
+      voiceId?: string;
+    }) =>
+      apiPost<{ episode: SeriesEpisodeDetail; cues: number }>(
+        `/api/series-episodes/${id}/language`,
+        body,
+      ),
+    onSuccess: () =>
+      void qc.invalidateQueries({ queryKey: ["series-episodes"] }),
+  });
+}

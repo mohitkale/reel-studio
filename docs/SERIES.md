@@ -805,6 +805,30 @@ These are conservative defaults from the platforms' upload guides; platforms
 change their limits, so check theirs before a campaign. They live in
 `src/series/platforms.ts`.
 
+### Language versions
+
+**Language version** in the episode's toolbar makes a translated copy as a new
+episode; the source is not changed. Pick the language and its Kokoro voice,
+then translate the lines: type over them (one per spoken line), or **Copy
+prompt**, paste it into any chat assistant and paste its JSON reply back (it
+translates the words on screen too: the mark, titles, cards and labels).
+Over MCP, `translate_series_episode { id, language }` returns the lines and
+the words on screen; the agent translates them and calls again with `lines`
+and `screen`. REST: `GET /api/series-episodes/[id]/language?language=es` and
+`POST` with `lines` and `screen`, or `providerId` to translate with an AI
+provider configured in Settings.
+
+The copy gets `language`, the language's voice (`voice.voiceId`) and the
+source's `media/` files. Cues on a word (`{ line, word }`) become cues on
+their line, later by about the time the words before it take to say (the
+translated line no longer has the word).
+
+The series voice reads English phonemes only: the bundled phonemizer
+(`vendor/phonemizer`) is built with the English dictionary alone. A copy with
+a Spanish, French, Hindi, Italian, Japanese, Portuguese or Mandarin voice
+checks out and builds, and `series:check` warns that its voice would
+mispronounce the lines until a multilingual phonemizer is installed.
+
 ### Brand
 
 An episode can wear one of your brand kits: pick it under **Episode, voice &

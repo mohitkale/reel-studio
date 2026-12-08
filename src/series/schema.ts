@@ -288,6 +288,8 @@ export const episodeSchema = z
       .default({ voiceId: "af_heart", speed: 1.04 }),
     /** The characters of a skit episode (stickman series); lines name them with `who`. */
     cast: z.array(castMemberSchema).max(6).optional(),
+    /** The language its lines are in (M9.5), such as "es" or "pt-BR"; English when left out. */
+    language: z.string().min(2).max(20).optional(),
     /** The brand the episode wears (colours, font, logo, handle, stings). */
     brand: seriesBrandSchema.optional(),
     /** The episode score: tempo, levels, and story moments over the scene moods. */

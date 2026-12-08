@@ -440,6 +440,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       length limits, safe areas, caption style, bitrate), plus thumbnail variants. (2026-12-08: `platform` on renders, Export, `--platform` text check.)
 - [ ] **M9.5 Language versions for series** (M): translate the lines (AI or by hand), pick
       voices per language from the gallery, keep timing cues by line.
+      (2026-12-08: copies, prompt, MCP, AI provider and cue conversion done; voicing other
+      languages waits on a multilingual phonemizer, see V2_PLAN.)
 - [ ] **M9.6 Inline help and examples** (S): each element, recipe and format shows a small
       preview and a copyable JSON snippet in the editor.
 

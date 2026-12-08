@@ -214,7 +214,7 @@ export const SERIES_INSTRUCTIONS =
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
-  "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode.";
+  "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode.";
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -458,6 +458,63 @@ export function registerSeriesTools(server: McpServer): void {
         brand: r.brand,
         editor: absoluteUrl(`/series/${r.id}`),
         next: "Preview a scene or render the episode to see it.",
+      });
+    }),
+  );
+
+  server.registerTool(
+    "translate_series_episode",
+    {
+      description:
+        "A language version of a series episode, as a new episode (the source is not changed). With id and language only: the spoken lines (in order) and the words on screen (by path) to translate, and the Kokoro voice for the language; translate them yourself and call again with lines (one per spoken line, same order) and screen ({ path: text }). Or give providerId to translate with an AI provider configured in Settings. Word cues become line cues. The series voice reads English phonemes only for now, so a non-English version's check warns that its voice would mispronounce.",
+      inputSchema: {
+        id: episodeId,
+        language: z.string().min(2).max(40),
+        lines: z
+          .array(
+            z.union([
+              z.string().min(1).max(600),
+              z.object({
+                text: z.string().min(1).max(600),
+                say: z.string().min(1).max(600).optional(),
+              }),
+            ]),
+          )
+          .max(2000)
+          .optional(),
+        screen: z.record(z.string().max(200), z.string().max(600)).optional(),
+        voiceId: z.string().min(1).max(40).optional(),
+        providerId: z.string().min(1).max(40).optional(),
+        name: z.string().max(120).optional(),
+      },
+    },
+    guard(async ({ id, language, ...rest }) => {
+      const path = `/api/series-episodes/${encode(id)}/language`;
+      if (!rest.lines && !rest.providerId) {
+        const src = await apiGet<{
+          voiceId: string | null;
+          lines: Array<{ scene: string; text: string; say?: string }>;
+          screen: Array<{ path: string; text: string }>;
+        }>(`${path}?language=${encodeURIComponent(language)}`);
+        return json({
+          language,
+          voiceId: src.voiceId,
+          lines: src.lines.map((l) => l.text),
+          screen: Object.fromEntries(src.screen.map((s) => [s.path, s.text])),
+          next: "Translate lines (same order and count) and screen (same keys), then call again with them.",
+        });
+      }
+      const r = await apiPost<{
+        episode: EpisodeDetail;
+        voiceId: string | null;
+        cues: number;
+      }>(path, { language, ...rest });
+      return json({
+        ...summary(r.episode),
+        warnings: (r.episode as { warnings?: unknown[] }).warnings ?? [],
+        voiceId: r.voiceId,
+        wordCuesMovedToLines: r.cues,
+        next: "Preview or render the new episode with its id.",
       });
     }),
   );

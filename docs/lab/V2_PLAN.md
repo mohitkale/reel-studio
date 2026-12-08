@@ -776,3 +776,16 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   The TikTok text check of the branded 9:16 test scene reports 3 lines that pass the
   general 9:16 area but cross TikTok's right edge (x 930), as intended; recipes still lay
   out to the general area. Parity OK (109 MCP tools, 253 REST handlers).
+- 2026-12-08, M9.5 language versions (not ticked): **Language version** makes a translated
+  copy as a new episode: spoken lines and words on screen (mark, titles, cards, labels, a
+  countdown's earlier places) by path, typed over, or pasted back from a chat assistant's
+  JSON reply to the copied prompt, or translated by a configured AI provider (the storyboard
+  translator, 20 at a time); the language's Kokoro voice; the source's media copied; word
+  cues turned into line cues moved by the words before them. REST GET/POST
+  `/api/series-episodes/[id]/language`, MCP `translate_series_episode`. In the app a Spanish
+  copy of the M9.2 countdown checked out (no issues), its draft sheet shows the Spanish
+  titles, cards, ladder, mark and captions, text check with review clean. Not done: the
+  series voice cannot speak it. `vendor/phonemizer` is espeak-ng built with the English
+  dictionary only (`scripts/build-phonemizer.sh` deletes the rest), so `series:check` warns
+  on any non-English voice. Voicing other languages needs that build redone with the other
+  dictionaries (Emscripten 3.1.30): a maintainer decision.

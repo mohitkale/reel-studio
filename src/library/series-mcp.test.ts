@@ -80,7 +80,7 @@ const render = {
 
 beforeEach(() => Object.values(mocks).forEach((m) => m.mockReset()));
 
-it("registers fourteen short series tools", () => {
+it("registers fifteen short series tools", () => {
   const map = tools();
   expect([...map.keys()].sort()).toEqual([
     "add_series_media",
@@ -97,6 +97,7 @@ it("registers fourteen short series tools", () => {
     "save_series_episode",
     "series_cast",
     "set_series_cover",
+    "translate_series_episode",
   ]);
   const size = [...map.entries()].reduce(
     (sum, [name, { config }]) =>
@@ -796,4 +797,48 @@ it("render_series_episode renders for a platform, or exports a finished render",
   }>;
   expect(exports[0]!.video).toMatch(/j9\.reels\.mp4$/);
   expect(exports[0]!.thumbs.grid).toMatch(/j9\.reels\.grid\.jpg$/);
+});
+
+it("translate_series_episode lists what to translate, then makes the copy", async () => {
+  mocks.get.mockResolvedValueOnce({
+    voiceId: "ef_dora",
+    lines: [{ scene: "s01", text: "Hello there.", say: "Hello there" }],
+    screen: [{ path: "episode.mark", text: "Demo" }],
+  });
+  const src = await call("translate_series_episode", {
+    id: "ep_abcdefghij",
+    language: "Spanish",
+  });
+  expect(mocks.get).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/language?language=Spanish",
+  );
+  expect(src.data).toMatchObject({
+    voiceId: "ef_dora",
+    lines: ["Hello there."],
+    screen: { "episode.mark": "Demo" },
+  });
+  mocks.post.mockResolvedValueOnce({
+    episode: {
+      ...episode,
+      id: "ep_bbbbbbbbbb",
+      warnings: [{ path: "voice.voiceId" }],
+    },
+    voiceId: "ef_dora",
+    cues: 2,
+  });
+  const made = await call("translate_series_episode", {
+    id: "ep_abcdefghij",
+    language: "es",
+    lines: ["Hola."],
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/language",
+    { language: "es", lines: ["Hola."] },
+  );
+  expect(made.data).toMatchObject({
+    id: "ep_bbbbbbbbbb",
+    voiceId: "ef_dora",
+    wordCuesMovedToLines: 2,
+    warnings: [{ path: "voice.voiceId" }],
+  });
 });

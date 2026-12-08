@@ -5,10 +5,12 @@
  *     that is not on that skit's stage (a line's `who` is already an issue);
  *   - a `point` target off the 1920 x 1080 stage;
  *   - a freeze-and-label card on screen for less than 1 s;
- *   - a cue word that occurs more than once in its line (the cue fires on the first).
+ *   - a cue word that occurs more than once in its line (the cue fires on the first);
+ *   - a voice the series voice cannot speak yet: its phonemizer reads English only (M9.5).
  */
 import { draftSceneTiming } from "./preview";
 import type { SeriesEpisode } from "./schema";
+import { seriesVoiceSpeaks } from "./language";
 
 export interface SeriesWarning {
   path: string;
@@ -196,6 +198,18 @@ function repeatedWordWarnings(
 /** Every M8.6 warning for an episode, in scene order. */
 export function seriesWarnings(episode: SeriesEpisode): SeriesWarning[] {
   const out: SeriesWarning[] = [];
+  const voices = [
+    { path: "voice.voiceId", id: episode.voice.voiceId },
+    ...(episode.cast ?? []).flatMap((c, i) =>
+      c.voice ? [{ path: `cast.${i}.voice.voiceId`, id: c.voice.voiceId }] : [],
+    ),
+  ];
+  for (const v of voices)
+    if (!seriesVoiceSpeaks(v.id))
+      out.push({
+        path: v.path,
+        message: `The series voice reads English phonemes only, so ${v.id} would mispronounce these lines; voice this language elsewhere or keep an English voice until a multilingual phonemizer is installed.`,
+      });
   episode.scenes.forEach((scene, n) => {
     skitWarnings(episode, scene, n, out);
     repeatedWordWarnings(scene, n, out);
