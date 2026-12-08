@@ -829,3 +829,12 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   saved it. With a preview made, a REST revise of s03's line kept the s01 and s02 preview
   folders (their first-preview times) and voiced only s03 into a new one. `series:check` ok,
   draft frames of s02 and s03 show the new line and title, text check with `--review` clean.
+- 2026-12-08, M10 closed (M10.1 to M10.3 here, M10.4 with M8.5, M10.5 with M9.2; M10.6
+  publish not started, by the maintainer's decision: nothing leaves this computer yet): all 25
+  example projects build identical to `2e2663e`, 823 files, 0 differing, compared with CRs
+  stripped. Unit suite: 1854 passed, 1 skipped; of 4 failures, the default-toolset count
+  (fixed for the new revise tool) and 3 timeouts under load (`zip`, 2 `registry-refresh`)
+  that pass alone. Integration suite: 366 passed, 2 skipped, only the 3 known failures on this
+  host (2 symlink EPERM, 1 FFmpeg cancellation). `npm run test:parity` OK (111 MCP tools, 259
+  REST handlers, 16 resources); `series:visual` clean on all demos. Real draft render of the
+  revised M9.2 countdown: 18 s, 1080x1920, H.264 and AAC 48 kHz, every scene drawn.
