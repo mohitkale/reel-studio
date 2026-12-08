@@ -436,8 +436,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
       15.2 s video from the queue.)
 - [x] **M9.3 Brand kits in series** (S): colours, fonts, logo, end card and intro sting from
       the existing brand kits. (2026-12-08: optional `brand`, `brand_series_episode`.)
-- [ ] **M9.4 Platform export presets** (S): YouTube, Shorts, Reels, TikTok, LinkedIn (size,
-      length limits, safe areas, caption style, bitrate), plus thumbnail variants.
+- [x] **M9.4 Platform export presets** (S): YouTube, Shorts, Reels, TikTok, LinkedIn (size,
+      length limits, safe areas, caption style, bitrate), plus thumbnail variants. (2026-12-08: `platform` on renders, Export, `--platform` text check.)
 - [ ] **M9.5 Language versions for series** (M): translate the lines (AI or by hand), pick
       voices per language from the gallery, keep timing cues by line.
 - [ ] **M9.6 Inline help and examples** (S): each element, recipe and format shows a small
@@ -455,7 +455,8 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 - [x] **M10.4 Review**: `review_series_episode` (M8.5) returning issues with paths and frames.
       (2026-12-07, with M8.5.)
 - [x] **M10.5 Batch**: `batch_series_episodes` from rows (M9.2). (2026-12-08, with M9.2.)
-- [ ] **M10.6 Publish** (with Phase 6): upload as unlisted, draft the post text.
+- [ ] **M10.6 Publish** (with Phase 6): upload as unlisted, draft the post text. (2026-12-08: not
+      started by the maintainer's decision: nothing is published yet; everything stays local.)
 
 ### Still pending from V2 (unchanged)
 

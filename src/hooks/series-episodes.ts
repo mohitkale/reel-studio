@@ -12,6 +12,7 @@ import type {
 } from "@/library/series-episodes";
 import type { SeriesFormatView } from "@/library/series-formats";
 import type { SeriesAspect } from "@/series/aspect";
+import type { SeriesPlatform } from "@/series/platforms";
 import type { CastMember } from "@/series/schema";
 
 export type SeriesQuality = "check" | "preview" | "draft" | "standard" | "high";
@@ -155,7 +156,11 @@ export function useAddSeriesMedia(id: string) {
 export function useRenderSeriesEpisode(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { quality: SeriesQuality; aspect?: SeriesAspect }) =>
+    mutationFn: (input: {
+      quality: SeriesQuality;
+      aspect?: SeriesAspect;
+      platform?: SeriesPlatform;
+    }) =>
       apiPost<{ render: SeriesRenderView }>(
         `/api/series-episodes/${id}/renders`,
         input,
@@ -341,5 +346,19 @@ export function useSeriesBrand(id: string) {
     mutationFn: (body: { kitId: string | null; episode?: unknown }) =>
       apiPost<SeriesEpisodeDetail>(`/api/series-episodes/${id}/brand`, body),
     onSuccess: (episode) => update(episode),
+  });
+}
+
+/** Encode a finished render for a platform, with its thumbnails (M9.4). */
+export function useExportSeriesRender(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { jobId: string; platform: SeriesPlatform }) =>
+      apiPost<{ export: { name: string; videoUrl: string } }>(
+        `/api/series-episodes/${id}/renders/${input.jobId}/export`,
+        { platform: input.platform },
+      ),
+    onSuccess: () =>
+      void qc.invalidateQueries({ queryKey: ["series-episode", id] }),
   });
 }

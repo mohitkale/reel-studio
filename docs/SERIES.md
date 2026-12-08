@@ -763,6 +763,48 @@ own frame under **Episode, voice & cover → Frame**. Explode recipe gives the
 layout of the episode's frame. A 16:9 build is byte-for-byte what it was
 before frames existed.
 
+### Platforms
+
+Pick where the video is going under **Renders → Render for**, or pass
+`platform` to `render_series_episode` (REST: `platform` on
+`POST /api/series-episodes/[id]/renders`). The render takes the platform's
+frame (a cut when the episode's own differs), its caption style when the
+episode sets none, and is then encoded at its bitrate with its thumbnails,
+next to the render as `<render>.<platform>.mp4` and `.jpg` files.
+
+| Platform        | Frame | Longest    | Captions | Video     | Thumbnails                      |
+| --------------- | ----- | ---------- | -------- | --------- | ------------------------------- |
+| YouTube         | 16:9  | 12 hours   | line     | 10 Mbit/s | 1280×720                        |
+| YouTube Shorts  | 9:16  | 3 minutes  | karaoke  | 10 Mbit/s | cover 1080×1920                 |
+| Instagram Reels | 9:16  | 3 minutes  | pop      | 6 Mbit/s  | cover 1080×1920, grid 1080×1440 |
+| TikTok          | 9:16  | 10 minutes | pop      | 6 Mbit/s  | cover 1080×1920                 |
+| LinkedIn        | 1:1   | 10 minutes | line     | 5 Mbit/s  | 1080×1080                       |
+
+Every export is H.264 (high profile, yuv420p, 30 fps), AAC 192 kbit/s at
+48 kHz, with the index at the front (faststart). A render clearly longer than
+the platform takes is refused before it starts; a check or preview render is
+too small to export.
+
+A finished render in the right frame can be exported for another platform of
+the same frame: **Export** under its downloads, `render_series_episode` with
+`jobId` and `platform`, or `POST /api/series-episodes/[id]/renders/[jobId]/export`.
+
+Each platform's own buttons and description cover part of the frame. The text
+check keeps words inside the platform's area with
+`node scripts/series-text-check.mjs <project> --platform tiktok`:
+
+| Platform        | Words stay inside (frame pixels) |
+| --------------- | -------------------------------- |
+| YouTube         | x 160–1760, y 90–900             |
+| YouTube Shorts  | x 90–960, y 250–1400             |
+| Instagram Reels | x 90–960, y 250–1380             |
+| TikTok          | x 90–930, y 250–1340             |
+| LinkedIn        | x 80–1000, y 110–860             |
+
+These are conservative defaults from the platforms' upload guides; platforms
+change their limits, so check theirs before a campaign. They live in
+`src/series/platforms.ts`.
+
 ### Brand
 
 An episode can wear one of your brand kits: pick it under **Episode, voice &

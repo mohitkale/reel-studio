@@ -762,3 +762,17 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   clean. FFmpeg test: intro loud at 0.1 s, silence at 2.5 s, outro loud at 5.2 s of 6 s. In
   the app Coral Harbor applied (swatches, font, handle) and removed with no unsaved edits.
   Parity OK (109 MCP tools, 252 REST handlers).
+- 2026-12-08, M9.4 platform export presets: `src/series/platforms.ts` holds YouTube (16:9),
+  Shorts, Reels, TikTok (9:16) and LinkedIn (1:1): frame, longest upload, words' safe area,
+  a default caption style, bitrates and thumbnail sizes (Reels adds a 1080x1440 grid crop).
+  A render with `platform` takes its frame (a cut when needed) and caption style (only when
+  the episode sets none), then is encoded (H.264 high, yuv420p, 30 fps, AAC 48 kHz,
+  faststart) with its thumbnails next to the render; a finished render can be exported for
+  another platform of its frame (**Export**, `render_series_episode { jobId, platform }`,
+  `POST .../renders/[jobId]/export`). `series-text-check --platform <id>` uses the
+  platform's safe area. Real draft render of the M9.2 countdown for Reels: 72 s, video
+  1080x1920 yuv420p at 4.9 Mbit/s, AAC 48 kHz, pop captions in the frames, cover 1080x1920
+  and grid 1080x1440; then Export for Shorts in the app: 1080x1920 at 6.2 Mbit/s plus cover.
+  The TikTok text check of the branded 9:16 test scene reports 3 lines that pass the
+  general 9:16 area but cross TikTok's right edge (x 930), as intended; recipes still lay
+  out to the general area. Parity OK (109 MCP tools, 253 REST handlers).

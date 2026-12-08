@@ -740,3 +740,60 @@ it("brand_series_episode lists the kits, or puts one on and saves", async () => 
   expect(put.data).toMatchObject({ ok: true, brand: { handle: "@coral" } });
   expect(put.data.editor).toMatch(/\/series\/ep_abcdefghij$/);
 });
+
+it("render_series_episode renders for a platform, or exports a finished render", async () => {
+  const view = {
+    jobId: "j9",
+    state: "succeeded",
+    stage: "finish",
+    percent: 100,
+    error: null,
+    videoUrl: "/media/series/ep_abcdefghij/renders/j9.mp4",
+    thumbnailUrl: null,
+    contactSheetUrl: null,
+    durationSeconds: 40,
+    seconds: 30,
+    platform: "reels",
+    exports: [
+      {
+        platform: "reels",
+        name: "Instagram Reels",
+        videoUrl: "/media/series/ep_abcdefghij/renders/j9.reels.mp4",
+        thumbs: [
+          {
+            name: "grid",
+            label: "Profile grid 1080×1440",
+            url: "/media/series/ep_abcdefghij/renders/j9.reels.grid.jpg",
+          },
+        ],
+      },
+    ],
+  };
+  mocks.post.mockResolvedValueOnce({ render: { ...view, state: "queued" } });
+  await call("render_series_episode", {
+    id: "ep_abcdefghij",
+    platform: "reels",
+    quality: "draft",
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/renders",
+    { quality: "draft", platform: "reels" },
+  );
+  mocks.post.mockResolvedValueOnce({ render: view });
+  const r = await call("render_series_episode", {
+    id: "ep_abcdefghij",
+    jobId: "j9",
+    platform: "reels",
+  });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/ep_abcdefghij/renders/j9/export",
+    { platform: "reels" },
+  );
+  expect(r.data).toMatchObject({ platform: "reels" });
+  const exports = r.data.exports as Array<{
+    video: string;
+    thumbs: Record<string, string>;
+  }>;
+  expect(exports[0]!.video).toMatch(/j9\.reels\.mp4$/);
+  expect(exports[0]!.thumbs.grid).toMatch(/j9\.reels\.grid\.jpg$/);
+});

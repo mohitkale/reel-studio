@@ -13,6 +13,7 @@ import { z } from "zod";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
+import { SERIES_PLATFORMS } from "@/series/platforms";
 import { anchorSchema } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { recipeCatalog } from "@/series/plan";
@@ -75,6 +76,13 @@ interface RenderView {
   durationSeconds: number | null;
   seconds: number | null;
   etaSeconds?: number | null;
+  platform?: string | null;
+  exports?: Array<{
+    platform: string;
+    name: string;
+    videoUrl: string;
+    thumbs: Array<{ name: string; label: string; url: string }>;
+  }>;
 }
 
 interface EpisodeDetail {
@@ -103,6 +111,18 @@ function renderSummary(r: RenderView) {
     contactSheet: link(r.contactSheetUrl),
     durationSeconds: r.durationSeconds,
     renderSeconds: r.seconds,
+    ...(r.platform ? { platform: r.platform } : {}),
+    ...(r.exports?.length
+      ? {
+          exports: r.exports.map((e) => ({
+            platform: e.platform,
+            video: absoluteUrl(e.videoUrl),
+            thumbs: Object.fromEntries(
+              e.thumbs.map((t) => [t.name, absoluteUrl(t.url)]),
+            ),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -193,7 +213,7 @@ export const SERIES_INSTRUCTIONS =
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
   'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
-  'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode. ' +
+  'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
   "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode.";
 
 const renderPath = (id: string, jobId?: string) =>
@@ -911,19 +931,36 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). With jobId: that render's progress, and once done its video, thumbnail and contact sheet image (one frame per scene) to review; cancel=true stops it. wait=true blocks up to waitSeconds.",
+        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). platform (youtube 16:9, shorts, reels and tiktok 9:16, linkedin 1:1) renders in its frame and caption style, then encodes it at its bitrate with its thumbnails (refused when clearly too long). With jobId: that render's progress, and once done its video, thumbnail, platform exports and contact sheet image (one frame per scene) to review; with jobId and platform: encode that finished render for the platform (it must be in the platform's frame); cancel=true stops it. wait=true blocks up to waitSeconds.",
       inputSchema: {
         id: episodeId,
         jobId: z.string().min(1).optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
+        platform: z.enum(SERIES_PLATFORMS).optional(),
         cancel: z.boolean().optional(),
         wait: z.boolean().optional(),
         waitSeconds: z.number().int().min(10).max(3600).optional(),
       },
     },
     guard(
-      async ({ id, jobId, quality: q, aspect, cancel, wait, waitSeconds }) => {
+      async ({
+        id,
+        jobId,
+        quality: q,
+        aspect,
+        platform,
+        cancel,
+        wait,
+        waitSeconds,
+      }) => {
+        if (jobId && platform && !cancel) {
+          const r = await apiPost<{ render: RenderView }>(
+            `${renderPath(id, jobId)}/export`,
+            { platform },
+          );
+          return json(renderSummary(r.render));
+        }
         if (cancel) {
           if (!jobId)
             throw new Error("Give the jobId of the render to cancel.");
@@ -935,6 +972,7 @@ export function registerSeriesTools(server: McpServer): void {
               await apiPost<{ render: RenderView }>(renderPath(id), {
                 quality: q ?? "standard",
                 ...(aspect ? { aspect } : {}),
+                ...(platform ? { platform } : {}),
               })
             ).render;
         if (wait) {

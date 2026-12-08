@@ -28,6 +28,15 @@ export const TEXT_CHECK_FRAMES = {
   "1:1": { w: 1080, h: 1080, safe: { l: 80, r: 1000, t: 110, b: 860 } },
 };
 
+/** Each platform's frame and safe area (src/series/platforms.ts, M9.4): `--platform`. */
+export const TEXT_CHECK_PLATFORMS = {
+  youtube: { aspect: "16:9", safe: { l: 160, r: 1760, t: 90, b: 900 } },
+  shorts: { aspect: "9:16", safe: { l: 90, r: 960, t: 250, b: 1400 } },
+  reels: { aspect: "9:16", safe: { l: 90, r: 960, t: 250, b: 1380 } },
+  tiktok: { aspect: "9:16", safe: { l: 90, r: 930, t: 250, b: 1340 } },
+  linkedin: { aspect: "1:1", safe: { l: 80, r: 1000, t: 110, b: 860 } },
+};
+
 // Runs in the page: what is wrong with the text on screen right now.
 function inspect(safe) {
   const memo = new Map();
@@ -475,7 +484,9 @@ export const CAPTION_BAND = { l: 160, r: 1760, t: 930, b: 996 };
  * With `review`, also the review's heuristics (empty frame, nothing moving for
  * more than 2 s, text over the captions); with `frames: n`, a JPEG of the frame
  * at each of the first n issue moments of a scene.
- * @param {{ only?: string[], launch?: object, review?: boolean, frames?: number, onScene?: (id: string, issues: object[], file: string) => void }} [options]
+ * With `safe` ({ l, r, t, b } in frame pixels), text must stay inside that area
+ * instead of the frame's own (a platform's, M9.4).
+ * @param {{ only?: string[], launch?: object, review?: boolean, frames?: number, safe?: { l: number, r: number, t: number, b: number }, onScene?: (id: string, issues: object[], file: string) => void }} [options]
  */
 export async function checkSeriesProjectText(projectDir, options = {}) {
   const only = options.only ?? [];
@@ -560,7 +571,10 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
           t,
         );
         const now = new Map();
-        for (const issue of await page.evaluate(inspect, frame.safe))
+        for (const issue of await page.evaluate(
+          inspect,
+          options.safe ?? frame.safe,
+        ))
           if (!now.has(issue.message)) now.set(issue.message, issue);
         for (const [message, issue] of now) {
           const f = found.get(message) ?? { ...issue, t, seen: 0 };

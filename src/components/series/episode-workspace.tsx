@@ -50,6 +50,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import {
+  PlatformPicker,
+  RenderExports,
+} from "@/components/series/platform-export";
+import {
+  SERIES_PLATFORM_PRESETS,
+  type SeriesPlatform,
+} from "@/series/platforms";
+import {
   SERIES_ASPECTS,
   isSeriesAspect,
   type SeriesAspect,
@@ -1469,12 +1477,14 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
 }
 
 function RenderRow({
+  episodeId,
   render,
   version,
   fileBase,
   onCancel,
   canceling,
 }: {
+  episodeId: string;
   render: SeriesRenderView;
   /** 1 for the episode's first render. */
   version: number;
@@ -1505,6 +1515,9 @@ function RenderRow({
           <span className="text-muted-foreground text-xs">
             {QUALITY_LABEL[render.quality] ?? render.quality} ·{" "}
             {render.aspect !== "16:9" ? `${render.aspect} · ` : ""}
+            {render.platform
+              ? `for ${SERIES_PLATFORM_PRESETS[render.platform].name} · `
+              : ""}
             {new Date(render.createdAt).toLocaleString()}
             {render.durationSeconds
               ? ` · ${formatSeconds(render.durationSeconds)} long`
@@ -1560,6 +1573,11 @@ function RenderRow({
                   </a>
                 </Button>
               )}
+              <RenderExports
+                episodeId={episodeId}
+                render={render}
+                file={file}
+              />
               {render.contactSheetUrl && (
                 <a
                   href={render.contactSheetUrl}
@@ -1594,6 +1612,13 @@ function RendersTab({
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
   const [cut, setCut] = React.useState<SeriesAspect | "">("");
+  // a platform sets the frame, caption style and encode (M9.4)
+  const [platform, setPlatform] = React.useState<SeriesPlatform | "">("");
+  const own = (
+    episode.json as {
+      episode?: { aspect?: SeriesAspect; captions?: { style?: string } };
+    } | null
+  )?.episode;
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
@@ -1624,7 +1649,8 @@ function RendersTab({
             <div className="w-56">
               <NativeSelect
                 id="render-aspect"
-                value={cut}
+                value={platform ? "" : cut}
+                disabled={Boolean(platform)}
                 onChange={(e) => setCut(e.target.value as SeriesAspect | "")}
               >
                 <option value="">The episode&apos;s own</option>
@@ -1636,12 +1662,24 @@ function RendersTab({
               </NativeSelect>
             </div>
           </div>
+          <PlatformPicker
+            value={platform}
+            onChange={setPlatform}
+            aspect={own?.aspect ?? "16:9"}
+            {...(episode.stats
+              ? { estimatedSeconds: episode.stats.estimatedSeconds }
+              : {})}
+            {...(own?.captions?.style ? { captions: own.captions.style } : {})}
+          />
           <Button
             disabled={render.isPending || busy || !episode.ok}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
               render.mutate(
-                { quality, ...(cut ? { aspect: cut } : {}) },
+                {
+                  quality,
+                  ...(platform ? { platform } : cut ? { aspect: cut } : {}),
+                },
                 {
                   onSuccess: () => toast.success("Render started"),
                   onError: (e) =>
@@ -1672,6 +1710,7 @@ function RendersTab({
       {episode.renders.map((r, i) => (
         <RenderRow
           key={r.jobId}
+          episodeId={episode.id}
           render={r}
           version={episode.renders.length - i}
           fileBase={fileBaseOf(episode.name)}

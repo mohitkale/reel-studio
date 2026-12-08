@@ -12,6 +12,14 @@ import { promisify } from "node:util";
 import { z } from "zod";
 
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
+import {
+  SERIES_PLATFORMS,
+  SERIES_PLATFORM_PRESETS,
+  seriesPlatformFit,
+  withPlatformCaptions,
+  type SeriesPlatform,
+} from "@/series/platforms";
+import { writePlatformExport } from "@/library/series-platform-export";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
 import { seriesWarnings } from "@/series/warnings";
 import { MEDIA_IMAGE_EXT, MEDIA_VIDEO_EXT } from "@/series/compose/schema";
@@ -48,6 +56,8 @@ export const seriesEpisodeJobInputSchema = z.object({
   quality: seriesQualitySchema.default("standard"),
   /** A cut in another frame than the episode's own (a 9:16 cut of a 16:9 episode). */
   aspect: z.enum(SERIES_ASPECTS).optional(),
+  /** Rendered for a platform (M9.4): its frame and caption style, then encoded for it. */
+  platform: z.enum(SERIES_PLATFORMS).optional(),
   /** The episode exactly as it was when the render was asked for. */
   episode: z.unknown(),
 });
@@ -65,6 +75,7 @@ const metaSchema = z.object({
         jobId: z.string(),
         quality: seriesQualitySchema,
         aspect: z.enum(SERIES_ASPECTS).optional(),
+        platform: z.enum(SERIES_PLATFORMS).optional(),
         createdAt: z.string(),
       }),
     )
@@ -262,6 +273,12 @@ export interface SeriesRenderView {
   quality: z.infer<typeof seriesQualitySchema>;
   /** The frame it was rendered in (the episode's own, or a cut's). */
   aspect: SeriesAspect;
+  /** The platform it was rendered for, if any (M9.4). */
+  platform: SeriesPlatform | null;
+  /** Its platform encodes and thumbnails (M9.4), once made. */
+  exports: SeriesPlatformExportView[];
+  /** Seconds into the video its platform thumbnails are taken at. */
+  thumbAt: number;
   createdAt: string;
   state: string;
   stage: SeriesRenderProgress["stage"] | null;
@@ -341,6 +358,8 @@ const detailSchema = z.object({
   totalFrames: z.number().optional(),
   /** Expected seconds of encoding, assembling and finishing after capture. */
   afterCaptureSeconds: z.number().optional(),
+  /** Where platform thumbnails are taken (s): the thumbnail card, or into the first scene. */
+  thumbAt: z.number().optional(),
 });
 
 /**
@@ -375,6 +394,46 @@ export function estimateSeriesRenderLeft(
   return null;
 }
 
+export interface SeriesPlatformExportView {
+  platform: SeriesPlatform;
+  name: string;
+  videoUrl: string;
+  thumbs: Array<{ name: string; label: string; url: string }>;
+}
+
+/** The platform encodes made of a render (files next to it). */
+function platformExports(
+  id: string,
+  video?: string,
+): SeriesPlatformExportView[] {
+  if (!video) return [];
+  const base = video.replace(/\.mp4$/i, "");
+  return SERIES_PLATFORMS.flatMap((platform) => {
+    const p = SERIES_PLATFORM_PRESETS[platform];
+    const file = `${base}.${platform}.mp4`;
+    if (!existsSync(path.join(dirOf(id), file))) return [];
+    return [
+      {
+        platform,
+        name: p.name,
+        videoUrl: seriesMediaUrl(id, file),
+        thumbs: p.thumbs
+          .map((t) => ({
+            name: t.name,
+            label: t.label,
+            file: `${base}.${platform}.${t.name}.jpg`,
+          }))
+          .filter((t) => existsSync(path.join(dirOf(id), t.file)))
+          .map((t) => ({
+            name: t.name,
+            label: t.label,
+            url: seriesMediaUrl(id, t.file),
+          })),
+      },
+    ];
+  });
+}
+
 async function renderView(
   id: string,
   r: Meta["renders"][number],
@@ -393,6 +452,9 @@ async function renderView(
     jobId: r.jobId,
     quality: r.quality,
     aspect: r.aspect ?? "16:9",
+    platform: r.platform ?? null,
+    exports: done ? platformExports(id, d.video) : [],
+    thumbAt: d.thumbAt ?? (d.thumbnail ? 0 : 1),
     createdAt: r.createdAt,
     state: job?.state ?? "missing",
     stage: d.stage ?? null,
@@ -723,6 +785,8 @@ export async function submitSeriesRender(
   quality: z.infer<typeof seriesQualitySchema> = "standard",
   /** Render in this frame instead of the episode's own (a vertical cut). */
   aspectCut?: SeriesAspect,
+  /** Render for a platform (M9.4): its frame, caption style and encode. */
+  platform?: SeriesPlatform,
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const json = JSON.parse(
@@ -737,6 +801,22 @@ export async function submitSeriesRender(
         .join("; ")}`,
       400,
     );
+  if (platform) {
+    const own = check.episode?.episode.aspect ?? "16:9";
+    // the length is estimated from the words here, so only a clear overrun is refused
+    const estimate = check.stats?.estimatedSeconds;
+    const fit = seriesPlatformFit(platform, {
+      aspect: own,
+      ...(estimate !== undefined ? { seconds: estimate / 1.15 } : {}),
+    });
+    if (!fit.ok) throw new ProviderError(fit.notes.join(" "), 400);
+    if (aspectCut && aspectCut !== fit.aspect)
+      throw new ProviderError(
+        `${SERIES_PLATFORM_PRESETS[platform].name} is ${fit.aspect}; leave the frame out or pick ${fit.aspect}.`,
+        400,
+      );
+    aspectCut = fit.cut ? fit.aspect : undefined;
+  }
   const busy = await Promise.all(
     meta.renders.map((r) => getProductionJob(r.jobId)),
   );
@@ -752,6 +832,7 @@ export async function submitSeriesRender(
       episodeId: id,
       quality,
       ...(aspectCut ? { aspect: aspectCut } : {}),
+      ...(platform ? { platform } : {}),
       episode: json,
     },
   });
@@ -760,6 +841,7 @@ export async function submitSeriesRender(
     jobId: job.id,
     quality,
     ...(aspect && aspect !== "16:9" ? { aspect } : {}),
+    ...(platform ? { platform } : {}),
     createdAt: new Date().toISOString(),
   };
   // Re-read: the cover may have changed while the job was being queued.
@@ -781,6 +863,52 @@ export async function getSeriesRender(
   return renderView(id, entry);
 }
 
+/**
+ * Encode a finished render for a platform (M9.4): the video at its frame and
+ * bitrate, and its thumbnails. The render must be in the platform's frame (a
+ * cut, rendered with `platform` or `aspect`), within its length, and a draft,
+ * standard or high render.
+ */
+export async function exportSeriesRender(
+  id: string,
+  jobId: string,
+  platform: SeriesPlatform,
+): Promise<{ render: SeriesRenderView; export: SeriesPlatformExportView }> {
+  const render = await getSeriesRender(id, jobId);
+  const p = SERIES_PLATFORM_PRESETS[platform];
+  if (render.state !== "succeeded" || !render.videoUrl)
+    throw new ProviderError("The render is not finished", 409);
+  if (["check", "preview"].includes(render.quality))
+    throw new ProviderError(
+      `A ${render.quality} render is too small to publish; render at draft, standard or high.`,
+      400,
+    );
+  if (render.aspect !== p.aspect)
+    throw new ProviderError(
+      `${p.name} is ${p.aspect} and this render is ${render.aspect}: render it for ${p.name} (or as a ${p.aspect} cut) first.`,
+      400,
+    );
+  if (render.durationSeconds && render.durationSeconds > p.maxSeconds)
+    throw new ProviderError(
+      seriesPlatformFit(platform, {
+        aspect: render.aspect,
+        seconds: render.durationSeconds,
+      }).notes.join(" "),
+      400,
+    );
+  const video = path.join(dirOf(id), "renders", `${jobId}.mp4`);
+  if (!existsSync(video)) throw new ProviderError("The video is missing", 404);
+  await writePlatformExport({
+    video,
+    platform,
+    thumbAt: render.thumbAt,
+  });
+  const next = await getSeriesRender(id, jobId);
+  const made = next.exports.find((e) => e.platform === platform);
+  if (!made) throw new ProviderError("The export was not written", 500);
+  return { render: next, export: made };
+}
+
 /** The worker side of a series render: voice, score, build, export, thumbnail and contact sheet. */
 export async function executeSeriesEpisodeJob(
   job: ClaimedProductionJob,
@@ -795,7 +923,9 @@ export async function executeSeriesEpisodeJob(
       `The episode is not valid: ${check.issues.map((i) => i.message).join("; ")}`,
     );
   const episode = withStudioCover(
-    check.episode,
+    input.platform
+      ? withPlatformCaptions(check.episode, input.platform)
+      : check.episode,
     meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
   );
   const writer = createProgressWriter<
@@ -856,6 +986,22 @@ export async function executeSeriesEpisodeJob(
         );
       },
     });
+    // the thumbnail card, or the first scene once its words are up
+    const first = done.timeline.scenes[0];
+    const thumbAt = done.thumbnail
+      ? 0
+      : Math.round((first ? first.start + first.dur * 0.6 : 1) * 100) / 100;
+    // rendered for a platform: its encode and thumbnails (a check or preview is too small)
+    if (
+      input.platform &&
+      !["check", "preview"].includes(input.quality) &&
+      done.timeline.total <= SERIES_PLATFORM_PRESETS[input.platform].maxSeconds
+    )
+      await writePlatformExport({
+        video: done.video,
+        platform: input.platform,
+        thumbAt,
+      });
     await writer.flush();
     await writer.stop();
     const rel = (f?: string) => (f ? path.relative(dir, f) : undefined);
@@ -870,6 +1016,7 @@ export async function executeSeriesEpisodeJob(
         contactSheet: rel(done.contactSheet),
         seconds: Math.round(done.seconds),
         durationSeconds: Math.round(done.timeline.total * 10) / 10,
+        thumbAt,
       },
       leaseOwner: job.leaseOwner,
     });
@@ -877,9 +1024,20 @@ export async function executeSeriesEpisodeJob(
     // A failed or canceled render leaves no half-written video behind.
     const base = out.replace(/\.mp4$/i, "");
     await Promise.all(
-      [out, `${out}.mux.mp4`, `${base}.thumbnail.jpg`, `${base}.sheet.jpg`].map(
-        (f) => fs.rm(f, { force: true }),
-      ),
+      [
+        out,
+        `${out}.mux.mp4`,
+        `${base}.thumbnail.jpg`,
+        `${base}.sheet.jpg`,
+        ...(input.platform
+          ? [
+              `${base}.${input.platform}.mp4`,
+              ...SERIES_PLATFORM_PRESETS[input.platform].thumbs.map(
+                (t) => `${base}.${input.platform}.${t.name}.jpg`,
+              ),
+            ]
+          : []),
+      ].map((f) => fs.rm(f, { force: true })),
     );
     throw error;
   } finally {
