@@ -347,6 +347,9 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
       .map((f) => f.prompt)
       .filter((n, i, a) => a.indexOf(n) === i),
   ]);
+  // M10.1: every format names a prompt that is served
+  for (const f of SERIES_FORMATS)
+    expect(prompts.has(f.prompt), `${f.id} → ${f.prompt}`).toBe(true);
   const chat = prompts.get("series-chat")!({
     topic: "a lost dog",
     cast: "Mia, Leo",

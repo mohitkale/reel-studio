@@ -806,3 +806,6 @@ that recur in every episode, then the topic patterns, until whole episodes rebui
   1 `worker-supervision` timeout under load that passes alone. `npm run test:parity` OK (110
   MCP tools, 257 REST handlers, 16 resources); `series:visual` clean on all demos. Real draft
   render: the M9.2 countdown for Reels (M9.4), 72 s, 1080x1920, H.264 and AAC 48 kHz.
+- 2026-12-08, M10.1 format discovery: `list_series_formats` and `reel://series/formats` were
+  already served; a unit test now checks that each of the 18 formats names a prompt the MCP
+  server registers (all do).

@@ -447,9 +447,10 @@ prompt `series-<pack>`, a `docs/SERIES.md` section, tests, and a reviewed contac
 
 ### M10: MCP completeness
 
-- [ ] **M10.1 Format discovery**: `list_series_formats`, resource `reel://series/formats`,
+- [x] **M10.1 Format discovery**: `list_series_formats`, resource `reel://series/formats`,
       one prompt per format pack. (2026-12-04: the tool, the resource and `series-recipes`
-      ship; prompts for the M6 packs come with each pack.)
+      ship; prompts for the M6 packs come with each pack. 2026-12-08: all 18 formats name a
+      prompt the MCP server serves, pinned by a unit test.)
 - [ ] **M10.2 One-call create**: `create_series_episode` (format + fields or topic) returns
       a job at once, then progress, preview frames and the episode id.
 - [ ] **M10.3 Revise in place**: `revise_series_episode` with JSON patches or instructions
