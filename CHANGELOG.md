@@ -6,6 +6,24 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 2.0.0 (2026-12-10)
+
+Reel Studio v2 adds **Series** for making complete episodes from a single JSON file.
+Draft the episode with an assistant or build it from a form or example. Reel Studio
+produces the voice, visuals, captions, sound, and video on your computer.
+
+### Series
+
+- Plan from an outline, start from a bundled format, or build a batch of shorts from a spreadsheet.
+- Edit narration, visuals, cast, and cover, then preview scenes with local Kokoro narration.
+- Export captioned MP4s and thumbnails in vertical, square, or widescreen formats.
+- Work from the Studio, command line, or MCP. See the [Series guide](https://github.com/mohitkale/reel-studio/blob/main/docs/SERIES.md) and the [v2 import PR](https://github.com/mohitkale/reel-studio/pull/298).
+
+### Documentation
+
+- Refresh the README with the Series quickstart, example exports, and walkthroughs ([#302](https://github.com/mohitkale/reel-studio/pull/302)).
+- See [Getting started](https://github.com/mohitkale/reel-studio/blob/main/docs/GETTING_STARTED.md) for setup and upgrading an existing checkout.
+
 ## 1.1.0 (2026-11-23)
 
 - fix: MCP video failures name the production stage, cause and recovery step, including invalid storyboards and videos that exceed their duration limit (#114)
