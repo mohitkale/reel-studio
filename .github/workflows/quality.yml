@@ -39,7 +39,7 @@ jobs:
           run=true
           if [ "$EVENT" = "pull_request" ] && [ "$FULL_LABEL" != "true" ]; then
             git diff --name-only HEAD^1 HEAD > changed.txt
-            risky='^(prisma/|scripts/|src/library/|src/server/|vendor/|\.github/workflows/|package(-lock)?\.json$|vitest\.config\.mts$|next\.config\.ts$|Dockerfile$|docker-compose\.yml$)'
+            risky='^(prisma/|scripts/|src/library/|src/series/|src/server/|vendor/|\.github/workflows/|package(-lock)?\.json$|vitest\.config\.mts$|next\.config\.ts$|Dockerfile$|docker-compose\.yml$)'
             if grep -qE "$risky" changed.txt; then
               echo "Risky paths changed:"; grep -E "$risky" changed.txt
             else

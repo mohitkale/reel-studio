@@ -1531,11 +1531,11 @@ pixels.
 
 - The whole set takes about five minutes; `--only glimpse-elements-demo,recipes-demo`
   checks a few.
-- When a change is meant (a new look, a new scene in a demo), look at the diffs, then
-  `npm run series:visual -- --update` and commit the sheets with the change.
 - CI runs it on pull requests that touch `src/series/`, the examples or the baseline
-  (`.github/workflows/series-visual.yml`); started by hand with `update` it writes a
-  baseline from the Linux runner as an artifact.
+  (`.github/workflows/series-visual.yml`). Reference sheets come from the Ubuntu
+  runner because system font and emoji rendering varies between platforms.
+- When a visual change is intended, review the diffs, run the Series visual
+  workflow with `update`, and commit the refreshed sheets from its artifact.
 
 ### Reviewing an episode
 
