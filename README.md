@@ -9,11 +9,25 @@
 Start with a bundled example, write your own JSON, or draft it with an AI assistant. Reel Studio
 turns that JSON into voiced scenes with captions, music, and an MP4 you can download.
 
-[Quickstart](#try-it) · [Series episodes](#series-episodes) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
+[Quickstart](#try-it) · [Stickman shorts](#stickman-shorts) · [Series episodes](#series-episodes) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 
-[![Three Series videos playing side by side: a myth-or-fact short, a timed planet quiz, and an animated bar chart](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.mp4)
+[![Glimpse Season 1 trailer excerpt showing a glowing iceberg, a city at 2:14 a.m., and the Glimpse title](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4)
 
-<sub>Rendered from [bundled Series examples](examples/series). [Still image](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.jpg) · [Watch the narrated episode](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-episode.mp4)</sub>
+**Glimpse · Season 1** · [Watch the widescreen trailer excerpt with sound](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4) · [Episode JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.json)
+
+## Stickman shorts
+
+Click a poster to play the GIF. Open its episode JSON in **Series** to remix the scene, cast, and voices.
+
+| Solo adventure                                                                                                                                                                                                                                                                       | Two-person comedy                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-liftoff.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-liftoff.jpg" width="220" alt="Pip counts down beside a rocket in Liftoff"></a> | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-ship-it.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-ship-it.jpg" width="220" alt="Bob reacts as Ana takes his laptop in Ship It"></a> |
+| **Liftoff** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-liftoff.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-liftoff.json)                                                        | **Ship It** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-ship-it.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-ship-it.json)                                                           |
+
+| Three-person explainer                                                                                                                                                                                                                                                                                                       | Robot game show                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.jpg" width="220" alt="Three stickman characters act out script, voice, and motion in Tiny Studio"></a> | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.jpg" width="220" alt="A robot host reveals Jupiter as the answer in Bot Quiz"></a> |
+| **Tiny Studio** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.json)                                                                                    | **Bot Quiz** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.json)                                                                   |
 
 ## Try it
 
@@ -45,18 +59,15 @@ countdowns, explainers, or stickman skits. Edit the narration and visuals scene 
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
 
-[![Series editor with two scenes and editable narration for a myth-or-fact episode](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-editor.jpg)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.gif)
-
-[Watch planning and editing](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.mp4) · [See the Plan tab](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan.jpg)
-
-[![The Series player previews voiced scenes, then the Render tab shows a completed MP4 and its download button](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.mp4)
-
-[Desktop preview](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview.jpg) · [Phone preview](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-mobile.jpg) · [Export screen](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-render.jpg)
-
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
 Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.
-See the [Series guide](docs/SERIES.md) and [full Glimpse example episodes](docs/series/episodes/README.md).
+See the [Series guide](docs/SERIES.md), [bundled examples](examples/series), and
+[full Glimpse episodes](docs/series/episodes/README.md).
+
+- **Plan and edit** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.mp4) · [GIF](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.gif) · [Plan tab](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan.jpg) · [Scene editor](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-editor.jpg)
+- **Preview and export** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.mp4) · [GIF](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.gif) · [Desktop](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview.jpg) · [Phone](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-mobile.jpg) · [Export screen](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-render.jpg)
+- **More Series examples** · [Montage MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.mp4) · [GIF](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.gif) · [Still](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.jpg) · [Narrated myth-or-fact episode](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-episode.mp4)
 
 ## What it makes
 
