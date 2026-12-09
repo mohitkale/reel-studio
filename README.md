@@ -4,36 +4,65 @@
 [![Node.js](https://img.shields.io/badge/node-24_LTS-brightgreen.svg)](https://nodejs.org/)
 [![Quality](https://github.com/mohitkale/reel-studio/actions/workflows/quality.yml/badge.svg)](https://github.com/mohitkale/reel-studio/actions/workflows/quality.yml)
 
-**Type an idea, get a finished short video or podcast. Free, on your own computer.**
+**Make short videos, series episodes, and podcasts on your own computer.**
 
-> **Development is paused.** The source and [existing GitHub releases](https://github.com/mohitkale/reel-studio/releases) remain available. There is no timeline for further updates.
+Start with a bundled example, write your own JSON, or draft it with an AI assistant. Reel Studio
+turns that JSON into voiced scenes with captions, music, and an MP4 you can download.
 
-**[Website, gallery and docs](https://mohitkale.github.io/reel-studio/)**
+[Quickstart](#try-it) · [Series episodes](#series-episodes) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 
-![Three videos made by Reel Studio](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/hero.gif)
+[![Three Series videos playing side by side: a myth-or-fact short, a timed planet quiz, and an animated bar chart](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.mp4)
 
-<sub>Made from [storyboards in this repository](examples/storyboards). [Hero as MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/hero.mp4).</sub>
+<sub>Rendered from [bundled Series examples](examples/series). [Still image](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-hero.jpg) · [Watch the narrated episode](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-episode.mp4)</sub>
 
 ## Try it
 
-Needs **Node 24 LTS** (24.15 or newer), **FFmpeg** and **Chrome**. No account, no API key.
+Use **Node 24 LTS** (24.15 or newer), **FFmpeg** and **Chrome**. The bundled examples
+run locally with no account or API key.
 
 ```bash
 git clone https://github.com/mohitkale/reel-studio.git
 cd reel-studio
-npm ci && npm run setup && npm run dev
+npm ci
+npm run setup -- --voice
+npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000), type what you want to make, press **Create**.
-`npm run doctor` tells you what is missing. Details: [getting started](docs/GETTING_STARTED.md).
-Install Reel Studio from the source checkout above. See [release readiness](docs/RELEASE_READINESS.md)
-for the v1.0 validation record and known limits, including npm availability, MCP client setup,
-and Windows testing.
+1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.
+2. Under **Start from**, choose the **Myth or fact** example and click **Create**.
+3. Click **Preview** to play the episode. Open **Render**, select **Check (360p, fastest)**,
+   and click **Render video**. When it finishes, choose **Download MP4**.
+
+Use [Create](http://localhost:3000) for a short video from a topic or an example.
+The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
+The [v1.0 validation record](docs/RELEASE_READINESS.md) covers npm availability, MCP client
+setup, and Windows testing.
+
+## Series episodes
+
+Plan an episode from an outline, or start with a format for quizzes, chat stories,
+countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
+preview them with Kokoro voice, and export vertical, square, or widescreen video.
+The episode is a single JSON file you can reuse for the next cut.
+
+[![Series editor with two scenes and editable narration for a myth-or-fact episode](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-editor.jpg)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.gif)
+
+[Watch planning and editing](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan-edit.mp4) · [See the Plan tab](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-plan.jpg)
+
+[![The Series player previews voiced scenes, then the Render tab shows a completed MP4 and its download button](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview-export.mp4)
+
+[Desktop preview](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-preview.jpg) · [Phone preview](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-mobile.jpg) · [Export screen](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-series-render.jpg)
+
+Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
+or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
+Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.
+See the [Series guide](docs/SERIES.md) and [full Glimpse example episodes](docs/series/episodes/README.md).
 
 ## What it makes
 
 Every video below was made from a short JSON file in [`examples/storyboards`](examples/storyboards).
-Click one for the full MP4 with sound.
+Click one for the full MP4 with sound, or watch the
+[three-video storyboard montage](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/hero.mp4).
 
 |                                                                                                                                                                                                            |                                                                                                                                                                                                                           |                                                                                                                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -124,14 +153,6 @@ On **Create**, open **Examples** for looping previews and storyboards you can
 edit and export with the local engines. See [Getting started](docs/GETTING_STARTED.md#start-from-an-example).
 Regenerate these four screenshots with `npm run demo:assets -- --only screens`.
 
-## Series episodes
-
-A whole episode (voice, scenes, music, sound effects, thumbnail) renders from one
-JSON file. See [Series episodes](docs/SERIES.md), and the sample Glimpse episodes in
-[docs/series/episodes](docs/series/episodes/README.md). Stickman skits (a cast of
-stickmen, each with their own voice, poses, faces, props and sets) use the same
-file; see [Stickman skits](docs/SERIES.md#stickman-skits).
-
 ## Themes and scene types
 
 Choose Sunset for travel and photography, Forest for hiking and wellness,
@@ -161,6 +182,10 @@ built for them; you can still bring your own clips.
 
 ## Contribute
 
+**Star** the repository if you want to find it again, [fork it](https://github.com/mohitkale/reel-studio/fork)
+to build on it, or [report an issue](https://github.com/mohitkale/reel-studio/issues/new/choose)
+with a storyboard or episode that reproduces the problem.
+
 Add a [scene type or theme](docs/CONTRIBUTING_SCENES.md), a [presenter](docs/CONTRIBUTING_PRESENTERS.md)
 or a [storyboard](examples/storyboards). Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 Measure sound, pacing and text in existing MP4s with `npm run quality:baseline`.
@@ -168,6 +193,9 @@ Measure sound, pacing and text in existing MP4s with `npm run quality:baseline`.
 
 All guides: [docs](docs/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) ·
 [Security](SECURITY.md).
+
+Development is paused. The source and [GitHub releases](https://github.com/mohitkale/reel-studio/releases)
+remain available. See [project status](https://github.com/mohitkale/reel-studio/issues/296).
 
 Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenAI Codex and
 [Claude Code](https://claude.com/claude-code). App code is **MIT**; HyperFrames is
