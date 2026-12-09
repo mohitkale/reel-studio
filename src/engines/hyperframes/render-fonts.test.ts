@@ -79,3 +79,13 @@ it("localizes the OS fallback that otherwise triggers a compiler font fetch", ()
   expect(html).toContain('font-family:Geist,"Inter",sans-serif');
   expect(html).toContain("Segoe UI copy");
 });
+
+it("keeps the bundled Glimpse faces, under their own names, while legacy names still map", () => {
+  expect(hyperframesBrandFont("DMSans")).toBe("DMSans");
+  expect(hyperframesBrandFont("Bebas Neue")).toBe("Bebas Neue");
+  expect(hyperframesBrandFont("DM Sans")).toBe("Inter");
+  const result = localizeHyperframesRenderFonts(
+    "<style>.a{font-family:DMSans,InstrumentSerif}</style>",
+  );
+  expect(result).toContain("font-family:DMSans,InstrumentSerif");
+});

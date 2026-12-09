@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Versus",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 96,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cache-vs-db",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "On the left, a cache: fast, small, and happy to forget."
+        },
+        {
+          "text": "On the right, a database: slower, but it never loses a thing."
+        },
+        {
+          "text": "So which wins? Use both: the cache in front, the database behind."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "versus",
+            "left": {
+              "title": "Cache",
+              "sub": "Memory, in front",
+              "icon": "stopwatch",
+              "points": ["Microseconds", "Small"]
+            },
+            "right": {
+              "title": "Database",
+              "sub": "Disk, behind",
+              "icon": "database",
+              "points": ["Milliseconds", "Huge"]
+            },
+            "verdict": "Use both"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "wifi-vs-cable",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Wi-Fi: no wires, and you can work from the sofa."
+        },
+        {
+          "text": "A cable: one wire, and nobody steals your speed."
+        },
+        {
+          "text": "For a video call that matters, plug in."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "mesh",
+          "tint": "blue"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "versus",
+            "left": {
+              "title": "Wi-Fi",
+              "sub": "Through the air",
+              "icon": "web",
+              "points": ["No wires", "Shared"]
+            },
+            "right": {
+              "title": "Cable",
+              "sub": "Through copper",
+              "icon": "laptop",
+              "points": ["One wire", "Yours alone"]
+            },
+            "verdict": "Plug in for calls"
+          }
+        ]
+      }
+    }
+  ]
+}

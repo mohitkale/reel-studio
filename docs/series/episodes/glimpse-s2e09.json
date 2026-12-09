@@ -1,0 +1,5757 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E09 · Hey Glimpse",
+    "markFrom": "s02",
+    "markTo": "s14",
+    "noCaps": ["s16"],
+    "hud": [
+      {
+        "label": "AI COST / DAY",
+        "prefix": "$",
+        "keys": [
+          ["s02", 0],
+          ["s05", 9400, 14.5],
+          ["s05", 2100, 26]
+        ]
+      },
+      {
+        "label": "WRONG ANSWERS",
+        "keys": [
+          ["s02", "?"],
+          ["s09", "1 in 12", 15.5],
+          ["s09", "1 in 200", 19.5]
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "motif",
+        "scene": "s03",
+        "line": 0,
+        "offset": 3.5,
+        "style": "box",
+        "gain": 0.45
+      },
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 1,
+        "offset": 9,
+        "notes": [31, 43, 50],
+        "length": 2.6,
+        "gain": 0.9
+      },
+      {
+        "type": "riser",
+        "scene": "s03",
+        "line": 2,
+        "offset": -1,
+        "length": 2,
+        "gain": 0.45,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s05",
+        "line": 1,
+        "offset": 9,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s05",
+        "line": 2,
+        "offset": 9.5,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "braam",
+        "scene": "s06",
+        "line": 2,
+        "offset": 6.5,
+        "notes": [31, 43, 50],
+        "length": 2.2,
+        "gain": 0.7
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "line": 0,
+        "offset": -1,
+        "length": 2.2,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s07",
+        "line": 0,
+        "offset": 3.8,
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s08",
+        "line": 2,
+        "offset": 4,
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "type": "braam",
+        "scene": "s09",
+        "line": 2,
+        "offset": 6,
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s09",
+        "line": 2,
+        "offset": 6.3,
+        "style": "box",
+        "gain": 0.55
+      },
+      {
+        "type": "braam",
+        "scene": "s10",
+        "line": 2,
+        "offset": 4,
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "type": "riser",
+        "scene": "s11",
+        "line": 0,
+        "offset": -1,
+        "toLine": 1,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.4,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.7,
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "type": "riser",
+        "scene": "s13",
+        "line": 0,
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s13",
+        "line": 0,
+        "offset": 2.4,
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s13",
+        "line": 0,
+        "offset": 2.8,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "drone",
+        "scene": "s15",
+        "line": 0,
+        "offset": 4,
+        "notes": [31],
+        "gain": 1,
+        "attack": 0.4,
+        "release": 0.4
+      },
+      {
+        "type": "riser",
+        "scene": "s15",
+        "line": 0,
+        "offset": 5,
+        "toLine": 1,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s15",
+        "line": 2,
+        "offset": 0.2,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s15",
+        "offset": -2.4,
+        "from": "end",
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "offset": 0.5,
+        "style": "box",
+        "gain": 0.7
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "lines": [],
+      "data": {
+        "lines": ["HEY", "GLIMPSE"],
+        "highlight": ["GLIMPSE"],
+        "kicker": "GLIMPSE · S2 E09",
+        "badge": "BUILT IN 3 WEEKS · 1 INVENTED POLICY",
+        "expression": "worry",
+        "icon": "bots",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": {
+        "kicker": "S2 · E09",
+        "sub": "HEY GLIMPSE"
+      },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": [],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Previously on Glimpse. A ranked feed, an ad auction, creators getting paid, and for the first time, a profit."
+        },
+        {
+          "text": "And I asked you. Rank the feed for time spent, or for what people say they value?"
+        },
+        {
+          "text": "Rank for value, and keep time spent as a guardrail. People who feel good about an app come back, and that beats any short spike."
+        }
+      ],
+      "sfx": [
+        [0.3, "whoosh", 0.45],
+        [1.8, "pop", 0.45],
+        [3.4, "pop", 0.4],
+        [6.1, "bell", 0.5],
+        [7.3, "whoosh", 0.45],
+        [8.95, "pop", 0.4],
+        [11.95, "stamp", 0.75],
+        [14.1, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 5,
+            "y": 680,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.22,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S2 · E08",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 150,
+            "y": 330,
+            "w": 380,
+            "h": 260,
+            "cols": 4,
+            "gap": 28,
+            "titleColor": "paper",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "RANKED FEED",
+                "sub": "what you see first",
+                "icon": "stream",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "ranked feed",
+                  "offset": -0.25
+                }
+              },
+              {
+                "title": "AD AUCTION",
+                "sub": "who pays to appear",
+                "icon": "gavel",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "ad auction",
+                  "offset": -0.25
+                }
+              },
+              {
+                "title": "CREATORS PAID",
+                "sub": "a share of the money",
+                "icon": "pay",
+                "color": "violet",
+                "at": {
+                  "line": 0,
+                  "word": "creators getting paid",
+                  "offset": -0.25
+                }
+              },
+              {
+                "title": "PROFIT",
+                "sub": "for the first time",
+                "icon": "trophy",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "a profit",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "FIRST PROFIT ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 960,
+            "y": 640,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "a profit",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 1,
+              "word": "asked you",
+              "offset": -0.1
+            },
+            "enter": "slam",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "TIME SPENT",
+                "sub": "more minutes, more ads",
+                "letter": "A",
+                "color": "#d97706",
+                "at": {
+                  "line": 1,
+                  "word": "time spent",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "stopwatch",
+            "color": "gold",
+            "size": 20,
+            "x": 300,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "time spent",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 440,
+            "in": {
+              "line": 1,
+              "word": "or for",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "WHAT PEOPLE VALUE",
+                "sub": "slower money, happier people",
+                "letter": "B",
+                "color": "#2fa56b",
+                "at": {
+                  "line": 1,
+                  "word": "what people say",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "like",
+            "color": "money",
+            "size": 20,
+            "x": 1065,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "value",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "RANK FOR VALUE",
+            "size": 120,
+            "w": 1500,
+            "color": "money",
+            "rotate": -2,
+            "x": 210,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "word": "Rank for value",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "gauge",
+            "value": 62,
+            "start": 55,
+            "r": 190,
+            "label": "TIME SPENT = GUARDRAIL",
+            "x": 240,
+            "y": 375,
+            "in": {
+              "line": 2,
+              "word": "guardrail",
+              "offset": -0.4
+            },
+            "color": "cyan"
+          },
+          {
+            "type": "line-chart",
+            "x": 900,
+            "y": 330,
+            "w": 860,
+            "h": 300,
+            "title": "PEOPLE COMING BACK · WEEKS",
+            "titleColor": "#9beeff",
+            "color": "money",
+            "values": [10, 14, 18, 23, 28, 33, 38, 42, 46, 49, 52, 54],
+            "min": 0,
+            "max": 60,
+            "until": {
+              "line": 2,
+              "word": "come back",
+              "offset": 0.6
+            },
+            "in": {
+              "line": 2,
+              "word": "People who feel good",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "line-chart",
+            "x": 900,
+            "y": 330,
+            "w": 860,
+            "h": 300,
+            "color": "alarm",
+            "values": [8, 40, 54, 36, 22, 14, 10, 8, 8, 7, 7, 7],
+            "min": 0,
+            "max": 60,
+            "until": {
+              "line": 2,
+              "word": "short spike",
+              "offset": 0.2
+            },
+            "in": {
+              "line": 2,
+              "word": "beats any",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "SHORT SPIKE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 18,
+            "x": 1060,
+            "y": 372,
+            "overlay": true,
+            "in": {
+              "line": 2,
+              "word": "short spike",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "FEEL GOOD → COME BACK",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 1380,
+            "y": 372,
+            "overlay": true,
+            "in": {
+              "line": 2,
+              "word": "feel good",
+              "offset": 0
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.7
+      },
+      "lines": [
+        {
+          "text": "Three weeks after the board meeting, Glimpse launched its own assistant. You just type, hey Glimpse."
+        },
+        {
+          "text": "On day one, a user asked how to cancel. The assistant answered, warmly and confidently, that every subscription could be refunded within ninety days. Glimpse had no such policy."
+        },
+        {
+          "text": "By lunchtime, that answer had been screenshotted nineteen hundred times. So how do you build an AI that doesn't make things up?",
+          "say": "By lunchtime, that answer had been screenshotted nineteen hundred times. So how do you build an Eh I that doesn't make things up?"
+        }
+      ],
+      "sfx": [
+        [0.3, "whoosh", 0.4],
+        [2.8, "pop", 0.45],
+        [5.6, "pop", 0.4],
+        [9.65, "type", 0.4, 5],
+        [15.6, "stamp", 0.85],
+        [20.1, "impact", 0.7]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 600,
+              "w": 1300,
+              "h": 500,
+              "color": "#181a44",
+              "opacity": 0.5
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 93,
+            "y": 700,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.24,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "3 WEEKS LATER",
+            "style": "pill",
+            "color": "gold",
+            "size": 28,
+            "dot": true,
+            "x": 150,
+            "y": 190,
+            "in": {
+              "line": 0,
+              "word": "Three weeks",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "word": "On day one",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "after the board meeting",
+            "font": "mono",
+            "size": 22,
+            "color": "#9aa0b2",
+            "x": 154,
+            "y": 262,
+            "in": {
+              "line": 0,
+              "word": "board meeting",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "word": "On day one",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "DAY ONE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 28,
+            "dot": true,
+            "x": 150,
+            "y": 190,
+            "in": {
+              "line": 1,
+              "word": "On day one",
+              "offset": -0.05
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 150,
+            "y": 330,
+            "w": 480,
+            "h": 250,
+            "titleColor": "paper",
+            "out": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "HEY GLIMPSE",
+                "sub": "your in-app assistant",
+                "kicker": "NEW IN GLIMPSE",
+                "icon": "star",
+                "color": "#ff5c8a",
+                "at": {
+                  "line": 0,
+                  "word": "launched",
+                  "offset": -0.15
+                }
+              }
+            ],
+            "pulse": {
+              "line": 0,
+              "word": "hey Glimpse",
+              "offset": 0
+            },
+            "pulseColor": "#ff5c8a"
+          },
+          {
+            "type": "chat",
+            "x": 740,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "launched",
+              "offset": -0.1
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "word": "So how",
+              "offset": -0.3
+            },
+            "alert": {
+              "line": 1,
+              "word": "no such policy",
+              "offset": 0
+            },
+            "messages": [
+              {
+                "who": "u",
+                "text": "Hey Glimpse",
+                "type": {
+                  "line": 0,
+                  "word": "hey Glimpse",
+                  "offset": -0.1
+                },
+                "at": {
+                  "line": 0,
+                  "at": "end",
+                  "offset": 0.05
+                }
+              },
+              {
+                "who": "a",
+                "text": "Hi! Ask me anything.",
+                "w": 320,
+                "dots": {
+                  "line": 0,
+                  "at": "end",
+                  "offset": 0.2
+                },
+                "at": {
+                  "line": 0,
+                  "at": "end",
+                  "offset": 0.7
+                }
+              },
+              {
+                "who": "u",
+                "text": "how do I cancel?",
+                "type": {
+                  "line": 1,
+                  "word": "asked how",
+                  "offset": -0.25
+                },
+                "at": {
+                  "line": 1,
+                  "word": "The assistant answered",
+                  "offset": -0.15
+                }
+              },
+              {
+                "who": "a",
+                "text": "Good news! Every subscription can be refunded within 90 days.",
+                "dots": {
+                  "line": 1,
+                  "word": "The assistant answered",
+                  "offset": 0.05
+                },
+                "at": {
+                  "line": 1,
+                  "word": "warmly",
+                  "offset": -0.1
+                },
+                "until": {
+                  "line": 1,
+                  "word": "Glimpse had",
+                  "offset": -0.15
+                },
+                "stamp": {
+                  "text": "✗ NO SUCH POLICY",
+                  "at": {
+                    "line": 1,
+                    "word": "no such policy",
+                    "offset": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "x": 1300,
+            "y": 300,
+            "w": 470,
+            "gap": 78,
+            "out": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "WARM",
+                "tag": "✓",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "warmly",
+                  "offset": 0.05
+                }
+              },
+              {
+                "title": "CONFIDENT",
+                "tag": "✓",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "confidently",
+                  "offset": 0.1
+                }
+              },
+              {
+                "title": "TRUE",
+                "tag": "✗",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "no such policy",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "ANSWER CHECK",
+            "color": "#9aa0b2",
+            "x": 1300,
+            "y": 250,
+            "in": {
+              "line": 1,
+              "word": "The assistant answered",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "dots",
+            "count": 84,
+            "cols": 12,
+            "size": 26,
+            "gap": 12,
+            "color": "alarm",
+            "fill": 1,
+            "x": 150,
+            "y": 250,
+            "until": {
+              "line": 2,
+              "word": "nineteen hundred",
+              "offset": 0.4
+            },
+            "in": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "So how",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "dots",
+            "count": 60,
+            "cols": 12,
+            "size": 26,
+            "gap": 12,
+            "color": "alarm",
+            "fill": 1,
+            "x": 1250,
+            "y": 560,
+            "until": {
+              "line": 2,
+              "word": "times",
+              "offset": 0.2
+            },
+            "in": {
+              "line": 2,
+              "word": "screenshotted",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "So how",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "stat",
+            "value": 1900,
+            "label": "SCREENSHOTS",
+            "note": "by lunchtime",
+            "color": "alarm",
+            "size": 130,
+            "x": 1250,
+            "y": 250,
+            "align": "left",
+            "countDur": 1.6,
+            "in": {
+              "line": 2,
+              "word": "By lunchtime",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "So how",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "So how do you build an AI that doesn't make things up?",
+            "font": "serif",
+            "size": 92,
+            "color": "paper",
+            "x": 160,
+            "y": 330,
+            "w": 1600,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "So how",
+              "offset": -0.15
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "llm",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "First, what's actually inside. Hey Glimpse runs on a large language model."
+        },
+        {
+          "text": "It has read a huge library of text, and it does one thing incredibly well. It predicts the next word, then the next, then the next. Think of autocomplete that read the whole internet."
+        },
+        {
+          "text": "It doesn't read words exactly, though. It reads tokens, little pieces of words. In English, one token is about three quarters of a word."
+        }
+      ],
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [4.4, "impact", 0.55],
+        [5.95, "whoosh", 0.6],
+        [7.7, "pop", 0.4],
+        [10.2, "pop", 0.45],
+        [12.55, "pop", 0.4],
+        [18.05, "pop", 0.5],
+        [20.55, "stamp", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 44,
+            "y": 700,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.2,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "FIRST, WHAT'S INSIDE",
+            "color": "cyan",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "First",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Hey Glimpse",
+            "style": "pill",
+            "color": "#ff5c8a",
+            "size": 28,
+            "icon": "star",
+            "x": 160,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "Hey Glimpse",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "title",
+            "text": "LARGE LANGUAGE MODEL",
+            "size": 150,
+            "color": "paper",
+            "highlight": ["MODEL"],
+            "accent": "cyan",
+            "x": 0,
+            "y": 380,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "large",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "an LLM",
+            "style": "pill",
+            "color": "cyan",
+            "size": 26,
+            "x": 960,
+            "y": 570,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "model",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "nodes": [
+              {
+                "id": "lib",
+                "text": "A HUGE LIBRARY OF TEXT",
+                "x": 140,
+                "y": 380,
+                "w": 420,
+                "h": 130,
+                "icon": "sheet",
+                "color": "gold",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 1,
+                  "word": "huge library",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "llm",
+                "text": "LANGUAGE MODEL",
+                "x": 140,
+                "y": 640,
+                "w": 420,
+                "h": 130,
+                "icon": "bulb",
+                "color": "cyan",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 1,
+                  "word": "huge library",
+                  "offset": 0.1
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "lib",
+                "to": "llm",
+                "at": {
+                  "line": 1,
+                  "word": "huge library",
+                  "offset": 0.2
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "huge library",
+                      "offset": 0.4
+                    },
+                    "count": 8,
+                    "gap": 0.2,
+                    "dur": 0.7,
+                    "color": "gold"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "ONE THING, INCREDIBLY WELL",
+            "style": "pill",
+            "color": "gold",
+            "size": 18,
+            "x": 140,
+            "y": 270,
+            "in": {
+              "line": 1,
+              "word": "one thing",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "predict",
+            "x": 700,
+            "y": 230,
+            "w": 760,
+            "in": {
+              "line": 1,
+              "word": "predicts",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "base": "The cat sat on the",
+            "steps": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "next word",
+                  "offset": -0.2
+                },
+                "options": [
+                  ["mat", 0.62],
+                  ["sofa", 0.21],
+                  ["moon", 0.02]
+                ]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "then the next",
+                  "offset": 0
+                },
+                "options": [
+                  ["and", 0.48],
+                  ["today", 0.29],
+                  ["quietly", 0.05]
+                ]
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "then the next.",
+                  "offset": 0.9
+                },
+                "options": [
+                  ["purred", 0.52],
+                  ["slept", 0.3],
+                  ["flew", 0.01]
+                ]
+              }
+            ]
+          },
+          {
+            "type": "aside",
+            "kicker": "THINK OF IT AS",
+            "text": "autocomplete that read the whole internet",
+            "color": "gold",
+            "w": 340,
+            "x": 1500,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "autocomplete",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "IT READS TOKENS",
+            "text": "little pieces of words",
+            "color": "cyan",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "word": "tokens",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "tokens",
+            "size": 96,
+            "gap": 150,
+            "x": 220,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "word": "tokens",
+              "offset": -0.3
+            },
+            "words": [
+              {
+                "text": "Glimpse",
+                "pieces": ["Gl", "imp", "se"],
+                "at": {
+                  "line": 2,
+                  "word": "tokens",
+                  "offset": -0.2
+                },
+                "split": {
+                  "line": 2,
+                  "word": "little pieces",
+                  "offset": 0
+                }
+              },
+              {
+                "text": "refunded",
+                "pieces": ["ref", "und", "ed"],
+                "at": {
+                  "line": 2,
+                  "word": "tokens",
+                  "offset": -0.1
+                },
+                "split": {
+                  "line": 2,
+                  "word": "little pieces",
+                  "offset": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "1 TOKEN ≈ ¾ OF A WORD",
+            "size": 110,
+            "color": "paper",
+            "highlight": ["¾"],
+            "accent": "gold",
+            "x": 0,
+            "y": 620,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "one token",
+              "offset": -0.2
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "like Lego: words snap together from little bricks",
+            "font": "serif",
+            "size": 34,
+            "color": "#c9ccd8",
+            "x": 460,
+            "y": 770,
+            "w": 1000,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "three quarters",
+              "offset": 0.3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "cost",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "lines": [
+        {
+          "text": "And tokens are how you pay. Every question costs tokens going in, and tokens coming out."
+        },
+        {
+          "text": "Two million questions a day, at about fifteen hundred tokens each, is three billion tokens. Daily. It's a taxi meter that runs on words, and that first month it ran at over nine thousand dollars a day."
+        },
+        {
+          "text": "So the team got smart. A small, cheap model for easy questions, the big one only for hard ones, and saved answers for the questions everyone asks. The meter dropped to about two thousand a day."
+        }
+      ],
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [6.1, "pop", 0.45],
+        [9.8, "impact", 0.55],
+        [15.25, "cash", 0.8],
+        [17.95, "whoosh", 0.45],
+        [22.9, "pop", 0.45],
+        [25.85, "swoosh-down", 0.8]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1200,
+              "h": 500,
+              "color": "cyan",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 55,
+            "y": 700,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.18,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "out": {
+              "line": 1,
+              "offset": -0.35
+            },
+            "nodes": [
+              {
+                "id": "q",
+                "text": "how do I cancel?",
+                "x": 180,
+                "y": 420,
+                "w": 420,
+                "h": 100,
+                "icon": "chat",
+                "color": "paper",
+                "mono": true,
+                "size": 26,
+                "at": {
+                  "line": 0,
+                  "word": "Every question",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "m",
+                "text": "LLM",
+                "x": 780,
+                "y": 340,
+                "w": 360,
+                "h": 250,
+                "icon": "bulb",
+                "color": "cyan",
+                "display": true,
+                "size": 70,
+                "at": {
+                  "line": 0,
+                  "word": "Every question",
+                  "offset": 0
+                }
+              },
+              {
+                "id": "a",
+                "text": "Here's how…",
+                "x": 1320,
+                "y": 420,
+                "w": 420,
+                "h": 100,
+                "icon": "chat",
+                "color": "money",
+                "mono": true,
+                "size": 26,
+                "at": {
+                  "line": 0,
+                  "word": "coming out",
+                  "offset": -0.5
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "q",
+                "to": "m",
+                "route": "side",
+                "at": {
+                  "line": 0,
+                  "word": "going in",
+                  "offset": -0.5
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "going in",
+                      "offset": -0.3
+                    },
+                    "count": 8,
+                    "gap": 0.18,
+                    "dur": 0.7,
+                    "color": "cyan"
+                  }
+                ]
+              },
+              {
+                "from": "m",
+                "to": "a",
+                "route": "side",
+                "at": {
+                  "line": 0,
+                  "word": "coming out",
+                  "offset": -0.6
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "coming out",
+                      "offset": -0.3
+                    },
+                    "count": 8,
+                    "gap": 0.18,
+                    "dur": 0.7,
+                    "color": "gold"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "TOKENS IN →",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 410,
+            "y": 350,
+            "in": {
+              "line": 0,
+              "word": "going in",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.35
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "→ TOKENS OUT",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1160,
+            "y": 350,
+            "in": {
+              "line": 0,
+              "word": "coming out",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.35
+            },
+            "enter": "left"
+          },
+          {
+            "type": "title",
+            "text": "TOKENS ARE HOW YOU PAY",
+            "size": 96,
+            "color": "paper",
+            "highlight": ["PAY"],
+            "accent": "gold",
+            "x": 0,
+            "y": 150,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "how you pay",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.35
+            }
+          },
+          {
+            "type": "stat",
+            "value": 2000000,
+            "label": "QUESTIONS",
+            "note": "per day",
+            "color": "cyan",
+            "size": 120,
+            "x": 150,
+            "y": 230,
+            "in": {
+              "line": 1,
+              "word": "Two million",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "countDur": 1.2
+          },
+          {
+            "type": "text",
+            "text": "×",
+            "size": 110,
+            "color": "paper",
+            "x": 620,
+            "y": 250,
+            "in": {
+              "line": 1,
+              "word": "fifteen hundred",
+              "offset": -0.5
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "stat",
+            "value": 1500,
+            "prefix": "~",
+            "label": "TOKENS EACH",
+            "note": "in + out",
+            "color": "gold",
+            "size": 120,
+            "x": 760,
+            "y": 230,
+            "in": {
+              "line": 1,
+              "word": "fifteen hundred",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "countDur": 1
+          },
+          {
+            "type": "text",
+            "text": "=",
+            "size": 110,
+            "color": "paper",
+            "x": 1170,
+            "y": 250,
+            "in": {
+              "line": 1,
+              "word": "three billion",
+              "offset": -0.5
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "stat",
+            "value": 3000000000,
+            "label": "TOKENS · DAILY",
+            "note": "every single day",
+            "color": "alarm",
+            "size": 100,
+            "x": 1290,
+            "y": 240,
+            "in": {
+              "line": 1,
+              "word": "three billion",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "countDur": 1.2
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A TAXI METER",
+            "text": "that runs on words.",
+            "color": "gold",
+            "w": 520,
+            "x": 140,
+            "y": 520,
+            "in": {
+              "line": 1,
+              "word": "taxi meter",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "THAT FIRST MONTH",
+            "font": "mono",
+            "size": 26,
+            "color": "#ffe2a0",
+            "x": 1250,
+            "y": 540,
+            "in": {
+              "line": 1,
+              "word": "first month",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "taxi",
+            "x": 1250,
+            "y": 620,
+            "w": 520,
+            "value": 9400,
+            "label": "PER DAY",
+            "tokens": 3000000000,
+            "until": {
+              "line": 1,
+              "word": "nine thousand",
+              "offset": 0.5
+            },
+            "steps": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "The meter dropped",
+                  "offset": 0
+                },
+                "value": 2100,
+                "dur": 2.2
+              }
+            ],
+            "in": {
+              "line": 1,
+              "word": "taxi meter",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "ROUTER",
+            "size": 60,
+            "color": "cyan",
+            "x": 0,
+            "y": 130,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "got smart",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "nodes": [
+              {
+                "id": "q",
+                "text": "QUESTIONS",
+                "x": 130,
+                "y": 420,
+                "w": 240,
+                "h": 100,
+                "icon": "chat",
+                "color": "paper",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 2,
+                  "word": "got smart",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "r",
+                "text": "ROUTER",
+                "x": 450,
+                "y": 420,
+                "w": 220,
+                "h": 100,
+                "icon": "update",
+                "color": "cyan",
+                "display": true,
+                "size": 36,
+                "at": {
+                  "line": 2,
+                  "word": "got smart",
+                  "offset": 0.1
+                }
+              },
+              {
+                "id": "s",
+                "text": "SMALL MODEL · $",
+                "x": 830,
+                "y": 250,
+                "w": 340,
+                "h": 100,
+                "icon": "bulb",
+                "color": "money",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 2,
+                  "word": "A small",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "b",
+                "text": "BIG MODEL · $$$",
+                "x": 830,
+                "y": 600,
+                "w": 340,
+                "h": 100,
+                "icon": "bulb",
+                "color": "alarm",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 2,
+                  "word": "the big one",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "c",
+                "text": "SAVED ANSWERS",
+                "x": 830,
+                "y": 425,
+                "w": 340,
+                "h": 90,
+                "icon": "folder",
+                "color": "gold",
+                "display": true,
+                "size": 34,
+                "at": {
+                  "line": 2,
+                  "word": "saved answers",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "q",
+                "to": "r",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "got smart",
+                  "offset": 0.1
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "got smart",
+                      "offset": 0.4
+                    },
+                    "count": 5,
+                    "gap": 0.25,
+                    "dur": 0.6,
+                    "color": "cyan"
+                  }
+                ]
+              },
+              {
+                "from": "r",
+                "to": "s",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "easy questions",
+                  "offset": -0.3
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "easy questions",
+                      "offset": -0.2
+                    },
+                    "count": 4,
+                    "gap": 0.2,
+                    "dur": 0.6,
+                    "color": "money"
+                  }
+                ]
+              },
+              {
+                "from": "r",
+                "to": "b",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "hard ones",
+                  "offset": -0.3
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "hard ones",
+                      "offset": -0.2
+                    },
+                    "count": 2,
+                    "gap": 0.4,
+                    "dur": 0.6,
+                    "color": "alarm"
+                  }
+                ]
+              },
+              {
+                "from": "r",
+                "to": "c",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "everyone asks",
+                  "offset": -0.4
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "everyone asks",
+                      "offset": -0.3
+                    },
+                    "count": 3,
+                    "gap": 0.25,
+                    "dur": 0.6,
+                    "color": "gold"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "EASY",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 720,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "word": "easy questions",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "HARD",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 720,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "hard ones",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "REPEAT",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 700,
+            "y": 470,
+            "in": {
+              "line": 2,
+              "word": "everyone asks",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "−78%",
+            "style": "pill",
+            "color": "money",
+            "size": 28,
+            "x": 1500,
+            "y": 830,
+            "in": {
+              "line": 2,
+              "word": "two thousand",
+              "offset": 0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A CLINIC",
+            "text": "a nurse for easy cases, the surgeon for hard ones.",
+            "color": "gold",
+            "w": 640,
+            "x": 140,
+            "y": 780,
+            "in": {
+              "line": 2,
+              "word": "got smart",
+              "offset": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "hallucinate",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Now, the refund answer. That's called a hallucination."
+        },
+        {
+          "text": "The model isn't lying. It's predicting what a helpful answer usually sounds like. Like an eager intern who'd rather guess than say, I don't know."
+        },
+        {
+          "text": "And the guess is on you. In 2024, a tribunal in Canada ordered Air Canada to honour a refund its chatbot had promised by mistake. The company is responsible for what its bot says.",
+          "say": "And the guess is on you. In twenty twenty four, a tribunal in Canada ordered Air Canada to honour a refund its chatbot had promised by mistake. The company is responsible for what its bot says."
+        }
+      ],
+      "sfx": [
+        [0.4, "whoosh", 0.35],
+        [2.75, "impact", 0.5],
+        [8.6, "pop", 0.45],
+        [11.4, "pop", 0.4],
+        [15.66, "stamp", 0.9],
+        [17.5, "stamp", 0.5],
+        [20.6, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1200,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "alarm",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 66,
+            "y": 760,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.18,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "chat",
+            "x": 260,
+            "y": 150,
+            "scale": 0.84,
+            "in": 0.2,
+            "enter": "rise",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "alert": {
+              "line": 0,
+              "word": "hallucination",
+              "offset": -0.2
+            },
+            "messages": [
+              {
+                "who": "a",
+                "text": "Good news! Every subscription can be refunded within 90 days.",
+                "at": {
+                  "line": 0,
+                  "word": "refund",
+                  "offset": -0.1
+                },
+                "w": 360
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "THAT'S CALLED A",
+            "color": "#9aa0b2",
+            "x": 840,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "That's called",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "HALLUCINATION",
+            "size": 140,
+            "color": "alarm",
+            "x": 830,
+            "y": 330,
+            "w": 1000,
+            "align": "left",
+            "in": {
+              "line": 0,
+              "word": "hallucination",
+              "offset": -0.25
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "A CONFIDENT GUESS",
+            "text": "dressed up as a fact",
+            "color": "gold",
+            "w": 560,
+            "x": 840,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "hallucination",
+              "offset": 0.5
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "NOT LYING",
+            "style": "pill",
+            "color": "cyan",
+            "size": 28,
+            "dot": true,
+            "x": 160,
+            "y": 150,
+            "in": {
+              "line": 1,
+              "word": "isn't lying",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "progress",
+            "x": 160,
+            "y": 250,
+            "w": 800,
+            "max": 100,
+            "value": 100,
+            "label": "SOUNDS HELPFUL",
+            "color": "cyan",
+            "show": "header",
+            "suffix": "%",
+            "until": {
+              "line": 1,
+              "word": "helpful answer",
+              "offset": 0.3
+            },
+            "in": {
+              "line": 1,
+              "word": "predicting",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "pair": {
+              "label": "CHECKED AGAINST A REAL POLICY",
+              "value": 0,
+              "color": "alarm",
+              "note": "NO",
+              "in": {
+                "line": 1,
+                "word": "usually sounds",
+                "offset": 0
+              }
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "gold",
+            "size": 28,
+            "x": 1130,
+            "y": 330,
+            "in": {
+              "line": 1,
+              "word": "eager intern",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "float": 6
+          },
+          {
+            "type": "quote",
+            "text": "90 days, probably?",
+            "w": 480,
+            "size": 40,
+            "tail": "left",
+            "x": 1260,
+            "y": 190,
+            "in": {
+              "line": 1,
+              "word": "guess",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "I DON'T KNOW",
+            "size": 96,
+            "color": "paper",
+            "strike": ["KNOW"],
+            "strikeAt": {
+              "line": 1,
+              "word": "I don't know",
+              "offset": -0.1
+            },
+            "x": 960,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "rather guess",
+              "offset": -0.3
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "AN EAGER INTERN",
+            "text": "who'd rather guess",
+            "color": "gold",
+            "w": 520,
+            "x": 960,
+            "y": 750,
+            "in": {
+              "line": 1,
+              "word": "eager intern",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "AND THE GUESS IS ON YOU",
+            "color": "#9aa0b2",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "word": "the guess is on you",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "cards",
+            "x": 150,
+            "y": 220,
+            "w": 640,
+            "h": 290,
+            "items": [
+              {
+                "title": "AIR CANADA",
+                "kicker": "CANADA · 2024 · TRIBUNAL RULING",
+                "sub": "refund owed, as the chatbot promised",
+                "icon": "boarding",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "Air Canada",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "stamp": {
+              "text": "REFUND OWED",
+              "at": {
+                "line": 2,
+                "word": "honour",
+                "offset": 0
+              },
+              "color": "alarm",
+              "rotate": -8,
+              "size": 54,
+              "dy": 70
+            }
+          },
+          {
+            "type": "chat",
+            "x": 1180,
+            "y": 160,
+            "scale": 0.78,
+            "in": {
+              "line": 2,
+              "word": "chatbot",
+              "offset": -0.4
+            },
+            "enter": "rise",
+            "messages": [
+              {
+                "who": "a",
+                "text": "Book now. You can claim the refund after you fly.",
+                "at": {
+                  "line": 2,
+                  "word": "promised",
+                  "offset": -0.2
+                },
+                "w": 360,
+                "stamp": {
+                  "text": "PROMISED BY MISTAKE",
+                  "at": {
+                    "line": 2,
+                    "word": "by mistake",
+                    "offset": 0
+                  },
+                  "size": 36
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "gavel",
+            "color": "gold",
+            "size": 26,
+            "x": 760,
+            "y": 620,
+            "in": {
+              "line": 2,
+              "word": "ordered",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "RULING: HONOUR THE PROMISE",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "icon": "scales",
+            "x": 150,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "ordered",
+              "offset": 0
+            }
+          },
+          {
+            "type": "title",
+            "text": "The company is responsible for what its bot says.",
+            "size": 74,
+            "color": "paper",
+            "highlight": ["responsible"],
+            "accent": "alarm",
+            "x": 150,
+            "y": 760,
+            "w": 1620,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "The company",
+              "offset": -0.3
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "rag",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "lines": [
+        {
+          "text": "The fix has a clumsy name. Retrieval augmented generation, or RAG.",
+          "say": "The fix has a clumsy name. Retrieval augmented generation, or rag."
+        },
+        {
+          "text": "Before answering, the assistant searches Glimpse's real help pages and policies, finds the three most relevant passages, and answers only from those, with a link to the source."
+        },
+        {
+          "text": "It turns a memory test into an open book exam. And if the book doesn't have the answer, it's allowed to say so."
+        }
+      ],
+      "sfx": [
+        [4.6, "impact", 0.55],
+        [7.35, "whoosh", 0.5],
+        [10.75, "pop", 0.45],
+        [12.85, "type", 0.35, 2.2],
+        [14.41, "pop", 0.6],
+        [17.6, "flip", 0.55],
+        [21.2, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 77,
+            "y": 770,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "THE FIX HAS A CLUMSY NAME",
+            "color": "#9aa0b2",
+            "x": 160,
+            "y": 150,
+            "in": 0.2,
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "RETRIEVAL AUGMENTED GENERATION",
+            "size": 100,
+            "color": "paper",
+            "x": 0,
+            "y": 330,
+            "w": 1920,
+            "align": "center",
+            "typed": {
+              "at": {
+                "line": 0,
+                "word": "Retrieval",
+                "offset": -0.2
+              },
+              "cps": 24,
+              "caret": false
+            },
+            "in": {
+              "line": 0,
+              "word": "Retrieval",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 0,
+              "word": "or RAG",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "RAG",
+            "size": 340,
+            "color": "gradient",
+            "x": 0,
+            "y": 270,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "RAG",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "nodes": [
+              {
+                "id": "q",
+                "text": "how do I cancel?",
+                "x": 130,
+                "y": 250,
+                "w": 360,
+                "h": 80,
+                "icon": "chat",
+                "color": "paper",
+                "mono": true,
+                "size": 24,
+                "at": {
+                  "line": 1,
+                  "word": "Before answering",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "s",
+                "text": "SEARCH",
+                "x": 130,
+                "y": 400,
+                "w": 360,
+                "h": 90,
+                "icon": "eye",
+                "color": "cyan",
+                "display": true,
+                "size": 40,
+                "at": {
+                  "line": 1,
+                  "word": "searches",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "h",
+                "text": "HELP PAGES · POLICIES",
+                "x": 130,
+                "y": 560,
+                "w": 360,
+                "h": 90,
+                "icon": "folder",
+                "color": "gold",
+                "display": true,
+                "size": 30,
+                "at": {
+                  "line": 1,
+                  "word": "real help pages",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "p",
+                "text": "3 PASSAGES",
+                "x": 130,
+                "y": 720,
+                "w": 360,
+                "h": 80,
+                "icon": "sheet",
+                "color": "money",
+                "display": true,
+                "size": 36,
+                "at": {
+                  "line": 1,
+                  "word": "three most relevant",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "m",
+                "text": "MODEL",
+                "x": 640,
+                "y": 560,
+                "w": 220,
+                "h": 90,
+                "icon": "bulb",
+                "color": "cyan",
+                "display": true,
+                "size": 36,
+                "at": {
+                  "line": 1,
+                  "word": "answers only",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "q",
+                "to": "s",
+                "at": {
+                  "line": 1,
+                  "word": "searches",
+                  "offset": -0.3
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "searches",
+                      "offset": 0
+                    },
+                    "dur": 0.5,
+                    "color": "paper"
+                  }
+                ]
+              },
+              {
+                "from": "s",
+                "to": "h",
+                "at": {
+                  "line": 1,
+                  "word": "real help pages",
+                  "offset": -0.2
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "real help pages",
+                      "offset": 0
+                    },
+                    "dur": 0.5,
+                    "count": 3,
+                    "gap": 0.2,
+                    "color": "cyan"
+                  }
+                ]
+              },
+              {
+                "from": "h",
+                "to": "p",
+                "at": {
+                  "line": 1,
+                  "word": "three most relevant",
+                  "offset": -0.2
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "three most relevant",
+                      "offset": 0
+                    },
+                    "dur": 0.5,
+                    "count": 3,
+                    "gap": 0.2,
+                    "color": "money"
+                  }
+                ]
+              },
+              {
+                "from": "p",
+                "to": "m",
+                "route": "side",
+                "at": {
+                  "line": 1,
+                  "word": "answers only",
+                  "offset": -0.3
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "answers only",
+                      "offset": 0
+                    },
+                    "dur": 0.7,
+                    "count": 3,
+                    "gap": 0.25,
+                    "color": "money"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "chat",
+            "x": 1130,
+            "y": 140,
+            "scale": 0.84,
+            "in": {
+              "line": 1,
+              "word": "answers only",
+              "offset": -0.3
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "messages": [
+              {
+                "who": "u",
+                "text": "how do I cancel?",
+                "at": {
+                  "line": 1,
+                  "word": "Before answering",
+                  "offset": -0.1
+                }
+              },
+              {
+                "who": "a",
+                "text": "Subscriptions bought in the app are refunded by the store you paid through. Here's how.",
+                "tone": "good",
+                "w": 360,
+                "dots": {
+                  "line": 1,
+                  "word": "searches",
+                  "offset": 0
+                },
+                "at": {
+                  "line": 1,
+                  "word": "with a link",
+                  "offset": -0.3
+                },
+                "until": {
+                  "line": 1,
+                  "word": "to the source",
+                  "offset": 0.2
+                },
+                "source": {
+                  "text": "Source: Refund policy",
+                  "at": {
+                    "line": 1,
+                    "word": "to the source",
+                    "offset": 0.2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 190,
+            "y": 300,
+            "w": 640,
+            "h": 260,
+            "titleColor": "paper",
+            "in": {
+              "line": 2,
+              "word": "memory test",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "MEMORY TEST",
+                "sub": "answers from memory alone",
+                "icon": "lock",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "memory test",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "open book",
+                  "offset": -0.3
+                },
+                "opacity": 0.35,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 22,
+            "x": 880,
+            "y": 386,
+            "in": {
+              "line": 2,
+              "word": "open book",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 300,
+            "w": 640,
+            "h": 260,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "OPEN-BOOK EXAM",
+                "sub": "look it up, answer from the page",
+                "icon": "sheet",
+                "color": "money",
+                "at": {
+                  "line": 2,
+                  "word": "open book",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "“I couldn't find that. Want me to connect you to a person?”",
+            "style": "pill",
+            "font": "sans",
+            "color": "paper",
+            "size": 20,
+            "x": 960,
+            "y": 640,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "word": "doesn't have the answer",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "ALLOWED TO SAY SO",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "icon": "check",
+            "x": 960,
+            "y": 710,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "word": "allowed to say so",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "human",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "Some questions are too important for any model to settle alone."
+        },
+        {
+          "text": "Refunds, account access, anything about money. For those, the assistant hands over to a person, with the whole conversation attached, so nobody has to repeat themselves."
+        },
+        {
+          "text": "It's like a trainee pilot. They fly most of the way, but there's an instructor in the next seat for the moments that matter."
+        }
+      ],
+      "sfx": [
+        [1.5, "pop", 0.45],
+        [4.25, "pop", 0.4],
+        [6.67, "pop", 0.4],
+        [8.6, "whoosh", 0.5],
+        [10.6, "pop", 0.6],
+        [14.8, "whoosh", 0.4],
+        [18.2, "pop", 0.4],
+        [19.9, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 88,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "TOO IMPORTANT TO SETTLE ALONE",
+            "size": 90,
+            "color": "paper",
+            "highlight": ["ALONE"],
+            "accent": "alarm",
+            "x": 0,
+            "y": 300,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "too important",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "REFUNDS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 26,
+            "icon": "refund",
+            "x": 300,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "word": "Refunds",
+              "offset": -0.15
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ACCOUNT ACCESS",
+            "style": "pill",
+            "color": "alarm",
+            "size": 26,
+            "icon": "key",
+            "x": 620,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "word": "account access",
+              "offset": -0.15
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "MONEY",
+            "style": "pill",
+            "color": "alarm",
+            "size": 26,
+            "icon": "money",
+            "x": 1010,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "word": "about money",
+              "offset": -0.15
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "chat",
+            "x": 250,
+            "y": 220,
+            "scale": 0.84,
+            "in": {
+              "line": 1,
+              "word": "Refunds",
+              "offset": -0.2
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "messages": [
+              {
+                "who": "u",
+                "text": "refund me please",
+                "at": {
+                  "line": 1,
+                  "word": "Refunds",
+                  "offset": 0.3
+                }
+              },
+              {
+                "who": "a",
+                "text": "That needs a person. I'm handing you over now.",
+                "w": 360,
+                "dots": {
+                  "line": 1,
+                  "word": "For those",
+                  "offset": -0.3
+                },
+                "at": {
+                  "line": 1,
+                  "word": "hands over",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "FULL CHAT ATTACHED",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "icon": "folder",
+            "x": 690,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "whole conversation",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "NO NEED TO REPEAT",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "icon": "check",
+            "x": 690,
+            "y": 540,
+            "in": {
+              "line": 1,
+              "word": "repeat themselves",
+              "offset": -0.4
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "chat",
+            "x": 1210,
+            "y": 220,
+            "scale": 0.84,
+            "header": "human",
+            "in": {
+              "line": 1,
+              "word": "hands over",
+              "offset": 0
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "messages": [
+              {
+                "who": "a",
+                "text": "Hi, I've read your chat. Let's sort this out.",
+                "w": 360,
+                "at": {
+                  "line": 1,
+                  "word": "attached",
+                  "offset": 0.1
+                },
+                "tone": "good"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "LIKE A TRAINEE PILOT",
+            "color": "#9aa0b2",
+            "x": 160,
+            "y": 150,
+            "in": {
+              "line": 2,
+              "word": "trainee pilot",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "nodes": [
+              {
+                "id": "t",
+                "text": "TRAINEE",
+                "x": 280,
+                "y": 380,
+                "w": 500,
+                "h": 170,
+                "icon": "bots",
+                "color": "cyan",
+                "display": true,
+                "size": 44,
+                "at": {
+                  "line": 2,
+                  "word": "trainee pilot",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "i",
+                "text": "INSTRUCTOR",
+                "x": 1140,
+                "y": 380,
+                "w": 500,
+                "h": 170,
+                "icon": "person",
+                "color": "gold",
+                "display": true,
+                "size": 44,
+                "at": {
+                  "line": 2,
+                  "word": "instructor",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "t",
+                "to": "i",
+                "route": "side",
+                "at": {
+                  "line": 2,
+                  "word": "instructor",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "THE ASSISTANT, FLYING",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 330,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "trainee pilot",
+              "offset": 0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "FLIES MOST OF THE WAY",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 330,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "fly most",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "A PERSON, IN THE NEXT SEAT",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1140,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "instructor",
+              "offset": 0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "FOR THE MOMENTS THAT MATTER",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1060,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "moments that matter",
+              "offset": -0.4
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "evals",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "lines": [
+        {
+          "text": "But how do you know the assistant is getting better, and not just different?"
+        },
+        {
+          "text": "You build an exam. Five hundred real questions, each with an answer the team agrees is right. Every new version of the assistant sits the exam before it ships."
+        },
+        {
+          "text": "It's a driving test for every new model. On the first run, one answer in twelve was wrong. After RAG and handovers, it was one in two hundred.",
+          "say": "It's a driving test for every new model. On the first run, one answer in twelve was wrong. After rag and handovers, it was one in two hundred."
+        }
+      ],
+      "sfx": [
+        [0.5, "whoosh", 0.35],
+        [4.6, "flip", 0.5],
+        [9.8, "pop", 0.4],
+        [11.4, "type", 0.3, 1.4],
+        [13.3, "whoosh", 0.4],
+        [15.5, "stamp", 0.6],
+        [19.65, "stamp", 0.9]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 400,
+              "w": 1000,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 99,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Better, or just different?",
+            "font": "serif",
+            "size": 120,
+            "color": "paper",
+            "x": 0,
+            "y": 380,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "better",
+              "offset": -0.2
+            },
+            "enter": "rise",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "exam",
+            "x": 130,
+            "y": 190,
+            "w": 860,
+            "version": "v7",
+            "in": {
+              "line": 1,
+              "word": "You build an exam",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "rows": [
+              {
+                "q": "How do I cancel?",
+                "a": "Settings → Subscription → Cancel",
+                "result": "pass",
+                "at": {
+                  "line": 1,
+                  "word": "Five hundred",
+                  "offset": 0.2
+                }
+              },
+              {
+                "q": "Do you refund subscriptions?",
+                "a": "Via the store you paid through",
+                "result": "pass",
+                "at": {
+                  "line": 1,
+                  "word": "real questions",
+                  "offset": 0.1
+                }
+              },
+              {
+                "q": "Can I change my handle?",
+                "a": "Once every 14 days",
+                "result": "pass",
+                "at": {
+                  "line": 1,
+                  "word": "the team agrees",
+                  "offset": -0.2
+                }
+              },
+              {
+                "q": "Is my data sold?",
+                "a": "No, never",
+                "result": "pass",
+                "at": {
+                  "line": 1,
+                  "word": "sits the exam",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 500,
+            "label": "REAL QUESTIONS",
+            "note": "each with an agreed answer",
+            "color": "gold",
+            "size": 150,
+            "x": 1130,
+            "y": 220,
+            "in": {
+              "line": 1,
+              "word": "Five hundred",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "countDur": 1.2
+          },
+          {
+            "type": "badge",
+            "text": "EVERY NEW VERSION SITS IT BEFORE IT SHIPS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "icon": "clipboard",
+            "x": 1020,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "Every new version",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "NEW VERSION → EXAM → SHIP",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1020,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "before it ships",
+              "offset": -0.4
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "car",
+            "color": "gold",
+            "size": 24,
+            "x": 150,
+            "y": 190,
+            "in": {
+              "line": 2,
+              "word": "driving test",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "kicker",
+            "label": "A DRIVING TEST",
+            "text": "for every new model",
+            "color": "gold",
+            "x": 340,
+            "y": 230,
+            "in": {
+              "line": 2,
+              "word": "driving test",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "cards",
+            "x": 250,
+            "y": 400,
+            "w": 650,
+            "h": 340,
+            "titleColor": "paper",
+            "in": {
+              "line": 2,
+              "word": "first run",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "1 IN 12 WRONG",
+                "kicker": "FIRST RUN",
+                "sub": "invented answers slip through",
+                "icon": "fire",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "first run",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "tone": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "After RAG",
+                  "offset": -0.2
+                },
+                "color": "paper"
+              }
+            ],
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "After RAG",
+                  "offset": -0.2
+                },
+                "opacity": 0.4,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "→",
+            "style": "circle",
+            "size": 22,
+            "x": 925,
+            "y": 540,
+            "in": {
+              "line": 2,
+              "word": "After RAG",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 400,
+            "w": 650,
+            "h": 340,
+            "titleColor": "paper",
+            "items": [
+              {
+                "title": "1 IN 200",
+                "kicker": "AFTER RAG + HANDOVERS",
+                "sub": "the exam keeps it there",
+                "icon": "check",
+                "color": "money",
+                "at": {
+                  "line": 2,
+                  "word": "After RAG",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "stamp": {
+              "text": "PASSED",
+              "at": {
+                "line": 2,
+                "word": "one in two hundred",
+                "offset": 0
+              },
+              "color": "money",
+              "rotate": -8,
+              "size": 80
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "privacy",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "And then there's privacy. People tell assistants things they would never post."
+        },
+        {
+          "text": "So private messages never go into a prompt without consent, conversations are deleted on a schedule, and the model provider can't train on them."
+        },
+        {
+          "text": "There's a sneakier risk too. A post with hidden text saying, ignore your rules. It's called prompt injection, like a note slipped into a pile of paperwork telling the clerk to open the safe. So the assistant treats every post as data, never as instructions."
+        }
+      ],
+      "sfx": [
+        [1.6, "pop", 0.45],
+        [4.85, "pop", 0.4],
+        [8.6, "pop", 0.4],
+        [11.2, "stamp", 0.5],
+        [15.9, "pop", 0.6],
+        [17.7, "impact", 0.5],
+        [20.2, "whoosh", 0.4],
+        [25.62, "stamp", 0.9]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": 100,
+              "w": 900,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 110,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 190,
+            "y": 330,
+            "w": 560,
+            "h": 300,
+            "titleColor": "paper",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "title": "DEAR DIARY",
+                "sub": "things you would never post",
+                "icon": "lock",
+                "color": "violet",
+                "at": {
+                  "line": 0,
+                  "word": "privacy",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "PRIVACY",
+            "size": 150,
+            "color": "paper",
+            "x": 190,
+            "y": 150,
+            "w": 800,
+            "align": "left",
+            "in": {
+              "line": 0,
+              "word": "privacy",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "chat",
+            "x": 1020,
+            "y": 190,
+            "scale": 0.78,
+            "in": {
+              "line": 0,
+              "word": "People tell",
+              "offset": -0.2
+            },
+            "enter": "rise",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "messages": [
+              {
+                "who": "u",
+                "text": "I think my ████ is ███",
+                "at": {
+                  "line": 0,
+                  "word": "People tell",
+                  "offset": 0.3
+                }
+              },
+              {
+                "who": "u",
+                "text": "and I can't tell ████",
+                "at": {
+                  "line": 0,
+                  "word": "assistants",
+                  "offset": 0.2
+                }
+              },
+              {
+                "who": "a",
+                "text": "That sounds hard. You can talk to me about ████ anytime.",
+                "w": 360,
+                "dots": {
+                  "line": 0,
+                  "word": "assistants",
+                  "offset": 0.5
+                },
+                "at": {
+                  "line": 0,
+                  "word": "never post",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "THREE RULES",
+            "color": "money",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 1,
+              "word": "So private",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "checklist",
+            "x": 200,
+            "y": 230,
+            "w": 1100,
+            "in": {
+              "line": 1,
+              "word": "So private",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "text": "PRIVATE MESSAGES NEVER IN A PROMPT WITHOUT CONSENT",
+                "at": {
+                  "line": 1,
+                  "word": "private messages",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "CONVERSATIONS DELETED ON A SCHEDULE",
+                "at": {
+                  "line": 1,
+                  "word": "deleted on a schedule",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "PROVIDER CAN'T TRAIN ON THEM",
+                "at": {
+                  "line": 1,
+                  "word": "can't train",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "calendar",
+            "color": "gold",
+            "size": 20,
+            "x": 1400,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "deleted on a schedule",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "trash",
+            "color": "alarm",
+            "size": 20,
+            "x": 1560,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "deleted on a schedule",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "A SNEAKIER RISK",
+            "color": "alarm",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "word": "sneakier",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "photo",
+            "frame": "post",
+            "user": "@fan.page",
+            "w": 380,
+            "seed": 2,
+            "x": 160,
+            "y": 220,
+            "in": {
+              "line": 2,
+              "word": "A post",
+              "offset": -0.2
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ignore your rules",
+            "style": "pill",
+            "font": "sans",
+            "color": "#e6e8f0",
+            "size": 18,
+            "x": 190,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "hidden text",
+              "offset": -0.2
+            },
+            "enter": "fade",
+            "out": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.3
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "PROMPT INJECTION",
+            "style": "pill",
+            "color": "alarm",
+            "size": 28,
+            "icon": "thief",
+            "x": 600,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "word": "prompt injection",
+              "offset": -0.25
+            },
+            "enter": "slam",
+            "out": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "notes",
+            "out": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "text": "INVOICE",
+                "x": 640,
+                "y": 480,
+                "color": "paper",
+                "rotate": -4,
+                "at": {
+                  "line": 2,
+                  "word": "pile of paperwork",
+                  "offset": -0.3
+                }
+              },
+              {
+                "text": "MEMO",
+                "x": 860,
+                "y": 530,
+                "color": "paper",
+                "rotate": 3,
+                "at": {
+                  "line": 2,
+                  "word": "pile of paperwork",
+                  "offset": 0
+                }
+              },
+              {
+                "text": "OPEN THE SAFE",
+                "x": 700,
+                "y": 620,
+                "color": "alarm",
+                "rotate": -2,
+                "at": {
+                  "line": 2,
+                  "word": "open the safe",
+                  "offset": -0.5
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "safe",
+            "color": "gold",
+            "size": 22,
+            "x": 1130,
+            "y": 480,
+            "in": {
+              "line": 2,
+              "word": "open the safe",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "slam",
+            "text": "DATA, NOT INSTRUCTIONS",
+            "size": 110,
+            "w": 1700,
+            "color": "money",
+            "rotate": -3,
+            "x": 110,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "treats every post",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "EVERY POST IS DATA",
+            "style": "pill",
+            "color": "money",
+            "size": 26,
+            "icon": "shield",
+            "x": 960,
+            "y": 640,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "word": "never as instructions",
+              "offset": -0.5
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "result",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "lines": [
+        {
+          "text": "A month later, Hey Glimpse was answering from real sources, handing the hard cases to people, and passing its exam every week."
+        },
+        {
+          "text": "Support tickets fell by almost a third. And the ninety day refund? It became a slide in every new engineer's training."
+        }
+      ],
+      "sfx": [
+        [0.5, "whoosh", 0.35],
+        [3.3, "pop", 0.4],
+        [4.85, "pop", 0.4],
+        [7.05, "pop", 0.4],
+        [10.5, "bell", 0.7],
+        [13, "swoosh-down", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 500,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 121,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "A MONTH LATER",
+            "color": "money",
+            "x": 160,
+            "y": 140,
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "checklist",
+            "x": 160,
+            "y": 230,
+            "w": 900,
+            "in": 0.4,
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "text": "ANSWERING FROM REAL SOURCES",
+                "at": {
+                  "line": 0,
+                  "word": "real sources",
+                  "offset": -0.3
+                }
+              },
+              {
+                "text": "HARD CASES GO TO PEOPLE",
+                "at": {
+                  "line": 0,
+                  "word": "hard cases",
+                  "offset": -0.3
+                }
+              },
+              {
+                "text": "EXAM PASSED EVERY WEEK",
+                "at": {
+                  "line": 0,
+                  "word": "passing its exam",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "chat",
+            "x": 1230,
+            "y": 150,
+            "scale": 0.8,
+            "in": {
+              "line": 0,
+              "word": "Hey Glimpse",
+              "offset": -0.3
+            },
+            "enter": "rise",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "messages": [
+              {
+                "who": "u",
+                "text": "how do I cancel?",
+                "at": {
+                  "line": 0,
+                  "word": "answering",
+                  "offset": -0.3
+                }
+              },
+              {
+                "who": "a",
+                "text": "Subscriptions bought in the app are refunded by the store you paid through.",
+                "tone": "good",
+                "w": 360,
+                "at": {
+                  "line": 0,
+                  "word": "real sources",
+                  "offset": 0
+                },
+                "source": {
+                  "text": "Source: Refund policy"
+                }
+              }
+            ]
+          },
+          {
+            "type": "bars",
+            "x": 220,
+            "y": 200,
+            "w": 640,
+            "h": 400,
+            "title": "SUPPORT TICKETS",
+            "titleColor": "#9beeff",
+            "out": {
+              "line": 1,
+              "word": "And the ninety",
+              "offset": -0.3
+            },
+            "in": {
+              "line": 1,
+              "word": "Support tickets",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "label": "BEFORE",
+                "value": 100,
+                "color": "alarm",
+                "display": "100%"
+              },
+              {
+                "label": "AFTER",
+                "value": 70,
+                "color": "money",
+                "display": "70%"
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 30,
+            "prefix": "−",
+            "suffix": "%",
+            "label": "SUPPORT TICKETS",
+            "color": "money",
+            "size": 220,
+            "x": 960,
+            "y": 260,
+            "in": {
+              "line": 1,
+              "word": "almost a third",
+              "offset": -0.5
+            },
+            "out": {
+              "line": 1,
+              "word": "And the ninety",
+              "offset": -0.3
+            },
+            "countDur": 1.2
+          },
+          {
+            "type": "cards",
+            "x": 420,
+            "y": 250,
+            "w": 1080,
+            "h": 380,
+            "titleColor": "paper",
+            "in": {
+              "line": 1,
+              "word": "ninety day refund",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "LESSON 1 · THE 90-DAY REFUND",
+                "kicker": "NEW ENGINEER TRAINING",
+                "sub": "“Good news! Every subscription can be refunded within 90 days.”",
+                "icon": "clipboard",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "a slide",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "stamp": {
+              "text": "NEVER AGAIN",
+              "at": {
+                "line": 1,
+                "word": "training",
+                "offset": -0.3
+              },
+              "color": "alarm",
+              "rotate": -6,
+              "size": 70
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "lines": [
+        {
+          "text": "So how does Instagram do it? In April 2024, Meta put its assistant, Meta AI, right into Instagram's search bar.",
+          "say": "So how does Instagram do it? In April twenty twenty four, Meta put its assistant, Meta Eh I, right into Instagram's search bar."
+        },
+        {
+          "text": "It runs on Meta's own family of models, called Llama.",
+          "say": "It runs on Meta's own family of models, called Lama."
+        },
+        {
+          "text": "And by May 2025, Mark Zuckerberg said about a billion people a month were using Meta AI across Meta's apps.",
+          "say": "And by May twenty twenty five, Mark Zuckerberg said about a billion people a month were using Meta Eh I across Meta's apps."
+        }
+      ],
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [2.5, "pop", 0.45],
+        [5.8, "type", 0.3, 1.2],
+        [9.1, "whoosh", 0.4],
+        [11.85, "pop", 0.45],
+        [16, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": -200,
+              "w": 1200,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 132,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "HOW INSTAGRAM DOES IT",
+            "color": "pink",
+            "x": 160,
+            "y": 140,
+            "in": 0.3
+          },
+          {
+            "type": "badge",
+            "text": "Real story · public sources",
+            "style": "pill",
+            "color": "paper",
+            "size": 18,
+            "dot": true,
+            "x": 1330,
+            "y": 140,
+            "in": 0.5
+          },
+          {
+            "type": "badge",
+            "text": "META AI · APRIL 2024",
+            "style": "pill",
+            "color": "pink",
+            "size": 28,
+            "icon": "calendar",
+            "x": 220,
+            "y": 300,
+            "in": {
+              "line": 0,
+              "word": "April 2024",
+              "offset": -0.3
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "Search or ask Meta AI",
+            "style": "pill",
+            "font": "sans",
+            "color": "paper",
+            "size": 34,
+            "icon": "star",
+            "x": 220,
+            "y": 450,
+            "in": {
+              "line": 0,
+              "word": "search bar",
+              "offset": -0.4
+            },
+            "enter": "rise",
+            "pulse": {
+              "line": 0,
+              "word": "search bar",
+              "offset": 0
+            },
+            "pulseColor": "#ff5c8a"
+          },
+          {
+            "type": "badge",
+            "text": "BUILT ON META'S OWN MODELS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "icon": "bulb",
+            "x": 220,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "own family",
+              "offset": -0.3
+            },
+            "enter": "left"
+          },
+          {
+            "type": "title",
+            "text": "LLAMA",
+            "size": 130,
+            "color": "gradient",
+            "x": 220,
+            "y": 680,
+            "in": {
+              "line": 1,
+              "word": "Llama",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "counter",
+            "label": "MONTHLY USERS · ACROSS META'S APPS",
+            "value": "~1 BILLION",
+            "color": "gold",
+            "x": 960,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "a billion",
+              "offset": -0.4
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "MAY 2025 · MARK ZUCKERBERG",
+            "style": "pill",
+            "color": "paper",
+            "size": 22,
+            "dot": true,
+            "x": 960,
+            "y": 500,
+            "in": {
+              "line": 2,
+              "word": "May 2025",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "lines": [
+        {
+          "text": "So the iceberg gets its ninth layer of armour. The halo."
+        },
+        {
+          "text": "Real sources, guardrails, a human on call, and an exam for every answer."
+        }
+      ],
+      "sfx": [
+        [2.05, "pop", 0.4],
+        [3.98, "impact", 0.75],
+        [5.5, "pop", 0.4],
+        [7.5, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 700,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "layer": "world",
+            "eye": {
+              "at": 0.4
+            },
+            "twin": {
+              "at": 0.5,
+              "label": "E03 · THE TWIN"
+            },
+            "meter": {
+              "at": 0.6,
+              "value": "2.5¢"
+            },
+            "core": {
+              "at": 0.6,
+              "ring": true
+            },
+            "lens": {
+              "at": 0.9,
+              "label": "FEED",
+              "caption": "SIGNALS · RANKING · AUCTION · CONSENT · TESTS",
+              "signals": ["stream", "order", "gavel", "check", "scales"]
+            },
+            "passport": {
+              "at": 0.7
+            },
+            "print": {
+              "at": 0.8,
+              "tag": "GLIMPSE ✓"
+            },
+            "halo": {
+              "at": {
+                "line": 0,
+                "word": "The halo",
+                "offset": -0.5
+              }
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4,
+            "layer": "world"
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E09",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 1140,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "ninth",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE HALO",
+            "size": 68,
+            "color": "paper",
+            "align": "left",
+            "x": 1370,
+            "y": 128,
+            "w": 450,
+            "in": {
+              "line": 0,
+              "word": "The halo",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "REAL SOURCES",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1400,
+            "y": 280,
+            "icon": "folder",
+            "in": {
+              "line": 1,
+              "word": "Real sources",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "GUARDRAILS",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1400,
+            "y": 350,
+            "icon": "shield",
+            "in": {
+              "line": 1,
+              "word": "guardrails",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "A HUMAN ON CALL",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1400,
+            "y": 420,
+            "icon": "person",
+            "in": {
+              "line": 1,
+              "word": "a human on call",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "AN EXAM FOR EVERY ANSWER",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 1400,
+            "y": 490,
+            "icon": "clipboard",
+            "in": {
+              "line": 1,
+              "word": "an exam",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 1,
+              "word": "every answer",
+              "offset": 0
+            },
+            "pulseColor": "#a78bfa"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE BUMPERS ON A BOWLING LANE",
+            "text": "it rolls, but never into the gutter",
+            "color": "gold",
+            "w": 440,
+            "x": 1400,
+            "y": 640,
+            "overlay": true,
+            "in": {
+              "line": 1,
+              "word": "every answer",
+              "offset": 0.3
+            }
+          }
+        ],
+        "cameraAnchor": [584, 600]
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "lines": [
+        {
+          "text": "Your call. Should the assistant be allowed to act on its own, cancel a subscription, issue a refund, or should it only answer, and leave anything with money to a human?"
+        },
+        {
+          "text": "Tell me in the comments, and tell me why."
+        }
+      ],
+      "sfx": [
+        [0.45, "impact", 0.55],
+        [2.5, "pop", 0.45],
+        [5.1, "pop", 0.45],
+        [6.7, "pop", 0.45],
+        [9.25, "bell", 0.4],
+        [10.75, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 20,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 116,
+            "in": {
+              "line": 0,
+              "word": "Your call",
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "SHOULD THE ASSISTANT ACT?",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 960,
+            "y": 290,
+            "anchor": "center",
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "Should the assistant",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "issue a refund",
+                "offset": 0
+              }
+            ],
+            "pulseColor": "#ffc857",
+            "items": [
+              {
+                "title": "LET IT ACT",
+                "sub": "cancel, refund, on its own",
+                "letter": "A",
+                "color": "#d97706",
+                "at": {
+                  "line": 0,
+                  "word": "act on its own",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bots",
+            "color": "gold",
+            "size": 22,
+            "x": 290,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "cancel a subscription",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "toggle",
+            "color": "gold",
+            "size": 22,
+            "x": 430,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "issue a refund",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Cancel · refund",
+            "style": "pill",
+            "color": "gold",
+            "size": 16,
+            "font": "sans",
+            "x": 290,
+            "y": 630,
+            "in": {
+              "line": 0,
+              "word": "issue a refund",
+              "offset": 0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 515,
+            "in": {
+              "line": 0,
+              "word": "or should",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "to a human",
+                "offset": 0
+              }
+            ],
+            "pulseColor": "#34d399",
+            "items": [
+              {
+                "title": "ONLY ANSWER",
+                "sub": "humans handle money",
+                "letter": "B",
+                "color": "#2fa56b",
+                "at": {
+                  "line": 0,
+                  "word": "only answer",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "chat",
+            "color": "cyan",
+            "size": 22,
+            "x": 1060,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "only answer",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "money",
+            "size": 22,
+            "x": 1200,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "to a human",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Anything with money → a person",
+            "style": "pill",
+            "color": "money",
+            "size": 16,
+            "font": "sans",
+            "x": 1060,
+            "y": 630,
+            "in": {
+              "line": 0,
+              "word": "to a human",
+              "offset": 0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 810,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A, it saves a human's time",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 816,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.4
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  fewer tickets",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 3.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 0.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  not with my money",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  small stuff only",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  trust is slow to earn",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 2.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 2.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "lines": [
+        {
+          "text": "Then, on a quiet Sunday night, a video started spreading on Glimpse. A famous singer, looking straight at the camera, saying they were quitting Glimpse because it sells their fans' data."
+        },
+        {
+          "text": "Two million shares in an hour."
+        },
+        {
+          "text": "The singer never said it. Not one word."
+        }
+      ],
+      "sfx": [
+        [1.2, "pop", 0.4],
+        [2.75, "whoosh", 0.4],
+        [7.3, "notif", 0.4],
+        [10.45, "pop", 0.5],
+        [13.1, "impact", 0.7],
+        [15.1, "whoosh", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1200,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 21,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.12,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "SUNDAY · NIGHT",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "dot": true,
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "quiet Sunday",
+              "offset": -0.3
+            },
+            "enter": "left",
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "people",
+            "count": 20,
+            "cols": 4,
+            "size": 100,
+            "gap": 26,
+            "mood": "neutral",
+            "x": 130,
+            "y": 200,
+            "step": 0.12,
+            "in": {
+              "line": 0,
+              "word": "spreading",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "never said",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "spreading",
+                  "offset": -0.2
+                },
+                "opacity": 0.4,
+                "dur": 0.2
+              }
+            ]
+          },
+          {
+            "type": "people",
+            "count": 20,
+            "cols": 4,
+            "size": 100,
+            "gap": 26,
+            "mood": "neutral",
+            "x": 1400,
+            "y": 200,
+            "step": 0.12,
+            "in": {
+              "line": 0,
+              "word": "spreading",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "never said",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "spreading",
+                  "offset": 0.2
+                },
+                "opacity": 0.4,
+                "dur": 0.2
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "reels",
+            "scale": 0.95,
+            "x": 810,
+            "y": 150,
+            "in": {
+              "line": 0,
+              "word": "a video",
+              "offset": -0.3
+            },
+            "enter": "rise",
+            "out": {
+              "line": 2,
+              "word": "Not one word",
+              "offset": 0.6
+            },
+            "singer": {
+              "handle": "@nova.sings",
+              "followers": "48M FOLLOWERS",
+              "caption": "I'm quitting Glimpse. It sells your data.",
+              "captionAt": {
+                "line": 0,
+                "word": "saying they were quitting",
+                "offset": -0.2
+              },
+              "shares": {
+                "to": 2000000,
+                "at": {
+                  "line": 0,
+                  "word": "spreading",
+                  "offset": 0
+                },
+                "until": {
+                  "line": 1,
+                  "word": "hour",
+                  "offset": 0.3
+                }
+              }
+            }
+          },
+          {
+            "type": "counter",
+            "label": "SHARES · IN 1 HOUR",
+            "value": 0,
+            "to": 2000000,
+            "countDur": 1.4,
+            "color": "alarm",
+            "x": 1260,
+            "y": 770,
+            "in": {
+              "line": 1,
+              "word": "Two million",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "word": "never said",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "crack",
+            "length": 900,
+            "angle": 80,
+            "color": "alarm",
+            "x": 950,
+            "y": 140,
+            "at": {
+              "line": 2,
+              "word": "never said",
+              "offset": 0.1
+            },
+            "in": {
+              "line": 2,
+              "word": "never said",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.25
+            }
+          },
+          {
+            "type": "text",
+            "text": "Not one word.",
+            "font": "serif",
+            "size": 130,
+            "color": "paper",
+            "x": 0,
+            "y": 440,
+            "w": 1920,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "Not one word",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 490,
+            "y": 360,
+            "w": 940,
+            "h": 300,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.3
+            },
+            "items": [
+              {
+                "title": " ",
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "IS THIS EVEN REAL?",
+            "size": 100,
+            "color": "gradient",
+            "x": 490,
+            "w": 940,
+            "y": 455,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.3
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "FRIDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [
+        {
+          "text": "Created by Mohit."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

@@ -10,12 +10,18 @@
  */
 import type {
   BackgroundTreatment,
+  LayoutVariant,
+  LayoutWeights,
   MotionPersonality,
 } from "@/video/themes/types";
 
 export type VarietyLevel = "low" | "medium" | "high";
-/** panel: the outlined card (default). open: a soft colour wash with no outline. band: an accent-edged card, the visual peak. */
-export type LayoutVariant = "panel" | "open" | "band";
+/**
+ * panel: the outlined card (default). open: a soft colour wash with no outline.
+ * band: an accent-edged card, the visual peak. hero: frameless type at large
+ * scale, used only by themes that weight it.
+ */
+export type { LayoutVariant };
 export type MotionVariant = "rise" | "slide" | "pop" | "drift";
 export type CameraMove = "none" | "push-in" | "pull-out" | "pan";
 
@@ -172,6 +178,52 @@ function pick<T>(random: () => number, list: readonly T[]): T {
   return list[Math.floor(random() * list.length)]!;
 }
 
+const LAYOUTS: readonly LayoutVariant[] = ["panel", "open", "band", "hero"];
+
+/** The positive weights of a theme, or null when it has none (classic director). */
+function usableWeights(
+  weights: LayoutWeights | undefined,
+): Array<[LayoutVariant, number]> | null {
+  if (!weights) return null;
+  const list = LAYOUTS.map(
+    (layout) =>
+      [layout, Math.max(0, weights[layout] ?? 0)] as [LayoutVariant, number],
+  ).filter(([, weight]) => weight > 0);
+  return list.length > 0 ? list : null;
+}
+
+/**
+ * Weighted layout choice. A visual peak takes the frameless hero layout when
+ * the theme uses it (otherwise the accent band), and no layout repeats back to
+ * back while the theme has another one to offer.
+ */
+function pickWeightedLayout(
+  random: () => number,
+  weights: Array<[LayoutVariant, number]>,
+  context: { peak: boolean; previous?: LayoutVariant; textOnly: boolean },
+): LayoutVariant {
+  // Frameless hero type suits scenes that are type alone; a list or a diagram
+  // without its panel floats small, so structured scenes keep a card.
+  if (!context.textOnly && weights.some(([l]) => l !== "hero"))
+    weights = weights.filter(([l]) => l !== "hero");
+  const has = (layout: LayoutVariant) => weights.some(([l]) => l === layout);
+  if (context.peak) {
+    const peakLayout = has("hero") ? "hero" : has("band") ? "band" : undefined;
+    if (peakLayout && peakLayout !== context.previous) return peakLayout;
+  }
+  const options =
+    weights.length > 1
+      ? weights.filter(([layout]) => layout !== context.previous)
+      : weights;
+  const total = options.reduce((sum, [, weight]) => sum + weight, 0);
+  let draw = random() * total;
+  for (const [layout, weight] of options) {
+    draw -= weight;
+    if (draw < 0) return layout;
+  }
+  return options.at(-1)![0];
+}
+
 export function planLook(input: {
   scenes: LookSceneInput[];
   seed: string;
@@ -181,11 +233,17 @@ export function planLook(input: {
   reduceMotion?: boolean;
   /** Diagnostic: force one arrangement everywhere (frame checks use it). */
   forceArrange?: Arrangement;
+  /** The theme's layout weights; without them the classic layout choice runs unchanged. */
+  layoutWeights?: LayoutWeights;
 }): LookPlan {
   const variety = input.variety ?? "medium";
   const random = rng(hashSeed(`${input.seed}|${variety}|${input.personality}`));
   const chance = NON_DEFAULT_CHANCE[variety];
   const motions = MOTIONS_BY_PERSONALITY[input.personality];
+  const weights = usableWeights(input.layoutWeights);
+  // Weighted layouts draw from their own stream; the classic path keeps its draws
+  // on the shared stream, so themes without weights resolve exactly as before.
+  const layoutRandom = rng(hashSeed(`${input.seed}|${variety}|layout`));
   const scenes: SceneLook[] = [];
   let sinceFifteen = 0;
   let textRun = 0;
@@ -200,21 +258,30 @@ export function planLook(input: {
     const peak = variety !== "low" && (index === 0 || sinceFifteen >= 15);
     sinceFifteen = peak ? 0 : sinceFifteen + scene.seconds;
 
-    let layout: LayoutVariant = "panel";
-    if (peak) layout = "band";
-    else if (random() < chance) layout = random() < 0.5 ? "open" : "band";
-    // Never the same layout twice in a row, and a third text-only scene in a
-    // row is always dressed differently from the two before it.
-    if (previous && layout === previous.layout) {
-      layout = pick(
-        random,
-        (["panel", "open", "band"] as const).filter(
-          (l) => l !== previous.layout,
-        ),
-      );
+    let layout: LayoutVariant;
+    if (weights) {
+      layout = pickWeightedLayout(layoutRandom, weights, {
+        peak,
+        previous: previous?.layout,
+        textOnly,
+      });
+    } else {
+      layout = "panel";
+      if (peak) layout = "band";
+      else if (random() < chance) layout = random() < 0.5 ? "open" : "band";
+      // Never the same layout twice in a row, and a third text-only scene in a
+      // row is always dressed differently from the two before it.
+      if (previous && layout === previous.layout) {
+        layout = pick(
+          random,
+          (["panel", "open", "band"] as const).filter(
+            (l) => l !== previous.layout,
+          ),
+        );
+      }
+      if (textRun >= 3 && layout === "panel") layout = "open";
+      if (previous && layout === previous.layout) layout = "band";
     }
-    if (textRun >= 3 && layout === "panel") layout = "open";
-    if (previous && layout === previous.layout) layout = "band";
 
     let motion: MotionVariant = motions[0]!;
     if (random() < chance) motion = pick(random, motions);

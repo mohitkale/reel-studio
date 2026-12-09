@@ -17,7 +17,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   scope:
@@ -26,18 +25,21 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'ci:full')
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - name: Decide whether the full gate applies
         id: decide
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          PR: ${{ github.event.pull_request.number }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
         run: |
           run=true
           if [ "$EVENT" = "pull_request" ] && [ "$FULL_LABEL" != "true" ]; then
-            gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only > changed.txt
-            risky='^(prisma/|scripts/|src/library/|src/server/|vendor/|\.github/workflows/|package(-lock)?\.json$|vitest\.config\.mts$|next\.config\.ts$|Dockerfile$|docker-compose\.yml$)'
+            git diff --name-only HEAD^1 HEAD > changed.txt
+            risky='^(prisma/|scripts/|src/library/|src/series/|src/server/|vendor/|\.github/workflows/|package(-lock)?\.json$|vitest\.config\.mts$|next\.config\.ts$|Dockerfile$|docker-compose\.yml$)'
             if grep -qE "$risky" changed.txt; then
               echo "Risky paths changed:"; grep -E "$risky" changed.txt
             else

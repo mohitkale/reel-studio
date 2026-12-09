@@ -40,7 +40,10 @@ import { prisma } from "@/library/db";
 import { alignTakeWords } from "@/library/take-word-alignment";
 import { getRender } from "@/library/repositories/renders";
 import { generateTakeFromVideoSnapshot } from "@/library/take-service";
-import { buildAutoCaptionTrack } from "@/library/auto-captions";
+import {
+  buildAutoCaptionTrack,
+  estimatedCaptionTake,
+} from "@/library/auto-captions";
 import { contactSheetTimes, renderContactSheet } from "@/library/contact-sheet";
 import { publishScenePreviews } from "@/library/production-scene-previews";
 import {
@@ -495,14 +498,28 @@ export async function executeVideoProductionJob(
       composition: preparedVideoCompositionSchema,
     });
     // Storyboard jobs ask for captions of the narration. They are derived from
-    // the finished take, so a retry yields the same track.
+    // the finished take, so a retry yields the same track. With narration off
+    // there is no take, so the captions follow the estimated scene timing:
+    // otherwise a silent video would show none of the narration at all.
+    const captionTake = audio.take
+      ? await takeWithHeardWords(audio.take, input.quality)
+      : estimatedCaptionTake({
+          scriptId: media.snapshot.script.id,
+          fps,
+          totalFrames: timing.totalFrames,
+          timeline: timing.timeline.map((beat, index) => ({
+            sceneId: beat.sceneId,
+            startFrame: beat.startFrame,
+            durationFrames: beat.durationFrames,
+            text: resolveSpokenText(media.snapshot.script.scenes[index]!),
+          })),
+        });
     const autoCaptions =
       input.captions === "auto" &&
-      audio.take &&
       !media.snapshot.script.captionTracks?.some((track) => track.enabled)
         ? buildAutoCaptionTrack({
             scriptId: media.snapshot.script.id,
-            take: await takeWithHeardWords(audio.take, input.quality),
+            take: captionTake,
             presetId: media.snapshot.script.productionPreset?.id,
             style: themeCaptionStyle(media.snapshot.script.brandTokens.themeId),
           })

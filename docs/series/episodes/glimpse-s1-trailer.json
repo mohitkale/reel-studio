@@ -1,0 +1,2425 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · Season 1 · Trailer",
+    "noCaps": ["s08"]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.08
+  },
+  "score": {
+    "bpm": 124,
+    "moments": [
+      {
+        "type": "braam",
+        "scene": "s01",
+        "offset": 0.968,
+        "notes": [33, 45],
+        "length": 0.9,
+        "gain": 0.55
+      },
+      {
+        "type": "braam",
+        "scene": "s01",
+        "offset": 1.452,
+        "notes": [33, 45],
+        "length": 0.9,
+        "gain": 0.7
+      },
+      {
+        "type": "braam",
+        "scene": "s01",
+        "offset": 1.935,
+        "notes": [33, 45],
+        "length": 0.9,
+        "gain": 0.85
+      },
+      {
+        "type": "riser",
+        "scene": "s01",
+        "offset": 4.839,
+        "length": 2.873,
+        "gain": 0.8,
+        "notes": [50, 86]
+      },
+      {
+        "type": "braam",
+        "scene": "s02",
+        "offset": 0,
+        "notes": [33, 45, 52],
+        "length": 2.4,
+        "gain": 1
+      },
+      {
+        "type": "braam",
+        "scene": "s04",
+        "offset": -0.074,
+        "notes": [33, 40, 45],
+        "length": 3.2,
+        "gain": 0.8
+      },
+      {
+        "type": "drone",
+        "scene": "s04",
+        "offset": -0.074,
+        "notes": [45],
+        "gain": 0.7,
+        "attack": 0.6,
+        "release": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s04",
+        "offset": 0.526,
+        "style": "low",
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s04",
+        "line": 0,
+        "offset": 3.081,
+        "style": "box",
+        "gain": 0.55
+      },
+      {
+        "type": "riser",
+        "scene": "s05",
+        "line": 1,
+        "offset": -3.871,
+        "toLine": 1,
+        "gain": 0.6,
+        "notes": [55, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s05",
+        "line": 1,
+        "notes": [33, 45, 52],
+        "length": 2,
+        "gain": 0.8
+      },
+      {
+        "type": "groove",
+        "scene": "s05",
+        "line": 1,
+        "level": 3,
+        "gain": 0.85
+      },
+      {
+        "type": "braam",
+        "scene": "s06",
+        "offset": 2.233,
+        "notes": [28, 40],
+        "length": 1.5,
+        "gain": 0.8
+      },
+      {
+        "type": "groove",
+        "scene": "s07",
+        "offset": 0,
+        "length": 6.04,
+        "level": 3,
+        "gain": 0.85
+      },
+      {
+        "type": "drone",
+        "scene": "s07",
+        "offset": 0,
+        "length": 6.06,
+        "notes": [40],
+        "gain": 0.6,
+        "attack": 0.2,
+        "release": 0.05
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "offset": 0,
+        "length": 6.06,
+        "gain": 1,
+        "notes": [50, 88]
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "offset": 2.535,
+        "length": 0.9,
+        "gain": 0.5,
+        "notes": [60, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s08",
+        "offset": 1.65,
+        "notes": [33, 45],
+        "length": 3,
+        "gain": 0.9
+      },
+      {
+        "type": "motif",
+        "scene": "s08",
+        "offset": 2,
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "drone",
+        "scene": "s08",
+        "offset": 2.85,
+        "notes": [41],
+        "gain": 0.6,
+        "attack": 1.2,
+        "release": 1
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "hook",
+      "format": "compose",
+      "lead": 1,
+      "tail": 0.543,
+      "lines": [
+        {
+          "text": "Every single day, you use apps that feel like pure magic."
+        },
+        {
+          "text": "But nobody ever shows you how the magic actually works."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "sfx": [],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0e22",
+          "glows": [
+            {
+              "x": 510,
+              "y": 190,
+              "w": 900,
+              "h": 700,
+              "color": "#3b4bd9",
+              "opacity": 0.2
+            },
+            {
+              "x": 660,
+              "y": 300,
+              "w": 600,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "fadeIn": 0.3,
+        "fadeOut": 0.484,
+        "elements": [
+          {
+            "type": "text",
+            "text": "EVERY.",
+            "font": "display",
+            "size": 360,
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "enter": "slam",
+            "overlay": true,
+            "in": 0.908,
+            "moves": [
+              {
+                "at": 1.452,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "SINGLE.",
+            "font": "display",
+            "size": 360,
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "enter": "slam",
+            "overlay": true,
+            "in": 1.392,
+            "moves": [
+              {
+                "at": 1.935,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "DAY.",
+            "font": "display",
+            "size": 360,
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "enter": "slam",
+            "overlay": true,
+            "in": 1.875,
+            "moves": [
+              {
+                "at": 2.419,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "post",
+            "text": " ",
+            "color": "#ff5c8a",
+            "size": 72,
+            "x": 960,
+            "y": 300,
+            "anchor": "center",
+            "enter": "pop",
+            "pulse": 2.419,
+            "pulseColor": "#ff5c8a",
+            "in": 2.419,
+            "moves": [
+              {
+                "at": 2.903,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "POST",
+            "font": "display",
+            "size": 170,
+            "x": 960,
+            "y": 610,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 2.449,
+            "moves": [
+              {
+                "at": 2.903,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "like",
+            "text": " ",
+            "color": "#ff4d5e",
+            "size": 72,
+            "x": 960,
+            "y": 300,
+            "anchor": "center",
+            "enter": "pop",
+            "pulse": 2.903,
+            "pulseColor": "#ff4d5e",
+            "in": 2.903,
+            "moves": [
+              {
+                "at": 3.387,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "LIKE",
+            "font": "display",
+            "size": 170,
+            "x": 960,
+            "y": 610,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 2.933,
+            "moves": [
+              {
+                "at": 3.387,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "chat",
+            "text": " ",
+            "color": "#4f8cff",
+            "size": 72,
+            "x": 960,
+            "y": 300,
+            "anchor": "center",
+            "enter": "pop",
+            "pulse": 3.387,
+            "pulseColor": "#4f8cff",
+            "in": 3.387,
+            "moves": [
+              {
+                "at": 3.871,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "CHAT",
+            "font": "display",
+            "size": 170,
+            "x": 960,
+            "y": 610,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 3.417,
+            "moves": [
+              {
+                "at": 3.871,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "pay",
+            "text": " ",
+            "color": "#3ddc84",
+            "size": 72,
+            "x": 960,
+            "y": 300,
+            "anchor": "center",
+            "enter": "pop",
+            "pulse": 3.871,
+            "pulseColor": "#3ddc84",
+            "in": 3.871,
+            "moves": [
+              {
+                "at": 4.355,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "PAY",
+            "font": "display",
+            "size": 170,
+            "x": 960,
+            "y": 610,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 3.901,
+            "moves": [
+              {
+                "at": 4.355,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "logo",
+            "size": 290,
+            "x": 960,
+            "y": 300,
+            "anchor": "center",
+            "enter": "pop",
+            "pulse": 4.355,
+            "in": 4.355,
+            "moves": [
+              {
+                "at": 4.839,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "MAGIC.",
+            "font": "display",
+            "size": 170,
+            "color": "gradient",
+            "x": 960,
+            "y": 610,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 4.385,
+            "moves": [
+              {
+                "at": 4.839,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "wire",
+            "scale": 1.12,
+            "x": 792,
+            "y": 190,
+            "enter": "pop",
+            "in": 4.839,
+            "moves": [
+              {
+                "at": 7.742,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "likes": "48,210",
+            "scale": 1.12,
+            "x": 792,
+            "y": 190,
+            "enter": "pop",
+            "overlay": true,
+            "in": 4.839,
+            "moves": [
+              {
+                "at": 5.239,
+                "opacity": 0,
+                "dur": 2.203
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHAT'S REALLY GOING ON IN HERE?",
+            "font": "mono",
+            "size": 30,
+            "color": "#9beeff",
+            "x": 960,
+            "y": 118,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 6.039,
+            "moves": [
+              {
+                "at": 7.742,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "drop",
+      "format": "compose",
+      "lead": 0,
+      "tail": 0.3,
+      "lines": [
+        {
+          "text": "So we're going to build one ourselves, from a napkin sketch to millions of users, right in front of you."
+        }
+      ],
+      "mood": {
+        "level": 3,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "sfx": [
+        [0, "impact", 1],
+        [2.469, "whoosh", 0.6, 0.4],
+        [2.519, "bell", 0.4, 1.2]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#2a1620",
+          "glows": [
+            {
+              "x": 160,
+              "y": 120,
+              "w": 900,
+              "h": 860,
+              "color": "pink",
+              "opacity": 0.22
+            },
+            {
+              "x": 1100,
+              "y": 300,
+              "w": 800,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "fadeIn": 0,
+        "fadeOut": 0.2,
+        "elements": [
+          {
+            "type": "note",
+            "x": 250,
+            "y": 230,
+            "w": 600,
+            "h": 585,
+            "rotate": -4,
+            "ring": false,
+            "title": "Glimpse?",
+            "titleSize": 56,
+            "enter": "pop",
+            "in": 0,
+            "moves": [
+              {
+                "at": 2.319,
+                "x": -10,
+                "y": 300,
+                "scale": 0.7,
+                "opacity": 0,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "wire",
+            "scale": 0.62,
+            "x": 457,
+            "y": 330,
+            "rotate": -4,
+            "enter": "fade",
+            "in": 0.1,
+            "overlay": true,
+            "moves": [
+              {
+                "at": 2.319,
+                "x": 197,
+                "y": 380,
+                "scale": 0.43,
+                "opacity": 0,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "likes": "1",
+            "scale": 1.05,
+            "x": 393,
+            "y": 196,
+            "rotate": 2,
+            "enter": "pop",
+            "overlay": true,
+            "in": 2.419
+          },
+          {
+            "type": "text",
+            "text": "SO WE'RE",
+            "font": "display",
+            "size": 130,
+            "x": 1010,
+            "y": 250,
+            "enter": "left",
+            "in": 0
+          },
+          {
+            "type": "text",
+            "text": "BUILDING ONE.",
+            "font": "display",
+            "size": 190,
+            "color": "gradient",
+            "x": 1004,
+            "y": 370,
+            "enter": "slam",
+            "overlay": true,
+            "in": 0.918
+          },
+          {
+            "type": "stat",
+            "value": 1000000,
+            "from": 0,
+            "size": 150,
+            "color": "paper",
+            "x": 1010,
+            "y": 600,
+            "enter": "rise",
+            "countDur": 1.568,
+            "in": 3.287
+          },
+          {
+            "type": "text",
+            "text": "USERS AND COUNTING",
+            "font": "mono",
+            "size": 30,
+            "color": "#ffb27a",
+            "x": 1016,
+            "y": 790,
+            "enter": "fade",
+            "in": 3.387
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "montage",
+      "format": "compose",
+      "lead": 0.15,
+      "tail": 0.3,
+      "lines": [
+        {
+          "text": "The servers, the app store battles, the payments, the hackers, and the money nobody ever talks about."
+        }
+      ],
+      "mood": {
+        "level": 3,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "sfx": [],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c0e1c",
+          "grid": true,
+          "glows": [
+            {
+              "x": 560,
+              "y": 240,
+              "w": 800,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.16
+            },
+            {
+              "x": 300,
+              "y": 300,
+              "w": 600,
+              "h": 500,
+              "color": "cyan",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "fadeIn": 0,
+        "fadeOut": 0.2,
+        "elements": [
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "server",
+            "text": " ",
+            "color": "#22d3ee",
+            "size": 62,
+            "x": 483,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 0,
+            "pulseColor": "#22d3ee",
+            "in": 0,
+            "moves": [
+              {
+                "at": 0.858,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "SERVERS",
+            "font": "display",
+            "size": 230,
+            "color": "gradient",
+            "x": 793,
+            "y": 425,
+            "enter": "pop",
+            "in": 0,
+            "moves": [
+              {
+                "at": 0.858,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "photos",
+            "text": " ",
+            "color": "#ff5c8a",
+            "size": 62,
+            "x": 499,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 0.858,
+            "pulseColor": "#ff5c8a",
+            "in": 0.858,
+            "moves": [
+              {
+                "at": 1.342,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "PHOTOS ×5",
+            "font": "display",
+            "size": 170,
+            "x": 809,
+            "y": 455,
+            "enter": "pop",
+            "in": 0.858,
+            "moves": [
+              {
+                "at": 1.342,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "store",
+            "text": " ",
+            "color": "#a78bff",
+            "size": 62,
+            "x": 391,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 1.342,
+            "pulseColor": "#a78bff",
+            "in": 1.342,
+            "moves": [
+              {
+                "at": 1.826,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "APP STORE",
+            "font": "display",
+            "size": 230,
+            "color": "gradient",
+            "x": 701,
+            "y": 425,
+            "enter": "pop",
+            "in": 1.342,
+            "moves": [
+              {
+                "at": 1.826,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "chat",
+            "text": " ",
+            "color": "#4f8cff",
+            "size": 62,
+            "x": 669,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 1.826,
+            "pulseColor": "#4f8cff",
+            "in": 1.826,
+            "moves": [
+              {
+                "at": 2.31,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "CHAT",
+            "font": "display",
+            "size": 170,
+            "x": 979,
+            "y": 455,
+            "enter": "pop",
+            "in": 1.826,
+            "moves": [
+              {
+                "at": 2.31,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "pay",
+            "text": " ",
+            "color": "#3ddc84",
+            "size": 62,
+            "x": 437,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 2.31,
+            "pulseColor": "#3ddc84",
+            "in": 2.31,
+            "moves": [
+              {
+                "at": 2.794,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "PAYMENTS",
+            "font": "display",
+            "size": 230,
+            "color": "gradient",
+            "x": 747,
+            "y": 425,
+            "enter": "pop",
+            "in": 2.31,
+            "moves": [
+              {
+                "at": 2.794,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "bots",
+            "text": " ",
+            "color": "#ff9f43",
+            "size": 62,
+            "x": 669,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 2.794,
+            "pulseColor": "#ff9f43",
+            "in": 2.794,
+            "moves": [
+              {
+                "at": 3.277,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "BOTS",
+            "font": "display",
+            "size": 170,
+            "x": 979,
+            "y": 455,
+            "enter": "pop",
+            "in": 2.794,
+            "moves": [
+              {
+                "at": 3.277,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "hacker",
+            "text": " ",
+            "color": "#ff4d5e",
+            "size": 62,
+            "x": 483,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 3.277,
+            "pulseColor": "#ff4d5e",
+            "in": 3.277,
+            "moves": [
+              {
+                "at": 3.761,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "HACKERS",
+            "font": "display",
+            "size": 230,
+            "color": "gradient",
+            "x": 793,
+            "y": 425,
+            "enter": "pop",
+            "in": 3.277,
+            "moves": [
+              {
+                "at": 3.761,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "money",
+            "text": " ",
+            "color": "#ffb27a",
+            "size": 62,
+            "x": 391,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 3.761,
+            "pulseColor": "#ffb27a",
+            "in": 3.761,
+            "moves": [
+              {
+                "at": 4.245,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "THE MONEY",
+            "font": "display",
+            "size": 230,
+            "color": "gradient",
+            "x": 701,
+            "y": 425,
+            "enter": "pop",
+            "in": 3.761,
+            "moves": [
+              {
+                "at": 4.245,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "refund",
+            "text": " ",
+            "color": "#ffc857",
+            "size": 62,
+            "x": 567,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 4.245,
+            "pulseColor": "#ffc857",
+            "in": 4.245,
+            "moves": [
+              {
+                "at": 4.729,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "REFUNDS",
+            "font": "display",
+            "size": 170,
+            "x": 877,
+            "y": 455,
+            "enter": "pop",
+            "in": 4.245,
+            "moves": [
+              {
+                "at": 4.729,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "backup",
+            "text": " ",
+            "color": "#2fd1c5",
+            "size": 62,
+            "x": 567,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 4.729,
+            "pulseColor": "#2fd1c5",
+            "in": 4.729,
+            "moves": [
+              {
+                "at": 5.213,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "BACKUPS",
+            "font": "display",
+            "size": 170,
+            "x": 877,
+            "y": 455,
+            "enter": "pop",
+            "in": 4.729,
+            "moves": [
+              {
+                "at": 5.213,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "icon": "shield",
+            "text": " ",
+            "color": "#7be07b",
+            "size": 62,
+            "x": 567,
+            "y": 415,
+            "enter": "pop",
+            "pulse": 5.213,
+            "pulseColor": "#7be07b",
+            "in": 5.213
+          },
+          {
+            "type": "text",
+            "text": "PRIVACY",
+            "font": "display",
+            "size": 170,
+            "x": 877,
+            "y": 455,
+            "enter": "pop",
+            "in": 5.213
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.4,
+      "lines": [
+        {
+          "text": "Because what you see on your screen is only the tip of the iceberg."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "Am",
+        "pad": 0.8
+      },
+      "sfx": [[3.881, "whoosh", 0.45, 0.8]],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a1a3a",
+          "glows": [
+            {
+              "x": -300,
+              "y": 330,
+              "w": 2520,
+              "h": 900,
+              "color": "#0d4a66",
+              "opacity": 0.75
+            },
+            {
+              "x": 660,
+              "y": -120,
+              "w": 600,
+              "h": 360,
+              "color": "#3a4a80",
+              "opacity": 0.35
+            },
+            {
+              "x": 810,
+              "y": -40,
+              "w": 300,
+              "h": 260,
+              "color": "pink",
+              "opacity": 0.25
+            }
+          ]
+        },
+        "cameraAnchor": [960, 258],
+        "camera": [
+          {
+            "zoom": 2.4,
+            "focus": [960, 540]
+          },
+          {
+            "at": {
+              "line": 0,
+              "offset": 0.15
+            },
+            "zoom": 1,
+            "focus": [960, 258],
+            "dur": 2.831
+          }
+        ],
+        "fadeIn": 0.9,
+        "fadeOut": 0.5,
+        "elements": [
+          {
+            "type": "iceberg",
+            "layer": "world",
+            "x": 448,
+            "y": 122,
+            "w": 1056,
+            "in": 0,
+            "reveal": [
+              {
+                "line": 0,
+                "at": "end",
+                "offset": -1.4
+              },
+              {
+                "line": 0,
+                "at": "end",
+                "offset": -1.2
+              },
+              {
+                "line": 0,
+                "at": "end",
+                "offset": -1
+              },
+              {
+                "line": 0,
+                "at": "end",
+                "offset": -0.8
+              },
+              {
+                "line": 0,
+                "at": "end",
+                "offset": -0.6
+              }
+            ]
+          },
+          {
+            "type": "logo",
+            "layer": "world",
+            "size": 44,
+            "x": 938,
+            "y": 66,
+            "in": 0,
+            "float": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "roles",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Whether you build apps, test them, sell them, or simply use them,"
+        },
+        {
+          "text": "you will never look at an app the same way again."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        {
+          "line": 1,
+          "type": "impact",
+          "gain": 1
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#151a33",
+          "glows": [
+            {
+              "x": 560,
+              "y": 190,
+              "w": 800,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.16
+            },
+            {
+              "x": 760,
+              "y": 340,
+              "w": 400,
+              "h": 400,
+              "color": "pink",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "fadeIn": 0.2,
+        "fadeOut": 0.2,
+        "elements": [
+          {
+            "type": "text",
+            "text": "MADE FOR EVERY ROLE",
+            "font": "mono",
+            "size": 28,
+            "color": "#8a90a2",
+            "x": 960,
+            "y": 170,
+            "anchor": "center",
+            "in": 0.1,
+            "out": 3.7
+          },
+          {
+            "type": "badge",
+            "style": "circle",
+            "text": " ",
+            "color": "pink",
+            "size": 80,
+            "x": 800,
+            "y": 380,
+            "enter": "pop",
+            "overlay": true,
+            "in": 4,
+            "moves": [
+              {
+                "at": 4,
+                "x": 610,
+                "y": 190,
+                "scale": 2.19,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "DEVELOPERS",
+            "dot": true,
+            "color": "#4f8cff",
+            "size": 46,
+            "x": 345,
+            "y": 370,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 0.651,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 369,
+                "y": 180,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "TESTERS",
+            "dot": true,
+            "color": "#2fd1c5",
+            "size": 46,
+            "x": 800,
+            "y": 370,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 1.135,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 1691,
+                "y": 180,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "DESIGNERS",
+            "dot": true,
+            "color": "#ff9f43",
+            "size": 46,
+            "x": 1230,
+            "y": 370,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 1.619,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 303,
+                "y": 480,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "PRODUCT",
+            "dot": true,
+            "color": "#a78bff",
+            "size": 46,
+            "x": 1670,
+            "y": 370,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 2.103,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 1751,
+                "y": 480,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "SALES",
+            "dot": true,
+            "color": "#3ddc84",
+            "size": 46,
+            "x": 570,
+            "y": 570,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 2.587,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 309,
+                "y": 790,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "SUPPORT",
+            "dot": true,
+            "color": "#ffc857",
+            "size": 46,
+            "x": 920,
+            "y": 570,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 3.071,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 1711,
+                "y": 790,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "LEADERS",
+            "dot": true,
+            "color": "#ff5c8a",
+            "size": 46,
+            "x": 1330,
+            "y": 570,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 3.555,
+            "moves": [
+              {
+                "at": 3.7,
+                "x": 1021,
+                "y": 118,
+                "scale": 0.62,
+                "opacity": 0.85,
+                "dur": 0.45
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "YOU.",
+            "font": "display",
+            "size": 400,
+            "color": "gradient",
+            "x": 960,
+            "y": 330,
+            "anchor": "center",
+            "enter": "slam",
+            "overlay": true,
+            "in": 3.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "wrong",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.45,
+      "lines": [
+        {
+          "text": "And trust me, it's going to go wrong."
+        },
+        {
+          "text": "Very, very wrong."
+        }
+      ],
+      "mood": {
+        "level": 3,
+        "progression": "dark",
+        "pad": 0.9
+      },
+      "sfx": [
+        [0.298, "notif", 0.32],
+        [0.781, "notif", 0.32],
+        [1.265, "notif", 0.32],
+        [1.749, "notif", 0.32],
+        [2.233, "notif", 0.32],
+        [2.717, "notif", 0.32],
+        [3.201, "notif", 0.32],
+        [2.233, "stamp", 1.1]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#1a1430",
+          "glows": [
+            {
+              "x": -300,
+              "y": 500,
+              "w": 1100,
+              "h": 800,
+              "color": "alarm",
+              "opacity": 0.22
+            },
+            {
+              "x": 1300,
+              "y": -200,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.18
+            },
+            {
+              "x": 200,
+              "y": 200,
+              "w": 700,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "fadeIn": 0.15,
+        "fadeOut": 0.12,
+        "elements": [
+          {
+            "type": "app-phone",
+            "screen": "feed",
+            "likes": "9,882",
+            "scale": 1.12,
+            "x": 313,
+            "y": 196,
+            "rotate": -3,
+            "enter": "left",
+            "in": 0,
+            "pulse": [2.533, 3.033, 3.533],
+            "pulseColor": "alarm"
+          },
+          {
+            "type": "notification",
+            "icon": "glimpse",
+            "app": "Glimpse · Growth",
+            "title": "10,000 new sign-ups today",
+            "body": "Your launch is trending",
+            "tone": "green",
+            "x": 930,
+            "y": 120,
+            "in": 0.298,
+            "moves": [
+              {
+                "at": 0.781,
+                "y": 238,
+                "dur": 0.25
+              },
+              {
+                "at": 1.265,
+                "y": 356,
+                "dur": 0.25
+              },
+              {
+                "at": 1.749,
+                "y": 474,
+                "dur": 0.25
+              },
+              {
+                "at": 2.233,
+                "y": 592,
+                "dur": 0.25
+              },
+              {
+                "at": 2.717,
+                "y": 710,
+                "dur": 0.25,
+                "opacity": 0.818
+              },
+              {
+                "at": 3.201,
+                "y": 828,
+                "dur": 0.25,
+                "opacity": 0
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "alert",
+            "app": "Trust & Safety",
+            "title": "9,000 accounts flagged: not human",
+            "body": "Bot network detected",
+            "tone": "red",
+            "x": 930,
+            "y": 120,
+            "in": 0.781,
+            "moves": [
+              {
+                "at": 1.265,
+                "y": 238,
+                "dur": 0.25
+              },
+              {
+                "at": 1.749,
+                "y": 356,
+                "dur": 0.25
+              },
+              {
+                "at": 2.233,
+                "y": 474,
+                "dur": 0.25
+              },
+              {
+                "at": 2.717,
+                "y": 592,
+                "dur": 0.25
+              },
+              {
+                "at": 3.201,
+                "y": 710,
+                "dur": 0.25,
+                "opacity": 0.818
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "sms",
+            "app": "SMS provider",
+            "title": "Verification bill: $18,240",
+            "body": "Unusual traffic from 41 countries",
+            "tone": "red",
+            "x": 930,
+            "y": 120,
+            "in": 1.265,
+            "moves": [
+              {
+                "at": 1.749,
+                "y": 238,
+                "dur": 0.25
+              },
+              {
+                "at": 2.233,
+                "y": 356,
+                "dur": 0.25
+              },
+              {
+                "at": 2.717,
+                "y": 474,
+                "dur": 0.25
+              },
+              {
+                "at": 3.201,
+                "y": 592,
+                "dur": 0.25
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "store",
+            "app": "App Store Connect",
+            "title": "Your app has been rejected",
+            "body": "Guideline 5.1.1 · Data collection",
+            "tone": "red",
+            "x": 930,
+            "y": 120,
+            "in": 1.749,
+            "moves": [
+              {
+                "at": 2.233,
+                "y": 238,
+                "dur": 0.25
+              },
+              {
+                "at": 2.717,
+                "y": 356,
+                "dur": 0.25
+              },
+              {
+                "at": 3.201,
+                "y": 474,
+                "dur": 0.25
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "bank",
+            "app": "Payments",
+            "title": "$9.99 paid · $6.99 received",
+            "body": "Store commission: $3.00",
+            "x": 930,
+            "y": 120,
+            "in": 2.233,
+            "moves": [
+              {
+                "at": 2.717,
+                "y": 238,
+                "dur": 0.25
+              },
+              {
+                "at": 3.201,
+                "y": 356,
+                "dur": 0.25
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "alert",
+            "app": "Payments",
+            "title": "Dispute received · $9.99",
+            "body": "Respond within 7 days",
+            "tone": "red",
+            "x": 930,
+            "y": 120,
+            "in": 2.717,
+            "moves": [
+              {
+                "at": 3.201,
+                "y": 238,
+                "dur": 0.25
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "icon": "cloud",
+            "app": "Cloud billing",
+            "title": "Storage bill: +400% this month",
+            "body": "Budget alert threshold exceeded",
+            "tone": "red",
+            "x": 930,
+            "y": 120,
+            "in": 3.201
+          },
+          {
+            "type": "slam",
+            "text": "REJECTED",
+            "size": 200,
+            "color": "alarm",
+            "x": 960,
+            "y": 390,
+            "anchor": "center",
+            "rotate": -12,
+            "in": 2.073
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "0214",
+      "format": "compose",
+      "lead": 0.7,
+      "tail": 1.6,
+      "lines": [
+        {
+          "text": "Because one night, at 2:14, a million people showed up at once.",
+          "say": "Because one night, at two fourteen, a million people showed up at once."
+        },
+        {
+          "text": "And everything stopped."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0
+      },
+      "sfx": [
+        [0.02, "whoosh", 0.6, 0.3],
+        [1.922, "flip", 1],
+        [3.435, "impact", 0.8]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1030",
+          "glows": [
+            {
+              "x": 300,
+              "y": 600,
+              "w": 1300,
+              "h": 500,
+              "color": "#181a44",
+              "opacity": 0.6
+            },
+            {
+              "x": -300,
+              "y": 700,
+              "w": 900,
+              "h": 600,
+              "color": "alarm",
+              "opacity": 0.14
+            },
+            {
+              "x": 1300,
+              "y": 700,
+              "w": 900,
+              "h": 600,
+              "color": "alarm",
+              "opacity": 0.14
+            }
+          ]
+        },
+        "fadeIn": 0.2,
+        "fadeOut": 1.25,
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 9,
+            "y": 560,
+            "in": 0,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "nodes": [
+              {
+                "text": " ",
+                "x": 549,
+                "y": 120,
+                "w": 170,
+                "h": 240,
+                "color": "#2a3048"
+              },
+              {
+                "text": " ",
+                "x": 737,
+                "y": 120,
+                "w": 170,
+                "h": 240,
+                "color": "#2a3048"
+              },
+              {
+                "text": " ",
+                "x": 1013,
+                "y": 120,
+                "w": 170,
+                "h": 240,
+                "color": "#2a3048"
+              },
+              {
+                "text": " ",
+                "x": 1201,
+                "y": 120,
+                "w": 170,
+                "h": 240,
+                "color": "#2a3048"
+              }
+            ],
+            "step": 0,
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "0",
+            "font": "display",
+            "size": 220,
+            "color": "paper",
+            "x": 634,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 2.172,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "2",
+            "font": "display",
+            "size": 220,
+            "color": "paper",
+            "x": 822,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 2.172,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "1",
+            "font": "display",
+            "size": 220,
+            "color": "paper",
+            "x": 1098,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 2.172,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "0",
+            "font": "display",
+            "size": 220,
+            "color": "#ff6b78",
+            "x": 634,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 2.122,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "2",
+            "font": "display",
+            "size": 220,
+            "color": "#ff6b78",
+            "x": 822,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 2.122,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "1",
+            "font": "display",
+            "size": 220,
+            "color": "#ff6b78",
+            "x": 1098,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 2.122,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "3",
+            "font": "display",
+            "size": 220,
+            "color": "paper",
+            "x": 1286,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 1.982,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "4",
+            "font": "display",
+            "size": 220,
+            "color": "#ff6b78",
+            "x": 1286,
+            "y": 128,
+            "anchor": "center",
+            "overlay": true,
+            "in": 1.982,
+            "enter": "drop",
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ":",
+            "font": "display",
+            "size": 180,
+            "color": "#8a90a2",
+            "x": 944,
+            "y": 150,
+            "anchor": "center",
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "AM · TUESDAY",
+            "font": "mono",
+            "size": 26,
+            "color": "#8a90a2",
+            "x": 960,
+            "y": 386,
+            "anchor": "center",
+            "in": 0.3,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 1000000,
+            "from": 25000,
+            "label": "LIVE USERS",
+            "labelColor": "#ff9aa4",
+            "size": 150,
+            "color": "paper",
+            "align": "center",
+            "x": 960,
+            "y": 430,
+            "anchor": "center",
+            "countDur": 1.5,
+            "in": 2.435,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "line-chart",
+            "values": [40, 42, 38, 44, 40, 43, 39, 44, 60, 130, 240, 350, 520],
+            "min": 0,
+            "max": 360,
+            "color": "alarm",
+            "w": 1400,
+            "h": 360,
+            "x": 260,
+            "y": 520,
+            "in": 2.535,
+            "until": 3.835,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "nodes": [
+              {
+                "text": " ",
+                "x": 150,
+                "y": 690,
+                "w": 330,
+                "h": 124,
+                "color": "alarm",
+                "at": 3.435
+              },
+              {
+                "text": " ",
+                "x": 795,
+                "y": 730,
+                "w": 330,
+                "h": 124,
+                "color": "alarm",
+                "at": 3.555
+              },
+              {
+                "text": " ",
+                "x": 1440,
+                "y": 690,
+                "w": 330,
+                "h": 124,
+                "color": "alarm",
+                "at": 3.675
+              }
+            ],
+            "in": 3.435,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 40,
+            "prefix": "×",
+            "label": "TRAFFIC",
+            "labelColor": "#ff9aa4",
+            "size": 60,
+            "color": "paper",
+            "x": 172,
+            "y": 702,
+            "enter": "rise",
+            "countDur": 0.35,
+            "in": 3.435,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 100,
+            "suffix": "%",
+            "label": "DATABASE CPU",
+            "labelColor": "#ff9aa4",
+            "size": 60,
+            "color": "paper",
+            "x": 817,
+            "y": 742,
+            "enter": "rise",
+            "countDur": 0.35,
+            "in": 3.555,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 38,
+            "suffix": "%",
+            "label": "ERROR RATE",
+            "labelColor": "#ff9aa4",
+            "size": 60,
+            "color": "paper",
+            "x": 1462,
+            "y": 702,
+            "enter": "rise",
+            "countDur": 0.35,
+            "in": 3.675,
+            "moves": [
+              {
+                "at": 6.06,
+                "opacity": 0,
+                "dur": 0.05
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "title",
+      "format": "compose",
+      "lead": 1.6,
+      "tail": 1.8,
+      "data": {
+        "flow": false,
+        "gap": 0.6
+      },
+      "lines": [
+        {
+          "text": "Glimpse. How do they do it?"
+        },
+        {
+          "text": "Episode one drops tomorrow."
+        },
+        {
+          "text": "Created by Mohit."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.02, "flip", 0.8],
+        [1.63, "whoosh", 0.8, 0.4],
+        [1.65, "impact", 1],
+        [4.196, "bell", 0.5, 1.6]
+      ],
+      "compose": {
+        "set": {
+          "type": "dark"
+        },
+        "fadeIn": 0,
+        "fadeOut": 0.65,
+        "elements": [
+          {
+            "type": "logo",
+            "size": 330,
+            "x": 795,
+            "y": 265,
+            "enter": "pop",
+            "in": 0.05,
+            "moves": [
+              {
+                "at": 1.15,
+                "x": 901,
+                "y": 133,
+                "scale": 0.36,
+                "dur": 0.55
+              }
+            ],
+            "out": 3.096
+          },
+          {
+            "type": "text",
+            "text": "GLIMPSE",
+            "font": "display",
+            "size": 250,
+            "color": "gradient",
+            "x": 960,
+            "y": 392,
+            "anchor": "center",
+            "enter": "slam",
+            "overlay": true,
+            "in": 1.49,
+            "out": 3.096
+          },
+          {
+            "type": "text",
+            "text": "HOW DO THEY DO IT?",
+            "font": "display",
+            "size": 72,
+            "x": 960,
+            "y": 640,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 2.1,
+            "out": 3.096
+          },
+          {
+            "type": "text",
+            "text": "a series by Mohit Kale",
+            "font": "serif",
+            "size": 46,
+            "color": "#c9ccd8",
+            "x": 960,
+            "y": 742,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 2.6,
+            "out": 3.096
+          },
+          {
+            "type": "text",
+            "text": "EPISODE 1",
+            "font": "mono",
+            "size": 34,
+            "color": "#8a90a2",
+            "x": 960,
+            "y": 316,
+            "anchor": "center",
+            "in": 3.346,
+            "out": 5.128
+          },
+          {
+            "type": "text",
+            "text": "THE NAPKIN",
+            "font": "display",
+            "size": 230,
+            "x": 960,
+            "y": 392,
+            "anchor": "center",
+            "enter": "pop",
+            "in": 3.346,
+            "out": 5.128
+          },
+          {
+            "type": "text",
+            "text": "TOMORROW",
+            "font": "display",
+            "size": 120,
+            "color": "gradient",
+            "x": 960,
+            "y": 646,
+            "anchor": "center",
+            "enter": "rise",
+            "in": 4.196,
+            "out": 5.128
+          },
+          {
+            "type": "text",
+            "text": "Created by",
+            "font": "serif",
+            "size": 130,
+            "x": 1095,
+            "y": 420,
+            "anchor": "right",
+            "enter": "rise",
+            "in": 5.528
+          },
+          {
+            "type": "text",
+            "text": "Mohit.",
+            "font": "serif",
+            "size": 130,
+            "color": "gradient",
+            "x": 1125,
+            "y": 420,
+            "enter": "rise",
+            "in": 5.528
+          },
+          {
+            "type": "text",
+            "text": "GLIMPSE IS FICTIONAL",
+            "font": "mono",
+            "size": 20,
+            "color": "#8a90a2",
+            "x": 960,
+            "y": 640,
+            "anchor": "center",
+            "in": 7.028
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+// @vitest-environment node
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
+
+vi.mock("@/library/repositories/production-jobs", () => ({
+  enqueueProductionJob: vi.fn(),
+  getProductionJob: vi.fn(async () => null),
+  upsertProductionJobStep: vi.fn(),
+}));
+
+const planner = await import("@/library/series-planner");
+const store = await import("@/library/series-episodes");
+
+const repo = process.cwd();
+let dir: string;
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), "reel-series-plan-"));
+  mkdirSync(path.join(dir, "examples", "series"), { recursive: true });
+  mkdirSync(path.join(dir, "docs"), { recursive: true });
+  for (const f of [
+    "glimpse-s1e01.json",
+    "glimpse-s1e02.json",
+    "glimpse-s1e03.json",
+    "stickman-pilot.json",
+    "stickman-demo.json",
+  ])
+    copyFileSync(
+      path.join(repo, "examples", "series", f),
+      path.join(dir, "examples", "series", f),
+    );
+  copyFileSync(
+    path.join(repo, "docs", "SERIES.md"),
+    path.join(dir, "docs", "SERIES.md"),
+  );
+  vi.spyOn(process, "cwd").mockReturnValue(dir);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+it("plans an episode from an outline: script, then each scene's visuals", async () => {
+  const started = await planner.startSeriesPlan({
+    outline: OUTLINE,
+    from: "glimpse-s1e02",
+  });
+  const id = started.episode.id;
+  expect(started.episode).toMatchObject({
+    name: "Glimpse · S1 · E03 · The Engine Room",
+    ok: true,
+  });
+  expect(started.plan).toMatchObject({
+    step: "script",
+    from: "glimpse-s1e02",
+    remaining: 0,
+  });
+  expect(started.prompt).toContain(
+    "You are writing the narration for Glimpse S1 E03",
+  );
+  expect(existsSync(path.join(dir, "media", "series", id, "plan.json"))).toBe(
+    true,
+  );
+
+  // a broken reply saves nothing and says what to fix
+  const broken = await planner.applySeriesScript(id, 'Sure! {"thumb": {}}');
+  expect(broken.ok).toBe(false);
+  expect(broken.issues.map((i) => i.path)).toEqual(
+    expect.arrayContaining(["thumb.lines", "scenes"]),
+  );
+  expect(broken.fix).toContain("Reply with the complete corrected JSON");
+  expect((await store.getSeriesEpisode(id)).stats?.scenes).toBe(3);
+
+  // the script: every scene voiced as a title card, a rough cut that renders
+  const scripted = await planner.applySeriesScript(
+    id,
+    `Here it is:\n\`\`\`json\n${JSON.stringify(SCRIPT)}\n\`\`\``,
+  );
+  expect(scripted.ok).toBe(true);
+  expect(scripted.episode).toMatchObject({ ok: true, stats: { scenes: 9 } });
+  expect(scripted.plan).toMatchObject({ step: "visuals", remaining: 6 });
+  expect(scripted.plan!.scenes[0]).toMatchObject({
+    id: "s02",
+    slug: "recap",
+    status: "draft",
+  });
+
+  // one scene: the prompt, a reply with a cue word not in the line, then a good one
+  const { prompt } = await planner.seriesScenePrompt(id, "s05");
+  expect(prompt).toContain("  0: A cache is the fridge by the door.");
+  expect(prompt).toContain("FINISHED SCENES FROM THIS SERIES");
+  expect(prompt).toContain("### Compose scenes");
+  expect(prompt).not.toContain("## Stickman skits");
+  const compose = (word: string) => ({
+    compose: {
+      set: { type: "night", tint: "blue" },
+      elements: [
+        {
+          type: "title",
+          text: "THE FRIDGE",
+          x: 0,
+          y: 300,
+          w: 1920,
+          in: { line: 0, word },
+        },
+      ],
+    },
+    sfx: [{ line: 0, word: "fridge", type: "pop", gain: 0.5 }],
+  });
+  const invalid = await planner.applySeriesScene(
+    id,
+    "s05",
+    JSON.stringify({ compose: { elements: [{ type: "nope" }] } }),
+  );
+  expect(invalid.ok).toBe(false);
+  expect(invalid.issues[0]!.path).toMatch(/^compose\.elements\.0/);
+  const warned = await planner.applySeriesScene(
+    id,
+    "s05",
+    JSON.stringify(compose("freezer")),
+  );
+  expect(warned.ok).toBe(true);
+  expect(warned.warnings.map((w) => w.path)).toEqual([
+    "scenes.5.compose.elements.0.in.word",
+  ]);
+  const good = await planner.applySeriesScene(
+    id,
+    "s05",
+    JSON.stringify(compose("fridge")),
+  );
+  expect(good).toMatchObject({
+    ok: true,
+    warnings: [],
+    plan: { step: "visuals", remaining: 5 },
+  });
+  const saved = (await store.getSeriesEpisode(id)).json as {
+    scenes: Array<{
+      id: string;
+      compose?: { elements: unknown[] };
+      sfx?: unknown[];
+    }>;
+  };
+  expect(saved.scenes[5]).toMatchObject({
+    id: "s05",
+    sfx: [{ word: "fridge" }],
+  });
+  expect(saved.scenes[5]!.compose!.elements).toHaveLength(1);
+
+  const status = await planner.getSeriesPlan(id);
+  expect(status.plan.scenes.find((s) => s.id === "s05")!.status).toBe(
+    "written",
+  );
+  await expect(planner.seriesScenePrompt(id, "s00")).rejects.toThrow(
+    "s00 is not one of the planned scenes",
+  );
+});
+
+it("continues from a saved episode and refuses one that was not planned", async () => {
+  const prev = await store.createSeriesEpisode({
+    episode: await store.readSeriesExample("glimpse-s1e01"),
+  });
+  const started = await planner.startSeriesPlan({
+    outline: "# S1E02 · Three Apps\nCovers: native and cross-platform apps.",
+    from: prev.id,
+  });
+  expect(started.prompt).toContain(
+    'Previous episode: "Glimpse · S1 · E01 · The Napkin"',
+  );
+  expect(started.prompt).toContain(
+    "WAITLIST (it ended the last episode at 2400)",
+  );
+  await expect(planner.getSeriesPlan(prev.id)).rejects.toThrow(
+    "This episode was not planned from an outline",
+  );
+});
+
+it("plans a stickman skit with its own cast: dialogue, a talking rough cut, skit prompts", async () => {
+  const cast = [
+    {
+      id: "zoe",
+      name: "Zoe",
+      style: "chibi" as const,
+      voice: { voiceId: "af_bella", speed: 1 },
+      notes: "Security engineer, deadpan.",
+    },
+    { id: "max", name: "Max", style: "robot" as const, notes: "A chatbot." },
+  ];
+  const started = await planner.startSeriesPlan({
+    outline: "# Why hash passwords? · 2:00\nCovers: hashing and salt.",
+    cast,
+  });
+  expect(started.plan.from).toBe("stickman-pilot");
+  expect(started.prompt).toContain('"zoe": Zoe, a chibi stickman');
+  const id = started.episode.id;
+  const line = (who: string, text: string) => ({ who, text });
+  const script = {
+    thumb: { lines: ["WHY HASH", "PASSWORDS?"], highlight: ["HASH"] },
+    scenes: ["cold-open", "hash", "salt", "slow", "habits", "tease"].map(
+      (slug, i) => ({
+        slug,
+        title: slug.toUpperCase(),
+        lines: [line("max", `Question ${i}?`), line("zoe", `Answer ${i}.`)],
+        visual: i === 1 ? "In the server room." : "In the office.",
+      }),
+    ),
+  };
+  // a line without a speaker is refused with its path
+  const bad = structuredClone(script);
+  delete (bad.scenes[2]!.lines[1] as { who?: string }).who;
+  const refused = await planner.applySeriesScript(id, JSON.stringify(bad));
+  expect(refused.ok).toBe(false);
+  expect(refused.issues[0]!.path).toBe("scenes.2.lines.1.who");
+
+  const scripted = await planner.applySeriesScript(id, JSON.stringify(script));
+  expect(scripted.ok).toBe(true);
+  expect(scripted.plan!.scenes[0]).toMatchObject({
+    id: "s01",
+    slug: "cold-open",
+  });
+  const json = (await store.getSeriesEpisode(id)).json as {
+    series: string;
+    cast: Array<{ id: string }>;
+    scenes: Array<{ slug: string; compose?: { set: { type: string } } }>;
+  };
+  expect(json.series).toBe("stickman");
+  expect(json.cast.map((c) => c.id)).toEqual(["zoe", "max"]);
+  expect(json.scenes[2]!.compose!.set.type).toBe("server-room");
+
+  const { prompt } = await planner.seriesScenePrompt(id, "s02");
+  expect(prompt).toContain("0: max: Question 1?");
+  expect(prompt).toContain("THE SKIT");
+  expect(prompt).toContain("## Stickman skits");
+  expect(prompt).toContain('"type":"skit"');
+});

@@ -73,13 +73,24 @@ export function extractJson(reply: string): Extracted {
 export interface PasteResult {
   extracted: Extracted;
   lint?: LintResult;
+  /** The JSON is a series episode, which the Series page takes, not a storyboard. */
+  seriesEpisode?: Record<string, unknown>;
+}
+
+function isSeriesEpisode(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { kind?: unknown }).kind === "series-episode"
+  );
 }
 
 export function checkPasted(reply: string): PasteResult {
   const extracted = extractJson(reply);
-  return extracted.ok
-    ? { extracted, lint: lintStoryboard(extracted.value) }
-    : { extracted };
+  if (!extracted.ok) return { extracted };
+  if (isSeriesEpisode(extracted.value))
+    return { extracted, seriesEpisode: extracted.value };
+  return { extracted, lint: lintStoryboard(extracted.value) };
 }
 
 /** A short message to paste back into the chat when the reply had errors. */

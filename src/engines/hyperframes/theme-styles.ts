@@ -11,6 +11,9 @@ const FALLBACK: Record<BundledFont, string> = {
   "EB Garamond": "Georgia, serif",
   "Archivo Black": "Impact, sans-serif",
   "JetBrains Mono": "ui-monospace, monospace",
+  "Bebas Neue": "Impact, sans-serif",
+  DMSans: "ui-sans-serif, system-ui, sans-serif",
+  InstrumentSerif: "Georgia, serif",
 };
 
 /** Custom properties for the composition root. */
@@ -108,4 +111,74 @@ export const THEME_STYLES = `
       linear-gradient(#000 0 4.5%, transparent 4.5% 95.5%, #000 95.5%),
       radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0,0,0,.42) 100%);
   }
+
+  /* Aurora: one opaque stage over every recipe's own backdrop, lit by two soft
+     colour glows, a faint dot grid and a vignette. Gradients only, no blur
+     filters, so it costs nothing per frame. */
+  #root[data-theme-bg="aurora"] .fx-stage::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 85% 70% at 50% 38%, color-mix(in srgb, var(--fx-b) 85%, transparent) 0%, transparent 72%),
+      var(--fx-a);
+  }
+  #root[data-theme-bg="aurora"] .fx-stage::after {
+    background:
+      radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.55) 100%),
+      radial-gradient(46% 30% at 10% 16%, color-mix(in srgb, var(--fx-c) 26%, transparent), transparent 70%),
+      radial-gradient(50% 34% at 92% 82%, color-mix(in srgb, var(--fx-glow) 28%, transparent), transparent 70%),
+      radial-gradient(circle, rgba(255,255,255,.07) 0 14%, transparent 18%) 0 0 / calc(var(--frame-h, 1920px) * 0.026) calc(var(--frame-h, 1920px) * 0.026);
+  }
+
+  /* Hero: frameless. The type is the composition; the fit lets it grow larger. */
+  #root[data-theme] .scene[data-layout="hero"] .fx-panelled .fx-dialogue {
+    background: none !important; border: none !important; box-shadow: none !important;
+  }
+  #root[data-theme] .scene[data-layout="hero"] .fx-lt-plate {
+    background: none; border: none !important; backdrop-filter: none; padding-left: 0; padding-right: 0;
+    align-items: center !important; text-align: center; max-width: none;
+  }
+  #root[data-theme] .scene[data-layout="hero"] .fx-lt-plate .fx-stack,
+  #root[data-theme] .scene[data-layout="hero"] .fx-lt-plate .fx-line { align-items: center !important; text-align: center !important; justify-content: center !important; }
+
+  /* Glimpse: glowing headlines and dark glass panels with a faint edge; the
+     peak card wears the series gradient as its border. */
+  /* Crisp type: a tight dark shadow only. The glow is kept for emphasised
+     words, as the series uses it on numbers and key symbols, not on every line. */
+  #root[data-theme="glimpse"] .fx-stack .fx-line-inner {
+    text-shadow: 0 2px 6px rgba(0,0,0,.55);
+    line-height: 1.02;
+  }
+  #root[data-theme="glimpse"] .fx-stack .em {
+    text-shadow: 0 0 calc(var(--frame-h, 1920px) * 0.035) color-mix(in srgb, var(--fx-c) 55%, transparent);
+  }
+  /* Series captions: 3.5% of the frame height, semibold, no box, a tight dark shadow. */
+  #root[data-theme="glimpse"] .rs-subtitle > span {
+    font-family: DMSans, ui-sans-serif, system-ui, sans-serif !important;
+    font-size: calc(var(--frame-h, 1920px) * 0.035) !important;
+    font-weight: 600 !important; background: none !important; padding: 0 !important;
+    color: #f6f7fb !important; letter-spacing: 0.005em !important; line-height: 1.25 !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,.9), 0 0 calc(var(--frame-h, 1920px) * 0.022) rgba(0,0,0,.85) !important;
+  }
+  /* Bebas is tall and condensed: stack its lines tightly, as a title card would. */
+  #root[data-theme="glimpse"] .fx-stack { gap: 0.02em 0.28em !important; }
+  #root[data-theme="glimpse"] .fx-panelled .fx-dialogue,
+  #root[data-theme="glimpse"] .sc-card, #root[data-theme="glimpse"] .sc-node, #root[data-theme="glimpse"] .sc-term {
+    background: linear-gradient(180deg, rgba(26,32,44,.88), rgba(12,15,22,.88));
+    border: 2px solid rgba(255,255,255,.14);
+    box-shadow: 0 calc(var(--frame-h, 1920px) * 0.018) calc(var(--frame-h, 1920px) * 0.05) rgba(0,0,0,.55);
+  }
+  #root[data-theme="glimpse"] .scene[data-layout="open"] .fx-panelled .fx-dialogue {
+    background: color-mix(in srgb, var(--fx-ink) 4%, transparent); border-color: transparent; box-shadow: none;
+  }
+  #root[data-theme="glimpse"] .scene[data-layout="band"] .fx-panelled .fx-dialogue {
+    border: 3px solid transparent;
+    background:
+      linear-gradient(180deg, rgba(30,24,44,.96), rgba(14,12,22,.96)) padding-box,
+      linear-gradient(135deg, #ff9f43, var(--fx-c) 55%, var(--fx-glow)) border-box;
+  }
+  /* Content that brings its own window (terminal, code) is not boxed twice. */
+  #root[data-theme="glimpse"] .fx-panelled .fx-dialogue:has(> .sc-term) {
+    background: none !important; border: none !important; box-shadow: none !important; padding: 0;
+  }
+  #root[data-theme="glimpse"] .fx-icon-badge { background: linear-gradient(135deg, #ff9f43, var(--fx-c)) !important; }
 `;

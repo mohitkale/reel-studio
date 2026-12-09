@@ -2,6 +2,11 @@ import { z } from "zod";
 import type { SceneDefinition } from "../types";
 
 const payload = z.object({ lines: z.array(z.string()).min(1).max(12) });
+
+/** Lines up to this many characters never grow the font past its usual size. */
+const TERM_MIN_COLS = 28;
+/** Past this many characters the font stops shrinking and the line wraps. */
+const TERM_MAX_COLS = 44;
 type Payload = z.infer<typeof payload>;
 
 export const terminal: SceneDefinition<Payload> = {
@@ -20,8 +25,14 @@ export const terminal: SceneDefinition<Payload> = {
     "1:1": "A window filling the square region",
   },
   build({ lines }, kit) {
+    // The font is sized so the longest line fits the window (within readable
+    // bounds); only lines longer than that wrap, at spaces, with a hanging indent.
+    const cols = Math.min(
+      TERM_MAX_COLS,
+      Math.max(TERM_MIN_COLS, ...lines.map((line) => line.length)),
+    );
     return `
-      <div class="sc-term">
+      <div class="sc-term" style="--term-cols:${cols}">
         <div class="sc-term-bar"><i></i><i></i><i></i><span>${kit.escape(kit.text)}</span></div>
         <pre class="sc-term-body">${lines
           .map((line) => {

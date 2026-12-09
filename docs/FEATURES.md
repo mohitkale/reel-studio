@@ -25,43 +25,44 @@ one disappears or when new ones appear without a row here.
 includes shared features and local services used in either mode. **Pro** marks
 the full manual tools. REST and MCP availability are recorded under **Reach**.
 
-| ID      | Capability                                                           | Where it lives today                                                       | Automated by default?                                                    | Manual control                                                                              | Reach                 | Tests                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Disposition                       | Mode         |
-| ------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------ |
-| `PRJ01` | Projects and storyboard documents                                    | Home (`/`) and Library project cards; `/editor` list; editor header        | Created by the creation flows below                                      | Rename, organize/archive, delete, edit title, format and orientation                        | UI · REST 7 · MCP 4   | `src/library/repositories/projects.int.test.ts` `src/app/api/projects/route.test.ts` `src/app/api/scripts/[id]/route.test.ts` `e2e/03-paste-to-export.spec.ts`                                                                                                                                                                                                                                                                                                                                                                                 | keep as is                        | Simple + Pro |
-| `CRT01` | Guided creation: prompt creator, creation hub, readiness             | Home creation hub, prompt creator, readiness card                          | Yes: one prompt plans scenes, voice and motion                           | Manual project path (`/api/projects/manual`), preset and option pickers                     | UI · REST 3 · MCP 1   | `src/components/projects/prompt-creator.test.tsx` `src/components/projects/creation-flows.test.tsx` `src/app/api/creation-readiness/route.test.ts` `src/app/api/projects/ai/route.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep and simplify the entry point | Simple + Pro |
-| `AIP01` | AI providers, keys and local models                                  | Settings: AI keys, local server config; provider and model pickers         | Provider and model defaults are preselected                              | Per-provider keys, local Ollama/LM Studio/llama.cpp endpoints, model choice                 | UI · REST 7 · MCP 1   | `src/providers/ai/registry.test.ts` `src/server/local-ai-config.int.test.ts` `src/providers/ai/readiness.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                              | keep as is                        | Simple + Pro |
-| `AIW01` | AI scene writing, enhancement and review                             | Editor: AI enhance dialog, review actions                                  | Yes: LLM writes or rewrites scenes (the only AI step)                    | Accept, reject or edit every suggestion; write scenes by hand instead                       | UI · REST 2 · MCP 1   | `src/app/api/scripts/[id]/ai/route.test.ts` `src/components/editor/ai-enhance-dialog.test.tsx` `src/app/api/scripts/[id]/review/route.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                 | keep behind Pro mode              | Pro          |
-| `RES01` | Web-grounded research and evidence                                   | Creation flow research selection; MCP and REST jobs                        | Opt-in job; Gemini and OpenAI providers                                  | Import evidence by hand, choose sources, plan from evidence                                 | UI · REST 7 · MCP 7   | `src/library/research-service.int.test.ts` `src/server/research-api.int.test.ts` `src/library/research-mcp.test.ts` `src/components/projects/research-selection.test.tsx`                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
-| `EDT01` | Editorial pipeline: brief, script, storyboard, review, revision      | Creation flow (editorial); editor review panels; REST and MCP              | Yes: staged writing with budgets                                         | Control and approve each stage; revise individual stages                                    | UI · REST 6 · MCP 6   | `src/library/editorial-writing.int.test.ts` `src/library/editorial-storyboard.int.test.ts` `src/library/editorial-review.int.test.ts` `src/library/editorial-mcp.test.ts` `src/server/editorial-api.test.ts`                                                                                                                                                                                                                                                                                                                                   | keep behind Pro mode              | Pro          |
-| `SCN01` | Scene editor: edit, add, reorder, history, undo                      | `/editor/[scriptId]` scene list, timeline and inspector                    | Scenes arrive from the planner                                           | Edit every field, add, delete, reorder, undo and view history                               | UI · REST 7 · MCP 3   | `src/components/editor/scene-timeline.test.tsx` `src/library/scene-history.int.test.ts` `src/app/api/scripts/[id]/undo/route.int.test.ts` `src/library/scene-append-service.int.test.ts`                                                                                                                                                                                                                                                                                                                                                       | keep behind Pro mode              | Pro          |
-| `STK01` | Stock media search, ranking and selection                            | Scene inspector media picker; Settings stock keys                          | Automatic stock selection with saved ranking reasons                     | Search, pick or remove media per scene; own keys per provider                               | UI · REST 11          | `src/library/stock-media-services.int.test.ts` `src/library/media-ranking-service.int.test.ts` `src/providers/stock/registry.test.ts` `src/library/automatic-stock-media.test.ts`                                                                                                                                                                                                                                                                                                                                                              | keep behind Pro mode              | Pro          |
-| `CLP01` | Scene clips: upload, generate and assemble video clips               | Editor scene clip panel                                                    | Optional generation job                                                  | Upload clips, assemble, delete                                                              | UI · REST 10 · MCP 4  | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
-| `VOI01` | Voiceover studio and takes                                           | `/voiceovers`, `/voiceovers/[scriptId]`; editor voice panel                | Yes: narration take generated by the default voice                       | Pick voice and model, regenerate scenes, upload own takes, rename, delete, preview          | UI · REST 8 · MCP 4   | `src/library/voice-timing.int.test.ts` `src/library/scene-voice-service.test.ts` `src/library/studio-workflows.int.test.ts` `src/lib/kokoro-chunks.test.ts`                                                                                                                                                                                                                                                                                                                                                                                    | keep behind Pro mode              | Pro          |
-| `VOI02` | Voice providers and catalog                                          | `/voices`; provider and voice pickers                                      | Local Kokoro default                                                     | Browser, local server and cloud providers; VoiceForge custom voices                         | UI · REST 9 · MCP 4   | `src/providers/voice/providers.test.ts` `src/lib/wav.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
-| `AUD01` | Waveform audio edits and narration cuts                              | Voiceover studio waveform editor                                           | Cut suggestions computed from timing                                     | Manual cuts, trims and edit plans applied to takes                                          | UI · REST 3 · MCP 1   | `src/lib/audio-edit-plan.test.ts` `src/library/audio-edit-service.int.test.ts` `src/library/cut-suggestion-service.test.ts` `src/production/cut-suggestions.test.ts`                                                                                                                                                                                                                                                                                                                                                                           | keep behind Pro mode              | Pro          |
-| `CAP01` | Captions: generate, edit, import and export                          | Editor caption panel; export downloads                                     | Yes: derived from narration word timing                                  | Edit cues and styles, import and export caption files                                       | UI · REST 3 · MCP 1   | `src/lib/captions.test.ts` `src/lib/caption-style.test.ts` `src/lib/caption-render.test.ts` `src/library/caption-provenance.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                       | keep as is                        | Simple + Pro |
-| `CHP01` | Chapters, topic chapters and long-form direction                     | Editor chapter timeline and topic chapter dialog                           | Chapters suggested from the script                                       | Edit, save and regenerate individual chapters and drafts                                    | UI · REST 5 · MCP 5   | `src/library/chapter-service.int.test.ts` `src/components/editor/chapter-timeline.test.tsx` `src/components/editor/topic-chapter-draft.test.tsx` `src/production/long-form.test.ts`                                                                                                                                                                                                                                                                                                                                                            | keep behind Pro mode              | Pro          |
-| `MUS01` | Music, soundtrack map and sound effects                              | Editor music and sound panel; Settings music keys                          | Music and SFX cues planned automatically                                 | Edit music map, edit SFX cues, choose or upload a track                                     | UI · REST 8 · MCP 3   | `src/production/music-map.test.ts` `src/library/sfx-service.int.test.ts` `src/lib/sfx-cues.test.ts` `src/library/music-map-persistence.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                            | keep as is                        | Simple + Pro |
-| `DIR01` | Motion direction, film plan and product proof                        | Editor direction workflow dialog                                           | Yes: director plans motion and sequence                                  | Replan, edit the film plan JSON, review visual findings                                     | UI · REST 5 · MCP 3   | `src/library/direction-workflow.int.test.ts` `src/library/film-plan-service.int.test.ts` `src/production/director.test.ts` `src/components/editor/direction-workflow-dialog.test.tsx` `src/library/motion-direction-service.int.test.ts`                                                                                                                                                                                                                                                                                                       | keep behind Pro mode              | Pro          |
-| `TPL01` | Templates, presets and video engines                                 | `/templates`; studio presets; template and engine catalogs                 | Preset chosen from the content                                           | Browse and choose templates, motion systems and studio presets                              | UI · REST 2 · MCP 2   | `src/production/preset-template-map.test.ts` `src/engines/hyperframes/catalog/synchronizer.test.ts` `src/engines/hyperframes/build-composition.test.ts` `src/video/motion-library.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
-| `SCN02` | Scene type library                                                   | `/scenes`; `src/engines/hyperframes/scenes/`                               | Scene types chosen from the storyboard                                   | Browse every scene type in each format; add one by adding a folder                          | UI                    | `src/engines/hyperframes/scenes/registry.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | keep as is                        | Simple + Pro |
-| `BRD01` | Brand kits                                                           | `/brand-kits`; project brand picker                                        | Default kit applies to all projects                                      | Create, edit, delete, set default, assign per project                                       | UI · REST 5 · MCP 1   | `src/library/factory-service.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
-| `AST01` | Assets library                                                       | `/assets`                                                                  | Assets register when used or uploaded                                    | Upload, delete, see usage                                                                   | UI · REST 4           | `src/library/storage/local-disk.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | keep behind Pro mode              | Pro          |
-| `LNG01` | Language versions                                                    | Editor language versions panel                                             | Translation proposal on request                                          | Paste manually translated on-screen and spoken text, review, save                           | UI · REST 2           | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
-| `RND01` | Renders, results and downloads                                       | `/renders`, `/results/[id]`; editor export                                 | Render queue with progress                                               | Approve, rename, delete, inspect progress, edit scenes and themes, download aspect variants | UI · REST 9 · MCP 5   | `src/library/video-production-orchestrator.int.test.ts` `src/library/hyperframes-section-render.int.test.ts` `src/library/render-section-cache.int.test.ts` `src/lib/render-smoke.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep as is                        | Simple + Pro |
-| `PRD01` | Automatic creation jobs, batches and presets                         | Make video in the creation hub; job queue                                  | Yes: one call produces video, audio or podcast                           | Review first, approve, retry, cancel, revise, download artifacts and bundles                | UI · REST 20 · MCP 13 | `src/library/production-jobs.int.test.ts` `src/library/production-batches.int.test.ts` `src/library/production-bundle.int.test.ts` `src/library/production-cancellation.int.test.ts` `src/production/quick-produce.test.ts`                                                                                                                                                                                                                                                                                                                    | keep as is                        | Simple + Pro |
-| `FAC01` | Content factory: series profiles, variants, packs                    | `/factory`                                                                 | Fixed format and cutdown variants per run                                | Series profiles, resume, cancel, pack archives                                              | UI · REST 8 · MCP 6   | `src/library/factory-service.int.test.ts` `src/library/factory-api.test.ts` `src/library/factory-mcp.test.ts` `src/components/production/factory-panel.test.tsx`                                                                                                                                                                                                                                                                                                                                                                               | keep behind Pro mode              | Pro          |
-| `POD01` | Podcasts: dialogue, characters, recordings, audio import             | `/podcasts`, `/podcasts/[id]`                                              | AI can write the dialogue script                                         | Edit turns and characters, import a script or recording, record takes                       | UI · REST 16 · MCP 14 | `src/library/podcast-import.int.test.ts` `src/library/podcast-schemas.test.ts` `src/library/podcast-presets.test.ts` `src/library/podcast-audio-cache.int.test.ts` `src/components/studio/audio-import.test.tsx`                                                                                                                                                                                                                                                                                                                               | keep as is                        | Simple + Pro |
-| `POD02` | Podcast finishing: transcripts, clips, audiograms, exports           | Podcast recording actions                                                  | Transcript and clip suggestions on request                               | Manual transcription, clip choices, audiogram and bundle exports                            | UI · REST 9           | `src/library/podcast-transcript.test.ts` `src/library/podcast-audiogram.test.ts` `src/library/podcast-finishing.test.ts` `src/providers/ai/podcast-clip-suggestions.test.ts`                                                                                                                                                                                                                                                                                                                                                                   | keep as is                        | Simple + Pro |
-| `GAL01` | Production gallery                                                   | `/gallery`                                                                 | Shipped example outputs and starter presets                              | Browse examples, start from a preset                                                        | UI                    | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
-| `SET01` | Settings: keys, defaults, MCP tokens                                 | `/settings`                                                                | Sensible defaults                                                        | Provider keys, default options, scoped MCP tokens                                           | UI · REST 9           | `src/server/auth.test.ts` `src/server/auth-routes.test.ts` `src/production/mcp-access.test.ts` `src/server/secrets.int.test.ts` `e2e/08-studio-navigation.spec.ts`                                                                                                                                                                                                                                                                                                                                                                             | keep and simplify the entry point | Simple + Pro |
-| `IMG01` | Optional local image generation for scene visuals                    | Settings: Image generation; storyboard `media.generate`                    | Off by default; scenes fall back to stock or the themed background       | Point at a local ComfyUI or OpenAI-compatible image server, test it, turn it off            | UI · REST 4           | `src/providers/image/image-providers.test.ts` `src/library/scene-image-generation.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                 | keep as is                        | Simple + Pro |
-| `REC01` | Repurpose a recording: transcript, suggested clips, captioned shorts | `/recordings`                                                              | Yes: best moments suggested by plain rules, silences and fillers trimmed | Delete words in the transcript, pick the clips, size, fit and look                          | UI · REST 6           | `src/lib/recording-clips.test.ts` `src/engines/hyperframes/build-recording-clip.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                       | keep as is                        | Simple + Pro |
-| `DIA01` | Diagnostics and health                                               | `/diagnostics`                                                             | Checks run on open                                                       | Inspect runtime, queue and worker state                                                     | UI · REST 1           | `src/library/studio-diagnostics.int.test.ts` `src/library/worker-supervision.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
-| `TRN01` | Local transcription status                                           | Podcast and caption transcription flows                                    | Status polled automatically                                              | Choose local engine                                                                         | REST 1                | `src/library/local-transcription.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
-| `MED01` | Local media serving                                                  | Media URLs used by editor, preview and downloads                           | Automatic                                                                | None needed                                                                                 | REST 1                | `src/app/media/[...path]/route.int.test.ts` `src/lib/media-signature.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
-| `MCP01` | MCP authoring resources: rules, schemas, catalogs                    | MCP clients read `reel://` resources                                       | Read by the agent                                                        | Read-only reference                                                                         | MCP 4                 | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep as is                        | Simple + Pro |
-| `SBD01` | Storyboard contract and linter                                       | `docs/STORYBOARD.md`; editor **Storyboard** menu (export and import); REST | Yes: repairs a model reply, then produces the video                      | Lint or edit JSON; preview and remix bundled storyboards; open the project in the editor    | UI · REST 4           | `src/storyboard/schema.test.ts` `src/storyboard/lint.test.ts` `src/app/api/storyboards/lint/route.test.ts` `src/app/api/storyboards/route.test.ts` `src/library/storyboard-production.test.ts` `src/library/storyboard-job.int.test.ts` `src/production/storyboard-plan.test.ts` `src/library/auto-captions.test.ts` `src/providers/ai/storyboard-writer.test.ts` `src/app/api/storyboards/write/route.test.ts` `src/library/project-storyboard.test.ts` `src/app/api/scripts/[id]/storyboard/route.test.ts` `src/storyboard/examples.test.ts` | keep as is                        | Simple + Pro |
+| ID      | Capability                                                                         | Where it lives today                                                       | Automated by default?                                                       | Manual control                                                                                                                                                                                 | Reach                 | Tests                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Disposition                       | Mode         |
+| ------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------ |
+| `PRJ01` | Projects and storyboard documents                                                  | Home (`/`) and Library project cards; `/editor` list; editor header        | Created by the creation flows below                                         | Rename, organize/archive, delete, edit title, format and orientation                                                                                                                           | UI · REST 7 · MCP 4   | `src/library/repositories/projects.int.test.ts` `src/app/api/projects/route.test.ts` `src/app/api/scripts/[id]/route.test.ts` `e2e/03-paste-to-export.spec.ts`                                                                                                                                                                                                                                                                                                                                                                                 | keep as is                        | Simple + Pro |
+| `CRT01` | Guided creation: prompt creator, creation hub, readiness                           | Home creation hub, prompt creator, readiness card                          | Yes: one prompt plans scenes, voice and motion                              | Manual project path (`/api/projects/manual`), preset and option pickers                                                                                                                        | UI · REST 3 · MCP 1   | `src/components/projects/prompt-creator.test.tsx` `src/components/projects/creation-flows.test.tsx` `src/app/api/creation-readiness/route.test.ts` `src/app/api/projects/ai/route.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep and simplify the entry point | Simple + Pro |
+| `AIP01` | AI providers, keys and local models                                                | Settings: AI keys, local server config; provider and model pickers         | Provider and model defaults are preselected                                 | Per-provider keys, local Ollama/LM Studio/llama.cpp endpoints, model choice                                                                                                                    | UI · REST 7 · MCP 1   | `src/providers/ai/registry.test.ts` `src/server/local-ai-config.int.test.ts` `src/providers/ai/readiness.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                              | keep as is                        | Simple + Pro |
+| `AIW01` | AI scene writing, enhancement and review                                           | Editor: AI enhance dialog, review actions                                  | Yes: LLM writes or rewrites scenes (the only AI step)                       | Accept, reject or edit every suggestion; write scenes by hand instead                                                                                                                          | UI · REST 2 · MCP 1   | `src/app/api/scripts/[id]/ai/route.test.ts` `src/components/editor/ai-enhance-dialog.test.tsx` `src/app/api/scripts/[id]/review/route.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                 | keep behind Pro mode              | Pro          |
+| `RES01` | Web-grounded research and evidence                                                 | Creation flow research selection; MCP and REST jobs                        | Opt-in job; Gemini and OpenAI providers                                     | Import evidence by hand, choose sources, plan from evidence                                                                                                                                    | UI · REST 7 · MCP 7   | `src/library/research-service.int.test.ts` `src/server/research-api.int.test.ts` `src/library/research-mcp.test.ts` `src/components/projects/research-selection.test.tsx`                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
+| `EDT01` | Editorial pipeline: brief, script, storyboard, review, revision                    | Creation flow (editorial); editor review panels; REST and MCP              | Yes: staged writing with budgets                                            | Control and approve each stage; revise individual stages                                                                                                                                       | UI · REST 6 · MCP 6   | `src/library/editorial-writing.int.test.ts` `src/library/editorial-storyboard.int.test.ts` `src/library/editorial-review.int.test.ts` `src/library/editorial-mcp.test.ts` `src/server/editorial-api.test.ts`                                                                                                                                                                                                                                                                                                                                   | keep behind Pro mode              | Pro          |
+| `SCN01` | Scene editor: edit, add, reorder, history, undo                                    | `/editor/[scriptId]` scene list, timeline and inspector                    | Scenes arrive from the planner                                              | Edit every field, add, delete, reorder, undo and view history                                                                                                                                  | UI · REST 7 · MCP 3   | `src/components/editor/scene-timeline.test.tsx` `src/library/scene-history.int.test.ts` `src/app/api/scripts/[id]/undo/route.int.test.ts` `src/library/scene-append-service.int.test.ts`                                                                                                                                                                                                                                                                                                                                                       | keep behind Pro mode              | Pro          |
+| `STK01` | Stock media search, ranking and selection                                          | Scene inspector media picker; Settings stock keys                          | Automatic stock selection with saved ranking reasons                        | Search, pick or remove media per scene; own keys per provider                                                                                                                                  | UI · REST 11          | `src/library/stock-media-services.int.test.ts` `src/library/media-ranking-service.int.test.ts` `src/providers/stock/registry.test.ts` `src/library/automatic-stock-media.test.ts`                                                                                                                                                                                                                                                                                                                                                              | keep behind Pro mode              | Pro          |
+| `CLP01` | Scene clips: upload, generate and assemble video clips                             | Editor scene clip panel                                                    | Optional generation job                                                     | Upload clips, assemble, delete                                                                                                                                                                 | UI · REST 10 · MCP 4  | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
+| `VOI01` | Voiceover studio and takes                                                         | `/voiceovers`, `/voiceovers/[scriptId]`; editor voice panel                | Yes: narration take generated by the default voice                          | Pick voice and model, regenerate scenes, upload own takes, rename, delete, preview                                                                                                             | UI · REST 8 · MCP 4   | `src/library/voice-timing.int.test.ts` `src/library/scene-voice-service.test.ts` `src/library/studio-workflows.int.test.ts` `src/lib/kokoro-chunks.test.ts`                                                                                                                                                                                                                                                                                                                                                                                    | keep behind Pro mode              | Pro          |
+| `VOI02` | Voice providers and catalog                                                        | `/voices`; provider and voice pickers                                      | Local Kokoro default                                                        | Browser, local server and cloud providers; VoiceForge custom voices                                                                                                                            | UI · REST 9 · MCP 4   | `src/providers/voice/providers.test.ts` `src/lib/wav.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
+| `AUD01` | Waveform audio edits and narration cuts                                            | Voiceover studio waveform editor                                           | Cut suggestions computed from timing                                        | Manual cuts, trims and edit plans applied to takes                                                                                                                                             | UI · REST 3 · MCP 1   | `src/lib/audio-edit-plan.test.ts` `src/library/audio-edit-service.int.test.ts` `src/library/cut-suggestion-service.test.ts` `src/production/cut-suggestions.test.ts`                                                                                                                                                                                                                                                                                                                                                                           | keep behind Pro mode              | Pro          |
+| `CAP01` | Captions: generate, edit, import and export                                        | Editor caption panel; export downloads                                     | Yes: derived from narration word timing                                     | Edit cues and styles, import and export caption files                                                                                                                                          | UI · REST 3 · MCP 1   | `src/lib/captions.test.ts` `src/lib/caption-style.test.ts` `src/lib/caption-render.test.ts` `src/library/caption-provenance.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                       | keep as is                        | Simple + Pro |
+| `CHP01` | Chapters, topic chapters and long-form direction                                   | Editor chapter timeline and topic chapter dialog                           | Chapters suggested from the script                                          | Edit, save and regenerate individual chapters and drafts                                                                                                                                       | UI · REST 5 · MCP 5   | `src/library/chapter-service.int.test.ts` `src/components/editor/chapter-timeline.test.tsx` `src/components/editor/topic-chapter-draft.test.tsx` `src/production/long-form.test.ts`                                                                                                                                                                                                                                                                                                                                                            | keep behind Pro mode              | Pro          |
+| `MUS01` | Music, soundtrack map and sound effects                                            | Editor music and sound panel; Settings music keys                          | Music and SFX cues planned automatically                                    | Edit music map, edit SFX cues, choose or upload a track                                                                                                                                        | UI · REST 8 · MCP 3   | `src/production/music-map.test.ts` `src/library/sfx-service.int.test.ts` `src/lib/sfx-cues.test.ts` `src/library/music-map-persistence.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                            | keep as is                        | Simple + Pro |
+| `DIR01` | Motion direction, film plan and product proof                                      | Editor direction workflow dialog                                           | Yes: director plans motion and sequence                                     | Replan, edit the film plan JSON, review visual findings                                                                                                                                        | UI · REST 5 · MCP 3   | `src/library/direction-workflow.int.test.ts` `src/library/film-plan-service.int.test.ts` `src/production/director.test.ts` `src/components/editor/direction-workflow-dialog.test.tsx` `src/library/motion-direction-service.int.test.ts`                                                                                                                                                                                                                                                                                                       | keep behind Pro mode              | Pro          |
+| `TPL01` | Templates, presets and video engines                                               | `/templates`; studio presets; template and engine catalogs                 | Preset chosen from the content                                              | Browse and choose templates, motion systems and studio presets                                                                                                                                 | UI · REST 2 · MCP 2   | `src/production/preset-template-map.test.ts` `src/engines/hyperframes/catalog/synchronizer.test.ts` `src/engines/hyperframes/build-composition.test.ts` `src/video/motion-library.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
+| `SCN02` | Scene type library                                                                 | `/scenes`; `src/engines/hyperframes/scenes/`                               | Scene types chosen from the storyboard                                      | Browse every scene type in each format; add one by adding a folder                                                                                                                             | UI                    | `src/engines/hyperframes/scenes/registry.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | keep as is                        | Simple + Pro |
+| `BRD01` | Brand kits                                                                         | `/brand-kits`; project brand picker                                        | Default kit applies to all projects                                         | Create, edit, delete, set default, assign per project                                                                                                                                          | UI · REST 5 · MCP 1   | `src/library/factory-service.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
+| `AST01` | Assets library                                                                     | `/assets`                                                                  | Assets register when used or uploaded                                       | Upload, delete, see usage                                                                                                                                                                      | UI · REST 4           | `src/library/storage/local-disk.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | keep behind Pro mode              | Pro          |
+| `LNG01` | Language versions                                                                  | Editor language versions panel                                             | Translation proposal on request                                             | Paste manually translated on-screen and spoken text, review, save                                                                                                                              | UI · REST 2           | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
+| `RND01` | Renders, results and downloads                                                     | `/renders`, `/results/[id]`; editor export                                 | Render queue with progress                                                  | Approve, rename, delete, inspect progress, edit scenes and themes, download aspect variants                                                                                                    | UI · REST 9 · MCP 5   | `src/library/video-production-orchestrator.int.test.ts` `src/library/hyperframes-section-render.int.test.ts` `src/library/render-section-cache.int.test.ts` `src/lib/render-smoke.test.ts`                                                                                                                                                                                                                                                                                                                                                     | keep as is                        | Simple + Pro |
+| `PRD01` | Automatic creation jobs, batches and presets                                       | Make video in the creation hub; job queue                                  | Yes: one call produces video, audio or podcast                              | Review first, approve, retry, cancel, revise, download artifacts and bundles                                                                                                                   | UI · REST 20 · MCP 13 | `src/library/production-jobs.int.test.ts` `src/library/production-batches.int.test.ts` `src/library/production-bundle.int.test.ts` `src/library/production-cancellation.int.test.ts` `src/production/quick-produce.test.ts`                                                                                                                                                                                                                                                                                                                    | keep as is                        | Simple + Pro |
+| `FAC01` | Content factory: series profiles, variants, packs                                  | `/factory`                                                                 | Fixed format and cutdown variants per run                                   | Series profiles, resume, cancel, pack archives                                                                                                                                                 | UI · REST 8 · MCP 6   | `src/library/factory-service.int.test.ts` `src/library/factory-api.test.ts` `src/library/factory-mcp.test.ts` `src/components/production/factory-panel.test.tsx`                                                                                                                                                                                                                                                                                                                                                                               | keep behind Pro mode              | Pro          |
+| `POD01` | Podcasts: dialogue, characters, recordings, audio import                           | `/podcasts`, `/podcasts/[id]`                                              | AI can write the dialogue script                                            | Edit turns and characters, import a script or recording, record takes                                                                                                                          | UI · REST 16 · MCP 14 | `src/library/podcast-import.int.test.ts` `src/library/podcast-schemas.test.ts` `src/library/podcast-presets.test.ts` `src/library/podcast-audio-cache.int.test.ts` `src/components/studio/audio-import.test.tsx`                                                                                                                                                                                                                                                                                                                               | keep as is                        | Simple + Pro |
+| `POD02` | Podcast finishing: transcripts, clips, audiograms, exports                         | Podcast recording actions                                                  | Transcript and clip suggestions on request                                  | Manual transcription, clip choices, audiogram and bundle exports                                                                                                                               | UI · REST 9           | `src/library/podcast-transcript.test.ts` `src/library/podcast-audiogram.test.ts` `src/library/podcast-finishing.test.ts` `src/providers/ai/podcast-clip-suggestions.test.ts`                                                                                                                                                                                                                                                                                                                                                                   | keep as is                        | Simple + Pro |
+| `SER01` | Series episodes from formats, JSON or an outline: plan, edit, check, cover, render | `/series`, `/series/[id]`; `npm run series:render`                         | Yes: voice, scenes, captions, music, SFX and thumbnail from the JSON, no AI | Plan from an outline (script, then each scene) with any chat assistant; edit narration, scenes, visuals, media, mood, SFX, voice, HUD, cast (and a cast library), cover; JSON ; render, cancel | UI · REST 35 · MCP 16 | `src/series/plan.test.ts` `src/library/series-planner.int.test.ts` `src/library/series-episodes.test.ts` `src/library/series-episodes.int.test.ts` `src/library/series-mcp.test.ts` `src/library/series-cast.test.ts` `src/series/series.test.ts`                                                                                                                                                                                                                                                                                              | keep as is                        | Simple + Pro |
+| `GAL01` | Production gallery                                                                 | `/gallery`                                                                 | Shipped example outputs and starter presets                                 | Browse examples, start from a preset                                                                                                                                                           | UI                    | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep behind Pro mode              | Pro          |
+| `SET01` | Settings: keys, defaults, MCP tokens                                               | `/settings`                                                                | Sensible defaults                                                           | Provider keys, default options, scoped MCP tokens                                                                                                                                              | UI · REST 9           | `src/server/auth.test.ts` `src/server/auth-routes.test.ts` `src/production/mcp-access.test.ts` `src/server/secrets.int.test.ts` `e2e/08-studio-navigation.spec.ts`                                                                                                                                                                                                                                                                                                                                                                             | keep and simplify the entry point | Simple + Pro |
+| `IMG01` | Optional local image generation for scene visuals                                  | Settings: Image generation; storyboard `media.generate`                    | Off by default; scenes fall back to stock or the themed background          | Point at a local ComfyUI or OpenAI-compatible image server, test it, turn it off                                                                                                               | UI · REST 4           | `src/providers/image/image-providers.test.ts` `src/library/scene-image-generation.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                 | keep as is                        | Simple + Pro |
+| `REC01` | Repurpose a recording: transcript, suggested clips, captioned shorts               | `/recordings`                                                              | Yes: best moments suggested by plain rules, silences and fillers trimmed    | Delete words in the transcript, pick the clips, size, fit and look                                                                                                                             | UI · REST 6           | `src/lib/recording-clips.test.ts` `src/engines/hyperframes/build-recording-clip.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                       | keep as is                        | Simple + Pro |
+| `DIA01` | Diagnostics and health                                                             | `/diagnostics`                                                             | Checks run on open                                                          | Inspect runtime, queue and worker state                                                                                                                                                        | UI · REST 1           | `src/library/studio-diagnostics.int.test.ts` `src/library/worker-supervision.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                      | keep as is                        | Simple + Pro |
+| `TRN01` | Local transcription status                                                         | Podcast and caption transcription flows                                    | Status polled automatically                                                 | Choose local engine                                                                                                                                                                            | REST 1                | `src/library/local-transcription.int.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
+| `MED01` | Local media serving                                                                | Media URLs used by editor, preview and downloads                           | Automatic                                                                   | None needed                                                                                                                                                                                    | REST 1                | `src/app/media/[...path]/route.int.test.ts` `src/lib/media-signature.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | keep as is                        | Simple + Pro |
+| `MCP01` | MCP authoring resources: rules, schemas, catalogs                                  | MCP clients read `reel://` resources                                       | Read by the agent                                                           | Read-only reference                                                                                                                                                                            | MCP 4                 | none yet (parity check loads the handlers)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | keep as is                        | Simple + Pro |
+| `SBD01` | Storyboard contract and linter                                                     | `docs/STORYBOARD.md`; editor **Storyboard** menu (export and import); REST | Yes: repairs a model reply, then produces the video                         | Lint or edit JSON; preview and remix bundled storyboards; open the project in the editor                                                                                                       | UI · REST 4           | `src/storyboard/schema.test.ts` `src/storyboard/lint.test.ts` `src/app/api/storyboards/lint/route.test.ts` `src/app/api/storyboards/route.test.ts` `src/library/storyboard-production.test.ts` `src/library/storyboard-job.int.test.ts` `src/production/storyboard-plan.test.ts` `src/library/auto-captions.test.ts` `src/providers/ai/storyboard-writer.test.ts` `src/app/api/storyboards/write/route.test.ts` `src/library/project-storyboard.test.ts` `src/app/api/scripts/[id]/storyboard/route.test.ts` `src/storyboard/examples.test.ts` | keep as is                        | Simple + Pro |
 
 ## Pro access
 
@@ -85,6 +86,7 @@ project, scene, or take. Simple can link to the same project in the full editor.
 | `LNG01` Language versions       | Open editor                | **Create a language version**                                                                                                    |
 | `FAC01` Content factory         | Pro sidebar                | **Batches**                                                                                                                      |
 | `GAL01` Production gallery      | Pro sidebar                | **Gallery**                                                                                                                      |
+| `SER01` Series episodes         | Pro sidebar                | **Series** → select an episode                                                                                                   |
 
 ## Pages
 
@@ -106,6 +108,8 @@ Next.js pages under `src/app`.
 | `/`                      | PRJ01      |
 | `/podcasts/[id]`         | POD01      |
 | `/podcasts`              | POD01      |
+| `/series`                | SER01      |
+| `/series/[id]`           | SER01      |
 | `/renders`               | RND01      |
 | `/results/[id]`          | RND01      |
 | `/settings`              | SET01      |
@@ -119,232 +123,271 @@ Next.js pages under `src/app`.
 
 HTTP handlers under `src/app` (`/api/**` and `/media`).
 
-| Item                                                 | Capability |
-| ---------------------------------------------------- | ---------- |
-| `GET /api/ai/keys`                                   | AIP01      |
-| `POST /api/ai/keys`                                  | AIP01      |
-| `GET /api/ai/local-config`                           | AIP01      |
-| `POST /api/ai/local-config`                          | AIP01      |
-| `PUT /api/ai/local-config`                           | AIP01      |
-| `GET /api/ai/local-writer`                           | AIP01      |
-| `POST /api/ai/local-writer`                          | AIP01      |
-| `GET /api/image-provider`                            | IMG01      |
-| `POST /api/image-provider`                           | IMG01      |
-| `DELETE /api/image-provider`                         | IMG01      |
-| `POST /api/image-provider/test`                      | IMG01      |
-| `POST /api/production-jobs/[id]/export-folder`       | PRD01      |
-| `GET /api/scripts/[id]/presenter-track`              | SCN01      |
-| `GET /api/recordings`                                | REC01      |
-| `POST /api/recordings`                               | REC01      |
-| `GET /api/recordings/[id]`                           | REC01      |
-| `DELETE /api/recordings/[id]`                        | REC01      |
-| `GET /api/recordings/[id]/clips`                     | REC01      |
-| `POST /api/recordings/[id]/clips`                    | REC01      |
-| `GET /api/ai/providers/[id]/models`                  | AIP01      |
-| `GET /api/ai/providers`                              | AIP01      |
-| `DELETE /api/assets/[id]`                            | AST01      |
-| `GET /api/assets/[id]/usage`                         | AST01      |
-| `GET /api/assets`                                    | AST01      |
-| `POST /api/assets`                                   | AST01      |
-| `GET /api/audio-edits`                               | AUD01      |
-| `POST /api/audio-edits`                              | AUD01      |
-| `GET /api/brandkits/[id]`                            | BRD01      |
-| `PATCH /api/brandkits/[id]`                          | BRD01      |
-| `DELETE /api/brandkits/[id]`                         | BRD01      |
-| `GET /api/brandkits`                                 | BRD01      |
-| `POST /api/brandkits`                                | BRD01      |
-| `GET /api/creation-readiness`                        | CRT01      |
-| `POST /api/creation-readiness`                       | CRT01      |
-| `GET /api/diagnostics`                               | DIA01      |
-| `GET /api/factory/packs/[digest]`                    | FAC01      |
-| `DELETE /api/factory/profiles/[id]`                  | FAC01      |
-| `POST /api/factory/profiles`                         | FAC01      |
-| `GET /api/factory/revisions/[id]`                    | FAC01      |
-| `GET /api/factory`                                   | FAC01      |
-| `GET /api/factory/runs/[id]`                         | FAC01      |
-| `POST /api/factory/runs/[id]`                        | FAC01      |
-| `POST /api/factory/runs`                             | FAC01      |
-| `GET /api/kokoro-voice/[id]`                         | VOI02      |
-| `GET /api/local-transcription/status`                | TRN01      |
-| `GET /api/music/keys`                                | MUS01      |
-| `POST /api/music/keys`                               | MUS01      |
-| `GET /api/music/search`                              | MUS01      |
-| `GET /api/podcast-audiograms/[jobId]`                | POD02      |
-| `POST /api/podcast-takes/[id]/audiograms`            | POD02      |
-| `GET /api/podcast-takes/[id]/bundle`                 | POD02      |
-| `GET /api/podcast-takes/[id]/clip-suggestions`       | POD02      |
-| `POST /api/podcast-takes/[id]/clip-suggestions`      | POD02      |
-| `POST /api/podcast-takes/[id]/exports`               | POD02      |
-| `DELETE /api/podcast-takes/[id]`                     | POD02      |
-| `POST /api/podcast-takes/[id]/transcribe`            | POD02      |
-| `GET /api/podcast-takes/[id]/transcript`             | POD02      |
-| `POST /api/podcasts/[id]/ai`                         | POD01      |
-| `PUT /api/podcasts/[id]/characters`                  | POD01      |
-| `PATCH /api/podcasts/[id]/characters`                | POD01      |
-| `POST /api/podcasts/[id]/import-audio`               | POD01      |
-| `GET /api/podcasts/[id]`                             | POD01      |
-| `PATCH /api/podcasts/[id]`                           | POD01      |
-| `DELETE /api/podcasts/[id]`                          | POD01      |
-| `GET /api/podcasts/[id]/takes/[jobId]/progress`      | POD01      |
-| `GET /api/podcasts/[id]/takes/[jobId]`               | POD01      |
-| `GET /api/podcasts/[id]/takes`                       | POD01      |
-| `POST /api/podcasts/[id]/takes`                      | POD01      |
-| `POST /api/podcasts/[id]/turns`                      | POD01      |
-| `PATCH /api/podcasts/[id]/turns`                     | POD01      |
-| `DELETE /api/podcasts/[id]/turns`                    | POD01      |
-| `GET /api/podcasts`                                  | POD01      |
-| `POST /api/podcasts`                                 | POD01      |
-| `POST /api/production-batches/[id]/approve`          | PRD01      |
-| `GET /api/production-batches/[id]/bundle`            | PRD01      |
-| `POST /api/production-batches/[id]/cancel`           | PRD01      |
-| `POST /api/production-batches/[id]/retry`            | PRD01      |
-| `GET /api/production-batches/[id]`                   | PRD01      |
-| `GET /api/production-batches`                        | PRD01      |
-| `POST /api/production-batches`                       | PRD01      |
-| `POST /api/production-jobs/[id]/approve`             | PRD01      |
-| `GET /api/production-jobs/[id]/artifacts/[outputId]` | PRD01      |
-| `POST /api/production-jobs/[id]/cancel`              | PRD01      |
-| `GET /api/production-jobs/[id]/events`               | PRD01      |
-| `POST /api/production-jobs/[id]/produce-current`     | PRD01      |
-| `POST /api/production-jobs/[id]/sizes`               | RND01      |
-| `POST /api/production-jobs/[id]/retry`               | PRD01      |
-| `POST /api/production-jobs/[id]/revision`            | PRD01      |
-| `GET /api/production-jobs/[id]/review`               | SBD01      |
-| `POST /api/production-jobs/[id]/review`              | SBD01      |
-| `GET /api/production-jobs/[id]/thumbnail`            | PRD01      |
-| `GET /api/production-jobs/[id]`                      | PRD01      |
-| `GET /api/production-jobs`                           | PRD01      |
-| `POST /api/production-jobs`                          | PRD01      |
-| `GET /api/production-presets`                        | PRD01      |
-| `PATCH /api/projects/[id]`                           | PRJ01      |
-| `DELETE /api/projects/[id]`                          | PRJ01      |
-| `POST /api/projects/ai`                              | CRT01      |
-| `POST /api/projects/editorial`                       | EDT01      |
-| `POST /api/projects/manual`                          | PRJ01      |
-| `GET /api/projects`                                  | PRJ01      |
-| `POST /api/projects`                                 | PRJ01      |
-| `GET /api/providers/[id]/models`                     | VOI02      |
-| `GET /api/providers/[id]/voices`                     | VOI02      |
-| `GET /api/providers`                                 | VOI02      |
-| `POST /api/renders/[id]/approve`                     | RND01      |
-| `GET /api/renders/[id]/poster`                       | RND01      |
-| `GET /api/renders/[id]/progress`                     | RND01      |
-| `GET /api/renders/[id]`                              | RND01      |
-| `PATCH /api/renders/[id]`                            | RND01      |
-| `DELETE /api/renders/[id]`                           | RND01      |
-| `GET /api/renders`                                   | RND01      |
-| `POST /api/renders`                                  | RND01      |
-| `GET /api/research/capabilities`                     | RES01      |
-| `POST /api/research/evidence/[id]/plan`              | RES01      |
-| `GET /api/research/evidence/[id]`                    | RES01      |
-| `POST /api/research/evidence`                        | RES01      |
-| `POST /api/research/jobs/[id]/cancel`                | RES01      |
-| `GET /api/research/jobs/[id]`                        | RES01      |
-| `POST /api/research/jobs`                            | RES01      |
-| `DELETE /api/scene-clips/[id]`                       | CLP01      |
-| `GET /api/scenes/[id]/clips`                         | CLP01      |
-| `POST /api/scenes/[id]/clips`                        | CLP01      |
-| `POST /api/scenes/[id]/clips/upload`                 | CLP01      |
-| `PATCH /api/scenes/[id]`                             | SCN01      |
-| `DELETE /api/scenes/[id]`                            | SCN01      |
-| `GET /api/scenes/[id]/stock-media`                   | STK01      |
-| `POST /api/scenes/[id]/stock-media`                  | STK01      |
-| `DELETE /api/scenes/[id]/stock-media`                | STK01      |
-| `POST /api/scripts/[id]/ai`                          | AIW01      |
-| `PATCH /api/scripts/[id]/captions/[cueId]`           | CAP01      |
-| `GET /api/scripts/[id]/captions`                     | CAP01      |
-| `POST /api/scripts/[id]/captions`                    | CAP01      |
-| `POST /api/scripts/[id]/cutdowns`                    | RND01      |
-| `POST /api/scripts/[id]/chapter-draft/generate`      | CHP01      |
-| `POST /api/scripts/[id]/chapter-draft`               | CHP01      |
-| `PATCH /api/scripts/[id]/chapter-draft`              | CHP01      |
-| `POST /api/scripts/[id]/chapters`                    | CHP01      |
-| `PATCH /api/scripts/[id]/chapters`                   | CHP01      |
-| `POST /api/scripts/[id]/cut-suggestions`             | AUD01      |
-| `GET /api/scripts/[id]/editorial/review`             | EDT01      |
-| `POST /api/scripts/[id]/editorial/review`            | EDT01      |
-| `GET /api/scripts/[id]/editorial`                    | EDT01      |
-| `POST /api/scripts/[id]/editorial`                   | EDT01      |
-| `POST /api/scripts/[id]/editorial/storyboard`        | EDT01      |
-| `GET /api/scripts/[id]/film-plan`                    | DIR01      |
-| `POST /api/scripts/[id]/film-plan`                   | DIR01      |
-| `GET /api/scripts/[id]/history`                      | SCN01      |
-| `POST /api/scripts/[id]/history`                     | SCN01      |
-| `GET /api/scripts/[id]/language-versions`            | LNG01      |
-| `POST /api/scripts/[id]/language-versions`           | LNG01      |
-| `GET /api/scripts/[id]/media-ranking/[jobId]`        | STK01      |
-| `POST /api/scripts/[id]/media-ranking/[jobId]`       | STK01      |
-| `GET /api/scripts/[id]/media-ranking`                | STK01      |
-| `POST /api/scripts/[id]/media-ranking`               | STK01      |
-| `POST /api/scripts/[id]/motion`                      | DIR01      |
-| `POST /api/scripts/[id]/music-map`                   | MUS01      |
-| `PATCH /api/scripts/[id]/music-map`                  | MUS01      |
-| `POST /api/scripts/[id]/produce`                     | PRD01      |
-| `GET /api/scripts/[id]/product-proof`                | DIR01      |
-| `POST /api/scripts/[id]/product-proof`               | DIR01      |
-| `POST /api/scripts/[id]/review`                      | AIW01      |
-| `GET /api/scripts/[id]`                              | PRJ01      |
-| `PATCH /api/scripts/[id]`                            | PRJ01      |
-| `GET /api/scripts/[id]/scene-clips/[jobId]/progress` | CLP01      |
-| `GET /api/scripts/[id]/scene-clips/[jobId]`          | CLP01      |
-| `POST /api/scripts/[id]/scene-clips/assemble`        | CLP01      |
-| `GET /api/scripts/[id]/scene-clips`                  | CLP01      |
-| `POST /api/scripts/[id]/scene-clips`                 | CLP01      |
-| `POST /api/scripts/[id]/scene-clips/upload`          | CLP01      |
-| `POST /api/scripts/[id]/scenes`                      | SCN01      |
-| `PATCH /api/scripts/[id]/scenes`                     | SCN01      |
-| `GET /api/scripts/[id]/storyboard`                   | SBD01      |
-| `POST /api/scripts/[id]/sfx`                         | MUS01      |
-| `PATCH /api/scripts/[id]/sfx`                        | MUS01      |
-| `POST /api/scripts/[id]/soundtrack`                  | MUS01      |
-| `GET /api/scripts/[id]/takes/[jobId]/progress`       | VOI01      |
-| `GET /api/scripts/[id]/takes/[jobId]`                | VOI01      |
-| `GET /api/scripts/[id]/takes`                        | VOI01      |
-| `POST /api/scripts/[id]/takes`                       | VOI01      |
-| `POST /api/scripts/[id]/takes/upload`                | VOI01      |
-| `POST /api/scripts/[id]/undo`                        | SCN01      |
-| `GET /api/series`                                    | FAC01      |
-| `PUT /api/series`                                    | FAC01      |
-| `POST /api/settings/defaults`                        | SET01      |
-| `GET /api/settings/keys`                             | SET01      |
-| `POST /api/settings/keys`                            | SET01      |
-| `GET /api/settings/mcp-token`                        | SET01      |
-| `GET /api/settings/pronunciations`                   | SET01      |
-| `POST /api/settings/pronunciations`                  | SET01      |
-| `GET /api/ui-mode`                                   | SET01      |
-| `POST /api/ui-mode`                                  | SET01      |
-| `POST /api/settings/mcp-token`                       | SET01      |
-| `DELETE /api/settings/mcp-token`                     | SET01      |
-| `DELETE /api/settings/mcp-tokens/[id]`               | SET01      |
-| `GET /api/settings/mcp-tokens`                       | SET01      |
-| `POST /api/settings/mcp-tokens`                      | SET01      |
-| `GET /api/stock/keys`                                | STK01      |
-| `POST /api/stock/keys`                               | STK01      |
-| `GET /api/stock/providers`                           | STK01      |
-| `POST /api/stock/search`                             | STK01      |
-| `POST /api/storyboards`                              | SBD01      |
-| `POST /api/storyboards/lint`                         | SBD01      |
-| `POST /api/storyboards/prompt`                       | SBD01      |
-| `GET /api/examples`                                  | SBD01      |
-| `GET /api/examples/[name]`                           | SBD01      |
-| `POST /api/storyboards/write`                        | SBD01      |
-| `GET /api/studio-presets`                            | TPL01      |
-| `POST /api/studio-presets`                           | TPL01      |
-| `PATCH /api/takes/[id]`                              | VOI01      |
-| `DELETE /api/takes/[id]`                             | VOI01      |
-| `POST /api/voice-preview`                            | VOI01      |
-| `GET /api/voice-model`                               | VOI01      |
-| `POST /api/voice-model`                              | VOI01      |
-| `GET /api/voiceforge/engines`                        | VOI02      |
-| `GET /api/voiceforge/voices/[id]/events`             | VOI02      |
-| `GET /api/voiceforge/voices/[id]/preview`            | VOI02      |
-| `GET /api/voiceforge/voices/[id]`                    | VOI02      |
-| `POST /api/voiceforge/voices`                        | VOI02      |
-| `GET /media/[...path]`                               | MED01      |
+| Item                                                      | Capability |
+| --------------------------------------------------------- | ---------- |
+| `GET /api/ai/keys`                                        | AIP01      |
+| `POST /api/ai/keys`                                       | AIP01      |
+| `GET /api/ai/local-config`                                | AIP01      |
+| `POST /api/ai/local-config`                               | AIP01      |
+| `PUT /api/ai/local-config`                                | AIP01      |
+| `GET /api/ai/local-writer`                                | AIP01      |
+| `POST /api/ai/local-writer`                               | AIP01      |
+| `GET /api/image-provider`                                 | IMG01      |
+| `POST /api/image-provider`                                | IMG01      |
+| `DELETE /api/image-provider`                              | IMG01      |
+| `POST /api/image-provider/test`                           | IMG01      |
+| `POST /api/production-jobs/[id]/export-folder`            | PRD01      |
+| `GET /api/scripts/[id]/presenter-track`                   | SCN01      |
+| `GET /api/recordings`                                     | REC01      |
+| `POST /api/recordings`                                    | REC01      |
+| `GET /api/recordings/[id]`                                | REC01      |
+| `DELETE /api/recordings/[id]`                             | REC01      |
+| `GET /api/recordings/[id]/clips`                          | REC01      |
+| `POST /api/recordings/[id]/clips`                         | REC01      |
+| `GET /api/ai/providers/[id]/models`                       | AIP01      |
+| `GET /api/ai/providers`                                   | AIP01      |
+| `DELETE /api/assets/[id]`                                 | AST01      |
+| `GET /api/assets/[id]/usage`                              | AST01      |
+| `GET /api/assets`                                         | AST01      |
+| `POST /api/assets`                                        | AST01      |
+| `GET /api/audio-edits`                                    | AUD01      |
+| `POST /api/audio-edits`                                   | AUD01      |
+| `GET /api/brandkits/[id]`                                 | BRD01      |
+| `PATCH /api/brandkits/[id]`                               | BRD01      |
+| `DELETE /api/brandkits/[id]`                              | BRD01      |
+| `GET /api/brandkits`                                      | BRD01      |
+| `POST /api/brandkits`                                     | BRD01      |
+| `GET /api/creation-readiness`                             | CRT01      |
+| `POST /api/creation-readiness`                            | CRT01      |
+| `GET /api/diagnostics`                                    | DIA01      |
+| `GET /api/factory/packs/[digest]`                         | FAC01      |
+| `DELETE /api/factory/profiles/[id]`                       | FAC01      |
+| `POST /api/factory/profiles`                              | FAC01      |
+| `GET /api/factory/revisions/[id]`                         | FAC01      |
+| `GET /api/factory`                                        | FAC01      |
+| `GET /api/factory/runs/[id]`                              | FAC01      |
+| `POST /api/factory/runs/[id]`                             | FAC01      |
+| `POST /api/factory/runs`                                  | FAC01      |
+| `GET /api/kokoro-voice/[id]`                              | VOI02      |
+| `GET /api/local-transcription/status`                     | TRN01      |
+| `GET /api/music/keys`                                     | MUS01      |
+| `POST /api/music/keys`                                    | MUS01      |
+| `GET /api/music/search`                                   | MUS01      |
+| `GET /api/podcast-audiograms/[jobId]`                     | POD02      |
+| `POST /api/podcast-takes/[id]/audiograms`                 | POD02      |
+| `GET /api/podcast-takes/[id]/bundle`                      | POD02      |
+| `GET /api/podcast-takes/[id]/clip-suggestions`            | POD02      |
+| `POST /api/podcast-takes/[id]/clip-suggestions`           | POD02      |
+| `POST /api/podcast-takes/[id]/exports`                    | POD02      |
+| `DELETE /api/podcast-takes/[id]`                          | POD02      |
+| `POST /api/podcast-takes/[id]/transcribe`                 | POD02      |
+| `GET /api/podcast-takes/[id]/transcript`                  | POD02      |
+| `POST /api/podcasts/[id]/ai`                              | POD01      |
+| `PUT /api/podcasts/[id]/characters`                       | POD01      |
+| `PATCH /api/podcasts/[id]/characters`                     | POD01      |
+| `POST /api/podcasts/[id]/import-audio`                    | POD01      |
+| `GET /api/podcasts/[id]`                                  | POD01      |
+| `PATCH /api/podcasts/[id]`                                | POD01      |
+| `DELETE /api/podcasts/[id]`                               | POD01      |
+| `GET /api/podcasts/[id]/takes/[jobId]/progress`           | POD01      |
+| `GET /api/podcasts/[id]/takes/[jobId]`                    | POD01      |
+| `GET /api/podcasts/[id]/takes`                            | POD01      |
+| `POST /api/podcasts/[id]/takes`                           | POD01      |
+| `POST /api/podcasts/[id]/turns`                           | POD01      |
+| `PATCH /api/podcasts/[id]/turns`                          | POD01      |
+| `DELETE /api/podcasts/[id]/turns`                         | POD01      |
+| `GET /api/podcasts`                                       | POD01      |
+| `GET /api/series-episodes`                                | SER01      |
+| `POST /api/series-episodes`                               | SER01      |
+| `POST /api/series-episodes/batch`                         | SER01      |
+| `POST /api/series-episodes/check`                         | SER01      |
+| `POST /api/series-episodes/start`                         | SER01      |
+| `GET /api/series-episodes/[id]`                           | SER01      |
+| `PUT /api/series-episodes/[id]`                           | SER01      |
+| `DELETE /api/series-episodes/[id]`                        | SER01      |
+| `POST /api/series-episodes/[id]/brand`                    | SER01      |
+| `GET /api/series-episodes/[id]/language`                  | SER01      |
+| `POST /api/series-episodes/[id]/language`                 | SER01      |
+| `POST /api/series-episodes/[id]/cover`                    | SER01      |
+| `DELETE /api/series-episodes/[id]/cover`                  | SER01      |
+| `POST /api/series-episodes/[id]/media`                    | SER01      |
+| `GET /api/series-episodes/[id]/renders`                   | SER01      |
+| `POST /api/series-episodes/[id]/renders`                  | SER01      |
+| `POST /api/series-episodes/[id]/renders/[jobId]/export`   | SER01      |
+| `GET /api/series-episodes/[id]/renders/[jobId]`           | SER01      |
+| `GET /api/series-episodes/renders/[jobId]`                | SER01      |
+| `POST /api/series-episodes/plan`                          | SER01      |
+| `GET /api/series-episodes/[id]/plan`                      | SER01      |
+| `POST /api/series-episodes/[id]/plan`                     | SER01      |
+| `GET /api/series-episodes/[id]/plan/[sceneId]`            | SER01      |
+| `POST /api/series-episodes/[id]/plan/[sceneId]`           | SER01      |
+| `GET /api/series-episodes/[id]/preview`                   | SER01      |
+| `POST /api/series-episodes/[id]/preview`                  | SER01      |
+| `GET /api/series-episodes/[id]/preview/[sceneId]`         | SER01      |
+| `POST /api/series-episodes/[id]/preview/[sceneId]/frames` | SER01      |
+| `POST /api/series-episodes/[id]/layout`                   | SER01      |
+| `POST /api/series-episodes/[id]/review`                   | SER01      |
+| `POST /api/series-episodes/[id]/revise`                   | SER01      |
+| `GET /api/series-preview/kit/[...path]`                   | SER01      |
+| `GET /api/series-formats`                                 | SER01      |
+| `GET /api/series-formats/thumbs/[example]`                | SER01      |
+| `GET /api/series-help`                                    | SER01      |
+| `GET /api/series-help/sheets/[name]`                      | SER01      |
+| `GET /api/series-cast`                                    | SER01      |
+| `POST /api/series-cast`                                   | SER01      |
+| `DELETE /api/series-cast/[id]`                            | SER01      |
+| `POST /api/podcasts`                                      | POD01      |
+| `POST /api/production-batches/[id]/approve`               | PRD01      |
+| `GET /api/production-batches/[id]/bundle`                 | PRD01      |
+| `POST /api/production-batches/[id]/cancel`                | PRD01      |
+| `POST /api/production-batches/[id]/retry`                 | PRD01      |
+| `GET /api/production-batches/[id]`                        | PRD01      |
+| `GET /api/production-batches`                             | PRD01      |
+| `POST /api/production-batches`                            | PRD01      |
+| `POST /api/production-jobs/[id]/approve`                  | PRD01      |
+| `GET /api/production-jobs/[id]/artifacts/[outputId]`      | PRD01      |
+| `POST /api/production-jobs/[id]/cancel`                   | PRD01      |
+| `GET /api/production-jobs/[id]/events`                    | PRD01      |
+| `POST /api/production-jobs/[id]/produce-current`          | PRD01      |
+| `POST /api/production-jobs/[id]/sizes`                    | RND01      |
+| `POST /api/production-jobs/[id]/retry`                    | PRD01      |
+| `POST /api/production-jobs/[id]/revision`                 | PRD01      |
+| `GET /api/production-jobs/[id]/review`                    | SBD01      |
+| `POST /api/production-jobs/[id]/review`                   | SBD01      |
+| `GET /api/production-jobs/[id]/thumbnail`                 | PRD01      |
+| `GET /api/production-jobs/[id]`                           | PRD01      |
+| `GET /api/production-jobs`                                | PRD01      |
+| `POST /api/production-jobs`                               | PRD01      |
+| `GET /api/production-presets`                             | PRD01      |
+| `PATCH /api/projects/[id]`                                | PRJ01      |
+| `DELETE /api/projects/[id]`                               | PRJ01      |
+| `POST /api/projects/ai`                                   | CRT01      |
+| `POST /api/projects/editorial`                            | EDT01      |
+| `POST /api/projects/manual`                               | PRJ01      |
+| `GET /api/projects`                                       | PRJ01      |
+| `POST /api/projects`                                      | PRJ01      |
+| `GET /api/providers/[id]/models`                          | VOI02      |
+| `GET /api/providers/[id]/voices`                          | VOI02      |
+| `GET /api/providers`                                      | VOI02      |
+| `POST /api/renders/[id]/approve`                          | RND01      |
+| `GET /api/renders/[id]/poster`                            | RND01      |
+| `GET /api/renders/[id]/progress`                          | RND01      |
+| `GET /api/renders/[id]`                                   | RND01      |
+| `PATCH /api/renders/[id]`                                 | RND01      |
+| `DELETE /api/renders/[id]`                                | RND01      |
+| `GET /api/renders`                                        | RND01      |
+| `POST /api/renders`                                       | RND01      |
+| `GET /api/research/capabilities`                          | RES01      |
+| `POST /api/research/evidence/[id]/plan`                   | RES01      |
+| `GET /api/research/evidence/[id]`                         | RES01      |
+| `POST /api/research/evidence`                             | RES01      |
+| `POST /api/research/jobs/[id]/cancel`                     | RES01      |
+| `GET /api/research/jobs/[id]`                             | RES01      |
+| `POST /api/research/jobs`                                 | RES01      |
+| `DELETE /api/scene-clips/[id]`                            | CLP01      |
+| `GET /api/scenes/[id]/clips`                              | CLP01      |
+| `POST /api/scenes/[id]/clips`                             | CLP01      |
+| `POST /api/scenes/[id]/clips/upload`                      | CLP01      |
+| `PATCH /api/scenes/[id]`                                  | SCN01      |
+| `DELETE /api/scenes/[id]`                                 | SCN01      |
+| `GET /api/scenes/[id]/stock-media`                        | STK01      |
+| `POST /api/scenes/[id]/stock-media`                       | STK01      |
+| `DELETE /api/scenes/[id]/stock-media`                     | STK01      |
+| `POST /api/scripts/[id]/ai`                               | AIW01      |
+| `PATCH /api/scripts/[id]/captions/[cueId]`                | CAP01      |
+| `GET /api/scripts/[id]/captions`                          | CAP01      |
+| `POST /api/scripts/[id]/captions`                         | CAP01      |
+| `POST /api/scripts/[id]/cutdowns`                         | RND01      |
+| `POST /api/scripts/[id]/chapter-draft/generate`           | CHP01      |
+| `POST /api/scripts/[id]/chapter-draft`                    | CHP01      |
+| `PATCH /api/scripts/[id]/chapter-draft`                   | CHP01      |
+| `POST /api/scripts/[id]/chapters`                         | CHP01      |
+| `PATCH /api/scripts/[id]/chapters`                        | CHP01      |
+| `POST /api/scripts/[id]/cut-suggestions`                  | AUD01      |
+| `GET /api/scripts/[id]/editorial/review`                  | EDT01      |
+| `POST /api/scripts/[id]/editorial/review`                 | EDT01      |
+| `GET /api/scripts/[id]/editorial`                         | EDT01      |
+| `POST /api/scripts/[id]/editorial`                        | EDT01      |
+| `POST /api/scripts/[id]/editorial/storyboard`             | EDT01      |
+| `GET /api/scripts/[id]/film-plan`                         | DIR01      |
+| `POST /api/scripts/[id]/film-plan`                        | DIR01      |
+| `GET /api/scripts/[id]/history`                           | SCN01      |
+| `POST /api/scripts/[id]/history`                          | SCN01      |
+| `GET /api/scripts/[id]/language-versions`                 | LNG01      |
+| `POST /api/scripts/[id]/language-versions`                | LNG01      |
+| `GET /api/scripts/[id]/media-ranking/[jobId]`             | STK01      |
+| `POST /api/scripts/[id]/media-ranking/[jobId]`            | STK01      |
+| `GET /api/scripts/[id]/media-ranking`                     | STK01      |
+| `POST /api/scripts/[id]/media-ranking`                    | STK01      |
+| `POST /api/scripts/[id]/motion`                           | DIR01      |
+| `POST /api/scripts/[id]/music-map`                        | MUS01      |
+| `PATCH /api/scripts/[id]/music-map`                       | MUS01      |
+| `POST /api/scripts/[id]/produce`                          | PRD01      |
+| `GET /api/scripts/[id]/product-proof`                     | DIR01      |
+| `POST /api/scripts/[id]/product-proof`                    | DIR01      |
+| `POST /api/scripts/[id]/review`                           | AIW01      |
+| `GET /api/scripts/[id]`                                   | PRJ01      |
+| `PATCH /api/scripts/[id]`                                 | PRJ01      |
+| `GET /api/scripts/[id]/scene-clips/[jobId]/progress`      | CLP01      |
+| `GET /api/scripts/[id]/scene-clips/[jobId]`               | CLP01      |
+| `POST /api/scripts/[id]/scene-clips/assemble`             | CLP01      |
+| `GET /api/scripts/[id]/scene-clips`                       | CLP01      |
+| `POST /api/scripts/[id]/scene-clips`                      | CLP01      |
+| `POST /api/scripts/[id]/scene-clips/upload`               | CLP01      |
+| `POST /api/scripts/[id]/scenes`                           | SCN01      |
+| `PATCH /api/scripts/[id]/scenes`                          | SCN01      |
+| `GET /api/scripts/[id]/storyboard`                        | SBD01      |
+| `POST /api/scripts/[id]/sfx`                              | MUS01      |
+| `PATCH /api/scripts/[id]/sfx`                             | MUS01      |
+| `POST /api/scripts/[id]/soundtrack`                       | MUS01      |
+| `GET /api/scripts/[id]/takes/[jobId]/progress`            | VOI01      |
+| `GET /api/scripts/[id]/takes/[jobId]`                     | VOI01      |
+| `GET /api/scripts/[id]/takes`                             | VOI01      |
+| `POST /api/scripts/[id]/takes`                            | VOI01      |
+| `POST /api/scripts/[id]/takes/upload`                     | VOI01      |
+| `POST /api/scripts/[id]/undo`                             | SCN01      |
+| `GET /api/series`                                         | FAC01      |
+| `PUT /api/series`                                         | FAC01      |
+| `POST /api/settings/defaults`                             | SET01      |
+| `GET /api/settings/keys`                                  | SET01      |
+| `POST /api/settings/keys`                                 | SET01      |
+| `GET /api/settings/mcp-token`                             | SET01      |
+| `GET /api/settings/pronunciations`                        | SET01      |
+| `POST /api/settings/pronunciations`                       | SET01      |
+| `GET /api/ui-mode`                                        | SET01      |
+| `POST /api/ui-mode`                                       | SET01      |
+| `POST /api/settings/mcp-token`                            | SET01      |
+| `DELETE /api/settings/mcp-token`                          | SET01      |
+| `DELETE /api/settings/mcp-tokens/[id]`                    | SET01      |
+| `GET /api/settings/mcp-tokens`                            | SET01      |
+| `POST /api/settings/mcp-tokens`                           | SET01      |
+| `GET /api/stock/keys`                                     | STK01      |
+| `POST /api/stock/keys`                                    | STK01      |
+| `GET /api/stock/providers`                                | STK01      |
+| `POST /api/stock/search`                                  | STK01      |
+| `POST /api/storyboards`                                   | SBD01      |
+| `POST /api/storyboards/lint`                              | SBD01      |
+| `POST /api/storyboards/prompt`                            | SBD01      |
+| `GET /api/examples`                                       | SBD01      |
+| `GET /api/examples/[name]`                                | SBD01      |
+| `POST /api/storyboards/write`                             | SBD01      |
+| `GET /api/studio-presets`                                 | TPL01      |
+| `POST /api/studio-presets`                                | TPL01      |
+| `PATCH /api/takes/[id]`                                   | VOI01      |
+| `DELETE /api/takes/[id]`                                  | VOI01      |
+| `POST /api/voice-preview`                                 | VOI01      |
+| `GET /api/voice-model`                                    | VOI01      |
+| `POST /api/voice-model`                                   | VOI01      |
+| `GET /api/voiceforge/engines`                             | VOI02      |
+| `GET /api/voiceforge/voices/[id]/events`                  | VOI02      |
+| `GET /api/voiceforge/voices/[id]/preview`                 | VOI02      |
+| `GET /api/voiceforge/voices/[id]`                         | VOI02      |
+| `POST /api/voiceforge/voices`                             | VOI02      |
+| `GET /media/[...path]`                                    | MED01      |
 
 ## MCP tools
 
-Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `editorial-tools.ts` and `research-tools.ts`.
+Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `series-tools.ts`, `editorial-tools.ts` and `research-tools.ts`.
 
 | Item                           | Capability |
 | ------------------------------ | ---------- |
@@ -431,6 +474,22 @@ Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `editorial-tools.ts` an
 | `list_podcasts`                | POD01      |
 | `get_podcast`                  | POD01      |
 | `create_podcast`               | POD01      |
+| `list_series_formats`          | SER01      |
+| `get_series_episode`           | SER01      |
+| `save_series_episode`          | SER01      |
+| `plan_series_episode`          | SER01      |
+| `preview_series_episode`       | SER01      |
+| `batch_series_episodes`        | SER01      |
+| `brand_series_episode`         | SER01      |
+| `create_series_episode`        | SER01      |
+| `fix_series_layout`            | SER01      |
+| `review_series_episode`        | SER01      |
+| `revise_series_episode`        | SER01      |
+| `set_series_cover`             | SER01      |
+| `translate_series_episode`     | SER01      |
+| `add_series_media`             | SER01      |
+| `render_series_episode`        | SER01      |
+| `series_cast`                  | SER01      |
 | `create_podcast_draft`         | POD01      |
 | `update_podcast`               | POD01      |
 | `replace_podcast_characters`   | POD01      |
@@ -448,15 +507,21 @@ Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `editorial-tools.ts` an
 
 Resources registered by `mcp/src/resources.ts`.
 
-| Item                         | Capability |
-| ---------------------------- | ---------- |
-| `reel://storyboard/schema`   | MCP01      |
-| `reel://storyboard/guide`    | MCP01      |
-| `reel://storyboard/examples` | MCP01      |
-| `reel://options`             | MCP01      |
-| `reel://authoring/rules`     | MCP01      |
-| `reel://authoring/podcast`   | MCP01      |
-| `reel://schema/scene`        | MCP01      |
-| `reel://schema/podcast`      | MCP01      |
-| `reel://catalog/templates`   | TPL01      |
-| `reel://catalog/voices`      | VOI02      |
+| Item                             | Capability |
+| -------------------------------- | ---------- |
+| `reel://storyboard/schema`       | MCP01      |
+| `reel://storyboard/guide`        | MCP01      |
+| `reel://storyboard/examples`     | MCP01      |
+| `reel://options`                 | MCP01      |
+| `reel://authoring/rules`         | MCP01      |
+| `reel://authoring/podcast`       | MCP01      |
+| `reel://schema/scene`            | MCP01      |
+| `reel://schema/podcast`          | MCP01      |
+| `reel://series/guide`            | SER01      |
+| `reel://series/schema`           | SER01      |
+| `reel://series/formats`          | SER01      |
+| `reel://series/example`          | SER01      |
+| `reel://series/snippets`         | SER01      |
+| `reel://series/stickman-example` | SER01      |
+| `reel://catalog/templates`       | TPL01      |
+| `reel://catalog/voices`          | VOI02      |

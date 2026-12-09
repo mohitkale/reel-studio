@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Top 3 and a fact",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "rotate": true
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.06 },
+  "score": { "bpm": 108, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "no-3",
+      "format": "compose",
+      "lines": [
+        { "text": "Number three. The pronghorn." },
+        {
+          "text": "It runs at almost ninety kilometres an hour, and keeps it up for minutes."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "blue" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "countdown",
+            "n": 3,
+            "of": 3,
+            "title": "Pronghorn",
+            "text": "Almost 90 km/h, and it keeps it up for minutes.",
+            "icon": "stopwatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "no-2",
+      "format": "compose",
+      "lines": [
+        { "text": "Number two. The cheetah." },
+        { "text": "The fastest runner on land, but only in short bursts." }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "warm" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "countdown",
+            "n": 2,
+            "of": 3,
+            "title": "Cheetah",
+            "text": "The fastest runner on land, in short bursts.",
+            "icon": "rocket",
+            "past": ["Pronghorn"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "no-1",
+      "format": "compose",
+      "lines": [
+        { "text": "And number one. The peregrine falcon." },
+        { "text": "In a dive it passes three hundred kilometres an hour." }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "violet" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "countdown",
+            "n": 1,
+            "of": 3,
+            "title": "Peregrine falcon",
+            "text": "Over 300 km/h in a dive.",
+            "icon": "trophy",
+            "past": ["Pronghorn", "Cheetah"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "fact",
+      "format": "compose",
+      "lines": [
+        { "text": "Did you know? An octopus has three hearts." },
+        {
+          "text": "Two pump blood to the gills, and one to the rest of the body."
+        },
+        { "text": "Watch again and count the hearts." }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "teal" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "fact",
+            "fact": "An octopus has three hearts: two for the gills, one for the body.",
+            "icon": "bulb",
+            "source": "a marine biology textbook",
+            "hook": "Watch again: count the hearts"
+          }
+        ]
+      }
+    }
+  ]
+}

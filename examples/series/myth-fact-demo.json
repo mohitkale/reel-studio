@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Myth or fact",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 96,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "incognito",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Myth: private browsing hides you from everyone."
+        },
+        {
+          "text": "Fact: it only skips your own history. Your network and the sites still see you."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "rose"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "myth-fact",
+            "myth": "Private browsing hides you from everyone.",
+            "fact": "It only skips your own history; your network and the sites still see you."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "charging",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Myth: charging your phone overnight ruins the battery."
+        },
+        {
+          "text": "Fact: modern phones stop charging when they are full, and many slow down near the top."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "green"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "myth-fact",
+            "myth": "Charging overnight ruins the battery.",
+            "fact": "Phones stop when full, and many slow down near the top."
+          }
+        ]
+      }
+    }
+  ]
+}

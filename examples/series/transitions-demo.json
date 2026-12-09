@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Backdrops and transitions",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "t-s01",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "The first scene fades in."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet"
+        },
+        "elements": [
+          {
+            "type": "text",
+            "text": "ONE · FADE IN",
+            "x": 160,
+            "y": 420,
+            "size": 140,
+            "in": {
+              "t": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "t-s02",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "A hard cut into the second."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "mesh",
+          "tint": "teal"
+        },
+        "transition": "cut",
+        "elements": [
+          {
+            "type": "text",
+            "text": "TWO · CUT",
+            "x": 160,
+            "y": 420,
+            "size": 140,
+            "in": {
+              "t": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "t-s03",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "A whip pan into the third."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "studio",
+          "tint": "warm"
+        },
+        "transition": "whip",
+        "elements": [
+          {
+            "type": "text",
+            "text": "THREE · WHIP",
+            "x": 160,
+            "y": 420,
+            "size": 140,
+            "in": {
+              "t": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "t-s04",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "A colour wipe into the fourth."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "data-grid",
+          "tint": "blue"
+        },
+        "transition": {
+          "type": "wipe",
+          "color": "gradient"
+        },
+        "elements": [
+          {
+            "type": "text",
+            "text": "FOUR · WIPE",
+            "x": 160,
+            "y": 420,
+            "size": 140,
+            "in": {
+              "t": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "t-s05",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "We fly through into the fifth."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "ambient",
+          "tint": "rose"
+        },
+        "transition": "zoom-through",
+        "elements": [
+          {
+            "type": "text",
+            "text": "FIVE · ZOOM",
+            "x": 160,
+            "y": 300,
+            "size": 140,
+            "in": {
+              "t": 0
+            }
+          },
+          {
+            "type": "text",
+            "text": "CACHE",
+            "x": 1100,
+            "y": 620,
+            "size": 110,
+            "color": "cyan",
+            "in": {
+              "t": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "t-s06",
+      "format": "compose",
+      "lines": [
+        {
+          "text": "And a match cut keeps the word on screen."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "transition": "match",
+        "elements": [
+          {
+            "type": "text",
+            "text": "CACHE",
+            "x": 660,
+            "y": 380,
+            "size": 220,
+            "color": "cyan",
+            "in": {
+              "t": 0
+            }
+          },
+          {
+            "type": "text",
+            "text": "the shared word glides into place",
+            "font": "serif",
+            "size": 52,
+            "x": 560,
+            "y": 680,
+            "in": {
+              "t": 0.9
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

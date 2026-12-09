@@ -8,6 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import {
+  copyFileSync,
   createReadStream,
   createWriteStream,
   existsSync,
@@ -174,6 +175,41 @@ export async function downloadVoiceModel(
   }
   return getVoiceModelStatus(cacheDir);
 }
+
+/**
+ * Copy the model from a folder already on this computer instead of the model
+ * host, for offline machines and networks that block the host's download CDN.
+ * The folder holds the same files in the same layout ({@link KOKORO_MODEL_FILES}).
+ * Files already in the cache are kept; only missing ones are copied.
+ */
+export async function copyVoiceModelFrom(
+  sourceDir: string,
+  cacheDir?: string,
+): Promise<VoiceModelStatus> {
+  const target = cacheDir ?? (await voiceModelCacheDir());
+  const missing = KOKORO_MODEL_FILES.filter(
+    (file) => !existsSync(path.join(sourceDir, file)),
+  );
+  if (missing.length > 0)
+    throw new Error(
+      `${sourceDir} is missing ${missing.join(", ")}; it needs ${KOKORO_MODEL_FILES.join(", ")}`,
+    );
+  // The full-precision model is optional; when the folder has it, narration uses it.
+  const optional = KOKORO_FULL_PRECISION_FILE;
+  const files = existsSync(path.join(sourceDir, optional))
+    ? [...KOKORO_MODEL_FILES, optional]
+    : KOKORO_MODEL_FILES;
+  for (const file of files) {
+    const to = path.join(target, file);
+    if (existsSync(to)) continue;
+    mkdirSync(path.dirname(to), { recursive: true });
+    copyFileSync(path.join(sourceDir, file), to);
+  }
+  return getVoiceModelStatus(target);
+}
+
+/** Optional full-precision model (about 325 MB); the server prefers it when present. */
+export const KOKORO_FULL_PRECISION_FILE = "onnx/model.onnx";
 
 async function verify(file: string, remote: RemoteFile): Promise<boolean> {
   if (remote.size > 0 && statSync(file).size !== remote.size) return false;

@@ -175,7 +175,10 @@ export function packLines(
   maxChars = 18,
   maxWordsPerLine = 99,
   emphasis: string[] = [],
+  /** Title-card stacks keep the limits as given: short lines, even a lone last word. */
+  strict = false,
 ): string[] {
+  if (strict) return packLinesWithin(text, maxChars, maxWordsPerLine, emphasis);
   const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
   let lines: string[] = [];
   // If the strict limits leave a lone last word, relax them a little: the
@@ -198,8 +201,9 @@ function lineStackHtml(
   maxChars = 18,
   lineClass = "fx-line",
   maxWordsPerLine = 99,
+  strict = false,
 ): string {
-  return packLines(text, maxChars, maxWordsPerLine, emphasis)
+  return packLines(text, maxChars, maxWordsPerLine, emphasis, strict)
     .map(
       (line, i) =>
         `<div class="${lineClass}" data-li="${i}"><span class="fx-line-inner" data-layout-allow-overflow>${emphasize(line, emphasis)}</span></div>`,
@@ -774,8 +778,14 @@ export function buildCinematicClassicVisual(args: {
   innerHtml: string;
   /** Picture drawn inside the panel by scenes that frame their media. */
   mediaUrl?: string;
+  /** Frameless hero scene: pack the headline into lines of about this many characters. */
+  heroLineChars?: number;
 }): string {
   const { scene, tokens } = args;
+  // Hero headlines break into short lines (at most three words) so the type can grow tall.
+  const lineChars = (classic: number) => args.heroLineChars ?? classic;
+  const lineWords = (classic = 99) => (args.heroLineChars ? 3 : classic);
+  const strictLines = Boolean(args.heroLineChars);
   const pal = paletteFor(scene.mood, tokens);
   const accent = tokens.accent ?? pal.c;
   const speaker = speakerLabel(scene.visual);
@@ -843,7 +853,7 @@ export function buildCinematicClassicVisual(args: {
         <div class="fx-dialogue fx-dlg-opener">
           <div class="fx-lt-plate" style="--accent:${accent}">
             ${lead}
-            <div class="fx-stack opener-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, 14, "fx-line sans", 3)}</div>
+            <div class="fx-stack opener-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, lineChars(14), "fx-line sans", lineWords(3), strictLines)}</div>
           </div>
         </div>`;
       break;
@@ -851,7 +861,7 @@ export function buildCinematicClassicVisual(args: {
       body = `
         <div class="fx-dialogue fx-dlg-broll">
           <div class="fx-lt-plate fx-broll-plate" style="--accent:${accent}">
-            <div class="fx-stack opener-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, 14, "fx-line sans", 3)}</div>
+            <div class="fx-stack opener-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, lineChars(14), "fx-line sans", lineWords(3), strictLines)}</div>
           </div>
         </div>`;
       break;
@@ -867,7 +877,7 @@ export function buildCinematicClassicVisual(args: {
       body = `
         <div class="fx-dialogue fx-dlg-statement">
           ${lead}
-          <div class="fx-stack statement-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, 12, "fx-line", 2)}</div>
+          <div class="fx-stack statement-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, lineChars(12), "fx-line", lineWords(2), strictLines)}</div>
           <div class="fx-rule" style="background:${accent}"></div>
         </div>`;
       break;
@@ -911,7 +921,7 @@ export function buildCinematicClassicVisual(args: {
       body = `
         <div class="fx-dialogue fx-dlg-cta">
           ${lead}
-          <div class="fx-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, 18)}</div>
+          <div class="fx-stack" style="color:${pal.ink}">${lineStackHtml(scene.text, scene.emphasis, lineChars(18), "fx-line", lineWords(), strictLines)}</div>
           <div class="fx-cta-btn" style="background:${accent}">${escapeHtml(scene.visual || "Follow")}</div>
         </div>`;
       break;
@@ -919,7 +929,7 @@ export function buildCinematicClassicVisual(args: {
       body = `
         <div class="fx-dialogue">
           ${lead}
-          <div class="fx-stack" style="color:${pal.ink}">${lineStackHtml(scene.text || "", scene.emphasis, 18)}</div>
+          <div class="fx-stack" style="color:${pal.ink}">${lineStackHtml(scene.text || "", scene.emphasis, lineChars(18), "fx-line", lineWords(), strictLines)}</div>
           ${!scene.text ? textHtml || args.innerHtml : ""}
         </div>`;
   }

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Chat story",
+    "markFrom": "s01",
+    "noCaps": ["s01", "s02", "s03"],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "cast": [
+    {
+      "id": "mia",
+      "name": "Mia",
+      "color": "#0a84ff",
+      "style": "classic",
+      "voice": { "voiceId": "af_heart", "speed": 1.04 },
+      "notes": "Whose phone it is. Direct, a little dramatic."
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "color": "#ff9f43",
+      "style": "round",
+      "voice": { "voiceId": "am_michael", "speed": 1.02 },
+      "notes": "Her roommate. Guilty until the last line."
+    }
+  ],
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": { "bpm": 96, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "the-cake",
+      "format": "compose",
+      "lines": [
+        {
+          "who": "mia",
+          "text": "Sam. Where is the cake I left in the fridge?"
+        },
+        { "who": "sam", "text": "What cake?" },
+        { "who": "mia", "text": "The chocolate one. With my name on it." },
+        { "who": "sam", "text": "Oh. That cake." }
+      ],
+      "compose": {
+        "set": { "type": "mesh", "tint": "violet" },
+        "elements": [
+          { "type": "recipe", "recipe": "chat", "theme": "imessage" }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "the-photo",
+      "format": "compose",
+      "lines": [
+        { "who": "mia", "text": "Sam. It was for tonight." },
+        { "who": "sam", "text": "I know. Look at this first." },
+        { "who": "mia", "text": "Why is the fridge empty?" }
+      ],
+      "compose": {
+        "set": { "type": "mesh", "tint": "violet" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chat",
+            "theme": "imessage",
+            "messages": [
+              {
+                "from": "mia",
+                "text": "Sam. It was for tonight.",
+                "at": { "line": 0 }
+              },
+              {
+                "from": "sam",
+                "text": "I know. Look at this first.",
+                "at": { "line": 1 }
+              },
+              {
+                "from": "sam",
+                "image": { "icon": "camera", "label": "fridge.jpg" },
+                "at": { "line": 1, "at": "end" }
+              },
+              {
+                "from": "mia",
+                "text": "Why is the fridge empty?",
+                "at": { "line": 2 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "the-twist",
+      "format": "compose",
+      "lines": [
+        {
+          "who": "sam",
+          "text": "Because the cake is on the table. Behind you."
+        },
+        { "who": "mia", "text": "Behind me?" },
+        { "who": "sam", "text": "Turn around. Happy birthday!" }
+      ],
+      "compose": {
+        "set": { "type": "mesh", "tint": "violet" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chat",
+            "theme": "imessage",
+            "twist": {
+              "at": { "line": 2, "word": "Happy" },
+              "text": "SURPRISE!"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -29,13 +29,17 @@ async function main() {
     }
   }
   console.log(`[production-worker] ${workerId} ready`);
+  // Under the dev supervisor: a source reload waits while this is true.
+  const busy = (value: boolean) => process.send?.({ busy: value });
   while (!stopping) {
+    busy(true);
     const result = await runProductionWorkerOnce({
       workerId,
       supervised: true,
       signal: shutdown.signal,
       execute: executeProductionJob,
     });
+    busy(false);
     if (result === "idle")
       await new Promise((resolve) => setTimeout(resolve, 750));
   }

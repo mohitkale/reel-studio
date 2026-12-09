@@ -64,6 +64,34 @@ export function estimateWordTimes(
   });
 }
 
+/**
+ * A placeholder take for a video with narration off: the scene timeline and
+ * each scene's spoken text, with no audio. Captions built from it use the
+ * proportional estimate. The fixed date keeps a retried job's track identical.
+ */
+export function estimatedCaptionTake(input: {
+  scriptId: string;
+  fps: number;
+  totalFrames: number;
+  timeline: Take["timeline"];
+}): Take {
+  return {
+    id: "estimated",
+    scriptId: input.scriptId,
+    label: null,
+    providerId: "estimate",
+    voiceId: "estimate",
+    modelId: null,
+    fps: input.fps,
+    totalFrames: input.totalFrames,
+    timeline: input.timeline,
+    audioUrl: "",
+    isPlaceholder: true,
+    source: "oneshot",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
 export function buildAutoCaptionTrack(input: {
   scriptId: string;
   take: Take;

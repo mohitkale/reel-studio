@@ -15,6 +15,8 @@ import { MUSIC_LIBRARY } from "@/lib/music-library";
 import { SCENE_TYPES } from "@/storyboard";
 import { THEMES } from "@/video/themes";
 
+import { SERIES_INSTRUCTIONS } from "./series-tools.js";
+
 const root = path.resolve(import.meta.dirname, "..", "..");
 const read = (...parts: string[]) =>
   readFileSync(path.join(root, ...parts), "utf8");
@@ -26,7 +28,8 @@ export const SERVER_INSTRUCTIONS =
   "Reel Studio turns a Storyboard v1 JSON file into a finished video; you write only the JSON. " +
   "Read reel://storyboard/guide and reel://storyboard/schema, then write the storyboard and call create_video. " +
   "When the video is ready call review_video if it is available, and revise once if it points out a problem. " +
-  "Voice, scenes, captions, music and rendering all run locally and deterministically.";
+  "Voice, scenes, captions, music and rendering all run locally and deterministically. " +
+  SERIES_INSTRUCTIONS;
 
 export function registerStoryboardResources(server: McpServer): void {
   const add = (

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Before and after",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 96,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "slow-page",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Before: the page loads every picture at full size, and takes eight seconds."
+        },
+        {
+          "text": "After: small pictures, loaded as you scroll. One second."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "teal"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "before-after",
+            "title": "One slow page",
+            "before": {
+              "title": "8 seconds",
+              "sub": "Every picture, full size",
+              "icon": "hourglass"
+            },
+            "after": {
+              "title": "1 second",
+              "sub": "Small, and only when seen",
+              "icon": "rocket"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "passwords",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Before: one password for every site, on a sticky note."
+        },
+        {
+          "text": "After: a password manager, and a different one everywhere."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "studio",
+          "tint": "warm"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "before-after",
+            "title": "Your passwords",
+            "before": {
+              "title": "One for all",
+              "sub": "On a sticky note",
+              "icon": "key"
+            },
+            "after": {
+              "title": "One each",
+              "sub": "In a password manager",
+              "icon": "safe"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

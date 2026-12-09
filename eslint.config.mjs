@@ -10,6 +10,11 @@ const eslintConfig = defineConfig([
     files: ["vendor/phonemizer/index.js"],
     rules: { "@next/next/no-assign-module-variable": "off" },
   },
+  // Compose element parts share one closure: a helper defined in one part is used in later ones.
+  {
+    files: ["src/series/compose/elements/*.js"],
+    rules: { "@typescript-eslint/no-unused-vars": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -20,7 +25,12 @@ const eslintConfig = defineConfig([
     // Exact third-party runtime bytes are verified against the asset manifest.
     "public/reel-runtime/gsap.min.js",
     "vendor/phonemizer/engine.js",
+    // The vendored series kit stays byte-identical to the series it renders.
+    "src/series/glimpse/kit/js/**",
+    "src/series/glimpse/kit/tools/**",
     ".artifacts/**",
+    // Local, gitignored scratch workspace (episode builds, shots, generator scripts).
+    "review/**",
     "media/**",
     "out/**",
     "build/**",

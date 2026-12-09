@@ -1,0 +1,121 @@
+// @vitest-environment node
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+vi.mock("@/library/repositories/production-jobs", () => ({
+  enqueueProductionJob: vi.fn(),
+  getProductionJob: vi.fn(async () => null),
+  upsertProductionJobStep: vi.fn(),
+}));
+// A stand-in voice: speech-like noise, 0.06 s a word, so no model is needed.
+const calls: string[] = [];
+vi.mock("@/library/series-voice", () => ({
+  seriesPhonemes: async () => "",
+  seriesSynth: async (voiceId: string) => async (text: string) => {
+    calls.push(`${voiceId}:${text}`);
+    const n = Math.round(text.split(/\s+/).length * 0.06 * 24000);
+    let seed = 7;
+    return Float32Array.from({ length: n }, () => {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      return ((seed / 2 ** 32) * 2 - 1) * 0.3;
+    });
+  },
+}));
+
+const preview = await import("@/library/series-preview");
+const store = await import("@/library/series-episodes");
+
+const repo = process.cwd();
+let dir: string;
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), "reel-series-preview-"));
+  mkdirSync(path.join(dir, "examples", "series"), { recursive: true });
+  vi.spyOn(process, "cwd").mockReturnValue(dir);
+  calls.length = 0;
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+async function until(id: string) {
+  for (let i = 0; i < 200; i++) {
+    const v = await preview.getSeriesPreview(id);
+    if (!v.busy) return v;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("the preview never finished voicing");
+}
+
+it("plays a draft at once, voices it scene by scene, and re-voices only what is heard", async () => {
+  const pilot = JSON.parse(
+    readFileSync(
+      path.join(repo, "examples", "series", "stickman-pilot.json"),
+      "utf8",
+    ),
+  ) as {
+    scenes: Array<Record<string, unknown> & { id: string }>;
+    score: { moments: unknown[] };
+    episode: { hud: unknown[] };
+  };
+  // the title card, the cold open and the end card keep it quick
+  pilot.scenes = pilot.scenes.filter((s) =>
+    ["s00", "s01", "s08"].includes(s.id),
+  );
+  pilot.score.moments = [];
+  pilot.episode.hud = [];
+  const created = await store.createSeriesEpisode({ episode: pilot });
+  const id = created.id;
+
+  // every scene plays at once, in draft, the watched one first in the queue
+  const started = await preview.startSeriesPreview(id, pilot, "s01");
+  expect(started.ok).toBe(true);
+  expect(started.scenes.map((s) => s.id)).toEqual(["s00", "s01", "s08"]);
+  expect(
+    started.scenes.every((s) => s.dur > 0 && s.page.includes("/preview/")),
+  ).toBe(true);
+  const page = await preview.seriesPreviewPage(id, "s01");
+  expect(page).toContain('COMPOSE("s01"');
+
+  const done = await until(id);
+  expect(done.scenes.map((s) => s.state)).toEqual(["ready", "ready", "ready"]);
+  const s01 = done.scenes[1]!;
+  expect(s01.audio).toMatch(/^\/media\/series\/.+\/mix\.wav$/);
+  const wav = path.join(dir, s01.audio!.replace(/^\/media\//, "media/"));
+  expect(existsSync(wav)).toBe(true);
+  // Ana's lines in her voice, Bob's in his
+  expect(calls.some((c) => c.startsWith("af_heart:"))).toBe(true);
+  expect(calls.some((c) => c.startsWith("am_michael:"))).toBe(true);
+
+  // a visual edit keeps the voiced scene; a reworded line voices that scene again
+  const moved = structuredClone(pilot);
+  const compose = moved.scenes[1]!.compose as {
+    elements: Array<Record<string, unknown>>;
+  };
+  compose.elements[0]!.tags = false;
+  const visual = await preview.startSeriesPreview(id, moved, "s01");
+  expect(visual.scenes[1]!.state).toBe("ready");
+  expect(visual.scenes[1]!.page).not.toBe(s01.page);
+  expect(visual.busy).toBe(false);
+
+  const reworded = structuredClone(moved);
+  (reworded.scenes[1]!.lines as Array<{ text: string }>)[0]!.text =
+    "Ana! The website is down.";
+  const again = await preview.startSeriesPreview(id, reworded, "s01");
+  expect(again.scenes[1]!.state).not.toBe("ready");
+  expect(again.scenes[0]!.state).toBe("ready");
+  expect((await until(id)).scenes[1]!.state).toBe("ready");
+
+  // a broken draft comes back with its issues and is not previewed
+  const broken = await preview.startSeriesPreview(id, { scenes: [] }, "s01");
+  expect(broken.ok).toBe(false);
+  expect(broken.issues.length).toBeGreaterThan(0);
+});

@@ -1,0 +1,491 @@
+/**
+ * The outline planner's store (V2 step 6). A planned episode is an ordinary
+ * series episode plus `plan.json` in its folder: the outline, the episode it
+ * continues from, which step it is at, and each scene's brief and status.
+ *
+ *   start   outline -> episode skeleton + the script prompt
+ *   script  the writer's reply -> every scene voiced, as a plain title card
+ *   scene   the writer's reply for one scene -> that scene's visuals
+ *
+ * The writer is anyone: a chat assistant the person pastes into, or Claude over
+ * MCP. Replies are checked here and problems are returned with their JSON paths.
+ */
+import { existsSync, promises as fs } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+import { extractJson } from "@/lib/paste-storyboard";
+import type { SeriesAspect } from "@/series/aspect";
+import { ProviderError } from "@/providers/voice/types";
+import { parseSeriesOutline } from "@/series/outline";
+import {
+  buildScenePrompt,
+  buildScriptPrompt,
+  episodeFromScript,
+  normaliseSceneReply,
+  sceneReplySchema,
+  scriptStart,
+  seriesScriptSchema,
+  similarScenes,
+} from "@/series/plan";
+import {
+  castMemberSchema,
+  episodeSchema,
+  type CastMember,
+  type SeriesEpisode,
+} from "@/series/schema";
+import { isSkitEpisode, skitScriptIssues } from "@/series/skit-plan";
+import {
+  checkSeriesEpisode,
+  createSeriesEpisode,
+  getSeriesEpisode,
+  readSeriesExample,
+  seriesEpisodeDir,
+  updateSeriesEpisode,
+  type SeriesEpisodeDetail,
+  type SeriesIssue,
+} from "@/library/series-episodes";
+
+/** The bundled episode a new plan continues from when none is named. */
+export const DEFAULT_PLAN_BASE = "glimpse-s1e03";
+/** The bundled episode a stickman plan continues from when none is named. */
+export const DEFAULT_SKIT_BASE = "stickman-pilot";
+/** Finished episodes whose scenes teach the look (the examples in scene prompts). */
+const SCENE_LIBRARY = ["glimpse-s1e01", "glimpse-s1e02", "glimpse-s1e03"];
+/** The same for skits. */
+const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
+
+const planSchema = z.object({
+  outline: z.string(),
+  /** An episode id or a bundled example id. */
+  from: z.string(),
+  /** A cast that replaces the base episode's (a new stickman series). */
+  cast: z.array(castMemberSchema).min(1).max(6).optional(),
+  /** A frame that replaces the base episode's (M9.1). */
+  aspect: z.enum(["16:9", "9:16", "1:1"]).optional(),
+  createdAt: z.string(),
+  step: z.enum(["script", "visuals", "done"]),
+  scenes: z
+    .record(
+      z.string(),
+      z.object({
+        title: z.string(),
+        brief: z.string(),
+        status: z.enum(["draft", "written"]),
+      }),
+    )
+    .default({}),
+});
+type Plan = z.infer<typeof planSchema>;
+
+export interface SeriesPlanView {
+  step: Plan["step"];
+  from: string;
+  outline: string;
+  title: string;
+  /** Target length in seconds, when the outline gives one. */
+  seconds: number | null;
+  scenes: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    brief: string;
+    status: "draft" | "written";
+  }>;
+  /** Scenes still showing their title card. */
+  remaining: number;
+}
+
+export interface SeriesPlanResult {
+  ok: boolean;
+  /** Problems with the reply, with their JSON paths; nothing was saved. */
+  issues: SeriesIssue[];
+  /** Saved, but worth fixing (a cue word that is not in its line). */
+  warnings: SeriesIssue[];
+  episode?: SeriesEpisodeDetail;
+  plan?: SeriesPlanView;
+  /** A message to paste back to the writer when there are issues. */
+  fix?: string;
+}
+
+const planFile = (id: string) => path.join(seriesEpisodeDir(id), "plan.json");
+
+async function readPlan(id: string): Promise<Plan> {
+  const file = planFile(id);
+  if (!existsSync(file))
+    throw new ProviderError(
+      "This episode was not planned from an outline",
+      404,
+    );
+  return planSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+}
+
+async function writePlan(id: string, plan: Plan): Promise<void> {
+  const file = planFile(id);
+  await fs.writeFile(`${file}.tmp`, JSON.stringify(plan, null, 2));
+  await fs.rename(`${file}.tmp`, file);
+}
+
+/** The episode a plan continues from, with the plan's own cast when it has one. */
+async function planBase(plan: Pick<Plan, "from" | "cast" | "aspect">) {
+  const loaded = await loadBase(plan.from);
+  const base = plan.aspect
+    ? { ...loaded, episode: { ...loaded.episode, aspect: plan.aspect } }
+    : loaded;
+  return plan.cast
+    ? { ...base, series: "stickman" as const, cast: plan.cast }
+    : base;
+}
+
+async function loadBase(from: string): Promise<SeriesEpisode> {
+  const raw = /^ep_/.test(from)
+    ? (await getSeriesEpisode(from)).json
+    : await readSeriesExample(from);
+  const parsed = episodeSchema.safeParse(raw);
+  if (!parsed.success)
+    throw new ProviderError(
+      `"${from}" is not a valid episode to continue from`,
+      400,
+    );
+  return parsed.data;
+}
+
+function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
+  const outline = parseSeriesOutline(plan.outline);
+  const scenes = episode.scenes
+    .filter((s) => plan.scenes[s.id])
+    .map((s) => ({
+      id: s.id,
+      slug: s.slug,
+      title: plan.scenes[s.id]!.title,
+      brief: plan.scenes[s.id]!.brief,
+      status: plan.scenes[s.id]!.status,
+    }));
+  return {
+    step: plan.step,
+    from: plan.from,
+    outline: plan.outline,
+    title: outline.title,
+    seconds: outline.seconds ?? null,
+    scenes,
+    remaining: scenes.filter((s) => s.status === "draft").length,
+  };
+}
+
+const issuesOf = (error: z.ZodError, prefix = ""): SeriesIssue[] =>
+  error.issues.slice(0, 30).map((i) => ({
+    path: [prefix, ...i.path.map(String)].filter(Boolean).join("."),
+    message: i.message,
+  }));
+
+/** What to paste back into the chat when a reply had problems. */
+export function seriesFixRequest(issues: SeriesIssue[], what: string): string {
+  return `The ${what} JSON has problems:\n${issues
+    .map((i) => `- ${i.path || "(top level)"}: ${i.message}`)
+    .join(
+      "\n",
+    )}\n\nReply with the complete corrected JSON object only, no other text.`;
+}
+
+function parseReply(
+  reply: string,
+): { ok: true; value: unknown } | { ok: false; issues: SeriesIssue[] } {
+  const extracted = extractJson(reply);
+  return extracted.ok
+    ? { ok: true, value: extracted.value }
+    : { ok: false, issues: [{ path: "", message: extracted.reason }] };
+}
+
+/** Start an episode from an outline: a skeleton episode and the plan. */
+export async function startSeriesPlan(input: {
+  outline: string;
+  from?: string;
+  name?: string;
+  /** Characters for a stickman episode; they replace the base episode's cast. */
+  cast?: CastMember[];
+  /** The frame, when not the base episode's. */
+  aspect?: SeriesAspect;
+}): Promise<{
+  episode: SeriesEpisodeDetail;
+  plan: SeriesPlanView;
+  prompt: string;
+}> {
+  const outline = parseSeriesOutline(input.outline);
+  if (!outline.text) throw new ProviderError("The outline is empty", 400);
+  const cast = input.cast?.length
+    ? z.array(castMemberSchema).max(6).parse(input.cast)
+    : undefined;
+  const from =
+    input.from?.trim() || (cast ? DEFAULT_SKIT_BASE : DEFAULT_PLAN_BASE);
+  const base = await planBase({
+    from,
+    cast,
+    ...(input.aspect ? { aspect: input.aspect } : {}),
+  });
+  // until the script arrives: the thumbnail card, the sting and the end card
+  const skeleton = episodeFromScript({
+    script: {
+      thumb: {
+        lines: outline.title
+          .toUpperCase()
+          .split(/\s+/)
+          .reduce<string[]>((rows, w) => {
+            const last = rows[rows.length - 1];
+            if (last && `${last} ${w}`.length <= 18)
+              rows[rows.length - 1] = `${last} ${w}`;
+            else rows.push(w.slice(0, 24));
+            return rows;
+          }, [])
+          .slice(0, 3),
+      },
+      scenes: [],
+    },
+    outline,
+    base,
+  });
+  const episode = await createSeriesEpisode({
+    episode: skeleton,
+    name: input.name?.trim() || skeleton.episode.mark,
+  });
+  const plan: Plan = {
+    outline: outline.text,
+    from,
+    ...(cast ? { cast } : {}),
+    ...(input.aspect ? { aspect: input.aspect } : {}),
+    createdAt: new Date().toISOString(),
+    step: "script",
+    scenes: {},
+  };
+  await writePlan(episode.id, plan);
+  return {
+    episode,
+    plan: view(plan, skeleton),
+    prompt: buildScriptPrompt({ outline, base }),
+  };
+}
+
+export async function getSeriesPlan(
+  id: string,
+): Promise<{ plan: SeriesPlanView; scriptPrompt: string }> {
+  const plan = await readPlan(id);
+  const detail = await getSeriesEpisode(id);
+  const episode = episodeSchema.safeParse(detail.json);
+  const base = await planBase(plan);
+  return {
+    plan: view(plan, episode.success ? episode.data : base),
+    scriptPrompt: buildScriptPrompt({
+      outline: parseSeriesOutline(plan.outline),
+      base,
+    }),
+  };
+}
+
+/** Apply the writer's script: every scene voiced, shown as a plain title card. */
+export async function applySeriesScript(
+  id: string,
+  reply: string,
+): Promise<SeriesPlanResult> {
+  const plan = await readPlan(id);
+  const parsed = parseReply(reply);
+  if (!parsed.ok)
+    return {
+      ok: false,
+      issues: parsed.issues,
+      warnings: [],
+      fix: seriesFixRequest(parsed.issues, "script"),
+    };
+  const script = seriesScriptSchema.safeParse(parsed.value);
+  if (!script.success) {
+    const issues = issuesOf(script.error);
+    return {
+      ok: false,
+      issues,
+      warnings: [],
+      fix: seriesFixRequest(issues, "script"),
+    };
+  }
+  const base = await planBase(plan);
+  // a skit's lines all need a speaker from the cast
+  if (isSkitEpisode(base)) {
+    const issues = skitScriptIssues(script.data, base.cast ?? []);
+    if (issues.length)
+      return {
+        ok: false,
+        issues,
+        warnings: [],
+        fix: seriesFixRequest(issues, "script"),
+      };
+  }
+  const episode = episodeFromScript({
+    script: script.data,
+    outline: parseSeriesOutline(plan.outline),
+    base,
+  });
+  const check = checkSeriesEpisode(episode);
+  if (!check.ok)
+    return {
+      ok: false,
+      issues: check.issues,
+      warnings: [],
+      fix: seriesFixRequest(check.issues, "script"),
+    };
+  const next: Plan = {
+    ...plan,
+    step: "visuals",
+    scenes: Object.fromEntries(
+      script.data.scenes.map((s, i) => [
+        episode.scenes[i + scriptStart(base)]!.id,
+        { title: s.title, brief: s.visual, status: "draft" as const },
+      ]),
+    ),
+  };
+  const saved = await updateSeriesEpisode(id, { episode });
+  await writePlan(id, next);
+  return {
+    ok: true,
+    issues: [],
+    warnings: check.warnings,
+    episode: saved,
+    plan: view(next, episode),
+  };
+}
+
+/** A part of the series guide (docs/SERIES.md), from one heading to the next. */
+async function guidePart(fromHeading: string, toHeading: string) {
+  const doc = await fs.readFile(
+    path.join(process.cwd(), "docs", "SERIES.md"),
+    "utf8",
+  );
+  const from = doc.indexOf(fromHeading);
+  const to = doc.indexOf(toHeading, from + 1);
+  return from >= 0 ? doc.slice(from, to > from ? to : undefined) : doc;
+}
+
+let guideCache: string | null = null;
+/** The compose part of the series guide, given to the writer with each scene. */
+async function composeGuide(): Promise<string> {
+  // up to the stickman part, so explainer prompts stay as they were
+  guideCache ??= await guidePart("### Compose scenes", "## Stickman skits");
+  return guideCache;
+}
+
+let skitGuideCache: string | null = null;
+/** For a skit: the stickman part of the guide, then the compose part. */
+async function skitGuide(): Promise<string> {
+  skitGuideCache ??= `${await guidePart("## Stickman skits", "## Checking an episode")}\n${await composeGuide()}`;
+  return skitGuideCache;
+}
+
+async function currentEpisode(id: string): Promise<SeriesEpisode> {
+  const parsed = episodeSchema.safeParse((await getSeriesEpisode(id)).json);
+  if (!parsed.success)
+    throw new ProviderError(
+      "The episode has issues; fix them on the JSON tab before writing scenes",
+      409,
+    );
+  return parsed.data;
+}
+
+/** The prompt for one scene's visuals. */
+export async function seriesScenePrompt(
+  id: string,
+  sceneId: string,
+): Promise<{ prompt: string }> {
+  const plan = await readPlan(id);
+  const entry = plan.scenes[sceneId];
+  if (!entry)
+    throw new ProviderError(
+      `${sceneId} is not one of the planned scenes${plan.step === "script" ? " (apply the script first)" : ""}`,
+      404,
+    );
+  const episode = await currentEpisode(id);
+  const scene = episode.scenes.find((s) => s.id === sceneId)!;
+  const skit = isSkitEpisode(episode);
+  const library = (
+    await Promise.all(
+      (skit ? SKIT_LIBRARY : SCENE_LIBRARY).map(async (e) => {
+        const parsed = episodeSchema.safeParse(await readSeriesExample(e));
+        return parsed.success ? parsed.data.scenes : [];
+      }),
+    )
+  ).flat();
+  return {
+    prompt: buildScenePrompt({
+      episode,
+      sceneId,
+      brief: entry.brief,
+      examples: similarScenes(
+        { slug: scene.slug, lines: scene.lines, brief: entry.brief },
+        library,
+      ),
+      guide: skit ? await skitGuide() : await composeGuide(),
+    }),
+  };
+}
+
+/** Apply the writer's visuals for one scene. */
+export async function applySeriesScene(
+  id: string,
+  sceneId: string,
+  reply: string,
+): Promise<SeriesPlanResult> {
+  const plan = await readPlan(id);
+  if (!plan.scenes[sceneId])
+    throw new ProviderError(`${sceneId} is not one of the planned scenes`, 404);
+  const parsed = parseReply(reply);
+  if (!parsed.ok)
+    return {
+      ok: false,
+      issues: parsed.issues,
+      warnings: [],
+      fix: seriesFixRequest(parsed.issues, "scene"),
+    };
+  const scene = sceneReplySchema.safeParse(normaliseSceneReply(parsed.value));
+  if (!scene.success) {
+    const issues = issuesOf(scene.error);
+    return {
+      ok: false,
+      issues,
+      warnings: [],
+      fix: seriesFixRequest(issues, "scene"),
+    };
+  }
+  const json = (await getSeriesEpisode(id)).json as {
+    scenes: Array<Record<string, unknown>>;
+  };
+  const index = json.scenes.findIndex((s) => s.id === sceneId);
+  if (index < 0) throw new ProviderError(`No scene ${sceneId}`, 404);
+  const next = structuredClone(json);
+  next.scenes[index] = {
+    ...next.scenes[index],
+    compose: scene.data.compose,
+    ...(scene.data.sfx ? { sfx: scene.data.sfx } : {}),
+  };
+  const check = checkSeriesEpisode(next);
+  const mine = (i: SeriesIssue) => i.path.startsWith(`scenes.${index}.`);
+  const issues = check.issues.filter(mine);
+  if (issues.length)
+    return {
+      ok: false,
+      issues,
+      warnings: [],
+      fix: seriesFixRequest(issues, "scene"),
+    };
+  const scenes = {
+    ...plan.scenes,
+    [sceneId]: { ...plan.scenes[sceneId]!, status: "written" as const },
+  };
+  const done = Object.values(scenes).every((s) => s.status === "written");
+  const nextPlan: Plan = { ...plan, scenes, step: done ? "done" : "visuals" };
+  const saved = await updateSeriesEpisode(id, { episode: next });
+  await writePlan(id, nextPlan);
+  const warnings = check.warnings.filter(mine);
+  return {
+    ok: true,
+    issues: [],
+    warnings,
+    episode: saved,
+    plan: view(nextPlan, episodeSchema.parse(next)),
+    ...(warnings.length ? { fix: seriesFixRequest(warnings, "scene") } : {}),
+  };
+}

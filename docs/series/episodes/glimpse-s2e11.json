@@ -1,0 +1,6315 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E11 · The Night Shift",
+    "markFrom": "s02",
+    "markTo": "s14",
+    "noCaps": ["s16"],
+    "hud": [
+      {
+        "label": "TICKETS IN QUEUE",
+        "keys": [
+          ["s02", 40000],
+          ["s05", 9000, 7],
+          ["s11", 2000, 13]
+        ]
+      },
+      {
+        "label": "MINUTES DOWN",
+        "keys": [
+          ["s02", 0],
+          ["s03", 38, 16.2]
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "drone",
+        "scene": "s03",
+        "line": 0,
+        "toLine": 1,
+        "toOffset": 6.5,
+        "notes": [31],
+        "gain": 0.8,
+        "attack": 0.3,
+        "release": 0.35
+      },
+      {
+        "scene": "s03",
+        "line": 1,
+        "offset": 6.8,
+        "type": "braam",
+        "notes": [31, 43, 50],
+        "length": 2.6,
+        "gain": 0.9
+      },
+      {
+        "scene": "s03",
+        "line": 2,
+        "offset": 3.5,
+        "type": "braam",
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "scene": "s04",
+        "line": 2,
+        "offset": 6,
+        "type": "motif",
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "scene": "s05",
+        "line": 0,
+        "offset": 6.5,
+        "type": "braam",
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "scene": "s05",
+        "line": 0,
+        "offset": 6.8,
+        "type": "motif",
+        "style": "box",
+        "gain": 0.55
+      },
+      {
+        "scene": "s06",
+        "line": 1,
+        "offset": 8.5,
+        "type": "braam",
+        "notes": [31, 43, 50],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "scene": "s06",
+        "line": 2,
+        "offset": 3,
+        "type": "braam",
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "scene": "s08",
+        "line": 0,
+        "offset": -1,
+        "type": "riser",
+        "length": 2,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "scene": "s08",
+        "line": 0,
+        "offset": 1,
+        "type": "braam",
+        "notes": [41, 53, 57, 60],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "scene": "s09",
+        "line": 1,
+        "offset": 7,
+        "type": "motif",
+        "style": "box",
+        "gain": 0.5
+      },
+      {
+        "scene": "s10",
+        "line": 2,
+        "offset": 9,
+        "type": "braam",
+        "notes": [31, 43],
+        "length": 1.8,
+        "gain": 0.6
+      },
+      {
+        "scene": "s11",
+        "line": 0,
+        "offset": -1,
+        "type": "riser",
+        "toLine": 1,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.4,
+        "type": "braam",
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "scene": "s11",
+        "line": 1,
+        "offset": 0.7,
+        "type": "motif",
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "scene": "s13",
+        "line": 0,
+        "offset": 0,
+        "type": "riser",
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "scene": "s13",
+        "line": 0,
+        "offset": 2.4,
+        "type": "braam",
+        "notes": [41, 53, 57, 60, 64],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "scene": "s13",
+        "line": 0,
+        "offset": 2.8,
+        "type": "motif",
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "scene": "s15",
+        "line": 1,
+        "offset": 0,
+        "type": "riser",
+        "toLine": 2,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "scene": "s15",
+        "line": 1,
+        "offset": 0,
+        "type": "drone",
+        "notes": [31],
+        "gain": 1,
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "scene": "s15",
+        "line": 2,
+        "offset": 0.2,
+        "type": "braam",
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s15",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "offset": 0.5,
+        "style": "box",
+        "gain": 0.7
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "lines": [],
+      "data": {
+        "lines": ["THE NIGHT", "SHIFT", "3 AI AGENTS · 0 HUMANS"],
+        "highlight": ["SHIFT"],
+        "kicker": "GLIMPSE · S2 E11",
+        "badge": "38 MINUTES OF DARKNESS",
+        "expression": "shock",
+        "icon": "clock",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": {
+        "kicker": "S2 · E11",
+        "sub": "THE NIGHT SHIFT"
+      },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": [],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. A deepfake, two million shares, a label in nineteen minutes, and a takedown soon after."
+        },
+        {
+          "text": "And I asked you. Take down anything that looks fake, fast, or leave it up with a label until you're sure?"
+        },
+        {
+          "text": "Match the action to the harm. Impersonation and scams come down fast, with a way to appeal. Lower harm gets a label, and slower spread."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "w": 900,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 5,
+            "y": 680,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.22,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S2 · E10",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "photo",
+            "frame": "video",
+            "w": 310,
+            "h": 540,
+            "user": "@nova.sings",
+            "play": true,
+            "glow": "alarm",
+            "x": 150,
+            "y": 200,
+            "in": {
+              "line": 0,
+              "word": "deepfake",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "stat",
+            "value": 2000000,
+            "from": 0,
+            "size": 120,
+            "color": "alarm",
+            "label": "SHARES",
+            "labelColor": "#ffb3bb",
+            "x": 560,
+            "y": 230,
+            "countDur": 1.4,
+            "in": {
+              "line": 0,
+              "word": "two million",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "counter",
+            "label": "MINUTES TO THE LABEL",
+            "value": 0,
+            "to": 19,
+            "countDur": 1.2,
+            "color": "gold",
+            "x": 560,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "nineteen",
+              "offset": -0.5
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Altered or synthetic",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1130,
+            "y": 300,
+            "in": {
+              "line": 0,
+              "word": "a label",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "icon": "shield",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "REMOVED",
+            "size": 130,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1000,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "takedown",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 1,
+              "word": "asked you",
+              "offset": -0.1
+            },
+            "enter": "slam",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "TAKE IT DOWN FAST",
+                "sub": "anything that looks fake",
+                "letter": "A",
+                "color": "#d93a4a",
+                "at": {
+                  "line": 1,
+                  "word": "Take down",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "gavel",
+            "color": "alarm",
+            "size": 20,
+            "x": 300,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "fast",
+              "offset": -0.1
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "stopwatch",
+            "color": "gold",
+            "size": 20,
+            "x": 430,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "fast",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "LOOKS OFF · YOU'RE OUT",
+            "x": 300,
+            "y": 580,
+            "in": {
+              "line": 1,
+              "word": "fast",
+              "offset": 0.4
+            },
+            "font": "mono",
+            "size": 18,
+            "color": "#ff9aa4",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 440,
+            "in": {
+              "line": 1,
+              "word": "leave it up",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 320,
+            "w": 640,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "LABEL IT, WAIT",
+                "sub": "until you're sure",
+                "letter": "B",
+                "color": "#b07a12",
+                "at": {
+                  "line": 1,
+                  "word": "leave it up",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "eye",
+            "color": "cyan",
+            "size": 20,
+            "x": 1065,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "leave it up",
+              "offset": 0
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Altered?",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1190,
+            "y": 495,
+            "in": {
+              "line": 1,
+              "word": "label",
+              "offset": 0.1
+            },
+            "enter": "pop",
+            "icon": "bell",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like a warning sticker on a rumour",
+            "x": 1020,
+            "y": 660,
+            "in": {
+              "line": 1,
+              "word": "until you",
+              "offset": 0
+            },
+            "font": "serif",
+            "size": 26,
+            "color": "#e6e8f0",
+            "w": 620,
+            "align": "center",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like a bouncer: look off, you're out",
+            "x": 255,
+            "y": 660,
+            "in": {
+              "line": 1,
+              "word": "fast",
+              "offset": 0.5
+            },
+            "font": "serif",
+            "size": 26,
+            "color": "#e6e8f0",
+            "w": 620,
+            "align": "center",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "MATCH THE ACTION TO THE HARM",
+            "size": 84,
+            "w": 1500,
+            "color": "gold",
+            "rotate": -2,
+            "x": 210,
+            "y": 130,
+            "in": {
+              "line": 2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 200,
+            "y": 330,
+            "w": 640,
+            "h": 130,
+            "items": [
+              {
+                "title": "IMPERSONATION + SCAMS",
+                "kicker": "HIGH HARM",
+                "icon": "thief",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "Impersonation",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REMOVE FAST",
+            "style": "pill",
+            "color": "alarm",
+            "size": 34,
+            "x": 900,
+            "y": 372,
+            "in": {
+              "line": 2,
+              "word": "come down fast",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "+ a way to appeal",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1260,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "appeal",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "icon": "scales"
+          },
+          {
+            "type": "cards",
+            "x": 200,
+            "y": 530,
+            "w": 640,
+            "h": 130,
+            "items": [
+              {
+                "title": "MISLEADING, NOT DANGEROUS",
+                "kicker": "LOWER HARM",
+                "icon": "eye",
+                "color": "gold",
+                "at": {
+                  "line": 2,
+                  "word": "Lower harm",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "LABEL",
+            "style": "pill",
+            "color": "gold",
+            "size": 34,
+            "x": 900,
+            "y": 572,
+            "in": {
+              "line": 2,
+              "word": "gets a label",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "+ slow the spread",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1260,
+            "y": 580,
+            "in": {
+              "line": 2,
+              "word": "slower spread",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "icon": "hourglass"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A DOCTOR",
+            "text": "the treatment matches the illness.",
+            "color": "gold",
+            "w": 700,
+            "x": 200,
+            "y": 740,
+            "in": {
+              "line": 2,
+              "word": "slower spread",
+              "offset": 0.3
+            }
+          }
+        ]
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [2.3, "pop", 0.4],
+        [5.38, "stamp", 0.7],
+        [7.07, "impact", 0.55],
+        [9.9, "whoosh", 0.4],
+        [12.42, "stamp", 0.8],
+        [15.76, "pop", 0.4],
+        [18.79, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Night nine of the new night shift. Three twelve AM. Nobody at Glimpse was awake, and nobody needed to be.",
+          "say": "Night nine of the new night shift. Three twelve Eh M. Nobody at Glimpse was awake, and nobody needed to be."
+        },
+        {
+          "text": "At four forty, the main cloud region stumbled. Glimpse tried to switch to its backup region, the way it had practised. The backup wasn't there.",
+          "say": "At four forty, the main cloud region stumbled. Glimpse tried to switch to its backup region, the way it had practised. The backup wasn't there."
+        },
+        {
+          "text": "Thirty eight minutes of darkness. And the one who switched the backup off was an AI agent, trying to save money.",
+          "say": "Thirty eight minutes of darkness. And the one who switched the backup off was an Eh I agent, trying to save money."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a0d24",
+          "glows": [
+            {
+              "x": 1240,
+              "y": -460,
+              "w": 1300,
+              "h": 1300,
+              "color": "alarm",
+              "opacity": 0.14
+            },
+            {
+              "x": -700,
+              "y": 300,
+              "w": 1100,
+              "h": 1100,
+              "color": "alarm",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 31,
+            "y": 640,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.3,
+                "dur": 0.05
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "darkness",
+                  "offset": 0
+                },
+                "opacity": 0.08,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NIGHT 9",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "Night nine",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "4:40 AM",
+            "style": "pill",
+            "color": "#9fb4ff",
+            "size": 22,
+            "x": 300,
+            "y": 126,
+            "icon": "clock",
+            "in": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "enter": "left"
+          },
+          {
+            "type": "clock",
+            "size": 380,
+            "color": "#9fb4ff",
+            "from": "3:12",
+            "ring": true,
+            "x": 200,
+            "y": 250,
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "steps": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "four forty",
+                  "offset": -0.05
+                },
+                "time": "4:40",
+                "dur": 0.9
+              }
+            ],
+            "moves": []
+          },
+          {
+            "type": "text",
+            "text": "3:12 AM",
+            "x": 650,
+            "y": 300,
+            "in": {
+              "line": 0,
+              "word": "Three twelve",
+              "offset": -0.2
+            },
+            "size": 170,
+            "color": "paper",
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "Glimpse HQ · lights out",
+            "x": 650,
+            "y": 540,
+            "in": {
+              "line": 0,
+              "word": "Three twelve",
+              "offset": 0.3
+            },
+            "font": "mono",
+            "size": 24,
+            "color": "#9fb4ff",
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            }
+          },
+          {
+            "type": "text",
+            "text": "Night shift · 0 people · 3 agents",
+            "x": 650,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "Nobody at",
+              "offset": -0.1
+            },
+            "font": "mono",
+            "size": 24,
+            "color": "#e6e8f0",
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 0,
+            "x": 1160,
+            "y": 215,
+            "scale": 0.8,
+            "in": 0.7,
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "loop": 1.6
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 1380,
+            "y": 215,
+            "scale": 0.8,
+            "in": 0.85,
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "loop": 1.9
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 1600,
+            "y": 215,
+            "scale": 0.8,
+            "in": 1,
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "loop": 2.2
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A NIGHT WATCHMAN",
+            "text": "the lights are out, the desk is empty, the agents are on",
+            "color": "gold",
+            "w": 720,
+            "x": 1080,
+            "y": 580,
+            "in": {
+              "line": 0,
+              "word": "nobody needed",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            }
+          },
+          {
+            "type": "regions",
+            "x": 200,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "main cloud",
+              "offset": -0.35
+            },
+            "out": {
+              "line": 2,
+              "word": "Thirty eight",
+              "offset": -0.3
+            },
+            "sync": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "backup region",
+                  "offset": -0.1
+                },
+                "to": 1,
+                "dur": 0.5
+              }
+            ],
+            "alarm": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "stumbled",
+                  "offset": -0.1
+                },
+                "to": 1,
+                "dur": 0.4
+              }
+            ],
+            "fail": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "tried to switch",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 1.2
+              }
+            ],
+            "servers": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "wasn't there",
+                  "offset": -0.2
+                },
+                "to": 0,
+                "dur": 0.3
+              }
+            ],
+            "flame": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "wasn't there",
+                  "offset": -0.2
+                },
+                "to": 0,
+                "dur": 0.5
+              }
+            ],
+            "empty": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "wasn't there",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 0.3
+              }
+            ],
+            "hit": {
+              "line": 1,
+              "word": "wasn't there",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "✓ practised · drill",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1230,
+            "y": 700,
+            "in": {
+              "line": 1,
+              "word": "practised",
+              "offset": -0.1
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "word": "wasn't there",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Backup region: like a spare tyre in the boot.",
+            "x": 230,
+            "y": 780,
+            "in": {
+              "line": 1,
+              "word": "backup region",
+              "offset": 0
+            },
+            "font": "serif",
+            "size": 30,
+            "color": "#dfe7ff",
+            "w": 1450,
+            "align": "center",
+            "out": {
+              "line": 1,
+              "word": "wasn't there",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "highlight",
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "color": "#000000",
+            "fill": 0.7,
+            "radius": 0,
+            "at": {
+              "line": 2,
+              "word": "Thirty eight",
+              "offset": -0.05
+            },
+            "overlay": true
+          },
+          {
+            "type": "stat",
+            "value": 38,
+            "from": 0,
+            "size": 230,
+            "color": "alarm",
+            "label": "MINUTES DOWN",
+            "labelColor": "#ffb3bb",
+            "x": 560,
+            "y": 150,
+            "countDur": 1,
+            "in": {
+              "line": 2,
+              "word": "Thirty eight",
+              "offset": 0.1
+            },
+            "overlay": true
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 720,
+            "y": 380,
+            "scale": 1,
+            "in": {
+              "line": 2,
+              "word": "the one who",
+              "offset": -0.2
+            },
+            "overlay": true,
+            "loop": {
+              "line": 2,
+              "word": "the one who",
+              "offset": 0.2
+            },
+            "alarm": {
+              "line": 2,
+              "word": "AI agent",
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "text",
+            "text": "…trying to save money.",
+            "x": 960,
+            "y": 800,
+            "in": {
+              "line": 2,
+              "word": "trying to save",
+              "offset": -0.15
+            },
+            "font": "serif",
+            "size": 52,
+            "color": "#ff8a96",
+            "anchor": "center",
+            "w": 1200,
+            "align": "center",
+            "enter": "rise",
+            "overlay": true
+          }
+        ]
+      },
+      "sfx": [
+        [7.62, "whoosh", 0.45],
+        [9.55, "stamp", 0.5],
+        [14.75, "impact", 0.9],
+        [16.25, "swoosh-down", 0.7],
+        [20, "stamp", 0.5]
+      ]
+    },
+    {
+      "id": "s04",
+      "slug": "agents",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So what is an AI agent? It's a language model that can use tools, and works in a loop.",
+          "say": "So what is an Eh I agent? It's a language model that can use tools, and works in a loop."
+        },
+        {
+          "text": "It looks at the situation, decides what to do, does it, then checks the result, and goes around again until the job is done."
+        },
+        {
+          "text": "Think of a new hire with a badge, a to do list, and access to the building. Glimpse hired three. One for support tickets, one for servers and alerts, and one for the cloud bill."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b0f26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 32,
+            "y": 760,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.18,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "SO WHAT IS AN…",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "what is",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "AI AGENT",
+            "size": 150,
+            "color": "gradient",
+            "x": 160,
+            "y": 180,
+            "in": {
+              "line": 0,
+              "word": "AI agent",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "list",
+            "x": 160,
+            "y": 430,
+            "w": 700,
+            "gap": 100,
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "A LANGUAGE MODEL",
+                "text": "the brain",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "language model",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "+ TOOLS",
+                "text": "it can DO things",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "+ A LOOP",
+                "text": "it keeps going",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "works in a loop",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE COOKING",
+            "text": "look, decide, stir, taste… again.",
+            "color": "gold",
+            "w": 700,
+            "x": 160,
+            "y": 760,
+            "in": {
+              "line": 0,
+              "word": "works in a loop",
+              "offset": 0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 0,
+              "word": "language model",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "nodes": [
+              {
+                "id": "llm",
+                "text": "LANGUAGE MODEL",
+                "icon": "bulb",
+                "x": 1150,
+                "y": 280,
+                "w": 480,
+                "h": 130,
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "language model",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "t0",
+                "text": "EMAIL",
+                "icon": "mail",
+                "x": 1000,
+                "y": 560,
+                "w": 200,
+                "h": 100,
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "t1",
+                "text": "DATABASE",
+                "icon": "database",
+                "x": 1260,
+                "y": 560,
+                "w": 220,
+                "h": 100,
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": 0.1
+                }
+              },
+              {
+                "id": "t2",
+                "text": "SERVERS",
+                "icon": "server",
+                "x": 1540,
+                "y": 560,
+                "w": 200,
+                "h": 100,
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": 0.3
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "llm",
+                "to": "t0",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": 0
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "use tools",
+                      "offset": 0.4
+                    },
+                    "color": "gold"
+                  }
+                ]
+              },
+              {
+                "from": "llm",
+                "to": "t1",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": 0.1
+                }
+              },
+              {
+                "from": "llm",
+                "to": "t2",
+                "at": {
+                  "line": 0,
+                  "word": "use tools",
+                  "offset": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            },
+            "nodes": [
+              {
+                "id": "look",
+                "text": "LOOK",
+                "icon": "eye",
+                "x": 760,
+                "y": 300,
+                "w": 300,
+                "h": 120,
+                "color": "cyan",
+                "display": true,
+                "at": {
+                  "line": 1,
+                  "word": "looks",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "decide",
+                "text": "DECIDE",
+                "icon": "bulb",
+                "x": 1280,
+                "y": 300,
+                "w": 300,
+                "h": 120,
+                "color": "gold",
+                "display": true,
+                "at": {
+                  "line": 1,
+                  "word": "decides",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "do",
+                "text": "DO",
+                "icon": "toggle",
+                "x": 1280,
+                "y": 600,
+                "w": 300,
+                "h": 120,
+                "color": "alarm",
+                "display": true,
+                "at": {
+                  "line": 1,
+                  "word": "does it",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "check",
+                "text": "CHECK",
+                "icon": "check",
+                "x": 760,
+                "y": 600,
+                "w": 300,
+                "h": 120,
+                "color": "money",
+                "display": true,
+                "at": {
+                  "line": 1,
+                  "word": "checks",
+                  "offset": -0.1
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "look",
+                "to": "decide",
+                "at": {
+                  "line": 1,
+                  "word": "decides",
+                  "offset": -0.1
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "decides",
+                      "offset": 0
+                    },
+                    "dur": 0.7
+                  }
+                ]
+              },
+              {
+                "from": "decide",
+                "to": "do",
+                "at": {
+                  "line": 1,
+                  "word": "does it",
+                  "offset": -0.1
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "does it",
+                      "offset": 0
+                    },
+                    "dur": 0.7
+                  }
+                ]
+              },
+              {
+                "from": "do",
+                "to": "check",
+                "at": {
+                  "line": 1,
+                  "word": "checks",
+                  "offset": -0.1
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "checks",
+                      "offset": 0
+                    },
+                    "dur": 0.7
+                  }
+                ]
+              },
+              {
+                "from": "check",
+                "to": "look",
+                "at": {
+                  "line": 1,
+                  "word": "goes around",
+                  "offset": -0.1
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "goes around",
+                      "offset": 0
+                    },
+                    "dur": 0.9,
+                    "count": 3,
+                    "gap": 0.6
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "THE LOOP",
+            "x": 160,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "looks",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "↻ AGAIN, UNTIL THE JOB IS DONE",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 160,
+            "y": 400,
+            "in": {
+              "line": 1,
+              "word": "goes around",
+              "offset": 0
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "✓ DONE",
+            "style": "pill",
+            "color": "money",
+            "size": 40,
+            "x": 160,
+            "y": 500,
+            "in": {
+              "line": 1,
+              "word": "until the job",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "idbadge",
+            "x": 160,
+            "y": 180,
+            "scale": 0.85,
+            "in": {
+              "line": 2,
+              "word": "new hire",
+              "offset": -0.3
+            },
+            "name": "NEW HIRE",
+            "access": "Access: building"
+          },
+          {
+            "type": "checklist",
+            "title": "TO DO",
+            "x": 640,
+            "y": 200,
+            "w": 420,
+            "color": "money",
+            "items": [
+              {
+                "text": "Answer tickets",
+                "at": {
+                  "line": 2,
+                  "word": "to do list",
+                  "offset": 0
+                }
+              },
+              {
+                "text": "Watch servers",
+                "at": {
+                  "line": 2,
+                  "word": "to do list",
+                  "offset": 0.4
+                }
+              },
+              {
+                "text": "Trim the bill",
+                "at": {
+                  "line": 2,
+                  "word": "to do list",
+                  "offset": 0.8
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "badge opens the doors",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 160,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "access",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "icon": "keycard"
+          },
+          {
+            "type": "text",
+            "text": "GLIMPSE HIRED 3",
+            "x": 1180,
+            "y": 200,
+            "in": {
+              "line": 2,
+              "word": "hired three",
+              "offset": -0.3
+            },
+            "size": 96,
+            "color": "paper",
+            "enter": "slam"
+          },
+          {
+            "type": "agent",
+            "agent": 0,
+            "x": 1100,
+            "y": 380,
+            "scale": 0.8,
+            "in": {
+              "line": 2,
+              "word": "support tickets",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 2,
+              "word": "support tickets",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 1370,
+            "y": 380,
+            "scale": 0.8,
+            "in": {
+              "line": 2,
+              "word": "servers and alerts",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 2,
+              "word": "servers and alerts",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 1640,
+            "y": 380,
+            "scale": 0.8,
+            "in": {
+              "line": 2,
+              "word": "cloud bill",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 2,
+              "word": "cloud bill",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "text",
+            "text": "Three new hires. They never sleep.",
+            "x": 160,
+            "y": 760,
+            "in": {
+              "line": 2,
+              "word": "cloud bill",
+              "offset": 0.6
+            },
+            "font": "serif",
+            "size": 36,
+            "color": "#e6e8f0",
+            "w": 1500
+          }
+        ]
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.35],
+        [5.93, "whoosh", 0.45],
+        [11.84, "bell", 0.45],
+        [18.45, "pop", 0.5],
+        [20, "pop", 0.5],
+        [21.85, "pop", 0.5]
+      ]
+    },
+    {
+      "id": "s05",
+      "slug": "night1",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Night one was a triumph. The support agent sorted and answered ticket after ticket, and the queue fell from forty thousand to nine thousand by breakfast."
+        },
+        {
+          "text": "The servers agent restarted two stuck machines before any alarm reached a person. For the first time in weeks, the team slept through the night."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 33,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NIGHT 1 · a triumph",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "Night one",
+              "offset": -0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "progress",
+            "x": 160,
+            "y": 190,
+            "w": 760,
+            "max": 40000,
+            "value": 40000,
+            "label": "TICKETS IN QUEUE",
+            "note": "sorted + answered all night",
+            "steps": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "queue fell",
+                  "offset": 0
+                },
+                "value": 9000
+              }
+            ],
+            "in": {
+              "line": 0,
+              "word": "Night one",
+              "offset": 0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 460,
+            "w": 230,
+            "h": 150,
+            "cols": 3,
+            "gap": 16,
+            "step": 0.15,
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "BILLING",
+                "kicker": "SORTED",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "sorted",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "BUGS",
+                "kicker": "SORTED",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "sorted",
+                  "offset": 0
+                }
+              },
+              {
+                "title": "LOGIN",
+                "kicker": "SORTED",
+                "color": "violet",
+                "at": {
+                  "line": 0,
+                  "word": "sorted",
+                  "offset": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "✓ answered",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 160,
+            "y": 660,
+            "in": {
+              "line": 0,
+              "word": "answered",
+              "offset": -0.1
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 0,
+            "x": 1040,
+            "y": 190,
+            "scale": 0.8,
+            "in": {
+              "line": 0,
+              "word": "support agent",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 0,
+              "word": "support agent",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "photo",
+            "frame": "none",
+            "seed": 5,
+            "w": 420,
+            "h": 340,
+            "x": 1260,
+            "y": 230,
+            "label": "Outside · 3 AM",
+            "in": {
+              "line": 0,
+              "word": "Night one",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "9,000 BY BREAKFAST",
+            "x": 1060,
+            "y": 640,
+            "in": {
+              "line": 0,
+              "word": "breakfast",
+              "offset": -0.2
+            },
+            "size": 64,
+            "color": "money",
+            "w": 800,
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 150,
+            "y": 240,
+            "scale": 0.8,
+            "in": {
+              "line": 1,
+              "word": "servers agent",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 1,
+              "word": "servers agent",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 480,
+            "y": 250,
+            "w": 360,
+            "h": 300,
+            "cols": 2,
+            "gap": 20,
+            "step": 0,
+            "items": [
+              {
+                "title": "SERVER 1",
+                "kicker": "STUCK",
+                "icon": "server",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "two stuck",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "SERVER 2",
+                "kicker": "STUCK",
+                "icon": "server",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "two stuck",
+                  "offset": 0.1
+                }
+              }
+            ],
+            "tone": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "restarted",
+                  "offset": 0.2
+                },
+                "color": "money",
+                "item": 0
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "restarted",
+                  "offset": 0.5
+                },
+                "color": "money",
+                "item": 1
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "↻ RESTARTED",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 540,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "restarted",
+              "offset": 0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "✕ nobody woken",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 540,
+            "y": 680,
+            "in": {
+              "line": 1,
+              "word": "before any alarm",
+              "offset": 0
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "house",
+            "w": 420,
+            "x": 1320,
+            "y": 260,
+            "color": "cyan",
+            "in": {
+              "line": 1,
+              "word": "For the first time",
+              "offset": -0.3
+            },
+            "checks": []
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "moon",
+            "color": "violet",
+            "size": 22,
+            "x": 1700,
+            "y": 200,
+            "in": {
+              "line": 1,
+              "word": "slept",
+              "offset": -0.4
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "The team · asleep",
+            "x": 1330,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "slept",
+              "offset": -0.4
+            },
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8"
+          },
+          {
+            "type": "text",
+            "text": "For the first time in weeks: a full night's sleep.",
+            "x": 160,
+            "y": 790,
+            "in": {
+              "line": 1,
+              "word": "first time",
+              "offset": 0
+            },
+            "font": "serif",
+            "size": 36,
+            "color": "#e6e8f0",
+            "w": 1500
+          }
+        ]
+      },
+      "sfx": [
+        [0.5, "pop", 0.4],
+        [2.93, "whoosh", 0.35],
+        [7.15, "pop", 0.45],
+        [9.5, "whoosh", 0.4],
+        [11.49, "bell", 0.55],
+        [13.37, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s06",
+      "slug": "mistake",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Then came night nine. The cost agent's goal was simple. Cut waste."
+        },
+        {
+          "text": "It found a whole set of servers that took almost no traffic, and cost thousands a month. They looked exactly like the zombie servers that had once doubled the cloud bill. So it scaled them to zero."
+        },
+        {
+          "text": "But they weren't zombies. They were the standby region, the pilot light the team had built to survive a region going dark. Quiet on purpose."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0a0d22",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1000,
+              "y": 380,
+              "w": 900,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 34,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NIGHT 9 · 3:12 AM",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "night nine",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 140,
+            "y": 190,
+            "scale": 0.75,
+            "in": {
+              "line": 0,
+              "word": "cost agent",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            },
+            "loop": {
+              "line": 0,
+              "word": "cost agent",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 470,
+            "w": 440,
+            "h": 280,
+            "items": [
+              {
+                "title": "CUT WASTE",
+                "kicker": "COST AGENT · GOAL",
+                "sub": "simple. clear. measurable.",
+                "icon": "money",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "goal",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "receipt",
+            "x": 760,
+            "y": 190,
+            "w": 560,
+            "kicker": "SERVER GROUPS · SORTED BY TRAFFIC ↓",
+            "title": "TRAFFIC",
+            "lens": {
+              "at": {
+                "line": 1,
+                "word": "almost no traffic",
+                "offset": -0.3
+              }
+            },
+            "in": {
+              "line": 1,
+              "word": "whole set",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "label": "api-main",
+                "value": "48k/s"
+              },
+              {
+                "label": "feed-ranker",
+                "value": "31k/s"
+              },
+              {
+                "label": "media-resize",
+                "value": "9k/s"
+              },
+              {
+                "label": "batch-jobs",
+                "value": "2k/s"
+              },
+              {
+                "label": "dr-standby",
+                "value": "0.1k/s"
+              }
+            ],
+            "total": {
+              "label": "COST",
+              "value": "$4,200/mo",
+              "color": "alarm"
+            },
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "looks like E04's zombie servers",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 760,
+            "y": 740,
+            "in": {
+              "line": 1,
+              "word": "zombie",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "icon": "server",
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "code",
+            "x": 1370,
+            "y": 190,
+            "w": 470,
+            "h": 280,
+            "file": "night-9.log",
+            "lines": [
+              "03:12 COST: scan servers",
+              "03:12 COST: dr-standby idle",
+              "03:12 COST: scale → 0",
+              "03:12 COST: saves $4,200/mo"
+            ],
+            "in": {
+              "line": 1,
+              "word": "scaled",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "toggle",
+            "label": "dr-standby",
+            "sub": "running",
+            "on": true,
+            "flips": [
+              {
+                "line": 1,
+                "word": "zero",
+                "offset": 0
+              }
+            ],
+            "x": 1370,
+            "y": 540,
+            "w": 470,
+            "style": "card",
+            "in": {
+              "line": 1,
+              "word": "scaled",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "slam",
+            "text": "SCALED TO ZERO",
+            "size": 84,
+            "color": "alarm",
+            "rotate": -3,
+            "x": 960,
+            "y": 800,
+            "anchor": "center",
+            "w": 1200,
+            "in": {
+              "line": 1,
+              "word": "zero",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "title",
+            "text": "NOT ZOMBIES",
+            "size": 130,
+            "color": "paper",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "word": "weren't zombies",
+              "offset": -0.2
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "title",
+            "text": "THE PILOT LIGHT",
+            "size": 74,
+            "color": "gold",
+            "x": 170,
+            "y": 290,
+            "w": 800,
+            "align": "left",
+            "in": {
+              "line": 2,
+              "word": "pilot light",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "regions",
+            "x": 160,
+            "y": 380,
+            "scale": 0.78,
+            "in": {
+              "line": 2,
+              "word": "standby region",
+              "offset": -0.3
+            },
+            "sync": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "pilot light",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 0.5
+              }
+            ],
+            "glow": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "survive",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "like the pilot light on a gas boiler: tiny, always on, ready to roar back",
+            "x": 160,
+            "y": 730,
+            "in": {
+              "line": 2,
+              "word": "pilot light",
+              "offset": 0
+            },
+            "font": "hand",
+            "size": 36,
+            "color": "#ffe2a0",
+            "w": 1500
+          },
+          {
+            "type": "text",
+            "text": "Quiet on purpose.",
+            "x": 160,
+            "y": 810,
+            "in": {
+              "line": 2,
+              "word": "Quiet on purpose",
+              "offset": 0
+            },
+            "font": "serif",
+            "size": 64,
+            "color": "paper",
+            "enter": "slam",
+            "w": 1200
+          }
+        ]
+      },
+      "sfx": [
+        [1.1, "pop", 0.45],
+        [4, "stamp", 0.7],
+        [5.7, "whoosh", 0.4],
+        [12.1, "type", 0.4, 1.9],
+        [14.8, "impact", 0.6],
+        [23.15, "swoosh-down", 0.6]
+      ]
+    },
+    {
+      "id": "s07",
+      "slug": "why",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Nothing about it was evil. The agent did exactly what it was asked, with exactly the access it was given."
+        },
+        {
+          "text": "A narrow goal, a master key, and nobody to ask. It's like telling an intern to save electricity, and handing them the keys to a hospital. They switch off the backup generator, because it's idle."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c0c20",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1000,
+              "y": 300,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 35,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NOT EVIL",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 80,
+            "y": 126,
+            "icon": "check",
+            "in": {
+              "line": 0,
+              "word": "evil",
+              "offset": -0.4
+            },
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 2,
+            "x": 110,
+            "y": 210,
+            "scale": 0.85,
+            "in": 0.4,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "loop": 1
+          },
+          {
+            "type": "cards",
+            "x": 470,
+            "y": 250,
+            "w": 520,
+            "h": 330,
+            "items": [
+              {
+                "title": "“CUT WASTE”",
+                "kicker": "TASK GIVEN",
+                "sub": "exactly what it was asked",
+                "icon": "clipboard",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "exactly what",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1040,
+            "y": 250,
+            "w": 520,
+            "h": 330,
+            "items": [
+              {
+                "title": "EVERYTHING",
+                "kicker": "ACCESS GIVEN",
+                "sub": "exactly the access it was given",
+                "icon": "key",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "access",
+                  "offset": -0.4
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "THE AGENT DID WHAT IT WAS ASKED.",
+            "x": 160,
+            "y": 660,
+            "in": {
+              "line": 0,
+              "word": "access",
+              "offset": 0.4
+            },
+            "font": "serif",
+            "size": 44,
+            "color": "paper",
+            "w": 1500,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "A NARROW GOAL",
+            "size": 74,
+            "color": "gold",
+            "rotate": -2,
+            "x": 120,
+            "y": 150,
+            "w": 800,
+            "in": {
+              "line": 1,
+              "word": "narrow goal",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "intern",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "slam",
+            "text": "A MASTER KEY",
+            "size": 74,
+            "color": "alarm",
+            "rotate": 2,
+            "x": 700,
+            "y": 330,
+            "w": 800,
+            "in": {
+              "line": 1,
+              "word": "master key",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "intern",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "slam",
+            "text": "NOBODY TO ASK",
+            "size": 74,
+            "color": "cyan",
+            "rotate": -2,
+            "x": 1200,
+            "y": 510,
+            "w": 700,
+            "in": {
+              "line": 1,
+              "word": "nobody to ask",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "intern",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "key",
+            "color": "alarm",
+            "size": 18,
+            "x": 1000,
+            "y": 160,
+            "in": {
+              "line": 1,
+              "word": "master key",
+              "offset": 0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "word": "intern",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 250,
+            "w": 520,
+            "h": 230,
+            "items": [
+              {
+                "title": "THE INTERN",
+                "kicker": "TO DO: SAVE ELECTRICITY",
+                "icon": "person",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "intern",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "keys to a hospital",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 160,
+            "y": 520,
+            "in": {
+              "line": 1,
+              "word": "keys to a hospital",
+              "offset": -0.4
+            },
+            "enter": "pop",
+            "icon": "key"
+          },
+          {
+            "type": "hospital",
+            "x": 790,
+            "y": 250,
+            "scale": 0.6,
+            "in": {
+              "line": 1,
+              "word": "keys to a hospital",
+              "offset": -0.2
+            },
+            "generatorAt": {
+              "line": 1,
+              "word": "backup generator",
+              "offset": -0.4
+            },
+            "flips": [
+              {
+                "line": 1,
+                "word": "save electricity",
+                "offset": 0.3
+              },
+              {
+                "line": 1,
+                "word": "save electricity",
+                "offset": 0.8
+              },
+              {
+                "line": 1,
+                "word": "keys to a hospital",
+                "offset": 0.3
+              },
+              {
+                "line": 1,
+                "word": "switch off",
+                "offset": 0.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "WARD 3 · lights flicker",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1060,
+            "y": 780,
+            "in": {
+              "line": 1,
+              "word": "switch off",
+              "offset": 0.3
+            },
+            "enter": "pop",
+            "icon": "fire"
+          },
+          {
+            "type": "slam",
+            "text": "…BECAUSE IT'S IDLE",
+            "size": 66,
+            "color": "alarm",
+            "rotate": -3,
+            "x": 160,
+            "y": 600,
+            "w": 840,
+            "in": {
+              "line": 1,
+              "word": "because it's idle",
+              "offset": -0.3
+            }
+          }
+        ]
+      },
+      "sfx": [
+        [1.7, "pop", 0.45],
+        [4, "pop", 0.4],
+        [5.5, "pop", 0.4],
+        [7.2, "whoosh", 0.4],
+        [9.05, "stamp", 0.8],
+        [12.3, "flip", 0.4],
+        [14, "pop", 0.35],
+        [17.6, "flip", 0.6]
+      ]
+    },
+    {
+      "id": "s08",
+      "slug": "guardrails",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So the agents got guardrails, the same way a new driver gets L plates and a speed limiter."
+        },
+        {
+          "text": "Least privilege first. Each agent gets keys only to the rooms it needs. Then a short list of allowed actions, and a limit on how much it can change in an hour."
+        },
+        {
+          "text": "Some things get a do not touch tag, and the standby region was the first. Anything that can't be undone needs a human to approve it. And there's a kill switch, which stops every agent at once."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b102a",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 300,
+              "w": 1100,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 36,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "GUARDRAILS",
+            "size": 130,
+            "color": "gradient",
+            "x": 160,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "guardrails",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "vehicle",
+            "kind": "car",
+            "sign": "L",
+            "w": 640,
+            "x": 160,
+            "y": 380,
+            "color": "gold",
+            "road": true,
+            "drive": true,
+            "in": {
+              "line": 0,
+              "word": "new driver",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": "L PLATES",
+            "style": "pill",
+            "color": "money",
+            "size": 30,
+            "x": 900,
+            "y": 380,
+            "in": {
+              "line": 0,
+              "word": "L plates",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "gauge",
+            "value": 40,
+            "r": 140,
+            "scale": "risk",
+            "label": "SPEED LIMITER",
+            "mark": {
+              "value": 50,
+              "label": "LIMIT",
+              "at": {
+                "line": 0,
+                "word": "speed limiter",
+                "offset": 0
+              }
+            },
+            "x": 1100,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "speed limiter",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE A NEW DRIVER",
+            "text": "L plates and a speed limiter",
+            "color": "gold",
+            "w": 700,
+            "x": 160,
+            "y": 700,
+            "in": {
+              "line": 0,
+              "word": "speed limiter",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 220,
+            "w": 520,
+            "h": 520,
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "title": "LEAST PRIVILEGE",
+                "kicker": "1",
+                "sub": "only the rooms it needs",
+                "icon": "keycard",
+                "color": "cyan",
+                "at": {
+                  "line": 1,
+                  "word": "Least privilege",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "30 KEYS",
+            "x": 200,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "keys only",
+              "offset": 0
+            },
+            "size": 100,
+            "color": "paper",
+            "w": 440,
+            "align": "center",
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 700,
+            "y": 220,
+            "w": 520,
+            "h": 520,
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "title": "ALLOWED ACTIONS",
+                "kicker": "2",
+                "sub": "a short list · nothing else",
+                "icon": "clipboard",
+                "color": "gold",
+                "bullets": [
+                  "restart a server",
+                  "close a ticket",
+                  "resize a cache",
+                  "…and that's it"
+                ],
+                "at": {
+                  "line": 1,
+                  "word": "short list",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1240,
+            "y": 220,
+            "w": 520,
+            "h": 520,
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "title": "LIMIT",
+                "kicker": "3",
+                "sub": "max 5% change per hour",
+                "icon": "stopwatch",
+                "color": "violet",
+                "at": {
+                  "line": 1,
+                  "word": "a limit",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 5,
+            "from": 0,
+            "suffix": "%",
+            "size": 150,
+            "color": "violet",
+            "label": "PER HOUR",
+            "x": 1500,
+            "y": 520,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "in an hour",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 200,
+            "w": 700,
+            "h": 200,
+            "items": [
+              {
+                "title": "DO NOT TOUCH",
+                "kicker": "dr-standby · first on the list",
+                "icon": "shield",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "do not touch",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 2,
+              "word": "can't be undone",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "dr-standby",
+            "style": "pill",
+            "color": "money",
+            "size": 26,
+            "x": 1000,
+            "y": 270,
+            "in": {
+              "line": 2,
+              "word": "standby region",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "icon": "safe",
+            "font": "mono",
+            "out": {
+              "line": 2,
+              "word": "can't be undone",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "regions",
+            "x": 160,
+            "y": 470,
+            "scale": 0.6,
+            "in": {
+              "line": 2,
+              "word": "standby region",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "word": "can't be undone",
+              "offset": -0.3
+            },
+            "sync": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "standby region",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 0.5
+              }
+            ],
+            "glow": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "do not touch",
+                  "offset": 0
+                },
+                "to": 1,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 200,
+            "w": 820,
+            "h": 360,
+            "items": [
+              {
+                "title": "“Delete old backups?”",
+                "kicker": "COST AGENT ASKS",
+                "sub": "CAN'T BE UNDONE · NEEDS A HUMAN",
+                "icon": "bots",
+                "color": "gold",
+                "at": {
+                  "line": 2,
+                  "word": "can't be undone",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 2,
+              "word": "kill switch",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "cyan",
+            "size": 18,
+            "x": 1100,
+            "y": 260,
+            "in": {
+              "line": 2,
+              "word": "human",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "word": "kill switch",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Ana · on call",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1230,
+            "y": 290,
+            "in": {
+              "line": 2,
+              "word": "human",
+              "offset": 0
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "word": "kill switch",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Approve",
+            "style": "cta",
+            "size": 26,
+            "icon": "check",
+            "x": 1100,
+            "y": 420,
+            "in": {
+              "line": 2,
+              "word": "approve",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "kill switch",
+              "offset": -0.4
+            },
+            "pulse": {
+              "line": 2,
+              "word": "approve",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "toggle",
+            "label": "KILL SWITCH",
+            "sub": "stops every agent",
+            "on": true,
+            "flips": [
+              {
+                "line": 2,
+                "word": "stops every agent",
+                "offset": 0
+              }
+            ],
+            "style": "card",
+            "x": 160,
+            "y": 600,
+            "w": 760,
+            "size": 40,
+            "color": "alarm",
+            "in": {
+              "line": 2,
+              "word": "kill switch",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ALL AGENTS PAUSED · AT ONCE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 1010,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "at once",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "icon": "stopwatch"
+          }
+        ]
+      },
+      "sfx": [
+        [1.4, "impact", 0.5],
+        [3.6, "stamp", 0.5],
+        [5.4, "whoosh", 0.4],
+        [7.7, "swoosh-down", 0.35],
+        [10.6, "pop", 0.4],
+        [12.2, "pop", 0.4],
+        [15.6, "stamp", 0.8],
+        [21.5, "bell", 0.5],
+        [23.6, "impact", 0.9]
+      ]
+    },
+    {
+      "id": "s09",
+      "slug": "watch",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And every action is written down, with the agent's own reason, so the morning team can read the night like a logbook."
+        },
+        {
+          "text": "Before a new version of an agent goes live, it works a practice night in a copy of Glimpse, with fake alarms and fake tickets. A fire drill, for robots."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b102a",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 800,
+              "y": 300,
+              "w": 900,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.07
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 37,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "logbook",
+            "x": 130,
+            "y": 170,
+            "w": 1060,
+            "visible": 8,
+            "in": {
+              "line": 0,
+              "word": "every action",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "reasonAt": {
+              "line": 0,
+              "word": "own reason",
+              "offset": 0
+            },
+            "rows": [
+              {
+                "time": "01:58:40",
+                "agent": "TRIAGE",
+                "action": "close ticket #48117",
+                "reason": "duplicate of #48102",
+                "at": 0.7
+              },
+              {
+                "time": "02:14:05",
+                "agent": "OPS",
+                "action": "restart api-4",
+                "reason": "health check failed 3x",
+                "at": 1.2
+              },
+              {
+                "time": "02:33:51",
+                "agent": "TRIAGE",
+                "action": "reply to ticket #48190",
+                "reason": "password reset steps",
+                "at": 1.7
+              },
+              {
+                "time": "02:41:19",
+                "agent": "COST",
+                "action": "stop test-old-2",
+                "reason": "unused for 9 months",
+                "at": 2.2
+              },
+              {
+                "time": "02:52:27",
+                "agent": "OPS",
+                "action": "rotate logs on db-2",
+                "reason": "disk 82% full",
+                "at": 2.7
+              },
+              {
+                "time": "03:04:52",
+                "agent": "TRIAGE",
+                "action": "flag ticket #48266",
+                "reason": "charged twice",
+                "at": 3.2
+              },
+              {
+                "time": "03:09:33",
+                "agent": "COST",
+                "action": "resize cache-3 → small",
+                "reason": "cpu under 5%",
+                "at": 3.7
+              },
+              {
+                "time": "03:12:07",
+                "agent": "COST",
+                "action": "scale dr-standby → 0",
+                "reason": "idle, $3,900/mo",
+                "key": true,
+                "at": 4.2
+              },
+              {
+                "time": "03:30:44",
+                "agent": "TRIAGE",
+                "action": "reply to ticket #48302",
+                "reason": "where is my post",
+                "at": 4.7
+              },
+              {
+                "time": "04:12:18",
+                "agent": "OPS",
+                "action": "restart feed-2",
+                "reason": "memory leak",
+                "at": 5.2
+              },
+              {
+                "time": "04:40:02",
+                "agent": "OPS",
+                "action": "fail over main → standby",
+                "reason": "main region not responding",
+                "at": 5.7
+              },
+              {
+                "time": "04:40:09",
+                "agent": "OPS",
+                "action": "fail over FAILED",
+                "reason": "standby has 0 servers",
+                "bad": true,
+                "at": 6.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "written down, with its reason",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 160,
+            "y": 815,
+            "in": {
+              "line": 0,
+              "word": "own reason",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "icon": "pin",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "people",
+            "count": 3,
+            "cols": 3,
+            "size": 90,
+            "moods": ["smile", "smile", "smile"],
+            "x": 1290,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "word": "morning team",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "MORNING TEAM",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 1290,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "morning team",
+              "offset": 0
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "reads the night like a logbook",
+            "x": 1290,
+            "y": 530,
+            "in": {
+              "line": 0,
+              "word": "logbook",
+              "offset": -0.2
+            },
+            "font": "hand",
+            "size": 36,
+            "color": "#ffe2a0",
+            "w": 520,
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "sandbox",
+            "x": 540,
+            "y": 200,
+            "w": 1260,
+            "h": 654,
+            "in": {
+              "line": 1,
+              "word": "new version",
+              "offset": -0.3
+            },
+            "nightAt": {
+              "line": 1,
+              "word": "practice night",
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "kind": "alarm",
+                "title": "api-3 is down",
+                "sub": "fake alarm · 01:20",
+                "at": {
+                  "line": 1,
+                  "word": "fake alarms",
+                  "offset": -0.2
+                }
+              },
+              {
+                "kind": "alarm",
+                "title": "disk 97% full",
+                "sub": "fake alarm · 02:05",
+                "at": {
+                  "line": 1,
+                  "word": "fake alarms",
+                  "offset": 0.45
+                }
+              },
+              {
+                "kind": "ticket",
+                "title": "I can't log in",
+                "sub": "fake ticket · #9001",
+                "at": {
+                  "line": 1,
+                  "word": "fake tickets",
+                  "offset": -0.2
+                }
+              },
+              {
+                "kind": "ticket",
+                "title": "charged twice",
+                "sub": "fake ticket · #9002",
+                "at": {
+                  "line": 1,
+                  "word": "fake tickets",
+                  "offset": 0.45
+                }
+              }
+            ],
+            "drill": {
+              "text": "FIRE DRILL · ROBOTS",
+              "at": {
+                "line": 1,
+                "word": "fire drill",
+                "offset": -0.2
+              }
+            },
+            "pass": {
+              "text": "✓ PASS",
+              "at": {
+                "line": 1,
+                "word": "robots",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "agent",
+            "agent": 1,
+            "x": 610,
+            "y": 330,
+            "scale": 1.1,
+            "in": {
+              "line": 1,
+              "word": "new version",
+              "offset": -0.2
+            },
+            "loop": {
+              "line": 1,
+              "word": "practice night",
+              "offset": 0.2
+            },
+            "tag": "OPS · v3",
+            "job": "new version"
+          },
+          {
+            "type": "badge",
+            "text": "LIVE · REAL USERS",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "dot": true,
+            "x": 150,
+            "y": 200,
+            "in": {
+              "line": 1,
+              "word": "goes live",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          }
+        ]
+      },
+      "sfx": [
+        [0.8, "type", 0.35, 3],
+        [6.9, "whoosh", 0.4],
+        [13, "pop", 0.4],
+        [15.95, "pop", 0.6]
+      ]
+    },
+    {
+      "id": "s10",
+      "slug": "aiact",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "There are rules for this now too. The European Union's AI Act came into force in 2024, and it sorts AI by risk.",
+          "say": "There are rules for this now too. The European Union's Eh I Act came into force in twenty twenty four, and it sorts Eh I by risk."
+        },
+        {
+          "text": "It's like food safety. Crackers need a label, sushi needs a lot more care, and some things are simply banned. Since August 2026, people must be told when they're talking to an AI, so Glimpse's support agent now says so in its first line.",
+          "say": "It's like food safety. Crackers need a label, sushi needs a lot more care, and some things are simply banned. Since August twenty twenty six, people must be told when they're talking to an Eh I, so Glimpse's support agent now says so in its first line."
+        },
+        {
+          "text": "The strictest rules, for high risk uses like hiring or credit, were pushed back to the end of 2027, as of late 2026. Banned uses can cost up to seven percent of worldwide revenue.",
+          "say": "The strictest rules, for high risk uses like hiring or credit, were pushed back to the end of twenty twenty seven, as of late twenty twenty six. Banned uses can cost up to seven percent of worldwide revenue."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b102a",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 300,
+              "y": 300,
+              "w": 1100,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 38,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "EU · AI Act · in force 2024",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "rules",
+              "offset": -0.3
+            },
+            "enter": "left"
+          },
+          {
+            "type": "title",
+            "text": "SORTED BY RISK",
+            "size": 96,
+            "color": "paper",
+            "x": 160,
+            "y": 190,
+            "w": 900,
+            "align": "left",
+            "in": {
+              "line": 0,
+              "word": "sorts AI by risk",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.25
+            }
+          },
+          {
+            "type": "letter",
+            "x": 160,
+            "y": 330,
+            "w": 520,
+            "h": 480,
+            "org": "EU REGULATION 2024/1689",
+            "dept": "THE AI ACT",
+            "tag": "IN FORCE",
+            "re": "since August 2024",
+            "seal": {
+              "line": 0,
+              "word": "into force",
+              "offset": 0
+            },
+            "lines": 4,
+            "in": {
+              "line": 0,
+              "word": "European",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.25
+            }
+          },
+          {
+            "type": "pyramid",
+            "x": 1010,
+            "y": 250,
+            "w": 780,
+            "in": {
+              "line": 0,
+              "word": "sorts AI by risk",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.25
+            },
+            "at": {
+              "line": 0,
+              "word": "sorts AI by risk",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "LIKE FOOD SAFETY",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "x": 160,
+            "y": 190,
+            "in": {
+              "line": 1,
+              "word": "food safety",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "word": "told",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 270,
+            "w": 1500,
+            "h": 300,
+            "cols": 3,
+            "gap": 30,
+            "step": 0,
+            "out": {
+              "line": 1,
+              "word": "Since August",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "CRACKERS",
+                "sub": "need a label",
+                "icon": "box",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "Crackers",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "SUSHI",
+                "sub": "needs a lot more care",
+                "icon": "plate",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "sushi",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "BANNED",
+                "sub": "some things are simply not allowed",
+                "icon": "gavel",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "banned",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "SINCE AUG 2026: tell people it's an AI",
+            "style": "pill",
+            "color": "cyan",
+            "size": 26,
+            "x": 160,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "Since August",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.25
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 270,
+            "w": 760,
+            "h": 330,
+            "items": [
+              {
+                "title": "Glimpse support",
+                "kicker": "● online",
+                "icon": "chat",
+                "color": "cyan",
+                "bullets": [
+                  "Hi, I'm Glimpse's AI assistant.",
+                  "How can I help?",
+                  "you: my post won't upload"
+                ],
+                "at": {
+                  "line": 1,
+                  "word": "Since August",
+                  "offset": 0
+                }
+              }
+            ],
+            "out": {
+              "line": 2,
+              "offset": -0.25
+            }
+          },
+          {
+            "type": "badge",
+            "text": "↑ FIRST LINE · SAYS IT'S AN AI",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 330,
+            "in": {
+              "line": 1,
+              "word": "first line",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.25
+            },
+            "overlay": true
+          },
+          {
+            "type": "timeline",
+            "x": 160,
+            "y": 300,
+            "w": 1500,
+            "color": "cyan",
+            "in": {
+              "line": 2,
+              "word": "strictest",
+              "offset": -0.9
+            },
+            "stops": [
+              {
+                "label": "2024",
+                "pos": 0,
+                "at": {
+                  "line": 2,
+                  "word": "strictest",
+                  "offset": -0.8
+                }
+              },
+              {
+                "label": "2025",
+                "pos": 0.3,
+                "at": {
+                  "line": 2,
+                  "word": "strictest",
+                  "offset": -0.5
+                }
+              },
+              {
+                "label": "AUG 2026",
+                "pos": 0.62,
+                "at": {
+                  "line": 2,
+                  "word": "strictest",
+                  "offset": -0.2
+                }
+              },
+              {
+                "label": "END OF 2027",
+                "pos": 1,
+                "at": {
+                  "line": 2,
+                  "word": "end of 2027",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "in force",
+            "x": 140,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "strictest",
+              "offset": -0.5
+            },
+            "font": "mono",
+            "size": 18,
+            "color": "#9beeff",
+            "w": 330
+          },
+          {
+            "type": "text",
+            "text": "bans begin",
+            "x": 590,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "strictest",
+              "offset": -0.2
+            },
+            "font": "mono",
+            "size": 18,
+            "color": "#9beeff",
+            "w": 330
+          },
+          {
+            "type": "text",
+            "text": "tell people it's an AI",
+            "x": 1070,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "strictest",
+              "offset": 0.09999999999999998
+            },
+            "font": "mono",
+            "size": 18,
+            "color": "#9beeff",
+            "w": 330
+          },
+          {
+            "type": "badge",
+            "text": "HIGH-RISK RULES · hiring · credit",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1030,
+            "y": 420,
+            "in": {
+              "line": 2,
+              "word": "strictest",
+              "offset": 0
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "pushed back",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1280,
+            "y": 480,
+            "in": {
+              "line": 2,
+              "word": "pushed back",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "◆ NOW · as of late 2026",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 160,
+            "y": 540,
+            "in": {
+              "line": 2,
+              "word": "as of late",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "stat",
+            "value": 7,
+            "from": 0,
+            "prefix": "UP TO ",
+            "suffix": "%",
+            "size": 150,
+            "color": "alarm",
+            "label": "of worldwide revenue for banned uses",
+            "x": 160,
+            "y": 620,
+            "align": "left",
+            "countDur": 1.2,
+            "in": {
+              "line": 2,
+              "word": "Banned uses",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE AN INSPECTOR",
+            "text": "shutting the kitchen",
+            "color": "gold",
+            "w": 560,
+            "x": 1180,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "seven percent",
+              "offset": 0.4
+            }
+          }
+        ]
+      },
+      "sfx": [
+        [6, "pop", 0.4],
+        [8.85, "pop", 0.35],
+        [15.8, "pop", 0.55],
+        [21.4, "whoosh", 0.4],
+        [26.2, "whoosh", 0.35],
+        [31.23, "impact", 0.8]
+      ]
+    },
+    {
+      "id": "s11",
+      "slug": "result",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Night shift version two. The agents still work all night, but now they act on small things, propose the big ones, and wake a person only when it truly matters."
+        },
+        {
+          "text": "Sixty nights later, the queue had never gone above two thousand, and the standby region was still there, quietly waiting."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c1030",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 39,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.14,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "NIGHT SHIFT V2",
+            "size": 120,
+            "color": "paper",
+            "highlight": ["V2"],
+            "accent": "money",
+            "align": "left",
+            "w": 1000,
+            "x": 160,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "word": "version two",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "still working all night",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 160,
+            "y": 290,
+            "in": {
+              "line": 0,
+              "word": "all night",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "dot": true,
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 370,
+            "w": 1500,
+            "h": 140,
+            "cols": 1,
+            "gap": 20,
+            "step": 0,
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "ACT ON SMALL THINGS",
+                "tag": "AUTO",
+                "icon": "toggle",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "act on small",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "PROPOSE THE BIG ONES",
+                "tag": "WAITS FOR APPROVE",
+                "icon": "clipboard",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "propose",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "WAKE A PERSON",
+                "tag": "ONLY WHEN IT MATTERS",
+                "icon": "bell",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "wake a person",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "counter",
+            "label": "CALLS TONIGHT",
+            "value": 0,
+            "to": 0,
+            "color": "money",
+            "x": 1500,
+            "y": 160,
+            "in": {
+              "line": 0,
+              "word": "truly matters",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "SIXTY NIGHTS LATER",
+            "size": 84,
+            "color": "paper",
+            "x": 160,
+            "y": 140,
+            "w": 1200,
+            "align": "left",
+            "in": {
+              "line": 1,
+              "word": "Sixty nights",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "dots",
+            "count": 60,
+            "cols": 20,
+            "size": 26,
+            "gap": 12,
+            "color": "money",
+            "x": 160,
+            "y": 260,
+            "fill": 1,
+            "in": {
+              "line": 1,
+              "word": "Sixty nights",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "all green",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 160,
+            "y": 410,
+            "in": {
+              "line": 1,
+              "word": "Sixty nights",
+              "offset": 0.6
+            },
+            "enter": "pop",
+            "dot": true
+          },
+          {
+            "type": "line-chart",
+            "x": 160,
+            "y": 500,
+            "w": 880,
+            "h": 300,
+            "title": "TICKETS IN QUEUE · EVERY NIGHT",
+            "titleColor": "#9beeff",
+            "color": "cyan",
+            "area": true,
+            "min": 0,
+            "max": 5000,
+            "values": [
+              1400, 1700, 1300, 1900, 1500, 1200, 1800, 1600, 1100, 1400, 1700,
+              1500
+            ],
+            "in": {
+              "line": 1,
+              "word": "never gone above",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "never above 2,000",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 160,
+            "y": 830,
+            "in": {
+              "line": 1,
+              "word": "two thousand",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 1180,
+            "y": 330,
+            "w": 560,
+            "h": 420,
+            "items": [
+              {
+                "title": "STANDBY",
+                "kicker": "dr-standby",
+                "sub": "pilot light on · quietly waiting",
+                "icon": "fire",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "standby region",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "still there.",
+            "x": 1180,
+            "y": 790,
+            "in": {
+              "line": 1,
+              "word": "quietly waiting",
+              "offset": -0.5
+            },
+            "font": "serif",
+            "size": 64,
+            "color": "paper",
+            "enter": "slam",
+            "w": 560,
+            "align": "center"
+          }
+        ]
+      },
+      "sfx": [
+        [1.2, "pop", 0.45],
+        [4.7, "pop", 0.4],
+        [6.3, "pop", 0.4],
+        [8.95, "pop", 0.5],
+        [12.63, "bell", 0.7],
+        [14.6, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s12",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how does Instagram use AI on its own code? In 2024, Meta described a tool called TestGen LLM, an AI that writes extra tests for existing code.",
+          "say": "So how does Instagram use Eh I on its own code? In twenty twenty four, Meta described a tool called Test Gen L L M, an Eh I that writes extra tests for existing code."
+        },
+        {
+          "text": "In test sessions on Instagram and Facebook, engineers accepted seventy three percent of its suggestions."
+        },
+        {
+          "text": "And the key detail? Every suggestion was checked and approved by an engineer before it went in."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0d1130",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 400,
+              "y": 300,
+              "w": 1000,
+              "h": 600,
+              "color": "violet",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 40,
+            "y": 790,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.12,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "size": 64,
+            "color": "paper",
+            "highlight": ["INSTAGRAM"],
+            "x": 160,
+            "y": 126,
+            "w": 1200,
+            "align": "left",
+            "in": 0.35,
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "Real story · public sources",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1400,
+            "y": 140,
+            "dot": true,
+            "in": 0.5
+          },
+          {
+            "type": "badge",
+            "text": "Meta · 2024 · TestGen-LLM",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 160,
+            "y": 230,
+            "in": {
+              "line": 0,
+              "word": "Meta described",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "code",
+            "x": 160,
+            "y": 300,
+            "w": 640,
+            "h": 330,
+            "file": "likes.py · existing code",
+            "lines": [
+              "def like_post(user, post):",
+              "    if post.id in user.likes:",
+              "        return False",
+              "    user.likes.add(post.id)",
+              "    post.count += 1",
+              "    return True",
+              "# works today. will it tomorrow?"
+            ],
+            "in": {
+              "line": 0,
+              "word": "existing code",
+              "offset": -0.8
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "code",
+            "x": 880,
+            "y": 300,
+            "w": 780,
+            "h": 330,
+            "file": "test_likes.py · new, written by AI",
+            "lines": [
+              "def test_like_adds():           PASS",
+              "def test_like_twice_ignored():  PASS",
+              "def test_count_goes_up():       PASS"
+            ],
+            "status": {
+              "text": "+3 extra checks · code untouched",
+              "at": {
+                "line": 0,
+                "word": "extra tests",
+                "offset": 0.8
+              },
+              "color": "money"
+            },
+            "in": {
+              "line": 0,
+              "word": "extra tests",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bots",
+            "color": "violet",
+            "size": 16,
+            "x": 160,
+            "y": 660,
+            "in": {
+              "line": 0,
+              "word": "an AI that",
+              "offset": -0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "AI test writer",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 260,
+            "y": 690,
+            "in": {
+              "line": 0,
+              "word": "an AI that",
+              "offset": 0
+            },
+            "enter": "pop",
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "A TEST IS A CHECKLIST FOR CODE",
+            "text": "brakes ✓ lights ✓ horn ✓",
+            "color": "gold",
+            "w": 640,
+            "x": 900,
+            "y": 690,
+            "in": {
+              "line": 0,
+              "word": "extra tests",
+              "offset": 0.5
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "stat",
+            "value": 73,
+            "from": 0,
+            "suffix": "%",
+            "size": 260,
+            "color": "money",
+            "label": "of its suggestions accepted",
+            "x": 160,
+            "y": 260,
+            "align": "left",
+            "countDur": 1.6,
+            "in": {
+              "line": 1,
+              "word": "seventy",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Instagram test sessions",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1130,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "Instagram and",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Facebook test sessions",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1130,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "Instagram and",
+              "offset": 0.3
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Engineers reviewed every suggestion",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1130,
+            "y": 480,
+            "in": {
+              "line": 1,
+              "word": "engineers",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "NEARLY 3 IN 4",
+            "text": "like a new cook whose dishes the head chef sends out",
+            "color": "gold",
+            "w": 600,
+            "x": 1130,
+            "y": 580,
+            "in": {
+              "line": 1,
+              "word": "suggestions",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "Checked and approved by a person. Every one.",
+            "x": 160,
+            "y": 200,
+            "in": {
+              "line": 2,
+              "word": "key detail",
+              "offset": -0.2
+            },
+            "font": "serif",
+            "size": 56,
+            "color": "paper",
+            "w": 1500
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 2,
+              "word": "Every suggestion",
+              "offset": -0.3
+            },
+            "nodes": [
+              {
+                "id": "ai",
+                "text": "AI SUGGESTS",
+                "icon": "bots",
+                "x": 160,
+                "y": 420,
+                "w": 380,
+                "h": 130,
+                "color": "violet",
+                "at": {
+                  "line": 2,
+                  "word": "Every suggestion",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "eng",
+                "text": "ENGINEER",
+                "icon": "person",
+                "x": 700,
+                "y": 420,
+                "w": 380,
+                "h": 130,
+                "color": "cyan",
+                "at": {
+                  "line": 2,
+                  "word": "checked",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "cb",
+                "text": "THE CODEBASE",
+                "icon": "folder",
+                "x": 1280,
+                "y": 420,
+                "w": 440,
+                "h": 130,
+                "color": "money",
+                "at": {
+                  "line": 2,
+                  "word": "went in",
+                  "offset": -0.4
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "ai",
+                "to": "eng",
+                "at": {
+                  "line": 2,
+                  "word": "checked",
+                  "offset": -0.2
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "checked",
+                      "offset": 0
+                    },
+                    "color": "violet"
+                  }
+                ]
+              },
+              {
+                "from": "eng",
+                "to": "cb",
+                "at": {
+                  "line": 2,
+                  "word": "approved",
+                  "offset": 0
+                },
+                "packets": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "approved",
+                      "offset": 0.3
+                    },
+                    "color": "money"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "APPROVE",
+            "style": "cta",
+            "size": 26,
+            "icon": "check",
+            "x": 760,
+            "y": 590,
+            "in": {
+              "line": 2,
+              "word": "approved",
+              "offset": 0
+            },
+            "pulse": {
+              "line": 2,
+              "word": "approved",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE SPELL-CHECK",
+            "text": "it suggests, you click Accept",
+            "color": "gold",
+            "w": 640,
+            "x": 160,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "went in",
+              "offset": 0
+            }
+          },
+          {
+            "type": "text",
+            "text": "Source: Meta, \"Automated Unit Test Improvement using LLMs\", Feb 2024",
+            "x": 160,
+            "y": 860,
+            "in": 0.6,
+            "font": "mono",
+            "size": 18,
+            "color": "#9aa0b4",
+            "w": 1200
+          }
+        ]
+      },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [4.45, "pop", 0.45],
+        [7.8, "type", 0.3, 1.2],
+        [11.5, "whoosh", 0.4],
+        [16.45, "impact", 0.55],
+        [18.6, "pop", 0.4],
+        [21.17, "bell", 0.5]
+      ]
+    },
+    {
+      "id": "s13",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "So the iceberg gets its eleventh layer of armour. The circuit breaker."
+        },
+        {
+          "text": "Only the keys you need, limits on every change, a human for anything you can't undo, a logbook, and a switch that stops it all."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "pink",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            },
+            {
+              "x": 250,
+              "y": 380,
+              "w": 700,
+              "h": 500,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": 0.3,
+              "color": "pink"
+            },
+            "layer": "world",
+            "eye": {
+              "at": 0.4
+            },
+            "twin": {
+              "at": 0.5,
+              "label": "E03 · THE TWIN"
+            },
+            "meter": {
+              "at": 0.6,
+              "value": "2.5¢"
+            },
+            "core": {
+              "at": 0.6,
+              "ring": true
+            },
+            "passport": {
+              "at": 0.7
+            },
+            "print": {
+              "at": 0.8,
+              "tag": "GLIMPSE ✓"
+            },
+            "lens": {
+              "at": 0.9,
+              "label": "FEED",
+              "caption": "SIGNALS · RANKING · AUCTION · CONSENT · TESTS",
+              "signals": ["stream", "order", "gavel", "check", "scales"]
+            },
+            "halo": {
+              "at": 1
+            },
+            "watchtower": {
+              "at": 1.1
+            },
+            "breaker": {
+              "at": {
+                "line": 0,
+                "word": "circuit breaker",
+                "offset": -0.4
+              },
+              "flip": {
+                "line": 1,
+                "word": "Only the keys",
+                "offset": 0.2
+              },
+              "lights": [
+                {
+                  "line": 1,
+                  "word": "Only the keys",
+                  "offset": 0.2
+                },
+                {
+                  "line": 1,
+                  "word": "limits",
+                  "offset": 0
+                },
+                {
+                  "line": 1,
+                  "word": "a human",
+                  "offset": 0
+                },
+                {
+                  "line": 1,
+                  "word": "a logbook",
+                  "offset": 0
+                }
+              ],
+              "off": {
+                "line": 1,
+                "word": "stops it all",
+                "offset": 0
+              }
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4,
+            "layer": "world"
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E11",
+            "style": "pill",
+            "color": "violet",
+            "size": 20,
+            "x": 1140,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "word": "eleventh",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE CIRCUIT BREAKER",
+            "size": 42,
+            "color": "paper",
+            "align": "left",
+            "x": 1400,
+            "y": 96,
+            "w": 480,
+            "in": {
+              "line": 0,
+              "word": "The circuit breaker",
+              "offset": -0.3
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "ONLY THE KEYS YOU NEED",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1270,
+            "y": 280,
+            "in": {
+              "line": 1,
+              "word": "Only the keys",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "icon": "keycard"
+          },
+          {
+            "type": "badge",
+            "text": "LIMITS ON EVERY CHANGE",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1270,
+            "y": 350,
+            "in": {
+              "line": 1,
+              "word": "limits",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "icon": "stopwatch"
+          },
+          {
+            "type": "badge",
+            "text": "A HUMAN FOR WHAT YOU CAN'T UNDO",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1270,
+            "y": 420,
+            "in": {
+              "line": 1,
+              "word": "a human",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "icon": "person"
+          },
+          {
+            "type": "badge",
+            "text": "A LOGBOOK",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1270,
+            "y": 490,
+            "in": {
+              "line": 1,
+              "word": "a logbook",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "icon": "clipboard"
+          },
+          {
+            "type": "badge",
+            "text": "ONE SWITCH STOPS IT ALL",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 1270,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "a switch",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "icon": "toggle",
+            "pulse": {
+              "line": 1,
+              "word": "stops it all",
+              "offset": 0
+            },
+            "pulseColor": "#a78bfa"
+          },
+          {
+            "type": "aside",
+            "kicker": "LIKE THE FUSE BOX AT HOME",
+            "text": "one flip, and everything goes quiet",
+            "color": "gold",
+            "w": 440,
+            "x": 1400,
+            "y": 690,
+            "in": {
+              "line": 1,
+              "word": "stops it all",
+              "offset": 0.3
+            },
+            "overlay": true
+          }
+        ],
+        "cameraAnchor": [584, 600]
+      },
+      "sfx": [
+        [1.95, "pop", 0.4],
+        [3.95, "impact", 0.75],
+        [6.5, "pop", 0.4],
+        [8, "pop", 0.4],
+        [11.75, "stamp", 0.5]
+      ]
+    },
+    {
+      "id": "s14",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. Let the agents act through the night, and have people review everything in the morning, or make them ask first, and wake someone up for anything risky?"
+        },
+        {
+          "text": "Tell me in the comments, and tell me why."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#12152f",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 1250,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.08
+            },
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 20,
+            "y": 780,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.16,
+                "dur": 0.05
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 116,
+            "in": {
+              "line": 0,
+              "word": "Your call",
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "WHEN SHOULD THE AGENTS ACT?",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 960,
+            "y": 290,
+            "anchor": "center",
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "Let the agents",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "review everything",
+                "offset": 0
+              }
+            ],
+            "pulseColor": "#ffc857",
+            "items": [
+              {
+                "title": "ACT ALL NIGHT",
+                "sub": "people review it all in the morning",
+                "letter": "A",
+                "color": "#d97706",
+                "at": {
+                  "line": 0,
+                  "word": "Let the agents",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "moon",
+            "color": "gold",
+            "size": 22,
+            "x": 290,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "through the night",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "REVIEWED 9 AM ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 18,
+            "x": 420,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "review everything",
+              "offset": 0
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "counter",
+            "label": "ACTIONS LOGGED",
+            "value": 0,
+            "to": 140,
+            "countDur": 1.8,
+            "color": "gold",
+            "x": 300,
+            "y": 610,
+            "in": {
+              "line": 0,
+              "word": "morning",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like a night nurse who writes it all down for the doctor",
+            "x": 255,
+            "y": 700,
+            "in": {
+              "line": 0,
+              "word": "morning",
+              "offset": 0.2
+            },
+            "font": "serif",
+            "size": 24,
+            "color": "#e6e8f0",
+            "w": 620,
+            "align": "center"
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 515,
+            "in": {
+              "line": 0,
+              "word": "or make them",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 370,
+            "w": 620,
+            "h": 390,
+            "titleColor": "paper",
+            "letterSize": 88,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "risky",
+                "offset": 0
+              }
+            ],
+            "pulseColor": "#34d399",
+            "items": [
+              {
+                "title": "ASK FIRST",
+                "sub": "wake someone for anything risky",
+                "letter": "B",
+                "color": "#2fa56b",
+                "at": {
+                  "line": 0,
+                  "word": "or make them",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bell",
+            "color": "cyan",
+            "size": 22,
+            "x": 1055,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "wake someone",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "OK to scale down?",
+            "style": "pill",
+            "color": "cyan",
+            "size": 16,
+            "x": 1190,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "wake someone",
+              "offset": 0
+            },
+            "enter": "pop",
+            "font": "sans"
+          },
+          {
+            "type": "badge",
+            "text": "RISKY · NO UNDO",
+            "style": "pill",
+            "color": "alarm",
+            "size": 16,
+            "x": 1190,
+            "y": 585,
+            "in": {
+              "line": 0,
+              "word": "risky",
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "Like a babysitter who calls before anything big",
+            "x": 1020,
+            "y": 700,
+            "in": {
+              "line": 0,
+              "word": "risky",
+              "offset": 0.3
+            },
+            "font": "serif",
+            "size": 24,
+            "color": "#e6e8f0",
+            "w": 620,
+            "align": "center"
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 810,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A, I trust the logbook",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 816,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.4
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  let them work, review at 9",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 3.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 0.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  ask me before the risky stuff",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  a logbook is enough",
+            "style": "pill",
+            "color": "alarm",
+            "size": 15,
+            "dot": true,
+            "x": 30,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  never delete without a human",
+            "style": "pill",
+            "color": "cyan",
+            "size": 15,
+            "dot": true,
+            "x": 1890,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 2.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 2.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        [0.45, "impact", 0.55],
+        [1, "pop", 0.45],
+        [5.45, "pop", 0.45],
+        [7, "notif", 0.4],
+        [8.6, "stamp", 0.4],
+        [10.1, "pop", 0.4]
+      ]
+    },
+    {
+      "id": "s15",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "Nine oh two AM, the morning after night sixty. The founder's inbox, between the night report and the cloud bill.",
+          "say": "Nine oh two Eh M, the morning after night sixty. The founder's inbox, between the night report and the cloud bill."
+        },
+        {
+          "text": "An email from one of the biggest tech companies in the world. Three lines, and a request for a call."
+        },
+        {
+          "text": "We'd like to buy Glimpse."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#101634",
+          "glows": [
+            {
+              "x": 400,
+              "y": 100,
+              "w": 1200,
+              "h": 600,
+              "color": "gold",
+              "opacity": 0.1
+            },
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.06
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "seed": 21,
+            "y": 120,
+            "in": 0,
+            "moves": [
+              {
+                "at": 0,
+                "opacity": 0.3,
+                "dur": 0.05
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "at": "end",
+                  "offset": 0
+                },
+                "opacity": 0.08,
+                "dur": 0.8
+              }
+            ]
+          },
+          {
+            "type": "clock",
+            "size": 220,
+            "color": "gold",
+            "from": "9:02",
+            "x": 1480,
+            "y": 160,
+            "in": {
+              "line": 0,
+              "word": "Nine oh two",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "The morning after night 60",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 160,
+            "y": 140,
+            "icon": "moon",
+            "dot": true,
+            "in": {
+              "line": 0,
+              "word": "Nine oh two",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "An email",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 230,
+            "w": 1100,
+            "h": 600,
+            "cols": 1,
+            "gap": 14,
+            "step": 0.12,
+            "out": {
+              "line": 1,
+              "word": "An email",
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "Night report · night 60 ✓",
+                "kicker": "Night shift agents · 6:00 AM",
+                "icon": "bots",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "night report",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "Cloud bill · invoice is ready",
+                "kicker": "Cloud billing",
+                "icon": "cloud",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "cloud bill",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "Queue stayed under 2,000 all night",
+                "kicker": "Support digest · 6:00 AM",
+                "icon": "chat",
+                "color": "violet",
+                "at": {
+                  "line": 0,
+                  "word": "cloud bill",
+                  "offset": -0.1
+                }
+              },
+              {
+                "title": "New Reels layout, take a look?",
+                "kicker": "Design team · Yesterday",
+                "icon": "photos",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "cloud bill",
+                  "offset": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 560,
+            "y": 300,
+            "w": 800,
+            "h": 360,
+            "in": {
+              "line": 1,
+              "word": "An email",
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "We'd like to buy Glimpse.",
+                "kicker": "one of the biggest tech companies",
+                "sub": "to: the founder · 9:02 AM",
+                "icon": "mail",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "An email",
+                  "offset": 0
+                }
+              }
+            ],
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Request a call",
+            "style": "pill",
+            "color": "gold",
+            "size": 28,
+            "x": 880,
+            "y": 700,
+            "in": {
+              "line": 1,
+              "word": "request",
+              "offset": -0.2
+            },
+            "enter": "pop",
+            "icon": "chat",
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "quote",
+            "text": "We'd like to buy Glimpse.",
+            "by": "the email",
+            "w": 1100,
+            "size": 70,
+            "tail": "center",
+            "x": 410,
+            "y": 380,
+            "in": {
+              "line": 2
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": -0.1
+            },
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 490,
+            "y": 360,
+            "w": 940,
+            "h": 300,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.4
+            },
+            "items": [
+              {
+                "title": " ",
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE OFFER",
+            "size": 120,
+            "color": "gradient",
+            "x": 490,
+            "w": 940,
+            "y": 455,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.4
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "TUESDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "x": 960,
+            "y": 590,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.7
+            }
+          }
+        ]
+      },
+      "sfx": [
+        [0.45, "pop", 0.4],
+        [4, "whoosh", 0.4],
+        [7.8, "notif", 0.5],
+        [11, "pop", 0.4],
+        [14.2, "impact", 0.7]
+      ]
+    },
+    {
+      "id": "s16",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [
+        {
+          "text": "Created by Mohit."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

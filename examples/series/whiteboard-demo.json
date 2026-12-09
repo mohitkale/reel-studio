@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Whiteboard",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "captions": { "box": true }
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.02 },
+  "score": { "bpm": 84, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "message-path",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 1.6,
+      "lines": [
+        { "text": "Here is what happens when you send a message." },
+        {
+          "text": "First, your phone wraps it up and sends it to the cell tower."
+        },
+        { "text": "The tower hands it to the app's servers, far away." },
+        {
+          "text": "All the way, it stays locked, so nobody in between can read it."
+        },
+        { "text": "And a moment later, it lands on your friend's phone." }
+      ],
+      "compose": {
+        "set": { "type": "whiteboard" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "whiteboard",
+            "title": "How a message travels",
+            "steps": [
+              { "text": "You hit send", "icon": "iphone" },
+              { "text": "The cell tower", "icon": "globe" },
+              { "text": "The app's servers", "icon": "server" },
+              { "text": "Locked all the way", "icon": "lock" },
+              { "text": "Your friend's phone", "icon": "bell" }
+            ],
+            "circle": 3
+          }
+        ]
+      }
+    }
+  ]
+}

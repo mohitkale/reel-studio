@@ -56,8 +56,14 @@ function parseFavourites(raw: string): string[] {
  */
 export function VoiceGallery({
   onPick,
+  grouped = false,
+  selected,
 }: {
   onPick?: (voiceId: string) => void;
+  /** A table per language instead of the card grid (the series voice picker). */
+  grouped?: boolean;
+  /** The voice in use, marked in the list. */
+  selected?: string;
 }) {
   const [language, setLanguage] = React.useState("");
   const [gender, setGender] = React.useState<"" | VoiceGender>("");
@@ -120,6 +126,40 @@ export function VoiceGallery({
       setLoading(undefined);
     }
   }
+
+  const playButton = (voice: { id: string; name: string }) => (
+    <Button
+      variant="outline"
+      size="icon"
+      aria-label={`${playing === voice.id ? "Stop" : "Play a sample of"} ${voice.name}`}
+      onClick={() => void toggleSample(voice.id, voice.name)}
+    >
+      {loading === voice.id ? (
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+      ) : playing === voice.id ? (
+        <Square className="size-4" aria-hidden />
+      ) : (
+        <Play className="size-4" aria-hidden />
+      )}
+    </Button>
+  );
+  const starButton = (voice: { id: string; name: string }) => {
+    const starred = favourites.includes(voice.id);
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-pressed={starred}
+        aria-label={`${starred ? "Remove the star from" : "Star"} ${voice.name}`}
+        onClick={() => toggleFavourite(voice.id)}
+      >
+        <Star
+          className={`size-4 ${starred ? "fill-current" : ""}`}
+          aria-hidden
+        />
+      </Button>
+    );
+  };
 
   const voices = filterGallery(GALLERY_VOICES, {
     language: language || undefined,
@@ -206,28 +246,100 @@ export function VoiceGallery({
       <p className="text-muted-foreground text-xs" aria-live="polite">
         {voices.length} {voices.length === 1 ? "voice" : "voices"}
       </p>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {voices.map((voice) => {
-          const starred = favourites.includes(voice.id);
+      {grouped && (
+        <div className="grid gap-5">
+          {[...new Set(voices.map((voice) => voice.languageLabel))].map(
+            (label) => {
+              const group = voices.filter((v) => v.languageLabel === label);
+              return (
+                <section key={label} aria-label={label}>
+                  <h3 className="mb-1.5 text-sm font-semibold">
+                    {label}{" "}
+                    <span className="text-muted-foreground font-normal">
+                      · {group.length}
+                    </span>
+                  </h3>
+                  <table className="w-full text-sm">
+                    <thead className="text-muted-foreground text-left text-xs">
+                      <tr className="border-b">
+                        <th className="w-10 py-1.5 font-normal">
+                          <span className="sr-only">Sample</span>
+                        </th>
+                        <th className="py-1.5 font-normal">Voice</th>
+                        <th className="py-1.5 font-normal">Gender</th>
+                        <th className="hidden py-1.5 font-normal sm:table-cell">
+                          Tone
+                        </th>
+                        <th className="py-1.5 font-normal">
+                          <span className="sr-only">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.map((voice) => (
+                        <tr
+                          key={voice.id}
+                          aria-current={
+                            voice.id === selected ? "true" : undefined
+                          }
+                          className={`border-b last:border-0 ${voice.id === selected ? "bg-primary/5" : ""}`}
+                        >
+                          <td className="py-1.5">{playButton(voice)}</td>
+                          <td className="py-1.5">
+                            <span className="font-medium">{voice.name}</span>{" "}
+                            <span className="text-muted-foreground font-mono text-xs">
+                              {voice.id}
+                            </span>
+                            {voice.recommended && (
+                              <span className="text-muted-foreground ml-1 text-xs">
+                                · suggested
+                              </span>
+                            )}
+                            {voice.id === selected && (
+                              <span className="text-primary ml-1 text-xs">
+                                · in use
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-muted-foreground py-1.5 capitalize">
+                            {voice.gender}
+                          </td>
+                          <td className="text-muted-foreground hidden py-1.5 sm:table-cell">
+                            {voice.tone.join(", ")}
+                          </td>
+                          <td className="py-1.5 text-right whitespace-nowrap">
+                            {onPick && (
+                              <Button
+                                variant={
+                                  voice.id === selected ? "secondary" : "ghost"
+                                }
+                                size="sm"
+                                aria-label={`Use ${voice.name}`}
+                                onClick={() => onPick(voice.id)}
+                              >
+                                Use
+                              </Button>
+                            )}
+                            {starButton(voice)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              );
+            },
+          )}
+        </div>
+      )}
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" hidden={grouped}>
+        {(grouped ? [] : voices).map((voice) => {
           return (
             <li
               key={voice.id}
               className="flex items-center gap-2 rounded-lg border p-2"
             >
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={`${playing === voice.id ? "Stop" : "Play a sample of"} ${voice.name}`}
-                onClick={() => void toggleSample(voice.id, voice.name)}
-              >
-                {loading === voice.id ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : playing === voice.id ? (
-                  <Square className="size-4" aria-hidden />
-                ) : (
-                  <Play className="size-4" aria-hidden />
-                )}
-              </Button>
+              {playButton(voice)}
               <div className="min-w-0 flex-1 text-sm">
                 <p className="truncate font-medium">
                   {voice.name}
@@ -251,18 +363,7 @@ export function VoiceGallery({
                   Use
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-pressed={starred}
-                aria-label={`${starred ? "Remove the star from" : "Star"} ${voice.name}`}
-                onClick={() => toggleFavourite(voice.id)}
-              >
-                <Star
-                  className={`size-4 ${starred ? "fill-current" : ""}`}
-                  aria-hidden
-                />
-              </Button>
+              {starButton(voice)}
             </li>
           );
         })}

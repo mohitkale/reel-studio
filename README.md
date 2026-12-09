@@ -124,6 +124,14 @@ On **Create**, open **Examples** for looping previews and storyboards you can
 edit and export with the local engines. See [Getting started](docs/GETTING_STARTED.md#start-from-an-example).
 Regenerate these four screenshots with `npm run demo:assets -- --only screens`.
 
+## Series episodes
+
+A whole episode (voice, scenes, music, sound effects, thumbnail) renders from one
+JSON file. See [Series episodes](docs/SERIES.md), and the sample Glimpse episodes in
+[docs/series/episodes](docs/series/episodes/README.md). Stickman skits (a cast of
+stickmen, each with their own voice, poses, faces, props and sets) use the same
+file; see [Stickman skits](docs/SERIES.md#stickman-skits).
+
 ## Themes and scene types
 
 Choose Sunset for travel and photography, Forest for hiking and wellness,

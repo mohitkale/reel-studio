@@ -1,0 +1,1148 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "Stickman · Demo · Every pose, face and prop",
+    "markFrom": "s01"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1.04
+      },
+      "notes": "Site reliability engineer. Calm, dry, explains with analogies."
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "round",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1.02
+      },
+      "notes": "Junior developer. Eager, panics first, asks the questions the viewer has."
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "color": "#a78bff",
+      "style": "thick",
+      "voice": {
+        "voiceId": "bf_emma",
+        "speed": 1.0
+      },
+      "notes": "Product manager."
+    },
+    {
+      "id": "mo",
+      "name": "Mo",
+      "color": "#3ddc84",
+      "style": "chibi",
+      "voice": {
+        "voiceId": "am_adam",
+        "speed": 1.0
+      },
+      "notes": "Intern."
+    },
+    {
+      "id": "bit",
+      "name": "Bit",
+      "color": "#ff5c8a",
+      "style": "robot",
+      "voice": {
+        "voiceId": "af_bella",
+        "speed": 1.06
+      },
+      "notes": "The team's chatbot."
+    }
+  ],
+  "score": {
+    "bpm": 104,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "styles",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "ana",
+          "text": "Five kinds of stickman. I'm classic."
+        },
+        {
+          "who": "bob",
+          "text": "Round head, that's me."
+        },
+        {
+          "who": "kai",
+          "text": "Thick lines, like a marker."
+        },
+        {
+          "who": "mo",
+          "text": "Chibi. Big head, tiny legs."
+        },
+        {
+          "who": "bit",
+          "text": "And I am the robot."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "type": "pop"
+        },
+        {
+          "line": 4,
+          "type": "boing"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "stage"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "STYLES",
+            "x": 960,
+            "y": 210,
+            "anchor": "center"
+          },
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": 300,
+                "enter": {
+                  "at": 0.2,
+                  "from": "left"
+                }
+              },
+              {
+                "id": "bob",
+                "at": 630
+              },
+              {
+                "id": "kai",
+                "at": 960
+              },
+              {
+                "id": "mo",
+                "at": 1290
+              },
+              {
+                "id": "bit",
+                "at": 1620,
+                "enter": {
+                  "at": {
+                    "line": 4,
+                    "offset": -0.6
+                  },
+                  "from": "top"
+                }
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "classic"
+                },
+                "who": "ana",
+                "pose": "wave",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "ana",
+                "pose": "stand"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "point",
+                "target": [630, 400],
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bob",
+                "pose": "stand"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "marker"
+                },
+                "who": "kai",
+                "pose": "shrug",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 3
+                },
+                "who": "kai",
+                "pose": "cross"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "tiny"
+                },
+                "who": "mo",
+                "pose": "jump",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "robot"
+                },
+                "who": "bit",
+                "pose": "celebrate",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "robot"
+                },
+                "who": "mo",
+                "look": "bit"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "poses",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "mood": {
+        "level": 1
+      },
+      "data": {
+        "flow": false,
+        "gap": 0.25
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "Poses. Point. Wave. Shrug. Think."
+        },
+        {
+          "who": "bob",
+          "text": "Facepalm. Type. Jump. Celebrate."
+        },
+        {
+          "who": "bob",
+          "text": "Hold a coffee. Cross your arms. Panic."
+        },
+        {
+          "who": "bob",
+          "text": "Walk over there. Now run back. Sit."
+        },
+        {
+          "who": "ana",
+          "text": "And fall over. Ouch."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 2,
+          "word": "Panic",
+          "type": "alarm",
+          "dur": 1.2
+        },
+        {
+          "line": 4,
+          "word": "fall",
+          "type": "thud",
+          "offset": 0.4
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "POSES",
+            "x": 160,
+            "y": 120
+          },
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "plant",
+                "x": 150
+              },
+              {
+                "kind": "whiteboard",
+                "x": 1560,
+                "lines": ["poses:", "point wave shrug", "think facepalm"]
+              }
+            ],
+            "cast": [
+              {
+                "id": "ana",
+                "at": 760,
+                "facing": "right"
+              },
+              {
+                "id": "bob",
+                "at": 1180
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Point"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1560, 420],
+                "look": "right"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Wave"
+                },
+                "who": "ana",
+                "pose": "wave",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Shrug"
+                },
+                "who": "ana",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Think"
+                },
+                "who": "ana",
+                "pose": "think",
+                "expression": "neutral"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Facepalm"
+                },
+                "who": "ana",
+                "pose": "facepalm",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Type"
+                },
+                "who": "ana",
+                "pose": "type",
+                "hold": "laptop",
+                "expression": "neutral"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Jump"
+                },
+                "who": "ana",
+                "pose": "jump",
+                "hold": "none",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Celebrate"
+                },
+                "who": "ana",
+                "pose": "celebrate",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Hold"
+                },
+                "who": "ana",
+                "pose": "hold",
+                "hold": "coffee",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Cross"
+                },
+                "who": "ana",
+                "pose": "cross",
+                "hold": "none",
+                "expression": "angry"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Panic"
+                },
+                "who": "ana",
+                "pose": "panic",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "Walk"
+                },
+                "who": "ana",
+                "pose": "stand",
+                "move": 360,
+                "expression": "neutral",
+                "look": "auto"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "run"
+                },
+                "who": "ana",
+                "pose": "run",
+                "move": 760,
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "Sit"
+                },
+                "who": "ana",
+                "pose": "sit",
+                "expression": "sleepy"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "fall"
+                },
+                "who": "ana",
+                "pose": "fall",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "fall"
+                },
+                "who": "bob",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 4,
+                  "word": "Ouch"
+                },
+                "who": "ana",
+                "expression": "sad"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "faces",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.0,
+      "mood": {
+        "level": 0,
+        "progression": "warm"
+      },
+      "data": {
+        "flow": false,
+        "gap": 0.2
+      },
+      "lines": [
+        {
+          "who": "kai",
+          "text": "Faces. Neutral. Happy. Confused. Shocked. Smug."
+        },
+        {
+          "who": "kai",
+          "text": "Worried. Angry. Sad. Excited. And sleepy."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "coffee-shop"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "EXPRESSIONS",
+            "x": 160,
+            "y": 120
+          },
+          {
+            "type": "skit",
+            "scale": 1.7,
+            "floor": 1000,
+            "tags": false,
+            "props": [
+              {
+                "kind": "coffee",
+                "x": 1180,
+                "y": 640,
+                "scale": 1.4
+              }
+            ],
+            "cast": [
+              {
+                "id": "bob",
+                "at": 760,
+                "facing": "right"
+              },
+              {
+                "id": "mo",
+                "at": 1500,
+                "scale": 0.8
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Neutral"
+                },
+                "who": "bob",
+                "expression": "neutral",
+                "look": "viewer"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Happy"
+                },
+                "who": "bob",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Confused"
+                },
+                "who": "bob",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Shocked"
+                },
+                "who": "bob",
+                "expression": "shocked"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Smug"
+                },
+                "who": "bob",
+                "expression": "smug"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Worried"
+                },
+                "who": "bob",
+                "expression": "worried"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Angry"
+                },
+                "who": "bob",
+                "expression": "angry"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Sad"
+                },
+                "who": "bob",
+                "expression": "sad"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Excited"
+                },
+                "who": "bob",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "sleepy"
+                },
+                "who": "bob",
+                "expression": "sleepy"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Neutral"
+                },
+                "who": "mo",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Angry"
+                },
+                "who": "mo",
+                "expression": "worried"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "props",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.0,
+      "mood": {
+        "level": 2,
+        "progression": "dark"
+      },
+      "lines": [
+        {
+          "who": "bit",
+          "text": "Props. A server, a database, the cloud."
+        },
+        {
+          "who": "bob",
+          "text": "Why is the server smoking?"
+        },
+        {
+          "who": "bit",
+          "text": "Laptops, phones, padlocks and signs, with alarms, fire and sparks."
+        },
+        {
+          "who": "ana",
+          "text": "Unlock it. Okay, all green."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "word": "smoking",
+          "type": "alarm",
+          "dur": 2
+        },
+        {
+          "line": 2,
+          "word": "sparks",
+          "type": "error"
+        },
+        {
+          "line": 3,
+          "word": "green",
+          "type": "chime"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "server-room"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "PROPS",
+            "x": 160,
+            "y": 120
+          },
+          {
+            "type": "skit",
+            "props": [
+              {
+                "kind": "server",
+                "x": 260,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "smoking"
+                    },
+                    "type": "smoke",
+                    "until": {
+                      "line": 3,
+                      "word": "green"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "smoking"
+                    },
+                    "type": "alarm",
+                    "until": {
+                      "line": 3,
+                      "word": "green"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "green"
+                    },
+                    "type": "ok"
+                  }
+                ]
+              },
+              {
+                "kind": "database",
+                "x": 520,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 0,
+                      "word": "database"
+                    },
+                    "type": "glow",
+                    "until": {
+                      "line": 1
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "sparks"
+                    },
+                    "type": "sparks",
+                    "until": {
+                      "line": 3
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "cloud",
+                "x": 800,
+                "y": 380,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "fire"
+                    },
+                    "type": "alarm",
+                    "until": {
+                      "line": 3,
+                      "word": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "desk",
+                "x": 1500,
+                "front": true
+              },
+              {
+                "kind": "laptop",
+                "x": 1440,
+                "y": 660,
+                "text": "500",
+                "fx": [
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "alarms"
+                    },
+                    "type": "alarm",
+                    "until": {
+                      "line": 3,
+                      "word": "green"
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "green"
+                    },
+                    "type": "ok"
+                  }
+                ]
+              },
+              {
+                "kind": "padlock",
+                "x": 1640,
+                "y": 660,
+                "fx": [
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "Unlock"
+                    },
+                    "type": "open"
+                  },
+                  {
+                    "at": {
+                      "line": 2,
+                      "word": "fire"
+                    },
+                    "type": "fire",
+                    "until": {
+                      "line": 3,
+                      "word": "Unlock"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "sign",
+                "x": 1820,
+                "text": "DOWN",
+                "fx": [
+                  {
+                    "at": {
+                      "line": 3,
+                      "word": "green"
+                    },
+                    "type": "off"
+                  }
+                ]
+              }
+            ],
+            "cast": [
+              {
+                "id": "bit",
+                "at": 980
+              },
+              {
+                "id": "bob",
+                "at": 1180,
+                "hold": "phone"
+              },
+              {
+                "id": "ana",
+                "at": 1520,
+                "pose": "type",
+                "enter": {
+                  "at": {
+                    "line": 3,
+                    "offset": -1.4
+                  },
+                  "from": "right"
+                }
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "server"
+                },
+                "who": "bit",
+                "pose": "point",
+                "target": [260, 600]
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "database"
+                },
+                "who": "bit",
+                "pose": "point",
+                "target": [520, 700]
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "cloud"
+                },
+                "who": "bit",
+                "pose": "point",
+                "target": [800, 320]
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "expression": "worried",
+                "pose": "hold",
+                "say": "!!!",
+                "dur": 1.6
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bit",
+                "pose": "stand",
+                "hold": {
+                  "kind": "sign",
+                  "text": "SPARKS"
+                }
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "Unlock"
+                },
+                "who": "ana",
+                "pose": "sit"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "green"
+                },
+                "who": "bob",
+                "pose": "celebrate",
+                "expression": "excited"
+              },
+              {
+                "at": {
+                  "line": 3,
+                  "word": "green"
+                },
+                "who": "bit",
+                "hold": "none",
+                "expression": "happy"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "freeze",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "mood": {
+        "level": 1
+      },
+      "lines": [
+        {
+          "who": "mo",
+          "text": "Why does the page take so long?"
+        },
+        {
+          "who": "ana",
+          "text": "Latency. Every request crosses the city and back."
+        },
+        {
+          "who": "mo",
+          "text": "So put the server closer. Got it, bye!"
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "word": "Latency",
+          "type": "scratch"
+        },
+        {
+          "line": 2,
+          "word": "bye",
+          "type": "whoosh"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "street"
+        },
+        "elements": [
+          {
+            "type": "diagram",
+            "in": {
+              "line": 1,
+              "word": "crosses"
+            },
+            "nodes": [
+              {
+                "id": "you",
+                "text": "YOU",
+                "x": 1240,
+                "y": 300,
+                "w": 180,
+                "h": 80
+              },
+              {
+                "id": "srv",
+                "text": "SERVER",
+                "x": 1640,
+                "y": 300,
+                "w": 220,
+                "h": 80
+              }
+            ],
+            "links": [
+              {
+                "from": "you",
+                "to": "srv",
+                "packets": [
+                  {
+                    "at": {
+                      "line": 1,
+                      "word": "crosses",
+                      "offset": 0.3
+                    }
+                  },
+                  {
+                    "at": {
+                      "line": 2
+                    },
+                    "back": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "mo",
+                "at": "left",
+                "enter": {
+                  "at": 0.1,
+                  "from": "left"
+                },
+                "exit": {
+                  "at": {
+                    "line": 2,
+                    "word": "bye"
+                  },
+                  "to": "left",
+                  "run": true
+                }
+              },
+              {
+                "id": "ana",
+                "at": "center-right",
+                "hold": "coffee"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "long"
+                },
+                "who": "mo",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "crosses"
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [1440, 300]
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "mo",
+                "pose": "think",
+                "expression": "happy"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Got"
+                },
+                "who": "mo",
+                "pose": "wave",
+                "say": "Got it!",
+                "dur": 1.4
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "word": "bye"
+                },
+                "who": "ana",
+                "expression": "smug",
+                "pose": "stand"
+              }
+            ],
+            "labels": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "Latency"
+                },
+                "until": {
+                  "line": 1,
+                  "word": "Every"
+                },
+                "term": "LATENCY",
+                "text": "The time a request takes to get there and back.",
+                "x": 580,
+                "y": 110
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

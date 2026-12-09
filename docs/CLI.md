@@ -38,3 +38,22 @@ when something required is missing.
 `npm run cli:verify` runs a shell test of every exit code. Not built yet: starting the engine
 for you when it is not running (the self-starting MCP server issue) and the published
 `npx` entry.
+
+## Series episodes
+
+A series episode JSON (see [Series episodes](SERIES.md)) renders without the app running:
+
+```bash
+npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4 --quality draft
+npm run series:render -- examples/series/glimpse-s1e03.json -o out/ep03-check.mp4 --quality check
+npm run series:render -- examples/series/glimpse-s1e02.json --project out/ep02 --build-only
+npm run series:text-check -- out/ep02
+npm run series:fix -- examples/series/glimpse-s1e03.json   # add --apply to write the fixes
+npm run series:fix -- examples/series/glimpse-s1e03.json --review --frames out/review   # also empty or still frames, text over captions
+npm run series:check -- examples/series/glimpse-s1e03.json
+npm run series:visual -- --only glimpse-elements-demo   # demo frames against tests/visual/series; --update after a meant change
+```
+
+`--build-only` voices the narration and writes the scenes, without making a video. Besides the
+MP4, a render writes `<name>.thumbnail.jpg` (when the episode opens on a thumbnail card) and
+`<name>.sheet.jpg`, one frame per scene.

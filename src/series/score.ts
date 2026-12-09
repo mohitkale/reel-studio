@@ -1,0 +1,459 @@
+/**
+ * Score a series episode from its JSON: the series synth (vendored unchanged)
+ * plays a bed that follows each scene's mood, the story moments the episode
+ * asks for, the series sting and end card, and the scenes' sound effects. The
+ * mix puts the voice on top and ducks only the music under it, as the series
+ * does. Everything is synthesised, deterministic and local.
+ */
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+import type { SeriesEpisode, SeriesTimeline } from "./schema";
+
+type Progression = Array<[number, number[]]>;
+
+/** The parts of the series synth (kit/tools/audio.mjs) the scorer uses. */
+interface SeriesSynth {
+  PROG: Record<"Am" | "dark" | "warm", Progression>;
+  music(fn: () => void): void;
+  sfx(fn: () => void): void;
+  pads(
+    bpm: number,
+    t0: number,
+    t1: number,
+    gain: number,
+    prog: Progression,
+  ): void;
+  groove(
+    bpm: number,
+    t0: number,
+    t1: number,
+    level: number,
+    prog: Progression,
+    gain: number,
+  ): void;
+  drone(
+    t0: number,
+    t1: number,
+    midi: number,
+    gain: number,
+    attack: number,
+    release: number,
+  ): void;
+  riser(t0: number, t1: number, gain: number, m0: number, m1: number): void;
+  motif(t: number, style: string, gain: number): void;
+  braam(t: number, midis: number[], length: number, gain: number): void;
+  stab(t: number, midis: number[], length: number, gain: number): void;
+  shutter(t: number, gain: number): void;
+  pad(
+    t0: number,
+    t1: number,
+    midis: number[],
+    gain: number,
+    attack: number,
+    release: number,
+    cut: number,
+  ): void;
+  impact(t: number, gain: number): void;
+  whoosh(tEnd: number, length: number, gain: number, rise?: boolean): void;
+  pluck(t: number, midi: number, gain: number, pan: number, len: number): void;
+  tom(t: number, gain: number, f0: number): void;
+  kick(t: number, gain: number, len: number): void;
+  alarm(t0: number, t1: number, gain: number): void;
+  errBeep(t: number, gain: number): void;
+  cue(t: number, type: string, gain: number, dur: number): void;
+  finish(dir: string, fadeFrom: number): void;
+}
+
+const SYNTH = path.resolve("src/series/glimpse/kit/tools/audio.mjs");
+
+/** How strongly a cue type claims its moment when cues compete. */
+const RANK: Record<string, number> = {
+  impact: 5,
+  stamp: 5,
+  cash: 4,
+  flip: 4,
+  bell: 3,
+  chime: 3,
+  whoosh: 2,
+  "swoosh-down": 2,
+  notif: 2,
+  type: 1,
+  pop: 0,
+  thud: 4,
+  scratch: 4,
+  alarm: 3,
+  error: 3,
+  boing: 2,
+  slip: 2,
+};
+
+/**
+ * Comic effects for skits, built from the synth's own instruments (the vendored
+ * synth stays unchanged): a springy boing, a body thud, a record scratch for a
+ * freeze frame, a falling slide whistle, an alarm and an error beep.
+ */
+function comicCue(
+  A: SeriesSynth,
+  t: number,
+  type: string,
+  g: number,
+  d: number,
+): boolean {
+  switch (type) {
+    case "boing":
+      A.pluck(t, 43, 0.9 * g, 0, 0.7);
+      A.pluck(t + 0.02, 55, 0.5 * g, 0, 0.5);
+      A.tom(t, 0.35 * g, 160);
+      return true;
+    case "thud":
+      A.kick(t, 0.8 * g, 0.4);
+      A.tom(t + 0.01, 0.6 * g, 70);
+      return true;
+    case "scratch":
+      A.whoosh(t + 0.1, 0.1, 0.9 * g, true);
+      A.whoosh(t + 0.22, 0.12, 0.9 * g, false);
+      A.whoosh(t + 0.3, 0.08, 0.7 * g, true);
+      return true;
+    case "slip":
+      A.riser(t, t + 0.5, 2.2 * g, 86, 62);
+      return true;
+    case "alarm":
+      A.alarm(t, t + Math.max(0.6, Math.min(4, d)), 0.8 * g);
+      return true;
+    case "error":
+      A.errBeep(t, 1.2 * g);
+      return true;
+    default:
+      return false;
+  }
+}
+/** Cues closer than this to a stronger one are dropped, so each one lands. */
+const MIN_CUE_GAP = 2.4;
+/** When the sting's title slams in, seconds from the start of the sting. */
+const STING_SLAM = 1.4;
+
+export interface ScoredCue {
+  t: number;
+  type: string;
+  gain: number;
+  dur: number;
+}
+
+/** The episode's sound-effect cues on the episode clock, strongest kept. */
+export function episodeCues(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+): ScoredCue[] {
+  const all: ScoredCue[] = [];
+  episode.scenes.forEach((scene, i) => {
+    const sc = timeline.scenes[i]!;
+    for (const cue of scene.sfx) {
+      let local: number;
+      let type: string;
+      let gain: number;
+      let dur: number;
+      if (Array.isArray(cue)) {
+        [local, type] = cue;
+        gain = cue[2] ?? 1;
+        dur = cue[3] ?? 0.5;
+      } else {
+        const line = sc.lines[cue.line];
+        if (!line) continue;
+        let at = line.start;
+        if (cue.word) {
+          const index = line.text.indexOf(cue.word);
+          at +=
+            (Math.max(0, index) / line.text.length) * (line.end - line.start);
+        }
+        local = at - sc.start + cue.offset;
+        ({ type, gain, dur } = cue);
+      }
+      if (local < 0 || local > sc.dur) continue;
+      all.push({ t: sc.start + local, type, gain, dur });
+    }
+  });
+  const strong = all
+    .filter((c) => !(c.type === "pop" && c.gain < 0.6))
+    .sort(
+      (a, b) => (RANK[b.type] ?? 0) - (RANK[a.type] ?? 0) || b.gain - a.gain,
+    );
+  const kept: ScoredCue[] = [];
+  for (const c of strong)
+    if (kept.every((k) => Math.abs(k.t - c.t) >= MIN_CUE_GAP)) kept.push(c);
+  return kept.sort((a, b) => a.t - b.t);
+}
+
+type Moment = SeriesEpisode["score"]["moments"][number];
+
+/** Where a score moment starts and (when it names one) ends, on the episode clock. */
+function momentSpan(
+  m: Moment,
+  timeline: SeriesTimeline,
+): { t: number; until?: number; sceneEnd: number } {
+  const sc = timeline.scenes.find((s) => s.id === m.scene)!;
+  const sceneEnd = sc.start + sc.dur;
+  const t =
+    m.line !== undefined && sc.lines[m.line]
+      ? sc.lines[m.line]!.start + m.offset
+      : (m.from === "end" ? sceneEnd : sc.start) + m.offset;
+  const until =
+    m.toLine !== undefined && sc.lines[m.toLine]
+      ? sc.lines[m.toLine]!.start + m.toOffset
+      : undefined;
+  return { t, until, sceneEnd };
+}
+
+/** The music's silent windows [from, to] in seconds: the episode's "mute" moments. */
+export function musicMutes(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+): Array<[number, number]> {
+  return episode.score.moments
+    .filter((m) => m.type === "mute")
+    .map((m): [number, number] => {
+      const { t, until, sceneEnd } = momentSpan(m, timeline);
+      return [Math.max(0, t), until ?? (m.length ? t + m.length : sceneEnd)];
+    })
+    .filter(([a, b]) => b > a);
+}
+
+/** Seconds the music fades out over just before a mute, so it stops without a click. */
+const MUTE_FADE = 0.03;
+
+/**
+ * Silence windows of a 16-bit PCM WAV in place (the music bed after the synth has mixed and
+ * normalised it), so everything outside the windows is left exactly as it was.
+ */
+export function silenceWav(file: string, windows: Array<[number, number]>) {
+  if (!windows.length) return;
+  const buf = readFileSync(file);
+  const channels = buf.readUInt16LE(22);
+  const rate = buf.readUInt32LE(24);
+  const data = 44;
+  const frames = Math.floor((buf.length - data) / (2 * channels));
+  for (const [t0, t1] of windows) {
+    const f0 = Math.max(0, Math.round((t0 - MUTE_FADE) * rate));
+    const s0 = Math.round(t0 * rate);
+    const s1 = Math.min(frames, Math.round(t1 * rate));
+    for (let n = f0; n < s1; n++) {
+      const k = n < s0 ? (s0 - n) / Math.max(1, s0 - f0) : 0;
+      for (let ch = 0; ch < channels; ch++) {
+        const at = data + (n * channels + ch) * 2;
+        buf.writeInt16LE(Math.round(buf.readInt16LE(at) * k), at);
+      }
+    }
+  }
+  writeFileSync(file, buf);
+}
+
+/** Write music.wav and sfx.wav for the episode into `dir`. */
+export async function scoreEpisode(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+  dir: string,
+): Promise<{ cues: number; kept: number }> {
+  mkdirSync(dir, { recursive: true });
+  // a runtime import the bundler leaves alone, so the studio server can score too
+  const { score } = (await import(
+    /* webpackIgnore: true */ pathToFileURL(SYNTH).href
+  )) as {
+    score: (seconds: number) => SeriesSynth;
+  };
+  const A = score(timeline.total);
+  const { bpm, moments } = episode.score;
+  const scene = (id: string) => timeline.scenes.find((s) => s.id === id)!;
+  const end = (id: string) => scene(id).start + scene(id).dur;
+
+  A.music(() => {
+    episode.scenes.forEach((s, i) => {
+      const sc = timeline.scenes[i]!;
+      if (s.format === "sting") {
+        const slam = sc.start + STING_SLAM;
+        A.shutter(sc.start + 0.02, 1);
+        A.braam(slam, [33, 45], 2.6, 0.9);
+        A.stab(slam, [33, 45, 52, 57, 64], 2.4, 0.8);
+        A.motif(slam + 0.35, "big", 0.85);
+      }
+      if (s.format === "end") {
+        A.motif(sc.start + 0.5, "box", 0.7);
+        A.pad(
+          sc.start,
+          timeline.total,
+          [41, 48, 57, 60, 64],
+          0.8,
+          0.6,
+          1.0,
+          0.016,
+        );
+      }
+      if (s.mood) {
+        const prog = A.PROG[s.mood.progression];
+        const a = sc.start;
+        const b = sc.start + sc.dur - 0.05;
+        A.pads(bpm, a, b, s.mood.pad, prog);
+        if (s.mood.level) A.groove(bpm, a + 0.1, b, s.mood.level, prog, 0.85);
+      }
+    });
+    for (const m of moments) {
+      // a mute is applied to the finished music below
+      if (m.type === "mute") continue;
+      const { t, until } = momentSpan(m, timeline);
+      if (m.type === "drone")
+        A.drone(
+          t,
+          until ?? (m.length ? t + m.length : end(m.scene)),
+          m.notes?.[0] ?? 33,
+          m.gain,
+          m.attack ?? 1.5,
+          m.release ?? 0.6,
+        );
+      else if (m.type === "groove") {
+        const s = episode.scenes.find((x) => x.id === m.scene);
+        A.groove(
+          bpm,
+          t,
+          until ?? (m.length ? t + m.length : end(m.scene) - 0.05),
+          m.level ?? 3,
+          A.PROG[s?.mood?.progression ?? "Am"],
+          m.gain,
+        );
+      } else if (m.type === "riser") {
+        const length = m.length ?? 3;
+        // A riser named from the end of its scene builds up to that point.
+        const [t0, t1] =
+          until !== undefined
+            ? [t, until]
+            : m.from === "end" && m.line === undefined
+              ? [t - length, t]
+              : [t, t + length];
+        A.riser(t0, t1, m.gain, m.notes?.[0] ?? 50, m.notes?.[1] ?? 76);
+      } else if (m.type === "motif") A.motif(t, m.style ?? "box", m.gain);
+      else A.braam(t, m.notes ?? [33, 45], m.length ?? 2.4, m.gain);
+    }
+  });
+
+  const cues = episodeCues(episode, timeline);
+  A.sfx(() => {
+    for (const c of cues)
+      if (!comicCue(A, c.t, c.type, c.gain * 0.9, c.dur))
+        A.cue(c.t, c.type, c.gain * 0.9, c.dur);
+    episode.scenes.forEach((s, i) => {
+      if (s.format === "thumb") {
+        // The thumbnail card punches out into the next scene on a whoosh.
+        const sc = timeline.scenes[i]!;
+        A.whoosh(sc.start + sc.dur, Math.min(0.5, sc.dur * 0.4), 0.8);
+        return;
+      }
+      if (s.format !== "sting") return;
+      const slam = timeline.scenes[i]!.start + STING_SLAM;
+      A.impact(slam, 0.9);
+      A.whoosh(slam - 0.02, 0.35, 0.8);
+    });
+  });
+
+  const log = console.log;
+  console.log = () => {};
+  try {
+    A.finish(dir, timeline.total - 1.5);
+  } finally {
+    console.log = log;
+  }
+  silenceWav(path.join(dir, "music.wav"), musicMutes(episode, timeline));
+  return {
+    cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
+    kept: cues.length,
+  };
+}
+
+/**
+ * The series mix: voice on top, music ducked under the voice only, sound
+ * effects steady, then limited and loudness-normalised (-16 LUFS, -1.5 dBTP).
+ */
+export function mixEpisode(input: {
+  voice: string;
+  music: string;
+  sfx: string;
+  out: string;
+  total: number;
+  musicVolume: number;
+  sfxVolume: number;
+  /** The brand's stings (M9.3): the intro plays from the start, the outro ends with the episode. */
+  stings?: { intro?: string; outro?: string };
+}): void {
+  const total = (input.total + 0.05).toFixed(3);
+  const stings = [input.stings?.intro, input.stings?.outro];
+  const extra: string[] = [];
+  const graphExtra: string[] = [];
+  const labels: string[] = [];
+  stings.forEach((file, i) => {
+    if (!file) return;
+    const k = 3 + extra.length / 2;
+    const at = i === 0 ? 0 : Math.max(0, input.total - probeSeconds(file));
+    const delay = Math.round(at * 1000);
+    labels.push(`[st${k}]`);
+    extra.push("-i", file);
+    graphExtra.push(
+      `[${k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${delay}|${delay}[st${k}]`,
+    );
+  });
+  const graph = [
+    "[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.7,apad[vo]",
+    "[vo]asplit=2[vo1][vo2]",
+    `[1:a]volume=${input.musicVolume}[mus]`,
+    "[mus][vo1]sidechaincompress=threshold=0.025:ratio=6:attack=30:release=420:makeup=1[duck]",
+    `[2:a]volume=${input.sfxVolume}[fx]`,
+    ...graphExtra,
+    `[duck][fx][vo2]${labels.join("")}amix=inputs=${3 + labels.length}:normalize=0,alimiter=limit=0.89,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:${total}[out]`,
+  ].join(";");
+  execFileSync(
+    "ffmpeg",
+    [
+      "-v",
+      "error",
+      "-y",
+      "-i",
+      input.voice,
+      "-i",
+      input.music,
+      "-i",
+      input.sfx,
+      ...extra,
+      "-filter_complex",
+      graph,
+      "-map",
+      "[out]",
+      "-ar",
+      "44100",
+      "-ac",
+      "2",
+      input.out,
+    ],
+    { stdio: "inherit" },
+  );
+}
+
+/** A file's length in seconds (0 when ffprobe cannot read it). */
+function probeSeconds(file: string): number {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      [
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "csv=p=0",
+        file,
+      ],
+      { encoding: "utf8" },
+    );
+    const s = Number(out.trim());
+    return Number.isFinite(s) && s > 0 ? s : 0;
+  } catch {
+    return 0;
+  }
+}

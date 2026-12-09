@@ -5,6 +5,10 @@ import {
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { apiGet } from "./client.js";
+import {
+  registerSeriesPrompts,
+  registerSeriesResources,
+} from "./series-tools.js";
 
 /**
  * Read-only resources that teach an agent how to author valid scenes, mirroring
@@ -202,6 +206,8 @@ const PODCAST_SCHEMA = {
 export function registerResources(server: McpServer): void {
   registerStoryboardResources(server);
   registerStoryboardPrompts(server);
+  registerSeriesResources(server);
+  registerSeriesPrompts(server);
   server.registerResource(
     "authoring-rules",
     "reel://authoring/rules",

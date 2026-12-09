@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · Iceberg",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.02 },
+  "score": { "bpm": 84, "moments": [] },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "web-iceberg",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 1.2,
+      "lines": [
+        { "text": "At the surface, you type an address and a page appears." },
+        {
+          "text": "Just under the water, a name server turns that name into a number."
+        },
+        {
+          "text": "Deeper, your phone and the server shake hands and agree on a secret key."
+        },
+        {
+          "text": "Further down, load balancers and caches decide which machine answers."
+        },
+        {
+          "text": "And at the bottom, light runs through cables on the ocean floor."
+        }
+      ],
+      "compose": {
+        "set": { "type": "night", "tint": "blue" },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "iceberg",
+            "title": "The iceberg of loading a page",
+            "tiers": [
+              {
+                "name": "The page appears",
+                "depth": "SURFACE",
+                "items": ["Address bar", "Tabs", "Links"]
+              },
+              {
+                "name": "DNS",
+                "depth": "-10 M",
+                "items": ["Name to number", "Resolvers"]
+              },
+              {
+                "name": "TCP and TLS",
+                "depth": "-200 M",
+                "items": ["Handshake", "Secret key"]
+              },
+              {
+                "name": "Load balancers",
+                "depth": "-1,000 M",
+                "items": ["Caches", "Data centres"]
+              },
+              {
+                "name": "Undersea cables",
+                "depth": "THE ABYSS",
+                "items": ["Light in glass", "Ocean floor"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

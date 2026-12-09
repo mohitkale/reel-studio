@@ -1,0 +1,6892 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S1 · E08 · The 30% Question",
+    "markFrom": "s02",
+    "markTo": "s16",
+    "noCaps": ["s18"],
+    "hud": [
+      {
+        "label": "DAY",
+        "keys": [
+          ["s02", 128],
+          ["s03", 129],
+          ["s05", 131],
+          ["s07", 133],
+          ["s09", 135],
+          ["s12", 138],
+          ["s14", 140]
+        ]
+      },
+      {
+        "label": "SUBSCRIBERS",
+        "keys": [
+          ["s02", 0],
+          ["s03", 1],
+          ["s05", 140],
+          ["s08", 620],
+          ["s11", 1480],
+          ["s14", 3200]
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "braam",
+        "scene": "s03",
+        "line": 2,
+        "offset": 0.2,
+        "notes": [33, 45],
+        "length": 2,
+        "gain": 0.6
+      },
+      {
+        "type": "motif",
+        "scene": "s05",
+        "line": 3,
+        "offset": 1.5,
+        "style": "box",
+        "gain": 0.6
+      },
+      {
+        "type": "drone",
+        "scene": "s14",
+        "gain": 0.9,
+        "notes": [33, 45],
+        "attack": 2,
+        "release": 1
+      },
+      {
+        "type": "groove",
+        "scene": "s14",
+        "line": 1,
+        "toLine": 2,
+        "level": 2,
+        "gain": 0.45
+      },
+      {
+        "type": "riser",
+        "scene": "s14",
+        "line": 2,
+        "offset": -2,
+        "length": 2,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s14",
+        "line": 2,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s14",
+        "line": 2,
+        "offset": 0.4,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s15",
+        "offset": 0.3,
+        "style": "box",
+        "gain": 0.6
+      },
+      {
+        "type": "drone",
+        "scene": "s17",
+        "line": 1,
+        "toLine": 3,
+        "toOffset": 3,
+        "gain": 1,
+        "notes": [31],
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "type": "riser",
+        "scene": "s17",
+        "line": 2,
+        "offset": -0.2,
+        "toLine": 3,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s17",
+        "line": 3,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s17",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "lines": ["$9.99 IN", "$7 OUT", "WHO TOOK 30%?"],
+        "highlight": ["30%?"],
+        "kicker": "GLIMPSE · S1 E08",
+        "badge": "SEASON FINALE",
+        "expression": "shock",
+        "icon": "money",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": {
+        "kicker": "S1 · E08",
+        "sub": "THE 30% QUESTION"
+      },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. We survived app review, launched in both stores, and watched the installs climb past midnight."
+        },
+        {
+          "text": "And I asked you. Force everyone to update, or support old versions for months?"
+        },
+        {
+          "text": "Most apps support old versions for a long time, and only force an update when something truly critical, like security, depends on it."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "sfx": [
+        [2.62, "stamp", 0.7],
+        [5.25, "pop", 0.45],
+        [8.3, "impact", 0.6],
+        [10, "pop", 0.42],
+        [12.87, "stamp", 0.85],
+        [15.55, "pop", 0.45],
+        [18.95, "bell", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -200,
+              "y": 80,
+              "w": 900,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1200,
+              "y": 420,
+              "w": 900,
+              "h": 640,
+              "color": "cyan",
+              "opacity": 0.1
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · EP 07",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "dot": true,
+            "x": 80,
+            "y": 126,
+            "in": 0.3,
+            "enter": "left"
+          },
+          {
+            "type": "text",
+            "text": "We went live",
+            "font": "serif",
+            "size": 56,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 196,
+            "in": {
+              "line": 0,
+              "word": "We survived",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "cards",
+            "x": 300,
+            "y": 300,
+            "rotate": -3,
+            "w": 380,
+            "h": 392,
+            "titleColor": "#ff9f43",
+            "items": [
+              {
+                "title": "APP REVIEW",
+                "kicker": "01",
+                "note": "we survived it",
+                "color": "#ff9f43",
+                "at": {
+                  "line": 0,
+                  "word": "app review",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shield",
+            "color": "#ff9f43",
+            "size": 46,
+            "x": 398,
+            "y": 462,
+            "rotate": -3,
+            "in": {
+              "line": 0,
+              "word": "app review",
+              "offset": -0.05
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 770,
+            "y": 300,
+            "rotate": 2.5,
+            "w": 380,
+            "h": 392,
+            "titleColor": "cyan",
+            "items": [
+              {
+                "title": "BOTH STORES",
+                "kicker": "02",
+                "note": "iPhone and Android",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "both stores",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": 0.01
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "store",
+            "color": "cyan",
+            "size": 46,
+            "x": 868,
+            "y": 462,
+            "rotate": 2.5,
+            "in": {
+              "line": 0,
+              "word": "both stores",
+              "offset": -0.05
+            },
+            "out": {
+              "line": 1,
+              "offset": 0.01
+            },
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 1240,
+            "y": 300,
+            "rotate": -2,
+            "w": 380,
+            "h": 392,
+            "titleColor": "money",
+            "items": [
+              {
+                "title": "PAST MIDNIGHT",
+                "kicker": "03",
+                "note": "installs still climbing",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "installs climb",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": 0.07
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "clock",
+            "color": "money",
+            "size": 46,
+            "x": 1338,
+            "y": 462,
+            "rotate": -2,
+            "in": {
+              "line": 0,
+              "word": "installs climb",
+              "offset": -0.05
+            },
+            "out": {
+              "line": 1,
+              "offset": 0.07
+            },
+            "overlay": true
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "y": 150,
+            "in": {
+              "line": 1,
+              "word": "asked",
+              "offset": -0.1
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "cards",
+            "x": 300,
+            "y": 300,
+            "w": 580,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "items": [
+              {
+                "title": "FORCE THE UPDATE",
+                "sub": "everyone, right now",
+                "letter": "A",
+                "color": "#d9480f",
+                "at": {
+                  "line": 1,
+                  "word": "Force",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.45,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 20,
+            "x": 352,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Force",
+              "offset": 0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.4,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 20,
+            "x": 472,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Force",
+              "offset": 0.4
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.4,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "alarm",
+            "size": 20,
+            "x": 592,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Force",
+              "offset": 0.5
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.4,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "money",
+            "size": 20,
+            "x": 712,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Force",
+              "offset": 0.6000000000000001
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.4,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "OLD VERSIONS LOCKED OUT",
+            "font": "mono",
+            "size": 22,
+            "color": "alarm",
+            "x": 300,
+            "y": 590,
+            "w": 580,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "Force",
+              "offset": 0.8
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Most apps",
+                  "offset": -0.1
+                },
+                "opacity": 0.4,
+                "dur": 0.4
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1040,
+            "y": 300,
+            "w": 580,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "items": [
+              {
+                "title": "SUPPORT OLD VERSIONS",
+                "sub": "for months",
+                "letter": "B",
+                "color": "#0f9d6b",
+                "at": {
+                  "line": 1,
+                  "word": "support old",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "pulse": {
+              "line": 2,
+              "word": "Most apps",
+              "offset": 0.2
+            },
+            "pulseColor": "#3ddc97"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "money",
+            "size": 20,
+            "x": 1092,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "support old",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "money",
+            "size": 20,
+            "x": 1212,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "support old",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "money",
+            "size": 20,
+            "x": 1332,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "support old",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "money",
+            "size": 20,
+            "x": 1452,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "support old",
+              "offset": 0.6000000000000001
+            }
+          },
+          {
+            "type": "text",
+            "text": "EVERY VERSION STILL WORKS",
+            "font": "mono",
+            "size": 22,
+            "color": "money",
+            "x": 1040,
+            "y": 590,
+            "w": 580,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "support old",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 440,
+            "in": {
+              "line": 1,
+              "word": "support old"
+            }
+          },
+          {
+            "type": "slam",
+            "text": "✓ MOST APPS CHOOSE B",
+            "size": 52,
+            "w": 700,
+            "color": "money",
+            "rotate": -3,
+            "x": 980,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "Most apps",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "Force only when it's critical, like security",
+            "icon": "shield",
+            "style": "pill",
+            "color": "gold",
+            "size": 26,
+            "anchor": "center",
+            "x": 590,
+            "y": 724,
+            "in": {
+              "line": 2,
+              "word": "critical",
+              "offset": -0.3
+            },
+            "enter": "rise",
+            "pulse": {
+              "line": 2,
+              "word": "security"
+            },
+            "pulseColor": "#ffc857"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 802
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "But last time, something strange happened. Our first subscriber paid nine dollars ninety nine."
+        },
+        {
+          "text": "And only about seven dollars reached our bank. Three dollars simply vanished."
+        },
+        {
+          "text": "So today, we follow the money. Where did it go?"
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "sfx": [
+        [4.42, "bell", 0.75],
+        [6.3, "whoosh", 0.4],
+        [7.9, "cash", 0.55],
+        [11.7, "impact", 0.6]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -200,
+              "y": -100,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.08
+            }
+          ],
+          "grid": true,
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "text",
+            "text": "last time…",
+            "font": "serif",
+            "size": 84,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 380,
+            "in": 0.2,
+            "out": {
+              "line": 0,
+              "word": "Our first",
+              "offset": -0.3
+            },
+            "enter": "fade"
+          },
+          {
+            "type": "badge",
+            "text": "REWIND · EP 07 CLIFFHANGER",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "anchor": "center",
+            "x": 960,
+            "y": 520,
+            "in": 0.6,
+            "out": {
+              "line": 0,
+              "word": "Our first",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "notification",
+            "app": "App Store",
+            "title": "New subscriber · Glimpse Plus",
+            "body": "$9.99 a month · your very first!",
+            "when": "now",
+            "icon": "store",
+            "x": 560,
+            "y": 200,
+            "in": {
+              "line": 0,
+              "word": "subscriber",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "stat",
+            "value": 9.99,
+            "from": 0,
+            "decimals": 2,
+            "prefix": "$",
+            "label": "OUR FIRST SUBSCRIBER PAID",
+            "labelColor": "#9fd8bb",
+            "size": 220,
+            "color": "gold",
+            "align": "center",
+            "anchor": "center",
+            "x": 960,
+            "y": 420,
+            "countDur": 1.4,
+            "in": {
+              "line": 0,
+              "word": "nine dollars",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "bars",
+            "x": 200,
+            "y": 250,
+            "w": 560,
+            "h": 520,
+            "barWidth": 200,
+            "showValues": false,
+            "max": 10,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "label": "$9.99 PAID",
+                "value": 9.99,
+                "segments": [
+                  {
+                    "value": 7,
+                    "color": "money"
+                  },
+                  {
+                    "value": 2.99,
+                    "color": "alarm"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "≈ $7 REACHED OUR BANK",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 640,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "seven dollars",
+              "offset": 0.1
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "text": "$3 VANISHED",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 640,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "vanished",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 1,
+              "word": "vanished",
+              "offset": 0.3
+            },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "text",
+            "text": "?",
+            "font": "display",
+            "size": 160,
+            "color": "alarm",
+            "x": 960,
+            "y": 240,
+            "w": 120,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "vanished"
+            },
+            "enter": "pop",
+            "float": 8,
+            "overlay": true
+          },
+          {
+            "type": "receipt",
+            "x": 1160,
+            "y": 240,
+            "w": 560,
+            "kicker": "BANK STATEMENT · GLIMPSE LABS",
+            "title": "PAYOUT",
+            "items": [
+              {
+                "label": "Subscriber paid",
+                "value": "$9.99"
+              },
+              {
+                "label": "Reached our bank",
+                "value": "≈ $7.00"
+              }
+            ],
+            "total": {
+              "label": "Missing",
+              "value": "≈ $3.00",
+              "color": "alarm"
+            },
+            "printDur": 2.4,
+            "in": {
+              "line": 1,
+              "word": "reached",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "title",
+            "text": "FOLLOW THE MONEY",
+            "highlight": ["MONEY"],
+            "accent": "gradient",
+            "size": 110,
+            "x": 0,
+            "y": 120,
+            "in": {
+              "line": 2,
+              "word": "follow the money",
+              "offset": -0.2
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "where did it go?",
+            "font": "serif",
+            "size": 44,
+            "color": "gold",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 840,
+            "in": {
+              "line": 2,
+              "word": "Where did",
+              "offset": -0.1
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 803
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "fee",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "When you sell something digital inside an iPhone or Android app, the payment goes through Apple or Google."
+        },
+        {
+          "text": "And they keep a commission. The standard rate is thirty percent."
+        },
+        {
+          "text": "It's like opening a shop inside a busy shopping mall. You get the crowds, the security, and the checkout desk. But the landlord takes a cut of every sale."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [0.5, "whoosh", 0.4],
+        [4.45, "pop", 0.5],
+        [5.68, "flip", 0.45],
+        [7.95, "stamp", 0.75],
+        [9.65, "impact", 0.6],
+        [11.3, "whoosh", 0.4],
+        [15.36, "pop", 0.45],
+        [18.7, "cash", 0.7]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -100,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 400,
+              "w": 1000,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "SELLING SOMETHING DIGITAL",
+            "highlight": ["DIGITAL"],
+            "accent": "gradient",
+            "size": 84,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "phone",
+            "title": "Glimpse Plus",
+            "theme": "warm",
+            "color": "paper",
+            "x": 180,
+            "y": 250,
+            "in": {
+              "line": 0,
+              "word": "sell",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "text": "✓ Extra filters"
+              },
+              {
+                "text": "✓ No ads"
+              },
+              {
+                "text": "✓ More storage"
+              },
+              {
+                "text": "Subscribe · $9.99",
+                "color": "pink"
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 0,
+              "word": "payment goes",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "step": 0.3,
+            "nodes": [
+              {
+                "id": "st",
+                "text": "APPLE · GOOGLE",
+                "icon": "store",
+                "display": true,
+                "size": 44,
+                "x": 760,
+                "y": 380,
+                "w": 460,
+                "h": 160,
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "Apple",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "gl",
+                "text": "GLIMPSE",
+                "icon": "money",
+                "display": true,
+                "size": 44,
+                "x": 1400,
+                "y": 380,
+                "w": 360,
+                "h": 160,
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "Google",
+                  "offset": 0.2
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "st",
+                "to": "gl",
+                "at": {
+                  "line": 0,
+                  "word": "Google",
+                  "offset": 0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "$9.99",
+            "style": "cta",
+            "size": 30,
+            "x": 560,
+            "y": 600,
+            "in": {
+              "line": 0,
+              "word": "payment",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "goes through"
+                },
+                "x": 900,
+                "y": 600,
+                "dur": 0.9
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Google",
+                  "offset": 0.4
+                },
+                "x": 1500,
+                "y": 600,
+                "dur": 0.9
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "text",
+            "text": "THE PAYMENT GOES THROUGH THE STORE",
+            "font": "mono",
+            "size": 22,
+            "color": "#9fd8bb",
+            "x": 760,
+            "y": 300,
+            "w": 1000,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "goes through",
+              "offset": 0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "title",
+            "text": "THEY KEEP A COMMISSION",
+            "highlight": ["COMMISSION"],
+            "accent": "gradient",
+            "size": 84,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "text",
+            "text": "EVERY $1 · 100 CENTS",
+            "font": "mono",
+            "size": 22,
+            "color": "#9fd8bb",
+            "x": 300,
+            "y": 270,
+            "w": 460,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "dots",
+            "count": 100,
+            "cols": 10,
+            "size": 34,
+            "gap": 12,
+            "color": "money",
+            "fill": 1,
+            "x": 300,
+            "y": 320,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "until": {
+              "line": 1,
+              "offset": 0.6
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "dots",
+            "count": 30,
+            "cols": 10,
+            "size": 34,
+            "gap": 12,
+            "color": "alarm",
+            "fill": 1,
+            "x": 300,
+            "y": 642,
+            "in": {
+              "line": 1,
+              "word": "thirty",
+              "offset": -0.2
+            },
+            "until": {
+              "line": 1,
+              "word": "percent",
+              "offset": 0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "overlay": true
+          },
+          {
+            "type": "stat",
+            "value": 30,
+            "from": 0,
+            "suffix": "%",
+            "label": "THE STANDARD RATE",
+            "labelColor": "#ffb3bb",
+            "size": 300,
+            "color": "alarm",
+            "x": 960,
+            "y": 300,
+            "countDur": 1.2,
+            "in": {
+              "line": 1,
+              "word": "thirty",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "text",
+            "text": "≈ $3 of every $9.99",
+            "font": "serif",
+            "size": 52,
+            "color": "paper",
+            "x": 960,
+            "y": 690,
+            "w": 800,
+            "in": {
+              "line": 1,
+              "word": "percent",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "title",
+            "text": "LIKE A SHOP IN A BUSY MALL",
+            "highlight": ["BUSY", "MALL"],
+            "accent": "gradient",
+            "size": 84,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "word": "landlord",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE LANDLORD TAKES A CUT",
+            "highlight": ["CUT"],
+            "accent": "alarm",
+            "size": 84,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 2,
+              "word": "landlord",
+              "offset": -0.2
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 250,
+            "w": 300,
+            "h": 270,
+            "cols": 5,
+            "gap": 25,
+            "step": 0.1,
+            "in": {
+              "line": 2,
+              "offset": 0.1
+            },
+            "items": [
+              {
+                "title": "Books",
+                "icon": "post",
+                "color": "#4f8cff"
+              },
+              {
+                "title": "Shoes",
+                "icon": "shirt",
+                "color": "violet"
+              },
+              {
+                "title": "Glimpse",
+                "icon": "photos",
+                "color": "pink"
+              },
+              {
+                "title": "Café",
+                "icon": "order",
+                "color": "sun"
+              },
+              {
+                "title": "Toys",
+                "icon": "bike",
+                "color": "cyan"
+              }
+            ],
+            "highlight": {
+              "item": 2,
+              "at": {
+                "line": 2,
+                "word": "checkout desk",
+                "offset": -0.1
+              }
+            }
+          },
+          {
+            "type": "badge",
+            "text": "THE CHECKOUT DESK",
+            "icon": "pay",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "anchor": "center",
+            "x": 960,
+            "y": 506,
+            "in": {
+              "line": 2,
+              "word": "checkout desk",
+              "offset": -0.1
+            },
+            "overlay": true
+          },
+          {
+            "type": "people",
+            "count": 30,
+            "cols": 15,
+            "size": 56,
+            "gap": 44,
+            "seed": 8,
+            "mood": "smile",
+            "step": 0.03,
+            "x": 214,
+            "y": 600,
+            "in": {
+              "line": 2,
+              "word": "crowds",
+              "offset": -0.5
+            }
+          },
+          {
+            "type": "badge",
+            "text": "THE CROWDS",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "dot": true,
+            "x": 1600,
+            "y": 556,
+            "in": {
+              "line": 2,
+              "word": "crowds"
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "SECURITY",
+            "icon": "shield",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 170,
+            "y": 556,
+            "in": {
+              "line": 2,
+              "word": "security"
+            },
+            "overlay": true
+          },
+          {
+            "type": "slam",
+            "text": "LANDLORD = APPLE / GOOGLE",
+            "size": 64,
+            "w": 900,
+            "color": "alarm",
+            "rotate": -3,
+            "x": 510,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "takes a cut",
+              "offset": -0.1
+            }
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 804
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "small",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "But here's the twist. Smaller developers can pay half that."
+        },
+        {
+          "text": "Apple's Small Business Program charges fifteen percent to developers earning up to one million dollars a year. Google Play charges fifteen percent on the first million too."
+        },
+        {
+          "text": "And on Apple, you have to apply for it. We hadn't. So we were paying thirty percent, for nothing."
+        },
+        {
+          "text": "One form later, the same nine ninety nine now leaves about eight dollars fifty with us."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "sfx": [
+        [1.3, "whoosh", 0.4],
+        [3.15, "pop", 0.5],
+        [4.7, "pop", 0.45],
+        [9.96, "pop", 0.45],
+        [14, "whoosh", 0.35],
+        [17.09, "stamp", 0.85],
+        [20.43, "pop", 0.5],
+        [22.3, "cash", 0.7]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -100,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.12
+            },
+            {
+              "x": 1100,
+              "y": 400,
+              "w": 1000,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THE TWIST",
+            "size": 150,
+            "color": "pink",
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "FOR SMALLER DEVELOPERS",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "anchor": "center",
+            "x": 960,
+            "y": 310,
+            "in": {
+              "line": 0,
+              "word": "Smaller",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "stat",
+            "value": 15,
+            "from": 30,
+            "suffix": "%",
+            "label": "HALF THE STANDARD RATE",
+            "labelColor": "#9fd8bb",
+            "size": 260,
+            "color": "money",
+            "align": "center",
+            "anchor": "center",
+            "x": 960,
+            "y": 400,
+            "countDur": 1.2,
+            "in": {
+              "line": 0,
+              "word": "half",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 240,
+            "w": 770,
+            "h": 420,
+            "cols": 2,
+            "gap": 60,
+            "titleColor": "paper",
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "title": "SMALL BUSINESS PROGRAM",
+                "kicker": "APPLE",
+                "sub": "developers earning up to $1M a year",
+                "icon": "store",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "Small Business",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "GOOGLE PLAY",
+                "kicker": "GOOGLE",
+                "sub": "on the first $1M every year",
+                "icon": "android",
+                "color": "cyan",
+                "at": {
+                  "line": 1,
+                  "word": "Google Play",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "15%",
+            "font": "display",
+            "size": 170,
+            "color": "money",
+            "x": 160,
+            "y": 470,
+            "w": 770,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "fifteen percent",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "15%",
+            "font": "display",
+            "size": 170,
+            "color": "cyan",
+            "x": 990,
+            "y": 470,
+            "w": 770,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "fifteen percent on",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "title",
+            "text": "ON APPLE, YOU HAVE TO APPLY",
+            "highlight": ["APPLY"],
+            "accent": "gradient",
+            "size": 84,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "ticket",
+            "x": 160,
+            "y": 260,
+            "w": 900,
+            "h": 420,
+            "gap": 96,
+            "tag": "SMALL BUSINESS PROGRAM",
+            "rotate": -1,
+            "in": {
+              "line": 2,
+              "word": "apply",
+              "offset": -0.2
+            },
+            "lines": [
+              {
+                "pre": "Developer",
+                "text": "Glimpse Labs",
+                "at": {
+                  "line": 2,
+                  "word": "apply",
+                  "offset": 0.2
+                }
+              },
+              {
+                "pre": "Earnings",
+                "text": "under $1M a year",
+                "at": {
+                  "line": 2,
+                  "word": "We hadn't",
+                  "offset": -0.4
+                }
+              },
+              {
+                "pre": "Status",
+                "text": "not enrolled",
+                "at": {
+                  "line": 2,
+                  "word": "We hadn't",
+                  "offset": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 30,
+            "suffix": "%",
+            "label": "WHAT WE WERE PAYING",
+            "labelColor": "#ffb3bb",
+            "size": 220,
+            "color": "alarm",
+            "x": 1240,
+            "y": 270,
+            "countDur": 0.6,
+            "in": {
+              "line": 2,
+              "word": "thirty percent",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "slam",
+            "text": "FOR NOTHING",
+            "size": 96,
+            "w": 560,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1200,
+            "y": 600,
+            "in": {
+              "line": 2,
+              "word": "for nothing"
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "title",
+            "text": "ONE FORM LATER",
+            "size": 84,
+            "color": "pink",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 3,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "✓ ENROLLED → 15%",
+            "size": 64,
+            "w": 640,
+            "color": "money",
+            "rotate": -4,
+            "x": 300,
+            "y": 600,
+            "in": {
+              "line": 3,
+              "word": "One form",
+              "offset": 0.6
+            }
+          },
+          {
+            "type": "stat",
+            "value": 8.5,
+            "from": 7,
+            "decimals": 2,
+            "prefix": "≈ $",
+            "label": "STAYS WITH GLIMPSE",
+            "labelColor": "#9fd8bb",
+            "size": 200,
+            "color": "money",
+            "x": 1200,
+            "y": 320,
+            "countDur": 1.6,
+            "in": {
+              "line": 3,
+              "word": "eight dollars",
+              "offset": -0.4
+            },
+            "pulse": {
+              "line": 3,
+              "word": "with us"
+            },
+            "pulseColor": "#3ddc97"
+          },
+          {
+            "type": "text",
+            "text": "same $9.99 · one form",
+            "font": "serif",
+            "size": 40,
+            "color": "paper",
+            "x": 1200,
+            "y": 600,
+            "w": 560,
+            "in": {
+              "line": 3,
+              "word": "nine ninety",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 805
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "digital",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Now, here's something most people never notice."
+        },
+        {
+          "text": "This fee applies to digital things. Subscriptions, coins, extra features. But not to physical goods or real-world services."
+        },
+        {
+          "text": "That's why your taxi app or your food delivery app doesn't pay it, but your music app does."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [1.6, "whoosh", 0.35],
+        [4.6, "pop", 0.45],
+        [7.69, "stamp", 0.7],
+        [10, "pop", 0.4],
+        [11.9, "stamp", 0.6],
+        [13.6, "pop", 0.4],
+        [16.15, "impact", 0.55]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -300,
+              "y": 400,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THE FEE MOST PEOPLE NEVER NOTICE",
+            "highlight": ["NEVER", "NOTICE"],
+            "accent": "gradient",
+            "size": 92,
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "code",
+            "file": "store-payment-rules.txt",
+            "x": 360,
+            "y": 320,
+            "w": 1200,
+            "in": {
+              "line": 0,
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "lines": [
+              "# who pays the store's commission?",
+              "subscriptions, coins, extra features   -> in-app purchase",
+              "physical goods                         -> your own checkout",
+              "real-world services                    -> your own checkout"
+            ],
+            "status": {
+              "text": "the small print",
+              "color": "gold",
+              "at": {
+                "line": 0,
+                "word": "never notice"
+              }
+            }
+          },
+          {
+            "type": "text",
+            "text": "Lives inside the phone? Fee.  Arrives at your door? No fee.",
+            "font": "serif",
+            "size": 44,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "board",
+            "x": 260,
+            "y": 240,
+            "w": 1400,
+            "h": 560,
+            "chipStyle": "card",
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "columns": [
+              {
+                "title": "DIGITAL",
+                "label": "STORE FEE",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "digital things",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "PHYSICAL",
+                "label": "NO FEE",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "physical goods",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "chips": [
+              {
+                "text": "Subscriptions",
+                "col": 0,
+                "at": {
+                  "line": 1,
+                  "word": "Subscriptions"
+                }
+              },
+              {
+                "text": "Coins",
+                "col": 0,
+                "at": {
+                  "line": 1,
+                  "word": "coins"
+                }
+              },
+              {
+                "text": "Extra features",
+                "col": 0,
+                "at": {
+                  "line": 1,
+                  "word": "extra features"
+                }
+              },
+              {
+                "text": "Physical goods",
+                "col": 1,
+                "at": {
+                  "line": 1,
+                  "word": "physical goods",
+                  "offset": 0.2
+                }
+              },
+              {
+                "text": "Real-world services",
+                "col": 1,
+                "at": {
+                  "line": 1,
+                  "word": "real-world services",
+                  "offset": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "title",
+            "text": "SAME PHONE, DIFFERENT RULES",
+            "highlight": ["DIFFERENT", "RULES"],
+            "accent": "gradient",
+            "size": 92,
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "step": 0.2,
+            "nodes": [
+              {
+                "text": " ",
+                "icon": "pin",
+                "x": 340,
+                "y": 300,
+                "w": 260,
+                "h": 260,
+                "color": "sun",
+                "at": {
+                  "line": 2,
+                  "word": "taxi app",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": " ",
+                "icon": "order",
+                "x": 830,
+                "y": 300,
+                "w": 260,
+                "h": 260,
+                "color": "#ff7a3d",
+                "at": {
+                  "line": 2,
+                  "word": "food delivery",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": " ",
+                "icon": "stream",
+                "x": 1320,
+                "y": 300,
+                "w": 260,
+                "h": 260,
+                "color": "violet",
+                "at": {
+                  "line": 2,
+                  "word": "music app",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "TAXI APP",
+            "font": "mono",
+            "size": 26,
+            "color": "paper",
+            "x": 270,
+            "y": 590,
+            "w": 400,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "taxi app"
+            }
+          },
+          {
+            "type": "text",
+            "text": "FOOD DELIVERY APP",
+            "font": "mono",
+            "size": 26,
+            "color": "paper",
+            "x": 760,
+            "y": 590,
+            "w": 400,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "food delivery"
+            }
+          },
+          {
+            "type": "text",
+            "text": "MUSIC APP",
+            "font": "mono",
+            "size": 26,
+            "color": "paper",
+            "x": 1250,
+            "y": 590,
+            "w": 400,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "word": "music app"
+            }
+          },
+          {
+            "type": "badge",
+            "text": "✓ NO FEE",
+            "style": "pill",
+            "color": "money",
+            "size": 30,
+            "anchor": "center",
+            "x": 470,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "doesn't pay",
+              "offset": -0.3
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "✓ NO FEE",
+            "style": "pill",
+            "color": "money",
+            "size": 30,
+            "anchor": "center",
+            "x": 960,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "doesn't pay",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "30% FEE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 30,
+            "anchor": "center",
+            "x": 1450,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "does.",
+              "offset": -0.1
+            },
+            "enter": "pop",
+            "pulse": {
+              "line": 2,
+              "word": "does.",
+              "offset": 0.3
+            },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "text",
+            "text": "your phone can't tell the difference · the rules can",
+            "font": "serif",
+            "size": 38,
+            "color": "#d9e6ee",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "does.",
+              "offset": 0.3
+            }
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 806
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "web",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "So some companies send people to their website to pay instead."
+        },
+        {
+          "text": "Netflix stopped letting new members sign up inside its iPhone app back in twenty eighteen."
+        },
+        {
+          "text": "The catch? Every extra step loses people. Paying inside the app takes one tap. Leaving the app to pay on a website takes many."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [2.5, "pop", 0.5],
+        [4.25, "whoosh", 0.4],
+        [8.15, "impact", 0.55],
+        [9.8, "stamp", 0.6],
+        [13.9, "pop", 0.5],
+        [17.07, "swoosh-down", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -100,
+              "w": 1000,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.08
+            },
+            {
+              "x": 1100,
+              "y": 400,
+              "w": 1000,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "PAY ON THE WEBSITE INSTEAD",
+            "highlight": ["WEBSITE"],
+            "accent": "gradient",
+            "size": 92,
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "phone",
+            "title": "Glimpse Plus",
+            "theme": "warm",
+            "color": "paper",
+            "x": 260,
+            "y": 260,
+            "in": {
+              "line": 0,
+              "offset": 0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "text": "✓ Filters"
+              },
+              {
+                "text": "✓ No ads"
+              },
+              {
+                "text": "✓ Storage"
+              },
+              {
+                "text": "Buy on web",
+                "color": "cyan"
+              }
+            ],
+            "highlight": {
+              "item": 3,
+              "at": {
+                "line": 0,
+                "word": "website",
+                "offset": -0.2
+              },
+              "color": "cyan"
+            }
+          },
+          {
+            "type": "badge",
+            "text": "→",
+            "style": "circle",
+            "size": 20,
+            "color": "cyan",
+            "x": 700,
+            "y": 480,
+            "in": {
+              "line": 0,
+              "word": "website",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "browser",
+            "url": "glimpse.app/plus",
+            "title": "Glimpse Plus",
+            "text": "$9.99 a month",
+            "input": "Card number",
+            "button": "Pay $9.99",
+            "x": 880,
+            "y": 260,
+            "w": 820,
+            "h": 540,
+            "in": {
+              "line": 0,
+              "word": "website",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "phone",
+            "title": "Movies & shows",
+            "theme": "cool",
+            "color": "paper",
+            "x": 260,
+            "y": 230,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "text": "Continue"
+              },
+              {
+                "text": "New this week"
+              },
+              {
+                "text": "Top picks"
+              },
+              {
+                "text": "Sign up",
+                "color": "alarm"
+              }
+            ],
+            "highlight": {
+              "item": 3,
+              "at": {
+                "line": 1,
+                "word": "stopped",
+                "offset": -0.1
+              },
+              "color": "alarm"
+            }
+          },
+          {
+            "type": "badge",
+            "text": "NETFLIX · DEC 2018",
+            "style": "pill",
+            "color": "alarm",
+            "size": 30,
+            "dot": true,
+            "x": 800,
+            "y": 270,
+            "in": {
+              "line": 1,
+              "word": "Netflix",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "title",
+            "text": "SIGN UP IN THE APP",
+            "strike": ["SIGN", "UP"],
+            "strikeAt": {
+              "line": 1,
+              "word": "stopped",
+              "offset": 0.1
+            },
+            "size": 110,
+            "align": "left",
+            "w": 1000,
+            "x": 800,
+            "y": 360,
+            "in": {
+              "line": 1,
+              "word": "stopped",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "text",
+            "text": "stopped for new members · use the website",
+            "font": "serif",
+            "size": 46,
+            "color": "pink",
+            "x": 800,
+            "y": 500,
+            "w": 1000,
+            "in": {
+              "line": 1,
+              "word": "new members",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "A REAL STORY · WIDELY REPORTED",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 800,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "twenty eighteen",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE CATCH",
+            "size": 120,
+            "color": "pink",
+            "x": 0,
+            "y": 120,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "every extra step loses people",
+            "font": "serif",
+            "size": 46,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 250,
+            "in": {
+              "line": 2,
+              "word": "Every extra",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "roadmap",
+            "x": 300,
+            "y": 400,
+            "gap": 600,
+            "title": "IN THE APP · ONE TAP",
+            "steps": ["TAP", "PAID"],
+            "in": {
+              "line": 2,
+              "word": "one tap",
+              "offset": -0.4
+            },
+            "until": {
+              "line": 2,
+              "word": "one tap",
+              "offset": 0.6
+            }
+          },
+          {
+            "type": "roadmap",
+            "x": 300,
+            "y": 640,
+            "gap": 230,
+            "title": "ON A WEBSITE · MANY STEPS",
+            "steps": ["LEAVE", "SITE", "SIGN IN", "CARD", "CONFIRM", "PAID"],
+            "in": {
+              "line": 2,
+              "word": "Leaving",
+              "offset": -0.2
+            },
+            "until": {
+              "line": 2,
+              "word": "takes many",
+              "offset": 0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "✓ EVERYONE PAYS",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 1200,
+            "y": 412,
+            "in": {
+              "line": 2,
+              "word": "one tap",
+              "offset": 0.5
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "slam",
+            "text": "PEOPLE DROP OFF",
+            "size": 52,
+            "w": 460,
+            "color": "alarm",
+            "rotate": -4,
+            "x": 1300,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "takes many",
+              "offset": 0.2
+            }
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 807
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "rules",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "And these rules are changing right now."
+        },
+        {
+          "text": "In Europe, a law called the Digital Markets Act opened the door to other ways of paying. And in the United States, a twenty twenty five court ruling said Apple must let apps point people to their own website to pay."
+        },
+        {
+          "text": "These fights are still going on in courts around the world. So smart teams check the rules before every pricing decision."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "sfx": [
+        [1.42, "impact", 0.65],
+        [4.35, "pop", 0.45],
+        [6.46, "whoosh", 0.4],
+        [10.18, "pop", 0.45],
+        [12.24, "whoosh", 0.45],
+        [15.98, "stamp", 0.7],
+        [20.37, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2433",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1100,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.12
+            },
+            {
+              "x": 1100,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THE RULES ARE CHANGING",
+            "highlight": ["CHANGING"],
+            "accent": "gold",
+            "size": 170,
+            "x": 0,
+            "y": 420,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "enter": "slam",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.15
+                },
+                "x": 600,
+                "y": 110,
+                "scale": 0.375,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Real rules · public sources",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "dot": true,
+            "anchor": "center",
+            "x": 960,
+            "y": 620,
+            "in": {
+              "line": 0,
+              "offset": 0.4
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "world-map",
+            "x": 160,
+            "y": 220,
+            "w": 1600,
+            "h": 620,
+            "color": "#4f8cff",
+            "in": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "smart teams",
+                  "offset": -0.4
+                },
+                "x": 100,
+                "y": 250,
+                "scale": 0.52,
+                "dur": 0.8
+              }
+            ],
+            "pins": [
+              {
+                "lon": 10,
+                "lat": 50,
+                "kind": "dot",
+                "color": "#4f8cff",
+                "label": "EU · DIGITAL MARKETS ACT",
+                "labelColor": "#bcd3ff",
+                "at": {
+                  "line": 1,
+                  "word": "In Europe",
+                  "offset": -0.1
+                }
+              },
+              {
+                "lon": -98,
+                "lat": 39,
+                "kind": "dot",
+                "color": "gold",
+                "label": "US · 2025 COURT RULING",
+                "labelColor": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "United States",
+                  "offset": -0.1
+                }
+              },
+              {
+                "lon": -2,
+                "lat": 54,
+                "kind": "dot",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "around the world",
+                  "offset": -0.2
+                }
+              },
+              {
+                "lon": 139,
+                "lat": 36,
+                "kind": "dot",
+                "color": "alarm",
+                "label": "JP",
+                "labelColor": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "around the world"
+                }
+              },
+              {
+                "lon": 127,
+                "lat": 37,
+                "kind": "dot",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "around the world",
+                  "offset": 0.15
+                }
+              },
+              {
+                "lon": 134,
+                "lat": -25,
+                "kind": "dot",
+                "color": "alarm",
+                "label": "AU",
+                "labelColor": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "around the world",
+                  "offset": 0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "other ways of paying",
+            "style": "pill",
+            "font": "sans",
+            "color": "#bcd3ff",
+            "size": 22,
+            "x": 940,
+            "y": 700,
+            "in": {
+              "line": 1,
+              "word": "other ways",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "word": "smart teams",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "apps may point to their own website",
+            "style": "pill",
+            "font": "sans",
+            "color": "gold",
+            "size": 22,
+            "x": 300,
+            "y": 770,
+            "in": {
+              "line": 1,
+              "word": "point people",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "word": "smart teams",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "slam",
+            "text": "STILL IN COURT",
+            "size": 80,
+            "w": 620,
+            "color": "alarm",
+            "rotate": -5,
+            "x": 210,
+            "y": 470,
+            "in": {
+              "line": 2,
+              "word": "still going on",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "checklist",
+            "title": "CHECK BEFORE PRICING",
+            "color": "money",
+            "w": 760,
+            "x": 1000,
+            "y": 250,
+            "in": {
+              "line": 2,
+              "word": "smart teams",
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "text": "Which country is the buyer in?",
+                "at": {
+                  "line": 2,
+                  "word": "check the rules",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "What does the store charge today?",
+                "at": {
+                  "line": 2,
+                  "word": "check the rules",
+                  "offset": 0.3
+                }
+              },
+              {
+                "text": "Can we link to our own website?",
+                "at": {
+                  "line": 2,
+                  "word": "before every",
+                  "offset": -0.2
+                }
+              },
+              {
+                "text": "Any new court ruling?",
+                "at": {
+                  "line": 2,
+                  "word": "pricing decision",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Like checking the weather before every trip",
+            "font": "serif",
+            "size": 40,
+            "color": "#e6e8f0",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 830,
+            "in": {
+              "line": 2,
+              "word": "pricing decision",
+              "offset": 0.1
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 808
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "gateway",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "When people pay on our website, we need a payment gateway, a company that talks to the banks and card networks for us."
+        },
+        {
+          "text": "And here's the clever part. Glimpse never even sees your full card number."
+        },
+        {
+          "text": "The gateway swaps it for a token, a random code that's useless to anyone else. Like a coat check ticket. The ticket gets your coat back, but it isn't your coat."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [2.65, "impact", 0.55],
+        [4.95, "pop", 0.4],
+        [8.85, "swoosh-down", 0.45],
+        [11, "pop", 0.45],
+        [12.92, "pop", 0.5],
+        [14.7, "stamp", 0.6],
+        [16.4, "whoosh", 0.4],
+        [18, "flip", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2633",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "browser",
+            "url": "glimpse.app/plus",
+            "title": "Glimpse Plus",
+            "text": "$9.99 a month",
+            "input": "Card number",
+            "button": "Pay $9.99",
+            "x": 100,
+            "y": 250,
+            "w": 620,
+            "h": 540,
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 0,
+              "word": "payment gateway",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "step": 0.3,
+            "nodes": [
+              {
+                "id": "gw",
+                "text": "PAYMENT GATEWAY",
+                "icon": "pay",
+                "display": true,
+                "size": 44,
+                "x": 780,
+                "y": 420,
+                "w": 460,
+                "h": 170,
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "payment gateway",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "bk",
+                "text": "BANKS",
+                "icon": "money",
+                "display": true,
+                "size": 40,
+                "x": 1400,
+                "y": 300,
+                "w": 360,
+                "h": 130,
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "banks",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "cn",
+                "text": "CARD NETWORKS",
+                "icon": "pay",
+                "display": true,
+                "size": 40,
+                "x": 1400,
+                "y": 580,
+                "w": 360,
+                "h": 130,
+                "color": "violet",
+                "at": {
+                  "line": 0,
+                  "word": "card networks",
+                  "offset": -0.1
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "gw",
+                "to": "bk",
+                "at": {
+                  "line": 0,
+                  "word": "talks to"
+                }
+              },
+              {
+                "from": "gw",
+                "to": "cn",
+                "at": {
+                  "line": 0,
+                  "word": "card networks"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "a company that talks to the banks for us",
+            "font": "serif",
+            "size": 40,
+            "color": "#d9e6ee",
+            "x": 700,
+            "y": 640,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "a company",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "ticket",
+            "x": 410,
+            "y": 180,
+            "w": 1100,
+            "h": 170,
+            "gap": 60,
+            "tag": "CARD · TYPED ON GLIMPSE.APP",
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "lines": [
+              {
+                "pre": "Card",
+                "text": "4242 4242 4242 4242",
+                "at": {
+                  "line": 1,
+                  "offset": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1,
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "step": 0.4,
+            "nodes": [
+              {
+                "id": "g",
+                "text": "GATEWAY",
+                "icon": "lock",
+                "display": true,
+                "x": 360,
+                "y": 450,
+                "w": 480,
+                "h": 160,
+                "color": "money",
+                "size": 48
+              },
+              {
+                "id": "s",
+                "text": "GLIMPSE SERVER",
+                "icon": "server",
+                "display": true,
+                "x": 1080,
+                "y": 450,
+                "w": 480,
+                "h": 160,
+                "color": "cyan",
+                "size": 48
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "SEES IT · KEEPS IT SAFE",
+            "font": "mono",
+            "size": 22,
+            "color": "money",
+            "x": 360,
+            "y": 640,
+            "w": 480,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": 0.5
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": "•••• 4242 only",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "anchor": "center",
+            "x": 1320,
+            "y": 650,
+            "in": {
+              "line": 1,
+              "word": "full card",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "slam",
+            "text": "NEVER SEES IT",
+            "size": 70,
+            "w": 520,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1060,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "never even",
+              "offset": 0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 110,
+            "y": 220,
+            "w": 800,
+            "h": 560,
+            "titleColor": "money",
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "THE SWAP",
+                "sub": "card number in · token out",
+                "color": "money"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "4242 4242 4242 4242",
+            "style": "pill",
+            "color": "paper",
+            "size": 24,
+            "anchor": "center",
+            "x": 510,
+            "y": 420,
+            "in": {
+              "line": 2,
+              "offset": 0.1
+            },
+            "out": {
+              "line": 2,
+              "word": "random code",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "lock",
+            "color": "money",
+            "size": 24,
+            "anchor": "center",
+            "x": 510,
+            "y": 500,
+            "in": {
+              "line": 2,
+              "word": "swaps it",
+              "offset": -0.1
+            },
+            "pulse": {
+              "line": 2,
+              "word": "swaps it",
+              "offset": 0.2
+            },
+            "pulseColor": "#3ddc97"
+          },
+          {
+            "type": "badge",
+            "text": "tok_8F3a…",
+            "style": "pill",
+            "color": "gold",
+            "size": 30,
+            "anchor": "center",
+            "x": 510,
+            "y": 650,
+            "in": {
+              "line": 2,
+              "word": "token",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "slam",
+            "text": "✕ USELESS TO THIEVES",
+            "size": 44,
+            "w": 480,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 150,
+            "y": 710,
+            "in": {
+              "line": 2,
+              "word": "useless"
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1010,
+            "y": 220,
+            "w": 800,
+            "h": 560,
+            "titleColor": "gold",
+            "in": {
+              "line": 2,
+              "word": "coat check",
+              "offset": -0.4
+            },
+            "items": [
+              {
+                "title": "COAT CHECK",
+                "sub": "the same trick, at a theatre",
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "#4f8cff",
+            "size": 22,
+            "x": 1060,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "word": "coat check",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "violet",
+            "size": 22,
+            "x": 1176,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "word": "coat check",
+              "offset": -0.12000000000000001
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "cyan",
+            "size": 22,
+            "x": 1292,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "word": "coat check",
+              "offset": -0.04000000000000001
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "money",
+            "size": 22,
+            "x": 1408,
+            "y": 400,
+            "in": {
+              "line": 2,
+              "word": "coat check",
+              "offset": 0.03999999999999998
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shirt",
+            "color": "pink",
+            "size": 34,
+            "x": 1600,
+            "y": 380,
+            "in": {
+              "line": 2,
+              "word": "your coat",
+              "offset": -0.2
+            },
+            "pulse": {
+              "line": 2,
+              "word": "your coat",
+              "offset": 0.2
+            },
+            "pulseColor": "#ff5c8a"
+          },
+          {
+            "type": "badge",
+            "text": "COAT CHECK · NO. 42",
+            "style": "pill",
+            "color": "gold",
+            "size": 30,
+            "rotate": -4,
+            "x": 1060,
+            "y": 580,
+            "in": {
+              "line": 2,
+              "word": "ticket",
+              "offset": -0.1
+            },
+            "enter": "drop"
+          },
+          {
+            "type": "badge",
+            "text": "S",
+            "style": "circle",
+            "color": "pink",
+            "size": 11,
+            "rotate": -4,
+            "x": 1520,
+            "y": 540,
+            "in": {
+              "line": 2,
+              "word": "ticket",
+              "offset": 0.2
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "TICKET = TOKEN",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1060,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "ticket gets",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "COAT = CARD NUMBER",
+            "style": "pill",
+            "color": "pink",
+            "size": 20,
+            "x": 1440,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "isn't your coat",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "The ticket gets your coat back, but it isn't your coat",
+            "font": "serif",
+            "size": 40,
+            "color": "#e6e8f0",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 820,
+            "in": {
+              "line": 2,
+              "word": "isn't your coat",
+              "offset": 0.1
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 809
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "threeds",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Sometimes, your bank wants to be extra sure. So it asks you to confirm the payment in your banking app."
+        },
+        {
+          "text": "That's called 3-D Secure. In Europe, rules on strong customer authentication make this kind of check common for online payments.",
+          "say": "That's called three D secure. In Europe, rules on strong customer authentication make this kind of check common for online payments."
+        },
+        {
+          "text": "It adds a few seconds for you, and it stops a lot of stolen cards."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [3.72, "notif", 0.6],
+        [5.92, "pop", 0.5],
+        [7.45, "impact", 0.5],
+        [12.52, "pop", 0.4],
+        [15.33, "pop", 0.4],
+        [17.67, "stamp", 0.8]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2140",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.12
+            },
+            {
+              "x": 1100,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.1
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "browser",
+            "url": "glimpse.app/plus",
+            "title": "Glimpse Plus",
+            "text": "Waiting for your bank…",
+            "button": "Pay $9.99",
+            "x": 120,
+            "y": 250,
+            "w": 680,
+            "h": 520,
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": "→",
+            "style": "circle",
+            "size": 20,
+            "color": "#4f8cff",
+            "x": 830,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "asks you",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Your bank",
+            "title": "Confirm this payment?",
+            "body": "Glimpse Plus · $9.99 · tap to approve",
+            "when": "now",
+            "icon": "bank",
+            "x": 1000,
+            "y": 330,
+            "in": {
+              "line": 0,
+              "word": "confirm",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Approve",
+            "style": "cta",
+            "icon": "faceid",
+            "size": 28,
+            "x": 1100,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "banking app",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "pulse": {
+              "line": 0,
+              "at": "end",
+              "offset": -0.2
+            },
+            "pulseColor": "#3ddc97"
+          },
+          {
+            "type": "title",
+            "text": "3-D SECURE",
+            "highlight": ["3D"],
+            "accent": "gradient",
+            "size": 120,
+            "x": 0,
+            "y": 120,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1,
+              "offset": 0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "step": 0.3,
+            "nodes": [
+              {
+                "id": "sh",
+                "text": "THE SHOP",
+                "icon": "store",
+                "display": true,
+                "size": 38,
+                "x": 790,
+                "y": 270,
+                "w": 340,
+                "h": 120,
+                "color": "sun"
+              },
+              {
+                "id": "bk",
+                "text": "YOUR BANK",
+                "icon": "money",
+                "display": true,
+                "size": 38,
+                "x": 420,
+                "y": 600,
+                "w": 340,
+                "h": 120,
+                "color": "#4f8cff"
+              },
+              {
+                "id": "cn",
+                "text": "CARD NETWORK",
+                "icon": "pay",
+                "display": true,
+                "size": 38,
+                "x": 1160,
+                "y": 600,
+                "w": 360,
+                "h": 120,
+                "color": "gold"
+              }
+            ],
+            "links": [
+              {
+                "from": "sh",
+                "to": "bk"
+              },
+              {
+                "from": "sh",
+                "to": "cn"
+              },
+              {
+                "from": "bk",
+                "to": "cn"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "lock",
+            "color": "violet",
+            "size": 26,
+            "anchor": "center",
+            "x": 960,
+            "y": 450,
+            "in": {
+              "line": 1,
+              "offset": 0.8
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "overlay": true,
+            "pulse": {
+              "line": 1,
+              "word": "Secure"
+            },
+            "pulseColor": "#a78bff"
+          },
+          {
+            "type": "text",
+            "text": "3 DOMAINS = 3-D",
+            "font": "mono",
+            "size": 24,
+            "color": "#c9ccd8",
+            "x": 760,
+            "y": 760,
+            "w": 400,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": 0.9
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": "EUROPE · STRONG CUSTOMER AUTHENTICATION",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "anchor": "center",
+            "x": 960,
+            "y": 840,
+            "in": {
+              "line": 1,
+              "word": "strong customer",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 200,
+            "w": 1600,
+            "h": 300,
+            "titleColor": "money",
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "YOU",
+                "icon": "person",
+                "color": "money"
+              }
+            ]
+          },
+          {
+            "type": "roadmap",
+            "x": 420,
+            "y": 320,
+            "gap": 360,
+            "steps": ["TAP PAY", "APPROVE IN APP", "PAID"],
+            "in": {
+              "line": 2
+            },
+            "until": {
+              "line": 2,
+              "word": "for you",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "clock",
+            "color": "gold",
+            "size": 22,
+            "x": 1430,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "word": "few seconds",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "+ A FEW SECONDS",
+            "font": "display",
+            "size": 72,
+            "color": "gold",
+            "x": 1540,
+            "y": 300,
+            "w": 240,
+            "in": {
+              "line": 2,
+              "word": "few seconds",
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 560,
+            "w": 1600,
+            "h": 300,
+            "titleColor": "alarm",
+            "in": {
+              "line": 2,
+              "word": "stops",
+              "offset": -0.3
+            },
+            "items": [
+              {
+                "title": "STOLEN CARD",
+                "icon": "thief",
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "roadmap",
+            "x": 420,
+            "y": 680,
+            "gap": 360,
+            "steps": ["THIEF TAPS PAY", "OWNER ASKED"],
+            "in": {
+              "line": 2,
+              "word": "stops",
+              "offset": -0.2
+            },
+            "until": {
+              "line": 2,
+              "word": "stolen cards",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "slam",
+            "text": "DECLINED",
+            "size": 110,
+            "w": 480,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1220,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "stolen cards",
+              "offset": 0.2
+            }
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 810
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "tax",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Then comes tax. Every country, and sometimes every state, has different rules for digital sales."
+        },
+        {
+          "text": "Inside the app stores, Apple and Google handle much of that for you. On your own website, it's your job, or the job of a service you pay to handle it."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "sfx": [
+        [1.15, "whoosh", 0.4],
+        [3.15, "pop", 0.4],
+        [8.98, "bell", 0.5],
+        [12.08, "flip", 0.45],
+        [13.7, "pop", 0.4]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": -300,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": 1100,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.1
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THEN COMES TAX",
+            "highlight": ["TAX"],
+            "accent": "gold",
+            "size": 110,
+            "x": 0,
+            "y": 120,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "world-map",
+            "x": 260,
+            "y": 270,
+            "w": 1400,
+            "h": 560,
+            "color": "#6f8f86",
+            "in": {
+              "line": 0,
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.15
+            },
+            "lights": {
+              "line": 0,
+              "word": "different rules"
+            },
+            "pins": [
+              {
+                "lon": 10,
+                "lat": 50,
+                "kind": "dot",
+                "color": "gold",
+                "label": "EU · VAT",
+                "labelColor": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "Every country",
+                  "offset": -0.1
+                }
+              },
+              {
+                "lon": -98,
+                "lat": 39,
+                "kind": "dot",
+                "color": "gold",
+                "label": "US · BY STATE",
+                "labelColor": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "every state",
+                  "offset": -0.1
+                }
+              },
+              {
+                "lon": 78,
+                "lat": 22,
+                "kind": "dot",
+                "color": "gold",
+                "label": "INDIA · GST",
+                "labelColor": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "different rules",
+                  "offset": -0.3
+                }
+              },
+              {
+                "lon": 134,
+                "lat": -25,
+                "kind": "dot",
+                "color": "gold",
+                "label": "AUSTRALIA · GST",
+                "labelColor": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "different rules",
+                  "offset": -0.1
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 160,
+            "y": 200,
+            "w": 770,
+            "h": 520,
+            "cols": 2,
+            "gap": 60,
+            "titleColor": "paper",
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "IN THE APP STORES",
+                "sub": "Apple and Google handle much of it",
+                "icon": "store",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "Inside",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "ON YOUR WEBSITE",
+                "sub": "your job, or a service you pay",
+                "icon": "web",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "On your own",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Apple",
+            "style": "pill",
+            "font": "sans",
+            "color": "paper",
+            "size": 22,
+            "x": 230,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Apple",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Google Play",
+            "style": "pill",
+            "font": "sans",
+            "color": "paper",
+            "size": 22,
+            "x": 380,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Google",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "✓ HANDLED FOR YOU",
+            "size": 60,
+            "w": 600,
+            "color": "money",
+            "rotate": -3,
+            "x": 240,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "for you",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "receipt",
+            "x": 1030,
+            "y": 400,
+            "w": 400,
+            "kicker": "GLIMPSE.APP",
+            "title": "RECEIPT",
+            "items": [
+              {
+                "label": "Glimpse Plus",
+                "value": "$9.99"
+              }
+            ],
+            "total": {
+              "label": "Tax",
+              "value": "your job",
+              "color": "alarm"
+            },
+            "printDur": 1.4,
+            "in": {
+              "line": 1,
+              "word": "your job",
+              "offset": -0.2
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "OR A TAX SERVICE",
+            "icon": "pay",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 1460,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "service you pay",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "In the mall, the till does the tax. In your own shop, you do.",
+            "font": "serif",
+            "size": 40,
+            "color": "#e6e8f0",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 790,
+            "in": {
+              "line": 1,
+              "word": "handle it",
+              "offset": -0.3
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 811
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "receipts",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And one golden rule. Never trust the phone."
+        },
+        {
+          "text": "When someone buys Glimpse Plus, the app sends the receipt to our server, and our server checks it directly with Apple or Google, before unlocking anything."
+        },
+        {
+          "text": "From then on, the stores send our server a message whenever something changes. A renewal, a cancellation, or a refund."
+        },
+        {
+          "text": "It's like waiting for a cheque to clear before you hand over the keys."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [1.66, "impact", 0.6],
+        [4.09, "pop", 0.4],
+        [5.6, "whoosh", 0.4],
+        [7.97, "pop", 0.4],
+        [10.45, "bell", 0.5],
+        [14.2, "whoosh", 0.35],
+        [16.75, "notif", 0.5],
+        [18.49, "notif", 0.6],
+        [20.87, "stamp", 0.7]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#14241f",
+          "glows": [
+            {
+              "x": 560,
+              "y": -200,
+              "w": 900,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.16
+            },
+            {
+              "x": -300,
+              "y": 600,
+              "w": 1000,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.08
+            }
+          ],
+          "lines": true
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "NEVER TRUST THE PHONE",
+            "highlight": ["PHONE"],
+            "accent": "gold",
+            "kicker": "★ GOLDEN RULE ★",
+            "kickerColor": "gold",
+            "size": 150,
+            "x": 0,
+            "y": 370,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "enter": "slam",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.15
+                },
+                "x": 528,
+                "y": 96,
+                "scale": 0.45,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            },
+            "step": 0.3,
+            "nodes": [
+              {
+                "id": "ph",
+                "text": " ",
+                "icon": "iphone",
+                "x": 220,
+                "y": 230,
+                "w": 220,
+                "h": 260,
+                "color": "pink"
+              },
+              {
+                "id": "sv",
+                "text": "GLIMPSE SERVER",
+                "icon": "server",
+                "display": true,
+                "size": 40,
+                "x": 760,
+                "y": 290,
+                "w": 400,
+                "h": 150,
+                "color": "cyan",
+                "at": {
+                  "line": 1,
+                  "word": "our server",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "st",
+                "text": "APPLE · GOOGLE",
+                "icon": "store",
+                "display": true,
+                "size": 40,
+                "x": 1360,
+                "y": 290,
+                "w": 400,
+                "h": 150,
+                "color": "sun",
+                "at": {
+                  "line": 1,
+                  "word": "directly",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "ph",
+                "to": "sv",
+                "at": {
+                  "line": 1,
+                  "word": "sends the receipt"
+                }
+              },
+              {
+                "from": "sv",
+                "to": "st",
+                "at": {
+                  "line": 1,
+                  "word": "checks it",
+                  "offset": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "PHONE · GLIMPSE PLUS",
+            "font": "mono",
+            "size": 20,
+            "color": "#c9ccd8",
+            "x": 180,
+            "y": 510,
+            "w": 300,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": 0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "lock",
+            "color": "alarm",
+            "size": 16,
+            "x": 298,
+            "y": 255,
+            "in": {
+              "line": 1,
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "unlocking",
+              "offset": 0.1
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "UNLOCKED ✓",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "anchor": "center",
+            "x": 330,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "unlocking",
+              "offset": 0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "RECEIPT",
+            "icon": "order",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 300,
+            "y": 450,
+            "in": {
+              "line": 1,
+              "word": "sends the receipt",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "sends the receipt"
+                },
+                "x": 860,
+                "y": 460,
+                "dur": 0.9
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "checks it"
+                },
+                "x": 1460,
+                "y": 460,
+                "dur": 0.9
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "before unlocking",
+                  "offset": -0.2
+                },
+                "x": 860,
+                "y": 460,
+                "dur": 0.6
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "✓ REAL",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1500,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Apple or Google",
+              "offset": 0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "FROM THEN ON · THE STORES MESSAGE OUR SERVER",
+            "color": "#9fd8bb",
+            "anchor": "center",
+            "x": 960,
+            "y": 610,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "notification",
+            "app": "App Store → Glimpse server",
+            "title": "Renewal · Glimpse Plus",
+            "body": "month 2 · paid",
+            "when": "now",
+            "icon": "store",
+            "x": 160,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "renewal",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Google Play → Glimpse server",
+            "title": "Cancellation",
+            "body": "won't renew next month",
+            "when": "now",
+            "icon": "store",
+            "x": 1000,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "cancellation",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "notification",
+            "app": "App Store → Glimpse server",
+            "title": "Refund",
+            "body": "lock Glimpse Plus again",
+            "when": "now",
+            "icon": "alert",
+            "x": 580,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "refund",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "ticket",
+            "x": 200,
+            "y": 250,
+            "w": 900,
+            "h": 380,
+            "gap": 92,
+            "rotate": -2,
+            "tag": "BANK CHEQUE · NO. 000999",
+            "in": {
+              "line": 3,
+              "offset": -0.1
+            },
+            "lines": [
+              {
+                "pre": "Pay",
+                "text": "Glimpse · nine ninety nine",
+                "at": {
+                  "line": 3,
+                  "offset": 0.2
+                }
+              },
+              {
+                "pre": "Amount",
+                "text": "$9.99",
+                "at": {
+                  "line": 3,
+                  "offset": 0.8
+                }
+              },
+              {
+                "pre": "Signed",
+                "text": "A. Buyer",
+                "at": {
+                  "line": 3,
+                  "word": "clear",
+                  "offset": -0.6
+                }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "✓ CLEARED",
+            "size": 96,
+            "w": 480,
+            "color": "money",
+            "rotate": -8,
+            "x": 520,
+            "y": 420,
+            "in": {
+              "line": 3,
+              "word": "clear",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "key",
+            "color": "gold",
+            "size": 44,
+            "x": 1340,
+            "y": 280,
+            "in": {
+              "line": 3,
+              "word": "keys",
+              "offset": -0.2
+            },
+            "enter": "drop"
+          },
+          {
+            "type": "badge",
+            "text": "CHEQUE = RECEIPT",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 220,
+            "y": 680,
+            "in": {
+              "line": 3,
+              "word": "cheque",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "KEYS = GLIMPSE PLUS",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "anchor": "center",
+            "x": 1428,
+            "y": 500,
+            "in": {
+              "line": 3,
+              "word": "keys"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Wait for the cheque to clear, then hand over the keys",
+            "font": "serif",
+            "size": 40,
+            "color": "#e6e8f0",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 800,
+            "in": {
+              "line": 3,
+              "word": "keys",
+              "offset": 0.2
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 812
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how does Instagram make money?"
+        },
+        {
+          "text": "Mostly from ads. Meta, its parent company, earns the vast majority of its revenue from advertising."
+        },
+        {
+          "text": "But even Meta pays the toll. In twenty twenty two, it said that when people boost posts from Instagram's iPhone app, Apple's thirty percent fee would apply."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.45],
+        [3.56, "pop", 0.4],
+        [6.76, "bell", 0.5],
+        [10.66, "stamp", 0.5],
+        [13.86, "pop", 0.45],
+        [16.81, "impact", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#1a1438",
+          "glows": [
+            {
+              "x": 1150,
+              "y": -300,
+              "w": 1200,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.16
+            },
+            {
+              "x": -400,
+              "y": 650,
+              "w": 1100,
+              "h": 750,
+              "color": "violet",
+              "opacity": 0.16
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "highlight": ["INSTAGRAM"],
+            "accent": "gradient",
+            "size": 170,
+            "x": 0,
+            "y": 360,
+            "in": {
+              "line": 0,
+              "offset": -0.1
+            },
+            "enter": "rise",
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end",
+                  "offset": 0.05
+                },
+                "x": 538,
+                "y": 120,
+                "scale": 0.44,
+                "dur": 0.7
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "Real story · public sources",
+            "color": "gold",
+            "size": 22,
+            "dot": true,
+            "anchor": "center",
+            "x": 960,
+            "y": 570,
+            "in": {
+              "line": 0,
+              "offset": 0.4
+            },
+            "enter": "rise",
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end",
+                  "offset": 0.05
+                },
+                "y": 212,
+                "dur": 0.7
+              }
+            ]
+          },
+          {
+            "type": "bars",
+            "title": "META · REVENUE BY SOURCE",
+            "titleColor": "#c9ccd8",
+            "x": 200,
+            "y": 300,
+            "w": 760,
+            "h": 420,
+            "barWidth": 180,
+            "showValues": false,
+            "max": 100,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "items": [
+              {
+                "label": "ADS",
+                "value": 97,
+                "color": "pink"
+              },
+              {
+                "label": "EVERYTHING ELSE",
+                "value": 3,
+                "color": "#8a90a2"
+              }
+            ],
+            "highlight": {
+              "item": 0,
+              "at": {
+                "line": 1,
+                "word": "advertising",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Meta · parent company",
+            "font": "sans",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 560,
+            "y": 340,
+            "in": {
+              "line": 1,
+              "word": "parent company",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1140,
+            "y": 300,
+            "w": 640,
+            "h": 400,
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "titleColor": "pink",
+            "items": [
+              {
+                "title": " ",
+                "color": "pink"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "META · ANNUAL REPORTS",
+            "style": "pill",
+            "color": "pink",
+            "size": 24,
+            "anchor": "center",
+            "x": 1460,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "overlay": true
+          },
+          {
+            "type": "title",
+            "text": "MOSTLY ADS",
+            "size": 110,
+            "color": "gradient",
+            "w": 640,
+            "x": 1140,
+            "y": 370,
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "THE VAST MAJORITY OF REVENUE",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1140,
+            "y": 500,
+            "w": 640,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like a free newspaper, paid for by its ads",
+            "font": "serif",
+            "size": 36,
+            "color": "paper",
+            "x": 1140,
+            "y": 560,
+            "w": 640,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.15
+            }
+          },
+          {
+            "type": "photo",
+            "frame": "post",
+            "user": "your_shop",
+            "w": 340,
+            "h": 470,
+            "seed": 0,
+            "x": 200,
+            "y": 290,
+            "rotate": -3,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Boost post",
+            "style": "cta",
+            "size": 26,
+            "anchor": "center",
+            "x": 370,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "boost posts",
+              "offset": -0.3
+            },
+            "pulse": {
+              "line": 2,
+              "word": "boost posts",
+              "offset": 0.1
+            },
+            "pulseColor": "#4f8cff"
+          },
+          {
+            "type": "badge",
+            "text": "30% Apple fee applies",
+            "font": "sans",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 600,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "thirty percent",
+              "offset": -0.1
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "fee would apply"
+            },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "badge",
+            "text": "IN THE IPHONE APP",
+            "style": "pill",
+            "color": "#c9ccd8",
+            "size": 18,
+            "x": 600,
+            "y": 470,
+            "in": {
+              "line": 2,
+              "word": "iPhone app",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1140,
+            "y": 300,
+            "w": 640,
+            "h": 400,
+            "in": {
+              "line": 2,
+              "offset": -0.2
+            },
+            "titleColor": "gold",
+            "items": [
+              {
+                "title": " ",
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "OCT 2022 · META SAID",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "anchor": "center",
+            "x": 1460,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "offset": -0.2
+            },
+            "overlay": true
+          },
+          {
+            "type": "title",
+            "text": "30% TOLL",
+            "size": 110,
+            "color": "gradient",
+            "w": 640,
+            "x": 1140,
+            "y": 370,
+            "in": {
+              "line": 2,
+              "offset": -0.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "text",
+            "text": "ON BOOSTS BOUGHT IN THE IPHONE APP",
+            "font": "mono",
+            "size": 22,
+            "color": "#c9ccd8",
+            "x": 1140,
+            "y": 500,
+            "w": 640,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Even the biggest shop in the mall pays rent",
+            "font": "serif",
+            "size": 36,
+            "color": "paper",
+            "x": 1140,
+            "y": 560,
+            "w": 640,
+            "align": "center",
+            "in": {
+              "line": 2,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "timeline",
+            "x": 1160,
+            "y": 760,
+            "w": 600,
+            "color": "pink",
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "stops": [
+              {
+                "label": "ADS",
+                "pos": 0.15,
+                "at": {
+                  "line": 1,
+                  "offset": 0.2
+                }
+              },
+              {
+                "label": "2022",
+                "pos": 0.85,
+                "at": {
+                  "line": 2,
+                  "word": "twenty twenty two",
+                  "offset": -0.2
+                }
+              }
+            ]
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 813
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "season",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "And with that, look at what we've built."
+        },
+        {
+          "text": "A tested idea. Apps on three platforms. An engine room. Accounts that know who you are. Photos in five sizes, delivered from around the corner. Real-time chat. Live in both stores. And money coming in."
+        },
+        {
+          "text": "That's the iceberg. You came for the tip, and you've now seen what's underneath."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "sfx": [
+        [1.95, "whoosh", 0.5],
+        [2.95, "pop", 0.45],
+        [5.42, "pop", 0.4],
+        [8.37, "pop", 0.4],
+        [13.09, "pop", 0.4],
+        [14.73, "cash", 0.55],
+        [16.5, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "glows": [
+            {
+              "x": 200,
+              "y": -200,
+              "w": 1000,
+              "h": 500,
+              "color": "money",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            }
+          ],
+          "grid": false
+        },
+        "camera": [
+          {
+            "zoom": 2.2,
+            "focus": [1805, 1222]
+          },
+          {
+            "at": {
+              "line": 1,
+              "offset": -0.3
+            },
+            "zoom": 1,
+            "focus": [960, 540],
+            "dur": 1.8
+          }
+        ],
+        "elements": [
+          {
+            "type": "iceberg",
+            "layer": "world",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 150,
+            "in": 0.1,
+            "enter": "fade"
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "layer": "world",
+            "x": 544,
+            "y": 96,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4
+          },
+          {
+            "type": "text",
+            "text": "— WHAT USERS SEE",
+            "font": "mono",
+            "size": 44,
+            "color": "paper",
+            "x": 1180,
+            "y": 500,
+            "w": 700,
+            "overlay": true,
+            "in": {
+              "line": 0,
+              "word": "look at",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "SEASON 1 · ONE ICEBERG",
+            "color": "#9beeff",
+            "x": 1120,
+            "y": 150,
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "E1 · TESTED IDEA",
+            "icon": "like",
+            "style": "pill",
+            "color": "sun",
+            "size": 24,
+            "x": 1120,
+            "y": 220,
+            "in": {
+              "line": 1,
+              "word": "tested idea",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg"
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E2 · THREE PLATFORMS",
+            "icon": "iphone",
+            "style": "pill",
+            "color": "pink",
+            "size": 24,
+            "x": 1120,
+            "y": 290,
+            "in": {
+              "line": 1,
+              "word": "three platforms",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.08
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E3 · ENGINE ROOM",
+            "icon": "server",
+            "style": "pill",
+            "color": "violet",
+            "size": 24,
+            "x": 1120,
+            "y": 360,
+            "in": {
+              "line": 1,
+              "word": "engine room",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.16
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E4 · ACCOUNTS",
+            "icon": "key",
+            "style": "pill",
+            "color": "#4f8cff",
+            "size": 24,
+            "x": 1120,
+            "y": 430,
+            "in": {
+              "line": 1,
+              "word": "Accounts",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.24
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E5 · PHOTOS × 5 + CDN",
+            "icon": "photos",
+            "style": "pill",
+            "color": "cyan",
+            "size": 24,
+            "x": 1120,
+            "y": 500,
+            "in": {
+              "line": 1,
+              "word": "Photos in five",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.32
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E6 · REAL-TIME CHAT",
+            "icon": "chat",
+            "style": "pill",
+            "color": "#2bd4c4",
+            "size": 24,
+            "x": 1120,
+            "y": 570,
+            "in": {
+              "line": 1,
+              "word": "Real-time chat",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.4
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E7 · LIVE IN BOTH STORES",
+            "icon": "store",
+            "style": "pill",
+            "color": "money",
+            "size": 24,
+            "x": 1120,
+            "y": 640,
+            "in": {
+              "line": 1,
+              "word": "Live in both",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.48
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "badge",
+            "text": "E8 · MONEY",
+            "icon": "money",
+            "style": "pill",
+            "color": "gold",
+            "size": 24,
+            "x": 1120,
+            "y": 710,
+            "in": {
+              "line": 1,
+              "word": "money coming",
+              "offset": -0.2
+            },
+            "enter": "left",
+            "pulse": {
+              "line": 2,
+              "word": "the iceberg",
+              "offset": 0.56
+            },
+            "pulseColor": "#9beeff"
+          },
+          {
+            "type": "stat",
+            "value": 8,
+            "from": 0,
+            "suffix": "/8",
+            "label": "LAYERS",
+            "labelColor": "#9beeff",
+            "size": 90,
+            "color": "gold",
+            "x": 140,
+            "y": 760,
+            "countDur": 10,
+            "in": {
+              "line": 1,
+              "word": "tested idea",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "You came for the tip. Now you've seen what's underneath.",
+            "font": "serif",
+            "size": 40,
+            "color": "pink",
+            "x": 1120,
+            "y": 800,
+            "w": 680,
+            "in": {
+              "line": 2,
+              "word": "You came",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 814
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "puzzle",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "And one more thing. Did you spot the hidden letters?"
+        },
+        {
+          "text": "One letter was hidden in every episode. Put all eight in order, and you'll find a word. Post it in the comments."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "sfx": [
+        [0.7, "whoosh", 0.4],
+        [2.4, "pop", 0.5],
+        [5.65, "whoosh", 0.45],
+        [7.9, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0b1f2e",
+          "glows": [
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1000,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.12
+            },
+            {
+              "x": 1100,
+              "y": -200,
+              "w": 1000,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "ONE MORE THING",
+            "color": "gold",
+            "anchor": "center",
+            "x": 960,
+            "y": 150,
+            "in": {
+              "line": 0,
+              "word": "one more",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "DID YOU SPOT THE HIDDEN LETTERS?",
+            "highlight": ["HIDDEN", "LETTERS"],
+            "accent": "gradient",
+            "size": 110,
+            "x": 0,
+            "y": 200,
+            "in": {
+              "line": 0,
+              "word": "Did you",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "cards",
+            "x": 154,
+            "y": 380,
+            "w": 194,
+            "h": 240,
+            "cols": 4,
+            "gap": 10,
+            "titleColor": "paper",
+            "letterSize": 80,
+            "step": 0.12,
+            "in": {
+              "line": 0,
+              "word": "hidden letters",
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "title": "EP 1",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "EP 2",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": -0.08000000000000002
+                }
+              },
+              {
+                "title": "EP 3",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.03999999999999998
+                }
+              },
+              {
+                "title": "EP 4",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.15999999999999998
+                }
+              }
+            ],
+            "pulse": [
+              {
+                "line": 1,
+                "word": "every episode"
+              },
+              {
+                "line": 1,
+                "word": "all eight"
+              }
+            ],
+            "pulseColor": "#ff5c8a"
+          },
+          {
+            "type": "cards",
+            "x": 966,
+            "y": 380,
+            "w": 194,
+            "h": 240,
+            "cols": 4,
+            "gap": 10,
+            "titleColor": "paper",
+            "letterSize": 80,
+            "step": 0.12,
+            "in": {
+              "line": 0,
+              "word": "hidden letters",
+              "offset": 0.27999999999999997
+            },
+            "items": [
+              {
+                "title": "EP 5",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.27999999999999997
+                }
+              },
+              {
+                "title": "EP 6",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.39999999999999997
+                }
+              },
+              {
+                "title": "EP 7",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.52
+                }
+              },
+              {
+                "title": "EP 8",
+                "letter": "?",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "hidden letters",
+                  "offset": 0.6399999999999999
+                }
+              }
+            ],
+            "pulse": [
+              {
+                "line": 1,
+                "word": "every episode",
+                "offset": 0.1
+              },
+              {
+                "line": 1,
+                "word": "all eight",
+                "offset": 0.1
+              }
+            ],
+            "pulseColor": "#ff5c8a"
+          },
+          {
+            "type": "text",
+            "text": "8 EPISODES · 8 LETTERS · 1 WORD",
+            "font": "mono",
+            "size": 28,
+            "color": "gold",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 670,
+            "in": {
+              "line": 1,
+              "word": "all eight",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Post the word in the comments",
+            "style": "cta",
+            "icon": "chat",
+            "size": 26,
+            "anchor": "right",
+            "x": 940,
+            "y": 760,
+            "in": {
+              "line": 1,
+              "word": "Post it",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "The word is  _ _ _ _ _ _ _ _",
+            "style": "pill",
+            "font": "sans",
+            "color": "paper",
+            "size": 26,
+            "x": 980,
+            "y": 766,
+            "in": {
+              "line": 1,
+              "word": "Post it",
+              "offset": 0.1
+            },
+            "enter": "left"
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 815
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. Should Glimpse sell its subscription inside the app and pay the fee, or only on its website?"
+        },
+        {
+          "text": "Tell me in the comments, and tell me why."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.5, "impact", 0.6],
+        [1.9, "whoosh", 0.45],
+        [4.1, "pop", 0.45],
+        [5.6, "whoosh", 0.4],
+        [7.2, "pop", 0.45]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#0c2a26",
+          "glows": [
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.14
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 150,
+            "color": "gradient",
+            "x": 0,
+            "y": 126,
+            "in": {
+              "line": 0,
+              "word": "Your call",
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 300,
+            "w": 620,
+            "h": 470,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "pay the fee"
+              }
+            ],
+            "pulseColor": "#ff4d5e",
+            "items": [
+              {
+                "title": "SELL IN THE APP",
+                "sub": "pay the fee · 1 tap",
+                "letter": "A",
+                "color": "#d9480f",
+                "at": {
+                  "line": 0,
+                  "word": "sell its",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 300,
+            "w": 620,
+            "h": 470,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "pulse": [
+              {
+                "line": 0,
+                "word": "website"
+              }
+            ],
+            "pulseColor": "#3ddc97",
+            "items": [
+              {
+                "title": "WEBSITE ONLY",
+                "sub": "keep more · lose some buyers",
+                "letter": "B",
+                "color": "#0f9d6b",
+                "at": {
+                  "line": 0,
+                  "word": "or only",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "store",
+            "color": "sun",
+            "size": 28,
+            "x": 320,
+            "y": 460,
+            "in": {
+              "line": 0,
+              "word": "inside the app",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Subscribe · $9.99",
+            "style": "cta",
+            "size": 20,
+            "font": "sans",
+            "x": 470,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "inside the app",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "− STORE FEE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 470,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "pay the fee"
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "web",
+            "color": "money",
+            "size": 28,
+            "x": 1080,
+            "y": 460,
+            "in": {
+              "line": 0,
+              "word": "or only",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "glimpse.app · 5 steps",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 1240,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "website",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "keep the whole $9.99",
+            "style": "pill",
+            "font": "sans",
+            "color": "money",
+            "size": 20,
+            "x": 1240,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "website",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like a mall shop: easy, but rent",
+            "font": "serif",
+            "size": 34,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 680,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "pay the fee",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like your own shop: fewer walk-ins",
+            "font": "serif",
+            "size": 34,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 680,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "website",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 485,
+            "in": {
+              "line": 0,
+              "word": "or only"
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 800,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B, I'd rather keep the whole coin",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 806,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.4
+            },
+            "enter": "left"
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  one tap wins",
+            "style": "pill",
+            "color": "#ff9f43",
+            "size": 18,
+            "dot": true,
+            "x": 96,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 2.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": -0.2
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  keep the coin",
+            "style": "pill",
+            "color": "#3ddc97",
+            "size": 18,
+            "dot": true,
+            "x": 1824,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 3
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 0.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  less friction",
+            "style": "pill",
+            "color": "#ff9f43",
+            "size": 18,
+            "dot": true,
+            "x": 96,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 3.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 0.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "B  fee is too big",
+            "style": "pill",
+            "color": "#3ddc97",
+            "size": 18,
+            "dot": true,
+            "x": 1824,
+            "y": 740,
+            "anchor": "right",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.3
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.3
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "font": "sans",
+            "text": "A  trust the store",
+            "style": "pill",
+            "color": "#ff9f43",
+            "size": 18,
+            "dot": true,
+            "x": 96,
+            "y": 740,
+            "anchor": "left",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 1.8
+            },
+            "out": {
+              "line": 1,
+              "word": "comments",
+              "offset": 4.5
+            },
+            "enter": "fade",
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "comments",
+                  "offset": 1.8
+                },
+                "y": 200,
+                "dur": 3.2
+              }
+            ]
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 816
+      }
+    },
+    {
+      "id": "s17",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "Glimpse is growing. The money is flowing. The team finally sleeps."
+        },
+        {
+          "text": "Then one morning, a new kind of email arrives. Dispute received."
+        },
+        {
+          "text": "Then another. And another. Forty of them, before lunch."
+        },
+        {
+          "text": "But that's a story for next season."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "sfx": [
+        [1.97, "cash", 0.5],
+        [5.2, "whoosh", 0.35],
+        [6.75, "notif", 0.6],
+        [9.27, "notif", 0.5],
+        [10.8, "impact", 0.6],
+        [12.45, "swoosh-down", 0.5],
+        [14.4, "whoosh", 0.45],
+        [15.95, "bell", 0.5]
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "#121a33",
+          "glows": [
+            {
+              "x": 1300,
+              "y": 600,
+              "w": 900,
+              "h": 600,
+              "color": "sun",
+              "opacity": 0.14
+            },
+            {
+              "x": -200,
+              "y": -200,
+              "w": 1000,
+              "h": 600,
+              "color": "money",
+              "opacity": 0.08
+            }
+          ],
+          "grid": true
+        },
+        "elements": [
+          {
+            "type": "line-chart",
+            "title": "SUBSCRIBERS",
+            "titleColor": "#9fd8bb",
+            "x": 120,
+            "y": 280,
+            "w": 560,
+            "h": 300,
+            "color": "money",
+            "area": true,
+            "min": 0,
+            "max": 5000,
+            "values": [
+              3200, 3300, 3450, 3600, 3700, 3900, 4100, 4300, 4500, 4700, 4900
+            ],
+            "in": 0.3,
+            "until": {
+              "line": 0,
+              "at": "end"
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "people",
+            "count": 3,
+            "cols": 3,
+            "size": 140,
+            "gap": 20,
+            "mood": "neutral",
+            "seed": 11,
+            "x": 760,
+            "y": 320,
+            "in": 0.5,
+            "out": {
+              "line": 1,
+              "word": "Dispute",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "people",
+            "count": 3,
+            "cols": 3,
+            "size": 140,
+            "gap": 20,
+            "mood": "sad",
+            "seed": 11,
+            "x": 760,
+            "y": 320,
+            "in": {
+              "line": 1,
+              "word": "Dispute",
+              "offset": -0.1
+            },
+            "enter": "fade",
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "z z z",
+            "font": "hand",
+            "size": 54,
+            "color": "#c9ccd8",
+            "x": 1060,
+            "y": 250,
+            "w": 200,
+            "in": {
+              "line": 0,
+              "word": "sleeps",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "word": "one morning"
+            },
+            "float": 10
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": 0.6,
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ],
+            "nodes": [
+              {
+                "text": "GLIMPSE'S BANK",
+                "icon": "money",
+                "display": true,
+                "size": 44,
+                "x": 1360,
+                "y": 300,
+                "w": 420,
+                "h": 260,
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "money",
+            "color": "gold",
+            "size": 13,
+            "x": 690,
+            "y": 360,
+            "in": {
+              "line": 0,
+              "word": "money",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 0,
+              "word": "team"
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "money",
+                  "offset": -0.1
+                },
+                "x": 1520,
+                "y": 250,
+                "dur": 1.4
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "money",
+            "color": "gold",
+            "size": 13,
+            "x": 690,
+            "y": 360,
+            "in": {
+              "line": 0,
+              "word": "money",
+              "offset": 0.14999999999999997
+            },
+            "out": {
+              "line": 0,
+              "word": "team",
+              "offset": 0.35
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "money",
+                  "offset": 0.24999999999999997
+                },
+                "x": 1520,
+                "y": 250,
+                "dur": 1.4
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "money",
+            "color": "gold",
+            "size": 13,
+            "x": 690,
+            "y": 360,
+            "in": {
+              "line": 0,
+              "word": "money",
+              "offset": 0.49999999999999994
+            },
+            "out": {
+              "line": 0,
+              "word": "team",
+              "offset": 0.7
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "money",
+                  "offset": 0.6
+                },
+                "x": 1520,
+                "y": 250,
+                "dur": 1.4
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "NIGHT → MORNING",
+            "style": "pill",
+            "color": "sun",
+            "size": 18,
+            "x": 760,
+            "y": 520,
+            "in": {
+              "line": 1,
+              "word": "one morning",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "another"
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Payments · a new kind of email",
+            "title": "Dispute received · $9.99",
+            "body": "A customer's bank wants the money back",
+            "when": "now",
+            "icon": "alert",
+            "x": 560,
+            "y": 620,
+            "in": {
+              "line": 1,
+              "word": "email",
+              "offset": -0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "notification",
+            "app": "Payments",
+            "title": "Dispute received · $9.99",
+            "body": "A customer's bank wants the money back",
+            "when": "now",
+            "icon": "alert",
+            "x": 590,
+            "y": 650,
+            "in": {
+              "line": 2,
+              "word": "Then another",
+              "offset": 0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "notification",
+            "app": "Payments",
+            "title": "Dispute received · $9.99",
+            "body": "A customer's bank wants the money back",
+            "when": "now",
+            "icon": "alert",
+            "x": 620,
+            "y": 680,
+            "in": {
+              "line": 2,
+              "word": "And another",
+              "offset": 0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "stat",
+            "value": 40,
+            "from": 3,
+            "prefix": "×",
+            "size": 150,
+            "color": "alarm",
+            "x": 1400,
+            "y": 610,
+            "countDur": 1.8,
+            "in": {
+              "line": 2,
+              "word": "Forty",
+              "offset": -0.2
+            },
+            "pulse": {
+              "line": 2,
+              "word": "lunch"
+            },
+            "pulseColor": "#ff4d5e",
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "clock",
+            "color": "alarm",
+            "size": 20,
+            "x": 1400,
+            "y": 800,
+            "in": {
+              "line": 2,
+              "word": "before lunch",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "11:58 AM",
+            "font": "mono",
+            "size": 48,
+            "color": "alarm",
+            "x": 1510,
+            "y": 815,
+            "w": 300,
+            "in": {
+              "line": 2,
+              "word": "before lunch",
+              "offset": -0.2
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 3,
+                  "offset": -0.2
+                },
+                "opacity": 0.18,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "a story for next season.",
+            "font": "serif",
+            "size": 110,
+            "color": "gradient",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 440,
+            "in": {
+              "line": 3,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 3,
+              "at": "end",
+              "offset": 0.15
+            },
+            "enter": "rise",
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 260,
+            "y": 300,
+            "w": 1400,
+            "h": 440,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 0.15
+            },
+            "items": [
+              {
+                "title": " ",
+                "color": "violet"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "GLIMPSE · HOW DO THEY DO IT?",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 380,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 0.15
+            },
+            "out": {
+              "line": 3,
+              "at": "end",
+              "offset": 1.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "END OF SEASON 1",
+            "size": 150,
+            "color": "gradient",
+            "x": 260,
+            "w": 1400,
+            "y": 450,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 0.15
+            },
+            "out": {
+              "line": 3,
+              "at": "end",
+              "offset": 1.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "kicker",
+            "label": "SEASON 2",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 380,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 1.2
+            }
+          },
+          {
+            "type": "title",
+            "text": "SURVIVE IT",
+            "size": 150,
+            "color": "gradient",
+            "x": 260,
+            "w": 1400,
+            "y": 450,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 1.2
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "COMING SOON",
+            "style": "pill",
+            "color": "paper",
+            "size": 26,
+            "anchor": "center",
+            "x": 960,
+            "y": 640,
+            "in": {
+              "line": 3,
+              "at": "end",
+              "offset": 1.5
+            },
+            "enter": "pop"
+          }
+        ],
+        "fadeOut": 0.6,
+        "fadeIn": 0.3,
+        "seed": 1717
+      }
+    },
+    {
+      "id": "s18",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [
+        {
+          "text": "Created by Mohit."
+        }
+      ]
+    }
+  ]
+}

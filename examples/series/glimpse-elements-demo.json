@@ -1,0 +1,880 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · Demo · The building blocks",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": []
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.4,
+      "data": {
+        "lines": ["THEY USED", "ONE FEATURE"],
+        "highlight": ["ONE"],
+        "kicker": "GLIMPSE · DEMO",
+        "badge": "96% PHOTOS",
+        "expression": "smug",
+        "icon": "post",
+        "hold": 1
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "burbn",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Burbn was a check-in app packed with features."
+        },
+        {
+          "text": "People ignored almost all of it, except the photos."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 1,
+          "word": "except",
+          "type": "pop",
+          "gain": 0.6
+        },
+        {
+          "line": 1,
+          "word": "photos",
+          "type": "chime",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "warm",
+          "lines": true,
+          "glows": [
+            {
+              "x": -150,
+              "y": 200,
+              "color": "sun",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "x": 160,
+            "y": 110,
+            "label": "BURBN · 2010",
+            "text": "a check-in app",
+            "color": "sun"
+          },
+          {
+            "type": "phone",
+            "x": 280,
+            "y": 270,
+            "title": "burbn",
+            "badge": 9,
+            "in": {
+              "line": 0,
+              "offset": -0.2
+            },
+            "items": [
+              {
+                "text": "CHECK-INS",
+                "color": "#4f8cff",
+                "count": 3
+              },
+              {
+                "text": "PLANS",
+                "color": "cyan"
+              },
+              {
+                "text": "POINTS",
+                "color": "gold",
+                "count": 12
+              },
+              {
+                "text": "BADGES",
+                "color": "violet"
+              },
+              {
+                "text": "PHOTOS",
+                "color": "pink"
+              },
+              {
+                "text": "FRIENDS",
+                "color": "money"
+              }
+            ],
+            "highlight": {
+              "item": 4,
+              "at": {
+                "line": 1,
+                "word": "photos",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "bars",
+            "x": 820,
+            "y": 160,
+            "title": "What people actually used",
+            "unit": "%",
+            "in": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "label": "CHECK-INS",
+                "value": 9,
+                "color": "#4f8cff"
+              },
+              {
+                "label": "PLANS",
+                "value": 5,
+                "color": "cyan"
+              },
+              {
+                "label": "POINTS",
+                "value": 4,
+                "color": "gold"
+              },
+              {
+                "label": "BADGES",
+                "value": 3,
+                "color": "violet"
+              },
+              {
+                "label": "PHOTOS",
+                "value": 96,
+                "color": "pink"
+              },
+              {
+                "label": "FRIENDS",
+                "value": 7,
+                "color": "money"
+              }
+            ],
+            "highlight": {
+              "item": 4,
+              "at": {
+                "line": 1,
+                "word": "photos",
+                "offset": -0.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "board",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "So write down every feature, then sort them into four boxes."
+        },
+        {
+          "text": "Must have, should have, could have, and won't have, for now."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "sort",
+          "type": "whoosh",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "Must",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "won't",
+          "type": "pop",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "blue",
+          "grid": true,
+          "glows": [
+            {
+              "x": -150,
+              "y": 100,
+              "color": "#4f8cff",
+              "opacity": 0.16
+            },
+            {
+              "x": 1150,
+              "y": 380,
+              "color": "gold",
+              "opacity": 0.08
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "y": 90,
+            "text": "What not to build",
+            "strike": ["NOT"],
+            "strikeAt": {
+              "line": 0,
+              "word": "sort"
+            },
+            "size": 96
+          },
+          {
+            "type": "board",
+            "in": {
+              "line": 0,
+              "word": "every"
+            },
+            "columns": [
+              {
+                "title": "MUST",
+                "label": "HAVE",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "Must"
+                }
+              },
+              {
+                "title": "SHOULD",
+                "label": "HAVE",
+                "color": "#4f8cff",
+                "at": {
+                  "line": 1,
+                  "word": "should"
+                }
+              },
+              {
+                "title": "COULD",
+                "label": "HAVE",
+                "color": "violet",
+                "at": {
+                  "line": 1,
+                  "word": "could"
+                }
+              },
+              {
+                "title": "WON'T",
+                "label": "FOR NOW",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "won't"
+                }
+              }
+            ],
+            "chips": [
+              {
+                "text": "Sign up",
+                "col": 0
+              },
+              {
+                "text": "Post a photo",
+                "col": 0
+              },
+              {
+                "text": "Comments",
+                "col": 1
+              },
+              {
+                "text": "Search",
+                "col": 2
+              },
+              {
+                "text": "Feed",
+                "col": 0
+              },
+              {
+                "text": "Stories",
+                "col": 1
+              },
+              {
+                "text": "Dark mode",
+                "col": 3
+              },
+              {
+                "text": "Filters",
+                "col": 2
+              },
+              {
+                "text": "Payments",
+                "col": 3
+              },
+              {
+                "text": "Notifications",
+                "col": 1
+              },
+              {
+                "text": "Follow friends",
+                "col": 0
+              },
+              {
+                "text": "Video",
+                "col": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "team",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "A product manager decides what matters. A designer makes it simple."
+        },
+        {
+          "text": "Developers build it, and someone keeps it alive at night."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "product",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 0,
+          "word": "designer",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "Developers",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "alive",
+          "type": "pop",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "violet",
+          "glows": [
+            {
+              "x": 560,
+              "y": 160,
+              "w": 800,
+              "color": "violet",
+              "opacity": 0.14
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "y": 90,
+            "text": "Who actually builds this?",
+            "size": 88
+          },
+          {
+            "type": "cards",
+            "x": 120,
+            "y": 270,
+            "cols": 2,
+            "w": 560,
+            "h": 190,
+            "gap": 40,
+            "items": [
+              {
+                "title": "PRODUCT MANAGER",
+                "sub": "decides what matters",
+                "note": "like a film director",
+                "icon": "bots",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "product"
+                }
+              },
+              {
+                "title": "DESIGNER",
+                "sub": "makes it simple",
+                "note": "an architect for screens",
+                "icon": "post",
+                "color": "pink",
+                "at": {
+                  "line": 0,
+                  "word": "designer"
+                }
+              },
+              {
+                "title": "DEVELOPERS",
+                "sub": "build the apps",
+                "note": "the builders",
+                "icon": "chat",
+                "color": "#4f8cff",
+                "at": {
+                  "line": 1,
+                  "word": "Developers"
+                }
+              },
+              {
+                "title": "OPS / SRE",
+                "sub": "keeps it alive at night",
+                "note": "the night-shift caretakers",
+                "icon": "shield",
+                "color": "violet",
+                "at": {
+                  "line": 1,
+                  "word": "alive"
+                }
+              }
+            ],
+            "highlight": {
+              "item": 3,
+              "at": {
+                "line": 1,
+                "word": "night"
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 1400,
+            "y": 420,
+            "value": 4,
+            "label": "PEOPLE ON THE TEAM",
+            "size": 220,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "alive"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "blueprint",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Every request goes through one front door, the gateway."
+        },
+        {
+          "text": "Behind it, small services each own one job."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "gateway",
+          "type": "impact",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "small",
+          "type": "whoosh",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "x": 130,
+            "y": 120,
+            "label": "THE BLUEPRINT",
+            "text": "sheet 01",
+            "color": "cyan"
+          },
+          {
+            "type": "diagram",
+            "nodes": [
+              {
+                "id": "web",
+                "text": "WEB",
+                "x": 600,
+                "y": 200,
+                "w": 200
+              },
+              {
+                "id": "ios",
+                "text": "IPHONE",
+                "x": 860,
+                "y": 200,
+                "w": 200
+              },
+              {
+                "id": "and",
+                "text": "ANDROID",
+                "x": 1120,
+                "y": 200,
+                "w": 200
+              },
+              {
+                "id": "gw",
+                "text": "API GATEWAY",
+                "sub": "like a hotel reception",
+                "x": 710,
+                "y": 400,
+                "w": 500,
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "gateway"
+                }
+              },
+              {
+                "id": "acc",
+                "text": "ACCOUNTS",
+                "x": 380,
+                "y": 680,
+                "w": 220,
+                "at": {
+                  "line": 1,
+                  "word": "small"
+                }
+              },
+              {
+                "id": "post",
+                "text": "POSTS",
+                "x": 650,
+                "y": 680,
+                "w": 220,
+                "at": {
+                  "line": 1,
+                  "word": "services"
+                }
+              },
+              {
+                "id": "feed",
+                "text": "FEED",
+                "x": 920,
+                "y": 680,
+                "w": 220,
+                "at": {
+                  "line": 1,
+                  "word": "each"
+                }
+              },
+              {
+                "id": "photo",
+                "text": "PHOTOS",
+                "x": 1190,
+                "y": 680,
+                "w": 220,
+                "at": {
+                  "line": 1,
+                  "word": "own"
+                }
+              },
+              {
+                "id": "pay",
+                "text": "PAYMENTS",
+                "x": 1460,
+                "y": 680,
+                "w": 220,
+                "at": {
+                  "line": 1,
+                  "word": "job"
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "web",
+                "to": "gw"
+              },
+              {
+                "from": "ios",
+                "to": "gw"
+              },
+              {
+                "from": "and",
+                "to": "gw"
+              },
+              {
+                "from": "gw",
+                "to": "acc"
+              },
+              {
+                "from": "gw",
+                "to": "post"
+              },
+              {
+                "from": "gw",
+                "to": "feed"
+              },
+              {
+                "from": "gw",
+                "to": "photo"
+              },
+              {
+                "from": "gw",
+                "to": "pay"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "waitlist",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "Would you use my app? Everyone says yes to that."
+        },
+        {
+          "text": "A landing page with one button tells you more."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "Everyone",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "landing",
+          "type": "whoosh",
+          "gain": 0.5
+        },
+        {
+          "line": 1,
+          "word": "more",
+          "type": "cash",
+          "gain": 0.6
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "navy"
+        },
+        "elements": [
+          {
+            "type": "quote",
+            "x": 460,
+            "y": 300,
+            "w": 1000,
+            "text": "“Would you use my app?”",
+            "by": "the trap",
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "browser",
+            "x": 200,
+            "y": 220,
+            "w": 1000,
+            "h": 600,
+            "url": "glimpse.app",
+            "title": "Glimpse",
+            "text": "Share your day in seconds.",
+            "input": "you@email.com",
+            "button": "Join the waitlist",
+            "in": {
+              "line": 1,
+              "word": "landing"
+            }
+          },
+          {
+            "type": "stat",
+            "x": 1300,
+            "y": 360,
+            "value": 850,
+            "label": "WAITLIST SIGN-UPS",
+            "note": "in 14 days",
+            "size": 180,
+            "in": {
+              "line": 1,
+              "word": "button"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "stack",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 1.0,
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.6
+      },
+      "lines": [
+        {
+          "text": "The early engine was simple: Django, Postgres, Redis, on rented servers."
+        }
+      ],
+      "sfx": [
+        {
+          "line": 0,
+          "word": "Django",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 0,
+          "word": "Postgres",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 0,
+          "word": "Redis",
+          "type": "pop",
+          "gain": 0.5
+        },
+        {
+          "line": 0,
+          "word": "rented",
+          "type": "pop",
+          "gain": 0.5
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "rose"
+        },
+        "elements": [
+          {
+            "type": "title",
+            "y": 110,
+            "text": "How Instagram did it",
+            "highlight": ["INSTAGRAM"],
+            "accent": "pink",
+            "size": 96
+          },
+          {
+            "type": "list",
+            "x": 310,
+            "y": 330,
+            "w": 1300,
+            "items": [
+              {
+                "title": "DJANGO",
+                "text": "The app's brain · web framework",
+                "tag": "APP LOGIC",
+                "color": "#4f8cff",
+                "at": {
+                  "line": 0,
+                  "word": "Django"
+                }
+              },
+              {
+                "title": "POSTGRESQL",
+                "text": "The filing cabinet · database",
+                "tag": "DATABASE",
+                "color": "cyan",
+                "at": {
+                  "line": 0,
+                  "word": "Postgres"
+                }
+              },
+              {
+                "title": "REDIS",
+                "text": "Quick-memory notepad · cache",
+                "tag": "CACHE",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "Redis"
+                }
+              },
+              {
+                "title": "AMAZON WEB SERVICES",
+                "text": "Rented computers · the cloud",
+                "tag": "SERVERS",
+                "color": "sun",
+                "at": {
+                  "line": 0,
+                  "word": "rented"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

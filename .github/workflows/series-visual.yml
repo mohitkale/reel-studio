@@ -1,0 +1,59 @@
+name: Series visual
+# Visual regression for the series elements (M8.4): every demo episode's scenes,
+# shot at fixed moments, against the contact sheets in tests/visual/series.
+# Runs when the series engine, its examples or the baseline change. To refresh
+# the baseline from this runner, start it by hand with update=true and commit
+# the sheets from the `series-visual-baseline` artifact.
+on:
+  pull_request:
+    paths:
+      - "src/series/**"
+      - "examples/series/**"
+      - "tests/visual/series/**"
+      - "scripts/series-visual.ts"
+      - ".github/workflows/series-visual.yml"
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Write a new baseline instead of comparing
+        type: boolean
+        default: false
+concurrency:
+  group: series-visual-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip # CPU Kokoro does not use CUDA
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install FFmpeg
+        run: bash scripts/install-ci-ffmpeg.sh
+      - run: npm ci
+      - name: Compare the demo frames with the baseline
+        if: ${{ !inputs.update }}
+        run: npm run series:visual
+      - name: Write a new baseline
+        if: ${{ inputs.update }}
+        run: npm run series:visual -- --update
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: series-visual-diffs
+          path: .artifacts/series-visual
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ inputs.update }}
+        with:
+          name: series-visual-baseline
+          path: tests/visual/series

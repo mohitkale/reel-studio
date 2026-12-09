@@ -32,6 +32,11 @@ export function hyperframesBrandFont(value: string): string {
     "EB Garamond",
     "Archivo Black",
     "JetBrains Mono",
+    // Bundled under their own names so the legacy rewrites above (DM Sans to
+    // Inter, Instrument Serif to EB Garamond) keep every older look unchanged.
+    "Bebas Neue",
+    "DMSans",
+    "InstrumentSerif",
   ]);
   for (const candidate of candidates) {
     const family = aliases[candidate] ?? candidate;

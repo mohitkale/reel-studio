@@ -5,13 +5,15 @@ import {
   createInferenceGate,
   KokoroQueueFull,
 } from "@/lib/kokoro-chunks";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { abortable } from "@/lib/deadline-fetch";
 import { normalizeForSpeech } from "@/lib/speech-normalize";
 import { pacingForStyle, pitchRatio, styledSpeed } from "@/lib/voice-styles";
 import { getConfig } from "@/server/app-config";
 import type { KokoroTTS } from "kokoro-js";
 
-import { pcmToWav, TARGET_SAMPLE_RATE } from "@/lib/wav";
+import { pcmToWav, resampleSinc, TARGET_SAMPLE_RATE } from "@/lib/wav";
 import {
   KOKORO_DEFAULT_MODEL,
   KOKORO_MODEL_ID,
@@ -44,12 +46,25 @@ const inference = createInferenceGate();
 
 let ttsPromise: Promise<KokoroTTS> | null = null;
 
+/**
+ * Full precision when its file is installed (onnx/model.onnx, about 325 MB):
+ * the 8-bit model is smaller but rougher. KOKORO_DTYPE chooses explicitly.
+ */
+async function kokoroDtype(): Promise<"fp32" | "q8"> {
+  const chosen = process.env.KOKORO_DTYPE?.trim();
+  if (chosen === "fp32" || chosen === "q8") return chosen;
+  const { voiceModelCacheDir } = await import("@/library/voice-model");
+  return existsSync(path.join(await voiceModelCacheDir(), "onnx", "model.onnx"))
+    ? "fp32"
+    : "q8";
+}
+
 function loadModel(): Promise<KokoroTTS> {
   if (!ttsPromise) {
-    ttsPromise = import("kokoro-js")
-      .then(({ KokoroTTS }) =>
+    ttsPromise = Promise.all([import("kokoro-js"), kokoroDtype()])
+      .then(([{ KokoroTTS }, dtype]) =>
         KokoroTTS.from_pretrained(KOKORO_MODEL_ID, {
-          dtype: "q8",
+          dtype,
           device: "cpu",
         } as Parameters<typeof KokoroTTS.from_pretrained>[1]),
       )
@@ -64,26 +79,6 @@ function loadModel(): Promise<KokoroTTS> {
       });
   }
   return ttsPromise;
-}
-
-/** Linear resample a mono Float32 buffer (Kokoro outputs 24 kHz; pipeline is 44.1 kHz). */
-function resampleLinear(
-  input: Float32Array,
-  srcRate: number,
-  dstRate: number,
-): Float32Array {
-  if (srcRate === dstRate || input.length === 0) return input;
-  const ratio = srcRate / dstRate;
-  const outLength = Math.max(1, Math.round(input.length / ratio));
-  const out = new Float32Array(outLength);
-  for (let i = 0; i < outLength; i++) {
-    const pos = i * ratio;
-    const i0 = Math.floor(pos);
-    const i1 = Math.min(i0 + 1, input.length - 1);
-    const frac = pos - i0;
-    out[i] = input[i0] * (1 - frac) + input[i1] * frac;
-  }
-  return out;
 }
 
 function floatToPcm16(samples: Float32Array): Buffer {
@@ -185,7 +180,7 @@ export function createKokoroServerProvider(): VoiceProvider {
           signal,
         );
         const target = opts.sampleRate ?? TARGET_SAMPLE_RATE;
-        const resampled = resampleLinear(
+        const resampled = resampleSinc(
           audio.audio,
           audio.sampling_rate * pitch,
           target,

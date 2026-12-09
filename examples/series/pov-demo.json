@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Demo · POV",
+    "markFrom": "s01",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 96,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "friday-push",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Point of view: you push to main at five on a Friday."
+        },
+        {
+          "text": "The tests pass. You pack your bag."
+        },
+        {
+          "text": "Your phone buzzes on the way out."
+        },
+        {
+          "text": "It is the on-call alarm."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "night",
+          "tint": "ink"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "pov",
+            "pov": "you push to main at 5 pm on a Friday",
+            "beats": [
+              {
+                "text": "Tests pass",
+                "emoji": "✅"
+              },
+              {
+                "text": "Bag packed",
+                "emoji": "🎒"
+              },
+              {
+                "text": "Phone buzzes",
+                "emoji": "📳"
+              }
+            ],
+            "twist": {
+              "text": "On call: you"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "slug": "printer",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 1.0,
+      "lines": [
+        {
+          "text": "Point of view: you are the office printer."
+        },
+        {
+          "text": "Someone sends a hundred pages."
+        },
+        {
+          "text": "Then cancels, and sends them again."
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "mesh",
+          "tint": "warm"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "pov",
+            "pov": "you are the office printer",
+            "beats": [
+              {
+                "text": "100 pages queued",
+                "emoji": "🖨️"
+              },
+              {
+                "text": "Cancelled. Sent again",
+                "emoji": "😩"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

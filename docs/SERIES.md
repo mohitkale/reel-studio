@@ -1,0 +1,1560 @@
+# Series episodes
+
+A series episode is one JSON file. Reel Studio turns it into a finished video on
+your computer: Kokoro voice, every scene, captions, music, sound effects, the
+thumbnail and the MP4. No AI runs at render time and nothing leaves the machine.
+The same JSON always gives the same video.
+
+The bundled examples are in `examples/series/`:
+
+- `glimpse-elements-demo.json`, `glimpse-elements-demo-2.json` and
+  `glimpse-elements-demo-3.json` (the format packs' newer elements): short demos of
+  every element type.
+- `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
+  Glimpse episodes.
+- `recipes-demo.json`: a two-minute explainer written only in scene recipes
+  (see [Scene recipes](#scene-recipes)).
+- `stickman-pilot.json` and `stickman-demo.json`: a two-minute stickman skit and
+  a demo of every stickman style, pose, expression, prop and set (see
+  [Stickman skits](#stickman-skits)).
+
+## Six ways to make one
+
+**From one box.** The **Series** page opens with **What do you want to make?**:
+a few words about the topic, and optionally a format, a length, a frame (16:9,
+9:16 or 1:1) and a title. Left on **Pick for me**, the format is picked from
+the words (a quiz, a top 5, a chat story, history, a process, …; otherwise the
+recipe explainer).
+
+- **Plan it** starts the planner for that format from its example, in the frame
+  chosen, and opens the **Plan** tab: a chat assistant writes the script (below).
+- A quiz, a top-N countdown, a "did you know" fact or a chat story can instead
+  be **filled in as a form** (questions with options and the answer, the places
+  from number one up, the fact and its source, or the messages as "Name: text").
+  **Build it** makes the episode from the fields on this computer, with no AI:
+  the format's example gives the look, voice and music, and it is ready to
+  preview and render.
+- A showcase format (the building blocks) starts as its example.
+
+**Then** (next to the frame) can queue a render as soon as the episode is made:
+a check (360p), a preview (720p) or a draft (1080p). A built form or a showcase
+starts rendering at once; a planned episode renders once its script and scenes
+are written, and the toast says so.
+
+**From a sheet.** **From a sheet** on the Series page makes many shorts at once:
+one row per short, a form's fields as columns (quiz, countdown, fact or chat
+story). **Template** downloads a CSV with the header and a sample row; fill it in
+a spreadsheet, save it as CSV (or paste the cells, tab separated) and **Check
+the rows**: each row's problems are listed by column, and columns the form does
+not use are named (a typo, usually). **Make N episodes** builds every valid row
+(up to 50) and, with **Then render**, queues a render of each. Rows with
+problems are skipped. `POST /api/series-episodes/batch` and the MCP tool
+`batch_series_episodes` take the same sheet or rows (`check: true` to only
+check).
+
+The same goes through `POST /api/series-episodes/start` and the MCP tool
+`create_series_episode` (`form` + `fields`, or `topic`; `render` and `platform`
+queue a render and return its `jobId`); `list_series_formats`
+lists each format's forms and their columns. `GET /api/series-episodes/renders/[jobId]` finds a
+render, and the episode it belongs to, by its job alone. The forms live in
+`src/series/forms.ts`.
+
+**From a format.** On the **Series** page, **From a format** opens a gallery of
+what the series engine makes: a narrated explainer, a recipe explainer, a cold
+open, a stickman skit and the building-block demos. Each format shows a frame of its examples,
+its aspect ratios and its usual length.
+
+- **Use this example** makes an episode from the chosen example in one click.
+  Change its words, visuals and voice in the editor.
+- **New one like this…** asks for a title, a topic and a length (and a cast for
+  a skit). **Plan it** starts the planner from that outline and the example, so
+  the voice, style and cast carry on. Copy the script prompt into any chat
+  assistant, as below.
+
+The catalog lives in `src/series/catalog.ts`. Each bundled example in
+`examples/series/` belongs to one format, and its thumbnail
+(`examples/series/thumbs/<id>.jpg`) is a frame of its draft preview, made by
+`npm run series:thumbs`. Over MCP, `list_series_formats` and
+`reel://series/formats` list the same catalog, with each format's MCP prompt.
+
+**From an outline, with any chat assistant.** Write a short outline (the shape of
+a Glimpse `EP.md`):
+
+```
+# S1E03 · The Engine Room · 5:29
+Covers: what happens in one tap, APIs (waiter analogy), cache (the fridge), queues ...
+Recap answers E02's call (most new teams pick one shared codebase).
+Your call: ship small many times a day, or one big release a month?
+Cliffhanger: 10,000 overnight sign-ups, 9,000 are bots.
+
+| Claim | Source |
+|---|---|
+| Deploys backend code 30–50 times a day | Instagram Engineering (2016) |
+```
+
+Only the title line is needed; free text works too. On **Series**, choose
+**New episode → An outline**, paste it and pick the episode it continues from
+(its voice, HUD counters, end card and style carry on). The episode opens on its
+**Plan** tab, which writes it in two steps. Each is a prompt to copy into any
+chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
+
+1. **The script.** The prompt holds your outline, the previous episode's
+   narration as a sample of the voice, its scene order and the target length
+   (about 2.75 words a second). The reply is every scene's narration, an
+   on-screen title and a visual brief. The studio adds the thumbnail card, the
+   sting, the end card, the series mark and the counters, and shows each scene
+   as a title card: the episode already renders as a rough cut.
+2. **Each scene's visuals.** Each prompt holds that scene's exact lines,
+   numbered, its brief, the scenes around it, every element and its fields, this
+   guide's compose section and the two finished scenes most like it. The reply
+   is the scene's `compose` JSON and its sound cues.
+
+A reply with problems is not applied: the tab lists them with their JSON paths
+and **Copy fix request** gives you a message to paste back. Over MCP,
+`plan_series_episode` runs the same steps for Claude.
+
+**Dashboard.** Open **Series** (in the Pro menu, or from Create: "make a series
+episode from JSON"):
+
+1. **New episode**: paste or upload your JSON, or start from an example.
+2. Edit it:
+   - **Scenes**: narration lines, pauses, music mood, sound effects and each
+     scene's visuals.
+   - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
+     counters, music moments and an optional cover image.
+   - **Cast** (stickman skits): each character's name, style, colour, voice and
+     speed, and personality notes.
+   - **JSON**: the whole file, to paste, load or download.
+
+   Every voice field lists the local Kokoro voices by language. **View all**
+   next to it opens every voice as a table per language: play a sample, then
+   **Use**. A sample is made on this computer the first time it is played
+   (about 2 seconds) and kept, so it then plays at once here and on the
+   **Voices** page, which plays the same sample.
+
+3. The bar above the tabs checks the episode as you type and shows its estimated
+   length.
+4. **Preview** plays the episode in the page before any render, scene by scene,
+   with its captions, series mark and counters:
+   - Every scene plays at once. A scene that is not voiced yet plays silently
+     with its timing estimated from its words (grey in the scene strip).
+   - In the background the scenes are voiced one at a time, the one you are
+     watching first, then the ones after it. A voiced scene (green) plays with
+     its real timing and its sound from the next time it starts.
+   - Edits show as you make them, saved or not. Changing visuals (poses, props,
+     elements, positions, cues) keeps a scene's sound and shows in about a
+     second; changing what is heard (a line, a voice, a pause, the mood, a sound
+     cue) voices that scene again, and only the edited lines go through Kokoro.
+   - The frames are the render's own (the same page, scene and timeline). The
+     sound is mixed scene by scene, so its levels can differ slightly from the
+     render, which mixes the whole episode. A `custom` scene shows only in the
+     render.
+5. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
+   contact sheet (one frame per scene) appear on the Render tab. You can leave
+   the page while it renders. Voice is cached per line, so lines heard in the
+   preview are not voiced again.
+
+**Claude, over MCP.** The default toolset has these tools:
+
+| Tool                     | What it does                                                                                                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_series_formats`    | The formats: what each makes, its examples (with thumbnails), the fields a new one needs and its MCP prompt                                                                                                            |
+| `get_series_episode`     | Without an id: the saved episodes and the bundled examples. With an id: that episode and its JSON                                                                                                                      |
+| `save_series_episode`    | Create or replace an episode, or start from an example. `checkOnly` validates without saving                                                                                                                           |
+| `set_series_cover`       | Set or clear the cover image from a file on this computer                                                                                                                                                              |
+| `add_series_media`       | Add an image or clip (a file on this computer or a library asset) to the episode; returns the `src` a `media` element uses                                                                                             |
+| `render_series_episode`  | Start a render (`aspect`: a 9:16 or 1:1 cut). With `jobId` (the `id` may be left out): its progress, links and contact sheet. `cancel` stops it                                                                        |
+| `plan_series_episode`    | Write an episode from an outline in steps (the script, then each scene). With `cast` (or `castFrom`), a stickman skit                                                                                                  |
+| `revise_series_episode`  | Change some scenes in place: with `instructions` (and `scenes`) the scenes as JSON and how to answer; with `patch` (JSON Patch, `/scenes/@<id>/…`) checked and saved, saying which scenes keep their voice and preview |
+| `preview_series_episode` | Preview without rendering: scene states, and with `sceneId` frames of that scene at lines or words (seconds, not minutes)                                                                                              |
+| `series_cast`            | The cast library: list the saved characters, `save` one or `remove` one; plan with them through `castFrom`                                                                                                             |
+
+Claude reads `reel://series/guide` (this page), `reel://series/schema` (the exact
+JSON Schema) and `reel://series/example` first (`reel://series/stickman-example`
+for a skit). The MCP prompts `series-explainer`, `series-recipes`, `series-stickman` and one per format
+pack (`series-chat`, ...) give Claude the steps, the rules and the vocabulary of each series
+type in one read. Ask for example: "write a
+40-second Glimpse episode about passkeys and render a draft".
+
+**Command line:**
+
+```
+npm run series:render -- examples/series/glimpse-s1e02.json -o out/ep02.mp4
+```
+
+Add `--build-only --project out/ep02` to voice and build the scenes without
+making a video, and `--aspect 9:16` (or `1:1`) for a cut in another frame. Then:
+
+- `npm run series:text-check -- out/ep02` finds text that is outside its box or
+  overlapping (`--json` for each issue's element index and rectangles).
+- `npm run series:fix -- <episode.json>` fixes what it finds (see
+  [Fixing layout](#fixing-layout)); `--review` also looks for empty and still
+  frames and text over the captions ([Reviewing an episode](#reviewing-an-episode)).
+- `npx hyperframes preview out/ep02` lets you scrub the episode in a browser.
+
+For a faster loop without the voice, `npm run series:draft -- <episode.json>
+--project out/draft` builds the project timed from the word count (as the
+preview's draft timing) in seconds. Add `--sheet out/sheet.jpg` for a contact
+sheet of each scene at its lines (`--scenes s03,s04` for some scenes), or
+`--frames <dir>` for the frames themselves. The text check runs on the draft
+project too.
+
+## How long a render takes
+
+The voice is cached per line, so a second render only re-voices the lines that
+changed. Nearly all of a render is capturing frames (30 a second of video); the
+Render tab shows the frames done, the frames per second and the time left.
+
+Frames are drawn with the graphics card when there is one, and each capture
+worker has its own Chrome. On a 32-second clip that halved frame capture against
+software drawing, and S1E02 (5:25 at 1080p) rendered in 14 minutes instead of 29. Set `PRODUCER_BROWSER_GPU_MODE=software` or
+`PRODUCER_ENABLE_BROWSER_POOL=true` to go back.
+
+Measured on S1E03 (5:04) on the same machine:
+
+| Quality                | Frames | Capture | Whole render |
+| ---------------------- | ------ | ------- | ------------ |
+| `preview` (720p)       | 9,135  | ~250 s  | 7:04         |
+| 360p at 30 fps (tried) | 9,135  | 206 s   | 6:11         |
+| `check` (360p, 15 fps) | 4,568  | 117 s   | 4:10         |
+
+A smaller page alone saves little, because each frame costs about the same to
+seek and capture; halving the frames is what makes a check fast.
+
+Qualities:
+
+- `check`: 640×360 at 15 frames a second with the quick encode, the fastest
+  way to verify the JSON. Scenes, captions and sound keep their timing; only
+  motion is less smooth.
+- `preview`: 1280×720 with the quick encode, a smaller file for checking.
+- `draft`: 1080p with the quick encode.
+- `standard`: 1080p.
+- `high`: 1080p with the best encode.
+
+Every render is kept as a numbered version (Version 1, 2, …), and its downloads
+are named after the episode, the version and the quality.
+
+## The episode file
+
+```json
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S1 · E02 · Three Apps, One Product",
+    "markFrom": "s02",
+    "markTo": "s16",
+    "noCaps": ["s18"],
+    "hud": [
+      {
+        "label": "DAY",
+        "keys": [
+          ["s02", 32],
+          ["s04", 33]
+        ]
+      }
+    ]
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1.04 },
+  "score": { "bpm": 100, "moments": [] },
+  "scenes": []
+}
+```
+
+Episode fields:
+
+- **`episode.mark`** is the small series mark at the top left, shown from
+  `markFrom` to `markTo`.
+- **`noCaps`** lists scenes without captions.
+- **`captions`** (optional) sets how captions read: `"style": "karaoke"` lights
+  the word being spoken (in `color`, default `#ffcf57`) and makes it a little
+  bigger, with the words still to come dimmer; `"pop"` makes each word pop in as
+  it is spoken (the caption builds with the voice); `"comic"` sets the line in a
+  white comic caption box with dark ink. `"speakers": true` puts the
+  speaker's name in front of each skit line, in their cast colour, and
+  `"speakers": "above"` puts it on a tab in their colour above the line (a comic
+  box always uses the tab); `"tint": true` writes each line in its speaker's
+  colour; `"box": true`
+  sets them on a dark box so they read on a light set (whiteboard, paper). Word times
+  share a phrase's time by characters, as word anchors do. On the dashboard:
+  Episode, **Captions** and **Speaker names**. Captions stay in the frame's caption band (9:16 and
+  1:1 included).
+- **`lipSync`** (optional) sets how a skit's mouths move: `"letters"` (the
+  default) reads them from the line's text; `"phonemes"` reads them from the
+  phonemes Kokoro speaks and the take's own pauses, so the lips close on m, b
+  and p and rest where the voice does. It needs the voice: renders and voiced
+  previews use it, draft frames still read the letters. On the dashboard:
+  Episode, **Lip sync**.
+- **`hud`** holds up to four counters at the top right, each label up to 28
+  characters. Each key is
+  `[scene, value]` or `[scene, value, seconds into the scene]`, and numbers count
+  up between keys.
+- **`series`** is `glimpse` or `stickman` (skits with a `cast`; see
+  [Stickman skits](#stickman-skits)).
+- **`cast`** (optional) lists the characters of a skit; lines name them with `who`.
+- **`voice`** is any Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
+  `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
+- **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
+  `moments` are story beats over the scene moods:
+  - `drone`, `riser`, `braam`, `motif` (styles `box`, `broken`, `low`, `big`)
+    and `groove`.
+  - Each is placed by `scene`, optional `line`, `from` (`start` or `end`) and
+    `offset`.
+  - It lasts `length` seconds, or until `toLine` (plus `toOffset`).
+  - `mute` silences the music (voice and sound effects keep playing) for
+    `length` seconds or until `toLine`: a hard stop before a title.
+
+### Scenes
+
+Every scene has these fields:
+
+- **`id`** runs `s00`, `s01` and so on, and must be unique.
+- **`slug`** is a short name.
+- **`format`**:
+  - `thumb`: the thumbnail card, frame 0.
+  - `sting`: the series opener.
+  - `compose`: a scene built from elements.
+  - `end`: the closing card.
+- **`lines`** is the narration. Each `text` becomes a caption; use `say` for a
+  different pronunciation.
+- **`lead`** and **`tail`** are the seconds of silence before the first line and
+  after the last. **`hold`** (optional) makes the scene last at least that many
+  seconds, with or without lines (calm videos; dashboard: **Lasts at least**).
+- **`mood`** sets the music for the scene: `level` 0–3 for the groove,
+  `progression` (`Am`, `warm` or `dark`) and `pad`.
+- **`sfx`** holds the sound effects. Each one is either
+  `[seconds, type, gain, duration]` or `{ "line": 1, "word": "button", "type": "pop" }`.
+  - Types: `whoosh`, `swoosh-down`, `pop`, `notif`, `stamp`, `cash`, `flip`,
+    `impact`, `bell`, `chime`, `type`, and for skits `boing`, `thud`, `scratch`,
+    `slip`, `alarm`, `error`.
+- **`data`** fills the `thumb`, `sting` and `end` cards:
+  - thumb: `lines`, `highlight`, `kicker`, `badge`, `expression`, `icon`.
+  - sting: `kicker`, `sub`.
+  - end: `by`, `note`.
+- **`compose`** holds the visuals of a `compose` scene (below).
+
+The studio takes JSON only, so `custom` scenes (hand-written HTML files) are
+refused. A cover image is set with the cover upload: on the dashboard, or with
+`set_series_cover`. It replaces the thumbnail card as frame 0 and as the exported
+thumbnail. When the episode has no thumbnail card, one is added for the cover.
+
+### Compose scenes
+
+```json
+"compose": {
+  "set": { "type": "night", "tint": "violet", "grid": true },
+  "camera": [{ "zoom": 1 }, { "at": { "line": 2 }, "zoom": 1.3, "focus": [960, 500] }],
+  "elements": [
+    { "type": "kicker", "text": "OPTION TWO", "x": 160, "y": 140 },
+    { "type": "title", "text": "Build once, run everywhere", "x": 160, "y": 200,
+      "highlight": ["once"], "in": { "line": 0, "word": "Build" } }
+  ]
+}
+```
+
+**The frame** is 1920 × 1080. `x` and `y` place the top-left of an element.
+`"anchor": "center"` or `"right"` makes `x` the element's centre or right edge.
+Board, diagram, roadmap, icon grid and skyline lay out their own parts in frame
+pixels.
+
+**Timing.** `in`, `out` and `back` are anchors:
+
+- a number of seconds;
+- `{ "t": 2.5 }`;
+- `{ "end": -0.8 }`, counted back from the scene's end;
+- a spoken line, optionally a word in it:
+  `{ "line": 2, "word": "nobody", "offset": -0.1 }`.
+
+The word must be an exact part of that line's text. Use `"at": "end"` for the
+end of a line. To swap one group of elements for another, give the first group
+an `out` and the next group an `in` at the same beat.
+
+**Motion:**
+
+- `enter`: `fade`, `rise`, `pop`, `slam`, `slide`, `left` or `drop`.
+- `moves`: glide to a new `x`, `y`, `scale` or `opacity` on a beat.
+- `pulse`: a bump with a glow, on one beat or several (`pulseColor` sets the
+  glow).
+- `float`: a gentle bob.
+
+Elements with `layer: "world"` follow the camera keyframes. Mark deliberate
+overlaps (a stamp, a big "?") with `overlay: true`.
+
+**Backdrops** (`set.type`):
+
+- `desk`: a lamp-lit table with a cup and a pen.
+- `dark`.
+- `night`: `tint` is navy, blue, violet, warm, green, rose, ink or a hex
+  colour. It can add `grid`, `lines` and `glows`. `sky` lightens it to
+  `"dawn"` or `"day"`, from the start or on beats:
+  `"sky": [{ "at": { "line": 1 }, "to": "dawn" }]`.
+- `blueprint`.
+- `mesh`: soft colour fields; `studio`: a lit seamless backdrop curving into
+  the floor; `data-grid`: a perspective grid floor to a glowing horizon;
+  `ambient`: orbs that drift slowly. Each takes `tint` (the `night` tints plus
+  `teal`, or a hex colour) and `glows`.
+- `paper`: warm off-white paper, `lines` for ruled lines. It is light, so write
+  dark text on it (`"color": "#23283a"`); captions stay white.
+
+**The way into a scene.** `compose.transition` is how a scene takes over from
+the one before: `"fade"` (through black, the default), `"cut"`, `"whip"` (a fast
+blurred slide), `"wipe"` (a colour panel sweeps across; `{ "type": "wipe",
+"color": "cyan" }`), `"zoom-through"` (the camera flies into the scene and lands
+in this one) or `"match"` (a shared element glides from where it stood to its
+new place). A match finds the first element with the same type and text in
+both scenes, or takes `"from"` and `"to"` element indexes (after recipes
+expand). `dur` sets the seconds each side of the cut takes. Scenes never
+overlap: the scene before plays its half to the cut and this one plays the
+rest, so a seek always shows the same frame. On the dashboard: a compose
+scene's **Way in**. `examples/series/transitions-demo.json` shows each one.
+
+**A different look per scene.** `"rotate": true` on a scene's `set` picks its
+backdrop (night, mesh, studio, data-grid, ambient, blueprint), tint and glows
+from the scene's number, so neighbouring scenes differ and a scene keeps its
+look when others change. A list picks from those backdrops only:
+`"rotate": ["mesh", "studio"]`. `"episode": { "rotate": true }` does this for
+every scene on a plain set (`dark`, `night`, `blueprint`); a scene opts out
+with `"rotate": false`. On the dashboard: Episode, **Backdrops**, _Vary per
+scene_. A tint or glows the scene sets itself are kept.
+
+**Colours:** `alarm`, `money`, `cyan`, `sun`, `pink`, `violet`, `gold`,
+`paper`, `warm`, `gradient` (the series' orange-to-violet type), or `#rrggbb`.
+
+**Icons:** `post`, `like`, `chat`, `pay`, `stream`, `order`, `server`, `store`,
+`hacker`, `money`, `photos`, `bots`, `refund`, `backup`, `shield`, `clock`, the
+devices `iphone`, `android`, `web`, `globe`, `laptop`, and the sign-in props
+`fingerprint`, `faceid`, `key`, `lock`, `mail`, `bell`, `person`, `thief`,
+`grinder`, and the photo props `shirt`, `bike`, `ticket`, `faucet`, `jar`,
+`trash`, `camera`, `pin`, `suitcase`, `film`, and the launch props `trophy`,
+`gift`, `flag`, `bulb`, `funnel`, `calendar`, `eye`, `star`, `toggle`,
+`toggle-off`, `clipboard`, `wall`, `gate`, `moon`, `bank`, `update`, and the
+dispute props `scales`, `gavel`, `folder`, `check`, and the incident props
+`database`, `fire`, `toaster`, `cloud`, `cloud-sad`, and the recovery props
+`house`, `safe`, `tyre`, `car`, `monkey`, `exit`, `stopwatch`, `rocket`,
+`tape`, and the cloud-bill props `plate`, `chef`, `box`, `bus`, `fridge`,
+`keycard`, `lease`, `boarding`, `price-tag`, and the breach props `blender`,
+`smoothie`, `vault`, `pipe-valve`, `mop`, `megaphone`, `hourglass`,
+`building`, and the music props `music`, `disc` and `sheet`. Every icon
+works in badges, cards, diagram boxes and icon grids. A round icon is a
+`badge` with `"style": "circle"`, an `icon` and `"text": " "`; give it a
+`color` to tint it. A diagram box with `"text": " "` and an `icon` shows the
+icon large and centred.
+
+**Gauges and the iceberg.** A `gauge` with `"scale": "risk"` runs green to red
+(low is good), `ticks` label the arc, `mark` draws a red limit line (with an
+optional `at`), and `start` sets where the needle begins, so it can fall (a
+dispute rate dropping from 1.25% to 0.4%). An `iceberg` with
+`"armour": { "at": ... }` bolts a glowing plate with a shield under its keel;
+`"twin": { "at": ..., "label": ... }` adds a green band below that, a tether and
+a ghost berg beside it (a second region, ready).
+
+**Things that change on a beat.** A diagram box with `"shape": "cylinder"` is
+a database, and `spot` shines a spotlight on it. A link's `packets` send dots
+along it (`back` for the reply, `count` for a train, `stop` to queue them
+part-way). `cards` with `tone` blend their accent to a new colour (a
+dashboard going red, then green or grey). A `badge` with `"style": "ring"` is
+an outline ring; `expand` makes it ripple out. A `globe` region with
+`"app": true` (or a beat) holds the series app's tile, which blinks out when the
+region goes `dark`. `text` and `title` with
+`typed` type themselves out (`"font": "sans"` for a chat reply). `dots` with
+`off` switch their lights off one by one, and `colors` (shares) make a
+two-colour waffle chart (`scatter` mixes them over the grid). A `receipt` with `scroll` runs its lines on a loop,
+and `lens` glides a magnifier over them. A card item's `spark` draws a
+sparkline along its bottom.
+
+**Feeds, funnels, figures and the other props.** A `feed` is a column of
+post cards (440 × 116; `kind` post, wed, meme, ad or an empty dashed AD SLOT
+row, with a cyan `score` chip hanging off the right edge); `scroll` moves it up
+on beats and `reorder` glides the cards to new slots by score (or an explicit
+`order`) on a beat. A `funnel` stacks narrowing trapezoids (MILLIONS, A FEW
+THOUSAND, A FEW HUNDRED, TOP 10) with dots falling through and thinning at each
+stage. A `figure` is a stick figure with props and an optional speech bubble
+(`say`): `variant` `waiter` (tray and cup, walks in), `auctioneer` (podium,
+gavel strikes on `hits`, bidders' paddles), `shop` (a shop assistant and a
+customer with a basket; `sign` adds the shop front, `lean` and `shake` move
+them) or `performer` (juggling, a hat, a crowd, and with `till` coins flowing to
+the hat). An `ab-split` splits a crowd of dots with a coin flip into two shop
+windows (A wider than B), people walk to their shop and two "walk in" pills
+count up to `rates`. A `survey` is a white card with a question and three face
+buttons; each `picks` entry turns a face green. A `waveform` is a row of
+vertical audio bars (seeded, so equal seeds are the same sound); `match` turns
+them gold with a MATCH badge, `card` and `tail` put them on a card with room for
+it. An `umbrella` (SAFE HARBOUR) drops over the Glimpse building while a rain of
+copyright notices deflects off it. `confetti` bursts over the whole frame from a
+point on a beat. `chat-bubbles` are floating reactions (avatar, vote letter,
+message) that pop in, drift up and fade. A `gauge` takes a `label` under the
+dial. A `progress` takes a `pair`: a second bar in the same card (COSTS over
+REVENUE). `cards` take a `stamp` ("ROLLED BACK") slammed over them on a beat. An
+`app-phone` takes a `stall` (a dimmed screen, a spinner and "40 MB") and a `cta`
+(an orange button).
+
+**The iceberg's armour.** Each episode adds a layer: `armour` (the keel
+plate), `twin` (its ghost berg placed by `x`), `eye` (a cyan band with an eye), `meter` (a gold orbit round
+the middle, a small gauge and price tags that flip from "$" to their `tags`
+text), `core` (a vault at its heart that can `close`, with a cipher
+`ring`) and `passport` (a lower orbit of stamps with a Glimpse passport booklet), `lens` (a
+glass prism ring round the peak with `signals` icons orbiting it, a `label` and a
+`caption`) and `print` (a parchment band round the tip with a red wax seal and a
+name `tag`) and `halo` (a small glowing AI core ringed by two guard rails that draw round it,
+post by post, and lock green with a ripple), `watchtower` (a small lit lifeguard tower
+on the crest whose beam sweeps the water; an optional `label` plate) and `breaker` (a steel
+panel with hazard stripes, four small breakers and a main switch bolted to the left
+flank: `flip` throws it ON, `lights` light the small breakers, `off` pulls it down in red).
+With a `lens`, its captions stand in one column right of the signal orbit so nothing overlaps the
+ring or the icons: the `caption`, the watchtower `label` plate, the `FEED` pill, then the
+fine-print `tag`. `lens.labelPos`, `lens.captionPos`, `print.tagPos` and `watchtower.labelPos`
+(`[x, y]`, top-left, in the berg's 1600-wide units) place one by hand.
+A `photo` with `"subject": "wedding"` shows guests under an arch, and
+`highlight` marks one of them.
+
+**The assistant.** A `chat` is the Hey Glimpse phone (440 × 740, `scale` shrinks it). Its
+`messages` appear on their beats: `who` "u" is a user bubble (with `type` it is
+typed into the input bar first and sent on `at`), "a" is an assistant bubble that
+can show typing `dots` first, type itself out (`typed`, or `until` the beat it
+should finish), carry a green `source` chip and a red `stamp` slammed over it
+(`tone: "good"` gives it a green rim; a `stamp` with `"strike": true` also strikes the text
+through in red). `header: "human"` turns it into a support
+agent and `alert` makes the border pulse red. A `predict` card builds a sentence
+(`base`) one word per step from three `options` ([word, probability]) with bars,
+the picked one turning green. `tokens` fades each word into mono tiles (its
+`pieces`) with a "3 TOKENS" caption. An `exam` sheet lists `rows` of question and
+agreed answer, each marked pass or fail on its beat, with a `version` chip and a
+`score` banner.
+
+**Deepfakes, offices, belts and see-saws (S2E10).** A `fake-video` is a 360 × 640 deepfake
+reel (a violet silhouette in a spotlight, a talking waveform, "@handle ✓ / followers", a
+heart/comment/share rail with a live share counter, a caption bar). `shares` is a number or
+`{ to, at, until }`; `glitch` keys `[{ at, to, dur, burst }]` ease the RGB-split and glitch
+slices; `crack` draws a white crack; `still` stops the talking, `alarm` pulses a red border and
+`dim` darkens the card. An `office` is the night support room in frame pixels (no `x` or `y`):
+a window skyline, a wall clock at 3 AM, five desks under lamp cones, two staff and a founder
+and a ticket counter (`tickets`); beats `slump`, `slept`, `founder` (circled, `decide` pulses
+it), `lights` (the lamps go out one by one) and `agents` (three bots take the desks). A
+`conveyor` is the moderation belt: post tiles ride through a cyan scanner gate that puts a
+score chip on each, and flagged tiles divert down a ramp to an officer. Place it at x 0, y 220
+for the whole frame (`scale` shrinks it); beats `scan` (first tile reaches the gate), `officer`
+and `flag`. A `balance` is a see-saw with two hanging cards (`left`, `right`, each with a `title`,
+`sub` and `at`) that tips one way, then the other, then settles on `level`. A `magnifier` glides
+from `from` to `to` (frame pixels; `x` and `y` are ignored) and circles flaws with labelled
+`callouts`. A `figure` with `variant: "referee"` blows a whistle (`whistle`, a FAST CALL chip) and
+a VAR monitor shows REVIEW (`review`) then a green "✓ CHECKED" (`checked`). A `highlight` with
+`scan` is a fingerprint scanner: a beam sweeps along the band and a fingerprint sits at its
+right end. The `cross` icon (a medical cross) is for emergency cards.
+
+**Agents, regions and the night shift (S2E11).** An `agent` is the series bot inside a LOOK,
+DECIDE, DO, CHECK loop ring with a comet (`agent` 0 TRIAGE amber, 1 OPS cyan, 2 COST green; `tag`
+and `job` override the name pill and job line; beats `loop`, `alarm` (turns red), `dim`, `tagAt`,
+`jobAt`; keep `scale` at 0.75 or more so the job line stays readable). `regions` are two tiles,
+MAIN (blue, six racks, a dotted map) and STANDBY (green, a pilot-light flame, a `dr-standby` chip,
+two racks) with a COPY line and a red FAILOVER arrow. Its beat fields (`alarm`, `mainDark`,
+`sbDim`, `sync`, `fail`, `servers`, `flame`, `empty`, `glow`) are a number or keys
+`[{ at, to, dur }]`; `empty` outlines "STANDBY: 0 SERVERS" in red dashes and `hit` pops it. A
+`logbook` writes `rows` of time, agent, action and reason in one by one and scrolls after
+`visible` rows (`key` rings a row in red, `reasonAt` lights every reason gold). Four props:
+`pyramid` (a risk pyramid that builds from the bottom; `tiers`, `glow`), `idbadge` (a lanyard
+card that drops in and sways; `access` can change on `then`), `sandbox` (a dashed copy of the
+product with a PRACTICE NIGHT chip, fake alarms and tickets sliding in as `items`, a hazard
+`drill` sign and a `pass` stamp; put an `agent` inside by position) and `hospital` (a night
+corridor with three doors, a generator room, a ward with monitors and four light switches that
+go off on `flips`).
+
+**The offer, the orchard and the due-diligence props (S2E12).** A `tower` is the buyer's
+tapered grey skyscraper (240 x 580) with an antenna, a blinking red tip lamp and flickering lit
+windows (`label` hangs a name under it). A `call` is a phone call that ends (320 x 640): the
+tower as its avatar, a `name`, a timer from `from` to `to` seconds (19:52 to 20:00) and, on
+`ended`, "CALL ENDED" and a greyed red button. A `letter` takes an `amount` ("$1,200,000,000",
+with `accent` for the gradient word) and `nums`: number dots 1, 2, 3, 4 pop under each word of
+its `quote`. A `clipboard` is the grey board with a metal clip: a count "n / 214" with a green
+bar (`count`: from, value, at, until) and its `items` questions, each with a checkbox that
+ticks on `tick`. `size` "mini" (460 x 250) shows one question at a time, "full" (640 x 740)
+lists every question with its `tag`; `copy` hangs a gold FOUNDER'S COPY chip. An `exhibit`
+is a row of labelled dark-glass drawers (`items` of `code`, `title`, `icon`, `at`) that slide
+open and pour a cone of cyan light, raising a miniature of the episode into the beam. An
+`orchard` is the night orchard in frame pixels (x 0, y 0): a basket of this year's apples, four
+trees (users, growth, coming back, the team) with saplings, three team avatars with a lantern,
+wind and a hanging price sign; its beats are `basket`, `apples`, `users`, `growth`, `back`,
+`team`, `wind`, `signAt` and `pullback`, and on `layer: "world"` the camera can push into the
+basket and pull back out (`focus` is where the centre point lands, so to look at a world point P
+at zoom z use `focus = [960, 540] - z * (P - [960, 540])`). A `passport` is the Glimpse booklet
+(sunset cover beside a page) that slams its `stamps` on their beats (default DATA STAYS HERE).
+`tiles` is a phone home screen of twelve app tiles, each with a small iceberg tip that glints on
+from `glints`. A `coin` is a gold coin with a price on its face sliced into a pie: each of its
+`slices` pulls out on `at` with a label (`dx`, `dy` nudge a label). The `person-glasses` icon
+is a face in glasses (a security lead). An `iceberg` with `"water": true` draws a clear water
+line across its waterline with a cool wash below.
+
+**Backdrop changes on a beat.** `set.then` lists more backdrops that fade in over the first, each
+above the one before: `"then": [{ "at": ..., "dur": 0.8, "type": "sea" }, { "at": ..., "type": "desk" }]`
+turns a desk into a dusk sea and back (`sea` takes a `horizon` y). Without `then` a scene keeps
+its one backdrop.
+
+**Reuse a layout by copying its data.** Every scene is built from the same
+elements, so an earlier episode's layout (S1E01's blueprint, say) is reused by
+copying that element's JSON. A diagram box can open its padlock on its own beat
+with `"open"`, so one episode can unlock just the boxes it decided.
+
+**Element types.** Every field of every type is in `reel://series/schema`, and
+`src/series/compose/schema.ts` documents them.
+
+| Group               | Types                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Words               | `title`, `kicker`, `text` (typed), `quote`, `slam`, `badge` (pill, circle, ring), `aside`                                |
+| Numbers and charts  | `stat`, `counter`, `bars` (with stacked segments), `line-chart`, `gauge`, `dots`, `ekg`                                  |
+| Lists and boards    | `list`, `checklist`, `cards`, `board`, `notes`, `note`, `timeline`, `roadmap`, `icon-grid`                               |
+| Screens             | `phone`, `app-phone` (wire, hifi, feed, reels, store; `stall`, `cta`), `browser`, `notification`, `code`                 |
+| Diagrams and scenes | `diagram` (boxes, cylinders, links with packets, a frame, padlocks), `iceberg`, `skyline`, `people`                      |
+| Controls            | `toggle` (a switch that flips on beats)                                                                                  |
+| Meters              | `progress` (fills to a value, threshold marks, red past a limit, steps back down), `pipe` (drip, plug, valve, burst)     |
+| Props               | `vehicle` (bus or car, `swap`), `pass` (plates and price tags), `boxes`, `minibar`, `vault`, `house` (padlocks)          |
+| Screens and marks   | `email` (typed sections, Send), `highlight` (a see-through band over other content)                                      |
+| Time and paper      | `clock` (hands that turn forward on beats), `qr` (a scanned code), `letter` (a formal paper letter with a stamp)         |
+| Effects             | `crack` (a seeded hairline that shoots across on a beat), `confetti`, `chat-bubbles`, `umbrella`                         |
+| Feeds and figures   | `feed` (cards, scroll, reorder), `funnel`, `figure` (waiter, auctioneer, shop, performer, referee), `ab-split`, `survey` |
+| Stickman            | `skit` (a cast on the floor line: poses, expressions, props, freeze and label; see below)                                |
+| Assistant           | `chat` (typed input, dots, source chip, stamp, human header), `predict`, `tokens`, `exam`                                |
+| Moderation          | `fake-video` (deepfake reel), `office`, `conveyor`, `balance`, `magnifier`                                               |
+| Agents and ops      | `agent` (loop ring), `regions` (main and standby), `logbook`, `pyramid`, `idbadge`, `sandbox`, `hospital`                |
+| Due diligence       | `tower`, `call`, `clipboard` (mini, full), `exhibit`, `orchard`, `passport`, `tiles`, `coin`                             |
+| Sound               | `waveform` (audio bars, match highlight)                                                                                 |
+| Photos and maps     | `photo` (polaroid, post, video, magazine; chunks, blur-up), `world-map` (pins, arcs), `globe` (regions that go dark)     |
+| Places              | `shopfront` (sign, awning, window, a door that opens; `dim` neighbours)                                                  |
+| Paper               | `receipt`, `ticket`                                                                                                      |
+| Brand               | `logo`                                                                                                                   |
+
+### Scene recipes
+
+A recipe is one compose element that lays out a whole scene from its content:
+fields only, no coordinates. At build time it becomes ordinary elements
+(titles, cards, a list, a timeline, a diagram), with text sized to fit.
+
+```json
+"compose": {
+  "set": { "type": "night", "tint": "blue", "grid": true },
+  "elements": [
+    { "type": "recipe", "recipe": "versus",
+      "left": { "title": "Server", "sub": "far away", "icon": "server" },
+      "right": { "title": "Cache", "sub": "right here", "icon": "fridge" },
+      "verdict": "Use both" }
+  ]
+}
+```
+
+| Recipe              | Fields                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `title-card`        | `kicker`, `title` (up to 3 lines, split with a line break), `highlight`, `sub`                                                         |
+| `big-number`        | `value`, `from`, `decimals`, `prefix`, `suffix`, `label`, `note`                                                                       |
+| `versus`            | `left` and `right` (`title`, `sub`, `icon`, `points`), `verdict`                                                                       |
+| `before-after`      | `title`, `before` and `after` (as `versus` sides)                                                                                      |
+| `myth-fact`         | `myth`, `fact`                                                                                                                         |
+| `steps`             | `title`, `steps` (2–6: `title`, `text`)                                                                                                |
+| `ranked-list`       | `title`, `items` (2–8, best first: `title`, `text`), `countdown`                                                                       |
+| `timeline`          | `title`, `events` (2–5: `when`, `title`, `text`)                                                                                       |
+| `quote`             | `text`, `by`, `kicker`                                                                                                                 |
+| `definition`        | `term`, `kind`, `meaning`, `example`                                                                                                   |
+| `how-it-works`      | `title`, `boxes` (2–5: `text`, `sub`, `icon`), `flow` (a packet, on)                                                                   |
+| `chapter`           | `number`, `title`, `sub`                                                                                                               |
+| `skit-with-diagram` | `title`, `boxes` (2–4: `text`, `sub`, `icon`, `shape`), `cast` (1–2: `id`, `pose`, `expression`; the first points at each box), `flow` |
+
+- **Timing.** The parts appear on the scene's lines in order (a title, then
+  each item), spread over the lines; parts that share a line follow 0.6 s
+  apart. Give a part `at` (or `subAt`, `noteAt`, `verdictAt`, `mythAt`,
+  `factAt`, `meaningAt`, `exampleAt`) to place it on a word instead. `in` moves
+  the first part and `out` takes every part away.
+- **Layouts.** Each recipe has two arrangements. `"layout": 1` or `2` picks
+  one; without it, even and odd scenes alternate, so two scenes in a row never
+  look the same. `accent` sets the colour.
+- **Fitting.** Field lengths are capped so each layout holds them; text is
+  sized from its length, and the text check passes for every recipe in both
+  layouts (`recipes-demo.json`).
+- **Explode.** In the editor, **Explode recipe** under a scene's visuals
+  replaces the recipe with the elements it builds, to move or restyle them one
+  by one. The build uses the same expansion, so the frames do not change.
+
+The planner's scene prompt lists the recipes first, and the MCP prompt
+`series-recipes` writes a whole episode in them.
+
+### Media: screenshots, logos, photos and clips
+
+A `media` element shows one of your files in a compose scene:
+
+```json
+{
+  "type": "media",
+  "src": "media/dashboard.png",
+  "x": 360,
+  "y": 200,
+  "w": 1200,
+  "h": 675,
+  "frame": "browser",
+  "move": "zoom-in",
+  "focus": [0.3, 0.4],
+  "caption": "Your home screen"
+}
+```
+
+- **`src`** is a path relative to the episode file: an image (`.jpg`, `.png`, `.webp`,
+  `.gif`) or a clip (`.mp4`, `.webm`). In the studio, **Add media** under a scene's visuals
+  uploads a file into the episode's `media/` folder and adds the element;
+  `add_series_media` does the same over MCP (from a file on this computer or the assets
+  library). The build copies each file into the project (`assets/media/`).
+- **`fit`**: `cover` (fills the box, default) or `contain`. **`frame`**: `rounded`
+  (default), `none`, `browser` (a window bar) or `phone` (a bezel; default box 400 x 820).
+- **`move`** (Ken Burns over the time it shows): `zoom-in` (an image's default),
+  `zoom-out`, `pan-left`, `pan-right`, `pan-up`, `pan-down` or `none` (a clip's default);
+  `amount` (0.02–0.4) and `focus` (where a zoom aims, 0–1 across and down).
+- **Clips** play muted under the voice from when the element appears; `start` skips into
+  the clip. The build cuts each clip into JPEG frames (30 fps, as long as its scene, in
+  `assets/media/frames/`) and the render shows them frame by frame, so seeking is exact; the
+  preview plays the clip itself. Uploaded clips are re-encoded with a keyframe every second.
+- Only episodes with media load the media runtime (`_kit/media.js`), so others build as
+  before.
+
+### Props: meter, device, place and prop
+
+Four general elements cover most one-off visuals in JSON, so a new idea rarely
+needs a new element type:
+
+- **`meter`**: a `bar`, `ring` or `dial` that fills from `start` to `value` of
+  `max` by `until`, moves again on `steps`, turns red past `limit`, and shows
+  `marks`, `prefix` and `unit`. It replaces `gauge` and `progress`:
+  `{ "type": "meter", "style": "dial", "value": 12, "from": "FULL", "to": "LOW" }`.
+- **`device`**: a `phone`, `tablet`, `laptop`, `tv` or `watch` (`theme` dark,
+  warm or light). Its `screen` shows a `title` and `badge`, `rows` that arrive
+  on their beats (`highlight` lights one), or a big `icon` and `text`; `notify`
+  drops a notification in, and `on` lights a dark screen. It replaces `phone`.
+- **`place`**: a `house`, `shop`, `office` or `tower`. `lit` lights windows on
+  beats, and each of `spots` (house: `window-left`, `window-right`,
+  `window-low`, `door`, `back-door`, `roof`) carries a `badge` (lock, check,
+  cross, alert, dot or short text) that turns green on `check` or red on
+  `cross`. It replaces `house`.
+- **`prop`**: any icon with a `label`, `states` that change its icon, colour,
+  label or `badge` on beats, and a `motion` (float, spin, shake, pulse, bounce,
+  swing).
+
+The older elements still work. On the dashboard these are written in a scene's
+compose JSON like any element; the scene writer lists them with their fields.
+
+### Frames: 16:9, 9:16 and 1:1
+
+An episode is 16:9 (1920 × 1080) unless `episode.aspect` says `"9:16"`
+(1080 × 1920, for Shorts, Reels and TikTok) or `"1:1"` (1080 × 1080). Scenes
+are still written for the 1920 × 1080 stage; the build fits each one to the
+frame:
+
+- **Recipes** lay out natively: their parts stack in one column inside the
+  frame's safe area, on a canvas drawn 1.5 times larger in 9:16 (1.25 times in
+  1:1), so list rows and card labels read on a phone. Type shrinks when a
+  recipe is too tall; a square frame puts two cards side by side. The backdrop
+  covers the whole frame.
+- **Skits** keep their characters at full size on a lower floor. The cast and
+  the props move towards the centre so everyone stays in the picture, and speech
+  bubbles stay inside it. Titles, diagrams and other screen elements are
+  fitted to the frame's width above the stage.
+- **Other scenes** (placed elements, thumbnails, stings and end cards) show
+  their whole 16:9 stage at the frame's width, centred on the safe area, with
+  its top and bottom edges faded into the backdrop. `compose.reframe`
+  (`scale`, `focus: [x, y]`) zooms in on part of a scene instead.
+- **Furniture.** In 9:16 the captions wrap to two lines in a band above the
+  platform's buttons, and the series mark and HUD sit under the top bar. The
+  letterbox is not drawn.
+
+The safe area, where words stay, is x 90–990 and y 250–1400 in 9:16, and
+x 80–1000 and y 110–860 in 1:1. `series:text-check` reports text outside it
+for those frames.
+
+A 16:9 episode can also be cut in another frame without changing its file:
+`npm run series:render -- <episode.json> --aspect 9:16 -o short.mp4` (and
+`series:draft --aspect 9:16` for frames in seconds), **Frame** on the
+**Renders** tab, or `render_series_episode` with `aspect`. Set the episode's
+own frame under **Episode, voice & cover → Frame**. Explode recipe gives the
+layout of the episode's frame. A 16:9 build is byte-for-byte what it was
+before frames existed.
+
+### Platforms
+
+Pick where the video is going under **Renders → Render for**, or pass
+`platform` to `render_series_episode` (REST: `platform` on
+`POST /api/series-episodes/[id]/renders`). The render takes the platform's
+frame (a cut when the episode's own differs), its caption style when the
+episode sets none, and is then encoded at its bitrate with its thumbnails,
+next to the render as `<render>.<platform>.mp4` and `.jpg` files.
+
+| Platform        | Frame | Longest    | Captions | Video     | Thumbnails                      |
+| --------------- | ----- | ---------- | -------- | --------- | ------------------------------- |
+| YouTube         | 16:9  | 12 hours   | line     | 10 Mbit/s | 1280×720                        |
+| YouTube Shorts  | 9:16  | 3 minutes  | karaoke  | 10 Mbit/s | cover 1080×1920                 |
+| Instagram Reels | 9:16  | 3 minutes  | pop      | 6 Mbit/s  | cover 1080×1920, grid 1080×1440 |
+| TikTok          | 9:16  | 10 minutes | pop      | 6 Mbit/s  | cover 1080×1920                 |
+| LinkedIn        | 1:1   | 10 minutes | line     | 5 Mbit/s  | 1080×1080                       |
+
+Every export is H.264 (high profile, yuv420p, 30 fps), AAC 192 kbit/s at
+48 kHz, with the index at the front (faststart). A render clearly longer than
+the platform takes is refused before it starts; a check or preview render is
+too small to export.
+
+A finished render in the right frame can be exported for another platform of
+the same frame: **Export** under its downloads, `render_series_episode` with
+`jobId` and `platform`, or `POST /api/series-episodes/[id]/renders/[jobId]/export`.
+
+Each platform's own buttons and description cover part of the frame. The text
+check keeps words inside the platform's area with
+`node scripts/series-text-check.mjs <project> --platform tiktok`:
+
+| Platform        | Words stay inside (frame pixels) |
+| --------------- | -------------------------------- |
+| YouTube         | x 160–1760, y 90–900             |
+| YouTube Shorts  | x 90–960, y 250–1400             |
+| Instagram Reels | x 90–960, y 250–1380             |
+| TikTok          | x 90–930, y 250–1340             |
+| LinkedIn        | x 80–1000, y 110–860             |
+
+These are conservative defaults from the platforms' upload guides; platforms
+change their limits, so check theirs before a campaign. They live in
+`src/series/platforms.ts`.
+
+### Help in the editor
+
+**Help** in the episode's toolbar lists every compose element (106), scene
+recipe (25) and format (18) with its own fields, a frame of an example scene
+that uses it and that use's JSON with **Copy JSON**; search by name or field.
+The snippets come from the first use in the bundled examples (the demos
+first), the frames from the visual-regression sheets (`tests/visual/series`,
+refreshed by `npm run series:visual -- --update`), or the example's
+thumbnail. Over MCP the same catalog, without frames, is the resource
+`reel://series/snippets`; REST `GET /api/series-help`.
+
+### Revising in place
+
+**Revise** in the episode's toolbar changes some scenes of this episode and
+keeps the rest as they are. Pick the scenes (none picked: the whole episode),
+say what to change and **Copy prompt**: paste it into any chat assistant, which
+answers with a JSON Patch (RFC 6902), and paste the reply back. **Check** says
+which scenes keep their voice and preview and which are voiced again; **Apply
+and save** saves it (the editor's unsaved edits included). A path segment
+`@<scene id>` right after `/scenes` names a scene by its id:
+
+```json
+[
+  {
+    "op": "replace",
+    "path": "/scenes/@s02/lines/0/text",
+    "value": "Number two. The cheetah, flat out."
+  },
+  {
+    "op": "replace",
+    "path": "/scenes/@s02/compose/elements/0/title",
+    "value": "CHEETAH"
+  }
+]
+```
+
+With scenes picked, every operation must stay inside them. The result is
+checked the way a render reads it; nothing is saved when an operation fails or
+the episode has issues. A scene whose lines, timing, mood, sound and voice are
+unchanged keeps its voice (the voice cache) and its preview: when the episode
+has been previewed, the preview is refreshed and only the changed scenes are
+voiced again. Changing the episode's voice re-voices every scene.
+
+Over MCP, `revise_series_episode { id, instructions, scenes }` returns the
+scenes as JSON and how to answer; the agent writes the patch and calls again
+with `patch` (`checkOnly` to only report). REST: `POST
+/api/series-episodes/[id]/revise` with `instructions` or `patch`, `scenes`,
+`checkOnly` and `episode` (a draft to revise instead of the saved one).
+
+### Language versions
+
+**Language version** in the episode's toolbar makes a translated copy as a new
+episode; the source is not changed. Pick the language and its Kokoro voice,
+then translate the lines: type over them (one per spoken line), or **Copy
+prompt**, paste it into any chat assistant and paste its JSON reply back (it
+translates the words on screen too: the mark, titles, cards and labels).
+Over MCP, `translate_series_episode { id, language }` returns the lines and
+the words on screen; the agent translates them and calls again with `lines`
+and `screen`. REST: `GET /api/series-episodes/[id]/language?language=es` and
+`POST` with `lines` and `screen`, or `providerId` to translate with an AI
+provider configured in Settings.
+
+The copy gets `language`, the language's voice (`voice.voiceId`) and the
+source's `media/` files. Cues on a word (`{ line, word }`) become cues on
+their line, later by about the time the words before it take to say (the
+translated line no longer has the word).
+
+The series voice reads English phonemes only: the bundled phonemizer
+(`vendor/phonemizer`) is built with the English dictionary alone. A copy with
+a Spanish, French, Hindi, Italian, Japanese, Portuguese or Mandarin voice
+checks out and builds, and `series:check` warns that its voice would
+mispronounce the lines until a multilingual phonemizer is installed.
+
+### Brand
+
+An episode can wear one of your brand kits: pick it under **Episode, voice &
+cover → Brand kit** and **Apply brand** (or `brand_series_episode` over MCP,
+`POST /api/series-episodes/[id]/brand` with `kitId`). The kit's colours, font,
+logo, handle and stings go into the episode's optional `brand` field and the
+episode is saved (with any unsaved edits):
+
+```json
+"brand": {
+  "name": "Harbor Labs",
+  "colors": { "accent": "#1fd1a5", "accent2": "#3a86ff", "accent3": "#8338ec",
+              "background": "#0a1422", "text": "#eaf6ff" },
+  "font": "Archivo Black",
+  "logo": "media/brand-logo.png",
+  "handle": "@harborlabs",
+  "intro": "media/brand-intro.mp3",
+  "outro": "media/brand-outro.mp3"
+}
+```
+
+- `colors.accent`, `accent2` and `accent3` replace the series' orange, pink and
+  violet everywhere they appear: the gradient, the mark, highlights, badges and
+  glows. A missing stop takes the one before it. `background` is the page
+  behind the scenes; `text` is body text and captions. Backdrops (sets) keep
+  their own looks.
+- `font` is the body and caption face: one of the bundled fonts (DM Sans,
+  Archivo Black, Bebas Neue, Instrument Serif, JetBrains Mono, Caveat) or one
+  installed on the machine that renders.
+- `logo` is an image in the episode folder, shown in the series mark.
+- `handle` signs the end card (`data.by` of every `end` scene). The end card's
+  spoken line is not changed.
+- `intro` plays from the first frame; `outro` ends with the episode. Stings
+  are audio files in the episode folder (.mp3, .wav, .m4a, .ogg or .aac),
+  mixed over the music; keep them short.
+
+Applying a kit copies its logo and stings into the episode's `media/` folder.
+**Remove brand** (or `kitId: null`) takes the field off. An episode without
+`brand` builds byte for byte as before.
+
+## Format packs
+
+A format pack is a kind of short video made from one recipe of its own (and,
+mostly, one element of its own that fills a box). Each pack is a format on
+**New → From a format** with its own form, a bundled example to start from, the
+MCP prompt `series-<pack>`, and recipes that lay out for 16:9, 9:16 and 1:1
+alike. A pack's element files (`chat.js`, ...) load only in episodes that use
+them, so other projects build exactly as before. When the example has a cast,
+the planner writes every line for a cast member (`who`) and keeps the cast, the
+frame, the captions and the backdrops of the example.
+
+### Chat story
+
+A story told as a text conversation, one message per line, each person in
+their own voice (`cast`). `chat-story-demo` is a 9:16 example.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "chat",
+  "theme": "imessage",
+  "twist": { "at": { "line": 2, "word": "Happy" }, "text": "SURPRISE!" }
+}
+```
+
+- **Messages** come from the scene's lines: each line becomes a message from
+  its speaker, on the beat it is spoken. Give `messages` (`from`, `text`,
+  `image` { `icon`, `label` }, `at`) to add a picture or a message nobody says.
+- **Sides.** `me` is the phone's owner, on the right. Without it, the cast's
+  first member is `me` whenever they write in the scene, so the sides stay put
+  from scene to scene.
+- **Themes.** `theme` is `imessage`, `whatsapp` (ticks that turn blue when read)
+  or `discord` (names in colour); `dark` switches to dark mode. `frame` is
+  `phone` (the default in 16:9) or `full` (the default in 9:16 and 1:1).
+- **Motion.** The other side types first (dots, and "typing…" in the header),
+  messages pop in and push the list up, "Delivered" turns to "Read" when the
+  other side answers, and `twist` slams a card over the chat with a flash and a
+  shake. `name` sets the chat's name (default: the other speaker), `group`
+  shows names over messages (on by default with three or more people), and
+  `title` adds a heading beside or above the chat.
+
+The `messenger` element is the same chat with a box of your own (`x`, `y`,
+`w`, `h`, text `size`) for explainer scenes; scene s85 of
+`glimpse-elements-demo-2` shows a WhatsApp-like group and a Discord-like
+channel. Chat scenes usually turn captions off (`episode.noCaps`), since the
+messages are the words.
+
+### Story narration
+
+One voice reads a story post while its words light up, over a generated loop.
+`story-demo` is a 9:16 example.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "story",
+  "community": "c/OfficeTales",
+  "author": "u/quiet_dev",
+  "votes": 18400,
+  "title": "Who broke the build?",
+  "source": "written for this demo",
+  "credit": "Reel Studio"
+}
+```
+
+- **The body** is the scene's lines: each word lights up as it is spoken, read
+  words stay bright, and a long body scrolls to keep the current word in view
+  (a short one grows to fill the card). Give `body` to show text other than the
+  narration; its words then light up evenly over the lines. `highlight: false`
+  on the `post` element turns the marking off.
+- **The card** shows the community, the author, how long ago (`ago`), `votes`
+  and the comment count; `theme` is light or dark. `comments` (`author`,
+  `text`, `votes`, `at`) slide in over its lower part, by default during the
+  scene's last line. `source` and `credit` are printed in its footer, so the
+  story's origin is on screen.
+- **The background** is the scene's set, `satisfying`, whose `kind` is
+  `marbles` (marbles rolling down ramps), `runner` (a figure leaping across
+  rooftops) or `slime` (glossy blobs flowing and merging). They are
+  generated, so they need no footage and look the same on every render. Or give
+  the recipe a `clip` from the episode's media: it plays beside the post in
+  16:9 and under it in 9:16 and 1:1.
+
+The `post` element is the same card in a box of your own; scene s86 of
+`glimpse-elements-demo-2` shows one over the slime loop.
+
+### Quiz and challenge
+
+One question per scene: the options arrive one by one, a ring counts down, and
+the answer is revealed. `quiz-demo` is a 9:16 example with every variant.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "quiz",
+  "question": "Which planet has the shortest day?",
+  "options": [{ "text": "Mercury" }, { "text": "Jupiter" }, { "text": "Mars" }],
+  "answer": 1,
+  "score": { "n": 1, "of": 3 }
+}
+```
+
+- **Timing.** The countdown (`seconds`, default 5) starts once the options are
+  in; the reveal comes on the scene's last line (or `revealAt`), so say the
+  answer there. If that line comes sooner, the ring runs faster to meet it.
+- **The reveal** turns the `answer` green with a tick and fades the others with
+  a cross. `score` (`n` of `of`) shows a running score that ticks up on the
+  reveal (`right: false` keeps it).
+- **Variants.** `choice` (default, 2 to 4 options), `tf` (True and False, no
+  options needed), `emoji` (the `emoji` to guess, shown large) and `wyr` (would
+  you rather: each option fills to its `share` and shows the percentage).
+  `hard: true` adds an "ONLY 1% GET THIS" banner; `kicker` a label of your own.
+- **The end.** `comment` puts a call-to-action badge ("Comment your score") at
+  the end of the last line, or at `commentAt`.
+
+The `quiz` element is the same in a box of your own (`w`, `size`, `columns`);
+scene s87 of `glimpse-elements-demo-2` shows one.
+
+### Top-N countdown and facts
+
+A countdown gives each place its own scene; a fact short is one scene.
+`topn-demo` (9:16) counts down three places and ends on a fact.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "countdown",
+  "n": 2,
+  "of": 3,
+  "title": "Cheetah",
+  "text": "The fastest runner on land.",
+  "icon": "rocket",
+  "past": ["Pronghorn"]
+}
+```
+
+- **`countdown`**: place `n` of `of`. Its rank badge slams in on the first
+  line, the `title` rises, the `text` follows on the second line (or `textAt`)
+  and an `icon` floats beside it. The ladder shows every place: those named in
+  `past` (from the highest number up) are ticked, this one glows. Number one
+  (or `final: true`) is the big final: a gold badge, turning rays and confetti.
+  `ladder: false` hides the ladder.
+- **`fact`**: a "DID YOU KNOW?" label (`kicker` to change it), an `icon`, the
+  `fact` in large type, its `source` under it, and the replay `hook` as a
+  call-to-action badge at the end of the last line (or `hookAt`). Write the
+  hook as the last line too ("Watch again and count the hearts").
+
+The `rank` element is a countdown place in a box of your own; scene s88 of
+`glimpse-elements-demo-2` shows number one of five.
+
+### Data race
+
+A bar chart race (or a map race) from a table. `race-demo` (16:9) has one of
+each, with demo data.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "race",
+  "title": "Cups sold a month (demo data)",
+  "csv": "entity,period,value
+Bean There,Jan,420
+Brew Lab,Jan,200
+Bean There,Feb,520
+Brew Lab,Feb,330",
+  "commentary": [{ "period": "Feb", "text": "Brew Lab opens a window counter" }]
+}
+```
+
+- **The data** is `rows` (`entity`, `period`, `value`) or `csv` with the header
+  `entity,period,value`. Periods play in the order they first appear; a missing
+  value carries the last one on.
+- **Timing.** The periods pass from the scene's start to the end of its last
+  line (or `until`), resting a moment on each. Values grow smoothly in between
+  and the bars glide past each other.
+- **Bars** (default): the `top` (default 8) with names, value labels
+  (`prefix`, `suffix`, `decimals`) and a flag (an emoji) or an icon per entity
+  from `entities` (`name`, `color`, `icon`, `flag`). A big counter shows the
+  period and `commentary` (`period`, `text`) shows a line from that period on.
+- **Map** (`style: "map"`): a dotted world map where the land around each
+  entity's point (`lon`, `lat` in `entities`) takes its colour and brightens as
+  its value grows, beside a leaderboard (under it in tall frames). The regions
+  are drawn around the points, not along borders.
+
+Use real figures only with their source named; mark invented ones as demo data.
+The `race` element is the same chart in a box of your own; scene s89 of
+`glimpse-elements-demo-2` shows four bars.
+
+### Iceberg explainer
+
+A topic as an iceberg, from the surface to the abyss. `iceberg-demo` (16:9)
+has five tiers.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "iceberg",
+  "title": "The iceberg of loading a page",
+  "tiers": [
+    {
+      "name": "The page appears",
+      "depth": "SURFACE",
+      "items": ["Address bar", "Tabs"]
+    },
+    {
+      "name": "Undersea cables",
+      "depth": "THE ABYSS",
+      "items": ["Light in glass"]
+    }
+  ]
+}
+```
+
+- **Tiers** (2 to 5, surface first) each have a `name`, a `depth` label and up
+  to four `items`. Tier k is revealed on line k (or its `at`), so write one
+  line per tier.
+- **The art** is the Glimpse iceberg (the `iceberg` element with its water
+  line); the tiers are spread over its five depth lines.
+- **In 16:9** the depth labels sit at the left end of each line and the names
+  and items at the right; as the deeper tiers arrive, the whole view sinks so
+  the newest tier stays above the captions. **In 9:16 and 1:1** the whole berg
+  shows at the top and the current tier is written large under it, one at a
+  time.
+
+Use a plain set (night, dark, blueprint): the berg draws its own water.
+
+### Whiteboard explainer
+
+A process drawn by hand: a marker writes the title and underlines it, then per
+step draws an arrow from the step before, traces the step's icon and writes its
+label; at the end it circles the key step. `whiteboard-demo` (16:9) has five
+steps.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "whiteboard",
+  "title": "How a message travels",
+  "steps": [
+    { "text": "You hit send", "icon": "iphone" },
+    { "text": "The cell tower", "icon": "globe" },
+    { "text": "Locked all the way", "icon": "lock" }
+  ],
+  "circle": 2
+}
+```
+
+- **Steps** (2 to 6) each have a short `text` and an optional `icon` (any
+  icon name; without one the label is written larger). Step k is drawn on line
+  k (or its `at`); `color` picks its marker (black, blue, red, green, orange,
+  purple), otherwise they take turns. `circle` rings one step at the end of the
+  last line (or at `circleAt`); `hand: false` leaves out the drawing hand.
+- **Layout**: one row in 16:9 (two rows from five steps), a column in 9:16 (two
+  from five) and a grid in 1:1; rows snake, so the arrow to a new row is a
+  U-turn beside both steps.
+- **The `whiteboard` set** is a white board in a thin aluminium frame with
+  faint ghosts of erased marker (`paper` works too). Put
+  `"captions": { "box": true }` on the episode so captions read on it.
+- **The `sketch` element** is what the recipe draws with, for free drawings:
+  `items` to `draw` (`text`, `icon`, `arrow` to `to`, `circle` or `box` of
+  `w` x `h`, `underline` of `w`, `check`, `cross`), each centred on its x, y in
+  the element's box. An item starts on its `at` but never before the one before
+  it ends, and takes `dur` seconds (by default from its length). Scene s01 of
+  `glimpse-elements-demo-3` shows each kind.
+
+### Documentary and history
+
+History told like a documentary, on the warm dark `archive` set.
+`docu-demo` (16:9) has a map scene, a photo scene and a timeline.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "dateline",
+  "date": "20 DECEMBER 1990",
+  "place": "The first web page",
+  "note": "Served from one desk at CERN",
+  "photo": "media/archive-desk.jpg",
+  "card": "card"
+}
+```
+
+- **`dateline`** types the `date` out letter by letter, then shows the `place`
+  and a `note` under it, over a `photo` (it drifts with a slow Ken Burns `move`,
+  default zoom in, toward `focus`) or a `map` (`lon`, `lat`, `zoom`, `label`: the
+  camera flies from the whole world to it and drops a pin). The film look covers
+  the scene: grain, dust, a scratch now and then, a flicker and a vignette, with
+  a `tone` of sepia (default on a photo), bw or none. `card: "card"` pins the
+  date on the picture like a museum label; the default is a lower third on a soft
+  shade. A `title` goes at the top.
+- **`chronicle`** is a timeline spine: 2 to 10 `events` (`date`, `text`), one per
+  line (or `at`). The newest sits in view, the one before is dimmed, older ones
+  slide out; it runs across a wide frame and down a 9:16 one. `film: false`
+  leaves out the grain.
+- **The elements** are usable alone: `archival` (the film overlay over its
+  box: `tone`, `grain`, `vignette`, `scratches`, `flicker`; put it after the
+  picture), `dateline` (`date`, `place`, `note`, `style` lower or card, `size`,
+  `rate`), `atlas` (`stops` with `lon`, `lat`, `zoom`, `label`, `at`, `dur`; a
+  dashed `route` between them; `style` archive or night) and `chronicle`. Scenes
+  s02 and s03 of `glimpse-elements-demo-3` show them.
+
+The map's land is drawn from a few dozen ellipses: it reads as an old map at a
+continent or country scale, not a street map. Use real dates and places, with
+the source in a line or the note.
+
+### Motivation and calm
+
+A quote that surfaces slowly over a gentle loop, read by a soft voice or left to
+the music. `calm-demo` (9:16) has a spoken verse, a music-only breathing scene
+and two quiet held scenes.
+
+```json
+{
+  "id": "s02",
+  "hold": 24,
+  "lines": [],
+  "compose": {
+    "set": { "type": "calm", "kind": "rain" },
+    "elements": [
+      {
+        "type": "recipe",
+        "recipe": "verse",
+        "text": "Let the rain do the busy work for a while.",
+        "breathe": true
+      }
+    ]
+  }
+}
+```
+
+- **`verse`** (recipe and element) brings the quote in word by word, each word
+  sharpening out of a blur, then the attribution (`by`); a `kicker` sits above.
+  Without `text` the quote is the scene's spoken lines and each word arrives as it
+  is said; with `text` the words spread evenly (`pace` seconds a word). `font`:
+  serif (default), sans or hand. The recipe sizes it to fit and centres it.
+- **`breathe`** is a breathing guide: a soft circle grows while you breathe in
+  (`inhale`, default 4 s), rests (`hold`), shrinks while you breathe out
+  (`exhale`, default 6 s), with the words under it; `cycles` stops it. The
+  recipe's `breathe: true` puts one under the quote.
+- **The `calm` set** loops slowly for as long as the scene lasts: `kind` aurora
+  (drifting colour bands and faint stars), rain (falling streaks over soft
+  bokeh), stars (a turning sky with a shooting star now and then) or waves
+  (swells under a low sun).
+- **A long calm video** uses scenes with no lines and a `hold` (seconds, up to an
+  hour): the music plays, the set moves and the verse shows its `text`. Put the
+  scenes in `noCaps` when the verse already shows the words. Scene s04 of
+  `glimpse-elements-demo-3` shows a verse and a breathing guide.
+
+### Versus, before and after, myth or fact, POV
+
+Four quick formats on the scene recipes, each with its own example and prompt:
+`versus-demo` (16:9), `before-after-demo`, `myth-fact-demo` and `pov-demo`
+(9:16). The first three use the `versus`, `before-after` and `myth-fact`
+recipes (see Scene recipes); in 9:16 keep a versus side to two points.
+
+```json
+{
+  "type": "recipe",
+  "recipe": "pov",
+  "pov": "you push to main at 5 pm on a Friday",
+  "beats": [
+    { "text": "Tests pass", "emoji": "✅" },
+    { "text": "Phone buzzes", "emoji": "📳" }
+  ],
+  "twist": { "text": "On call: you" }
+}
+```
+
+- **`pov`** puts a POV tag and the situation at the top, then shows 1 to 5
+  `beats` one at a time (a big `emoji` and a short line), each leaving when the
+  next comes in, on the lines in order (or their `at`). A `twist` is slammed in on
+  its own line after the beats (or at the end of the last line when there is
+  none).
+
+## Stickman skits
+
+A stickman episode is a short comedy that explains one tech idea through a
+conversation. It is the same JSON and the same engine as an explainer, with three
+additions: the episode has a `cast`, each line says `who` speaks it, and scenes use
+the `skit` element. `examples/series/stickman-pilot.json` ("Why is the site
+down?", about two minutes) is a finished one; `examples/series/stickman-demo.json`
+shows every style, pose, expression, prop and set.
+
+```json
+{
+  "series": "stickman",
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "style": "classic",
+      "color": "#22d3ee",
+      "voice": { "voiceId": "af_heart", "speed": 1.0 },
+      "notes": "Calm SRE, dry humour."
+    },
+    { "id": "bob", "name": "Bob", "style": "round", "color": "#ff9f43" }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cold-open",
+      "format": "compose",
+      "lines": [
+        { "who": "bob", "text": "Ana! The site is down." },
+        { "who": "ana", "text": "Okay. What changed?" }
+      ],
+      "compose": {
+        "set": { "type": "office" },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              { "id": "bob", "at": "left" },
+              { "id": "ana", "at": "right" }
+            ],
+            "do": [
+              {
+                "at": { "line": 0, "word": "down" },
+                "who": "bob",
+                "pose": "panic",
+                "expression": "shocked"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**The cast.** Up to six characters, each with an `id` (lowercase), a `name`
+(on their name tag), a `style`, a `color`, a Kokoro `voice` (`voiceId`, `speed`)
+and `notes` for the planner (their personality; never shown). A line with `who`
+is spoken in that character's voice; a character without a voice, or a line
+without `who`, uses the episode voice. Lines in a row by one speaker are read as
+one take; a change of speaker leaves a 0.3 s gap (`data.turnGap` changes it).
+
+**The cast library.** Save a character once and reuse it in any episode or
+series: on the dashboard's Cast tab, the bookmark button beside a character saves
+it and **Add from the cast library** puts a saved one in the episode. Over MCP,
+`series_cast` lists, saves (`save`) and removes (`remove`) them, and
+`plan_series_episode { outline, castFrom: ["ana", "bob"] }` starts a skit with
+them (REST: `GET`/`POST /api/series-cast`, `DELETE /api/series-cast/[id]`; the
+plan route takes `castFrom` too). They live in `media/series/cast.json`; an
+episode keeps its own copy, so changing the library does not change it.
+
+**What happens by itself.** The speaker's mouth follows their words (the twelve
+mouth shapes of the presenter; `episode.lipSync: "phonemes"` follows the voice's
+phonemes instead), their name tag lights up under their feet,
+everyone blinks and breathes, and listeners turn to whoever is talking. Captions
+show every line, so with the name tags a viewer can follow a skit with the sound
+off.
+
+**The `skit` element** lays out its own parts in frame pixels (no `x` or `y`) and
+sits on the world layer, so it stays on the set's floor when the camera moves.
+Feet stand on `floor` (y 820 by default, the line every stickman set shares);
+heads reach about y 480 at `scale` 1. Keep diagrams, code and lists above y 460
+or beside the characters.
+
+- `cast`: who is in the scene: `id`, `at` (a spot or an x), and optionally a
+  starting `pose`, `expression`, `hold`, `facing`, `look`, `scale`, an `enter`
+  (`{ "at", "from": "left" | "right" | "top" }`) and an `exit`
+  (`{ "at", "to", "run" }`). `name`, `style` and `color` override the episode
+  cast for this scene.
+- `do`: beats. Each has `at` (an anchor, usually a word), `who`, and any of
+  `pose`, `expression`, `look`, `move` (walk to a spot; with `"pose": "run"`
+  they run), `hold` (a prop, or `"none"`), `say` (a short speech bubble shown for
+  `dur` seconds) and `target` (`[x, y]`, where `point` aims). A pose lasts until
+  the next one and blends in over a quarter of a second.
+- `props`: things on the floor (or at a `y`): `kind`, `x`, `scale`, `front`
+  (drawn in front of the characters, like a desk someone sits behind), `text`
+  (on a laptop, phone or sign), `lines` (a whiteboard's handwriting, each
+  optionally with its own `at`), `in`, `out` and `fx`: effects on beats
+  (`{ "at", "type", "until" }`).
+- `labels`: **freeze and label.** On `at` the skit and its set hold still and
+  turn grey, and a card defines a term (`kicker`, default "JARGON ALERT",
+  `term`, `text`) until `until` (or for `dur` seconds). `freeze: false` shows the
+  card without freezing. Put a `scratch` sound on it. **`pause`** (seconds)
+  makes the voice stop after the line `at` names, so the card can be read: the
+  next line starts that much later and the freeze lasts until it does (unless
+  `until` or `dur` say otherwise). Its `at` must name a line. On the dashboard, a
+  line with a freeze card has a **pause the voice** box.
+- `actions`: **two-character actions.** Each has `at`, `type`, `who` (who does
+  it) and `with` (the other one). They step together, face each other and do it:
+  `hand-over` (`item` passes from `who` to `with`; default: what `who` holds),
+  `high-five` (a free hand slaps; a star bursts), `handshake`, `push` (`with`
+  stumbles back; `"fall": true` knocks them over), `hug`, `call` (a phone call in
+  split view: a jagged line between them, both with a phone at the ear and waves by
+  whoever talks; they keep their places) and `table` (both sit at one table
+  between them). An action lasts until `until` (or `dur` seconds; a short default
+  for the quick ones, the rest of the scene for a call or a table); `x` is where
+  they meet (default halfway). Put a `pop` on a high-five and a `thud` on a push.
+  On the dashboard, a skit line's **Action** picker adds one as the line starts.
+- `reactions`: **meme reactions.** Each has `at`, `type`, `who` (optional) and
+  `dur`: `big-eyes` (the camera punches in on `who`'s face, which goes shocked
+  with huge eyes; 1.4 s), `sweat` (a slow push-in and a big drop of sweat; 1.6 s),
+  `record-scratch` (the picture freezes and greys, a card says `text`, default
+  "Yep, that's me.", with an arrow at `who`; 2.2 s; put a `scratch` sound on it),
+  `shake` (the camera shakes; 0.6 s) and `speed-lines` (lines rush in around
+  `who`, or the middle; 1.2 s). On the dashboard, a skit line's **Reaction**
+  picker adds one on its speaker as the line starts.
+- `tags: false` hides the name tags; `seats: false` hides the stool a sitting
+  character gets.
+
+| Vocabulary          | Words                                                                                                                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styles              | `classic` (thin lines, outlined head), `round` (a big coloured head), `thick` (marker lines), `chibi` (huge head, short legs), `robot`                                                                                                    |
+| Poses               | `stand`, `point`, `wave`, `shrug`, `think`, `facepalm`, `type`, `walk`, `run`, `jump`, `celebrate`, `fall`, `sit`, `hold`, `cross`, `panic`                                                                                               |
+| Expressions         | `neutral`, `happy`, `confused` (?), `shocked` (!), `smug`, `worried` (sweat), `angry` (a vein), `sad` (a tear), `excited` (sparkles), `sleepy` (zzz)                                                                                      |
+| Look                | `auto` (whoever talks; the default), `viewer`, `left`, `right`, or a cast id                                                                                                                                                              |
+| Spots               | `far-left` 260, `left` 560, `center-left` 760, `center` 960, `center-right` 1160, `right` 1360, `far-right` 1660, or any x                                                                                                                |
+| Props               | `laptop`, `phone`, `server`, `padlock`, `cloud`, `database`, `whiteboard`, `coffee`, `desk`, `plant`, `sign`, `door`, `car` (`color`), `chart` (`text`: its title), `money`, `trophy`, `bug`, `rocket`                                    |
+| Held props          | `laptop`, `phone`, `coffee`, `padlock`, `sign`, `database`, `cloud`, `server`, `money`, `trophy`, `bug`, `rocket` (or `{ "kind": "sign", "text": "DOWN" }`)                                                                               |
+| Prop effects        | `smoke`, `fire`, `sparks`, `shake`, `alarm` (red, blinking), `ok` (green), `glow`, `open` (a padlock, or a door swings open until `until`), `off` (dark), `launch` (a rocket lifts off), `drive` (a car drives off), `rain` (money falls) |
+| Sets (`set.type`)   | `office` (`window: false`, `clock: false` leave those out), `server-room`, `coffee-shop`, `street`, `stage`, `meeting-room`, `classroom`, `home`, `airport`, `hospital`, `outdoors`; `floor` moves the floor line                         |
+| Comic sound effects | `boing`, `thud`, `scratch` (a freeze), `slip`, `alarm`, `error`                                                                                                                                                                           |
+
+The round-two sets (`meeting-room` to `outdoors`), props (`door` to `rocket`) and
+their effects come with the skit add-on, which only episodes that use them load.
+On the dashboard, a skit scene has a **Set** picker, and each skit line a **Hold**
+picker (what the speaker picks up as the line starts).
+
+**Mixing with explainer elements.** A skit is one element among others, so a
+scene can hold a diagram, a code panel or a checklist next to the characters,
+and a character can `point` at it with a `target`. The episode's score, moods,
+sound effects and HUD work as in any episode.
+
+**The title card.** A stickman episode opens on a compose scene with
+`"data": { "thumbnail": true }`, no lines and a short `tail`: the render saves
+its first frame as the thumbnail, as it does for a thumbnail card. Set
+`"fadeIn": 0` and give its elements `"in": { "t": 0, "offset": -1 }` so frame 0
+is complete.
+
+**Planning one.** `plan_series_episode` (or the Plan tab) with a `cast`, or
+continuing from `stickman-pilot`, asks for dialogue (every line has `who`),
+makes a rough cut where the cast already talks on the set each brief names, and
+gives each scene's prompt the cast and this vocabulary. Over MCP, the
+`series-stickman` prompt holds the rules in one read.
+
+## Checking an episode
+
+The check bar, `save_series_episode` (with or without `checkOnly`) and saving
+all run the same validation. It reports each problem with its JSON path.
+
+- **Issues** break the schema, for example `scenes.1.id` when a scene id is not
+  `s` plus two digits. An episode with issues is still saved, so no work is
+  lost, but it cannot render until they are fixed.
+- **Warnings** still render, but probably not as meant. For example,
+  `scenes.4.compose.elements.2.in.word` means a cue word that is not in its
+  line, so the cue falls back to the line's start. The check also warns about:
+  - a cue word said more than once in its line (the cue fires on the first; cue
+    more of the line, such as `"sad cloud"`, to pick a later one), or one that
+    first matches inside a longer word (`"app"` in "happy");
+  - a skit character whose id is not in the episode's `cast` (no name or voice
+    of its own), and a beat, action or reaction whose `who` is not on that
+    skit's stage;
+  - a `point` target outside the 1920 x 1080 stage;
+  - a freeze-and-label card on screen for less than 1 s.
+
+`npm run series:check -- <episode.json>` runs the same validation from the command
+line, without the app.
+
+A render fails, instead of shipping wrong frames, when a scene's script throws
+in the browser. The editor's **Preview** does not: an element that throws draws a
+red dashed box with its type, index and error in its place, the rest of the scene
+plays, and the player lists the failure above the picture (the whole scene is
+boxed when the failure is outside an element). To catch text that runs outside its box or overlaps other text,
+build the project and run `npm run series:text-check`, or let the fixer do both.
+
+### Fixing layout
+
+**Fix layout** in the editor, `fix_series_layout` over MCP, `POST
+/api/series-episodes/[id]/layout` and `npm run series:fix -- <episode.json>` build a
+draft of the episode (no voice), run the text check and turn what it finds into changes
+to the JSON:
+
+| The check finds                                   | The fix                                                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| text wider than its box                           | widen the element (`w`) if the wider box still fits the frame, else shrink `size` (or `scale`)  |
+| text cut off by its own box                       | the same                                                                                        |
+| text cut off by the stage, outside the safe area  | move it back inside (`x`, `y`); make it smaller first when it is bigger than the room           |
+| text on other text, half on a box, across a frame | move it clear by the shortest move that stays in frame and lands on nothing else ("move above") |
+
+The fixes are checked again (up to three rounds) and shown as a diff, field by field,
+before anything changes: in the editor **Use these changes** puts them into the draft
+(preview, then save); over MCP and the REST route `apply: true` saves them; the CLI
+writes the file with `--apply`. Only `x`, `y`, `w`, `size` and `scale` change (and
+`moves` that glide to an x or y move with them). Elements a recipe lays out are not
+changed (explode the recipe first), nor elements that place their own parts (a
+diagram's boxes); the result lists them with the reason.
+
+### Visual regression
+
+`npm run series:visual` builds every demo episode (`examples/series/*demo*.json`) as
+a draft, shoots each scene at fixed moments (the middles of up to three of its lines,
+at an eighth of the frame) and compares them with the contact sheets in
+`tests/visual/series/`, tile by tile. The diff is tolerant: a tile fails only when
+more than 1 % of its pixels change by more than 48 in a channel (`--ratio`, `--delta`),
+so JPEG noise and antialiasing pass, while an element that moved, changed colour or
+vanished fails. A page that throws, or an element the preview's guard boxes, fails
+too. Failing tiles go to `.artifacts/series-visual/` as baseline | now | changed
+pixels.
+
+- The whole set takes about five minutes; `--only glimpse-elements-demo,recipes-demo`
+  checks a few.
+- CI runs it on pull requests that touch `src/series/`, the examples or the baseline
+  (`.github/workflows/series-visual.yml`). Reference sheets come from the Ubuntu
+  runner because system font and emoji rendering varies between platforms.
+- When a visual change is intended, review the diffs, run the Series visual
+  workflow with `update`, and commit the refreshed sheets from its artifact.
+
+### Reviewing an episode
+
+The review adds what a viewer notices to the text check: **Motion and captions** in
+the Fix layout panel, **Review** on a written scene in the Plan tab (it opens by
+itself after a scene's visuals are applied), `review_series_episode` over MCP (also
+`plan_series_episode` with `review: true`), `POST /api/series-episodes/[id]/review`
+and `npm run series:fix -- <episode.json> --review`. It steps through each scene of
+the draft every half second and reports:
+
+| The review finds                                                   | The fix                                                              |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| an empty frame: nothing on screen for a second or more             | none: a suggestion to bring an element in earlier or add one         |
+| a still frame: nothing moves for more than 2 s                     | a `pulse` on the biggest element, in the middle of the still stretch |
+| text over the captions (16:9: the caption band) while a line plays | move it up, clear of the band                                        |
+| everything the text check finds                                    | as in [Fixing layout](#fixing-layout)                                |
+
+Each issue comes with its element's JSON path, and the review returns a frame at the
+first issue of each scene (`frames`, 0 to 4 per scene; `--frames <dir>` on the CLI
+writes them as JPEGs) so an assistant can look before it changes anything. Fixes are
+a diff as above; nothing is saved without `apply` (the Plan tab's **Save these
+changes**).

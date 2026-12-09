@@ -59,6 +59,13 @@
     "test:unit": "vitest run --project unit",
     "storyboard:freeze": "tsx scripts/freeze-storyboard.ts",
     "storyboard:schema": "tsx scripts/generate-storyboard-schema.ts",
+    "series:render": "node --import tsx scripts/series-render.ts",
+    "series:text-check": "node scripts/series-text-check.mjs",
+    "series:check": "node --import tsx scripts/series-check.ts",
+    "series:draft": "node --import tsx scripts/series-draft.ts",
+    "series:fix": "node --import tsx scripts/series-fix.ts",
+    "series:thumbs": "node --import tsx scripts/series-thumbs.ts",
+    "series:visual": "node --import tsx scripts/series-visual.ts",
     "test:copy-fit": "node --import tsx scripts/verify-copy-fit.mjs",
     "niches:variety": "tsx scripts/niche-variety.ts",
     "niches:check": "tsx scripts/check-niches.ts",
@@ -108,6 +115,9 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource/bebas-neue": "5.3.0",
+    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
     "@hyperframes/producer": "0.8.111",
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
@@ -138,7 +148,7 @@
     "phonemizer": "file:vendor/phonemizer"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "24.19.1",

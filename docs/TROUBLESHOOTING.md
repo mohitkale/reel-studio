@@ -25,7 +25,11 @@ before upgrading; see [Getting started](GETTING_STARTED.md#upgrading-and-rolling
 
 ## Rendering and jobs
 
-- A render interrupted by a development reload can be retried after the reload.
+- In development (`npm run dev`) the worker reloads when its source really
+  changes (in `src/`, `scripts/` or `prisma/schema.prisma`), but never in the
+  middle of a job: the reload waits until the job finishes. The terminal says
+  so. Saving a file unchanged, or another process compiling it, does not reload
+  it.
 - Queued cancellation is immediate; active cancellation stops the renderer
   process tree. After a crash the supervisor restarts the worker (five attempts,
   bounded backoff). If both processes stop, restart with `npm run dev` or

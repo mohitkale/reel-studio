@@ -122,3 +122,16 @@ it("says so when the reply has no JSON", async () => {
     "No JSON object",
   );
 });
+
+it("sends a series episode to the Series page instead of linting it", async () => {
+  mocks.post.mockResolvedValueOnce({ episode: { id: "ep_abcdefghij" } });
+  await mount();
+  await paste('{"version":1,"kind":"series-episode","scenes":[]}');
+  expect(container.querySelector("[role='alert']")).toBeNull();
+  expect(container.textContent).toContain("This is a series episode");
+  await act(async () => button("Open it in Series").click());
+  expect(mocks.post).toHaveBeenCalledWith("/api/series-episodes", {
+    episode: { version: 1, kind: "series-episode", scenes: [] },
+  });
+  expect(mocks.push).toHaveBeenCalledWith("/series/ep_abcdefghij");
+});

@@ -1,0 +1,7145 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Glimpse · S2 · E01 · Refunds, Chargebacks & Fraud",
+    "markFrom": "s02",
+    "markTo": "s17",
+    "noCaps": ["s19"],
+    "hud": [
+      {
+        "label": "DAY",
+        "keys": [
+          ["s02", 141],
+          ["s04", 142],
+          ["s08", 143],
+          ["s11", 145],
+          ["s14", 172, 11.2],
+          ["s18", 173]
+        ]
+      },
+      {
+        "label": "DISPUTES THIS MONTH",
+        "keys": [
+          ["s02", 0],
+          ["s04", 40, 1.5],
+          ["s10", 52, 21.5],
+          ["s14", 13, 11.2]
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 100,
+    "moments": [
+      {
+        "type": "motif",
+        "scene": "s03",
+        "line": 0,
+        "offset": 2.5,
+        "style": "box",
+        "gain": 0.7
+      },
+      {
+        "type": "drone",
+        "scene": "s04",
+        "gain": 0.9,
+        "notes": [31],
+        "attack": 0.4,
+        "release": 0.4
+      },
+      {
+        "type": "braam",
+        "scene": "s04",
+        "line": 0,
+        "offset": 3.4,
+        "notes": [31, 43],
+        "length": 2.2,
+        "gain": 0.8
+      },
+      {
+        "type": "braam",
+        "scene": "s04",
+        "line": 2,
+        "offset": 0.2,
+        "notes": [33, 45],
+        "length": 2,
+        "gain": 0.6
+      },
+      {
+        "type": "braam",
+        "scene": "s06",
+        "line": 1,
+        "offset": 3,
+        "notes": [31, 43],
+        "length": 1.6,
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s07",
+        "line": 2,
+        "offset": -1.6,
+        "toLine": 2,
+        "gain": 0.4,
+        "notes": [55, 78]
+      },
+      {
+        "type": "braam",
+        "scene": "s07",
+        "line": 2,
+        "offset": 0.3,
+        "notes": [31, 43, 50],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s08",
+        "offset": 0.6,
+        "style": "box",
+        "gain": 0.6
+      },
+      {
+        "type": "riser",
+        "scene": "s10",
+        "line": 2,
+        "offset": -1.8,
+        "toLine": 2,
+        "toOffset": 0.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s10",
+        "line": 2,
+        "offset": 4.2,
+        "notes": [31, 43],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s11",
+        "line": 2,
+        "offset": 0.4,
+        "style": "box",
+        "gain": 0.55
+      },
+      {
+        "type": "braam",
+        "scene": "s12",
+        "offset": 0.5,
+        "notes": [31, 43],
+        "length": 1.6,
+        "gain": 0.5
+      },
+      {
+        "type": "riser",
+        "scene": "s14",
+        "line": 2,
+        "offset": -1.8,
+        "toLine": 2,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s14",
+        "line": 2,
+        "offset": 0.6,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.7
+      },
+      {
+        "type": "motif",
+        "scene": "s14",
+        "line": 2,
+        "offset": 0.9,
+        "style": "big",
+        "gain": 0.75
+      },
+      {
+        "type": "drone",
+        "scene": "s16",
+        "gain": 0.9,
+        "notes": [33, 45],
+        "attack": 2,
+        "release": 1
+      },
+      {
+        "type": "groove",
+        "scene": "s16",
+        "line": 1,
+        "level": 1,
+        "gain": 0.45
+      },
+      {
+        "type": "riser",
+        "scene": "s16",
+        "line": 1,
+        "length": 2.4,
+        "gain": 0.5,
+        "notes": [55, 80]
+      },
+      {
+        "type": "braam",
+        "scene": "s16",
+        "line": 1,
+        "offset": 2.4,
+        "notes": [41, 53],
+        "length": 2.4,
+        "gain": 0.8
+      },
+      {
+        "type": "motif",
+        "scene": "s16",
+        "line": 1,
+        "offset": 2.8,
+        "style": "big",
+        "gain": 0.8
+      },
+      {
+        "type": "drone",
+        "scene": "s18",
+        "line": 1,
+        "from": "start",
+        "gain": 1,
+        "notes": [31],
+        "attack": 0.3,
+        "release": 0.4
+      },
+      {
+        "type": "riser",
+        "scene": "s18",
+        "line": 1,
+        "offset": 1.5,
+        "toLine": 2,
+        "gain": 0.7,
+        "notes": [50, 84]
+      },
+      {
+        "type": "braam",
+        "scene": "s18",
+        "line": 2,
+        "notes": [31, 43, 50],
+        "length": 3,
+        "gain": 1
+      },
+      {
+        "type": "motif",
+        "scene": "s18",
+        "from": "end",
+        "offset": -2.4,
+        "style": "big",
+        "gain": 0.85
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "slug": "thumb",
+      "format": "thumb",
+      "lead": 0,
+      "tail": 1.6,
+      "data": {
+        "lines": ["40 DISPUTES", "BEFORE LUNCH"],
+        "highlight": ["40"],
+        "kicker": "GLIMPSE · S2 E01",
+        "badge": "SEASON 2 PREMIERE",
+        "expression": "shock",
+        "icon": "refund",
+        "hold": 1.2
+      }
+    },
+    {
+      "id": "s01",
+      "slug": "sting",
+      "format": "sting",
+      "data": {
+        "kicker": "S2 · E01",
+        "sub": "REFUNDS, CHARGEBACKS & FRAUD"
+      },
+      "lead": 0,
+      "tail": 4.4,
+      "lines": []
+    },
+    {
+      "id": "s02",
+      "slug": "recap",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Previously on Glimpse. We followed a $9.99 subscription and found out where every dollar went.",
+          "say": "Previously on Glimpse. We followed a nine ninety nine subscription and found out where every dollar went."
+        },
+        {
+          "text": "And I asked you. Sell inside the app and pay the fee, or only on the website?"
+        },
+        {
+          "text": "The answer is, most apps do both. In the app for convenience, on the web for margin, wherever the rules allow it."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.6
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.4],
+        [2.3, "pop", 0.45],
+        [3.86, "swoosh-down", 0.45],
+        [6.6, "impact", 0.5],
+        [9.42, "pop", 0.4],
+        [13.03, "stamp", 0.75],
+        [14.92, "pop", 0.4],
+        [16.45, "pop", 0.35]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2002,
+        "set": {
+          "type": "night",
+          "tint": "#0f1a2a",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "badge",
+            "text": "Previously on Glimpse · S1 E08",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 80,
+            "y": 126,
+            "dot": true,
+            "in": 0.3,
+            "enter": "left",
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "title",
+            "text": "FOLLOW THE MONEY",
+            "highlight": ["MONEY"],
+            "accent": "gold",
+            "size": 120,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 170,
+            "in": {
+              "line": 0,
+              "word": "We followed",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "cards",
+            "x": 300,
+            "y": 340,
+            "rotate": -3,
+            "w": 380,
+            "h": 380,
+            "titleColor": "gold",
+            "items": [
+              {
+                "title": "$9.99 PAID",
+                "kicker": "01",
+                "note": "one subscription",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "subscription",
+                  "offset": -0.4
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "money",
+            "color": "gold",
+            "size": 40,
+            "x": 398,
+            "y": 530,
+            "rotate": -3,
+            "in": {
+              "line": 0,
+              "word": "subscription",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 770,
+            "y": 340,
+            "rotate": 2.5,
+            "w": 380,
+            "h": 380,
+            "titleColor": "alarm",
+            "items": [
+              {
+                "title": "THE FEES",
+                "kicker": "02",
+                "note": "store or gateway",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "found out",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": 0.01
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "store",
+            "color": "alarm",
+            "size": 40,
+            "x": 868,
+            "y": 530,
+            "rotate": 2.5,
+            "in": {
+              "line": 0,
+              "word": "found out",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": 0.01
+            },
+            "overlay": true
+          },
+          {
+            "type": "cards",
+            "x": 1240,
+            "y": 340,
+            "rotate": -2,
+            "w": 380,
+            "h": 380,
+            "titleColor": "money",
+            "items": [
+              {
+                "title": "WHAT WE KEEP",
+                "kicker": "03",
+                "note": "every dollar traced",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "every dollar",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": 0.07
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bank",
+            "color": "money",
+            "size": 40,
+            "x": 1338,
+            "y": 530,
+            "rotate": -2,
+            "in": {
+              "line": 0,
+              "word": "every dollar",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": 0.07
+            },
+            "overlay": true
+          },
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 124,
+            "color": "gradient",
+            "x": 0,
+            "w": 1920,
+            "align": "center",
+            "y": 140,
+            "in": {
+              "line": 1,
+              "word": "asked",
+              "offset": -0.1
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "cards",
+            "x": 300,
+            "y": 300,
+            "w": 580,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "items": [
+              {
+                "title": "SELL IN THE APP",
+                "sub": "pay the store fee",
+                "letter": "A",
+                "color": "#d9480f",
+                "at": {
+                  "line": 1,
+                  "word": "Sell inside",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "pulse": {
+              "line": 2,
+              "word": "In the app",
+              "offset": 0
+            },
+            "pulseColor": "#ff9f43"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "iphone",
+            "color": "sun",
+            "size": 26,
+            "x": 352,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "Sell inside",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "− STORE FEE",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 500,
+            "y": 486,
+            "in": {
+              "line": 1,
+              "word": "pay the fee",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 1040,
+            "y": 300,
+            "w": 580,
+            "h": 380,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "items": [
+              {
+                "title": "WEBSITE ONLY",
+                "sub": "keep more of it",
+                "letter": "B",
+                "color": "#0f9d6b",
+                "at": {
+                  "line": 1,
+                  "word": "only on",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "pulse": {
+              "line": 2,
+              "word": "on the web",
+              "offset": 0
+            },
+            "pulseColor": "#3ddc97"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "web",
+            "color": "money",
+            "size": 26,
+            "x": 1092,
+            "y": 470,
+            "in": {
+              "line": 1,
+              "word": "only on",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "KEEP THE WHOLE $9.99",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1240,
+            "y": 486,
+            "in": {
+              "line": 1,
+              "word": "website",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 910,
+            "y": 440,
+            "in": {
+              "line": 1,
+              "word": "or only"
+            }
+          },
+          {
+            "type": "slam",
+            "text": "✓ MOST DO BOTH",
+            "size": 60,
+            "w": 640,
+            "color": "money",
+            "rotate": -3,
+            "x": 640,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "do both",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "IN THE APP → convenience",
+            "style": "pill",
+            "color": "sun",
+            "size": 26,
+            "x": 300,
+            "y": 820,
+            "font": "sans",
+            "in": {
+              "line": 2,
+              "word": "convenience",
+              "offset": -0.4
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "ON THE WEB → margin",
+            "style": "pill",
+            "color": "money",
+            "size": 26,
+            "x": 1250,
+            "y": 820,
+            "font": "sans",
+            "in": {
+              "line": 2,
+              "word": "margin",
+              "offset": -0.4
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "wherever the rules allow it",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 880,
+            "anchor": "center",
+            "icon": "gate",
+            "font": "sans",
+            "in": {
+              "line": 2,
+              "word": "rules allow",
+              "offset": -0.3
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "slug": "shout",
+      "format": "compose",
+      "lead": 0.4,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And the hidden word from last season? Icebergs."
+        },
+        {
+          "text": "To everyone who cracked it, thank you. You were watching very closely."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "sfx": [
+        [1.23, "flip", 0.5],
+        [2.6, "bell", 0.6]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2003,
+        "set": {
+          "type": "night",
+          "tint": "#0e1830",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "violet",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "kicker",
+            "label": "THE HIDDEN WORD · SEASON 1",
+            "color": "gold",
+            "anchor": "center",
+            "x": 960,
+            "y": 300,
+            "in": 0.2,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 150,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "I",
+            "style": "circle",
+            "color": "pink",
+            "size": 34,
+            "x": 227,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.3,
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0
+            },
+            "pulseColor": "#ffc857",
+            "overlay": false
+          },
+          {
+            "type": "badge",
+            "text": "C",
+            "style": "circle",
+            "color": "pink",
+            "size": 34,
+            "x": 417,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.42,
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.06
+            },
+            "pulseColor": "#ffc857",
+            "overlay": false
+          },
+          {
+            "type": "badge",
+            "text": "E",
+            "style": "circle",
+            "color": "pink",
+            "size": 34,
+            "x": 607,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.54,
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.12
+            },
+            "pulseColor": "#ffc857",
+            "overlay": false
+          },
+          {
+            "type": "badge",
+            "text": "B",
+            "style": "circle",
+            "color": "pink",
+            "size": 34,
+            "x": 797,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.6599999999999999,
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.18
+            },
+            "pulseColor": "#ffc857",
+            "overlay": false
+          },
+          {
+            "type": "badge",
+            "text": "?",
+            "style": "circle",
+            "color": "violet",
+            "size": 34,
+            "x": 987,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.83,
+            "out": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": -0.1
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "E",
+            "style": "circle",
+            "color": "gold",
+            "size": 34,
+            "x": 987,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": -0.1
+            },
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.24
+            },
+            "pulseColor": "#ffc857",
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "?",
+            "style": "circle",
+            "color": "violet",
+            "size": 34,
+            "x": 1177,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.95,
+            "out": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.01999999999999999
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "R",
+            "style": "circle",
+            "color": "gold",
+            "size": 34,
+            "x": 1177,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.01999999999999999
+            },
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.3
+            },
+            "pulseColor": "#ffc857",
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "?",
+            "style": "circle",
+            "color": "violet",
+            "size": 34,
+            "x": 1367,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 1.0699999999999998,
+            "out": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.13999999999999999
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "G",
+            "style": "circle",
+            "color": "gold",
+            "size": 34,
+            "x": 1367,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.13999999999999999
+            },
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.36
+            },
+            "pulseColor": "#ffc857",
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "?",
+            "style": "circle",
+            "color": "violet",
+            "size": 34,
+            "x": 1557,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": 1.19,
+            "out": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.26
+            },
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "S",
+            "style": "circle",
+            "color": "gold",
+            "size": 34,
+            "x": 1557,
+            "y": 380,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 220,
+                "dur": 0.6
+              }
+            ],
+            "in": {
+              "line": 0,
+              "word": "Icebergs",
+              "offset": 0.26
+            },
+            "enter": "pop",
+            "pulse": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0.42
+            },
+            "pulseColor": "#ffc857",
+            "overlay": true
+          },
+          {
+            "type": "text",
+            "text": "E1",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 227,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.4
+          },
+          {
+            "type": "text",
+            "text": "E2",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 417,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.52
+          },
+          {
+            "type": "text",
+            "text": "E3",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 607,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.64
+          },
+          {
+            "type": "text",
+            "text": "E4",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 797,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.76
+          },
+          {
+            "type": "text",
+            "text": "E5",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 987,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 0.88
+          },
+          {
+            "type": "text",
+            "text": "E6",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 1177,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 1
+          },
+          {
+            "type": "text",
+            "text": "E7",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 1367,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 1.12
+          },
+          {
+            "type": "text",
+            "text": "E8",
+            "font": "mono",
+            "size": 24,
+            "color": "#9aa3b8",
+            "w": 136,
+            "align": "center",
+            "x": 1557,
+            "y": 530,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "offset": -0.3
+                },
+                "y": 370,
+                "dur": 0.6
+              }
+            ],
+            "in": 1.24
+          },
+          {
+            "type": "badge",
+            "text": "TO EVERYONE WHO CRACKED IT",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 960,
+            "y": 470,
+            "anchor": "center",
+            "icon": "star",
+            "in": {
+              "line": 1,
+              "word": "everyone",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "text",
+            "text": "Thank you, sharp eyes.",
+            "font": "serif",
+            "size": 96,
+            "color": "gradient",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 550,
+            "in": {
+              "line": 1,
+              "word": "thank you",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "AK  ICEBERGS!",
+            "style": "pill",
+            "color": "pink",
+            "size": 22,
+            "x": 200,
+            "y": 720,
+            "font": "sans",
+            "icon": "chat",
+            "in": {
+              "line": 1,
+              "word": "cracked it",
+              "offset": 0
+            },
+            "float": 6
+          },
+          {
+            "type": "badge",
+            "text": "MS  got it on E05",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 520,
+            "y": 800,
+            "font": "sans",
+            "icon": "chat",
+            "in": {
+              "line": 1,
+              "word": "thank you",
+              "offset": 0.3
+            },
+            "float": 6
+          },
+          {
+            "type": "badge",
+            "text": "RJ  icebergs",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1500,
+            "y": 720,
+            "font": "sans",
+            "icon": "chat",
+            "in": {
+              "line": 1,
+              "word": "watching",
+              "offset": -0.3
+            },
+            "float": 6
+          },
+          {
+            "type": "badge",
+            "text": "PK  saw the B in E04",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1080,
+            "y": 800,
+            "font": "sans",
+            "icon": "chat",
+            "in": {
+              "line": 1,
+              "word": "very closely",
+              "offset": -0.2
+            },
+            "float": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "slug": "cold",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Now, remember that morning? Dispute received. Forty of them, before lunch."
+        },
+        {
+          "text": "Forty people telling their banks they never meant to pay us, and every single one costs more than the $9.99 they paid.",
+          "say": "Forty people telling their banks they never meant to pay us, and every single one costs more than the nine ninety nine they paid."
+        },
+        {
+          "text": "So what is a dispute, and how does an app survive forty of them?"
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "sfx": [
+        [2.2, "notif", 0.6],
+        [3.45, "stamp", 0.8],
+        [5.55, "whoosh", 0.35]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2004,
+        "set": {
+          "type": "night",
+          "tint": "#140e1e",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "y": 640,
+            "seed": 21,
+            "in": 0.1,
+            "enter": "fade"
+          },
+          {
+            "type": "phone",
+            "title": "11:58 AM",
+            "badge": 40,
+            "theme": "cool",
+            "color": "paper",
+            "x": 200,
+            "y": 200,
+            "in": 0.2,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "text": "DISPUTE RECEIVED",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "Dispute received",
+                  "offset": -0.1
+                }
+              },
+              {
+                "text": "DISPUTE RECEIVED",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "Dispute received",
+                  "offset": 0.3
+                }
+              },
+              {
+                "text": "DISPUTE RECEIVED",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "Dispute received",
+                  "offset": 0.6
+                }
+              },
+              {
+                "text": "DISPUTE RECEIVED",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "Forty",
+                  "offset": -0.1
+                }
+              },
+              {
+                "text": "+36 MORE",
+                "color": "#8a90a2",
+                "at": {
+                  "line": 0,
+                  "word": "Forty",
+                  "offset": 0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "TUESDAY · 11:58 AM",
+            "color": "alarm",
+            "x": 760,
+            "y": 170,
+            "in": 0.4,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Payments",
+            "title": "Dispute received · $9.99",
+            "body": "A customer's bank wants the money back",
+            "when": "11:58",
+            "icon": "alert",
+            "x": 760,
+            "y": 230,
+            "in": {
+              "line": 0,
+              "word": "Dispute received",
+              "offset": -0.15
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "stat",
+            "value": 40,
+            "from": 1,
+            "prefix": "×",
+            "label": "DISPUTES",
+            "labelColor": "alarm",
+            "size": 230,
+            "color": "alarm",
+            "x": 1240,
+            "y": 420,
+            "countDur": 1.6,
+            "in": {
+              "line": 0,
+              "word": "Forty",
+              "offset": -0.15
+            },
+            "pulse": {
+              "line": 0,
+              "word": "lunch"
+            },
+            "pulseColor": "#ff4d5e",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "clock",
+            "color": "alarm",
+            "size": 22,
+            "x": 800,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "before lunch",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "BEFORE LUNCH",
+            "font": "mono",
+            "size": 40,
+            "color": "alarm",
+            "x": 920,
+            "y": 548,
+            "w": 320,
+            "in": {
+              "line": 0,
+              "word": "before lunch",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "people",
+            "count": 40,
+            "cols": 10,
+            "size": 74,
+            "gap": 14,
+            "mood": "sad",
+            "seed": 41,
+            "step": 0.03,
+            "x": 140,
+            "y": 200,
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "“I never meant to pay them.”",
+            "font": "serif",
+            "size": 44,
+            "color": "paper",
+            "x": 140,
+            "y": 600,
+            "w": 900,
+            "in": {
+              "line": 1,
+              "word": "never meant",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 1,
+              "word": "their banks",
+              "offset": -0.3
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ],
+            "nodes": [
+              {
+                "text": " ",
+                "icon": "bank",
+                "x": 1340,
+                "y": 200,
+                "w": 400,
+                "h": 260,
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "THEIR BANKS",
+            "font": "display",
+            "size": 56,
+            "color": "alarm",
+            "x": 1340,
+            "y": 480,
+            "w": 400,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "their banks",
+              "offset": -0.2
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "EACH ONE COSTS MORE THAN $9.99",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1100,
+            "y": 600,
+            "in": {
+              "line": 1,
+              "word": "costs more",
+              "offset": -0.2
+            },
+            "enter": "rise",
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "$9.99",
+            "style": "circle",
+            "color": "gold",
+            "size": 22,
+            "x": 1100,
+            "y": 650,
+            "in": {
+              "line": 1,
+              "word": "every single",
+              "offset": 0
+            },
+            "enter": "pop",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "costs more",
+                  "offset": 0.3
+                },
+                "x": 1500,
+                "y": 680,
+                "dur": 0.9
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 40,
+            "from": 40,
+            "prefix": "×",
+            "label": "WHAT IS A DISPUTE?",
+            "labelColor": "alarm",
+            "size": 300,
+            "color": "alarm",
+            "anchor": "center",
+            "align": "center",
+            "x": 960,
+            "y": 210,
+            "countDur": 0.2,
+            "in": {
+              "line": 2,
+              "word": "what is",
+              "offset": -0.1
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "text",
+            "text": "How does an app survive forty of them?",
+            "font": "serif",
+            "size": 60,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 660,
+            "in": {
+              "line": 2,
+              "word": "how does",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "slug": "store",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "First, the good news. When someone pays inside the app, a refund isn't our call."
+        },
+        {
+          "text": "On the iPhone, they ask Apple, and Apple decides. On Google Play, people can usually get their money back themselves within 48 hours, and after that, they ask us.",
+          "say": "On the iPhone, they ask Apple, and Apple decides. On Google Play, people can usually get their money back themselves within forty eight hours, and after that, they ask us."
+        },
+        {
+          "text": "Either way, the store sends our server a message, refunded, and Glimpse Plus switches off."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [3.45, "pop", 0.4],
+        [7.84, "stamp", 0.75],
+        [16.3, "whoosh", 0.45],
+        [19.9, "pop", 0.5]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2005,
+        "set": {
+          "type": "night",
+          "tint": "#10142a",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "badge",
+            "text": "IN THE APP",
+            "style": "pill",
+            "color": "pink",
+            "size": 20,
+            "x": 120,
+            "y": 126,
+            "dot": true,
+            "in": 0.2
+          },
+          {
+            "type": "badge",
+            "text": "✓ GOOD NEWS",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 340,
+            "y": 126,
+            "in": {
+              "line": 0,
+              "word": "good news",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "phone",
+            "title": "Glimpse Plus",
+            "theme": "cool",
+            "color": "paper",
+            "x": 140,
+            "y": 210,
+            "in": 0.3,
+            "items": [
+              {
+                "text": "$9.99 / MONTH",
+                "color": "gold"
+              },
+              {
+                "text": "NO ADS",
+                "color": "money"
+              },
+              {
+                "text": "HD UPLOADS",
+                "color": "money"
+              },
+              {
+                "text": "REFUND?",
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "a refund",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "highlight": {
+              "item": 3,
+              "at": {
+                "line": 0,
+                "word": "a refund"
+              },
+              "color": "alarm"
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "step": 0.1,
+            "in": {
+              "line": 0,
+              "word": "pays inside",
+              "offset": 0
+            },
+            "nodes": [
+              {
+                "id": "srv",
+                "text": "GLIMPSE SERVER",
+                "icon": "server",
+                "x": 640,
+                "y": 300,
+                "w": 360,
+                "h": 150,
+                "size": 30,
+                "display": true,
+                "color": "cyan"
+              },
+              {
+                "id": "apl",
+                "text": "APPLE DECIDES",
+                "icon": "iphone",
+                "x": 1240,
+                "y": 260,
+                "w": 520,
+                "h": 150,
+                "size": 46,
+                "display": true,
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "they ask Apple",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "ggl",
+                "text": "GOOGLE PLAY · 48 H",
+                "icon": "android",
+                "x": 1240,
+                "y": 500,
+                "w": 520,
+                "h": 150,
+                "size": 42,
+                "display": true,
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "Google Play",
+                  "offset": -0.1
+                }
+              },
+              {
+                "id": "sup",
+                "text": "THEN, THEY ASK US",
+                "icon": "chat",
+                "x": 640,
+                "y": 560,
+                "w": 460,
+                "h": 130,
+                "size": 34,
+                "display": true,
+                "color": "pink",
+                "at": {
+                  "line": 1,
+                  "word": "they ask us",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "srv",
+                "to": "apl",
+                "at": {
+                  "line": 1,
+                  "word": "Apple decides",
+                  "offset": 0
+                }
+              },
+              {
+                "from": "ggl",
+                "to": "sup",
+                "at": {
+                  "line": 1,
+                  "word": "after that",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "NOT OUR CALL",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 690,
+            "y": 220,
+            "icon": "lock",
+            "in": {
+              "line": 0,
+              "word": "isn't our call",
+              "offset": -0.2
+            },
+            "enter": "drop",
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "SELF-SERVE",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1290,
+            "y": 670,
+            "icon": "clock",
+            "in": {
+              "line": 1,
+              "word": "48 hours",
+              "offset": -0.2
+            },
+            "overlay": true
+          },
+          {
+            "type": "notification",
+            "app": "App Store Server · to Glimpse",
+            "title": "REFUNDED · $9.99",
+            "body": "Remove Glimpse Plus from this account",
+            "when": "now",
+            "icon": "store",
+            "x": 640,
+            "y": 760,
+            "in": {
+              "line": 2,
+              "word": "refunded",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "GLIMPSE PLUS · OFF",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 150,
+            "y": 760,
+            "icon": "toggle-off",
+            "in": {
+              "line": 2,
+              "word": "switches off",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "overlay": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "slug": "chargeback",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "But on our website, it's a different world. There, a customer can skip us completely, and call their bank."
+        },
+        {
+          "text": "The bank pulls the money straight back out of our account. That's called a chargeback."
+        },
+        {
+          "text": "It's like a shop where the customer walks out, and their bank reaches into your till to take the money back, before anyone asks you what happened."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.6
+      },
+      "sfx": [
+        [3.3, "pop", 0.4],
+        [7.3, "swoosh-down", 0.5],
+        [10.47, "stamp", 0.85],
+        [14.4, "whoosh", 0.4],
+        [16.5, "pop", 0.45]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2006,
+        "set": {
+          "type": "night",
+          "tint": "#140f22",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "badge",
+            "text": "ON THE WEB",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 120,
+            "y": 126,
+            "dot": true,
+            "in": 0.2,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "browser",
+            "url": "glimpse.app/plus",
+            "icon": "web",
+            "title": "Glimpse Plus",
+            "text": "$9.99 a month · cancel anytime",
+            "input": "•••• •••• •••• 4242",
+            "button": "Pay $9.99",
+            "color": "pink",
+            "w": 720,
+            "h": 430,
+            "x": 120,
+            "y": 200,
+            "in": 0.3,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "step": 0.15,
+            "in": {
+              "line": 0,
+              "word": "skip us",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "nodes": [
+              {
+                "id": "cu",
+                "text": "THE CUSTOMER",
+                "icon": "person",
+                "x": 960,
+                "y": 640,
+                "w": 380,
+                "h": 130,
+                "size": 32,
+                "display": true,
+                "color": "cyan"
+              },
+              {
+                "id": "bk",
+                "text": "THEIR BANK",
+                "icon": "bank",
+                "x": 1420,
+                "y": 460,
+                "w": 380,
+                "h": 200,
+                "size": 42,
+                "display": true,
+                "color": "alarm",
+                "at": {
+                  "line": 0,
+                  "word": "call their bank",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "cu",
+                "to": "bk",
+                "at": {
+                  "line": 0,
+                  "word": "call their bank",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 184.2,
+            "from": 194.19,
+            "decimals": 2,
+            "prefix": "$3,",
+            "label": "GLIMPSE ACCOUNT",
+            "labelColor": "#9aa3b8",
+            "size": 96,
+            "color": "paper",
+            "x": 920,
+            "y": 250,
+            "countDur": 1.2,
+            "in": {
+              "line": 1,
+              "word": "pulls the money",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "$9.99",
+            "style": "circle",
+            "color": "gold",
+            "size": 18,
+            "x": 1000,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "pulls the money",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "word": "That's called",
+              "offset": 0.4
+            },
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "straight back",
+                  "offset": -0.1
+                },
+                "x": 1560,
+                "y": 520,
+                "dur": 1.2
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "CHARGEBACK",
+            "size": 120,
+            "w": 760,
+            "color": "alarm",
+            "rotate": -4,
+            "x": 880,
+            "y": 380,
+            "in": {
+              "line": 1,
+              "word": "chargeback",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "title",
+            "text": "A CHARGEBACK IS LIKE…",
+            "highlight": ["CHARGEBACK"],
+            "accent": "alarm",
+            "size": 72,
+            "w": 900,
+            "align": "left",
+            "x": 120,
+            "y": 140,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "shopfront",
+            "name": "GLIMPSE",
+            "sub": "PLUS · $9.99",
+            "door": "OPEN",
+            "window": "panes",
+            "awning": "gradient",
+            "w": 860,
+            "h": 560,
+            "x": 120,
+            "y": 280,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "person",
+            "color": "cyan",
+            "size": 22,
+            "x": 470,
+            "y": 640,
+            "in": {
+              "line": 2,
+              "word": "a shop",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "walks out",
+              "offset": 1.2
+            },
+            "overlay": true,
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "walks out",
+                  "offset": -0.2
+                },
+                "x": 1000,
+                "y": 760,
+                "dur": 1
+              }
+            ]
+          },
+          {
+            "type": "stat",
+            "value": 9.99,
+            "from": 9.99,
+            "decimals": 2,
+            "prefix": "$",
+            "label": "THE TILL",
+            "labelColor": "money",
+            "size": 120,
+            "color": "money",
+            "x": 1140,
+            "y": 380,
+            "countDur": 0.2,
+            "in": {
+              "line": 2,
+              "word": "a shop",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "word": "take the money",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "stat",
+            "value": 0,
+            "from": 9.99,
+            "decimals": 2,
+            "prefix": "$",
+            "label": "THE TILL",
+            "labelColor": "alarm",
+            "size": 120,
+            "color": "alarm",
+            "x": 1140,
+            "y": 380,
+            "countDur": 0.8,
+            "in": {
+              "line": 2,
+              "word": "take the money",
+              "offset": 0.2
+            },
+            "enter": "fade"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bank",
+            "color": "alarm",
+            "size": 30,
+            "x": 1700,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "their bank",
+              "offset": -0.2
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "reaches into",
+                  "offset": -0.1
+                },
+                "x": 1420,
+                "y": 400,
+                "dur": 0.9
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REACHES INTO YOUR TILL",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 1150,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "reaches into",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "quote",
+            "text": "wait, what happened?",
+            "w": 560,
+            "size": 44,
+            "tail": "left",
+            "x": 1180,
+            "y": 120,
+            "in": {
+              "line": 2,
+              "word": "what happened",
+              "offset": -0.3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "slug": "fee",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "And it costs more than the refund. Payment companies charge a dispute fee, often about $15, on top of the money we lose.",
+          "say": "And it costs more than the refund. Payment companies charge a dispute fee, often about fifteen dollars, on top of the money we lose."
+        },
+        {
+          "text": "So one $9.99 dispute really costs us about $25.",
+          "say": "So one nine ninety nine dispute really costs us about twenty five dollars."
+        },
+        {
+          "text": "Times forty, that's a thousand dollars, gone before lunch."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.5, "type", 0.45, 0.8],
+        [4.45, "type", 0.4, 0.5],
+        [12.55, "stamp", 0.8],
+        [15.42, "cash", 0.7]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2007,
+        "set": {
+          "type": "night",
+          "tint": "#140f22",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "receipt",
+            "kicker": "DISPUTE DESK",
+            "title": "DISPUTE #0041",
+            "w": 620,
+            "x": 140,
+            "y": 200,
+            "printDur": 3,
+            "in": 0.4,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "label": "Refund to cardholder",
+                "value": "-$9.99"
+              },
+              {
+                "label": "Dispute fee (~$15)",
+                "value": "-$15.00"
+              }
+            ],
+            "total": {
+              "label": "REAL COST",
+              "value": "-$24.99",
+              "color": "alarm"
+            }
+          },
+          {
+            "type": "title",
+            "text": "IT COSTS MORE THAN THE REFUND",
+            "highlight": ["THAN", "THE", "REFUND"],
+            "accent": "alarm",
+            "size": 92,
+            "w": 1000,
+            "x": 820,
+            "y": 170,
+            "kicker": "THE REAL COST",
+            "kickerColor": "alarm",
+            "in": 0.3,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "$9.99",
+            "style": "circle",
+            "color": "gold",
+            "size": 38,
+            "x": 840,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "money we lose",
+              "offset": -0.6
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "+",
+            "font": "display",
+            "size": 110,
+            "color": "paper",
+            "x": 1010,
+            "y": 500,
+            "w": 80,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "dispute fee",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "$15",
+            "style": "circle",
+            "color": "alarm",
+            "size": 38,
+            "x": 1110,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "$15",
+              "offset": -0.2
+            },
+            "pulse": {
+              "line": 0,
+              "word": "$15",
+              "offset": 0.3
+            },
+            "pulseColor": "#ff4d5e",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "=",
+            "font": "display",
+            "size": 110,
+            "color": "paper",
+            "x": 1280,
+            "y": 500,
+            "w": 80,
+            "align": "center",
+            "in": {
+              "line": 1,
+              "word": "really costs",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "stat",
+            "value": 25,
+            "from": 9.99,
+            "prefix": "≈$",
+            "size": 170,
+            "color": "alarm",
+            "x": 1380,
+            "y": 500,
+            "countDur": 1,
+            "in": {
+              "line": 1,
+              "word": "about $25",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Like a bounced-cheque fee: you pay for the trouble",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 840,
+            "y": 760,
+            "font": "sans",
+            "in": {
+              "line": 1,
+              "word": "So one",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "dots",
+            "count": 40,
+            "cols": 8,
+            "size": 60,
+            "gap": 34,
+            "color": "alarm",
+            "fill": 1,
+            "x": 140,
+            "y": 230,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            },
+            "until": {
+              "line": 2,
+              "word": "thousand dollars",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "× 40 DISPUTES",
+            "font": "mono",
+            "size": 30,
+            "color": "alarm",
+            "x": 1060,
+            "y": 180,
+            "w": 500,
+            "in": {
+              "line": 2,
+              "offset": 0
+            }
+          },
+          {
+            "type": "stat",
+            "value": 1000,
+            "from": 0,
+            "prefix": "$",
+            "size": 220,
+            "color": "alarm",
+            "x": 1050,
+            "y": 290,
+            "countDur": 1.6,
+            "in": {
+              "line": 2,
+              "word": "thousand",
+              "offset": -0.4
+            },
+            "pulse": {
+              "line": 2,
+              "word": "gone",
+              "offset": 0
+            },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "clock",
+            "color": "alarm",
+            "size": 22,
+            "x": 1060,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "gone",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "11:58 AM",
+            "font": "mono",
+            "size": 54,
+            "color": "paper",
+            "x": 1180,
+            "y": 586,
+            "w": 400,
+            "in": {
+              "line": 2,
+              "word": "gone",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "gone before lunch.",
+            "font": "serif",
+            "size": 64,
+            "color": "pink",
+            "x": 1060,
+            "y": 700,
+            "w": 760,
+            "in": {
+              "line": 2,
+              "word": "before lunch",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "slug": "evidence",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "But we can fight back. Every dispute comes with a deadline, and we answer it with evidence."
+        },
+        {
+          "text": "The receipt, the terms they agreed to, their login history, and proof they kept using Glimpse Plus after they paid."
+        },
+        {
+          "text": "It's like a court case where the bank is the judge, and you only get to hand in one folder."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [6.2, "pop", 0.5],
+        [8.4, "pop", 0.45],
+        [15, "stamp", 0.8]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2008,
+        "set": {
+          "type": "night",
+          "tint": "#12122a",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "gold",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "WE CAN FIGHT BACK",
+            "highlight": ["FIGHT", "BACK"],
+            "accent": "money",
+            "size": 110,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "word": "fight back",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Payments · their bank",
+            "title": "Dispute received · CASE #0041",
+            "body": "$9.99 · “I don't recognise this”",
+            "when": "now",
+            "icon": "alert",
+            "x": 200,
+            "y": 320,
+            "in": {
+              "line": 0,
+              "word": "Every dispute",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "line-chart",
+            "title": "RESPOND BY · DEADLINE",
+            "titleColor": "alarm",
+            "color": "alarm",
+            "values": [100, 85, 70, 55, 40, 25, 12],
+            "min": 0,
+            "max": 100,
+            "w": 640,
+            "h": 200,
+            "x": 200,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "deadline",
+              "offset": -0.3
+            },
+            "until": {
+              "line": 0,
+              "at": "end",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 0,
+              "word": "with evidence",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "nodes": [
+              {
+                "text": "EVIDENCE",
+                "icon": "folder",
+                "display": true,
+                "size": 60,
+                "x": 1180,
+                "y": 330,
+                "w": 520,
+                "h": 380,
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "EVIDENCE · CASE #0041",
+            "color": "gold",
+            "x": 140,
+            "y": 140,
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 140,
+            "y": 210,
+            "w": 392,
+            "h": 280,
+            "cols": 4,
+            "gap": 24,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "RECEIPT",
+                "sub": "paid AUG 03 · 21:14",
+                "icon": "clipboard",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "receipt",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "TERMS ACCEPTED",
+                "sub": "21:13:52 · I agree",
+                "icon": "toggle",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "the terms",
+                  "offset": -0.1
+                }
+              },
+              {
+                "title": "LOGIN HISTORY",
+                "sub": "same device, 31 logins",
+                "icon": "key",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "login history",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "KEPT USING IT",
+                "sub": "uploads after paying",
+                "icon": "photos",
+                "color": "money",
+                "at": {
+                  "line": 1,
+                  "word": "kept using",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "dots",
+            "count": 31,
+            "cols": 31,
+            "size": 22,
+            "gap": 18,
+            "color": "money",
+            "fill": 1,
+            "x": 140,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "kept using",
+              "offset": 0
+            },
+            "until": {
+              "line": 1,
+              "word": "after they paid",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "USED IT AFTER PAYING · 31 DAYS IN A ROW",
+            "font": "mono",
+            "size": 26,
+            "color": "money",
+            "x": 140,
+            "y": 610,
+            "w": 1200,
+            "in": {
+              "line": 1,
+              "word": "kept using",
+              "offset": 0.4
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "EVIDENCE 4 / 4",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 140,
+            "y": 700,
+            "dot": true,
+            "in": {
+              "line": 1,
+              "word": "after they paid",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "It's like a court case.",
+            "font": "serif",
+            "size": 66,
+            "color": "paper",
+            "x": 140,
+            "y": 170,
+            "w": 760,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE BANK IS THE JUDGE",
+            "highlight": ["BANK"],
+            "accent": "gold",
+            "size": 80,
+            "w": 760,
+            "x": 140,
+            "y": 270,
+            "in": {
+              "line": 2,
+              "word": "bank is the judge",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "scales",
+            "color": "gold",
+            "size": 36,
+            "x": 1240,
+            "y": 150,
+            "in": {
+              "line": 2,
+              "offset": 0
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 2,
+              "offset": 0.1
+            },
+            "nodes": [
+              {
+                "text": " ",
+                "icon": "bank",
+                "x": 1000,
+                "y": 430,
+                "w": 640,
+                "h": 320,
+                "color": "gold"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "BANK",
+            "style": "pill",
+            "color": "gold",
+            "size": 30,
+            "x": 1320,
+            "y": 790,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "gavel",
+            "color": "gold",
+            "size": 26,
+            "x": 1560,
+            "y": 330,
+            "in": {
+              "line": 2,
+              "word": "judge",
+              "offset": -0.1
+            },
+            "rotate": -20,
+            "pulse": {
+              "line": 2,
+              "word": "one folder",
+              "offset": 0.4
+            },
+            "pulseColor": "#ffc857"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "folder",
+            "color": "gold",
+            "size": 34,
+            "x": 300,
+            "y": 560,
+            "in": {
+              "line": 2,
+              "word": "hand in",
+              "offset": -0.4
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "one folder",
+                  "offset": -0.2
+                },
+                "x": 1020,
+                "y": 330,
+                "dur": 1
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "ONE FOLDER · ONE SHOT",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 140,
+            "y": 820,
+            "dot": true,
+            "in": {
+              "line": 2,
+              "word": "one folder",
+              "offset": 0
+            },
+            "enter": "rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "slug": "history",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "And history helps. Visa has a rule called Compelling Evidence 3.0.",
+          "say": "And history helps. Visa has a rule called Compelling Evidence three point oh."
+        },
+        {
+          "text": "If the same person, on the same device, paid us before and never complained, those earlier payments can count as proof that it really was them."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.55
+      },
+      "sfx": [
+        [1.7, "whoosh", 0.4],
+        [7.3, "pop", 0.4],
+        [12.36, "flip", 0.55]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2009,
+        "set": {
+          "type": "night",
+          "tint": "#0e1530",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "HISTORY HELPS",
+            "highlight": ["HISTORY"],
+            "accent": "cyan",
+            "size": 120,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "word": "history helps",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 460,
+            "y": 330,
+            "w": 1000,
+            "h": 300,
+            "items": [
+              {
+                "title": "COMPELLING EVIDENCE 3.0",
+                "kicker": "VISA · CARD NETWORK RULE · 2023",
+                "sub": "for fraud-type disputes",
+                "icon": "pay",
+                "color": "gold",
+                "at": {
+                  "line": 0,
+                  "word": "Visa",
+                  "offset": -0.2
+                }
+              }
+            ],
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "Your own history can be your proof.",
+            "font": "serif",
+            "size": 52,
+            "color": "cyan",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 720,
+            "in": {
+              "line": 0,
+              "word": "Compelling",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "VISA · CE 3.0 · 2023",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 120,
+            "y": 126,
+            "icon": "pay",
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "text",
+            "text": "same person, same device?",
+            "font": "serif",
+            "size": 46,
+            "color": "paper",
+            "x": 1180,
+            "y": 120,
+            "w": 640,
+            "align": "right",
+            "in": {
+              "line": 1,
+              "word": "same person",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "cards",
+            "x": 140,
+            "y": 220,
+            "w": 520,
+            "h": 220,
+            "cols": 3,
+            "gap": 40,
+            "step": 0.4,
+            "items": [
+              {
+                "title": "$9.99 · PAID",
+                "kicker": "300 DAYS AGO",
+                "sub": "RK · never complained",
+                "icon": "person",
+                "color": "money",
+                "tag": "✓",
+                "at": {
+                  "line": 1,
+                  "word": "paid us before",
+                  "offset": -0.4
+                }
+              },
+              {
+                "title": "$9.99 · PAID",
+                "kicker": "150 DAYS AGO",
+                "sub": "RK · never complained",
+                "icon": "person",
+                "color": "money",
+                "tag": "✓",
+                "at": {
+                  "line": 1,
+                  "word": "never complained",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "$9.99 · DISPUTED",
+                "kicker": "TODAY",
+                "sub": "RK · “wasn't me”",
+                "icon": "person",
+                "color": "alarm",
+                "tag": "?",
+                "at": {
+                  "line": 1,
+                  "word": "If the same",
+                  "offset": 0
+                }
+              }
+            ],
+            "highlight": {
+              "item": 2,
+              "at": {
+                "line": 1,
+                "word": "really was them",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "timeline",
+            "color": "cyan",
+            "w": 1520,
+            "x": 200,
+            "y": 500,
+            "in": {
+              "line": 1,
+              "word": "If the same",
+              "offset": 0.2
+            },
+            "stops": [
+              {
+                "label": "300 DAYS AGO",
+                "pos": 0
+              },
+              {
+                "label": "150 DAYS AGO",
+                "pos": 0.5
+              },
+              {
+                "label": "TODAY",
+                "pos": 1
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "DEVICE A7F3-91C2 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 200,
+            "y": 610,
+            "in": {
+              "line": 1,
+              "word": "same device",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "DEVICE A7F3-91C2 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 780,
+            "y": 610,
+            "in": {
+              "line": 1,
+              "word": "same device",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "DEVICE A7F3-91C2 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 1360,
+            "y": 610,
+            "in": {
+              "line": 1,
+              "word": "same device",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "IP 84.21.•.• ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 200,
+            "y": 680,
+            "in": {
+              "line": 1,
+              "word": "paid us before",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "IP 84.21.•.• ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 780,
+            "y": 680,
+            "in": {
+              "line": 1,
+              "word": "paid us before",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "IP 84.21.•.• ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 1360,
+            "y": 680,
+            "in": {
+              "line": 1,
+              "word": "paid us before",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ACCOUNT USER_5521 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 200,
+            "y": 750,
+            "in": {
+              "line": 1,
+              "word": "earlier payments",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ACCOUNT USER_5521 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 780,
+            "y": 750,
+            "in": {
+              "line": 1,
+              "word": "earlier payments",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "ACCOUNT USER_5521 ✓",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 1360,
+            "y": 750,
+            "in": {
+              "line": 1,
+              "word": "earlier payments",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "slam",
+            "text": "LIKELY GENUINE ✓",
+            "size": 64,
+            "w": 560,
+            "color": "gold",
+            "rotate": -4,
+            "x": 1240,
+            "y": 400,
+            "overlay": true,
+            "in": {
+              "line": 1,
+              "word": "really was them",
+              "offset": -0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "slug": "ratio",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "Now here's the number that keeps payment teams up at night. Your dispute rate."
+        },
+        {
+          "text": "Visa's monitoring program flags big merchants whose fraud and disputes pass one and a half percent. Smaller apps answer to their payment provider, which watches the same number, and can hold your money, or close your account."
+        },
+        {
+          "text": "Our forty disputes, out of about 3,200 payments, already put us at one and a quarter percent, and climbing.",
+          "say": "Our forty disputes, out of about three thousand two hundred payments, already put us at one and a quarter percent, and climbing."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "dark",
+        "pad": 0.65
+      },
+      "sfx": [
+        [5.3, "pop", 0.45],
+        [10.2, "pop", 0.4],
+        [15.7, "stamp", 0.7],
+        [21.4, "impact", 0.85]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2010,
+        "set": {
+          "type": "night",
+          "tint": "#0f1430",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "badge",
+            "text": "THE NUMBER TO WATCH",
+            "style": "pill",
+            "color": "cyan",
+            "size": 20,
+            "x": 120,
+            "y": 126,
+            "dot": true,
+            "in": 0.2
+          },
+          {
+            "type": "title",
+            "text": "YOUR DISPUTE RATE",
+            "highlight": ["DISPUTE", "RATE"],
+            "accent": "alarm",
+            "size": 110,
+            "w": 840,
+            "align": "left",
+            "x": 980,
+            "y": 420,
+            "in": {
+              "line": 0,
+              "word": "Your dispute rate",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "gauge",
+            "r": 300,
+            "value": 8,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "ticks": [
+              {
+                "value": 0,
+                "label": "0%"
+              },
+              {
+                "value": 25,
+                "label": "0.5%"
+              },
+              {
+                "value": 50,
+                "label": "1%"
+              },
+              {
+                "value": 100,
+                "label": "2%"
+              }
+            ],
+            "mark": {
+              "value": 75,
+              "label": "1.5%",
+              "at": {
+                "line": 1,
+                "word": "one and a half",
+                "offset": -0.1
+              }
+            },
+            "x": 120,
+            "y": 330,
+            "in": 0.4,
+            "until": {
+              "line": 0,
+              "at": "end"
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "gauge",
+            "r": 300,
+            "value": 66,
+            "start": 8,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "ticks": [
+              {
+                "value": 0,
+                "label": "0%"
+              },
+              {
+                "value": 25,
+                "label": "0.5%"
+              },
+              {
+                "value": 50,
+                "label": "1%"
+              },
+              {
+                "value": 100,
+                "label": "2%"
+              }
+            ],
+            "mark": {
+              "value": 75,
+              "label": "1.5%"
+            },
+            "x": 120,
+            "y": 330,
+            "enter": "fade",
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            },
+            "until": {
+              "line": 2,
+              "word": "climbing",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "text",
+            "text": "DISPUTE RATE",
+            "font": "mono",
+            "size": 30,
+            "color": "cyan",
+            "w": 680,
+            "align": "center",
+            "x": 120,
+            "y": 780,
+            "in": 0.6
+          },
+          {
+            "type": "cards",
+            "x": 960,
+            "y": 200,
+            "w": 840,
+            "h": 230,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "FLAGS MERCHANTS ABOVE 1.5%",
+                "kicker": "VISA · VAMP MONITORING PROGRAM",
+                "sub": "fraud + disputes · since Apr 2026",
+                "icon": "eye",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "monitoring program",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 960,
+            "y": 470,
+            "w": 840,
+            "h": 230,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "YOUR PAYMENT PROVIDER",
+                "kicker": "SMALLER APPS",
+                "sub": "watches the same number",
+                "icon": "bank",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "Smaller apps",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "HOLD YOUR MONEY",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 990,
+            "y": 730,
+            "icon": "lock",
+            "in": {
+              "line": 1,
+              "word": "hold your money",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "CLOSE YOUR ACCOUNT",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1380,
+            "y": 730,
+            "icon": "trash",
+            "in": {
+              "line": 1,
+              "word": "close your account",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Like fouls in a match: too many and you're sent off",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 120,
+            "y": 860,
+            "font": "sans",
+            "in": {
+              "line": 1,
+              "word": "Smaller apps",
+              "offset": 0.5
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "40 ÷ 3,200",
+            "font": "display",
+            "size": 130,
+            "color": "paper",
+            "x": 980,
+            "y": 230,
+            "w": 800,
+            "in": {
+              "line": 2,
+              "word": "Our forty",
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "stat",
+            "value": 1.25,
+            "from": 0,
+            "decimals": 2,
+            "prefix": "= ",
+            "suffix": "%",
+            "label": "DISPUTES ÷ PAYMENTS",
+            "labelColor": "#9aa3b8",
+            "size": 220,
+            "color": "gold",
+            "x": 980,
+            "y": 400,
+            "countDur": 1.4,
+            "in": {
+              "line": 2,
+              "word": "one and a quarter",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "badge",
+            "text": "JUST UNDER THE RED LINE",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 990,
+            "y": 710,
+            "in": {
+              "line": 2,
+              "word": "one and a quarter",
+              "offset": 0.8
+            }
+          },
+          {
+            "type": "badge",
+            "text": "↑ AND CLIMBING",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 990,
+            "y": 790,
+            "in": {
+              "line": 2,
+              "word": "climbing",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "pulse": {
+              "line": 2,
+              "word": "climbing",
+              "offset": 0.5
+            },
+            "pulseColor": "#ff4d5e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "slug": "friendly",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "So who were these forty people? Most of them weren't criminals."
+        },
+        {
+          "text": "Some forgot they subscribed. Some didn't recognise the name on their bank statement. One was a kid, on a parent's card. This is called friendly fraud."
+        },
+        {
+          "text": "And the fix is surprisingly simple. A clear name on the statement, a reminder before every renewal, and a cancel button that's easy to find."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "warm",
+        "pad": 0.55
+      },
+      "sfx": [
+        [3.75, "whoosh", 0.35],
+        [11.64, "pop", 0.55],
+        [15.9, "pop", 0.4],
+        [20, "bell", 0.6]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2011,
+        "set": {
+          "type": "night",
+          "tint": "#11122a",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "WHO WERE THE FORTY?",
+            "highlight": ["FORTY?"],
+            "accent": "alarm",
+            "size": 100,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "people",
+            "count": 40,
+            "cols": 10,
+            "size": 92,
+            "gap": 22,
+            "mood": "neutral",
+            "seed": 7,
+            "step": 0.025,
+            "x": 395,
+            "y": 290,
+            "in": {
+              "line": 0,
+              "word": "forty people",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 0,
+              "word": "weren't criminals",
+              "offset": 0
+            }
+          },
+          {
+            "type": "people",
+            "count": 40,
+            "cols": 10,
+            "size": 92,
+            "gap": 22,
+            "mood": "smile",
+            "seed": 7,
+            "x": 395,
+            "y": 290,
+            "enter": "fade",
+            "in": {
+              "line": 0,
+              "word": "weren't criminals",
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "NOT CRIMINALS",
+            "size": 90,
+            "w": 700,
+            "color": "money",
+            "rotate": -4,
+            "x": 610,
+            "y": 500,
+            "in": {
+              "line": 0,
+              "word": "weren't criminals",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "SO WHAT REALLY HAPPENED?",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 960,
+            "y": 140,
+            "anchor": "center",
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "cards",
+            "x": 140,
+            "y": 230,
+            "w": 520,
+            "h": 380,
+            "cols": 3,
+            "gap": 40,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "FORGOT THEY SUBSCRIBED",
+                "sub": "renewed on the 12th, zzz",
+                "icon": "calendar",
+                "color": "gold",
+                "at": {
+                  "line": 1,
+                  "word": "forgot",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "DIDN'T KNOW THE NAME",
+                "sub": "“GLMPS*LBS 8823”? never heard of it",
+                "icon": "bank",
+                "color": "cyan",
+                "at": {
+                  "line": 1,
+                  "word": "didn't recognise",
+                  "offset": -0.3
+                }
+              },
+              {
+                "title": "A KID, ON A PARENT'S CARD",
+                "sub": "one tap on the family tablet",
+                "icon": "person",
+                "color": "pink",
+                "at": {
+                  "line": 1,
+                  "word": "a kid",
+                  "offset": -0.3
+                }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "FRIENDLY FRAUD",
+            "size": 110,
+            "w": 900,
+            "color": "alarm",
+            "rotate": -3,
+            "x": 510,
+            "y": 660,
+            "in": {
+              "line": 1,
+              "word": "friendly fraud",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "title",
+            "text": "THE FIX IS SURPRISINGLY SIMPLE",
+            "highlight": ["SURPRISINGLY", "SIMPLE"],
+            "accent": "money",
+            "size": 90,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "checklist",
+            "color": "money",
+            "w": 760,
+            "x": 140,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "offset": 0.2
+            },
+            "items": [
+              {
+                "text": "A clear name on the statement",
+                "at": {
+                  "line": 2,
+                  "word": "A clear name",
+                  "offset": 0
+                }
+              },
+              {
+                "text": "A reminder before every renewal",
+                "at": {
+                  "line": 2,
+                  "word": "a reminder",
+                  "offset": 0
+                }
+              },
+              {
+                "text": "A cancel button that's easy to find",
+                "at": {
+                  "line": 2,
+                  "word": "a cancel button",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "receipt",
+            "kicker": "BANK STATEMENT",
+            "w": 760,
+            "x": 1000,
+            "y": 260,
+            "printDur": 1.2,
+            "in": {
+              "line": 2,
+              "word": "A clear name",
+              "offset": 0
+            },
+            "items": [
+              {
+                "label": "AUG 03  GLIMPSE PLUS",
+                "value": "$9.99"
+              }
+            ]
+          },
+          {
+            "type": "notification",
+            "app": "Glimpse",
+            "title": "Glimpse Plus renews in 3 days",
+            "body": "$9.99 · manage or cancel anytime",
+            "when": "Sep 8",
+            "icon": "glimpse",
+            "x": 1000,
+            "y": 500,
+            "in": {
+              "line": 2,
+              "word": "a reminder",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Cancel subscription",
+            "style": "cta",
+            "font": "sans",
+            "size": 30,
+            "x": 1100,
+            "y": 720,
+            "in": {
+              "line": 2,
+              "word": "a cancel button",
+              "offset": 0
+            },
+            "pulse": {
+              "line": 2,
+              "word": "easy to find",
+              "offset": 0.1
+            },
+            "pulseColor": "#ff4d5e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "slug": "testing",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "But a few of them were the real thing."
+        },
+        {
+          "text": "Fraudsters buy lists of stolen card numbers, then test them with small payments, to see which ones still work. It's called card testing, and a sign-up page is a perfect place to do it."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "dark",
+        "pad": 0.5
+      },
+      "sfx": [
+        [1.3, "whoosh", 0.4],
+        [5.55, "type", 0.4, 0.9],
+        [10.21, "stamp", 0.8]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2012,
+        "set": {
+          "type": "night",
+          "tint": "#170e1c",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "#4f8cff",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THE REAL THING",
+            "color": "alarm",
+            "size": 120,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 200,
+            "in": {
+              "line": 0,
+              "offset": 0
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "badge",
+            "text": "KD",
+            "style": "circle",
+            "color": "#8a90a2",
+            "size": 34,
+            "x": 420,
+            "y": 500,
+            "in": 0.6,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "real thing",
+                  "offset": -0.2
+                },
+                "opacity": 0.3,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "RX",
+            "style": "circle",
+            "color": "#8a90a2",
+            "size": 34,
+            "x": 640,
+            "y": 500,
+            "in": 0.75,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "real thing",
+                  "offset": -0.2
+                },
+                "opacity": 0.3,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "thief",
+            "color": "alarm",
+            "size": 55,
+            "x": 850,
+            "y": 440,
+            "in": {
+              "line": 0,
+              "word": "real thing",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VN",
+            "style": "circle",
+            "color": "#8a90a2",
+            "size": 34,
+            "x": 1170,
+            "y": 500,
+            "in": 0.9,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "real thing",
+                  "offset": -0.2
+                },
+                "opacity": 0.3,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "thief",
+            "color": "alarm",
+            "size": 20,
+            "x": 140,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "offset": -0.05
+            }
+          },
+          {
+            "type": "text",
+            "text": "FRAUDSTER",
+            "font": "mono",
+            "size": 26,
+            "color": "alarm",
+            "x": 240,
+            "y": 158,
+            "w": 300,
+            "in": {
+              "line": 1,
+              "offset": 0
+            }
+          },
+          {
+            "type": "code",
+            "file": "stolen_cards.txt",
+            "w": 820,
+            "h": 560,
+            "x": 140,
+            "y": 240,
+            "in": {
+              "line": 1,
+              "word": "stolen card numbers",
+              "offset": -0.4
+            },
+            "lines": [
+              "$ ./check.sh --amount 1.00",
+              "•••• •••• •••• 4821   DECLINED",
+              "•••• •••• •••• 0973   DECLINED",
+              "•••• •••• •••• 5512   DECLINED",
+              "•••• •••• •••• 7740   APPROVED ✓",
+              "•••• •••• •••• 2208   DECLINED",
+              "•••• •••• •••• 6631   DECLINED",
+              "•••• •••• •••• 9156   APPROVED ✓"
+            ],
+            "status": {
+              "text": "2 CARDS STILL WORK",
+              "at": {
+                "line": 1,
+                "word": "still work",
+                "offset": 0
+              },
+              "color": "alarm"
+            }
+          },
+          {
+            "type": "title",
+            "text": "CARD TESTING",
+            "highlight": ["CARD"],
+            "accent": "alarm",
+            "size": 110,
+            "w": 720,
+            "align": "left",
+            "x": 1060,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "word": "card testing",
+              "offset": -0.2
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "browser",
+            "url": "example.app/signup",
+            "icon": "person",
+            "title": "Sign up",
+            "text": "free trial · card required",
+            "input": "•••• •••• •••• 3384",
+            "button": "Verify card · $1.00",
+            "color": "alarm",
+            "w": 720,
+            "h": 440,
+            "x": 1060,
+            "y": 280,
+            "in": {
+              "line": 1,
+              "word": "sign-up page",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "SIGN-UP PAGE · NO HISTORY YET",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 1060,
+            "y": 760,
+            "in": {
+              "line": 1,
+              "word": "perfect place",
+              "offset": -0.2
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "badge",
+            "text": "Like trying every key on a stolen keyring",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 140,
+            "y": 840,
+            "font": "sans",
+            "icon": "key",
+            "in": {
+              "line": 1,
+              "word": "test them",
+              "offset": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "slug": "risk",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So now, every payment gets a risk score. Gateways like Stripe score each one from zero to ninety nine."
+        },
+        {
+          "text": "A card from one country, a phone in another? Ten cards tried from one device in a minute? An email created five minutes ago? The score goes up."
+        },
+        {
+          "text": "Low risk sails through. Medium risk gets an extra check, like 3-D Secure, and when the bank confirms it, the fraud risk usually moves to the bank. High risk is blocked.",
+          "say": "Low risk sails through. Medium risk gets an extra check, like three D secure, and when the bank confirms it, the fraud risk usually moves to the bank. High risk is blocked."
+        },
+        {
+          "text": "It's like airport security. Most people walk straight through, a few get a closer look."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.4, "whoosh", 0.45],
+        [12.95, "pop", 0.5],
+        [19.05, "pop", 0.45],
+        [22.98, "stamp", 0.75]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2013,
+        "set": {
+          "type": "night",
+          "tint": "#0f1430",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "cyan",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "EVERY PAYMENT GETS A RISK SCORE",
+            "highlight": ["RISK", "SCORE"],
+            "accent": "cyan",
+            "size": 90,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 130,
+            "in": {
+              "line": 0,
+              "word": "risk score",
+              "offset": -0.6
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "gauge",
+            "r": 250,
+            "value": 87,
+            "start": 4,
+            "scale": "risk",
+            "showValue": false,
+            "from": "0",
+            "to": "99",
+            "x": 140,
+            "y": 290,
+            "in": {
+              "line": 0,
+              "word": "Gateways like",
+              "offset": -0.2
+            },
+            "until": {
+              "line": 1,
+              "word": "goes up",
+              "offset": 0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "stat",
+            "value": 87,
+            "from": 4,
+            "label": "RISK SCORE · PAYMENT #3",
+            "labelColor": "cyan",
+            "size": 150,
+            "color": "alarm",
+            "align": "center",
+            "anchor": "center",
+            "x": 430,
+            "y": 700,
+            "countDur": 9,
+            "in": {
+              "line": 1,
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "SCORED 0 TO 99 · e.g. STRIPE",
+            "style": "pill",
+            "color": "cyan",
+            "size": 18,
+            "x": 300,
+            "y": 820,
+            "in": {
+              "line": 0,
+              "word": "zero to ninety nine",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "list",
+            "x": 900,
+            "y": 300,
+            "w": 900,
+            "gap": 150,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "CARD ≠ PHONE",
+                "text": "card from country A, phone in country B",
+                "tag": "+22",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "A card from",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "10 CARDS · 1 DEVICE",
+                "text": "ten cards tried in one minute",
+                "tag": "+38",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "Ten cards",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "NEW EMAIL",
+                "text": "created five minutes ago",
+                "tag": "+24",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "An email",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 120,
+            "y": 200,
+            "w": 536,
+            "h": 470,
+            "cols": 3,
+            "gap": 36,
+            "out": {
+              "line": 3,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "LOW RISK",
+                "kicker": "SCORE 12",
+                "sub": "sails straight through",
+                "icon": "check",
+                "color": "money",
+                "at": {
+                  "line": 2,
+                  "word": "Low risk",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "MEDIUM RISK",
+                "kicker": "SCORE 48",
+                "sub": "extra check · 3-D Secure",
+                "bullets": [
+                  "the bank confirms it's them",
+                  "fraud risk moves to the bank"
+                ],
+                "icon": "shield",
+                "color": "gold",
+                "at": {
+                  "line": 2,
+                  "word": "Medium risk",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "HIGH RISK",
+                "kicker": "SCORE 87",
+                "sub": "stopped at the door",
+                "icon": "lock",
+                "color": "alarm",
+                "at": {
+                  "line": 2,
+                  "word": "High risk",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "LIABILITY → THE BANK",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 760,
+            "y": 700,
+            "icon": "bank",
+            "in": {
+              "line": 2,
+              "word": "moves to the bank",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "slam",
+            "text": "BLOCKED",
+            "size": 90,
+            "w": 460,
+            "color": "alarm",
+            "rotate": -6,
+            "x": 1300,
+            "y": 520,
+            "in": {
+              "line": 2,
+              "word": "is blocked",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 3,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "It's like airport security.",
+            "font": "serif",
+            "size": 70,
+            "color": "paper",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 140,
+            "in": {
+              "line": 3,
+              "offset": -0.05
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "in": {
+              "line": 3,
+              "offset": 0.1
+            },
+            "nodes": [
+              {
+                "text": " ",
+                "icon": "gate",
+                "x": 860,
+                "y": 330,
+                "w": 200,
+                "h": 300,
+                "color": "cyan"
+              }
+            ]
+          },
+          {
+            "type": "people",
+            "count": 4,
+            "cols": 4,
+            "size": 100,
+            "gap": 40,
+            "mood": "neutral",
+            "seed": 3,
+            "x": 140,
+            "y": 470,
+            "in": {
+              "line": 3,
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "people",
+            "count": 4,
+            "cols": 4,
+            "size": 100,
+            "gap": 40,
+            "mood": "smile",
+            "seed": 9,
+            "x": 1160,
+            "y": 470,
+            "step": 0.3,
+            "in": {
+              "line": 3,
+              "word": "walk straight",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "✓ MOST WALK STRAIGHT THROUGH",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1160,
+            "y": 380,
+            "in": {
+              "line": 3,
+              "word": "walk straight",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "eye",
+            "color": "gold",
+            "size": 30,
+            "x": 900,
+            "y": 700,
+            "in": {
+              "line": 3,
+              "word": "closer look",
+              "offset": -0.4
+            },
+            "enter": "drop"
+          },
+          {
+            "type": "badge",
+            "text": "A FEW GET A CLOSER LOOK",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 760,
+            "y": 860,
+            "in": {
+              "line": 3,
+              "word": "closer look",
+              "offset": -0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "slug": "playbook",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So here's the playbook. Refund fast when someone asks, because a refund is cheaper than a dispute."
+        },
+        {
+          "text": "Fight the ones you can prove, and stop the fraud before it ever reaches the bank."
+        },
+        {
+          "text": "A month later, our dispute rate was down to zero point four percent."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "sfx": [
+        [1.7, "pop", 0.5],
+        [6.5, "pop", 0.5],
+        [11, "whoosh", 0.4],
+        [14.05, "bell", 0.6]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2014,
+        "set": {
+          "type": "night",
+          "tint": "#12122c",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1150,
+              "y": -250,
+              "w": 1100,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.13
+            },
+            {
+              "x": -300,
+              "y": 560,
+              "w": 1100,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.1
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "THE PLAYBOOK",
+            "highlight": ["PLAYBOOK"],
+            "accent": "alarm",
+            "size": 120,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 120,
+            "in": {
+              "line": 0,
+              "word": "the playbook",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "cards",
+            "x": 120,
+            "y": 290,
+            "w": 536,
+            "h": 470,
+            "cols": 3,
+            "gap": 36,
+            "letterSize": 72,
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "REFUND FAST",
+                "letter": "1",
+                "sub": "a refund is cheaper than a dispute",
+                "note": "cheaper to just take the sweater back",
+                "color": "money",
+                "at": {
+                  "line": 0,
+                  "word": "Refund fast",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "FIGHT WHAT YOU CAN PROVE",
+                "letter": "2",
+                "sub": "receipt · terms · logins · usage",
+                "note": "only go to court with receipts",
+                "color": "#4f8cff",
+                "at": {
+                  "line": 1,
+                  "word": "Fight",
+                  "offset": -0.2
+                }
+              },
+              {
+                "title": "STOP FRAUD EARLY",
+                "letter": "3",
+                "sub": "risk score before the bank",
+                "note": "a guard at the door",
+                "color": "alarm",
+                "at": {
+                  "line": 1,
+                  "word": "stop the fraud",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "$9.99",
+            "style": "circle",
+            "color": "gold",
+            "size": 24,
+            "x": 180,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "cheaper",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "<",
+            "font": "display",
+            "size": 90,
+            "color": "money",
+            "x": 300,
+            "y": 560,
+            "w": 60,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "cheaper",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "≈$25",
+            "style": "circle",
+            "color": "alarm",
+            "size": 24,
+            "x": 370,
+            "y": 560,
+            "in": {
+              "line": 0,
+              "word": "a dispute",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "folder",
+            "color": "#4f8cff",
+            "size": 24,
+            "x": 800,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "you can prove",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "shield",
+            "color": "alarm",
+            "size": 24,
+            "x": 1380,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "stop the fraud",
+              "offset": 0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bank",
+            "color": "#8a90a2",
+            "size": 24,
+            "x": 1560,
+            "y": 560,
+            "in": {
+              "line": 1,
+              "word": "reaches the bank",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "checklist",
+            "color": "money",
+            "w": 620,
+            "x": 140,
+            "y": 330,
+            "in": {
+              "line": 2,
+              "offset": -0.05
+            },
+            "step": 0.2,
+            "items": [
+              {
+                "text": "1  Refund fast"
+              },
+              {
+                "text": "2  Fight what you can prove"
+              },
+              {
+                "text": "3  Stop fraud early"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Three habits. One number.",
+            "font": "serif",
+            "size": 44,
+            "color": "paper",
+            "x": 140,
+            "y": 620,
+            "w": 620,
+            "in": {
+              "line": 2,
+              "word": "dispute rate",
+              "offset": 0
+            }
+          },
+          {
+            "type": "badge",
+            "text": "A MONTH LATER",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1050,
+            "y": 290,
+            "icon": "calendar",
+            "in": {
+              "line": 2,
+              "word": "A month later",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "gauge",
+            "r": 280,
+            "value": 20,
+            "start": 62.5,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "ticks": [
+              {
+                "value": 0,
+                "label": "0%"
+              },
+              {
+                "value": 25,
+                "label": "0.5%"
+              },
+              {
+                "value": 50,
+                "label": "1%"
+              },
+              {
+                "value": 100,
+                "label": "2%"
+              }
+            ],
+            "mark": {
+              "value": 75,
+              "label": "1.5%"
+            },
+            "x": 880,
+            "y": 370,
+            "in": {
+              "line": 2,
+              "word": "A month later",
+              "offset": 0
+            },
+            "until": {
+              "line": 2,
+              "word": "zero point four",
+              "offset": 0.6
+            }
+          },
+          {
+            "type": "stat",
+            "value": 0.4,
+            "from": 1.25,
+            "decimals": 2,
+            "suffix": "%",
+            "label": "DISPUTE RATE",
+            "labelColor": "cyan",
+            "size": 130,
+            "color": "money",
+            "align": "center",
+            "anchor": "center",
+            "x": 1200,
+            "y": 760,
+            "countDur": 2.2,
+            "in": {
+              "line": 2,
+              "word": "down to",
+              "offset": -0.6
+            },
+            "pulse": {
+              "line": 2,
+              "word": "percent",
+              "offset": 0.2
+            },
+            "pulseColor": "#3ddc97"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "slug": "insta",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "text": "So how does Instagram handle this? Take Meta Verified, its paid subscription."
+        },
+        {
+          "text": "When it launched in 2023, it cost $11.99 a month on the web, and $14.99 inside the apps, where the stores take their cut.",
+          "say": "When it launched in twenty twenty three, it cost eleven ninety nine a month on the web, and fourteen ninety nine inside the apps, where the stores take their cut."
+        },
+        {
+          "text": "And refunds follow the money. Buy it through Apple or Google, and you ask the store. Buy it on the web, and you ask Meta."
+        }
+      ],
+      "mood": {
+        "level": 2,
+        "progression": "warm",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.35, "whoosh", 0.4],
+        [2.85, "pop", 0.45],
+        [6.86, "stamp", 0.6],
+        [12.1, "pop", 0.5],
+        [15, "whoosh", 0.4],
+        [18.1, "pop", 0.4]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2015,
+        "set": {
+          "type": "night",
+          "tint": "#1a1438",
+          "glows": [
+            {
+              "x": 1150,
+              "y": -300,
+              "w": 1200,
+              "h": 700,
+              "color": "pink",
+              "opacity": 0.16
+            },
+            {
+              "x": -400,
+              "y": 650,
+              "w": 1100,
+              "h": 750,
+              "color": "violet",
+              "opacity": 0.16
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "HOW INSTAGRAM DOES IT",
+            "highlight": ["INSTAGRAM"],
+            "accent": "pink",
+            "size": 150,
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 330,
+            "in": 0.3,
+            "enter": "slam",
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Meta Verified",
+                  "offset": -0.5
+                },
+                "y": 130,
+                "scale": 0.6,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "REAL STORY · PUBLIC SOURCES",
+            "style": "pill",
+            "color": "gold",
+            "size": 20,
+            "x": 960,
+            "y": 520,
+            "anchor": "center",
+            "dot": true,
+            "in": 0.8,
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "Meta Verified",
+                  "offset": -0.5
+                },
+                "y": 230,
+                "dur": 0.6
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "check",
+            "color": "#4f8cff",
+            "size": 45,
+            "x": 870,
+            "y": 620,
+            "in": {
+              "line": 0,
+              "word": "Meta Verified",
+              "offset": 0.3
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "cards",
+            "x": 560,
+            "y": 330,
+            "w": 800,
+            "h": 240,
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "title": "META VERIFIED",
+                "kicker": "INSTAGRAM · FACEBOOK",
+                "sub": "its paid subscription · a blue badge",
+                "icon": "shield",
+                "color": "#4f8cff",
+                "at": {
+                  "line": 0,
+                  "word": "Meta Verified",
+                  "offset": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "slam",
+            "text": "FEB 2023",
+            "size": 70,
+            "w": 380,
+            "color": "gold",
+            "rotate": -4,
+            "x": 120,
+            "y": 300,
+            "in": {
+              "line": 1,
+              "word": "launched",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "bars",
+            "x": 620,
+            "y": 330,
+            "w": 760,
+            "h": 480,
+            "barWidth": 200,
+            "max": 16,
+            "showValues": true,
+            "unit": "$",
+            "in": {
+              "line": 1,
+              "word": "it cost",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "items": [
+              {
+                "label": "ON THE WEB",
+                "value": 11.99,
+                "color": "money",
+                "display": "$11.99"
+              },
+              {
+                "label": "IN THE APPS",
+                "value": 14.99,
+                "color": "pink",
+                "display": "$14.99"
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "+$3 · THE STORES' CUT",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 1340,
+            "y": 400,
+            "in": {
+              "line": 1,
+              "word": "take their cut",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "A MONTH",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 1340,
+            "y": 500,
+            "in": {
+              "line": 1,
+              "word": "a month",
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "Refunds follow the money.",
+            "font": "serif",
+            "size": 64,
+            "color": "gold",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 300,
+            "in": {
+              "line": 2,
+              "word": "follow the money",
+              "offset": -0.4
+            }
+          },
+          {
+            "type": "diagram",
+            "style": "dark",
+            "step": 0.15,
+            "in": {
+              "line": 2,
+              "word": "Buy it through",
+              "offset": -0.3
+            },
+            "nodes": [
+              {
+                "id": "ia",
+                "text": "BOUGHT IN THE APP",
+                "icon": "iphone",
+                "x": 140,
+                "y": 440,
+                "w": 520,
+                "h": 140,
+                "size": 38,
+                "display": true,
+                "color": "pink"
+              },
+              {
+                "id": "st",
+                "text": "APPLE / GOOGLE",
+                "icon": "store",
+                "x": 1260,
+                "y": 440,
+                "w": 520,
+                "h": 140,
+                "size": 38,
+                "display": true,
+                "color": "paper",
+                "at": {
+                  "line": 2,
+                  "word": "ask the store",
+                  "offset": -0.3
+                }
+              },
+              {
+                "id": "wb",
+                "text": "BOUGHT ON THE WEB",
+                "icon": "web",
+                "x": 140,
+                "y": 660,
+                "w": 520,
+                "h": 140,
+                "size": 38,
+                "display": true,
+                "color": "money",
+                "at": {
+                  "line": 2,
+                  "word": "Buy it on the web",
+                  "offset": -0.2
+                }
+              },
+              {
+                "id": "mt",
+                "text": "META SUPPORT",
+                "icon": "chat",
+                "x": 1260,
+                "y": 660,
+                "w": 520,
+                "h": 140,
+                "size": 38,
+                "display": true,
+                "color": "#4f8cff",
+                "at": {
+                  "line": 2,
+                  "word": "ask Meta",
+                  "offset": -0.3
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "ia",
+                "to": "st",
+                "at": {
+                  "line": 2,
+                  "word": "ask the store",
+                  "offset": -0.2
+                }
+              },
+              {
+                "from": "wb",
+                "to": "mt",
+                "at": {
+                  "line": 2,
+                  "word": "ask Meta",
+                  "offset": -0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "$",
+            "style": "circle",
+            "color": "gold",
+            "size": 15,
+            "x": 700,
+            "y": 480,
+            "in": {
+              "line": 2,
+              "word": "Buy it through",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "ask the store",
+              "offset": 0.6
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Buy it through",
+                  "offset": 0.1
+                },
+                "x": 1170,
+                "dur": 1.4
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "$",
+            "style": "circle",
+            "color": "gold",
+            "size": 15,
+            "x": 700,
+            "y": 700,
+            "in": {
+              "line": 2,
+              "word": "Buy it on the web",
+              "offset": 0
+            },
+            "out": {
+              "line": 2,
+              "word": "ask Meta",
+              "offset": 0.6
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "word": "Buy it on the web",
+                  "offset": 0.1
+                },
+                "x": 1170,
+                "dur": 1.2
+              }
+            ],
+            "overlay": true
+          },
+          {
+            "type": "badge",
+            "text": "Like returning a gift to the shop that sold it",
+            "style": "pill",
+            "color": "paper",
+            "size": 20,
+            "x": 960,
+            "y": 860,
+            "anchor": "center",
+            "font": "sans",
+            "in": {
+              "line": 2,
+              "word": "ask Meta",
+              "offset": 0.2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "slug": "iceberg",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 1,
+      "lines": [
+        {
+          "text": "Last season, we built the iceberg. This season, we keep it afloat."
+        },
+        {
+          "text": "And today, it gets its first layer of armour, right under the money. Refunds, disputes, and a guard at the door."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.85
+      },
+      "sfx": [[7.88, "impact", 0.65]],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2016,
+        "set": {
+          "type": "night",
+          "tint": "#0b2a3a",
+          "grid": false,
+          "glows": [
+            {
+              "x": 300,
+              "y": -260,
+              "w": 1200,
+              "h": 500,
+              "color": "alarm",
+              "opacity": 0.1
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1200,
+              "h": 600,
+              "color": "cyan",
+              "opacity": 0.14
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "iceberg",
+            "w": 900,
+            "labels": [],
+            "x": 140,
+            "y": 120,
+            "in": 0.1,
+            "enter": "fade",
+            "armour": {
+              "at": {
+                "line": 1,
+                "word": "armour",
+                "offset": -0.2
+              }
+            }
+          },
+          {
+            "type": "logo",
+            "size": 64,
+            "x": 544,
+            "y": 66,
+            "in": 0.3,
+            "enter": "pop",
+            "overlay": true,
+            "float": 4
+          },
+          {
+            "type": "kicker",
+            "label": "SEASON 1 · WE BUILT THE ICEBERG",
+            "color": "#9beeff",
+            "x": 1120,
+            "y": 130,
+            "in": 0.3,
+            "out": {
+              "line": 1,
+              "word": "armour",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "E1 · TESTED IDEA",
+            "icon": "like",
+            "style": "pill",
+            "color": "sun",
+            "size": 22,
+            "x": 1120,
+            "y": 190,
+            "in": 0.5,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E2 · THREE PLATFORMS",
+            "icon": "iphone",
+            "style": "pill",
+            "color": "pink",
+            "size": 22,
+            "x": 1120,
+            "y": 256,
+            "in": 0.6799999999999999,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.06
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E3 · ENGINE ROOM",
+            "icon": "server",
+            "style": "pill",
+            "color": "violet",
+            "size": 22,
+            "x": 1120,
+            "y": 322,
+            "in": 0.86,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.12
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E4 · ACCOUNTS",
+            "icon": "key",
+            "style": "pill",
+            "color": "#4f8cff",
+            "size": 22,
+            "x": 1120,
+            "y": 388,
+            "in": 1.04,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.18
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E5 · PHOTOS × 5 + CDN",
+            "icon": "photos",
+            "style": "pill",
+            "color": "cyan",
+            "size": 22,
+            "x": 1120,
+            "y": 454,
+            "in": 1.22,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.24
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E6 · REAL-TIME CHAT",
+            "icon": "chat",
+            "style": "pill",
+            "color": "#2bd4c4",
+            "size": 22,
+            "x": 1120,
+            "y": 520,
+            "in": 1.4,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.3
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E7 · LIVE IN BOTH STORES",
+            "icon": "store",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1120,
+            "y": 586,
+            "in": 1.58,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.36
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 0.45,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": "E8 · MONEY",
+            "icon": "money",
+            "style": "pill",
+            "color": "gold",
+            "size": 22,
+            "x": 1120,
+            "y": 652,
+            "in": 1.76,
+            "enter": "left",
+            "pulse": {
+              "line": 0,
+              "word": "keep it afloat",
+              "offset": 0.42
+            },
+            "pulseColor": "#9beeff",
+            "moves": [
+              {
+                "at": {
+                  "line": 1,
+                  "word": "armour",
+                  "offset": -0.3
+                },
+                "opacity": 1,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "This season, we keep it afloat.",
+            "font": "serif",
+            "size": 44,
+            "color": "pink",
+            "x": 1120,
+            "y": 740,
+            "w": 700,
+            "in": {
+              "line": 0,
+              "word": "This season",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "word": "armour",
+              "offset": -0.3
+            },
+            "enter": "rise"
+          },
+          {
+            "type": "kicker",
+            "label": "S2 · E01 · FIRST ARMOUR",
+            "color": "alarm",
+            "x": 1120,
+            "y": 130,
+            "in": {
+              "line": 1,
+              "word": "armour",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "S2 · E01 · NEW LAYER: ARMOUR",
+            "style": "pill",
+            "color": "alarm",
+            "size": 24,
+            "x": 1120,
+            "y": 728,
+            "icon": "shield",
+            "in": {
+              "line": 1,
+              "word": "armour",
+              "offset": 0
+            },
+            "enter": "slam",
+            "pulse": {
+              "line": 1,
+              "word": "under the money",
+              "offset": 0
+            },
+            "pulseColor": "#ff4d5e"
+          },
+          {
+            "type": "text",
+            "text": "REFUNDS · DISPUTES · A GUARD AT THE DOOR",
+            "font": "mono",
+            "size": 24,
+            "color": "#ffd0d5",
+            "x": 1120,
+            "y": 810,
+            "w": 720,
+            "in": {
+              "line": 1,
+              "word": "Refunds, disputes",
+              "offset": -0.2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s17",
+      "slug": "call",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "Your call. A customer disputes a $9.99 payment, but your logs show they used Glimpse every single day. Do you fight it and risk another fee, or refund them and move on?",
+          "say": "Your call. A customer disputes a nine ninety nine payment, but your logs show they used Glimpse every single day. Do you fight it and risk another fee, or refund them and move on?"
+        },
+        {
+          "text": "Tell me in the comments, and tell me why."
+        }
+      ],
+      "mood": {
+        "level": 1,
+        "progression": "Am",
+        "pad": 0.5
+      },
+      "sfx": [
+        [0.45, "impact", 0.55],
+        [7, "pop", 0.45],
+        [9.4, "pop", 0.45],
+        [12.1, "whoosh", 0.4]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2017,
+        "set": {
+          "type": "night",
+          "tint": "#140e1e",
+          "glows": [
+            {
+              "x": 88,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "alarm",
+              "opacity": 0.12
+            },
+            {
+              "x": 932,
+              "y": 244,
+              "w": 900,
+              "h": 700,
+              "color": "money",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "title",
+            "text": "YOUR CALL",
+            "size": 140,
+            "color": "gradient",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 112,
+            "in": {
+              "line": 0,
+              "word": "Your call",
+              "offset": -0.15
+            },
+            "enter": "slam"
+          },
+          {
+            "type": "notification",
+            "app": "Payments · their bank",
+            "title": "Dispute · JR · $9.99",
+            "body": "Cardholder says: “not me”",
+            "when": "now",
+            "icon": "alert",
+            "x": 560,
+            "y": 300,
+            "in": {
+              "line": 0,
+              "word": "A customer",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "kicker",
+            "label": "JR · LOGINS · LAST 30 DAYS",
+            "color": "money",
+            "x": 560,
+            "y": 470,
+            "in": {
+              "line": 0,
+              "word": "your logs",
+              "offset": -0.3
+            },
+            "out": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "dots",
+            "count": 30,
+            "cols": 15,
+            "size": 34,
+            "gap": 20,
+            "color": "money",
+            "fill": 1,
+            "x": 560,
+            "y": 530,
+            "in": {
+              "line": 0,
+              "word": "your logs",
+              "offset": -0.2
+            },
+            "until": {
+              "line": 0,
+              "word": "every single day",
+              "offset": 0.4
+            },
+            "out": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "USED IT EVERY DAY",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 960,
+            "y": 790,
+            "anchor": "center",
+            "in": {
+              "line": 0,
+              "word": "every single day",
+              "offset": 0
+            },
+            "out": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "JR · DISPUTE · $9.99",
+            "style": "pill",
+            "color": "alarm",
+            "size": 20,
+            "x": 255,
+            "y": 280,
+            "icon": "person",
+            "in": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "dots",
+            "count": 24,
+            "cols": 24,
+            "size": 14,
+            "gap": 14,
+            "color": "money",
+            "fill": 1,
+            "x": 640,
+            "y": 296,
+            "in": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            },
+            "until": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": 0.6
+            }
+          },
+          {
+            "type": "badge",
+            "text": "USED IT DAILY",
+            "style": "pill",
+            "color": "money",
+            "size": 20,
+            "x": 1360,
+            "y": 280,
+            "in": {
+              "line": 0,
+              "word": "Do you fight",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "cards",
+            "x": 255,
+            "y": 360,
+            "w": 620,
+            "h": 420,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "pulse": {
+              "line": 0,
+              "word": "risk another fee",
+              "offset": 0.1
+            },
+            "pulseColor": "#ff4d5e",
+            "items": [
+              {
+                "title": "FIGHT IT",
+                "sub": "send evidence · risk a fee",
+                "letter": "A",
+                "color": "#d9480f",
+                "at": {
+                  "line": 0,
+                  "word": "fight it",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "x": 1020,
+            "y": 360,
+            "w": 620,
+            "h": 420,
+            "titleColor": "paper",
+            "letterSize": 92,
+            "pulse": {
+              "line": 0,
+              "word": "move on",
+              "offset": 0.1
+            },
+            "pulseColor": "#3ddc97",
+            "items": [
+              {
+                "title": "REFUND & MOVE ON",
+                "sub": "lose $9.99 · keep the peace",
+                "letter": "B",
+                "color": "#0f9d6b",
+                "at": {
+                  "line": 0,
+                  "word": "refund them",
+                  "offset": -0.35
+                }
+              }
+            ]
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "folder",
+            "color": "#4f8cff",
+            "size": 26,
+            "x": 320,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "fight it",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bank",
+            "color": "paper",
+            "size": 26,
+            "x": 480,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "fight it",
+              "offset": 0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "+$15 FEE?",
+            "style": "pill",
+            "color": "alarm",
+            "size": 22,
+            "x": 650,
+            "y": 545,
+            "in": {
+              "line": 0,
+              "word": "another fee",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "refund",
+            "color": "money",
+            "size": 26,
+            "x": 1085,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "refund them",
+              "offset": 0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": "−$9.99 · DONE",
+            "style": "pill",
+            "color": "money",
+            "size": 22,
+            "x": 1250,
+            "y": 545,
+            "in": {
+              "line": 0,
+              "word": "move on",
+              "offset": -0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like contesting a ticket: win, or pay more",
+            "font": "serif",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 255,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "another fee",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "Like refunding a sweater: small loss, no fight",
+            "font": "serif",
+            "size": 30,
+            "color": "#e6e8f0",
+            "x": 1020,
+            "y": 690,
+            "w": 620,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "move on",
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "VS",
+            "style": "circle",
+            "size": 25,
+            "x": 897,
+            "y": 520,
+            "in": {
+              "line": 0,
+              "word": "or refund"
+            }
+          },
+          {
+            "type": "badge",
+            "text": "Comment A or B, and why",
+            "style": "cta",
+            "size": 24,
+            "icon": "chat",
+            "x": 430,
+            "y": 820,
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": -0.3
+            }
+          },
+          {
+            "type": "badge",
+            "text": "A, the logs prove they used it",
+            "style": "pill",
+            "color": "#e6e8f0",
+            "size": 24,
+            "x": 930,
+            "y": 826,
+            "font": "sans",
+            "in": {
+              "line": 1,
+              "word": "comments",
+              "offset": 0.4
+            },
+            "enter": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s18",
+      "slug": "cliff",
+      "format": "compose",
+      "lead": 0.5,
+      "tail": 3,
+      "lines": [
+        {
+          "text": "That night, Glimpse finally felt safe. The disputes slowed down, and the team went to sleep."
+        },
+        {
+          "text": "Then, at 2:14 in the morning, a celebrity posted a Glimpse to forty million followers.",
+          "say": "Then, at two fourteen in the morning, a celebrity posted a Glimpse to forty million followers."
+        },
+        {
+          "text": "Traffic, times forty. And every alert went off at once."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "dark",
+        "pad": 0.8
+      },
+      "sfx": [
+        [6.65, "flip", 0.7],
+        [9.64, "pop", 0.45],
+        [11.6, "impact", 0.7],
+        [13.2, "notif", 0.55],
+        [15.1, "whoosh", 0.45]
+      ],
+      "compose": {
+        "fadeIn": 0.3,
+        "fadeOut": 0.25,
+        "seed": 2018,
+        "set": {
+          "type": "night",
+          "tint": "#0f1530",
+          "grid": true,
+          "glows": [
+            {
+              "x": 1300,
+              "y": -200,
+              "w": 900,
+              "h": 600,
+              "color": "#4f8cff",
+              "opacity": 0.12
+            },
+            {
+              "x": -200,
+              "y": 500,
+              "w": 1000,
+              "h": 600,
+              "color": "alarm",
+              "opacity": 0.12
+            }
+          ]
+        },
+        "elements": [
+          {
+            "type": "skyline",
+            "y": 700,
+            "seed": 14,
+            "in": 0.1,
+            "enter": "fade"
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "moon",
+            "color": "paper",
+            "size": 22,
+            "x": 1620,
+            "y": 140,
+            "in": 0.3,
+            "float": 4
+          },
+          {
+            "type": "text",
+            "text": "Glimpse finally felt safe.",
+            "font": "serif",
+            "size": 64,
+            "color": "money",
+            "x": 120,
+            "y": 140,
+            "w": 900,
+            "in": {
+              "line": 0,
+              "word": "felt safe",
+              "offset": -0.4
+            },
+            "out": {
+              "line": 1,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "badge",
+            "text": " ",
+            "style": "circle",
+            "icon": "bots",
+            "color": "#4f8cff",
+            "size": 38,
+            "x": 160,
+            "y": 470,
+            "in": 0.4,
+            "moves": [
+              {
+                "at": {
+                  "line": 0,
+                  "word": "went to sleep",
+                  "offset": -0.2
+                },
+                "opacity": 0.55,
+                "dur": 0.6
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.12,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "z z z",
+            "font": "hand",
+            "size": 54,
+            "color": "#c9ccd8",
+            "x": 330,
+            "y": 400,
+            "w": 200,
+            "in": {
+              "line": 0,
+              "word": "went to sleep",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 1,
+              "offset": 0.4
+            },
+            "float": 10
+          },
+          {
+            "type": "gauge",
+            "r": 150,
+            "value": 20,
+            "start": 62.5,
+            "scale": "risk",
+            "showValue": false,
+            "from": " ",
+            "to": " ",
+            "mark": {
+              "value": 75
+            },
+            "x": 520,
+            "y": 410,
+            "in": 0.5,
+            "until": {
+              "line": 0,
+              "word": "slowed down",
+              "offset": 0.4
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.1,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "0.4% · DISPUTE RATE",
+            "font": "mono",
+            "size": 26,
+            "color": "money",
+            "x": 520,
+            "y": 650,
+            "w": 380,
+            "align": "center",
+            "in": {
+              "line": 0,
+              "word": "slowed down",
+              "offset": 0
+            },
+            "moves": [
+              {
+                "at": {
+                  "line": 2,
+                  "offset": -0.1
+                },
+                "opacity": 0.1,
+                "dur": 0.5
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "02:14",
+            "font": "display",
+            "size": 260,
+            "color": "alarm",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 100,
+            "in": {
+              "line": 1,
+              "word": "2:14",
+              "offset": -0.3
+            },
+            "enter": "slam",
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "text",
+            "text": "AM · TUESDAY",
+            "font": "mono",
+            "size": 30,
+            "color": "#ffb3ba",
+            "w": 1920,
+            "align": "center",
+            "x": 0,
+            "y": 410,
+            "in": {
+              "line": 1,
+              "word": "in the morning",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": -0.1
+            }
+          },
+          {
+            "type": "photo",
+            "frame": "post",
+            "user": "@a.celebrity",
+            "seed": 2,
+            "w": 380,
+            "h": 440,
+            "x": 1340,
+            "y": 260,
+            "in": {
+              "line": 1,
+              "word": "a celebrity",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "badge",
+            "text": "40M FOLLOWERS",
+            "style": "pill",
+            "color": "pink",
+            "size": 22,
+            "x": 1360,
+            "y": 730,
+            "icon": "person",
+            "in": {
+              "line": 1,
+              "word": "forty million",
+              "offset": -0.2
+            },
+            "enter": "slam",
+            "out": {
+              "line": 2,
+              "offset": 0.2
+            }
+          },
+          {
+            "type": "text",
+            "text": "02:14",
+            "font": "display",
+            "size": 80,
+            "color": "alarm",
+            "x": 120,
+            "y": 120,
+            "w": 300,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "line-chart",
+            "title": "LIVE TRAFFIC · REQUESTS / S",
+            "titleColor": "cyan",
+            "color": "cyan",
+            "area": true,
+            "min": 0,
+            "max": 220,
+            "values": [5, 6, 5, 6, 5, 6, 7, 6, 9, 16, 40, 110, 200],
+            "w": 820,
+            "h": 460,
+            "x": 140,
+            "y": 280,
+            "in": {
+              "line": 2,
+              "offset": -0.1
+            },
+            "until": {
+              "line": 2,
+              "word": "times forty",
+              "offset": 0.4
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "stat",
+            "value": 40,
+            "from": 1,
+            "prefix": "×",
+            "size": 160,
+            "color": "alarm",
+            "x": 760,
+            "y": 200,
+            "countDur": 1,
+            "in": {
+              "line": 2,
+              "word": "times forty",
+              "offset": -0.2
+            },
+            "overlay": true,
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Alerts",
+            "title": "CPU critical",
+            "body": "db-primary · 100% for 2 min",
+            "when": "2:14",
+            "icon": "alert",
+            "x": 1100,
+            "y": 280,
+            "in": {
+              "line": 2,
+              "word": "every alert",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Alerts",
+            "title": "Error rate 37.4%",
+            "body": "api · 5xx climbing",
+            "when": "2:14",
+            "icon": "alert",
+            "x": 1130,
+            "y": 410,
+            "in": {
+              "line": 2,
+              "word": "went off",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "notification",
+            "app": "Alerts",
+            "title": "Traffic ×40",
+            "body": "requests / s · all regions",
+            "when": "2:14",
+            "icon": "alert",
+            "x": 1160,
+            "y": 540,
+            "in": {
+              "line": 2,
+              "word": "at once",
+              "offset": -0.2
+            },
+            "out": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "cards",
+            "x": 360,
+            "y": 300,
+            "w": 1200,
+            "h": 420,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            },
+            "items": [
+              {
+                "title": " ",
+                "color": "alarm"
+              }
+            ]
+          },
+          {
+            "type": "kicker",
+            "label": "NEXT EPISODE",
+            "color": "#c9ccd8",
+            "anchor": "center",
+            "x": 960,
+            "y": 340,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            }
+          },
+          {
+            "type": "title",
+            "text": "2:14 AM",
+            "size": 170,
+            "color": "paper",
+            "w": 1200,
+            "align": "center",
+            "x": 360,
+            "y": 410,
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.5
+            },
+            "enter": "pop"
+          },
+          {
+            "type": "badge",
+            "text": "TUESDAY",
+            "style": "pill",
+            "color": "paper",
+            "size": 26,
+            "x": 960,
+            "y": 650,
+            "anchor": "center",
+            "in": {
+              "line": 2,
+              "at": "end",
+              "offset": 0.8
+            },
+            "enter": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s19",
+      "slug": "end",
+      "format": "end",
+      "data": {
+        "by": "Mohit.",
+        "note": "Glimpse is fictional · Instagram and industry facts from public sources"
+      },
+      "lead": 0.8,
+      "tail": 2,
+      "lines": [
+        {
+          "text": "Created by Mohit."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+"use client";
+
+import { use } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
+import { useSeriesEpisode } from "@/hooks/series-episodes";
+import { EpisodeWorkspace } from "@/components/series/episode-workspace";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+
+export default function SeriesEpisodePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const { data: episode, isLoading, error } = useSeriesEpisode(id);
+
+  if (isLoading)
+    return (
+      <div className="flex w-full flex-col gap-4">
+        <Skeleton className="h-10 w-80" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  if (error || !episode)
+    return (
+      <EmptyState
+        title="Episode not found"
+        description="It may have been deleted."
+        action={
+          <Button asChild variant="secondary">
+            <Link href="/series">
+              <ArrowLeft className="size-4" />
+              Back to series
+            </Link>
+          </Button>
+        }
+      />
+    );
+  // A new key per episode resets the editor's unsaved draft when switching episodes.
+  return <EpisodeWorkspace key={episode.id} episode={episode} />;
+}

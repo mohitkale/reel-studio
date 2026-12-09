@@ -1,0 +1,426 @@
+"use client";
+
+/**
+ * The series preview player: the editor's draft plays scene by scene before
+ * any render. Each scene plays in its own page (the render's page for that
+ * scene), seeked to the player's clock; the next scene is loaded behind it, so
+ * scenes follow each other without a gap, like buffered video chunks. A scene
+ * not voiced yet plays silently with draft timing; once voiced it plays with its
+ * real timing and audio (from the next time it starts, so playback never jumps).
+ * Edits are sent as they happen: visual edits show at once, edited lines are
+ * voiced again in the background.
+ */
+import * as React from "react";
+import { Loader2, Pause, Play, RotateCcw, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { apiGet, apiPost } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+
+interface PreviewScene {
+  id: string;
+  slug: string;
+  format: string;
+  state: "draft" | "queued" | "voicing" | "ready" | "error";
+  dur: number;
+  page: string;
+  audio?: string;
+  error?: string;
+}
+interface PreviewView {
+  ok: boolean;
+  issues: Array<{ path: string; message: string }>;
+  scenes: PreviewScene[];
+  busy: boolean;
+}
+/** What a scene plays with, fixed while it is playing. */
+interface Pin {
+  page: string;
+  audio?: string;
+  dur: number;
+}
+interface PreviewFrame {
+  PREVIEW?: { seek(t: number): void };
+}
+
+const fmt = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+export function SeriesPreviewPlayer({
+  episodeId,
+  draft,
+  onClose,
+}: {
+  episodeId: string;
+  draft: unknown;
+  onClose: () => void;
+}) {
+  const [view, setView] = React.useState<PreviewView | null>(null);
+  const [pins, setPins] = React.useState<Record<string, Pin>>({});
+  const [current, setCurrent] = React.useState(0);
+  const [playing, setPlaying] = React.useState(false);
+  const [shown, setShown] = React.useState(0);
+  const [error, setError] = React.useState<string>();
+  const local = React.useRef(0);
+  const frames = React.useRef(new Map<string, HTMLIFrameElement>());
+  const audios = React.useRef(new Map<string, HTMLAudioElement>());
+
+  // Elements that failed in a scene's page (M8.2): the page draws a box in their
+  // place and posts each failure here; kept per page, so a fixed draft clears them.
+  const [failed, setFailed] = React.useState<
+    Record<string, { page: string; list: string[] }>
+  >({});
+  React.useEffect(() => {
+    const onMessage = (ev: MessageEvent) => {
+      const d = ev.data as {
+        type?: string;
+        scene?: string;
+        element?: number | null;
+        elementType?: string;
+        message?: string;
+      };
+      if (d?.type !== "series-preview-error" || !d.scene) return;
+      const frame = frames.current.get(d.scene);
+      if (!frame || frame.contentWindow !== ev.source) return;
+      const page = frame.getAttribute("src") ?? "";
+      const what =
+        d.element == null
+          ? `the scene: ${d.message}`
+          : `element ${d.element} (${d.elementType}): ${d.message}`;
+      setFailed((prev) => {
+        const had = prev[d.scene!];
+        const list = had && had.page === page ? had.list : [];
+        return list.includes(what)
+          ? prev
+          : { ...prev, [d.scene!]: { page, list: [...list, what] } };
+      });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const scenes = React.useMemo(() => view?.scenes ?? [], [view]);
+  const scene = scenes[Math.min(current, Math.max(0, scenes.length - 1))];
+  const pinOf = React.useCallback(
+    (s: PreviewScene | undefined): Pin | undefined =>
+      s
+        ? (pins[s.id] ?? { page: s.page, audio: s.audio, dur: s.dur })
+        : undefined,
+    [pins],
+  );
+
+  // A fresh view updates every scene's pin, except the one playing right now.
+  const take = React.useCallback(
+    (next: PreviewView) => {
+      setView(next);
+      setPins((prev) => {
+        const out: Record<string, Pin> = {};
+        for (const s of next.scenes)
+          out[s.id] =
+            playing && s.id === scene?.id && prev[s.id]
+              ? prev[s.id]!
+              : { page: s.page, audio: s.audio, dur: s.dur };
+        return out;
+      });
+    },
+    [playing, scene?.id],
+  );
+
+  // Send the draft as it changes (and when the player opens).
+  const debounced = useDebouncedValue(draft, 700);
+  const focus = scene?.id;
+  const focusRef = React.useRef(focus);
+  React.useEffect(() => {
+    focusRef.current = focus;
+  }, [focus]);
+  React.useEffect(() => {
+    let live = true;
+    apiPost<PreviewView>(`/api/series-episodes/${episodeId}/preview`, {
+      episode: debounced,
+      ...(focusRef.current ? { focus: focusRef.current } : {}),
+    })
+      .then((v) => {
+        if (!live) return;
+        setError(undefined);
+        if (!v.ok)
+          setView((prev) => (prev ? { ...prev, issues: v.issues } : v));
+        else take(v);
+      })
+      .catch((e: Error) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
+    // `take` changes with playback; only a new draft should send it again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced, episodeId]);
+
+  // Follow the background voicing until every scene is ready.
+  React.useEffect(() => {
+    if (!view?.busy) return;
+    const timer = setInterval(() => {
+      apiGet<PreviewView>(`/api/series-episodes/${episodeId}/preview`)
+        .then(take)
+        .catch(() => {});
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [view?.busy, episodeId, take]);
+
+  // where each scene starts in the episode
+  const offsets = React.useMemo(
+    () =>
+      scenes.map((_, i) =>
+        scenes.slice(0, i).reduce((n, s) => n + pinOf(s)!.dur, 0),
+      ),
+    [scenes, pinOf],
+  );
+  const total = scenes.reduce((n, s) => n + pinOf(s)!.dur, 0);
+
+  const audioOf = (s: PreviewScene | undefined) =>
+    s && pinOf(s)?.audio ? audios.current.get(s.id) : undefined;
+
+  const go = React.useCallback(
+    (index: number, at = 0, play = playing) => {
+      audios.current.forEach((a) => a.pause());
+      local.current = at;
+      setCurrent(index);
+      const s = scenes[index];
+      const a = s && pins[s.id]?.audio ? audios.current.get(s.id) : undefined;
+      if (a) {
+        a.currentTime = at;
+        if (play) void a.play().catch(() => {});
+      }
+    },
+    [playing, scenes, pins],
+  );
+
+  // The clock: the scene's audio when it has some, else the wall clock.
+  React.useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    let shownAt = 0;
+    const tick = (now: number) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      const s = scenes[current];
+      const pin = pinOf(s);
+      if (s && pin) {
+        const a = audioOf(s);
+        if (playing) {
+          if (a && !a.paused) local.current = a.currentTime;
+          else if (a) {
+            local.current += dt;
+            void a.play().catch(() => {});
+          } else local.current += dt;
+          if (local.current >= pin.dur - 0.02) {
+            if (current < scenes.length - 1) {
+              a?.pause();
+              go(current + 1, 0, true);
+            } else {
+              local.current = pin.dur - 0.02;
+              setPlaying(false);
+            }
+          }
+        }
+        const win = frames.current.get(s.id)?.contentWindow as
+          (Window & PreviewFrame) | null | undefined;
+        win?.PREVIEW?.seek(local.current);
+      }
+      if (now - shownAt > 100) {
+        shownAt = now;
+        setShown((offsets[current] ?? 0) + local.current);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // audioOf and pinOf read the latest pins through their deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenes, current, playing, pins, offsets, go]);
+
+  const toggle = () => {
+    const a = audioOf(scene);
+    if (playing) {
+      a?.pause();
+      setPlaying(false);
+      return;
+    }
+    if (
+      scene &&
+      local.current >= (pinOf(scene)?.dur ?? 0) - 0.05 &&
+      current === scenes.length - 1
+    )
+      go(0, 0, true);
+    else if (a) {
+      a.currentTime = local.current;
+      void a.play().catch(() => {});
+    }
+    setPlaying(true);
+  };
+
+  const seekTo = (t: number) => {
+    let i = 0;
+    while (i < scenes.length - 1 && offsets[i + 1]! <= t) i++;
+    go(i, Math.max(0, t - (offsets[i] ?? 0)));
+  };
+
+  // The current scene and the next one are loaded; the next waits behind.
+  const loaded = scenes.filter((_, i) => i === current || i === current + 1);
+  const ready = scenes.filter((s) => s.state === "ready").length;
+  const pin = pinOf(scene);
+  const voiced = Boolean(pin?.audio);
+  const failures =
+    scene && pin && failed[scene.id]?.page === pin.page
+      ? failed[scene.id]!.list
+      : [];
+
+  return (
+    <Card>
+      <CardContent className="grid gap-3 p-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold">Preview</span>
+          <span className="text-muted-foreground text-xs">
+            {scenes.length
+              ? `${ready} of ${scenes.length} scenes voiced`
+              : "Preparing…"}
+            {view?.busy && " · voicing the rest in the background"}
+          </span>
+          {view?.busy && <Loader2 className="size-3.5 animate-spin" />}
+          <div className="ml-auto flex gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => go(0, 0)}
+              aria-label="Back to the start"
+            >
+              <RotateCcw className="size-3.5" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8"
+              onClick={onClose}
+              aria-label="Close the preview"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
+        </div>
+        {(error || (view && view.issues.length > 0)) && (
+          <p className="text-destructive text-xs" role="alert">
+            {error ??
+              `The draft has issues, so the preview shows the last good version: ${view!.issues
+                .slice(0, 3)
+                .map((i) => `${i.path || "episode"}: ${i.message}`)
+                .join("; ")}`}
+          </p>
+        )}
+        {failures.length > 0 && (
+          <p className="text-destructive text-xs" role="alert">
+            {`${scene!.id}: ${failures.length === 1 ? "an element fails" : `${failures.length} elements fail`} and show${failures.length === 1 ? "s" : ""} as a red box (a render stops on ${failures.length === 1 ? "it" : "them"}): `}
+            {failures.slice(0, 3).join("; ")}
+          </p>
+        )}
+        <div className="relative mx-auto aspect-video w-full max-w-4xl overflow-hidden rounded-lg bg-black">
+          {loaded.map((s) => {
+            const p = pinOf(s)!;
+            return (
+              <iframe
+                key={`${s.id}|${p.page}`}
+                ref={(el) => {
+                  if (el) frames.current.set(s.id, el);
+                  else frames.current.delete(s.id);
+                }}
+                src={p.page}
+                title={`Scene ${s.id} preview`}
+                className={cn(
+                  "absolute inset-0 h-full w-full border-0",
+                  s.id !== scene?.id && "invisible",
+                )}
+              />
+            );
+          })}
+          {loaded.map((s) => {
+            const p = pinOf(s)!;
+            return p.audio ? (
+              <audio
+                key={`${s.id}|${p.audio}`}
+                ref={(el) => {
+                  if (el) audios.current.set(s.id, el);
+                  else audios.current.delete(s.id);
+                }}
+                src={p.audio}
+                preload="auto"
+              />
+            ) : null;
+          })}
+          {scene && !voiced && (
+            <span className="absolute top-2 left-2 rounded bg-black/70 px-2 py-1 text-[11px] text-white">
+              {scene.state === "error"
+                ? `Could not voice this scene: ${scene.error ?? ""}`
+                : "Draft timing, no sound yet: this scene is being voiced"}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon"
+            className="size-9 shrink-0"
+            onClick={toggle}
+            disabled={!scenes.length}
+            aria-label={playing ? "Pause" : "Play"}
+          >
+            {playing ? (
+              <Pause className="size-4" />
+            ) : (
+              <Play className="size-4" />
+            )}
+          </Button>
+          <span className="text-muted-foreground w-24 shrink-0 font-mono text-xs">
+            {fmt(shown)} / {fmt(total)}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(0.1, total)}
+            step={0.05}
+            value={Math.min(shown, total)}
+            onChange={(e) => seekTo(Number(e.target.value))}
+            className="flex-1"
+            aria-label="Position in the episode"
+          />
+        </div>
+        <div className="flex h-7 gap-0.5" aria-label="Scenes">
+          {scenes.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              title={`${s.id} ${s.slug} · ${s.state === "ready" ? "voiced" : s.state}`}
+              onClick={() => go(i, 0)}
+              style={{ flexGrow: Math.max(0.5, pinOf(s)!.dur) }}
+              className={cn(
+                "min-w-6 basis-0 truncate rounded px-1 text-left font-mono text-[10px]",
+                s.state === "ready"
+                  ? "bg-emerald-500/70 text-white"
+                  : s.state === "voicing"
+                    ? "animate-pulse bg-amber-500/70 text-white"
+                    : s.state === "error"
+                      ? "bg-destructive/70 text-white"
+                      : "bg-muted text-muted-foreground",
+                i === current && "ring-primary ring-2",
+              )}
+            >
+              {s.id}
+            </button>
+          ))}
+        </div>
+        <p className="text-muted-foreground text-[11px]">
+          Green scenes are voiced and play with their sound; grey ones play
+          silently with estimated timing until their turn comes. Edits show here
+          as you make them; only edited lines are voiced again.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

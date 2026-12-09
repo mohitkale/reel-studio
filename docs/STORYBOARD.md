@@ -104,6 +104,9 @@ and [Forest export](assets/themes/forest-export.jpg). The [High Contrast preview
 and [export](assets/themes/high-contrast-export.jpg) use a black, white and yellow palette.
 See the [Retro Terminal preview](assets/themes/retro-terminal.jpg) and
 [export](assets/themes/retro-terminal-export.jpg) for amber type on a dark grid.
+`glimpse` is a cinematic dark stage with two soft colour glows, glowing Bebas Neue headlines
+and dark glass panels. Text-only scenes (hook, statement, quote, definition, call to action)
+often become frameless title cards in large type; lists, diagrams and code keep a panel.
 A theme sets the palette,
 a bundled font pair, type treatment, corner and stroke, background treatment, motion
 personality, caption style and music mood, and works with every scene type.

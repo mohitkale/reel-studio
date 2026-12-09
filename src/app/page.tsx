@@ -32,6 +32,10 @@ export default function CreatePage() {
         <Link href="/recordings" className="text-foreground underline">
           turn a recording into clips
         </Link>
+        , or{" "}
+        <Link href="/series" className="text-foreground underline">
+          make a series episode from JSON
+        </Link>
         .
       </p>
       <ExamplesStrip />

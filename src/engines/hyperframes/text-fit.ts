@@ -178,7 +178,9 @@ export function buildTextFitScript(): string {
           left < safeL - 1 || left + stack.offsetWidth > stage.clientWidth - safeR + 1;
       }
       // Largest line may reach 14% of the frame height, however small the authored size.
-      var growCap = Math.max(1, (stage.clientHeight * 0.14) / Math.max.apply(null, sizes.map(function (size) { return size.inner; })));
+      // A frameless hero scene lets its type grow further: the type is the composition.
+      var heroScene = stack.closest('.scene[data-layout="hero"]');
+      var growCap = Math.max(1, (stage.clientHeight * (heroScene ? (stage.clientWidth > stage.clientHeight ? 0.26 : 0.2) : 0.14)) / Math.max.apply(null, sizes.map(function (size) { return size.inner; })));
       var scale = Math.min(growCap, width / Math.max(1, widest), height / Math.max(1, totalHeight));
       apply(scale);
       for (var step = 0; scale > 1 && step < 16 && leavesStage(); step++) {
