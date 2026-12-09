@@ -108,6 +108,9 @@ async function view(
   episode: SeriesEpisode,
   run: Run | undefined,
 ): Promise<SeriesPreviewView> {
+  // A worker can finish while scene timings are being read. Keep polling when
+  // the response may still contain a scene from before that completion.
+  const wasBusy = Boolean(run?.running || run?.queue.length);
   const scenes = await Promise.all(
     episode.scenes.map(async (scene): Promise<SeriesPreviewScene> => {
       const key = sceneAudioKey(episode, scene);
@@ -139,7 +142,7 @@ async function view(
     ok: true,
     issues: [],
     scenes,
-    busy: Boolean(run && (run.running || run.queue.length)),
+    busy: wasBusy || Boolean(run?.running || run?.queue.length),
   };
 }
 
