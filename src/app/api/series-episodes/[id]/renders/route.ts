@@ -11,6 +11,7 @@ import {
 } from "@/server/api-helpers";
 import {
   getSeriesEpisode,
+  savedSeriesReadiness,
   seriesQualitySchema,
   submitSeriesRender,
 } from "@/library/series-episodes";
@@ -25,6 +26,8 @@ export async function GET(req: Request, context: Context) {
   try {
     authorizeRead(req);
     const { id } = await context.params;
+    if (new URL(req.url).searchParams.get("readiness") === "true")
+      return NextResponse.json(await savedSeriesReadiness(id));
     return NextResponse.json({
       renders: (await getSeriesEpisode(id)).renders,
     });

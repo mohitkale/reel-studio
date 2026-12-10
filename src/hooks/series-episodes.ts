@@ -25,6 +25,15 @@ import type {
   SeriesPlanView,
 } from "@/library/series-planner";
 
+export function useSeriesReadiness(id: string) {
+  return useMutation({
+    mutationFn: () =>
+      apiGet<import("@/library/series-readiness").SeriesReadiness>(
+        `/api/series-episodes/${id}/renders?readiness=true`,
+      ),
+  });
+}
+
 export function useSeriesEpisodes() {
   return useQuery({
     queryKey: ["series-episodes"],

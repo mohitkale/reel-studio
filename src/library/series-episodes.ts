@@ -19,6 +19,7 @@ import {
   withPlatformCaptions,
   type SeriesPlatform,
 } from "@/series/platforms";
+import { requireSeriesReadiness, seriesReadiness } from "./series-readiness";
 import { writePlatformExport } from "@/library/series-platform-export";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
 import { seriesWarnings } from "@/series/warnings";
@@ -802,6 +803,21 @@ export function withStudioCover(
   return { ...episode, scenes };
 }
 
+/** The same snapshot and local assets used by the queue's readiness gate. */
+export async function savedSeriesReadiness(id: string) {
+  const dir = dirOf(id);
+  const meta = await readMeta(id);
+  const check = checkSeriesEpisode(
+    JSON.parse(await fs.readFile(path.join(dir, "episode.json"), "utf8")),
+  );
+  if (!check.ok || !check.episode)
+    throw new ProviderError(
+      "Fix the saved episode JSON before checking render readiness.",
+      400,
+    );
+  return seriesReadiness(withStudioCover(check.episode, meta.cover), dir);
+}
+
 /** Queue a render of the episode as it is saved now. */
 export async function submitSeriesRender(
   id: string,
@@ -848,6 +864,10 @@ export async function submitSeriesRender(
       "This episode is already rendering; wait for it or cancel it first",
       409,
     );
+  await requireSeriesReadiness(
+    withStudioCover(check.episode!, meta.cover),
+    dirOf(id),
+  );
   const job = await enqueueProductionJob({
     kind: "series_episode",
     idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,

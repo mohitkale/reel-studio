@@ -27,6 +27,7 @@ import {
   useAddSeriesMedia,
   useCancelSeriesRender,
   useCheckSeriesEpisode,
+  useSeriesReadiness,
   useRenderSeriesEpisode,
   useSaveSeriesEpisode,
   useSaveSeriesCastMember,
@@ -1635,6 +1636,7 @@ function RendersTab({
       episode?: { aspect?: SeriesAspect; captions?: { style?: string } };
     } | null
   )?.episode;
+  const readiness = useSeriesReadiness(episode.id);
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
@@ -1688,6 +1690,16 @@ function RendersTab({
             {...(own?.captions?.style ? { captions: own.captions.style } : {})}
           />
           <Button
+            variant="outline"
+            disabled={!episode.ok || readiness.isPending}
+            onClick={async () => {
+              if (dirty && !(await saveFirst())) return;
+              readiness.mutate();
+            }}
+          >
+            {readiness.isPending ? "Checking…" : "Check offline readiness"}
+          </Button>
+          <Button
             disabled={render.isPending || busy || !episode.ok}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
@@ -1709,6 +1721,21 @@ function RendersTab({
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
             {dirty ? "Save and render" : "Render video"}
           </Button>
+          <div role="status">
+            {readiness.error?.message}
+            {readiness.data?.ready && "Ready for local export."}
+            {readiness.data && !readiness.data.ready && (
+              <ul>
+                {readiness.data.checks
+                  .filter((c) => !c.ready)
+                  .map((c) => (
+                    <li key={c.component}>
+                      {c.component}: {c.remedy}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
           <p className="text-muted-foreground min-w-64 flex-1 text-xs">
             Runs on this computer: Kokoro voice, music and sound effects, every
             scene, captions, MP4 and thumbnail. Uses the graphics card when

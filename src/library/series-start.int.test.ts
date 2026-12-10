@@ -11,6 +11,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const enqueue = vi.hoisted(() => vi.fn());
+vi.mock("@/library/series-readiness", () => ({
+  requireSeriesReadiness: vi.fn(),
+}));
 vi.mock("@/library/repositories/production-jobs", () => ({
   enqueueProductionJob: enqueue,
   getProductionJob: vi.fn(async () => null),

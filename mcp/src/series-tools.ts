@@ -1099,10 +1099,11 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). platform (youtube 16:9, shorts, reels and tiktok 9:16, linkedin 1:1) renders in its frame and caption style, then encodes it at its bitrate with its thumbnails (refused when clearly too long). With jobId: that render's progress, and once done its video, thumbnail, platform exports and contact sheet image (one frame per scene) to review; with jobId and platform: encode that finished render for the platform (it must be in the platform's frame); cancel=true stops it. wait=true blocks up to waitSeconds.",
+        "With id and readiness=true, check offline prerequisites and return remedies. Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). platform (youtube 16:9, shorts, reels and tiktok 9:16, linkedin 1:1) renders in its frame and caption style, then encodes it at its bitrate with its thumbnails (refused when clearly too long). With jobId: that render's progress, and once done its video, thumbnail, platform exports and contact sheet image (one frame per scene) to review; with jobId and platform: encode that finished render for the platform (it must be in the platform's frame); cancel=true stops it. wait=true blocks up to waitSeconds.",
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
+        readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
@@ -1115,6 +1116,7 @@ export function registerSeriesTools(server: McpServer): void {
       async ({
         id,
         jobId,
+        readiness,
         quality: q,
         aspect,
         platform,
@@ -1122,6 +1124,11 @@ export function registerSeriesTools(server: McpServer): void {
         wait,
         waitSeconds,
       }) => {
+        if (readiness) {
+          if (!id || jobId || cancel || wait || platform || q || aspect)
+            throw new Error("Use readiness with only the saved episode id.");
+          return json(await apiGet(renderPath(id) + "?readiness=true"));
+        }
         // a render followed by its jobId alone: find its episode first
         if (!id) {
           if (!jobId)

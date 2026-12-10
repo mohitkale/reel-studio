@@ -19,6 +19,7 @@ import {
   prepareSeriesSpeech,
   permitSchema,
 } from "../src/library/series-cloud-takes";
+import { seriesReadiness } from "../src/library/series-readiness";
 import { closeSeriesVoice } from "../src/library/series-voice";
 import { isSeriesAspect } from "../src/series/aspect";
 import { episodeSchema, timelineSchema } from "../src/series/schema";
@@ -47,6 +48,15 @@ async function main(): Promise<void> {
   const episode = episodeSchema.parse(
     JSON.parse(readFileSync(episodeFile, "utf8")),
   );
+  if (args.includes("--readiness")) {
+    const report = await seriesReadiness(
+      episode,
+      path.dirname(path.resolve(episodeFile)),
+    );
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.ready) process.exitCode = 1;
+    return;
+  }
   if (args.includes("--speech-preflight")) {
     console.log(
       JSON.stringify(

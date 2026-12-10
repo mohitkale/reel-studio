@@ -23,6 +23,9 @@ const jobs = new Map<
     steps: Array<{ key: string; detailJson: string | null }>;
   }
 >();
+vi.mock("@/library/series-readiness", () => ({
+  requireSeriesReadiness: vi.fn(),
+}));
 vi.mock("@/library/repositories/production-jobs", () => ({
   enqueueProductionJob: vi.fn(
     async (input: { kind: string; inputSnapshot: unknown }) => {
@@ -141,6 +144,19 @@ describe("series episode store", () => {
     expect(cleared.coverUrl).toBeNull();
     const file = first.coverUrl!.split("/").pop()!;
     expect(existsSync(path.join(dir, "media", "series", id, file))).toBe(false);
+  });
+
+  it("leaves the queue and saved render history empty if offline prerequisites are missing", async () => {
+    const { requireSeriesReadiness } = await import("./series-readiness");
+    vi.mocked(requireSeriesReadiness).mockRejectedValueOnce(
+      new Error("kokoro: restore the local cache"),
+    );
+    const { id } = await createSeriesEpisode({
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    await expect(submitSeriesRender(id)).rejects.toThrow("kokoro");
+    expect(jobs.size).toBe(0);
+    expect((await getSeriesEpisode(id)).renders).toEqual([]);
   });
 
   it("queues one render at a time with a snapshot of the saved JSON", async () => {
