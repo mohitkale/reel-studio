@@ -1,3 +1,4 @@
+import { redactCaseSource, caseLesson } from "./case-files";
 import { documentaryLook, documentaryPacks } from "./documentary-packs";
 import { practiceVoice, practiceLesson } from "./practice";
 import { teachingTrace } from "./teaching-trace";
@@ -129,7 +130,13 @@ export function compileSeries(input: unknown): CompiledSeries {
       ),
     };
   }
-  const board = validated(videoStoryboardSchema, input);
+  let clean: unknown;
+  try {
+    clean = redactCaseSource(input);
+  } catch (e) {
+    fail("/scenes", (e as Error).message);
+  }
+  const board = validated(videoStoryboardSchema, clean);
   const pack = board.pack;
   if (!pack) fail("/pack", "Choose a versioned Series pack.");
   const definition = findSeriesFormat(pack.id)?.compiler;
@@ -284,10 +291,74 @@ export function compileSeries(input: unknown): CompiledSeries {
     let lesson: LessonBoard | undefined;
     let holdLine = 0;
     if (
-      [staging?.math, staging?.trace, staging?.practice].filter(Boolean)
-        .length > 1
+      [
+        staging?.math,
+        staging?.trace,
+        staging?.practice,
+        staging?.caseFile,
+      ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.caseFile) {
+      if (
+        pack.id !== "case-files" ||
+        staging.compose ||
+        staging.additionalLines?.length ||
+        child
+      )
+        fail(
+          at + "/staging/caseFile",
+          "Use the narrated case-files pack and let the clues supply the lines.",
+        );
+      const cf = staging.caseFile;
+      const earlier = board.scenes.slice(0, i);
+      const cardClaims = earlier.flatMap((s) =>
+        s.staging?.evidence?.card ? s.staging.evidence.claims : [],
+      );
+      const cited = pack.evidence?.claims
+        .filter((c) => cardClaims.includes(c.id))
+        .flatMap((c) =>
+          c.references.flatMap(
+            (ref) =>
+              pack.evidence?.sources
+                .find((src) => src.id === ref.sourceId)
+                ?.excerpts.filter((x) => x.id === ref.excerptId)
+                .map((x) => x.text) ?? [],
+          ),
+        );
+      if (
+        JSON.stringify([board.title, earlier, cited])
+          .toLowerCase()
+          .includes(cf.solution.answer.toLowerCase())
+      )
+        fail(
+          at + "/staging/caseFile/solution",
+          "The solution is visible in an earlier scene or the episode title.",
+        );
+      if (
+        cf.mode === "evidence"
+          ? staging.evidence?.kind !== "evidence"
+          : staging.evidence?.kind !== "dramatization"
+      )
+        fail(
+          at + "/staging/evidence",
+          "Classify the scene as evidence or dramatization to match the case.",
+        );
+      try {
+        const built = caseLesson(
+          cf,
+          scene.headline,
+          scene.narration,
+          staging.evidence?.claims ?? [],
+          !!pack.evidence?.strict,
+        );
+        lesson = built.lesson;
+        holdLine = built.holdLine;
+        lines.push(...built.lines);
+      } catch (e) {
+        fail(at + "/staging/caseFile", (e as Error).message);
+      }
+    }
     if (staging?.practice) {
       if (
         staging.compose ||
@@ -629,6 +700,7 @@ export function compileSeries(input: unknown): CompiledSeries {
             {
               line: holdLine,
               seconds:
+                staging?.caseFile?.hold ??
                 staging?.practice?.hold ??
                 staging?.trace?.hold ??
                 staging?.math?.hold ??

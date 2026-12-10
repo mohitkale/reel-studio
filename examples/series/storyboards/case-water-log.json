@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "title": "Reading a refill log",
+  "format": "9:16",
+  "seed": "case-water-log",
+  "pack": {
+    "id": "case-files",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["early", "late"],
+      "sources": [
+        {
+          "id": "refill-log",
+          "title": "Synthetic refill log",
+          "author": "Studio workshop",
+          "excerpts": [
+            {
+              "id": "early",
+              "text": "The morning entry records four litres.",
+              "kind": "source_text"
+            },
+            {
+              "id": "late",
+              "text": "The evening entry records seven litres.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "early",
+          "text": "The morning entry records four litres.",
+          "references": [
+            {
+              "sourceId": "refill-log",
+              "excerptId": "early"
+            }
+          ]
+        },
+        {
+          "id": "late",
+          "text": "The evening entry records seven litres.",
+          "references": [
+            {
+              "sourceId": "refill-log",
+              "excerptId": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Reading a refill log",
+      "narration": "Examine this illustrated case file.",
+      "staging": {
+        "key": "cover",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "Reading a refill log",
+              "caption": "Illustration \u00b7 original case file",
+              "source": "Studio workshop \u00b7 fictional materials"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "cover",
+          "fallback": "prop-jar",
+          "file": "media/case-cover.png",
+          "fit": "contain",
+          "credit": "Creator case illustration"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Follow the clues",
+      "narration": "Read each clue before deciding.",
+      "staging": {
+        "key": "clues",
+        "caseFile": {
+          "mode": "evidence",
+          "question": "Which shift recorded the larger refill?",
+          "clues": [
+            {
+              "id": "early",
+              "text": "The morning entry records four litres.",
+              "claim": "early"
+            },
+            {
+              "id": "late",
+              "text": "The evening entry records seven litres.",
+              "after": ["early"],
+              "claim": "late"
+            }
+          ],
+          "solution": {
+            "answer": "The evening shift",
+            "because": "Seven litres is greater than four litres.",
+            "clues": ["early", "late"]
+          },
+          "hold": 2.5
+        },
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["early", "late"]
+        }
+      }
+    }
+  ]
+}

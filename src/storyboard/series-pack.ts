@@ -1,3 +1,4 @@
+import { caseSchema } from "@/series/case-files";
 import { experimentSchema } from "@/series/experiment";
 import { practiceSchema } from "@/series/practice";
 import { teachingTraceSchema } from "@/series/teaching-trace";
@@ -44,6 +45,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  caseFile: caseSchema
+    .optional()
+    .describe("Evidence-aware clue sequence for the case-files pack."),
   experiment: experimentSchema
     .optional()
     .describe("A bounded local experiment that drives its chart and metrics."),

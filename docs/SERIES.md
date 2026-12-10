@@ -1046,6 +1046,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | home-sitcom         | 9:16, 1:1, 16:9 | Edit an example         |
 | shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
+| case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
 | geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2035,3 +2036,15 @@ and place the resulting object in `chart.source`. The required headers are
 remain missing. Compatible mass, length, time and energy units convert to the
 declared display unit. Custom units must match. Alternatively supply CSV text
 directly in a source with `kind: "csv"` and `text`.
+
+### Investigation and puzzle pack
+
+**Case files** includes an invented stamp mystery, a shelf-order logic puzzle
+and an investigation of a supplied synthetic refill log. Open the gallery starter
+or submit its compact JSON via `create_series_episode`. Each clue has a stable
+ID and can require earlier clues. Link the solution to visible IDs. Choose a
+response hold before the answer. Factual investigations require frozen reviewed
+claims, while invented stories are labelled on the board. Mark a clue
+`redacted: true` to discard its text from the public episode and saved authoring
+JSON. Keep the private original locally if you need it. The cover uses local
+illustration when a creator image is absent.

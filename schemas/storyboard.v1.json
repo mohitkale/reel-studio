@@ -1138,6 +1138,119 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "caseFile": {
+                    "description": "Evidence-aware clue sequence for the case-files pack.",
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "fiction",
+                          "logic",
+                          "evidence"
+                        ],
+                        "description": "Fictional mystery, logic puzzle or sourced investigation."
+                      },
+                      "question": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 140,
+                        "description": "Question shown before revealing the solution."
+                      },
+                      "clues": {
+                        "minItems": 2,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$",
+                              "description": "Stable clue ID."
+                            },
+                            "text": {
+                              "description": "Clue text. Withheld text is removed before saving.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140
+                            },
+                            "redacted": {
+                              "description": "Withhold the clue text from every published surface.",
+                              "type": "boolean"
+                            },
+                            "after": {
+                              "description": "Earlier clues required by this clue.",
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                              }
+                            },
+                            "claim": {
+                              "description": "Frozen evidence claim for a factual clue.",
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Clues in presentation order."
+                      },
+                      "solution": {
+                        "type": "object",
+                        "properties": {
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Literal solution withheld until the response hold ends."
+                          },
+                          "because": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Explanation connecting the clues."
+                          },
+                          "clues": {
+                            "minItems": 1,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                            },
+                            "description": "Visible clues supporting the solution."
+                          }
+                        },
+                        "required": [
+                          "answer",
+                          "because",
+                          "clues"
+                        ],
+                        "additionalProperties": false,
+                        "description": "The linked solution."
+                      },
+                      "hold": {
+                        "type": "number",
+                        "minimum": 0.3,
+                        "maximum": 10,
+                        "description": "Silent response time before the solution in seconds."
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "question",
+                      "clues",
+                      "solution",
+                      "hold"
+                    ],
+                    "additionalProperties": false
+                  },
                   "experiment": {
                     "description": "A bounded local experiment that drives its chart and metrics.",
                     "oneOf": [

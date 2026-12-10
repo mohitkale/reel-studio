@@ -142,6 +142,16 @@ async function main() {
         const first = clock.start;
         const atTick = (tick: number, ticks: number) =>
           first + ((clock.end - first) * (tick + 0.5)) / ticks;
+        const solution = scene.compose?.elements.find(
+          (e) =>
+            e.type === "recipe" &&
+            e.recipe === "worked-board" &&
+            e.lesson.answerLine !== undefined,
+        );
+        const answer =
+          solution?.type === "recipe" && solution.recipe === "worked-board"
+            ? timing.lines[solution.lesson.answerLine ?? -1]?.start
+            : undefined;
         const targets =
           experiment && "experiment" in experiment
             ? [
@@ -149,7 +159,12 @@ async function main() {
                 experiment.experiment.change.tick,
                 experiment.experiment.ticks - 2,
               ].map((t) => atTick(t, experiment.experiment.ticks))
-            : [Math.min(timing.dur - 0.12, Math.max(timing.dur * 0.65, 1.7))];
+            : answer !== undefined
+              ? [
+                  Math.max(0, answer - 0.2),
+                  Math.min(timing.dur - 0.05, answer + 0.45),
+                ]
+              : [Math.min(timing.dur - 0.12, Math.max(timing.dur * 0.65, 1.7))];
         for (const at of targets) {
           await seek(at);
           if (experiment && "experiment" in experiment) {

@@ -1,3 +1,4 @@
+import { redactCaseSource } from "@/series/case-files";
 import { episodeDataStories } from "@/series/data-story";
 import { episodeExperiments, runExperimentAsync } from "@/series/experiment";
 import { seriesBibliography } from "@/series/evidence";
@@ -113,7 +114,7 @@ export async function runSeriesCompile(
   ];
   const expanded = {
     ...episode,
-    authoring: { source: input.storyboard, lockedScenes },
+    authoring: { source: redactCaseSource(input.storyboard), lockedScenes },
   };
   const timeline = draftTimeline(episode);
   const slots = resolveSeriesSlots(
