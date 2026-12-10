@@ -586,7 +586,7 @@ export async function getSeriesEpisode(
 }
 
 /** Even a work-in-progress episode is shareable. Reject credentials before raw JSON is stored. */
-function rejectEpisodeCredentials(raw: unknown): void {
+export function rejectEpisodeCredentials(raw: unknown): void {
   if (!raw || typeof raw !== "object") return;
   for (const [k, v] of Object.entries(raw)) {
     if (

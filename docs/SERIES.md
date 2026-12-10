@@ -2071,3 +2071,9 @@ Start from [Clock shop](../examples/series/channels/clock-shop-episode.json) or 
 Pass the preceding result's `channel.continuation` as `pack.channel.previous` to carry prop ownership, relationships, unanswered questions and the next number. Use `ask` and `resolve` to update questions. Use `reset: true` for an intentional break in continuity. Existing episodes retain their original embedded profile.
 
 Manage revisions with `node --import tsx scripts/series-channel.ts action.json` or `create_series_episode` with the same action under `channel`. Actions are `{"action":"list"}`, `{"action":"get","id":"clock-shop","revision":1}` and `{"action":"save","profile":...}`. Exporting a revision returns the selected public cast, voices, appearance, palette, set, captions and continuity. Keep media files in episode slots or character bundles.
+
+### Compile a season
+
+Open **Series → From a sheet → Compile a season manifest** or use the local CLI. Check the [five-episode manifest](../examples/series/seasons/studio-season.json) with `node --import tsx scripts/series-season.ts check examples/series/seasons/studio-season.json`. Change `check` to `run` to compile the independent valid episodes. Each row reports its pinned source and dependency revision, output path, estimated duration and errors. A sequel inherits the previous channel state. Set `maxSeconds` for the total season and `concurrency` from 1 to 3. Only predecessors may appear in `after` or `sequelOf`.
+
+Use `status RUN_ID`, `cancel RUN_ID` and `resume RUN_ID [ENTRY ...]`. Cancellation preserves completed outputs. A revised manifest gets a new run ID. Unchanged independent episodes reuse their checked JSON, while edited sources and their dependants receive new episode IDs. Open any generated episode for manual changes and local rendering. The manifest and progress database live under `media/series-seasons`.

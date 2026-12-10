@@ -1,3 +1,4 @@
+import { seasonActionSchema } from "@/series/season";
 import { channelActionSchema } from "@/series/channel";
 /**
  * Series episodes over MCP: write one episode JSON, save it, check it, render
@@ -463,9 +464,10 @@ export function registerSeriesTools(server: McpServer): void {
     "batch_series_episodes",
     {
       description:
-        "Many shorts at once from a sheet: one row per short, a form's fields as columns (forms and columns: list_series_formats). Give sheet (CSV or TSV text, header first) or rows (objects). check=true only reports each row's problems by column; otherwise each valid row becomes an episode built from its fields (no writing needed) and, with render, a queued render (follow each with render_series_episode { id, jobId }). Up to 50 rows.",
+        "Compile ordered local season JSON with season actions check/run/status/cancel/resume, or build many shorts at once from a sheet: one row per short, a form's fields as columns (forms and columns: list_series_formats). Give sheet (CSV or TSV text, header first) or rows (objects). check=true only reports each row's problems by column; otherwise each valid row becomes an episode built from its fields (no writing needed) and, with render, a queued render (follow each with render_series_episode { id, jobId }). Up to 50 rows.",
       inputSchema: {
-        form: z.enum(["quiz", "countdown", "fact", "chat"]),
+        season: seasonActionSchema.optional(),
+        form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
         sheet: z.string().min(1).max(400_000).optional(),
         rows: z
           .array(z.record(z.string().max(60), z.string().max(8000)))
@@ -478,6 +480,12 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.season)
+        return json(
+          await apiPost("/api/series-episodes/batch", { season: input.season }),
+        );
+      if (!input.form)
+        throw new Error("Choose a form or supply a season action.");
       if (input.sheet === undefined && input.rows === undefined)
         throw new Error("Give the sheet (CSV or TSV) or the rows.");
       const r = await apiPost<{
