@@ -51,6 +51,10 @@
     let txt = "", a = 0;
     for (const [s, e, c] of CAPS) if (t >= s - 0.05 && t < e + 0.15) { txt = c; a = Math.min(1, (t - s + 0.05) / 0.1, (e + 0.15 - t) / 0.1); }
     if (txt !== lastCap) { cap.textContent = txt; lastCap = txt; }
+    // GSAP visits sibling tweens in reverse order on a backward seek. Build and style
+    // the same caption nodes in a single update in either playback direction.
+    window.seriesCaptionWords?.(t);
+    window.seriesCaptionStyle?.(t);
     capW.style.opacity = txt ? Math.max(0, a).toFixed(3) : 0;
     let gl = GL[0][1]; for (const [st, c] of GL) if (t >= st) gl = c;
     if (gl !== lastGl) { g1.style.background = gl[0]; g2.style.background = gl[1]; lastGl = gl; }

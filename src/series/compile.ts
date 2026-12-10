@@ -1,3 +1,4 @@
+import { practiceVoice, practiceLesson } from "./practice";
 import { teachingTrace } from "./teaching-trace";
 import { workedMath, type LessonBoard } from "./worked-math";
 import { essayPack, essaySelection } from "./essay";
@@ -160,7 +161,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
   const hosted = board.scenes.some(
-    (s) => s.staging?.trace?.style === "character",
+    (s) =>
+      s.staging?.trace?.style === "character" ||
+      s.staging?.practice?.kind === "conversation",
   );
   if (!dialogue && !hosted && pack.cast)
     fail("/pack/cast", "Choose a dialogue pack to use a cast.");
@@ -180,6 +183,24 @@ export function compileSeries(input: unknown): CompiledSeries {
     : pack.characters;
   if (child && !board.scenes.some((s) => s.staging?.activity?.kind === child))
     fail("/scenes", "Include a " + child + " activity.");
+  const exercises = board.scenes.flatMap((s) =>
+    s.staging?.practice ? [s.staging.practice] : [],
+  );
+  function localVoice(id: string) {
+    let voiceId = id;
+    for (const ex of exercises) {
+      try {
+        voiceId = practiceVoice(ex.language, voiceId, pack!.practiceFallback);
+      } catch (e) {
+        fail("/pack/practiceFallback", (e as Error).message);
+      }
+    }
+    return {
+      voiceId,
+      speed: board.voice?.speed ?? 1,
+      ...(exercises.length ? { language: "en" as const } : {}),
+    };
+  }
   const cast =
     dialogue || hosted
       ? (
@@ -194,7 +215,7 @@ export function compileSeries(input: unknown): CompiledSeries {
           color: c.color,
           appearance: c.appearance,
           rig: c.rig,
-          voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
+          voice: localVoice(c.voiceId),
         }))
       : undefined;
   if (dialogue && !pack.cast)
@@ -243,8 +264,10 @@ export function compileSeries(input: unknown): CompiledSeries {
         definition.look.accent ??
         "#ffffff",
     };
-    const host = staging?.trace?.style === "character";
-    const lines: Array<{ text: string; who?: string }> = [
+    const host =
+      staging?.trace?.style === "character" ||
+      staging?.practice?.kind === "conversation";
+    const lines: Array<{ text: string; who?: string; say?: string }> = [
       {
         text: scene.narration,
         who: staging?.speaker ?? (child || host ? cast?.[0]?.id : undefined),
@@ -255,8 +278,32 @@ export function compileSeries(input: unknown): CompiledSeries {
       })),
     ];
     let lesson: LessonBoard | undefined;
-    if (staging?.trace && staging.math)
+    let holdLine = 0;
+    if (
+      [staging?.math, staging?.trace, staging?.practice].filter(Boolean)
+        .length > 1
+    )
       fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.practice) {
+      if (
+        staging.compose ||
+        staging.additionalLines?.length ||
+        staging.activity ||
+        silent
+      )
+        fail(
+          at + "/staging/practice",
+          "Choose a narrated lesson and let the exercise supply its turns.",
+        );
+      try {
+        const built = practiceLesson(staging.practice, lines[0]?.who);
+        lesson = built.lesson;
+        holdLine = built.holdLine;
+        lines.push(...built.lines);
+      } catch (e) {
+        fail(at + "/staging/practice", (e as Error).message);
+      }
+    }
     if (staging?.math || staging?.trace) {
       if (
         staging.compose ||
@@ -366,7 +413,18 @@ export function compileSeries(input: unknown): CompiledSeries {
                   {
                     type: "skit",
                     scale: 0.78,
-                    cast: [{ id: lines[0]!.who, at: 1380, pose: "point" }],
+                    cast:
+                      staging?.practice?.kind === "conversation"
+                        ? [
+                            ...new Set(
+                              staging.practice.turns.map((t) => t.speaker),
+                            ),
+                          ].map((id, i) => ({
+                            id,
+                            at: 1260 + i * 250,
+                            pose: "stand",
+                          }))
+                        : [{ id: lines[0]!.who, at: 1380, pose: "point" }],
                   },
                 ]
               : []),
@@ -546,8 +604,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       dialogueHolds: lesson
         ? [
             {
-              line: 0,
-              seconds: staging?.trace?.hold ?? staging?.math?.hold ?? 2,
+              line: holdLine,
+              seconds:
+                staging?.practice?.hold ??
+                staging?.trace?.hold ??
+                staging?.math?.hold ??
+                2,
             },
           ]
         : performance?.hold
@@ -585,10 +647,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     },
     scenes,
     cast,
-    voice: {
-      voiceId: board.voice?.voiceId ?? "af_heart",
-      speed: board.voice?.speed ?? 1,
-    },
+    voice: localVoice(board.voice?.voiceId ?? "af_heart"),
     language: board.language,
     score: {
       musicVolume: board.music === "none" ? 0 : 0.42,

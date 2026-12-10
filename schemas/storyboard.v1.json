@@ -192,6 +192,12 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "practiceFallback": {
+              "description": "Explicit English local voice for unsupported practice languages or voices.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
             "essayCut": {
               "description": "Keep all chapters or omit optional uncited illustration beats.",
               "type": "string",
@@ -1123,6 +1129,271 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "practice": {
+                    "description": "Local recall practice with supplied words and translations.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "vocabulary",
+                            "description": "Recall a translated word."
+                          },
+                          "word": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Word to study."
+                          },
+                          "translation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Creator-supplied translation."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "word",
+                          "translation"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "conversation",
+                            "description": "Two speakers rehearse a short exchange."
+                          },
+                          "turns": {
+                            "minItems": 2,
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "speaker": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                  "description": "Existing cast speaker."
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "Supplied words for this turn."
+                                },
+                                "say": {
+                                  "description": "Optional local reading of this line.",
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140
+                                }
+                              },
+                              "required": [
+                                "speaker",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Two-speaker conversation in order."
+                          },
+                          "reply": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Expected reply to the final prompt."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "turns",
+                          "reply"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "quiz",
+                            "description": "Recall a concept and hear the explanation."
+                          },
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Supplied answer."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   },
                   "trace": {
                     "description": "Data-only algorithm, memory or request trace.",

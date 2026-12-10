@@ -88,6 +88,27 @@ async function main() {
             "The answer did not appear on its spoken line.",
           );
         }
+        if (await page.$("[data-practice-answer]")) {
+          const el = scene.compose?.elements.find(
+            (e) => e.type === "recipe" && e.recipe === "worked-board",
+          );
+          if (
+            el?.type !== "recipe" ||
+            el.recipe !== "worked-board" ||
+            !el.lesson.answerLine
+          )
+            throw new Error("Missing practice answer cue.");
+          const at = timing.lines[el.lesson.answerLine]!.start;
+          const hidden = () =>
+            page.$eval(
+              "[data-practice-answer]",
+              (el) => (el as HTMLElement).hidden,
+            );
+          await seek(at - 0.04);
+          assert.equal(await hidden(), true);
+          await seek(at + 0.04);
+          assert.equal(await hidden(), false);
+        }
         const at = Math.min(
           timing.dur - 0.12,
           Math.max(timing.dur * 0.65, 1.7),
@@ -123,6 +144,11 @@ async function main() {
         let diff = 0;
         for (let n = 0; n < a.length; n++)
           if (Math.abs(a[n]! - b[n]!) > 24) diff++;
+        if (diff / a.length >= 0.005) {
+          await writeFile(path.join(proj, scene.id + "-first.png"), before);
+          await writeFile(path.join(proj, scene.id + "-replay.png"), final);
+          console.error("Compare frames in " + proj);
+        }
         assert.ok(
           diff / a.length < 0.005,
           `Unstable seek: ${scene.id} ${aspect} ${diff / a.length}`,

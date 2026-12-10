@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "A word for a window",
+  "format": "9:16",
+  "seed": "practice-vocabulary",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "practiceFallback": "af_heart"
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A word for a window",
+      "narration": "A word can travel between two languages.",
+      "staging": {
+        "key": "practice-vocabulary",
+        "practice": {
+          "kind": "vocabulary",
+          "language": "es",
+          "word": "window",
+          "translation": "ventana",
+          "pronunciation": "ven tah nah",
+          "analogy": "A word is a label tied to an idea.",
+          "example": "Picture a window facing the garden.",
+          "prompt": "What is the supplied Spanish word for window?",
+          "explanation": "Ventana is the supplied Spanish translation for window.",
+          "hold": 3,
+          "repetitions": 2
+        }
+      }
+    }
+  ]
+}

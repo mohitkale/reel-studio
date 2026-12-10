@@ -1,3 +1,4 @@
+import { practiceSchema } from "@/series/practice";
 import { teachingTraceSchema } from "@/series/teaching-trace";
 import { mathInputSchema } from "@/series/worked-math";
 import { essayBeatSchema } from "@/series/essay";
@@ -42,6 +43,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  practice: practiceSchema
+    .optional()
+    .describe("Local recall practice with supplied words and translations."),
   trace: teachingTraceSchema
     .optional()
     .describe("Data-only algorithm, memory or request trace."),
@@ -108,6 +112,14 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  practiceFallback: z
+    .string()
+    .min(1)
+    .max(40)
+    .optional()
+    .describe(
+      "Explicit English local voice for unsupported practice languages or voices.",
+    ),
   essayCut: z
     .enum(["short", "chaptered"])
     .optional()

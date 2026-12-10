@@ -74,18 +74,6 @@
       sp.style.transform = on ? "scale(1.06)" : "";
     });
   };
-  const o = { t: 0 };
-  main.fromTo(
-    o,
-    { t: 0 },
-    {
-      t: TLN.total + 0.05,
-      duration: TLN.total + 0.05,
-      ease: "none",
-      immediateRender: false,
-      onUpdate: () => render(o.t),
-    },
-    0,
-  );
+  window.seriesCaptionWords = render;
   render(0);
 })();

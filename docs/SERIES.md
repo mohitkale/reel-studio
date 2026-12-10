@@ -1948,3 +1948,9 @@ The expression grammar accepts decimal numbers, `x`, parentheses, unary signs an
 Set `staging.trace` to run the bounded [binary search](../examples/series/storyboards/trace-search.json), replay [recorded assignments](../examples/series/storyboards/trace-memory.json) or simulate a [cache](../examples/series/storyboards/trace-cache.json). Binary search displays low, mid, high, the probed value and the terminal result. Variable events contain the one-based source line, variable and recorded value. Source listings are rendered as text. Cache events show the ordered least-recently-used state and the path followed by each request.
 
 The Studio preview offers **Previous step** and **Next step** on lesson boards. Both pause playback on the selected spoken line. A scoped MCP client can request preview frames at the same cue times. Set `style: "character"` for the [presenter version](../examples/series/storyboards/trace-cache-presenter.json) using the same event stream.
+
+### Language practice and knowledge checks
+
+Use a [vocabulary card](../examples/series/storyboards/practice-vocabulary.json), [two-speaker exchange](../examples/series/storyboards/practice-dialogue.json) or [concept quiz](../examples/series/storyboards/practice-concept.json). Supply an analogy, example, recall prompt, exact answer and explanation. Adjust `hold` and `repetitions` in the storyboard. Captions keep the supplied spelling, while `pronunciation` controls the local answer reading. An individual dialogue turn may use `say`.
+
+The bundled Series phonemizer speaks English. For non-English practice, supply your translation, an explicit English `pack.practiceFallback` voice and a pronunciation. Studio and MCP use the same compiler. The compiler checks the visible text against the bundled DM Sans and Devanagari glyphs and verifies the selected local voice. Export readiness also checks the installed model and voice files. There is no translation service in this workflow.

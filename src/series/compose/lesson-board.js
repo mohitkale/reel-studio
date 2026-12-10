@@ -58,7 +58,7 @@
   }
   X["lesson-board"] = {
     css: (p) =>
-      `.${p}-work{box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.35em;padding:.62em .72em;border-top:.14em solid #2c756d;background:#f5f1e4;color:#193747;font:550 var(--lesson-size)/1.12 sans-serif;overflow:hidden}.${p}-work h2{font:700 1.12em/1.04 Georgia,serif;margin:0;overflow-wrap:anywhere}.${p}-diagram{min-height:0;display:flex;align-items:center;justify-content:center}.${p}-diagram svg{max-width:100%;max-height:100%;width:100%}.${p}-step{border-top:3px solid #79958e;padding-top:.35em;min-height:2.55em;overflow-wrap:anywhere}.${p}-step small{font-size:.52em;display:block;color:#355f60;font-weight:700;text-transform:uppercase;letter-spacing:.035em}.${p}-step strong{display:block;padding-top:.2em;font-size:.84em}.${p}-piece{box-sizing:border-box;display:grid;place-content:center;border:3px solid #28554f;background:#d0dfc9;min-width:0;height:70%;font-size:.7em;text-align:center}.${p}-step code{display:block;font:.65em/1.2 monospace;color:#2a686c;margin-top:.25em;overflow-wrap:anywhere}.${p}-piece:nth-child(even){background:#f1d3a7}.${p}-work:has(.${p}-diagram:empty){grid-template-rows:auto 1fr}.${p}-diagram:empty{display:none}.${p}-work:has(.${p}-diagram:empty) .${p}-step{align-self:center;font-size:1.38em}`,
+      `.${p}-work{box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.35em;padding:.62em .72em;border-top:.14em solid #2c756d;background:#f5f1e4;color:#193747;font:550 var(--lesson-size)/1.12 "DM Sans",sans-serif;overflow:hidden}.${p}-work h2{font:700 1.12em/1.04 "DM Sans",sans-serif;margin:0;overflow-wrap:anywhere}.${p}-diagram{min-height:0;display:flex;align-items:center;justify-content:center}.${p}-diagram svg{max-width:100%;max-height:100%;width:100%}.${p}-step{border-top:3px solid #79958e;padding-top:.35em;min-height:2.55em;overflow-wrap:anywhere}.${p}-step small{font-size:.52em;display:block;color:#355f60;font-weight:700;text-transform:uppercase;letter-spacing:.035em}.${p}-step strong{display:block;padding-top:.2em;font-size:.84em}.${p}-piece{box-sizing:border-box;display:grid;place-content:center;border:3px solid #28554f;background:#d0dfc9;min-width:0;height:70%;font-size:.7em;text-align:center}.${p}-step code{display:block;font:.65em/1.2 monospace;color:#2a686c;margin-top:.25em;overflow-wrap:anywhere}.${p}-piece:nth-child(even){background:#f1d3a7}.${p}-work:has(.${p}-diagram:empty){grid-template-rows:auto 1fr}.${p}-diagram:empty{display:none}.${p}-work:has(.${p}-diagram:empty) .${p}-step{align-self:center;font-size:1.38em}`,
     markup: (e, p, h) => {
       const l = e.lesson;
       let figure = "";
@@ -89,7 +89,9 @@
           (s, i) =>
             '<div data-lesson-step="' +
             i +
-            '" hidden><small>' +
+            '" ' +
+            (s.line === l.answerLine ? "data-practice-answer " : "") +
+            "hidden><small>" +
             h.esc((s.unchecked ? "Unchecked · " : "") + s.title) +
             "</small><strong>" +
             h.esc(s.text) +

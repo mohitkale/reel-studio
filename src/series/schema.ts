@@ -1,3 +1,4 @@
+import { practiceGlyphs, practiceVoice } from "./practice";
 import { rigSchema } from "./rig";
 import { characterBundleSchema } from "./character";
 import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
@@ -375,6 +376,51 @@ export const episodeSchema = z
           path: issue.path.slice(1).split("/"),
           message: issue.message,
         });
+    for (const [i, scene] of ep.scenes.entries()) {
+      const board = scene.compose?.elements.find(
+        (e) =>
+          (e.type === "lesson-board" ||
+            (e.type === "recipe" && e.recipe === "worked-board")) &&
+          e.lesson.practiceLanguage,
+      );
+      if (
+        !board ||
+        !(
+          board.type === "lesson-board" ||
+          (board.type === "recipe" && board.recipe === "worked-board")
+        )
+      )
+        continue;
+      const glyphs = practiceGlyphs(
+        [
+          board.lesson.question,
+          ...board.lesson.steps.map((s) => s.text),
+          ...scene.lines.map((l) => l.text),
+        ].join(" "),
+      );
+      if (glyphs.length)
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i, "lines"],
+          message:
+            "Unsupported glyphs in the bundled lesson fonts: " +
+            glyphs.join(" "),
+        });
+      for (const [j, l] of scene.lines.entries()) {
+        const voice = ep.cast?.find((c) => c.id === l.who)?.voice ?? ep.voice;
+        try {
+          if (voice.provider && voice.provider !== "kokoro")
+            throw new Error("Choose a local Kokoro practice voice.");
+          practiceVoice("en", voice.voiceId);
+        } catch (e) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "lines", j],
+            message: (e as Error).message,
+          });
+        }
+      }
+    }
     const ids = new Set(ep.scenes.map((s) => s.id));
     if (ids.size !== ep.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene ids must be unique" });

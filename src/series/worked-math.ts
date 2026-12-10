@@ -67,6 +67,8 @@ export const mathInputSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 export const lessonBoardSchema = z.object({
+  practiceLanguage: z.string().max(16).optional(),
+  answerLine: z.number().int().min(1).max(39).optional(),
   question: z.string().min(1).max(180),
   steps: z
     .array(
