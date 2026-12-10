@@ -1,3 +1,4 @@
+import type { EditorialTreatment } from "./editorial-schema";
 /**
  * Recipes of the format packs (chat story, quiz, countdown, race, ...): each is
  * laid out by one function for every frame, from the frame's safe box. In 16:9
@@ -1273,9 +1274,57 @@ function sourceCard(r: Of<"source-card">, ctx: Ctx, b: Box): PlacedElement[] {
       ),
     );
 }
+function editorial(
+  r: Of<EditorialTreatment>,
+  ctx: Ctx,
+  b: Box,
+): PlacedElement[] {
+  const {
+    recipe: treatment,
+    headline,
+    source,
+    caption,
+    excerpt,
+    highlight,
+    items,
+    emphasizeAt,
+    reducedMotion,
+  } = r;
+  return [
+    timed(
+      {
+        type: "editorial",
+        treatment,
+        headline,
+        source,
+        caption,
+        excerpt,
+        highlight,
+        items,
+        emphasizeAt,
+        reducedMotion,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ];
+}
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
+  "paper-collage": editorial,
+  "document-markup": editorial,
+  "quote-highlight": editorial,
+  "chart-annotation": editorial,
+  "split-comparison": editorial,
+  "cutout-study": editorial,
   "source-card": sourceCard,
   chat,
   story,

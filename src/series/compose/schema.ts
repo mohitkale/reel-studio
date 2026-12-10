@@ -1,3 +1,9 @@
+import {
+  editorialTreatments,
+  editorialContent,
+  checkEditorial,
+  type EditorialTreatment,
+} from "./editorial-schema";
 import { learningSchema } from "../learning-schema";
 import { rigCuesSchema } from "../rig";
 /**
@@ -326,6 +332,7 @@ const holdSchema = z.union([
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
+  ...editorialTreatments,
   "source-card",
   "chat",
   "story",
@@ -361,7 +368,25 @@ const recipeSide = z.object({
   at: partAt,
 });
 
+function editorialRecipe<K extends EditorialTreatment>(kind: K) {
+  return z
+    .object({
+      ...recipeBase,
+      recipe: z.literal(kind),
+      ...editorialContent.shape,
+      emphasizeAt: partAt,
+      reducedMotion: z.boolean().optional(),
+    })
+    .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
+}
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  editorialRecipe("paper-collage"),
+  editorialRecipe("document-markup"),
+  editorialRecipe("quote-highlight"),
+  editorialRecipe("chart-annotation"),
+  editorialRecipe("split-comparison"),
+  editorialRecipe("cutout-study"),
+
   z.object({
     ...recipeBase,
     recipe: z.literal("source-card"),
@@ -854,6 +879,18 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z
+    .object({
+      ...base,
+      type: z.literal("editorial"),
+      treatment: z.enum(editorialTreatments),
+      ...editorialContent.shape,
+      emphasizeAt: partAt,
+      reducedMotion: z.boolean().optional(),
+      w: z.number().min(200).max(1920),
+      h: z.number().min(160).max(2600),
+    })
+    .superRefine((e, ctx) => checkEditorial(e.treatment, e, ctx)),
   z.object({
     ...base,
     type: z.literal("note"),
@@ -1907,6 +1944,7 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("media"),
+    editorialInset: z.boolean().optional(),
     /**
      * An image (.jpg, .png, .webp, .gif) or a short clip (.mp4, .webm), relative to the
      * episode file (the studio keeps uploads in the episode's media/ folder). Copied into

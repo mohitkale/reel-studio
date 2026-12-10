@@ -1,3 +1,4 @@
+import { expandSceneRecipes } from "./compose/recipes";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -589,10 +590,16 @@ describe("compose element library", () => {
       "examples/series/glimpse-s1e01.json",
       "examples/series/stickman-demo.json",
       "examples/series/count-stars.json",
+      "examples/series/print-room-notes.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(
-      scenes.flatMap((s) => (s.compose?.elements ?? []).map((e) => e.type)),
+      scenes.flatMap((s) =>
+        [
+          ...(s.compose?.elements ?? []),
+          ...(expandSceneRecipes(s)?.elements ?? []),
+        ].map((e) => e.type),
+      ),
     );
     // recipes expand to other elements at build time (recipes.ts), so no demo draws one
     const known = elementSchema.options.flatMap((o) =>

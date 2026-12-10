@@ -155,6 +155,14 @@ type Input = {
   evidence?: z.infer<typeof seriesEvidenceSchema>;
   scenes: Array<{
     slug: string;
+    compose?: {
+      elements: Array<{
+        type: string;
+        recipe?: string;
+        treatment?: string;
+        excerpt?: string;
+      }>;
+    };
     evidence?: z.infer<typeof sceneEvidenceSchema>;
   }>;
 };
@@ -196,6 +204,7 @@ export function seriesBibliography(episode: Input) {
       continue;
     }
     if (!ref.claims.length) issue("Supply at least one claim ID.");
+    const originals = new Set<string>();
     for (const key of ref.claims) {
       const c = claims.get(key);
       if (!c) {
@@ -226,6 +235,7 @@ export function seriesBibliography(episode: Input) {
               key +
               ". Supply an original source excerpt.",
           );
+        if (excerpt.kind === "source_text") originals.add(excerpt.text);
         const refKey = JSON.stringify([source.id, excerpt.id]);
         const hit = entries.get(refKey);
         if (hit) {
@@ -246,6 +256,18 @@ export function seriesBibliography(episode: Input) {
           bibliography.push(entry);
         }
       }
+    }
+    for (const el of s.compose?.elements ?? []) {
+      if (
+        el.excerpt &&
+        ["quote-highlight", "document-markup"].includes(
+          el.recipe ?? el.treatment ?? "",
+        ) &&
+        ![...originals].some((original) => original.includes(el.excerpt!))
+      )
+        issue(
+          "The displayed passage must occur verbatim in a referenced original source.",
+        );
     }
   }
   return { bibliography, issues };

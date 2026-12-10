@@ -186,6 +186,13 @@ export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
           ...s.compose.elements,
           {
             type: "media",
+            ...(s.compose.elements.some(
+              (e) =>
+                e.type === "recipe" &&
+                (e.recipe === "paper-collage" || e.recipe === "cutout-study"),
+            ) && !slot.box
+              ? { editorialInset: true }
+              : {}),
             src: file,
             x,
             y,

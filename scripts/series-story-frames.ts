@@ -1,0 +1,136 @@
+// Capture each authored beat in three aspects and verify seek/replay at the same time.
+import assert from "node:assert/strict";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import puppeteer from "puppeteer";
+import sharp from "sharp";
+import { compileSeries } from "../src/series/compile";
+import { resolveSeriesSlots } from "../src/library/series-media-slots";
+import { SERIES_ASPECTS, SERIES_FRAMES } from "../src/series/aspect";
+import { writeSeriesProject } from "../src/series/project";
+import { draftTimeline } from "../src/series/draft";
+import { draftSceneTiming, scenePreviewPage } from "../src/series/preview";
+async function main() {
+  const [file, out, ...selection] = process.argv.slice(2);
+  if (!file || !out)
+    throw new Error(
+      "Supply the storyboard, contact-sheet output path and optional scene IDs.",
+    );
+  const dir = path.dirname(path.resolve(file)),
+    src = JSON.parse(await readFile(file, "utf8"));
+  const parent = path.resolve(".artifacts/story-frames");
+  await mkdir(parent, { recursive: true });
+  const root = await mkdtemp(path.join(parent, "run-"));
+  const tiles: { input: Buffer; left: number; top: number }[] = [];
+  const browser = await puppeteer.launch({
+    args: ["--no-sandbox", "--allow-file-access-from-files"],
+  });
+  let height = 0;
+  try {
+    const page = await browser.newPage();
+    for (const [col, aspect] of SERIES_ASPECTS.entries()) {
+      const compiled = compileSeries({ ...src, format: aspect }).episode;
+      const { episode } = resolveSeriesSlots(compiled, dir);
+      const proj = path.join(root, String(col)),
+        f = SERIES_FRAMES[aspect];
+      writeSeriesProject({
+        episode: compiled,
+        episodeDir: dir,
+        dir: proj,
+        timeline: draftTimeline(episode),
+        aspect,
+      });
+      await page.setViewport({ width: f.w / 2, height: f.h / 2 });
+      let row = 0;
+      for (const scene of episode.scenes) {
+        if (selection.length && !selection.includes(scene.id)) continue;
+        const timing = draftSceneTiming(scene),
+          html = path.join(proj, scene.id + ".html");
+        await writeFile(
+          html,
+          scenePreviewPage({
+            episode,
+            sceneId: scene.id,
+            timing,
+            kit: "_kit",
+            aspect,
+          }),
+        );
+        await page.goto(pathToFileURL(html).href);
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        const seek = (v: number) =>
+          page.evaluate(
+            (t) =>
+              (
+                window as unknown as { PREVIEW: { seek(t: number): void } }
+              ).PREVIEW.seek(t),
+            v,
+          );
+        const at = Math.min(
+          timing.dur - 0.12,
+          Math.max(timing.dur * 0.65, 1.7),
+        );
+        await seek(at);
+        const before = await page.screenshot();
+        const labels = await page.$$eval("[data-editorial] footer", (nodes) =>
+          nodes.map((n) => {
+            const r = n.getBoundingClientRect();
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              left: r.left,
+              right: r.right,
+              clipped: n.scrollWidth > n.clientWidth + 2,
+            };
+          }),
+        );
+        for (const box of labels)
+          assert.ok(
+            !box.clipped &&
+              box.bottom <= f.safe.b / 2 + 2 &&
+              box.left >= 0 &&
+              box.right <= f.w / 2 + 1,
+            JSON.stringify({ aspect, scene: scene.id, box }),
+          );
+        await seek(timing.dur - 0.02);
+        await seek(0);
+        await seek(at);
+        const final = await page.screenshot(),
+          a = await sharp(before).raw().toBuffer(),
+          b = await sharp(final).raw().toBuffer();
+        let diff = 0;
+        for (let n = 0; n < a.length; n++)
+          if (Math.abs(a[n]! - b[n]!) > 24) diff++;
+        assert.ok(
+          diff / a.length < 0.005,
+          `Unstable seek: ${scene.id} ${aspect} ${diff / a.length}`,
+        );
+        tiles.push({
+          input: await sharp(final)
+            .resize(360, 270, { fit: "contain", background: "#15202b" })
+            .png()
+            .toBuffer(),
+          left: col * 364,
+          top: row * 274,
+        });
+        row++;
+      }
+      height = Math.max(height, row * 274);
+    }
+  } finally {
+    await browser.close();
+  }
+  assert.ok(height, "No matching scenes.");
+  await sharp({
+    create: { width: 1092, height, channels: 3, background: "#15202b" },
+  })
+    .composite(tiles)
+    .jpeg({ quality: 88 })
+    .toFile(out);
+  console.log(tiles.length + " frames passed replay. " + out);
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

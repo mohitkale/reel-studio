@@ -43,6 +43,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  * load it. An episode loads a pack file only when it uses one of them.
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
+  "editorial.js": { elements: ["editorial"] },
   "learning.js": { elements: ["learning"] },
   "chat.js": { elements: ["messenger"] },
   "story.js": { elements: ["post"], sets: ["satisfying"] },

@@ -1,3 +1,4 @@
+import { withSourceCards } from "./evidence";
 // @vitest-environment node
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -113,7 +114,7 @@ describe("format packs", () => {
       readdirSync("examples/series")
         .filter((f) => f.endsWith(".json"))
         .flatMap((f) =>
-          load(`examples/series/${f}`).scenes.flatMap((s) =>
+          withSourceCards(load(`examples/series/${f}`)).scenes.flatMap((s) =>
             (s.compose?.elements ?? []).flatMap((e) =>
               e.type === "recipe" ? [e.recipe] : [],
             ),
