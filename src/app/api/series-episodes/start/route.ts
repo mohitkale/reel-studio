@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { authorize } from "@/server/auth";
+import { compileRequestSchema } from "@/series/compile-request";
+import { runSeriesCompile } from "@/library/series-compile";
+import { SeriesCompileError } from "@/series/compile";
+import { authorize, authorizeRead, authorizeRequest } from "@/server/auth";
 import {
   errorResponse,
   parseClientInput,
@@ -37,13 +40,25 @@ const seriesStartSchema = z.object({
  */
 export async function POST(req: Request) {
   try {
+    authorizeRequest(req);
+    const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "storyboard" in raw) {
+      const input = parseClientInput(compileRequestSchema, raw);
+      if (input.dryRun) authorizeRead(req);
+      else authorize(req);
+      return NextResponse.json(await runSeriesCompile(input), {
+        status: input.dryRun || input.id ? 200 : 201,
+      });
+    }
     authorize(req);
-    const body = parseClientInput(
-      seriesStartSchema,
-      await readRequestJson(req),
-    );
+    const body = parseClientInput(seriesStartSchema, raw);
     return NextResponse.json(await startSeriesEpisode(body), { status: 201 });
   } catch (error) {
+    if (error instanceof SeriesCompileError)
+      return NextResponse.json(
+        { error: error.message, issues: error.issues },
+        { status: 400 },
+      );
     return errorResponse(error);
   }
 }

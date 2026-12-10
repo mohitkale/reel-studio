@@ -1,10 +1,14 @@
 import { expect, it } from "vitest";
 import dialogue from "../../examples/series/storyboards/second-cup.json";
 import facts from "../../examples/series/storyboards/fraction.json";
+import bell from "../../examples/series/storyboards/silent-bell.json";
+import bridge from "../../examples/series/storyboards/paper-bridge.json";
+import shadows from "../../examples/series/storyboards/shadows.json";
+import checksum from "../../examples/series/storyboards/checksum.json";
 import { compileSeries } from "./compile";
 import { episodeSchema } from "./schema";
 
-it.each([dialogue, facts])(
+it.each([dialogue, facts, bell, bridge, shadows, checksum])(
   "compiles $title deterministically and preserves expanded manual compositions",
   (input) => {
     const { episode } = compileSeries(input);

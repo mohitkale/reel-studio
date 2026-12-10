@@ -1698,3 +1698,18 @@ to identify a scene across edits. A scene can supply its complete manual
 against the Series compose schema. A saved expanded episode can be imported
 and edited independently. New pack behavior that changes a cut requires an
 explicit new pack version. Unsupported versions fail with a JSON pointer.
+
+In **Series → New episode**, choose **Compact storyboard JSON**, paste the
+storyboard and select **Preview compilation**. Review the resolved scenes and
+estimated duration, then **Save episode**. The editor's **Storyboard** tab
+recompiles the source. Give a scene a stable `staging.key` and set
+`staging.locked` to `true` to keep its saved, manually edited cut. Set it to
+`false` to regenerate it. The **JSON** tab exports the editable episode.
+
+With MCP, send the same object to `create_series_episode` as `storyboard`.
+Use `dryRun: true` to inspect the cut. To save it, omit `dryRun` and include
+a `requestKey`; retrying that key and input returns the existing episode.
+For a recompile, supply the saved `id`, preview, then apply using the returned
+`revision`. `lockedScenes` accepts stable scene keys.
+
+The starter menu loads an editable pack example. The [compact storyboards](../examples/series/storyboards) include three skits and three factual stories with portrait, square and landscape framing. Each uses bundled local cast or typography and works without creator media.

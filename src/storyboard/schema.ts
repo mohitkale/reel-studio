@@ -365,7 +365,9 @@ const pointSchema = z.strictObject({
 export const sceneSchema = z
   .strictObject({
     type: sceneTypeSchema,
-    staging: packSceneSchema.optional(),
+    staging: packSceneSchema
+      .optional()
+      .describe("Optional Series scene settings and dialogue."),
     headline: textLine(
       L.headline,
       'Short on-screen text, at most 60 characters, a complete phrase that is not cut off. Example: "Sleep is a skill".',

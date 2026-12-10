@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "A check digit",
+  "format": "16:9",
+  "seed": 8,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "definition",
+      "headline": "Read a code back",
+      "narration": "A check digit helps detect errors in a sequence of digits.",
+      "definition": {
+        "term": "Check digit",
+        "meaning": "A digit calculated from the other digits."
+      },
+      "staging": {
+        "key": "digit"
+      }
+    },
+    {
+      "type": "steps",
+      "headline": "A toy rule",
+      "narration": "Add the digits two and four. Our toy rule appends their sum modulo ten.",
+      "items": [
+        "Start with 2 and 4",
+        "Add them to get 6",
+        "Append 6 to get 246"
+      ],
+      "staging": {
+        "key": "sum"
+      }
+    }
+  ]
+}

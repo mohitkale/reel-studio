@@ -194,16 +194,20 @@
           "properties": {
             "id": {
               "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+              "description": "Public Series pack id from list_series_formats."
             },
             "version": {
               "type": "number",
-              "const": 1
+              "const": 1,
+              "description": "Pinned pack version, currently 1."
             },
             "profile": {
+              "description": "Episode-wide defaults for the backdrop and accent.",
               "type": "object",
               "properties": {
                 "set": {
+                  "description": "Local backdrop for the action.",
                   "type": "string",
                   "enum": [
                     "night",
@@ -218,6 +222,7 @@
                   ]
                 },
                 "accent": {
+                  "description": "Accent color in six-digit hexadecimal notation.",
                   "type": "string",
                   "pattern": "^#[\\da-fA-F]{6}$"
                 }
@@ -225,6 +230,7 @@
               "additionalProperties": false
             },
             "cast": {
+              "description": "Recurring cast and their local voices.",
               "minItems": 1,
               "maxItems": 6,
               "type": "array",
@@ -233,18 +239,22 @@
                 "properties": {
                   "id": {
                     "type": "string",
-                    "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                    "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                    "description": "Short stable cast id, such as ana."
                   },
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 24
+                    "maxLength": 24,
+                    "description": "Speaker name displayed in the captions."
                   },
                   "voiceId": {
                     "type": "string",
-                    "pattern": "^[a-z][fm]_[a-z0-9_]+$"
+                    "pattern": "^[a-z][fm]_[a-z0-9_]+$",
+                    "description": "Installed local Kokoro voice for this speaker."
                   },
                   "color": {
+                    "description": "Speaker color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   }
@@ -406,9 +416,11 @@
                 "description": "What the scene is. hook: opening line that grabs attention. statement: one key idea. kinetic-text: a punchy line slammed word by word. list: 2-6 short points (needs items). steps: 2-6 numbered steps in order (needs items). checklist: 2-6 things to tick off (needs items). recap: 2-6 short lines that sum up what was just covered, good at the end of a chapter of a long video (needs items). stat: one big number (needs stat). comparison: two options side by side (needs compare). before-after: a change from one state to another (needs compare). timeline: 2-5 moments in order (needs points). diagram: 2-5 connected parts of a process or system (needs points). chart: compare values (needs chart; chart.kind bar, line or donut). quote: a quotation (needs quote). definition: a term and its meaning (needs definition). code: a code snippet (needs code). terminal: shell commands and output (needs code). media: a full-frame picture or clip (needs media). media-split: picture beside the headline (needs media). device-mockup: a phone screen showing a picture (media optional). cta: closing call to action. pro-tip: a lightbulb badge and 2-6 practical tips (needs items). Example: \"statement\"."
               },
               "staging": {
+                "description": "Optional Series scene settings and dialogue.",
                 "type": "object",
                 "properties": {
                   "set": {
+                    "description": "Local backdrop for the action.",
                     "type": "string",
                     "enum": [
                       "night",
@@ -423,6 +435,7 @@
                     ]
                   },
                   "accent": {
+                    "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
@@ -432,6 +445,7 @@
                     "pattern": "^[a-z][a-z0-9-]{0,23}$"
                   },
                   "additionalLines": {
+                    "description": "Spoken turns following the scene narration.",
                     "maxItems": 12,
                     "type": "array",
                     "items": {
@@ -439,12 +453,14 @@
                       "properties": {
                         "speaker": {
                           "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                          "description": "Short stable cast id, such as ana."
                         },
                         "text": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 400
+                          "maxLength": 400,
+                          "description": "Spoken dialogue and caption text."
                         }
                       },
                       "required": [

@@ -1,7 +1,10 @@
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
 
-const castId = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
+const castId = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{0,23}$/)
+  .describe("Short stable cast id, such as ana.");
 const set = z.enum([
   "night",
   "blueprint",
@@ -14,11 +17,12 @@ const set = z.enum([
   "outdoors",
 ]);
 export const packLookSchema = z.strictObject({
-  set: set.optional(),
+  set: set.optional().describe("Local backdrop for the action."),
   accent: z
     .string()
     .regex(/^#[\da-fA-F]{6}$/)
-    .optional(),
+    .optional()
+    .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
   speaker: castId
@@ -26,10 +30,18 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Cast id speaking this scene's narration."),
   additionalLines: z
     .array(
-      z.strictObject({ speaker: castId, text: z.string().min(1).max(400) }),
+      z.strictObject({
+        speaker: castId,
+        text: z
+          .string()
+          .min(1)
+          .max(400)
+          .describe("Spoken dialogue and caption text."),
+      }),
     )
     .max(12)
-    .optional(),
+    .optional()
+    .describe("Spoken turns following the scene narration."),
   compose: z
     .record(z.string(), z.unknown())
     .optional()
@@ -47,22 +59,36 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
-  version: z.literal(1),
-  profile: packLookSchema.optional(),
+  id: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{0,39}$/)
+    .describe("Public Series pack id from list_series_formats."),
+  version: z.literal(1).describe("Pinned pack version, currently 1."),
+  profile: packLookSchema
+    .optional()
+    .describe("Episode-wide defaults for the backdrop and accent."),
   cast: z
     .array(
       z.strictObject({
         id: castId,
-        name: z.string().min(1).max(24),
-        voiceId: z.string().regex(/^[a-z][fm]_[a-z0-9_]+$/),
+        name: z
+          .string()
+          .min(1)
+          .max(24)
+          .describe("Speaker name displayed in the captions."),
+        voiceId: z
+          .string()
+          .regex(/^[a-z][fm]_[a-z0-9_]+$/)
+          .describe("Installed local Kokoro voice for this speaker."),
         color: z
           .string()
           .regex(/^#[\da-fA-F]{6}$/)
-          .optional(),
+          .optional()
+          .describe("Speaker color in six-digit hexadecimal notation."),
       }),
     )
     .min(1)
     .max(6)
-    .optional(),
+    .optional()
+    .describe("Recurring cast and their local voices."),
 });

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "Tracing a shadow",
+  "format": "9:16",
+  "seed": 8,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "definition",
+      "headline": "Why the dark patch?",
+      "narration": "A shadow forms when an object blocks light.",
+      "definition": {
+        "term": "Shadow",
+        "meaning": "An area receiving less light."
+      },
+      "staging": {
+        "key": "shadow"
+      }
+    },
+    {
+      "type": "steps",
+      "headline": "Try a pencil",
+      "narration": "Stand a pencil near a lamp. Move the lamp and trace the new shadow.",
+      "items": ["Stand a pencil upright", "Move the lamp", "Trace the shadow"],
+      "staging": {
+        "key": "trace"
+      }
+    }
+  ]
+}

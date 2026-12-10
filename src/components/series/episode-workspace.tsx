@@ -48,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CompilePanel } from "./compile-panel";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -1956,6 +1957,9 @@ export function EpisodeWorkspace({
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
+          {Boolean(d?.authoring) && isObject(d?.authoring) && (
+            <TabsTrigger value="storyboard">Storyboard</TabsTrigger>
+          )}
           {episode.planned && <TabsTrigger value="plan">Plan</TabsTrigger>}
           <TabsTrigger value="scenes">Scenes</TabsTrigger>
           <TabsTrigger value="episode">Episode, voice &amp; cover</TabsTrigger>
@@ -1968,6 +1972,22 @@ export function EpisodeWorkspace({
             ) && <Loader2 className="ml-1 size-3 animate-spin" />}
           </TabsTrigger>
         </TabsList>
+        {isObject(d?.authoring) && (
+          <TabsContent value="storyboard" className="mt-4">
+            {dirty ? (
+              <p>Save your episode edits before recompiling.</p>
+            ) : (
+              <CompilePanel
+                source={d.authoring.source}
+                id={episode.id}
+                onSaved={(json) => {
+                  setDraftRaw(clone(json));
+                  setSaved(JSON.stringify(json));
+                }}
+              />
+            )}
+          </TabsContent>
+        )}
         {episode.planned && (
           <TabsContent value="plan" className="mt-4">
             <PlanTab
