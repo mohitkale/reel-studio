@@ -1,3 +1,4 @@
+import type { EditorialTreatment } from "./editorial-schema";
 /**
  * Recipes of the format packs (chat story, quiz, countdown, race, ...): each is
  * laid out by one function for every frame, from the frame's safe box. In 16:9
@@ -1221,9 +1222,162 @@ function pov(r: Of<"pov">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+function sourceCard(r: Of<"source-card">, ctx: Ctx, b: Box): PlacedElement[] {
+  const rows = [
+    {
+      text: r.title,
+      y: 0.08,
+      size: b.wide ? 46 : 62,
+      font: "sans" as const,
+      color: ctx.accent,
+    },
+    {
+      text: r.text,
+      y: 0.33,
+      size: b.wide ? 84 : 94,
+      font: "serif" as const,
+      color: "paper" as const,
+    },
+    {
+      text: r.by,
+      y: 0.8,
+      size: b.wide ? 36 : 48,
+      font: "sans" as const,
+      color: "paper" as const,
+    },
+  ];
+  return rows
+    .filter((row) => row.text)
+    .map((row) =>
+      timed(
+        {
+          type: "text",
+          text: row.text,
+          x: b.l,
+          y: Math.round(b.t + b.h * row.y),
+          w: b.w,
+          size: Math.min(
+            row.size,
+            Math.max(
+              32,
+              Math.floor(b.w / (Math.max(18, row.text.length / 3) * 0.59)),
+            ),
+          ),
+          font: row.font,
+          color: row.color,
+          align: "left",
+          enter: "fade",
+        },
+        r.in,
+        0,
+        ctx,
+      ),
+    );
+}
+function editorial(
+  r: Of<EditorialTreatment>,
+  ctx: Ctx,
+  b: Box,
+): PlacedElement[] {
+  const {
+    recipe: treatment,
+    headline,
+    source,
+    caption,
+    excerpt,
+    highlight,
+    items,
+    emphasizeAt,
+    reducedMotion,
+  } = r;
+  return [
+    timed(
+      {
+        type: "editorial",
+        ...(r.paperStyle ? { paperStyle: r.paperStyle } : {}),
+        treatment,
+        headline,
+        source,
+        caption,
+        excerpt,
+        highlight,
+        items,
+        emphasizeAt,
+        reducedMotion,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ];
+}
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
+  "paper-collage": editorial,
+  "document-markup": editorial,
+  "quote-highlight": editorial,
+  "chart-annotation": editorial,
+  "split-comparison": editorial,
+  "cutout-study": editorial,
+  "dated-history": (r, ctx, b) => [
+    timed(
+      {
+        type: "historical-panel",
+        history: r.history,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
+  "vector-map": (r, ctx, b) => [
+    timed(
+      {
+        type: "geo-map",
+        map: r.map,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
+  "worked-board": (r, ctx, b) => [
+    timed(
+      {
+        type: "lesson-board",
+        lesson: r.lesson,
+        x: b.l,
+        y: b.t,
+        w: r.hosted && b.wide ? Math.round(b.w * 0.65) : b.w,
+        h: r.hosted && !b.wide ? Math.round(b.h * 0.5) : b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
+  "source-card": sourceCard,
   chat,
   story,
   quiz,

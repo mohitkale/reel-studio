@@ -1,3 +1,8 @@
+import { practiceSchema } from "@/series/practice";
+import { teachingTraceSchema } from "@/series/teaching-trace";
+import { mathInputSchema } from "@/series/worked-math";
+import { essayBeatSchema } from "@/series/essay";
+import { seriesEvidenceSchema, sceneEvidenceSchema } from "@/series/evidence";
 import { learningSchema } from "@/series/learning-schema";
 import { rigSchema, rigCuesSchema } from "@/series/rig";
 import { characterBundleSchema } from "@/series/character";
@@ -38,6 +43,21 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  practice: practiceSchema
+    .optional()
+    .describe("Local recall practice with supplied words and translations."),
+  trace: teachingTraceSchema
+    .optional()
+    .describe("Data-only algorithm, memory or request trace."),
+  math: mathInputSchema
+    .optional()
+    .describe("A locally checked worked example."),
+  essayBeat: essayBeatSchema
+    .optional()
+    .describe("Role of this scene in a question-led essay."),
+  evidence: sceneEvidenceSchema
+    .optional()
+    .describe("Frozen scene claim references and treatment."),
   activity: learningSchema
     .optional()
     .describe("Local count, shape or branching story activity."),
@@ -92,6 +112,27 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  practiceFallback: z
+    .string()
+    .min(1)
+    .max(40)
+    .optional()
+    .describe(
+      "Explicit English local voice for unsupported practice languages or voices.",
+    ),
+  documentaryStyle: z
+    .enum(["vintage", "editorial"])
+    .optional()
+    .describe(
+      "Visual treatment for a history, biography or geography documentary.",
+    ),
+  essayCut: z
+    .enum(["short", "chaptered"])
+    .optional()
+    .describe("Keep all chapters or omit optional uncited illustration beats."),
+  evidence: seriesEvidenceSchema
+    .optional()
+    .describe("Supplied local evidence with ordered source excerpts."),
   childPacing: z
     .strictObject({
       readingHold: z

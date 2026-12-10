@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "Plot a parabola",
+  "format": "9:16",
+  "seed": "math-plot",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Plot a parabola",
+      "narration": "Where will each point fall on the graph?",
+      "staging": {
+        "key": "problem",
+        "math": {
+          "kind": "plot",
+          "expression": "x^2 - 1",
+          "x": [-2, -1, 0, 1, 2],
+          "y": [3, 0, -1, 0, 3],
+          "xLabel": "x (units)",
+          "yLabel": "y (units)",
+          "hold": 2.5
+        }
+      }
+    }
+  ]
+}

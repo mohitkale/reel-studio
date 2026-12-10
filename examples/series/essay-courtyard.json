@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Can shade change where people sit?",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "observation"
+    ],
+    "sources": [
+      {
+        "id": "entry",
+        "title": "Courtyard head count",
+        "author": "Studio workshop",
+        "publishedAt": "2026-01-09",
+        "excerpts": [
+          {
+            "id": "line",
+            "text": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "observation",
+        "text": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+        "references": [
+          {
+            "sourceId": "entry",
+            "excerptId": "line"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "question",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "Can shade change where people sit?"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Can shade change where people sit?"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "observation",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chart-annotation",
+            "headline": "What the record shows",
+            "source": "Courtyard head count · synthetic",
+            "items": [
+              {
+                "label": "Shaded",
+                "value": 12,
+                "unit": "seats"
+              },
+              {
+                "label": "Sunny",
+                "value": 4,
+                "unit": "seats"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "We counted 12 occupied shaded seats and 4 occupied sunny seats."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "mechanism",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "How it could work",
+            "caption": "Warm paving releases heat. A canopy interrupts direct sun.",
+            "source": "Original explanatory illustration"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "diagram",
+        "fallback": "prop-globe",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Warm paving releases heat. A canopy interrupts direct sun."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s05",
+      "slug": "counterpoint",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "split-comparison",
+            "headline": "What else could explain it?",
+            "source": "Competing explanations",
+            "items": [
+              {
+                "label": "A cooler seat",
+                "text": "Seats may differ in comfort."
+              },
+              {
+                "label": "A nearer seat",
+                "text": "Distance also matters."
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Shade can change comfort; it cannot explain every seat choice."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s06",
+      "slug": "reading",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote-highlight",
+            "headline": "The source entry",
+            "source": "Courtyard head count · synthetic",
+            "excerpt": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+            "highlight": "4 occupied sunny seats"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read the original entry."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s07",
+      "slug": "takeaway",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "What to take away",
+            "sub": "Count seats and record the shade before interpreting the pattern."
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Count seats and record the shade before interpreting the pattern."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

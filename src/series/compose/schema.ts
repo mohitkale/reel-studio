@@ -1,3 +1,12 @@
+import { historySchema } from "../history";
+import { atlasMapSchema } from "../atlas";
+import { lessonBoardSchema } from "../worked-math";
+import {
+  editorialTreatments,
+  editorialContent,
+  checkEditorial,
+  type EditorialTreatment,
+} from "./editorial-schema";
 import { learningSchema } from "../learning-schema";
 import { rigCuesSchema } from "../rig";
 /**
@@ -326,6 +335,11 @@ const holdSchema = z.union([
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
+  "dated-history",
+  "vector-map",
+  "worked-board",
+  ...editorialTreatments,
+  "source-card",
   "chat",
   "story",
   "quiz",
@@ -360,7 +374,48 @@ const recipeSide = z.object({
   at: partAt,
 });
 
+function editorialRecipe<K extends EditorialTreatment>(kind: K) {
+  return z
+    .object({
+      ...recipeBase,
+      recipe: z.literal(kind),
+      ...editorialContent.shape,
+      emphasizeAt: partAt,
+      reducedMotion: z.boolean().optional(),
+    })
+    .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
+}
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("dated-history"),
+    history: historySchema,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("vector-map"),
+    map: atlasMapSchema,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("worked-board"),
+    hosted: z.boolean().optional(),
+    lesson: lessonBoardSchema,
+  }),
+  editorialRecipe("paper-collage"),
+  editorialRecipe("document-markup"),
+  editorialRecipe("quote-highlight"),
+  editorialRecipe("chart-annotation"),
+  editorialRecipe("split-comparison"),
+  editorialRecipe("cutout-study"),
+
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("source-card"),
+    title: z.string().min(1).max(140),
+    text: z.string().min(1).max(140),
+    by: z.string().max(100),
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("title-card"),
@@ -846,6 +901,39 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("historical-panel"),
+    history: historySchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("geo-map"),
+    map: atlasMapSchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("lesson-board"),
+    lesson: lessonBoardSchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
+  z
+    .object({
+      ...base,
+      type: z.literal("editorial"),
+      treatment: z.enum(editorialTreatments),
+      ...editorialContent.shape,
+      emphasizeAt: partAt,
+      reducedMotion: z.boolean().optional(),
+      w: z.number().min(200).max(1920),
+      h: z.number().min(160).max(2600),
+    })
+    .superRefine((e, ctx) => checkEditorial(e.treatment, e, ctx)),
   z.object({
     ...base,
     type: z.literal("note"),
@@ -1899,6 +1987,7 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("media"),
+    editorialInset: z.boolean().optional(),
     /**
      * An image (.jpg, .png, .webp, .gif) or a short clip (.mp4, .webm), relative to the
      * episode file (the studio keeps uploads in the episode's media/ folder). Copied into

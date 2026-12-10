@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Borrow a pencil",
+  "format": "9:16",
+  "seed": "practice-dialogue",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Borrow a pencil",
+      "narration": "Listen to the two turns, then try the reply.",
+      "staging": {
+        "key": "practice-dialogue",
+        "practice": {
+          "kind": "conversation",
+          "language": "en",
+          "analogy": "A conversation is like passing a ball.",
+          "example": "One person asks and the other responds.",
+          "turns": [
+            {
+              "speaker": "ana",
+              "text": "May I borrow a pencil?"
+            },
+            {
+              "speaker": "bob",
+              "text": "Of course. Here you go."
+            }
+          ],
+          "prompt": "How would you offer someone the pencil?",
+          "reply": "Here you go.",
+          "explanation": "The reply offers the object politely.",
+          "hold": 2.5
+        }
+      }
+    }
+  ]
+}

@@ -1023,32 +1023,36 @@ fields and optional features. An explicit incompatible frame returns a conflict.
 
 Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
 
-| Format             | Frames          | Forms built from fields |
-| ------------------ | --------------- | ----------------------- |
-| explainer          | 16:9            | Outline planner         |
-| recipe-explainer   | 16:9, 9:16, 1:1 | Outline planner         |
-| teaser             | 16:9            | Outline planner         |
-| stickman-skit      | 16:9, 9:16, 1:1 | Outline planner         |
-| chat-story         | 9:16, 16:9, 1:1 | chat                    |
-| story-narration    | 9:16, 16:9, 1:1 | Outline planner         |
-| quiz               | 9:16, 16:9, 1:1 | quiz                    |
-| top-n              | 9:16, 16:9, 1:1 | countdown, fact         |
-| data-race          | 16:9, 9:16, 1:1 | Outline planner         |
-| iceberg            | 16:9, 9:16, 1:1 | Outline planner         |
-| whiteboard         | 16:9, 9:16, 1:1 | Outline planner         |
-| documentary        | 16:9, 9:16, 1:1 | Outline planner         |
-| calm               | 9:16, 16:9, 1:1 | Outline planner         |
-| versus             | 16:9, 9:16, 1:1 | Outline planner         |
-| before-after       | 9:16, 16:9, 1:1 | Outline planner         |
-| myth-fact          | 9:16, 16:9, 1:1 | Outline planner         |
-| pov                | 9:16, 16:9, 1:1 | Outline planner         |
-| building-blocks    | 16:9            | Edit an example         |
-| home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
-| shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
-| classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
-| count-and-find     | 9:16, 1:1, 16:9 | Edit an example         |
-| shapes-and-colours | 9:16, 1:1, 16:9 | Edit an example         |
-| animal-friendship  | 9:16, 1:1, 16:9 | Edit an example         |
+| Format              | Frames          | Forms built from fields |
+| ------------------- | --------------- | ----------------------- |
+| explainer           | 16:9            | Outline planner         |
+| recipe-explainer    | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser              | 16:9            | Outline planner         |
+| stickman-skit       | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story          | 9:16, 16:9, 1:1 | chat                    |
+| story-narration     | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz                | 9:16, 16:9, 1:1 | quiz                    |
+| top-n               | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race           | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg             | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard          | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary         | 16:9, 9:16, 1:1 | Outline planner         |
+| calm                | 9:16, 16:9, 1:1 | Outline planner         |
+| versus              | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after        | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact           | 9:16, 16:9, 1:1 | Outline planner         |
+| pov                 | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks     | 16:9            | Edit an example         |
+| home-sitcom         | 9:16, 1:1, 16:9 | Edit an example         |
+| shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
+| classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
+| history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
+| biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
+| geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
+| question-led-essay  | 9:16, 1:1, 16:9 | Edit an example         |
+| count-and-find      | 9:16, 1:1, 16:9 | Edit an example         |
+| shapes-and-colours  | 9:16, 1:1, 16:9 | Edit an example         |
+| animal-friendship   | 9:16, 1:1, 16:9 | Edit an example         |
 
 ### Chat story
 
@@ -1915,3 +1919,83 @@ patterns in the supplied timeline and text. They do not certify compliance.
 The activities run locally without child profiles, viewer input collection or
 telemetry. The [rendered frames](assets/series-preschool.jpg) show both
 bundled animals and the optional [Finch drawing](../examples/series/characters/finch.svg).
+
+### Frozen claims and source cards
+
+Supply local source JSON under `pack.evidence`. The compiler reads the sources, excerpts, claims and conflicts from a frozen Research EvidencePack. Each source may add an author. Put public labels and excerpts in the JSON. Filesystem paths and provider accounting have no place in a source card.
+
+Scenes use `staging.evidence.kind` to distinguish evidence, illustration, opinion and dramatization. Evidence scenes list claim IDs in `claims` and can set `card: true` to show the first excerpt. A card displays up to the first 140 characters. The full excerpt, author, date, public URL and associated scenes are retained in first-use order in the compiler report and the rendered project's `bibliography.json`. Source IDs stay attached through narration edits and scene reordering. Turn off the card to use the manual composition.
+
+A citation records where a statement came from. A creator records their own review in `reviewedClaims`. With `strict: true`, missing references, unreviewed claims, conflicting claims or provider-generated excerpts prevent export. The example [courtyard ledger](../examples/series/storyboards/courtyard-ledger.json) contains synthetic survey data. Paste it into the Studio compiler, run `node --import tsx scripts/series-compile.ts examples/series/storyboards/courtyard-ledger.json`, or pass it as `storyboard` to the scoped `create_series_episode` tool.
+
+### Editorial treatments
+
+The [print-room storyboard](../examples/series/storyboards/print-room-notes.json) demonstrates paper collage, document markup, exact quote highlighting, chart annotation, split comparison and a cutout study. Add one of these recipes to a compose scene. Anchor the entrance with `in` and the emphasis with `emphasizeAt`. Set `reducedMotion: true` to hold the art still. Charts require one shared unit for their numeric values.
+
+Markup takes the exact supplied passage and a case-sensitive highlight. Strict evidence scenes also check that the passage occurs in the cited excerpt. Art scenes label the supplied still or bundled fallback as an illustration. To try a different image, place an original PNG at the example's `media/workshop.png` in a local episode or upload it using the Studio media slot. Crop and attribution follow the existing slot. Regenerate the [three-aspect frame sheet](assets/series-editorial-recipes.jpg) with `node --import tsx scripts/series-story-frames.ts examples/series/storyboards/print-room-notes.json editorial.jpg`.
+
+### Question-led essay
+
+Start **Question-led essay** in the Studio compiler and replace the question, observation and takeaway. The starter includes a mechanism and a counterpoint. Import the [courtyard seating](../examples/series/storyboards/essay-courtyard.json), [cache timing](../examples/series/storyboards/essay-cache.json) or [kettle timing](../examples/series/storyboards/essay-kettle.json) example through the same JSON or MCP workflow. The measurements and field notes in all three are synthetic.
+
+Set `pack.essayCut` to `chaptered` for the complete sequence and the timed `chapters.json` sidecar, or `short` to omit optional uncited illustration asides. The compiler explains each omission and preserves claim-bearing scenes, figures, units and source notes. Use `staging.locked: true` on a scene with a stable key to preserve manual edits when recompiling. Built-in artwork fills missing optional media slots. [Rendered courtyard essay in three aspects](assets/series-question-led-essay.jpg).
+
+### Worked maths
+
+Set `staging.math` on a narrated beat to build a checked [linear equation](../examples/series/storyboards/math-equation.json), [area decomposition](../examples/series/storyboards/math-area.json) or [sampled graph](../examples/series/storyboards/math-plot.json). The first spoken line asks the question. `hold` sets the response interval before the first worked step. Preview or export through the Series compiler or scoped MCP.
+
+The expression grammar accepts decimal numbers, `x`, parentheses, unary signs and `+ - * / ^`. Powers associate right to left, ahead of unary minus. Exponents must be integers from −8 to 8. Values must be finite and within ±1,000,000. A graph supplies two to eight increasing x positions, expected y values and both axis labels. A zero linear coefficient, a mismatched answer or an undefined operation yields an editing error. A freeform `note` appears as an unchecked creator annotation.
+
+### Algorithm, memory and cache traces
+
+Set `staging.trace` to run the bounded [binary search](../examples/series/storyboards/trace-search.json), replay [recorded assignments](../examples/series/storyboards/trace-memory.json) or simulate a [cache](../examples/series/storyboards/trace-cache.json). Binary search displays low, mid, high, the probed value and the terminal result. Variable events contain the one-based source line, variable and recorded value. Source listings are rendered as text. Cache events show the ordered least-recently-used state and the path followed by each request.
+
+The Studio preview offers **Previous step** and **Next step** on lesson boards. Both pause playback on the selected spoken line. A scoped MCP client can request preview frames at the same cue times. Set `style: "character"` for the [presenter version](../examples/series/storyboards/trace-cache-presenter.json) using the same event stream.
+
+### Language practice and knowledge checks
+
+Use a [vocabulary card](../examples/series/storyboards/practice-vocabulary.json), [two-speaker exchange](../examples/series/storyboards/practice-dialogue.json) or [concept quiz](../examples/series/storyboards/practice-concept.json). Supply an analogy, example, recall prompt, exact answer and explanation. Adjust `hold` and `repetitions` in the storyboard. Captions keep the supplied spelling, while `pronunciation` controls the local answer reading. An individual dialogue turn may use `say`.
+
+The bundled Series phonemizer speaks English. For non-English practice, supply your translation, an explicit English `pack.practiceFallback` voice and a pronunciation. Studio and MCP use the same compiler. The compiler checks the visible text against the bundled DM Sans and Devanagari glyphs and verifies the selected local voice. Export readiness also checks the installed model and voice files. There is no translation service in this workflow.
+
+### Offline vector geography
+
+Open `examples/series/storyboards/vector-atlas.json` in the compiler or submit
+the same JSON to scoped MCP. The `vector-map` recipe accepts longitude/latitude,
+a center, zoom 1–48, equirectangular or Mercator projection, and up to eight
+ordered stops. Select duplicate names using the numeric place IDs in the
+validation error. A point with a supplied label also works. Region highlights
+use the bundled three-character Natural Earth codes. Every stop appears in the
+key even when labels crowd together. Reduced motion shows the complete route.
+Existing `atlas` elements retain their original appearance.
+
+The pinned dataset contains 242 regions and 1,251 places. Atlas scenes load
+362,242 bytes of geometry. On a local x64 macOS run with Node 24.18.1, the median
+of 25 warm VM evaluations was 0.45 ms for the geometry and 13.60 ms to construct
+a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
+and voice synthesis. Attribution and rebuild instructions are in
+[Licensing](LICENSING.md#local-vector-atlas).
+
+### Dated documentary panels
+
+The `dated-history` recipe in `examples/series/storyboards/river-archive.json`
+takes a territory, journey or family sequence. Each cue specifies a year, a
+fraction of the scene from its entrance, a status and an original source/excerpt
+ID in the frozen evidence. Years increase along the timeline. Territory cues
+include an inclusive validity interval and a creator-supplied longitude/latitude
+outline. Mark a gap `unavailable` to show the missing outline explicitly.
+Family records name their parents by ID. Journeys show illustrative lines
+between dated stops. Exported `bibliography.json` includes the dated credits
+and uncertainty for every cue. This example uses a fictional archive.
+
+### History, biography and geography presets
+
+The gallery includes three stories for each documentary format. Open **Paper
+across the estuary** to follow a trade journey, **Ira and the inking wheel** for
+an invention, or **A town beyond the canal** for a city's growth. Each compact
+example in `examples/series/storyboards` includes the original fictional
+record, a labelled reconstruction, a dated object and a before-and-after view.
+Set `pack.documentaryStyle` to `vintage` or `editorial` to restyle the panels.
+The `object` media slot accepts a local still, its focal point and attribution.
+Without a still, it draws the bundled object. The project includes frozen source
+notes in `bibliography.json` and media attribution in `assets/media/credits.json`.

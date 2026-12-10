@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "title": "Follow two variables",
+  "format": "9:16",
+  "seed": "trace-memory",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Follow two variables",
+      "narration": "Watch the values after each line runs.",
+      "staging": {
+        "key": "trace-memory",
+        "trace": {
+          "kind": "memory",
+          "code": ["cups = 2", "total = cups + 1", "cups = 4"],
+          "events": [
+            {
+              "line": 1,
+              "variable": "cups",
+              "value": 2
+            },
+            {
+              "line": 2,
+              "variable": "total",
+              "value": 3
+            },
+            {
+              "line": 3,
+              "variable": "cups",
+              "value": 4
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

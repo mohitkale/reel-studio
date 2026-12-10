@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "title": "Why did the second request finish sooner?",
+  "format": "9:16",
+  "seed": "essay-cache",
+  "chapters": [
+    {
+      "title": "The question",
+      "startScene": 0
+    },
+    {
+      "title": "The explanation",
+      "startScene": 2
+    },
+    {
+      "title": "The counterpoint",
+      "startScene": 4
+    }
+  ],
+  "pack": {
+    "id": "question-led-essay",
+    "version": 1,
+    "essayCut": "short",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["observation"],
+      "sources": [
+        {
+          "id": "entry",
+          "title": "Bench timing sheet",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-09",
+          "excerpts": [
+            {
+              "id": "line",
+              "text": "The first lookup took 40 ms; the repeated lookup took 8 ms."
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "observation",
+          "text": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+          "references": [
+            {
+              "sourceId": "entry",
+              "excerptId": "line"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Why did the second request finish sooner?",
+      "narration": "Why did the second request finish sooner?",
+      "staging": {
+        "key": "question",
+        "essayBeat": "hook",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Why did the second request finish sooner?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What the record shows",
+      "narration": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+      "staging": {
+        "key": "observation",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "chart-annotation",
+              "headline": "What the record shows",
+              "source": "Bench timing sheet · synthetic",
+              "items": [
+                {
+                  "label": "First lookup",
+                  "value": 40,
+                  "unit": "ms"
+                },
+                {
+                  "label": "Repeat lookup",
+                  "value": 8,
+                  "unit": "ms"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "How it could work",
+      "narration": "The second request can reuse a value held close to the caller.",
+      "staging": {
+        "key": "mechanism",
+        "essayBeat": "mechanism",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "How it could work",
+              "source": "Original explanatory illustration",
+              "caption": "The second request can reuse a value held close to the caller."
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "diagram",
+          "fallback": "prop-clipboard",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Field sketch",
+      "narration": "A sketch of the test desk.",
+      "staging": {
+        "key": "field-sketch",
+        "essayBeat": "aside",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "paper-collage",
+              "headline": "Field sketch",
+              "source": "Studio illustration"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "sketch",
+          "fallback": "prop-clipboard",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What else could explain it?",
+      "narration": "The sample is consistent with reuse; it does not isolate every delay.",
+      "staging": {
+        "key": "counterpoint",
+        "essayBeat": "counterpoint",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What else could explain it?",
+              "source": "Competing explanations",
+              "items": [
+                {
+                  "label": "Cached value",
+                  "text": "Skip the repeated work."
+                },
+                {
+                  "label": "Fresh value",
+                  "text": "Read the source again."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The source entry",
+      "narration": "Read the original entry.",
+      "staging": {
+        "key": "reading",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quote-highlight",
+              "headline": "The source entry",
+              "source": "Bench timing sheet · synthetic",
+              "excerpt": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+              "highlight": "8 ms"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What to take away",
+      "narration": "Time both requests and keep the conditions with the measurement.",
+      "staging": {
+        "key": "takeaway",
+        "essayBeat": "payoff",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "What to take away",
+              "sub": "Time both requests and keep the conditions with the measurement."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

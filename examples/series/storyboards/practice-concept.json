@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "title": "Recall a denominator",
+  "format": "9:16",
+  "seed": "practice-concept",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Recall a denominator",
+      "narration": "Think of equally sized pieces.",
+      "staging": {
+        "key": "practice-concept",
+        "practice": {
+          "kind": "quiz",
+          "language": "en",
+          "analogy": "Imagine sharing a loaf in equal slices.",
+          "example": "In three quarters, the loaf has four equal parts.",
+          "prompt": "Which part of a fraction names the total equal parts?",
+          "answer": "The denominator.",
+          "explanation": "It is the number below the fraction bar.",
+          "hold": 2
+        }
+      }
+    }
+  ]
+}

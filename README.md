@@ -61,9 +61,13 @@ The episode is a single JSON file you can reuse for the next cut.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
+Start a historical, biographical or geographic story from one of the nine [documentary presets](docs/SERIES.md#history-biography-and-geography-presets). Each includes editable dates, source notes and a local artwork fallback.
+
 [Check offline render readiness](docs/GETTING_STARTED.md#check-offline-series-production) for a saved episode or JSON fixture.
 
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
+
+For sourced episodes, attach [frozen claims and source cards](docs/SERIES.md#frozen-claims-and-source-cards) to the storyboard and export an ordered bibliography.
 
 Build local Stickman and preschool stories with bundled cast or original SVG and PNG characters. Preview the [preschool packs and audience checks](docs/SERIES.md#preschool-stories-with-original-characters).
 

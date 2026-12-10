@@ -12,6 +12,7 @@ import { skitPlacement, type SeriesAspect } from "../aspect";
 import { expandRecipeColumn } from "./recipes-column";
 import {
   expandPackRecipe,
+  frameBox,
   isPackRecipe,
   type PackRecipe,
 } from "./recipes-packs";
@@ -1426,7 +1427,27 @@ export function expandSceneRecipes<C extends { elements?: unknown[] }>(
         )
       : [e],
   );
-  return { ...scene.compose, elements };
+  const b = frameBox(aspect);
+  return {
+    ...scene.compose,
+    elements: elements.map((e) => {
+      if (
+        !e ||
+        typeof e !== "object" ||
+        !("editorialInset" in e) ||
+        !e.editorialInset
+      )
+        return e;
+      return {
+        ...e,
+        layer: "screen",
+        x: Math.round(b.l + b.w * 0.18),
+        y: Math.round(b.t + b.h * 0.32),
+        w: Math.round(b.w * 0.64),
+        h: Math.round(b.h * 0.31),
+      };
+    }),
+  };
 }
 
 /**

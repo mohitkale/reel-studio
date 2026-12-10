@@ -1,3 +1,4 @@
+import { seriesBibliography } from "@/series/evidence";
 import { reviewChildEpisode } from "@/series/child-review";
 import { inspectCharacter } from "./series-character";
 import { z } from "zod";
@@ -56,13 +57,20 @@ export async function runSeriesCompile(input: CompileRequest) {
     .object({
       scenes: z.array(
         z.object({
-          staging: z.object({ locked: z.boolean().optional() }).optional(),
+          slug: z.string().optional(),
+          staging: z
+            .object({
+              key: z.string().optional(),
+              locked: z.boolean().optional(),
+            })
+            .optional(),
         }),
       ),
     })
     .parse(input.storyboard);
   sourceScenes.forEach((scene, i) => {
-    const key = episode.scenes[i]!.slug;
+    const key =
+      scene.staging?.key ?? scene.slug ?? "s" + String(i + 1).padStart(2, "0");
     if (scene.staging?.locked === true) lockSet.add(key);
     if (scene.staging?.locked === false) lockSet.delete(key);
   });
@@ -115,6 +123,7 @@ export async function runSeriesCompile(input: CompileRequest) {
       : [{ scene: s.slug, before, after }];
   });
   const report = {
+    sources: episode.evidence ? seriesBibliography(episode) : undefined,
     childReview:
       episode.audience === "preschool"
         ? reviewChildEpisode(episode)

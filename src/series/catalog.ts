@@ -1,3 +1,5 @@
+import { documentaryPacks } from "./documentary-packs";
+import { essayPack } from "./essay";
 import { learningPacks } from "./learning";
 /**
  * The series format catalog: the kinds of video the series engine makes, each
@@ -137,6 +139,8 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     examples: [
       { id: "recipes-demo", thumb: { scene: "s03" } },
       { id: "transitions-demo", thumb: { scene: "s06" } },
+      { id: "print-room-notes", thumb: { scene: "s02", at: 1.6 } },
+      { id: "math-plot", thumb: { scene: "s01", at: 9 } },
     ],
     prompt: "series-recipes",
     fields: [title, topic, minutes(2)],
@@ -315,7 +319,11 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     family: "explainer",
     aspects: ["16:9", "9:16", "1:1"],
     minutes: 2,
-    examples: [{ id: "docu-demo", thumb: { scene: "s02", at: 3 } }],
+    examples: [
+      { id: "docu-demo", thumb: { scene: "s02", at: 3 } },
+      { id: "vector-atlas", thumb: { scene: "s01", at: 2 } },
+      { id: "river-archive", thumb: { scene: "s01", at: 2 } },
+    ],
     prompt: "series-documentary",
     fields: [title, topic, minutes(2)],
     uses: [
@@ -422,6 +430,8 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   ...performancePacks,
   ...learningPacks,
+  essayPack,
+  ...documentaryPacks,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

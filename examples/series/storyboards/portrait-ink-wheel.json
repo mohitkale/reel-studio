@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "Ira and the inking wheel",
+  "format": "9:16",
+  "seed": "portrait-ink-wheel",
+  "pack": {
+    "id": "biography-portrait",
+    "version": 1,
+    "documentaryStyle": "vintage",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["change"],
+      "sources": [
+        {
+          "id": "portrait-ink-wheel-record",
+          "title": "Ira and the inking wheel · fictional register",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-03",
+          "excerpts": [
+            {
+              "id": "entry",
+              "text": "1872 Ira rolled each sheet by hand. 1878 A small wheel fed ink evenly across the plate. The ticket records a trial run of the new wheel.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "change",
+          "text": "A small wheel fed ink evenly across the plate.",
+          "references": [
+            {
+              "sourceId": "portrait-ink-wheel-record",
+              "excerptId": "entry"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Ira and the inking wheel",
+      "narration": "Ira sketches a roller. Ira tests the press.",
+      "staging": {
+        "key": "chronology",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "Ira and the inking wheel",
+                "frames": [
+                  {
+                    "year": 1872,
+                    "at": 0,
+                    "label": "Ira sketches a roller",
+                    "status": "reconstruction",
+                    "sourceId": "portrait-ink-wheel-record",
+                    "excerptId": "entry",
+                    "point": [6.2, 47.1]
+                  },
+                  {
+                    "year": 1878,
+                    "at": 0.48,
+                    "label": "Ira tests the press",
+                    "status": "reconstruction",
+                    "sourceId": "portrait-ink-wheel-record",
+                    "excerptId": "entry",
+                    "point": [6.6, 47.3]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "1878 · Workshop ticket",
+      "narration": "The ticket records a trial run of the new wheel.",
+      "staging": {
+        "key": "object",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "1878 · Workshop ticket",
+              "caption": "Reconstruction · Workshop ticket",
+              "source": "Studio workshop · synthetic object study"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "object",
+          "fallback": "prop-ticket",
+          "file": "media/object-study.png",
+          "fit": "cover",
+          "focus": [0.4, 0.55],
+          "credit": "Studio workshop · original still"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What changed?",
+      "narration": "A small wheel fed ink evenly across the plate.",
+      "staging": {
+        "key": "consequence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What changed?",
+              "source": "Fictional register · Ira and the inking wheel",
+              "items": [
+                {
+                  "label": "1872",
+                  "text": "Ira rolled each sheet by hand."
+                },
+                {
+                  "label": "1878",
+                  "text": "A small wheel fed ink evenly across the plate."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

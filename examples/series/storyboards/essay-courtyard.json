@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "title": "Can shade change where people sit?",
+  "format": "9:16",
+  "seed": "essay-courtyard",
+  "chapters": [
+    {
+      "title": "The question",
+      "startScene": 0
+    },
+    {
+      "title": "The explanation",
+      "startScene": 2
+    },
+    {
+      "title": "The counterpoint",
+      "startScene": 4
+    }
+  ],
+  "pack": {
+    "id": "question-led-essay",
+    "version": 1,
+    "essayCut": "short",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["observation"],
+      "sources": [
+        {
+          "id": "entry",
+          "title": "Courtyard head count",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-09",
+          "excerpts": [
+            {
+              "id": "line",
+              "text": "We counted 12 occupied shaded seats and 4 occupied sunny seats."
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "observation",
+          "text": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+          "references": [
+            {
+              "sourceId": "entry",
+              "excerptId": "line"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Can shade change where people sit?",
+      "narration": "Can shade change where people sit?",
+      "staging": {
+        "key": "question",
+        "essayBeat": "hook",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Can shade change where people sit?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What the record shows",
+      "narration": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+      "staging": {
+        "key": "observation",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "chart-annotation",
+              "headline": "What the record shows",
+              "source": "Courtyard head count · synthetic",
+              "items": [
+                {
+                  "label": "Shaded",
+                  "value": 12,
+                  "unit": "seats"
+                },
+                {
+                  "label": "Sunny",
+                  "value": 4,
+                  "unit": "seats"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "How it could work",
+      "narration": "Warm paving releases heat. A canopy interrupts direct sun.",
+      "staging": {
+        "key": "mechanism",
+        "essayBeat": "mechanism",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "How it could work",
+              "source": "Original explanatory illustration",
+              "caption": "Warm paving releases heat. A canopy interrupts direct sun."
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "diagram",
+          "fallback": "prop-globe",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Field sketch",
+      "narration": "A shaded bench in the square.",
+      "staging": {
+        "key": "field-sketch",
+        "essayBeat": "aside",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "paper-collage",
+              "headline": "Field sketch",
+              "source": "Studio illustration"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "sketch",
+          "fallback": "prop-globe",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What else could explain it?",
+      "narration": "Shade can change comfort; it cannot explain every seat choice.",
+      "staging": {
+        "key": "counterpoint",
+        "essayBeat": "counterpoint",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What else could explain it?",
+              "source": "Competing explanations",
+              "items": [
+                {
+                  "label": "A cooler seat",
+                  "text": "Seats may differ in comfort."
+                },
+                {
+                  "label": "A nearer seat",
+                  "text": "Distance also matters."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The source entry",
+      "narration": "Read the original entry.",
+      "staging": {
+        "key": "reading",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quote-highlight",
+              "headline": "The source entry",
+              "source": "Courtyard head count · synthetic",
+              "excerpt": "We counted 12 occupied shaded seats and 4 occupied sunny seats.",
+              "highlight": "4 occupied sunny seats"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What to take away",
+      "narration": "Count seats and record the shade before interpreting the pattern.",
+      "staging": {
+        "key": "takeaway",
+        "essayBeat": "payoff",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "What to take away",
+              "sub": "Count seats and record the shade before interpreting the pattern."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

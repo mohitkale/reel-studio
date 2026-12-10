@@ -1,3 +1,9 @@
+import { documentaryLook, documentaryPacks } from "./documentary-packs";
+import { practiceVoice, practiceLesson } from "./practice";
+import { teachingTrace } from "./teaching-trace";
+import { workedMath, type LessonBoard } from "./worked-math";
+import { essayPack, essaySelection } from "./essay";
+import { seriesBibliography } from "./evidence";
 import { animalCast, bundledAnimals, learningAnswer } from "./learning";
 import { rigProblem, rigCapabilities } from "./rig";
 import { z } from "zod";
@@ -112,13 +118,17 @@ export function compileSeries(input: unknown): CompiledSeries {
     typeof input === "object" &&
     "kind" in input &&
     input.kind === "series-episode"
-  )
+  ) {
+    const episode = validated(episodeSchema, input);
     return {
-      episode: validated(episodeSchema, input),
+      episode,
       seed: null,
       defaults: [],
-      warnings: [],
+      warnings: seriesBibliography(episode).issues.map(
+        (i) => i.path + " " + i.message,
+      ),
     };
+  }
   const board = validated(videoStoryboardSchema, input);
   const pack = board.pack;
   if (!pack) fail("/pack", "Choose a versioned Series pack.");
@@ -135,6 +145,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/pack/version", "Unsupported pack version.");
   if (board.scenes.length > 90)
     fail("/scenes", "A Series episode supports up to 90 scenes.");
+  let essay: ReturnType<typeof essaySelection> | undefined;
+  if (pack.id === essayPack.id) {
+    try {
+      essay = essaySelection(board);
+    } catch (e) {
+      fail("/scenes", (e as Error).message);
+    }
+  } else if (pack.essayCut || board.scenes.some((s) => s.staging?.essayBeat))
+    fail("/pack/id", "Choose the question-led essay format.");
   const silent =
     Boolean(definition.performance) &&
     (board.voice?.enabled === false ||
@@ -142,7 +161,12 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (board.voice?.enabled === false && !silent)
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
-  if (!dialogue && pack.cast)
+  const hosted = board.scenes.some(
+    (s) =>
+      s.staging?.trace?.style === "character" ||
+      s.staging?.practice?.kind === "conversation",
+  );
+  if (!dialogue && !hosted && pack.cast)
     fail("/pack/cast", "Choose a dialogue pack to use a cast.");
   const seed = board.seed ?? board.title;
   const defaults: string[] = [];
@@ -160,22 +184,41 @@ export function compileSeries(input: unknown): CompiledSeries {
     : pack.characters;
   if (child && !board.scenes.some((s) => s.staging?.activity?.kind === child))
     fail("/scenes", "Include a " + child + " activity.");
-  const cast = dialogue
-    ? (
-        pack.cast ??
-        (child ? animalCast : undefined) ?? [
-          { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
-          { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
-        ]
-      ).map((c) => ({
-        id: c.id,
-        name: c.name,
-        color: c.color,
-        appearance: c.appearance,
-        rig: c.rig,
-        voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
-      }))
-    : undefined;
+  const exercises = board.scenes.flatMap((s) =>
+    s.staging?.practice ? [s.staging.practice] : [],
+  );
+  function localVoice(id: string) {
+    let voiceId = id;
+    for (const ex of exercises) {
+      try {
+        voiceId = practiceVoice(ex.language, voiceId, pack!.practiceFallback);
+      } catch (e) {
+        fail("/pack/practiceFallback", (e as Error).message);
+      }
+    }
+    return {
+      voiceId,
+      speed: board.voice?.speed ?? 1,
+      ...(exercises.length ? { language: "en" as const } : {}),
+    };
+  }
+  const cast =
+    dialogue || hosted
+      ? (
+          pack.cast ??
+          (child ? animalCast : undefined) ?? [
+            { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
+            { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
+          ]
+        ).map((c) => ({
+          id: c.id,
+          name: c.name,
+          color: c.color,
+          appearance: c.appearance,
+          rig: c.rig,
+          voice: localVoice(c.voiceId),
+        }))
+      : undefined;
   if (dialogue && !pack.cast)
     defaults.push(
       child ? "Bundled cast: Moss and Pip." : "Bundled cast: Ana and Bob.",
@@ -202,11 +245,14 @@ export function compileSeries(input: unknown): CompiledSeries {
         fail("/pack/cast/" + i + "/rig/" + prop, msg!);
       }
     }
+  const documentary = documentaryPacks.some((p) => p.id === pack.id);
+  if (pack.documentaryStyle && !documentary)
+    fail("/pack/documentaryStyle", "Choose a documentary pack for this style.");
   const initial = opening;
   let ongoing = initial;
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
-  const scenes = board.scenes.map((scene, i) => {
+  const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
     const id = "s" + String(i + 1).padStart(2, "0");
@@ -222,16 +268,73 @@ export function compileSeries(input: unknown): CompiledSeries {
         definition.look.accent ??
         "#ffffff",
     };
-    const lines: Array<{ text: string; who?: string }> = [
+    const host =
+      staging?.trace?.style === "character" ||
+      staging?.practice?.kind === "conversation";
+    const lines: Array<{ text: string; who?: string; say?: string }> = [
       {
         text: scene.narration,
-        who: staging?.speaker ?? (child ? cast?.[0]?.id : undefined),
+        who: staging?.speaker ?? (child || host ? cast?.[0]?.id : undefined),
       },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,
         text: l.text,
       })),
     ];
+    let lesson: LessonBoard | undefined;
+    let holdLine = 0;
+    if (
+      [staging?.math, staging?.trace, staging?.practice].filter(Boolean)
+        .length > 1
+    )
+      fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.practice) {
+      if (
+        staging.compose ||
+        staging.additionalLines?.length ||
+        staging.activity ||
+        silent
+      )
+        fail(
+          at + "/staging/practice",
+          "Choose a narrated lesson and let the exercise supply its turns.",
+        );
+      try {
+        const built = practiceLesson(staging.practice, lines[0]?.who);
+        lesson = built.lesson;
+        holdLine = built.holdLine;
+        lines.push(...built.lines);
+      } catch (e) {
+        fail(at + "/staging/practice", (e as Error).message);
+      }
+    }
+    if (staging?.math || staging?.trace) {
+      if (
+        staging.compose ||
+        staging.additionalLines?.length ||
+        staging.activity
+      )
+        fail(
+          at + (staging.trace ? "/staging/trace" : "/staging/math"),
+          "Use the lesson to supply the composition and answer lines.",
+        );
+      try {
+        lesson = staging.trace
+          ? teachingTrace(staging.trace)
+          : workedMath(staging.math!);
+      } catch (e) {
+        fail(
+          at + (staging.trace ? "/staging/trace" : "/staging/math"),
+          (e as Error).message,
+        );
+      }
+      lines.push(
+        ...lesson.steps.map((s) => ({
+          text: s.title + ". " + s.text,
+          who: lines[0]?.who,
+        })),
+      );
+    }
     const activity = staging?.activity;
     let answer = "";
     if (activity) {
@@ -258,7 +361,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     }
     for (const [n, line] of lines.entries()) {
       if (
-        dialogue
+        dialogue || host
           ? !cast?.some((c) => c.id === line.who)
           : line.who !== undefined
       )
@@ -307,70 +410,101 @@ export function compileSeries(input: unknown): CompiledSeries {
       performance.hold =
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
     const elements = () =>
-      performance
+      lesson
         ? [
-            performance.skit,
-            ...(activity
+            ...(host
               ? [
                   {
-                    type: "learning",
-                    x: 240,
-                    y: 120,
-                    w: 1440,
-                    layer: "screen",
-                    activity,
-                    answer,
-                    revealAt: { line: 1 },
+                    type: "skit",
+                    scale: 0.78,
+                    cast:
+                      staging?.practice?.kind === "conversation"
+                        ? [
+                            ...new Set(
+                              staging.practice.turns.map((t) => t.speaker),
+                            ),
+                          ].map((id, i) => ({
+                            id,
+                            at: 1260 + i * 250,
+                            pose: "stand",
+                          }))
+                        : [{ id: lines[0]!.who, at: 1380, pose: "point" }],
                   },
                 ]
               : []),
-            ...(silent
-              ? [
-                  {
-                    type: "title",
-                    text: scene.headline,
-                    size: 58,
-                    anchor: "center",
-                    x: 960,
-                    y: 150,
-                    w: 1400,
-                  },
-                ]
-              : []),
+            {
+              type: "recipe",
+              recipe: "worked-board",
+              lesson,
+              hosted: host || undefined,
+            },
           ]
-        : dialogue
+        : performance
           ? [
-              {
-                type: "skit",
-                cast: cast!.map((c, j) => ({
-                  id: c.id,
-                  at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
-                })),
-              },
-              {
-                type: "title",
-                text: scene.headline,
-                x: 960,
-                y: 120,
-                w: 1500,
-                anchor: "center",
-                size: 72,
-                color: look.accent,
-              },
+              performance.skit,
+              ...(activity
+                ? [
+                    {
+                      type: "learning",
+                      x: 240,
+                      y: 120,
+                      w: 1440,
+                      layer: "screen",
+                      activity,
+                      answer,
+                      revealAt: { line: 1 },
+                    },
+                  ]
+                : []),
+              ...(silent
+                ? [
+                    {
+                      type: "title",
+                      text: scene.headline,
+                      size: 58,
+                      anchor: "center",
+                      x: 960,
+                      y: 150,
+                      w: 1400,
+                    },
+                  ]
+                : []),
             ]
-          : [
-              {
-                type: "recipe",
-                ...factualScene(scene, at),
-                accent: look.accent,
-                layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
-              },
-            ];
+          : dialogue
+            ? [
+                {
+                  type: "skit",
+                  cast: cast!.map((c, j) => ({
+                    id: c.id,
+                    at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
+                  })),
+                },
+                {
+                  type: "title",
+                  text: scene.headline,
+                  x: 960,
+                  y: 120,
+                  w: 1500,
+                  anchor: "center",
+                  size: 72,
+                  color: look.accent,
+                },
+              ]
+            : [
+                {
+                  type: "recipe",
+                  ...factualScene(scene, at),
+                  accent: look.accent,
+                  layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
+                },
+              ];
     const compose = validated(
       composeSchema,
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
+    if (documentary && pack.documentaryStyle)
+      documentaryLook(compose, pack.documentaryStyle);
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");
       if (!skit) fail(at + "/staging/rigActions", "Choose a skit scene.");
@@ -467,13 +601,26 @@ export function compileSeries(input: unknown): CompiledSeries {
     return {
       id,
       slug,
+      chapter: essay?.chapterAt.get(i),
       direction,
+      evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
-      dialogueHolds: performance?.hold
-        ? [{ line: 0, seconds: performance.hold }]
-        : undefined,
+      dialogueHolds: lesson
+        ? [
+            {
+              line: holdLine,
+              seconds:
+                staging?.practice?.hold ??
+                staging?.trace?.hold ??
+                staging?.math?.hold ??
+                2,
+            },
+          ]
+        : performance?.hold
+          ? [{ line: 0, seconds: performance.hold }]
+          : undefined,
       format: "compose",
       lines: silent ? [] : lines,
       compose,
@@ -484,27 +631,29 @@ export function compileSeries(input: unknown): CompiledSeries {
           : scene.durationHint,
     };
   });
+  const scenes = essay
+    ? allScenes.filter((_, i) => !essay.omitted.has(i))
+    : allScenes;
+  if (essay) defaults.push(...essay.omitted.values());
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
     audience: child ? "preschool" : undefined,
+    evidence: pack.evidence,
     artwork: pack.artwork,
     characters,
-    series: dialogue ? "stickman" : "glimpse",
+    series: dialogue || hosted ? "stickman" : "glimpse",
     episode: {
       mark: board.title,
       aspect: board.format,
       noCaps: board.captions === "off" ? scenes.map((s) => s.id) : [],
-      ...(dialogue
+      ...(dialogue || hosted
         ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
         : {}),
     },
     scenes,
     cast,
-    voice: {
-      voiceId: board.voice?.voiceId ?? "af_heart",
-      speed: board.voice?.speed ?? 1,
-    },
+    voice: localVoice(board.voice?.voiceId ?? "af_heart"),
     language: board.language,
     score: {
       musicVolume: board.music === "none" ? 0 : 0.42,
@@ -519,5 +668,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       fail("/scenes/" + i + "/staging/direction", (e as Error).message);
     }
   }
-  return { episode, seed, defaults, warnings: [] };
+  return {
+    episode,
+    seed,
+    defaults,
+    warnings: seriesBibliography(episode).issues.map(
+      (i) => i.path + " " + i.message,
+    ),
+  };
 }

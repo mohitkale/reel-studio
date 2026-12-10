@@ -192,6 +192,249 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "practiceFallback": {
+              "description": "Explicit English local voice for unsupported practice languages or voices.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "documentaryStyle": {
+              "description": "Visual treatment for a history, biography or geography documentary.",
+              "type": "string",
+              "enum": [
+                "vintage",
+                "editorial"
+              ]
+            },
+            "essayCut": {
+              "description": "Keep all chapters or omit optional uncited illustration beats.",
+              "type": "string",
+              "enum": [
+                "short",
+                "chaptered"
+              ]
+            },
+            "evidence": {
+              "description": "Supplied local evidence with ordered source excerpts.",
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1,
+                  "description": "Frozen source format version."
+                },
+                "strict": {
+                  "description": "Require a resolved, creator-reviewed source for each evidence beat.",
+                  "type": "boolean"
+                },
+                "reviewedClaims": {
+                  "default": [],
+                  "description": "Claim IDs explicitly checked by the creator.",
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                    "description": "Stable public evidence identifier."
+                  }
+                },
+                "sources": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "description": "Public source title."
+                      },
+                      "author": {
+                        "description": "Public author credit.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "publishedAt": {
+                        "description": "Publication date when available.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "url": {
+                        "description": "Optional public source URL.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "excerpts": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8000,
+                              "description": "Supplied statement in its original wording."
+                            },
+                            "kind": {
+                              "default": "source_text",
+                              "description": "Verbatim source text or generated provider segment.",
+                              "type": "string",
+                              "enum": [
+                                "source_text",
+                                "provider_segment"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "text"
+                          ]
+                        },
+                        "description": "Frozen excerpts in this source."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "excerpts"
+                    ]
+                  },
+                  "description": "Supplied sources."
+                },
+                "claims": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8000,
+                        "description": "Supplied statement in its original wording."
+                      },
+                      "references": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "sourceId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            },
+                            "excerptId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            }
+                          },
+                          "required": [
+                            "sourceId",
+                            "excerptId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Source and excerpt IDs supporting the statement."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "text",
+                      "references"
+                    ]
+                  },
+                  "description": "Claims available to scenes."
+                },
+                "conflicts": {
+                  "default": [],
+                  "description": "Unresolved conflicts recorded by the creator.",
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8000,
+                        "description": "Reason these claims disagree."
+                      },
+                      "claimIds": {
+                        "minItems": 2,
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                          "description": "Stable public evidence identifier."
+                        },
+                        "description": "IDs of conflicting claims."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "description",
+                      "claimIds"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "sources",
+                "claims"
+              ]
+            },
             "childPacing": {
               "description": "Pacing for preschool activities.",
               "type": "object",
@@ -894,6 +1137,716 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "practice": {
+                    "description": "Local recall practice with supplied words and translations.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "vocabulary",
+                            "description": "Recall a translated word."
+                          },
+                          "word": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Word to study."
+                          },
+                          "translation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Creator-supplied translation."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "word",
+                          "translation"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "conversation",
+                            "description": "Two speakers rehearse a short exchange."
+                          },
+                          "turns": {
+                            "minItems": 2,
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "speaker": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                  "description": "Existing cast speaker."
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "Supplied words for this turn."
+                                },
+                                "say": {
+                                  "description": "Optional local reading of this line.",
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140
+                                }
+                              },
+                              "required": [
+                                "speaker",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Two-speaker conversation in order."
+                          },
+                          "reply": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Expected reply to the final prompt."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "turns",
+                          "reply"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "language": {
+                            "type": "string",
+                            "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$",
+                            "description": "Language code of the supplied practice material."
+                          },
+                          "analogy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "An analogy for the opening."
+                          },
+                          "example": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "A supplied example before the recall prompt."
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Question shown during the response hold."
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Feedback after the reveal."
+                          },
+                          "repetitions": {
+                            "description": "Number of answer repetitions.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "description": "Response time after the recall prompt.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "pronunciation": {
+                            "description": "Spoken reading of the answer; captions preserve its supplied spelling.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "quiz",
+                            "description": "Recall a concept and hear the explanation."
+                          },
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Supplied answer."
+                          }
+                        },
+                        "required": [
+                          "language",
+                          "analogy",
+                          "example",
+                          "prompt",
+                          "explanation",
+                          "kind",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "trace": {
+                    "description": "Data-only algorithm, memory or request trace.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "binary",
+                            "description": "Binary search over an ordered list."
+                          },
+                          "values": {
+                            "maxItems": 16,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "description": "Sorted integers, including an empty list."
+                          },
+                          "target": {
+                            "type": "integer",
+                            "minimum": -100000,
+                            "maximum": 100000,
+                            "description": "Value to locate."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "values",
+                          "target"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "memory",
+                            "description": "Supplied variable assignments synchronized to an inert listing."
+                          },
+                          "code": {
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "description": "Source lines for display only."
+                          },
+                          "events": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "line": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 24,
+                                  "description": "One-based source line."
+                                },
+                                "variable": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                  "description": "Short unique node or named variable."
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -100000,
+                                      "maximum": 100000
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 24
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ],
+                                  "description": "Value after the supplied assignment."
+                                }
+                              },
+                              "required": [
+                                "line",
+                                "variable",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Recorded assignment events in playback order."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "code",
+                          "events"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "cache",
+                            "description": "Simulate requests to a bounded least-recently-used cache."
+                          },
+                          "nodes": {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "description": "Unique client, cache and origin node IDs in order."
+                          },
+                          "capacity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 6,
+                            "description": "Maximum number of cached keys."
+                          },
+                          "requests": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                              "description": "Short unique node or named variable."
+                            },
+                            "description": "Requested keys in order."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "nodes",
+                          "capacity",
+                          "requests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "math": {
+                    "description": "A locally checked worked example.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "linear",
+                            "description": "Solve a linear equation."
+                          },
+                          "a": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Nonzero coefficient of x."
+                          },
+                          "b": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Term added to the left side."
+                          },
+                          "rhs": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Value on the right side."
+                          },
+                          "answer": {
+                            "type": "number",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Expected value of x."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "a",
+                          "b",
+                          "rhs",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "area",
+                            "description": "Add the areas of adjacent rectangles."
+                          },
+                          "widths": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 10000
+                            },
+                            "description": "Widths of the adjacent rectangles."
+                          },
+                          "height": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 10000,
+                            "description": "Shared height."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 16,
+                            "description": "Unit displayed with the result."
+                          },
+                          "answer": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 100000000,
+                            "description": "Expected total area in square units."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "widths",
+                          "height",
+                          "unit",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "plot",
+                            "description": "Plot ordered samples from a safe expression in x."
+                          },
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Numbers, x, parentheses and basic arithmetic."
+                          },
+                          "x": {
+                            "minItems": 2,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -10000,
+                              "maximum": 10000
+                            },
+                            "description": "Increasing sample positions."
+                          },
+                          "y": {
+                            "minItems": 2,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -1000000,
+                              "maximum": 1000000
+                            },
+                            "description": "Expected result at each position."
+                          },
+                          "xLabel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20,
+                            "description": "Horizontal axis and unit."
+                          },
+                          "yLabel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20,
+                            "description": "Vertical axis and unit."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "expression",
+                          "x",
+                          "y",
+                          "xLabel",
+                          "yLabel"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "essayBeat": {
+                    "description": "Role of this scene in a question-led essay.",
+                    "type": "string",
+                    "enum": [
+                      "hook",
+                      "evidence",
+                      "mechanism",
+                      "counterpoint",
+                      "aside",
+                      "payoff"
+                    ]
+                  },
+                  "evidence": {
+                    "description": "Frozen scene claim references and treatment.",
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "evidence",
+                          "illustration",
+                          "opinion",
+                          "dramatization"
+                        ],
+                        "description": "How viewers should interpret this scene."
+                      },
+                      "claims": {
+                        "default": [],
+                        "description": "Stable IDs in the episode's frozen evidence.",
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                          "description": "Stable public evidence identifier."
+                        }
+                      },
+                      "card": {
+                        "description": "Show the first referenced source excerpt as this scene's visual.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
                   },
                   "activity": {
                     "description": "Local count, shape or branching story activity.",

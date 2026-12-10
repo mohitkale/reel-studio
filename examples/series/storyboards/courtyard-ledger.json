@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "The courtyard ledger",
+  "format": "9:16",
+  "seed": 325,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["bench-count"],
+      "sources": [
+        {
+          "id": "ledger",
+          "title": "Courtyard survey · synthetic",
+          "author": "Studio field team",
+          "publishedAt": "2026-01-09",
+          "excerpts": [
+            {
+              "id": "north",
+              "text": "The north courtyard contains 12 benches.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "bench-count",
+          "text": "The north courtyard contains 12 benches.",
+          "references": [{ "sourceId": "ledger", "excerptId": "north" }]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Seats in the shade",
+      "narration": "Imagine crossing a shaded courtyard.",
+      "staging": { "key": "opening", "evidence": { "kind": "illustration" } }
+    },
+    {
+      "type": "statement",
+      "headline": "The field note",
+      "narration": "The survey records twelve benches in the north courtyard.",
+      "staging": {
+        "key": "note",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["bench-count"],
+          "card": true
+        }
+      }
+    }
+  ]
+}

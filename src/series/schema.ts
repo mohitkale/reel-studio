@@ -1,3 +1,4 @@
+import { practiceGlyphs, practiceVoice } from "./practice";
 import { rigSchema } from "./rig";
 import { characterBundleSchema } from "./character";
 import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
@@ -8,6 +9,11 @@ import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import {
+  seriesEvidenceSchema,
+  sceneEvidenceSchema,
+  seriesBibliography,
+} from "./evidence";
 import { artPackSchema } from "./art-pack";
 import { slotSchema } from "@/series/media-slot";
 
@@ -110,12 +116,14 @@ export const sfxCueSchema = z.union([
 export const sceneSchema = z
   .object({
     id: sceneId,
+    chapter: z.string().min(1).max(60).optional(),
     slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
     format: formatSchema,
     /** custom: the scene composition, relative to the episode file. */
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    evidence: sceneEvidenceSchema.optional(),
     continuity: continuitySnapshotSchema.optional(),
     dialogueHolds: z
       .array(
@@ -356,10 +364,68 @@ export const episodeSchema = z
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
     audience: z.literal("preschool").optional(),
     characters: z.array(characterBundleSchema).max(6).optional(),
+    evidence: seriesEvidenceSchema.optional(),
     artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    if (
+      ep.evidence?.strict ||
+      ep.scenes.some((s) => s.compose?.elements.some((e) => "history" in e))
+    )
+      for (const issue of seriesBibliography(ep).issues.filter(
+        (i) => ep.evidence?.strict || i.required,
+      ))
+        ctx.addIssue({
+          code: "custom",
+          path: issue.path.slice(1).split("/"),
+          message: issue.message,
+        });
+    for (const [i, scene] of ep.scenes.entries()) {
+      const board = scene.compose?.elements.find(
+        (e) =>
+          (e.type === "lesson-board" ||
+            (e.type === "recipe" && e.recipe === "worked-board")) &&
+          e.lesson.practiceLanguage,
+      );
+      if (
+        !board ||
+        !(
+          board.type === "lesson-board" ||
+          (board.type === "recipe" && board.recipe === "worked-board")
+        )
+      )
+        continue;
+      const glyphs = practiceGlyphs(
+        [
+          board.lesson.question,
+          ...board.lesson.steps.map((s) => s.text),
+          ...scene.lines.map((l) => l.text),
+        ].join(" "),
+      );
+      if (glyphs.length)
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i, "lines"],
+          message:
+            "Unsupported glyphs in the bundled lesson fonts: " +
+            glyphs.join(" "),
+        });
+      for (const [j, l] of scene.lines.entries()) {
+        const voice = ep.cast?.find((c) => c.id === l.who)?.voice ?? ep.voice;
+        try {
+          if (voice.provider && voice.provider !== "kokoro")
+            throw new Error("Choose a local Kokoro practice voice.");
+          practiceVoice("en", voice.voiceId);
+        } catch (e) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "lines", j],
+            message: (e as Error).message,
+          });
+        }
+      }
+    }
     const ids = new Set(ep.scenes.map((s) => s.id));
     if (ids.size !== ep.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene ids must be unique" });

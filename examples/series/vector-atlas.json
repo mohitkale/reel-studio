@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Field trip atlas",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "16:9"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "pacific",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "title": "Crossing the date line",
+              "projection": "equirectangular",
+              "center": [-178, -16],
+              "zoom": 17,
+              "regions": ["FJI", "WSM"],
+              "stops": [
+                {
+                  "place": "Suva"
+                },
+                {
+                  "place": "Apia"
+                }
+              ],
+              "reducedMotion": false
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Follow the stops marked on this field trip map."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "island",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "title": "A small island in context",
+              "projection": "mercator",
+              "center": [14.48, 35.89],
+              "zoom": 48,
+              "regions": ["MLT"],
+              "stops": [
+                {
+                  "place": "Valletta"
+                },
+                {
+                  "point": [14.403, 35.881],
+                  "label": "Field stop"
+                }
+              ],
+              "reducedMotion": true
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Follow the stops marked on this field trip map."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "cities",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "title": "Two cities named Vancouver",
+              "projection": "mercator",
+              "center": [-122.9, 47.5],
+              "zoom": 18,
+              "regions": ["CAN", "USA"],
+              "stops": [
+                {
+                  "place": "1159151555",
+                  "label": "Vancouver, Canada"
+                },
+                {
+                  "place": "1159149217",
+                  "label": "Vancouver, USA"
+                }
+              ],
+              "reducedMotion": false
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Follow the stops marked on this field trip map."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

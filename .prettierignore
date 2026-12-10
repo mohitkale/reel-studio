@@ -21,3 +21,7 @@ src/series/glimpse/kit/tools/
 # Compose element parts: fragments of one function (two-space indent inside it).
 # Their assembled source is prettier-checked by src/series/compose/elements-source.test.ts.
 src/series/compose/elements/*.js
+
+# Pinned, generated Natural Earth dataset (scripts/build-series-atlas.py).
+src/series/compose/atlas-geometry.js
+src/series/atlas-places.json

@@ -1,3 +1,4 @@
+import { seriesBibliography } from "./evidence";
 import { displayCast } from "./rig-runtime";
 /**
  * Write a renderable HyperFrames project for a series episode: index.html with
@@ -42,6 +43,11 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  * load it. An episode loads a pack file only when it uses one of them.
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
+  "atlas-geometry.js": { elements: ["geo-map"] },
+  "history.js": { elements: ["historical-panel"] },
+  "geo-map.js": { elements: ["geo-map"] },
+  "lesson-board.js": { elements: ["lesson-board"] },
+  "editorial.js": { elements: ["editorial"] },
   "learning.js": { elements: ["learning"] },
   "chat.js": { elements: ["messenger"] },
   "story.js": { elements: ["post"], sets: ["satisfying"] },
@@ -577,6 +583,21 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       JSON.stringify(slots.credits, null, 2),
     );
   }
+  if (episode.evidence)
+    writeFileSync(
+      path.join(dir, "bibliography.json"),
+      JSON.stringify(seriesBibliography(episode), null, 2),
+    );
+  const chapters = episode.scenes.flatMap((s, i) =>
+    s.chapter
+      ? [{ title: s.chapter, scene: s.slug, start: timeline.scenes[i]!.start }]
+      : [],
+  );
+  if (chapters.length)
+    writeFileSync(
+      path.join(dir, "chapters.json"),
+      JSON.stringify(chapters, null, 2),
+    );
   const shots = shotTimeline(episode, timeline);
   if (shots.length)
     writeFileSync(path.join(dir, "shots.json"), JSON.stringify(shots, null, 2));

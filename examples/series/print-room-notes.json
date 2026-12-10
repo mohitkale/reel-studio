@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Notes from the print room",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "sheet-count"
+    ],
+    "sources": [
+      {
+        "id": "ledger",
+        "title": "Print room ledger",
+        "author": "Studio workshop",
+        "publishedAt": "2026-01-09",
+        "excerpts": [
+          {
+            "id": "north",
+            "text": "The tray held 12 blue sheets and 8 cream sheets.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "sheet-count",
+        "text": "The tray held 12 blue sheets and 8 cream sheets.",
+        "references": [
+          {
+            "sourceId": "ledger",
+            "excerptId": "north"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "paper-collage",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "paper-collage",
+            "headline": "What is in the tray?",
+            "caption": "Illustration of the room.",
+            "source": "Studio illustration",
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "subject",
+        "fallback": "prop-camera",
+        "file": "media/workshop.png",
+        "credit": "Studio workshop",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Start with an illustration of the print room."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "document-markup",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "document-markup",
+            "headline": "Read the ledger",
+            "source": "Print room ledger · synthetic",
+            "excerpt": "The tray held 12 blue sheets and 8 cream sheets.",
+            "highlight": "12 blue sheets",
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "sheet-count"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The original note records both paper colours."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "quote-highlight",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote-highlight",
+            "headline": "What did the note say?",
+            "source": "Print room ledger · synthetic",
+            "excerpt": "The tray held 12 blue sheets and 8 cream sheets.",
+            "highlight": "8 cream sheets",
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "sheet-count"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read the count exactly as entered."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s04",
+      "slug": "chart-annotation",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chart-annotation",
+            "headline": "Paper by colour",
+            "source": "Print room ledger · synthetic",
+            "items": [
+              {
+                "label": "Blue",
+                "value": 12,
+                "unit": "sheets"
+              },
+              {
+                "label": "Cream",
+                "value": 8,
+                "unit": "sheets"
+              }
+            ],
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "sheet-count"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The tray holds twelve blue sheets and eight cream sheets."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s05",
+      "slug": "split-comparison",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "split-comparison",
+            "headline": "Two paper stocks",
+            "source": "Print room ledger · synthetic",
+            "items": [
+              {
+                "label": "Blue",
+                "text": "Cool backdrop"
+              },
+              {
+                "label": "Cream",
+                "text": "Warm backdrop"
+              }
+            ],
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Compare the two choices for a print."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s06",
+      "slug": "cutout-study",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "One tool on the bench",
+            "caption": "Illustration · optional creator still.",
+            "source": "Studio illustration",
+            "emphasizeAt": {
+              "line": 0,
+              "offset": 0.55
+            },
+            "reducedMotion": true
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "subject",
+        "fallback": "prop-camera",
+        "file": "media/workshop.png",
+        "credit": "Studio workshop",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "An illustration marks where a tool would sit."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s07",
+      "slug": "source",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "layout": 2,
+            "accent": "#51cde4",
+            "recipe": "title-card",
+            "title": "Workshop source"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "sheet-count"
+        ],
+        "card": true
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The original entry is in the print room ledger."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import { apiGet, apiPost } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
 interface PreviewScene {
+  lessonSteps?: number[];
   id: string;
   slug: string;
   format: string;
@@ -37,6 +38,7 @@ interface PreviewView {
 }
 /** What a scene plays with, fixed while it is playing. */
 interface Pin {
+  lessonSteps?: number[];
   page: string;
   audio?: string;
   dur: number;
@@ -106,7 +108,12 @@ export function SeriesPreviewPlayer({
   const pinOf = React.useCallback(
     (s: PreviewScene | undefined): Pin | undefined =>
       s
-        ? (pins[s.id] ?? { page: s.page, audio: s.audio, dur: s.dur })
+        ? (pins[s.id] ?? {
+            page: s.page,
+            audio: s.audio,
+            dur: s.dur,
+            lessonSteps: s.lessonSteps,
+          })
         : undefined,
     [pins],
   );
@@ -121,7 +128,12 @@ export function SeriesPreviewPlayer({
           out[s.id] =
             playing && s.id === scene?.id && prev[s.id]
               ? prev[s.id]!
-              : { page: s.page, audio: s.audio, dur: s.dur };
+              : {
+                  page: s.page,
+                  audio: s.audio,
+                  dur: s.dur,
+                  lessonSteps: s.lessonSteps,
+                };
         return out;
       });
     },
@@ -259,6 +271,18 @@ export function SeriesPreviewPlayer({
     setPlaying(true);
   };
 
+  const stepLesson = (direction: 1 | -1) => {
+    const times = pinOf(scene)?.lessonSteps ?? [],
+      at = local.current;
+    const next =
+      direction === 1
+        ? times.find((t) => t > at + 0.04)
+        : [...times].reverse().find((t) => t < at - 0.04);
+    if (next !== undefined) {
+      setPlaying(false);
+      go(current, next + 0.01, false);
+    }
+  };
   const seekTo = (t: number) => {
     let i = 0;
     while (i < scenes.length - 1 && offsets[i + 1]! <= t) i++;
@@ -377,6 +401,20 @@ export function SeriesPreviewPlayer({
               <Play className="size-4" />
             )}
           </Button>
+          {pin?.lessonSteps && (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => stepLesson(-1)}
+              >
+                Previous step
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => stepLesson(1)}>
+                Next step
+              </Button>
+            </>
+          )}
           <span className="text-muted-foreground w-24 shrink-0 font-mono text-xs">
             {fmt(shown)} / {fmt(total)}
           </span>
