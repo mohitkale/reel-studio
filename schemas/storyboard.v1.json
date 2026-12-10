@@ -188,6 +188,82 @@
           ],
           "description": "Canvas shape. \"9:16\" vertical for Reels, Shorts and TikTok; \"16:9\" landscape for YouTube; \"1:1\" square. Default \"9:16\"."
         },
+        "pack": {
+          "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "profile": {
+              "type": "object",
+              "properties": {
+                "set": {
+                  "type": "string",
+                  "enum": [
+                    "night",
+                    "blueprint",
+                    "desk",
+                    "office",
+                    "home",
+                    "coffee-shop",
+                    "classroom",
+                    "stage",
+                    "outdoors"
+                  ]
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[\\da-fA-F]{6}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "cast": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "voiceId": {
+                    "type": "string",
+                    "pattern": "^[a-z][fm]_[a-z0-9_]+$"
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[\\da-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "voiceId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
         "theme": {
           "description": "Optional visual theme: \"bold-pop\", \"clean-minimal\", \"midnight-tech\", \"editorial-paper\", \"neon\", \"warm-documentary\", \"corporate-blue\", \"playful-pastel\", \"mono-brutalist\", \"cinematic\", \"sunset\", \"forest\", \"high-contrast\", \"retro-terminal\" or \"glimpse\". Omit or use \"auto\" to let Reel Studio choose a theme that fits the content.",
           "type": "string",
@@ -328,6 +404,75 @@
                   "pro-tip"
                 ],
                 "description": "What the scene is. hook: opening line that grabs attention. statement: one key idea. kinetic-text: a punchy line slammed word by word. list: 2-6 short points (needs items). steps: 2-6 numbered steps in order (needs items). checklist: 2-6 things to tick off (needs items). recap: 2-6 short lines that sum up what was just covered, good at the end of a chapter of a long video (needs items). stat: one big number (needs stat). comparison: two options side by side (needs compare). before-after: a change from one state to another (needs compare). timeline: 2-5 moments in order (needs points). diagram: 2-5 connected parts of a process or system (needs points). chart: compare values (needs chart; chart.kind bar, line or donut). quote: a quotation (needs quote). definition: a term and its meaning (needs definition). code: a code snippet (needs code). terminal: shell commands and output (needs code). media: a full-frame picture or clip (needs media). media-split: picture beside the headline (needs media). device-mockup: a phone screen showing a picture (media optional). cta: closing call to action. pro-tip: a lightbulb badge and 2-6 practical tips (needs items). Example: \"statement\"."
+              },
+              "staging": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "string",
+                    "enum": [
+                      "night",
+                      "blueprint",
+                      "desk",
+                      "office",
+                      "home",
+                      "coffee-shop",
+                      "classroom",
+                      "stage",
+                      "outdoors"
+                    ]
+                  },
+                  "accent": {
+                    "type": "string",
+                    "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "speaker": {
+                    "description": "Cast id speaking this scene's narration.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                  },
+                  "additionalLines": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "speaker": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "required": [
+                        "speaker",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "compose": {
+                    "description": "Manual Series compose JSON, validated against the Series schema before saving.",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "locked": {
+                    "description": "Retain this scene's manual edits when recompiling.",
+                    "type": "boolean"
+                  },
+                  "key": {
+                    "description": "Stable scene key for edits and reordering.",
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                  }
+                },
+                "additionalProperties": false
               },
               "headline": {
                 "type": "string",

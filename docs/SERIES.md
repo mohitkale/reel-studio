@@ -1672,3 +1672,23 @@ its settings. The new script supplies its own scene ids and counters.
 The [second cup fixture](../examples/series/continuations/second-cup.json)
 contains both steps. Send its `outline`, `from` and `aspect` first, then send
 its `script` with the returned `id`. Reopen the JSON with `get_series_episode`.
+
+### Compile a compact storyboard
+
+Use a Storyboard v1 video with a versioned `pack`. The [skit](../examples/series/storyboards/second-cup.json)
+names each speaker in `staging`. The [factual explainer](../examples/series/storyboards/fraction.json)
+uses the storyboard's definition and steps. Both produce editable Series scenes locally:
+
+```sh
+node --import tsx scripts/series-compile.ts examples/series/storyboards/second-cup.json > second-cup.episode.json
+npm run series:render -- second-cup.episode.json --quality check -o second-cup.mp4
+```
+
+Keep the source storyboard to reproduce a cut. Its seed (or title when omitted)
+and pinned pack version determine the layouts. Scene settings override the
+profile, then the pack's look and engine defaults. Use a stable `staging.key`
+to identify a scene across edits. A scene can supply its complete manual
+`staging.compose` in place of automatic staging. The compiler validates it
+against the Series compose schema. A saved expanded episode can be imported
+and edited independently. New pack behavior that changes a cut requires an
+explicit new pack version. Unsupported versions fail with a JSON pointer.

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "title": "Two equal halves",
+  "format": "1:1",
+  "seed": "paper",
+  "pack": { "id": "recipe-explainer", "version": 1 },
+  "scenes": [
+    {
+      "type": "definition",
+      "headline": "What is a half?",
+      "narration": "A half is one of two equal parts.",
+      "definition": { "term": "Half", "meaning": "One of two equal parts." },
+      "staging": { "key": "define" }
+    },
+    {
+      "type": "steps",
+      "headline": "Fold a square",
+      "narration": "Match the corners and crease the fold. Open the paper to see two equal rectangles.",
+      "items": ["Match the corners", "Crease the fold", "Open the paper"],
+      "staging": { "key": "fold" }
+    }
+  ]
+}

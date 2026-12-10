@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "The second cup",
+  "format": "9:16",
+  "seed": 17,
+  "pack": { "id": "stickman-skit", "version": 1, "profile": { "set": "home" } },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One cup missing",
+      "narration": "Where did my cup go?",
+      "staging": {
+        "key": "question",
+        "speaker": "bob",
+        "additionalLines": [
+          { "speaker": "ana", "text": "Look behind the blue bowl." }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Tea for two",
+      "narration": "Two cups. Time for tea.",
+      "staging": { "key": "answer", "speaker": "bob" }
+    }
+  ]
+}

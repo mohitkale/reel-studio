@@ -27,6 +27,11 @@ export interface SeriesFormatExample {
 }
 
 export interface SeriesFormat {
+  compiler?: {
+    version: 1;
+    kind: "dialogue" | "facts";
+    look: { set?: "office" | "blueprint"; accent?: string };
+  };
   id: string;
   name: string;
   /** One or two sentences: what the video is and who it suits. */
@@ -107,6 +112,11 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "recipe-explainer",
+    compiler: {
+      version: 1,
+      kind: "facts",
+      look: { set: "blueprint", accent: "#51cde4" },
+    },
     name: "Recipe explainer",
     description:
       "A fast explainer written in fields, not pixels: every scene is a recipe (versus, steps, big number, myth vs fact, timeline, …) that lays itself out and changes layout from scene to scene.",
@@ -136,6 +146,11 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "stickman-skit",
+    compiler: {
+      version: 1,
+      kind: "dialogue",
+      look: { set: "office", accent: "#22d3ee" },
+    },
     name: "Stickman skit",
     description:
       "A cast of stickmen, each in their own voice, act out a tech idea on a set, with props, faces, freeze-and-label beats and explainer elements beside them.",

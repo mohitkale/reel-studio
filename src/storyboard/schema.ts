@@ -12,6 +12,7 @@
  */
 import { z } from "zod";
 
+import { packSceneSchema, seriesPackSchema } from "./series-pack";
 import { VOICE_STYLE_IDS } from "@/lib/voice-styles";
 import {
   PRESENTER_CHARACTER_IDS,
@@ -364,6 +365,7 @@ const pointSchema = z.strictObject({
 export const sceneSchema = z
   .strictObject({
     type: sceneTypeSchema,
+    staging: packSceneSchema.optional(),
     headline: textLine(
       L.headline,
       'Short on-screen text, at most 60 characters, a complete phrase that is not cut off. Example: "Sleep is a skill".',
@@ -620,6 +622,11 @@ export const videoStoryboardSchema = z
       .default("video")
       .describe('"video" (default) for a video.'),
     format: formatSchema.default("9:16"),
+    pack: seriesPackSchema
+      .optional()
+      .describe(
+        "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
+      ),
     theme: slug
       .optional()
       .describe(
