@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "pov",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "pov",
+              "pov": "Where did the small box go?",
+              "beats": [
+                {
+                  "text": "Read the tag"
+                },
+                {
+                  "text": "Match the shelf"
+                },
+                {
+                  "text": "Deliver the box"
+                }
+              ],
+              "twist": {
+                "text": "The blue shelf"
+              }
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

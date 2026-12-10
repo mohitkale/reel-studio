@@ -222,6 +222,14 @@ upgraded database with an older app. Keep the backup until the upgrade is accept
 Use `npm run db:migrate` for migrations; never `db:push` on an existing database.
 Older release notes are in [archive/releases](archive/releases/).
 
+For a v2 Series library, include `media/series` (episodes, uploaded originals, saved takes and renders) and separately configured private take or media storage in your backup. Protect local environment files and tokens. Restore into an empty directory with the old app stopped, then verify a saved episode and an original file before switching back. For a disposable rehearsal, supply a clean, dependency-provisioned checkout of the v2.0.0 tag:
+
+```bash
+node scripts/verify-series-v2-upgrade.mjs ../reel-studio-v2
+```
+
+The rehearsal uses temporary data and a consistent SQLite snapshot. It checks both the upgraded working copy and a separate backup restored with the v2 code. See [release evidence](RELEASE_READINESS.md#v3-source-release-decision).
+
 Problems? See [Troubleshooting](TROUBLESHOOTING.md).
 
 ## Check offline Series production
@@ -249,9 +257,11 @@ profile applies to the renderer and all its children:
 sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/verify-series-offline.mjs
 ```
 
+A remote assistant receives the content you submit to it. For fully local replay, use saved JSON or a local stdio MCP client. The [four-case offline benchmark](QUALITY.md#offline-series-benchmark) includes a skit, a child story, an essay and a supplied image.
+
 The fixture uses the installed Kokoro model with an empty take cache, then
 decodes the resulting MP4 and reports frame size, duration and audio format.
 
 For the SDK stdio comparison, run the fixture with `--mcp` against a local Studio
 inside the same loopback-only environment. Set `REEL_STUDIO_URL` and a named
-`REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write` and `production:submit`.
+`REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write`, `production:submit` and `production:automatic` for the unattended render. The [scoped SDK transcript](MCP.md#local-series-production-transcript) also tests an approval-only submission.

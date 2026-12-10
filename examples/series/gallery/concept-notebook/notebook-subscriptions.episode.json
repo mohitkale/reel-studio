@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "A month of studio memberships",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "note"
+    ],
+    "sources": [
+      {
+        "id": "notebook",
+        "title": "Studio plan notes",
+        "author": "Studio workshop",
+        "excerpts": [
+          {
+            "id": "entry",
+            "text": "A full-month membership pays a fixed price for that month.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "note",
+        "text": "A full-month membership pays a fixed price for that month.",
+        "references": [
+          {
+            "sourceId": "notebook",
+            "excerptId": "entry"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "quote",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote-highlight",
+            "headline": "Original note",
+            "source": "Studio plan notes · Studio workshop",
+            "excerpt": "A full-month membership pays a fixed price for that month.",
+            "highlight": "fixed price"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "note"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "A full-month membership pays a fixed price for that month."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "commentary",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "Commentary",
+            "sub": "A plan price alone cannot tell us monthly revenue."
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "A plan price alone cannot tell us monthly revenue."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "worked",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "data-story",
+            "chart": {
+              "view": "ranked",
+              "title": "Hypothetical revenue · 2025-04",
+              "unit": "USD",
+              "origin": "Supplied subscription ledger · 2025-04",
+              "assumptions": "Full month at list price. No discounts, refunds or tax. Total USD 350.00.",
+              "source": {
+                "kind": "table",
+                "rows": [
+                  {
+                    "period": 202504,
+                    "name": "Desk",
+                    "value": 200
+                  },
+                  {
+                    "period": 202504,
+                    "name": "Workshop",
+                    "value": 150
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Use this hypothetical April ledger."
+        },
+        {
+          "text": "Desk: 25 accounts at USD 8.00 yield USD 200.00."
+        },
+        {
+          "text": "Workshop: 12 accounts at USD 12.50 yield USD 150.00."
+        },
+        {
+          "text": "Hypothetical total for 2025-04: USD 350.00."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

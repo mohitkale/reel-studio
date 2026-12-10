@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "top-n",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Sort the seeds.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 3,
+              "of": 3,
+              "title": "Sort the seeds",
+              "text": "The packets looked alike"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Mark each packet.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 2,
+              "of": 3,
+              "title": "Mark each packet",
+              "text": "A green dot marked the peas"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Trade with a friend.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 1,
+              "of": 3,
+              "title": "Trade with a friend",
+              "text": "The first pea packet changed hands at noon."
+            }
+          ]
+        },
+        "key": "beat-3"
+      }
+    }
+  ]
+}

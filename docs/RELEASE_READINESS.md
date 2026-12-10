@@ -1,5 +1,43 @@
 # Release readiness
 
+## v3 source release decision
+
+The [v3 roadmap and ticket states](https://github.com/mohitkale/reel-studio/issues/305) track the 44 acceptance tickets. The table links the implementation, representative exported frames and boundaries of the verified workflows. The final group closes #344–349 on merge. Publication requires a separate maintainer decision.
+
+| Milestone                               | Merged work and checks                                       | Render evidence                                                    | Scope of the evidence                                                                     |
+| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| M01 · Reliability                       | [PR #361](https://github.com/mohitkale/reel-studio/pull/361) | [Frames](assets/series-acting-continuity.jpg)                      | The offline proof starts with a provisioned local voice model and browser.                |
+| M02 · Compact authoring                 | [PR #361](https://github.com/mohitkale/reel-studio/pull/361) | [Frames](assets/series-compact-packs.jpg)                          | Compilation produces editable Series JSON. Authored overrides can lock individual scenes. |
+| M03 · Art and local media               | [PR #362](https://github.com/mohitkale/reel-studio/pull/362) | [Frames](assets/series-local-artwork.jpg)                          | Creator files require local rights and replacements when a project moves.                 |
+| M04 · Shot direction                    | [PR #362](https://github.com/mohitkale/reel-studio/pull/362) | [Frames](assets/series-directed-framing.jpg)                       | The director selects from five named framings.                                            |
+| M05 · Skits and acting                  | [PR #363](https://github.com/mohitkale/reel-studio/pull/363) | [Frames](assets/series-performance-packs.jpg)                      | Rigged poses and actions use the local character library.                                 |
+| M06 · Original characters and preschool | [PR #363](https://github.com/mohitkale/reel-studio/pull/363) | [Frames](assets/series-preschool.jpg)                              | Child-audience findings support creator review.                                           |
+| M07 · Editorial essays                  | [PR #364](https://github.com/mohitkale/reel-studio/pull/364) | [Frames](assets/series-question-led-essay.jpg)                     | Source cards preserve supplied evidence. Factual review stays with the creator.           |
+| M08 · Worked lessons                    | [PR #364](https://github.com/mohitkale/reel-studio/pull/364) | [Frames](assets/series-teaching-traces.jpg)                        | Lessons use bounded steps. Language practice requires supplied text and supported voices. |
+| M09 · Geography and history             | [PR #364](https://github.com/mohitkale/reel-studio/pull/364) | [Frames](assets/series-dated-history.jpg)                          | Dated boundaries require supplied, credited geometry.                                     |
+| M10 · Simulation and data               | [PR #365](https://github.com/mohitkale/reel-studio/pull/365) | [Frames](assets/series-four-experiments.jpg)                       | Four bounded models illustrate the stated assumptions.                                    |
+| M11 · Story and niche packs             | [PR #365](https://github.com/mohitkale/reel-studio/pull/365) | [Frames](assets/series-everyday-comic.jpg)                         | The case, comic, concept and scale examples use synthetic stories.                        |
+| M12 · Channels and seasons              | [PR #365](https://github.com/mohitkale/reel-studio/pull/365) | [Frames](assets/series-editorial-cuts.jpg)                         | Localization uses supplied translations, voice choices and pronunciations.                |
+| M13 · Production review and MCP         | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](assets/series-production-review.jpg)                      | Nine measured rules support manual overrides. Private media stays with its creator.       |
+| M14 · Gallery and release verification  | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](../examples/series/gallery/question-led-essay/frames.jpg) | 32 packs have three stories each. Three legacy formats support landscape only.            |
+
+### Verification and limits
+
+- Replay a single story from the [pack gallery](SERIES.md#reproducible-pack-gallery). The gallery contains 96 compact inputs, their expanded editable episodes and 270 real frames. Its generated coverage table counts unique registry entries and records the remaining gaps against the longer-term catalog targets.
+- Run the [offline benchmark](QUALITY.md#offline-series-benchmark) for the skit, counting story, editorial essay and imported image. Install dependencies, browser, FFmpeg and the required voice weights before blocking outbound connections. The [SDK transcript](MCP.md#local-series-production-transcript) includes scopes, approvals, canceled work and reconnecting by job ID.
+- Linux and Windows run the full quality gate. Linux additionally runs browser journeys and compares the demo frames with its image baseline. Windows visual equivalence, high-resolution performance on all platforms and subjective audience review remain unmeasured. On macOS 21 of 288 historical demo frames exceeded the Linux baseline threshold. All 21 difference images were byte-identical when produced with the merged M12 code on the same Mac.
+- The [upgrade guide](GETTING_STARTED.md#upgrading-and-rolling-back) covers backups and restoring the prior release. On macOS, `node scripts/verify-series-v2-upgrade.mjs ../reel-studio-v2` exercised the actual v2.0.0 and current project APIs. The disposable test created two Series episodes, independent media copies and a database project, applied migrations, edited the upgraded copies and reopened the originals from a paired backup using v2. All JSON, media checksums and the database record matched. Both trees had 21 migrations.
+- The production dependency audit identified vulnerable transitive versions of `cross-spawn` and `tar`. The lockfile now selects 7.1.2 and 8.0.2 respectively, and `css-what` 8.1.0. The audit reports zero critical findings and three high findings accounted for by the [existing voice dependency exceptions](security-exceptions.json). The license inventory covers nine font families, 20 music tracks and 14 dependency families with non-permissive or undeclared licenses.
+- Share media only under the applicable rights. Creator bundles retain timing, credits and the finished render. The manifest lists private cover art and other files to supply locally. See [licensing](LICENSING.md) and [creator bundle contents](SERIES.md#portable-creator-bundles).
+
+### Maintainer publication
+
+Refresh a clean `main` with `git pull --ff-only`, verify the merged commit and its required checks, then run `npm run release:ready`. Review its waiting items and the export evidence. Preview a major bump with `npm run release -- major --dry-run`. If approved, the maintainer creates the version PR and tags its verified merge using the [release procedure](../CONTRIBUTING.md#releases). The release workflow runs after the tag is pushed. Package publication and public announcements require separate approval.
+
+## Historical v1.0 readiness record
+
+The remainder records the November 2026 pre-1.0 review and its publication decisions.
+
 What has to be true before `v1.0.0` (roadmap L6, issue #139), what is checked by a command, and
 what is still open. 1.0 is a promise that the storyboard contract, the command line and the MCP
 tools are stable; nothing is tagged until every line below is ticked with evidence.

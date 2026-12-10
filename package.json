@@ -172,6 +172,9 @@
   },
   "overrides": {
     "phonemizer": "$phonemizer",
-    "effect": "^3.22.5"
+    "effect": "^3.22.5",
+    "onnxruntime-node": {
+      "tar": "8.0.2"
+    }
   }
 }

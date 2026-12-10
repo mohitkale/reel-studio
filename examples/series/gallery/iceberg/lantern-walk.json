@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "iceberg",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "iceberg",
+              "title": "The lantern walk",
+              "tiers": [
+                {
+                  "name": "Find the gate",
+                  "depth": "SURFACE",
+                  "items": [
+                    "gate"
+                  ]
+                },
+                {
+                  "name": "Hang lanterns",
+                  "depth": "BELOW",
+                  "items": [
+                    "lantern"
+                  ]
+                },
+                {
+                  "name": "Walk together",
+                  "depth": "FOUNDATION",
+                  "items": [
+                    "path"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

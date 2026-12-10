@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "myth-fact",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "myth-fact",
+              "myth": "The window ledge was the answer.",
+              "fact": "The blue shelf solved the puzzle."
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

@@ -498,3 +498,31 @@ Versioned Series channels use `create_series_episode` with a `channel` list, get
 `batch_series_episodes` accepts `{"season":{"action":"check","manifest":...}}`. Change the action to `run` to create episodes. Poll with `{"season":{"action":"status","run":"<run ID>"}}`, cancel with `cancel` or retry with `resume` and optional `only` entry keys. Each row has a stable output path and source revision. Named tokens need sufficient batch and per-episode duration allowances. [Season fixture](../examples/series/seasons/studio-season.json)
 
 Use `create_series_episode {"cut":...}` to preview a local editorial version and its source-to-cut diff. Save the returned expanded episode through `create_series_episode` with a new request key. The source revision identifies the master. [Runnable three-cut SDK verification](../scripts/verify-series-cuts.mjs)
+
+Use `review_series_episode {id, production: {}}` for paged review evidence. The [production review guide](SERIES.md#production-review) describes metrics, season inputs, overrides and revision-checked repairs.
+
+### Local Series production transcript
+
+After installing the pinned dependencies, Chromium, FFmpeg and local Kokoro weights and voices, start the disposable Studio and worker from the checkout. This command creates temporary scoped credentials and runs the SDK over stdio. On macOS the supplied profile permits loopback and denies outbound connections.
+
+```sh
+sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/series-fixture-studio.mjs verify-series-workflow.mjs
+```
+
+On another host apply its outbound-deny policy and run the same Node command. For an existing Studio use `scripts/verify-series-workflow.mjs` with a loopback `REEL_STUDIO_URL` and the three synthetic token roles documented in the fixture launcher. The fixture writes synthetic episodes and renders to local Series storage.
+
+| Creator step                   | Scoped SDK call                                                                                                     | Result or retry                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Discover packs and artwork     | `list_series_formats {limit: 5, offset: 0}`, or `graphics`                                                          | Five summaries and the next offset. Select one format with `sampleOnly` or `schema`.                                |
+| Compile or validate            | `create_series_episode {storyboard, dryRun: true, brief: true}` or `save_series_episode {episode, checkOnly: true}` | Scene count, estimated duration and warnings. Save the compact source using a fresh `requestKey`.                   |
+| Direct and revise              | `create_series_episode {id, direction: {action: "compare", scene}}`                                                 | Three frames and a revision. Apply a variant or recompile at that revision. A stale revision requires a fresh diff. |
+| Inspect continuity and sources | `get_series_episode {id}`, then `review_series_episode {id, production: {}}`                                        | Editable scene states, references, time spans, thresholds, frame evidence and a constrained timing patch.           |
+| Preview and repair             | `preview_series_episode {id, sceneId, at: [{line: 0}]}`, `fix_series_layout`                                        | One requested frame, draft or voiced timing and proposed edits. Request up to eight preview moments.                |
+| Export, disconnect and resume  | `render_series_episode {id, quality: "check", requestKey}`, then `{jobId, wait: true}`                              | Reuse the same key and unchanged inputs after a disconnect. A changed input needs a new key. Poll using the job ID. |
+| Approve or cancel              | Approve the displayed job in Studio **Renders**, or call `render_series_episode {jobId, cancel: true}`              | Named tokens need submit scope to request, automatic scope for unattended rendering, and cancel scope to cancel.    |
+
+The transcript exercises every installed pack, changes direction, checks a stale revision and invalid media path, tests denied scopes, cancels a request waiting for approval and reconnects to the same job until the worker returns the finished MP4. The SDK uses the additional `artifacts:read` scope to retrieve the finished contact sheet. All provider allowlists in the fixture are empty. A remote MCP host such as Claude receives the storyboard, excerpts, previews or audio returned by the tools it calls. The host is optional. Use a local SDK client for a workflow confined to this machine.
+
+Export a completed Series job with `render_series_episode {jobId, bundle: true}`. The response gives its local folder, file names, normalized episode hash and any replacement assets. The [portable bundle guide](SERIES.md#portable-creator-bundles) covers import and verification.
+
+Retrieve one gallery story with `list_series_formats {format: "quiz", gallery: 2}`. Its response contains the source storyboard, expanded episode and a local sheet URL. The [gallery](SERIES.md#reproducible-pack-gallery) lists the three stories and supported aspects of every installed format.

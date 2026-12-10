@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "The pencil problem",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "1:1",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "cast": [
+    {
+      "appearance": {
+        "hair": "curl",
+        "clothing": "coat",
+        "glasses": true,
+        "fabric": "#217D7C"
+      },
+      "id": "nia",
+      "name": "Nia",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1
+      }
+    },
+    {
+      "appearance": {
+        "hair": "crop",
+        "clothing": "shirt",
+        "fabric": "#CE6E34"
+      },
+      "id": "kit",
+      "name": "Kit",
+      "style": "classic",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1
+      }
+    },
+    {
+      "appearance": {
+        "hair": "curl",
+        "clothing": "shirt",
+        "fabric": "#986A98"
+      },
+      "id": "jo",
+      "name": "Jo",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_bella",
+        "speed": 1
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "setup",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "classroom"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "kit",
+                "at": 960,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "kit",
+                "pose": "shrug",
+                "expression": "confused",
+                "look": "viewer"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "kit",
+                "pose": "think",
+                "expression": "confused",
+                "look": "viewer"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.32
+        }
+      ],
+      "direction": {
+        "beat": "hook",
+        "shot": "wide",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "hook beat, seeded wide framing.",
+        "recipe": "skit",
+        "zoom": 1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Can a ruler measure itself?",
+          "who": "kit"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "pause",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "classroom"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.1,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "nia",
+                "at": 720,
+                "look": "auto"
+              },
+              {
+                "id": "jo",
+                "at": 960,
+                "look": "auto"
+              },
+              {
+                "id": "kit",
+                "at": 1200,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "nia",
+                "pose": "wave",
+                "expression": "happy",
+                "look": "jo"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "jo",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "kit",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "nia",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "jo"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "jo",
+                "pose": "wave",
+                "expression": "happy",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "kit",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "jo"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "nia",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "kit"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "jo",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "kit"
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "kit",
+                "pose": "wave",
+                "expression": "happy",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 2,
+                  "at": "end"
+                },
+                "who": "nia",
+                "pose": "think",
+                "expression": "confused",
+                "look": "kit"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.65
+        }
+      ],
+      "direction": {
+        "beat": "reaction",
+        "shot": "reaction",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reaction beat, seeded reaction framing.",
+        "recipe": "skit",
+        "zoom": 1.1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Place the pencil next to the ruler.",
+          "who": "nia"
+        },
+        {
+          "text": "Let me try.",
+          "who": "jo"
+        },
+        {
+          "text": "I will watch.",
+          "who": "kit"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "payoff",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "classroom"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.06,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "jo",
+                "at": 960,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "jo",
+                "pose": "point",
+                "expression": "happy",
+                "look": "viewer"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "jo",
+                "pose": "celebrate",
+                "expression": "excited",
+                "look": "viewer"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.2
+        }
+      ],
+      "direction": {
+        "beat": "reveal",
+        "shot": "medium",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reveal beat, seeded medium framing.",
+        "recipe": "skit",
+        "zoom": 1.06
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Now we know which one is longer.",
+          "who": "jo"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

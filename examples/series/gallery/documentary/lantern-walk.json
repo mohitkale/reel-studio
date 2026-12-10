@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "documentary",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "The lantern walk began at dusk.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "October 12",
+              "place": "Elm Lane",
+              "note": "The lantern walk began at dusk.",
+              "title": "Fictional field note"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "Later that day",
+              "place": "Elm Lane",
+              "note": "Three lanterns marked the gate"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "chat-story",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "chat",
+              "name": "Copper Hall",
+              "me": "Mira",
+              "messages": [
+                {
+                  "from": "Sol",
+                  "text": "Where did the small box go?",
+                  "at": 0
+                },
+                {
+                  "from": "Mira",
+                  "text": "The blue shelf.",
+                  "at": 2
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

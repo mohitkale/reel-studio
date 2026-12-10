@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "teaser",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Which path leads to the gate?",
+              "kicker": "A short mystery"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Look for the lantern.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Look for the lantern",
+              "sub": "Elm Lane"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

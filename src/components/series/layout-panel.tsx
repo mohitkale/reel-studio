@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, Loader2, ScanEye, Wand2, X } from "lucide-react";
 
+import { ProductionReview } from "./production-review";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFixSeriesLayout } from "@/hooks/series-episodes";
@@ -111,6 +112,7 @@ export function LayoutPanel({
             </Button>
           </div>
         </div>
+        <ProductionReview id={episodeId} />
         {fix.isPending && (
           <p className="text-muted-foreground text-xs">
             Building the draft and checking each scene (a few seconds per

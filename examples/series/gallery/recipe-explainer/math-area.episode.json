@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Two garden beds",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "problem",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "worked-board",
+            "lesson": {
+              "question": "Find the combined area in m².",
+              "steps": [
+                {
+                  "title": "Rectangle 1",
+                  "text": "2 m × 4 m = 8 m²",
+                  "line": 1
+                },
+                {
+                  "title": "Rectangle 2",
+                  "text": "3 m × 4 m = 12 m²",
+                  "line": 2
+                },
+                {
+                  "title": "Add the parts",
+                  "text": "8 + 12 = 20 m²",
+                  "line": 3
+                }
+              ],
+              "area": {
+                "widths": [
+                  2,
+                  3
+                ],
+                "height": 4,
+                "unit": "m"
+              }
+            }
+          }
+        ]
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 2.5
+        }
+      ],
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Find the combined area of these two beds."
+        },
+        {
+          "text": "Rectangle 1. 2 m × 4 m = 8 m²"
+        },
+        {
+          "text": "Rectangle 2. 3 m × 4 m = 12 m²"
+        },
+        {
+          "text": "Add the parts. 8 + 12 = 20 m²"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

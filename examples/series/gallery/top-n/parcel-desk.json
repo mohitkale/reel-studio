@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "top-n",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Read the tag.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 3,
+              "of": 3,
+              "title": "Read the tag",
+              "text": "Parcels shared one pile"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Match the shelf.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 2,
+              "of": 3,
+              "title": "Match the shelf",
+              "text": "Each shelf had a label"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Deliver the box.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 1,
+              "of": 3,
+              "title": "Deliver the box",
+              "text": "The desk opened beside the blue shelf."
+            }
+          ]
+        },
+        "key": "beat-3"
+      }
+    }
+  ]
+}

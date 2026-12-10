@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "whiteboard",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "whiteboard",
+              "title": "The parcel desk",
+              "steps": [
+                {
+                  "text": "Read the tag"
+                },
+                {
+                  "text": "Match the shelf"
+                },
+                {
+                  "text": "Deliver the box"
+                }
+              ],
+              "circle": 2
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

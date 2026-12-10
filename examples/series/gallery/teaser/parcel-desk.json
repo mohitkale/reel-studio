@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "teaser",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Where did the small box go?",
+              "kicker": "A short mystery"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Look for the shelf.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Look for the shelf",
+              "sub": "Copper Hall"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

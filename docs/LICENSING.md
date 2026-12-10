@@ -221,3 +221,5 @@ and `geojson/ne_50m_populated_places_simple.geojson` to
 `python3 scripts/build-series-atlas.py <countries.geojson> <places.geojson>`.
 The script checks both SHA-256 digests and keeps two levels of detail for each
 region, including islands and holes. Production reads the bundled files offline.
+
+For a first character contribution, retain the original drawing and artist credit, record whether the creator grants redistribution, and check all embedded artwork and fonts. Creator-owned artwork stays subject to its owner's permission. The [character walkthrough](SERIES.md#contribute-an-original-character) includes the importer and local validation commands.

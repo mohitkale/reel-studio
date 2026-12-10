@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "myth-fact",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas? A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "myth-fact",
+              "myth": "The striped packet was the answer.",
+              "fact": "The green packet solved the puzzle."
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

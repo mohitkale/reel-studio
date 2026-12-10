@@ -110,6 +110,12 @@ function renderSummary(r: RenderView) {
   return {
     jobId: r.jobId,
     state: r.state,
+    ...(r.state === "awaiting_approval"
+      ? {
+          next: "Approve the job in Studio Renders, then poll by jobId.",
+          approval: absoluteUrl("/renders"),
+        }
+      : {}),
     stage: r.stage,
     percent: r.percent,
     ...(r.etaSeconds != null ? { secondsLeft: r.etaSeconds } : {}),
@@ -160,7 +166,13 @@ async function sheet(r: RenderView): Promise<ToolContent | undefined> {
   };
 }
 
-const TERMINAL = ["succeeded", "failed", "canceled", "missing"];
+const TERMINAL = [
+  "awaiting_approval",
+  "succeeded",
+  "failed",
+  "canceled",
+  "missing",
+];
 
 interface PlanView {
   step: "script" | "visuals" | "done";
@@ -287,13 +299,24 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Use graphics to search licensed local art.",
+        "Discover packs. Page with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.",
       inputSchema: {
         ...discoverySchema.shape,
+        gallery: z.number().int().min(0).max(2).optional(),
         graphics: artQuerySchema.optional(),
       },
     },
     guard(async (query) => {
+      if (query.gallery !== undefined)
+        return json(
+          await apiGet(
+            "/api/series-formats?" +
+              new URLSearchParams({
+                format: query.format ?? "",
+                gallery: String(query.gallery),
+              }),
+          ),
+        );
       if (query.graphics) {
         const params = new URLSearchParams({
           graphics: "true",
@@ -308,6 +331,12 @@ export function registerSeriesTools(server: McpServer): void {
             key,
             Array.isArray(value) ? value.join(",") : String(value),
           );
+      if (
+        query.limit !== undefined ||
+        query.offset !== undefined ||
+        query.sampleOnly
+      )
+        return json(await apiGet("/api/series-formats?" + params));
       const r = await apiGet<{ formats: FormatView[] }>(
         "/api/series-formats" + (params.size ? "?" + params : ""),
       );
@@ -347,6 +376,7 @@ export function registerSeriesTools(server: McpServer): void {
         "Compile storyboard or preview a cut. dryRun returns settings and diff. Save with requestKey or recompile at revision. Channel actions list/get/save profiles; direction compares/applies/undoes. Forms build episodes; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        brief: z.boolean().optional(),
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
         direction: directionActionSchema.shape.direction.optional(),
@@ -424,8 +454,29 @@ export function registerSeriesTools(server: McpServer): void {
           ],
         };
       }
-      if (input.storyboard)
-        return json(await apiPost("/api/series-episodes/start", input));
+      if (input.storyboard) {
+        const { brief, ...body } = input;
+        const result = await apiPost<{
+          id?: string;
+          revision?: string;
+          duration: number;
+          diff: unknown[];
+          warnings: string[];
+          episode: { scenes: unknown[] };
+        }>("/api/series-episodes/start", body);
+        return json(
+          brief
+            ? {
+                id: result.id,
+                revision: result.revision,
+                duration: result.duration,
+                scenes: result.episode.scenes.length,
+                changed: result.diff.length,
+                warnings: result.warnings.slice(0, 5),
+              }
+            : result,
+        );
+      }
       const r = await apiPost<{
         render?: RenderView;
         renderError?: string;
@@ -1218,8 +1269,9 @@ export function registerSeriesTools(server: McpServer): void {
     "review_series_episode",
     {
       description:
-        "Review layout, motion and caption clearance with frames and suggested edits. Supply apply=true to save fixes. Use childReview=true for preschool pacing, safety and rights checks.",
+        "Review layout, preschool (childReview) or production metrics (production: {offset, overrides, priorEpisodes}). Apply a production patch with its revision.",
       inputSchema: {
+        production: z.record(z.string(), z.unknown()).optional(),
         childReview: z.boolean().optional(),
         id: episodeId,
         episode: z.unknown().optional(),
@@ -1233,7 +1285,23 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(
-      async ({ id, episode, scenes, aspect, apply, frames, childReview }) => {
+      async ({
+        id,
+        episode,
+        scenes,
+        aspect,
+        apply,
+        frames,
+        childReview,
+        production,
+      }) => {
+        if (production)
+          return json(
+            await apiPost("/api/series-episodes/" + encode(id) + "/review", {
+              production,
+              apply,
+            }),
+          );
         if (childReview) {
           if (apply)
             throw new Error("Preschool review accepts read-only input.");
@@ -1287,10 +1355,12 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "With id, check offline prerequisites (readiness=true) or queue an MP4 (quality=check for fastest preview). aspect cuts to a frame. platform sets frame, captions and encoding. With jobId, report progress, video and contact sheet, optionally wait, cancel or export to platform.",
+        "Queue an MP4 by id and requestKey. readiness checks local prerequisites. Poll, wait or cancel by jobId. Use bundle=true for a creator folder or platform for a platform encode.",
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
+        requestKey: z.string().min(1).max(120).optional(),
+        bundle: z.boolean().optional(),
         readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -1304,8 +1374,10 @@ export function registerSeriesTools(server: McpServer): void {
       async ({
         id,
         jobId,
+        bundle,
         readiness,
         quality: q,
+        requestKey,
         aspect,
         platform,
         cancel,
@@ -1327,6 +1399,13 @@ export function registerSeriesTools(server: McpServer): void {
             )
           ).episodeId;
         }
+        if (bundle) {
+          if (!jobId || cancel || platform)
+            throw Error("Export a bundle with a completed jobId.");
+          return json(
+            await apiPost(renderPath(id, jobId) + "/export", { bundle: true }),
+          );
+        }
         if (jobId && platform && !cancel) {
           const r = await apiPost<{ render: RenderView }>(
             `${renderPath(id, jobId)}/export`,
@@ -1344,6 +1423,7 @@ export function registerSeriesTools(server: McpServer): void {
           : (
               await apiPost<{ render: RenderView }>(renderPath(id), {
                 quality: q ?? "standard",
+                ...(requestKey ? { requestKey } : {}),
                 ...(aspect ? { aspect } : {}),
                 ...(platform ? { platform } : {}),
               })

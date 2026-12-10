@@ -13,6 +13,9 @@ export const discoverySchema = z.strictObject({
     .max(4)
     .optional(),
   schema: z.boolean().optional(),
+  offset: z.number().int().min(0).max(10000).optional(),
+  limit: z.number().int().min(1).max(20).optional(),
+  sampleOnly: z.boolean().optional(),
 });
 export type DiscoveryQuery = z.infer<typeof discoverySchema>;
 export function discoverFormats<T extends Omit<SeriesFormat, "examples">>(

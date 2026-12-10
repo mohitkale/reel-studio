@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { savedProductionReview } from "@/library/series-production-review";
+import { reviewOptions } from "@/series/production-review";
 import { reviewChildEpisode } from "@/series/child-review";
 import { episodeSchema } from "@/series/schema";
 import { getSeriesEpisode } from "@/library/series-episodes";
@@ -29,6 +31,20 @@ export async function POST(req: Request, context: Context) {
     authorizeRequest(req);
     const { id } = await context.params;
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "production" in raw) {
+      const body = parseClientInput(
+        z.strictObject({
+          production: reviewOptions,
+          apply: z.boolean().default(false),
+        }),
+        raw,
+      );
+      if (body.apply) authorize(req);
+      else authorizeRead(req);
+      return NextResponse.json(
+        await savedProductionReview(id, body.production, body.apply),
+      );
+    }
     if (raw && typeof raw === "object" && "childReview" in raw) {
       authorizeRead(req);
       const options = parseClientInput(

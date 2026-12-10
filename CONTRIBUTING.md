@@ -148,10 +148,9 @@ Do not reintroduce removed Remotion folders or accept executable AI compositions
 - Contributions use the application's MIT license; third-party terms stay distinct.
   See [licensing](docs/LICENSING.md).
 
-## Releases (pre-1.0)
+## Releases
 
-- One release per closed milestone. A patch release is fine for a user-facing fix.
-  Documentation, refactors and small maintenance wait for the next release.
+- The maintainer selects the release and version after reviewing the [readiness evidence](docs/RELEASE_READINESS.md#v3-source-release-decision). On a clean, refreshed `main`, verify the merged commit and full CI, then run `npm run release:ready`. For the proposed v3 release use `major` in the commands below.
 - Cut a release with one command, one PR merge and one tag:
 
   ```bash

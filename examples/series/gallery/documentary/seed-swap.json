@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "16:9",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "documentary",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "The first pea packet changed hands at noon.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "April 3",
+              "place": "Orchard Room",
+              "note": "The first pea packet changed hands at noon.",
+              "title": "Fictional field note"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "Later that day",
+              "place": "Orchard Room",
+              "note": "A green dot marked the peas"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

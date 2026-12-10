@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "A town beyond the canal",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "change"
+    ],
+    "sources": [
+      {
+        "id": "fieldbook-growing-city-record",
+        "title": "A town beyond the canal · fictional register",
+        "author": "Studio workshop",
+        "publishedAt": "2026-01-03",
+        "excerpts": [
+          {
+            "id": "entry",
+            "text": "1865 Houses followed the narrow quay. 1895 A footbridge linked homes across the canal. The folio traces the district on both banks.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "change",
+        "text": "A footbridge linked homes across the canal.",
+        "references": [
+          {
+            "sourceId": "fieldbook-growing-city-record",
+            "excerptId": "entry"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "chronology",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "archive"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "dated-history",
+            "history": {
+              "title": "A town beyond the canal",
+              "style": "editorial",
+              "kind": "territory",
+              "frames": [
+                {
+                  "year": 1865,
+                  "at": 0,
+                  "label": "Quayside town",
+                  "status": "reconstruction",
+                  "sourceId": "fieldbook-growing-city-record",
+                  "excerptId": "entry",
+                  "from": 1865,
+                  "to": 1894,
+                  "outline": [
+                    [
+                      2.2,
+                      48.4
+                    ],
+                    [
+                      2.4,
+                      48.4
+                    ],
+                    [
+                      2.4,
+                      48.6
+                    ],
+                    [
+                      2.2,
+                      48.6
+                    ]
+                  ]
+                },
+                {
+                  "year": 1895,
+                  "at": 0.48,
+                  "label": "East bank district",
+                  "status": "reconstruction",
+                  "sourceId": "fieldbook-growing-city-record",
+                  "excerptId": "entry",
+                  "from": 1895,
+                  "to": 1895,
+                  "outline": [
+                    [
+                      2.2,
+                      48.4
+                    ],
+                    [
+                      2.6399999999999997,
+                      48.3
+                    ],
+                    [
+                      2.8,
+                      48.6
+                    ],
+                    [
+                      2.35,
+                      48.800000000000004
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "change"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Quayside town. East bank district."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "object",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "archive"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "1895 · Survey folio",
+            "paperStyle": "editorial",
+            "caption": "Reconstruction · Survey folio",
+            "source": "Studio workshop · synthetic object study"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "object",
+        "fallback": "prop-clipboard",
+        "file": "media/object-study.png",
+        "credit": "Studio workshop · original still",
+        "fit": "cover",
+        "focus": [
+          0.4,
+          0.55
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The folio traces the district on both banks."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "consequence",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "archive"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "split-comparison",
+            "headline": "What changed?",
+            "paperStyle": "editorial",
+            "source": "Fictional register · A town beyond the canal",
+            "items": [
+              {
+                "label": "1865",
+                "text": "Houses followed the narrow quay."
+              },
+              {
+                "label": "1895",
+                "text": "A footbridge linked homes across the canal."
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "change"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "A footbridge linked homes across the canal."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

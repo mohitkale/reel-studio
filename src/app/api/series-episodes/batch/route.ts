@@ -1,3 +1,4 @@
+import { seriesRenderAccess } from "@/server/series-render-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -59,7 +60,10 @@ export async function POST(req: Request) {
     }
     authorize(req);
     const body = parseClientInput(batchSchema, raw);
-    const result = await batchSeriesEpisodes(body);
+    const result = await batchSeriesEpisodes(
+      body,
+      body.render ? seriesRenderAccess(req) : {},
+    );
     return NextResponse.json(result, {
       status: result.created ? 201 : 200,
     });

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "versus",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "versus",
+              "left": {
+                "title": "The long path",
+                "sub": "The gate was dark"
+              },
+              "right": {
+                "title": "The lit path",
+                "sub": "Three lanterns marked the gate"
+              },
+              "verdict": "The lit path"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

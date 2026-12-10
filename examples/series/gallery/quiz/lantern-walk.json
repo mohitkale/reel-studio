@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "quiz",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quiz",
+              "question": "Which path leads to the gate?",
+              "options": [
+                {
+                  "text": "The long path"
+                },
+                {
+                  "text": "The lit path"
+                }
+              ],
+              "answer": 1,
+              "seconds": 2
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { cutRequestSchema } from "@/series/cut-request";
 import { makeSeriesCut } from "@/library/series-cut";
 import { manageSeriesChannel } from "@/library/series-channels";
 import { channelActionSchema } from "@/series/channel";
+import { seriesRenderAccess } from "@/server/series-render-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -99,7 +100,13 @@ export async function POST(req: Request) {
     }
     authorize(req);
     const body = parseClientInput(seriesStartSchema, raw);
-    return NextResponse.json(await startSeriesEpisode(body), { status: 201 });
+    return NextResponse.json(
+      await startSeriesEpisode(
+        body,
+        body.render || body.platform ? seriesRenderAccess(req) : {},
+      ),
+      { status: 201 },
+    );
   } catch (error) {
     if (error instanceof SeriesCompileError)
       return NextResponse.json(

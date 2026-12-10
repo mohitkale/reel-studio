@@ -4,6 +4,7 @@
  * (no AI) and, when asked, a queued render; rows with problems are reported by
  * column and skipped. `check` only reports, nothing is saved.
  */
+import type { SeriesRenderAccess } from "./series-episodes";
 import type { SeriesAspect } from "@/series/aspect";
 import {
   buildFromForm,
@@ -58,6 +59,7 @@ export interface SeriesBatchResult {
 
 export async function batchSeriesEpisodes(
   input: SeriesBatchInput,
+  access: SeriesRenderAccess = {},
 ): Promise<SeriesBatchResult> {
   const form = findSeriesForm(input.form);
   if (!form)
@@ -75,6 +77,8 @@ export async function batchSeriesEpisodes(
   }
   if (!rows?.length)
     throw new ProviderError("The sheet has no rows under its header line", 400);
+  if (access.maxRows !== undefined && rows.length > access.maxRows)
+    throw new ProviderError("This batch exceeds the token row limit.", 403);
   if (rows.length > SERIES_BATCH_MAX_ROWS)
     throw new ProviderError(
       `Up to ${SERIES_BATCH_MAX_ROWS} rows at a time (this sheet has ${rows.length})`,
@@ -113,7 +117,13 @@ export async function batchSeriesEpisodes(
     if (input.render)
       try {
         entry.jobId = (
-          await submitSeriesRender(episode.id, input.render)
+          await submitSeriesRender(
+            episode.id,
+            input.render,
+            undefined,
+            undefined,
+            access,
+          )
         ).jobId;
       } catch (error) {
         entry.renderError =

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "data-race",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Mira and Sol counted each exchange. Compare their totals over this fictional day.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "race",
+              "title": "The lantern walk · demo counts",
+              "rows": [
+                {
+                  "entity": "Mira",
+                  "period": "Morning",
+                  "value": 2
+                },
+                {
+                  "entity": "Mira",
+                  "period": "Noon",
+                  "value": 5
+                },
+                {
+                  "entity": "Mira",
+                  "period": "Evening",
+                  "value": 8
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Morning",
+                  "value": 4
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Noon",
+                  "value": 5
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Evening",
+                  "value": 6
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

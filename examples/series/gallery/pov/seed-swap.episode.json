@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The seed swap",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "beat-1",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "pov",
+            "pov": "Which packet holds the peas?",
+            "beats": [
+              {
+                "text": "Sort the seeds"
+              },
+              {
+                "text": "Mark each packet"
+              },
+              {
+                "text": "Trade with a friend"
+              }
+            ],
+            "twist": {
+              "text": "The green packet"
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Which packet holds the peas? A green dot marked the peas."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

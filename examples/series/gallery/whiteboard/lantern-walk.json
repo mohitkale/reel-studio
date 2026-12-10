@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "whiteboard",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "whiteboard",
+              "title": "The lantern walk",
+              "steps": [
+                {
+                  "text": "Find the gate"
+                },
+                {
+                  "text": "Hang lanterns"
+                },
+                {
+                  "text": "Walk together"
+                }
+              ],
+              "circle": 2
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

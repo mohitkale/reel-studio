@@ -40,6 +40,7 @@ import type { ProductionJobExecution } from "@/library/production-worker";
 import {
   enqueueProductionJob,
   getProductionJob,
+  getProductionJobByIdempotencyKey,
   upsertProductionJobStep,
 } from "@/library/repositories/production-jobs";
 import { createProgressWriter } from "@/library/progress-writer";
@@ -887,6 +888,12 @@ export async function savedSeriesReadiness(id: string) {
 }
 
 /** Queue a render of the episode as it is saved now. */
+export type SeriesRenderAccess = {
+  approval?: boolean;
+  maxSeconds?: number;
+  maxRows?: number;
+  requestKey?: string;
+};
 export async function submitSeriesRender(
   id: string,
   quality: z.infer<typeof seriesQualitySchema> = "standard",
@@ -894,6 +901,7 @@ export async function submitSeriesRender(
   aspectCut?: SeriesAspect,
   /** Render for a platform (M9.4): its frame, caption style and encode. */
   platform?: SeriesPlatform,
+  access: SeriesRenderAccess = {},
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const json = JSON.parse(
@@ -924,10 +932,52 @@ export async function submitSeriesRender(
       );
     aspectCut = fit.cut ? fit.aspect : undefined;
   }
+  if (
+    access.maxSeconds !== undefined &&
+    (await import("@/series/draft")).draftTimeline(check.episode!).total >
+      access.maxSeconds
+  )
+    throw new ProviderError(
+      "This episode exceeds the render duration allowed by the token.",
+      403,
+    );
+  const snapshot = {
+    episodeId: id,
+    quality,
+    ...(aspectCut ? { aspect: aspectCut } : {}),
+    ...(platform ? { platform } : {}),
+    episode: json,
+  };
+  const idempotencyKey =
+    "series-episode:" +
+    id +
+    ":" +
+    (access.requestKey
+      ? episodeRevision(access.requestKey)
+      : randomBytes(8).toString("hex"));
+  const prior = access.requestKey
+    ? await getProductionJobByIdempotencyKey(idempotencyKey)
+    : null;
+  if (
+    prior &&
+    episodeRevision(JSON.parse(prior.inputSnapshot)) !==
+      episodeRevision(snapshot)
+  )
+    throw new ProviderError(
+      "This requestKey belongs to a different render. Use a new key.",
+      409,
+    );
+  const existing = prior && meta.renders.find((r) => r.jobId === prior.id);
+  if (existing) return renderView(id, existing);
   const busy = await Promise.all(
     meta.renders.map((r) => getProductionJob(r.jobId)),
   );
-  if (busy.some((j) => j && ["queued", "running"].includes(j.state)))
+  if (
+    !prior &&
+    busy.some(
+      (j) => j && ["queued", "running", "awaiting_approval"].includes(j.state),
+    )
+  )
     throw new ProviderError(
       "This episode is already rendering; wait for it or cancel it first",
       409,
@@ -936,17 +986,19 @@ export async function submitSeriesRender(
     withStudioCover(check.episode!, meta.cover),
     dirOf(id),
   );
-  const job = await enqueueProductionJob({
-    kind: "series_episode",
-    idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,
-    inputSnapshot: {
-      episodeId: id,
-      quality,
-      ...(aspectCut ? { aspect: aspectCut } : {}),
-      ...(platform ? { platform } : {}),
-      episode: json,
-    },
-  });
+  const job =
+    prior ??
+    (await enqueueProductionJob({
+      kind: "series_episode",
+      state: access.approval ? "awaiting_approval" : "queued",
+      idempotencyKey,
+      inputSnapshot: snapshot,
+    }));
+  if (
+    access.requestKey &&
+    episodeRevision(JSON.parse(job.inputSnapshot)) !== episodeRevision(snapshot)
+  )
+    throw new ProviderError("Request key conflict. Use a new key.", 409);
   const aspect = aspectCut ?? check.episode?.episode.aspect;
   const entry = {
     jobId: job.id,
@@ -959,7 +1011,9 @@ export async function submitSeriesRender(
   const latest = await readMeta(id);
   await writeMeta({
     ...latest,
-    renders: [...latest.renders, entry].slice(-20),
+    renders: [...latest.renders.filter((r) => r.jobId !== job.id), entry].slice(
+      -20,
+    ),
   });
   return renderView(id, entry);
 }
@@ -1056,12 +1110,12 @@ export async function executeSeriesEpisodeJob(
     throw new Error(
       `The episode is not valid: ${check.issues.map((i) => i.message).join("; ")}`,
     );
-  const episode = withStudioCover(
-    input.platform
-      ? withPlatformCaptions(check.episode, input.platform)
-      : check.episode,
-    meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
-  );
+  const authoredEpisode = input.platform
+    ? withPlatformCaptions(check.episode, input.platform)
+    : check.episode;
+  const cover =
+    meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null;
+  const episode = withStudioCover(authoredEpisode, cover);
   const writer = createProgressWriter<
     SeriesRenderProgress & {
       stageStartedAt: number;
@@ -1136,6 +1190,37 @@ export async function executeSeriesEpisodeJob(
         platform: input.platform,
         thumbAt,
       });
+    const slotCredits = path.join(
+      projectDir,
+      "assets",
+      "media",
+      "credits.json",
+    );
+    const authored = z
+      .object({ authoring: z.object({ source: z.unknown() }).optional() })
+      .parse(input.episode);
+    const normalized = {
+      ...authoredEpisode,
+      episode: {
+        ...authoredEpisode.episode,
+        aspect: input.aspect ?? authoredEpisode.episode.aspect ?? "16:9",
+      },
+    };
+    // Persist real speech timing before disposing of the render project.
+    await fs.writeFile(
+      out.replace(/\.mp4$/i, ".remix.json"),
+      JSON.stringify({
+        input: authored.authoring?.source ?? check.episode,
+        episode: normalized,
+        timeline: done.timeline,
+        quality: input.quality,
+        platform: input.platform ?? null,
+        cover: Boolean(cover),
+        credits: existsSync(slotCredits)
+          ? JSON.parse(await fs.readFile(slotCredits, "utf8"))
+          : [],
+      }),
+    );
     await writer.flush();
     await writer.stop();
     const rel = (f?: string) => (f ? path.relative(dir, f) : undefined);
@@ -1161,6 +1246,7 @@ export async function executeSeriesEpisodeJob(
       [
         out,
         `${out}.mux.mp4`,
+        `${base}.remix.json`,
         `${base}.thumbnail.jpg`,
         `${base}.sheet.jpg`,
         ...(input.platform

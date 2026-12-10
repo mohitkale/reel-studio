@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "calm",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "A seed rests in a paper fold. A hand carries it across the room. Spring can wait.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "verse",
+              "text": "A seed rests in a paper fold. A hand carries it across the room. Spring can wait.",
+              "by": "Original studio verse",
+              "breathe": true
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

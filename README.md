@@ -221,8 +221,7 @@ Measure sound, pacing and text in existing MP4s with `npm run quality:baseline`.
 All guides: [docs](docs/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) ·
 [Security](SECURITY.md).
 
-Development is paused. The source and [GitHub releases](https://github.com/mohitkale/reel-studio/releases)
-remain available. See [project status](https://github.com/mohitkale/reel-studio/issues/296).
+The [v3 roadmap](https://github.com/mohitkale/reel-studio/issues/305) follows the [v2 development pause](https://github.com/mohitkale/reel-studio/pull/296). See the [v3 release evidence](docs/RELEASE_READINESS.md#v3-source-release-decision) and [published releases](https://github.com/mohitkale/reel-studio/releases).
 
 Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenAI Codex and
 [Claude Code](https://claude.com/claude-code). App code is **MIT**; HyperFrames is
@@ -230,3 +229,9 @@ Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenA
 their own terms ([licensing](docs/LICENSING.md)).
 
 Series creators can compile [versioned channels and multi-pack seasons](docs/SERIES.md#channel-profiles-and-sequels), or make [short, square and localized cuts](docs/SERIES.md#make-editorial-cuts-from-one-master) from the same JSON through Studio, CLI and scoped MCP.
+
+The [Series production review](docs/SERIES.md#production-review) checks pacing, framing, continuity and sources from saved JSON and returns frame evidence in Studio and MCP.
+
+A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
+
+Browse [96 reproducible stories across 32 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.

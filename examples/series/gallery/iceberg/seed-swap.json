@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "16:9",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "iceberg",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas? A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "iceberg",
+              "title": "The seed swap",
+              "tiers": [
+                {
+                  "name": "Sort the seeds",
+                  "depth": "SURFACE",
+                  "items": [
+                    "seed"
+                  ]
+                },
+                {
+                  "name": "Mark each packet",
+                  "depth": "BELOW",
+                  "items": [
+                    "dot"
+                  ]
+                },
+                {
+                  "name": "Trade with a friend",
+                  "depth": "FOUNDATION",
+                  "items": [
+                    "packet"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

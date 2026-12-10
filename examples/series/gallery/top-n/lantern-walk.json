@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "top-n",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Find the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 3,
+              "of": 3,
+              "title": "Find the gate",
+              "text": "The gate was dark"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Hang lanterns.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 2,
+              "of": 3,
+              "title": "Hang lanterns",
+              "text": "Three lanterns marked the gate"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Walk together.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "countdown",
+              "n": 1,
+              "of": 3,
+              "title": "Walk together",
+              "text": "The lantern walk began at dusk."
+            }
+          ]
+        },
+        "key": "beat-3"
+      }
+    }
+  ]
+}

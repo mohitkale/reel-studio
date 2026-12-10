@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "story-narration",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "story",
+              "title": "The parcel desk",
+              "community": "Workshop notes",
+              "author": "Mira",
+              "body": "Parcels shared one pile. Each shelf had a label.",
+              "source": "Original fiction"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "documentary",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "The desk opened beside the blue shelf.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "March 8",
+              "place": "Copper Hall",
+              "note": "The desk opened beside the blue shelf.",
+              "title": "Fictional field note"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dateline",
+              "date": "Later that day",
+              "place": "Copper Hall",
+              "note": "Each shelf had a label"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

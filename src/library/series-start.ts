@@ -9,6 +9,7 @@
  *   (the only step an AI takes).
  * - A showcase without a form starts as its example.
  */
+import type { SeriesRenderAccess } from "./series-episodes";
 import type { SeriesAspect } from "@/series/aspect";
 import { availableFormats } from "@/series/discovery";
 import { findSeriesFormat, formatOutline } from "@/series/catalog";
@@ -75,6 +76,7 @@ export interface SeriesStartResult {
  */
 export async function startSeriesEpisode(
   input: SeriesStartInput,
+  access: SeriesRenderAccess = {},
 ): Promise<SeriesStartResult> {
   const result = await startCore(input);
   if (!input.render && !input.platform) return result;
@@ -95,6 +97,7 @@ export async function startSeriesEpisode(
       input.render ?? "standard",
       undefined,
       input.platform,
+      access,
     );
     return {
       ...result,

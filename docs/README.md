@@ -13,7 +13,7 @@ Start here.
 - [Voice providers](VOICE_PROVIDERS.md): the voice gallery, languages, styles, cloning and how to add a voice model.
 - [MCP](MCP.md): drive Reel Studio from a coding agent.
 - [Command line](CLI.md): storyboard file in, MP4 out, with exit codes for scripts and CI.
-- [Storyboard](STORYBOARD.md): the JSON an agent writes (placeholder until v0.10).
+- [Storyboard](STORYBOARD.md): the frozen v1 JSON contract an agent writes.
 - [Scenes and themes](SCENES_AND_THEMES.md): presets, families, treatments, rendering.
 - [Quality](QUALITY.md): the rubric and the frame check for judging a video.
 - [Showcase](SHOWCASE.md): thirty example videos across ten niches, how they were made and checked.
@@ -33,7 +33,7 @@ Start here.
 ## Plans and history
 
 The roadmap lives in GitHub: [milestones](https://github.com/mohitkale/reel-studio/milestones)
-and the [roadmap issue](https://github.com/mohitkale/reel-studio/issues/140).
+with the [v3 roadmap](https://github.com/mohitkale/reel-studio/issues/305) and the [earlier roadmap](https://github.com/mohitkale/reel-studio/issues/140). See the [v3 release evidence and limitations](RELEASE_READINESS.md#v3-source-release-decision).
 
 Earlier guides, release notes, validation records and planning documents are kept for
 reference under [archive](archive/README.md). They describe past behavior and are

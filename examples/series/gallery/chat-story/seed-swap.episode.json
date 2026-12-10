@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The seed swap",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "beat-1",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chat",
+            "name": "Orchard Room",
+            "me": "Mira",
+            "messages": [
+              {
+                "from": "Sol",
+                "text": "Which packet holds the peas?",
+                "at": 0
+              },
+              {
+                "from": "Mira",
+                "text": "The green packet.",
+                "at": 2
+              }
+            ]
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Which packet holds the peas? A green dot marked the peas."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}
