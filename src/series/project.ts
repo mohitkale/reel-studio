@@ -5,6 +5,8 @@
  * This is the series build step, kept byte-for-byte compatible with the
  * hand-made episodes so their scenes render unchanged.
  */
+import { resolveSeriesSlots } from "@/library/series-media-slots";
+import { applyShotTiming, shotTimeline } from "./direction";
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -527,7 +529,9 @@ function withCover(
 }
 
 export function writeSeriesProject(input: SeriesProjectInput): string {
-  const { episode, timeline, dir } = input;
+  const { timeline, dir } = input;
+  const slots = resolveSeriesSlots(input.episode, input.episodeDir),
+    episode = slots.episode;
   // a preview renders the same 1920×1080 stage, scaled down as a whole
   const scale =
     input.scale && input.scale > 0 && input.scale < 1 ? input.scale : 1;
@@ -555,13 +559,29 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   // the files media elements show, copied in under assets/media/<their path>
   for (const src of seriesMediaFiles(episode)) {
     const from = path.resolve(input.episodeDir, src);
-    if (!existsSync(from))
+    const slotFile = slots.files.get(src);
+    if (!slotFile && !existsSync(from))
       throw new Error(`Media file not found: ${src} (looked in ${from})`);
     const to = path.join(dir, "assets", "media", ...src.split("/"));
     mkdirSync(path.dirname(to), { recursive: true });
-    copyFileSync(from, to);
+    if (slotFile) writeFileSync(to, slotFile);
+    else copyFileSync(from, to);
   }
-  const clips = cutClips(episode, timeline, input.episodeDir, dir);
+  const copiedMedia = path.join(dir, "assets", "media");
+  if (slots.credits.length) {
+    writeFileSync(
+      path.join(copiedMedia, "episode.json"),
+      JSON.stringify(episode, null, 2),
+    );
+    writeFileSync(
+      path.join(copiedMedia, "credits.json"),
+      JSON.stringify(slots.credits, null, 2),
+    );
+  }
+  const shots = shotTimeline(episode, timeline);
+  if (shots.length)
+    writeFileSync(path.join(dir, "shots.json"), JSON.stringify(shots, null, 2));
+  const clips = cutClips(episode, timeline, copiedMedia, dir);
   writeFileSync(path.join(dir, "_kit", "compose.js"), composeKitSource());
   writeFileSync(
     path.join(dir, "_kit", "timeline.js"),
@@ -576,7 +596,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       `${scene.id}-${scene.slug}.html`,
     );
     const generated = formatComposition(
-      withCover(scene, input.episodeDir, dir),
+      withCover(
+        applyShotTiming(scene, timeline.scenes[i]!, i),
+        input.episodeDir,
+        dir,
+      ),
       aspect,
       {
         ...(Object.keys(clips).length ? { clips } : {}),

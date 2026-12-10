@@ -1,11 +1,13 @@
 // @vitest-environment node
 import {
   copyFileSync,
+  readFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
 } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,6 +50,8 @@ vi.mock("@/library/repositories/production-jobs", () => ({
 
 const {
   createSeriesEpisode,
+  addSeriesMedia,
+  seriesEpisodeDir,
   deleteSeriesEpisode,
   getSeriesEpisode,
   getSeriesRender,
@@ -109,6 +113,39 @@ describe("series episode store", () => {
     await deleteSeriesEpisode(created.id);
     expect(await listSeriesEpisodes()).toEqual([]);
     await expect(getSeriesEpisode(created.id)).rejects.toThrow(/not found/);
+  });
+
+  it("returns portable MP4 paths for uploaded WebM clips", async () => {
+    const { id } = await createSeriesEpisode({
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    const file = path.join(dir, "sample.webm");
+    execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=red:s=160x90:r=8",
+      "-t",
+      "0.5",
+      "-c:v",
+      "libvpx",
+      file,
+    ]);
+    const { src, kind } = await addSeriesMedia(id, {
+      name: "sample.webm",
+      bytes: readFileSync(file),
+    });
+    expect(kind).toBe("video");
+    expect(src).toBe("media/sample.mp4");
+    expect(
+      readFileSync(path.join(seriesEpisodeDir(id), src)).toString(
+        "ascii",
+        4,
+        8,
+      ),
+    ).toBe("ftyp");
   });
 
   it("keeps invalid JSON (so work is not lost) but will not render it", async () => {

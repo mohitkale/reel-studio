@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
+import { resolveSeriesSlots } from "./series-media-slots";
 import { ProviderError } from "@/providers/voice/types";
 import {
   seriesAddons,
@@ -28,6 +29,7 @@ interface Check {
 export interface SeriesReadiness {
   ready: boolean;
   checks: Check[];
+  mediaSlots?: ReturnType<typeof resolveSeriesSlots>["credits"];
 }
 
 async function nonempty(file: string) {
@@ -209,7 +211,24 @@ export async function seriesReadiness(
     ])),
     ...(!recordedTimeline ? await speechChecks(episode) : []),
   ];
-  return { ready: checks.every((c) => c.ready), checks };
+  let mediaSlots;
+  if (episode.scenes.some((s) => s.mediaSlot)) {
+    try {
+      mediaSlots = resolveSeriesSlots(episode, dir).credits;
+      checks.push({ component: "media slots", ready: true });
+    } catch (e) {
+      checks.push({
+        component: "media slots",
+        ready: false,
+        remedy: (e as Error).message,
+      });
+    }
+  }
+  return {
+    ...(mediaSlots ? { mediaSlots } : {}),
+    ready: checks.every((c) => c.ready),
+    checks,
+  };
 }
 
 export async function requireSeriesReadiness(

@@ -1,0 +1,638 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "prop-bank",
+      "name": "bank",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "finance",
+        "branch"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-bank.png",
+      "preview": "/series-art/prop-bank.png",
+      "sha256": "3c1694f396ebbe6f27316db1f7feaf44e4434b17ebfe2ed08dcd7fad9b00a1bd",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-safe",
+      "name": "safe",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "bank",
+        "vault"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-safe.png",
+      "preview": "/series-art/prop-safe.png",
+      "sha256": "93d029277e1e01bbbddd4be345c2da44893a7014ff3fb6e0327f76b3b41ee7aa",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-key",
+      "name": "key",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "unlock"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-key.png",
+      "preview": "/series-art/prop-key.png",
+      "sha256": "a189950aa9c2df8644b64b5bcaee3859a9a32252a44cab2036476455ec340488",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-lock",
+      "name": "lock",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "secure"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-lock.png",
+      "preview": "/series-art/prop-lock.png",
+      "sha256": "da07e082527265b465fa6280f003f555f5e630d2a88d682435fc9a1f1350fb0e",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-mail",
+      "name": "mail",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "letter"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-mail.png",
+      "preview": "/series-art/prop-mail.png",
+      "sha256": "5fe61edcedca172d923e1bc6c0548c6a545db5c1fad8e967f1bfbfed2e987c4c",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-bell",
+      "name": "bell",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "sound"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-bell.png",
+      "preview": "/series-art/prop-bell.png",
+      "sha256": "659ecf91ef487a98770af8f93d95070b364dd8c9f26d931728e81f15759560f6",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-shirt",
+      "name": "shirt",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "clothing"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-shirt.png",
+      "preview": "/series-art/prop-shirt.png",
+      "sha256": "e2b4a0c057134ea339b0601bf57e4193ea85410f3ba8839750ee9d4b64f3fcb0",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-bike",
+      "name": "bike",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "cycle"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-bike.png",
+      "preview": "/series-art/prop-bike.png",
+      "sha256": "fc6b445fc2d764b2eaf377c70a80a7bf0b397bb859887734d663fc9031ccd0b7",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-ticket",
+      "name": "ticket",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "entry"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-ticket.png",
+      "preview": "/series-art/prop-ticket.png",
+      "sha256": "54f860d13a94df67f72c549f4eaae048fd32587760c3e9c23370b13c7a7611a5",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-faucet",
+      "name": "faucet",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "water"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-faucet.png",
+      "preview": "/series-art/prop-faucet.png",
+      "sha256": "2fc10778d3c3b7b9f7077b3ccfc92d54dd576e59dd6e1a73b5fa0e05255e9fff",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-jar",
+      "name": "jar",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "container"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-jar.png",
+      "preview": "/series-art/prop-jar.png",
+      "sha256": "8ea067c6621ca7c9820cf708275bf13feb51c436ddcb3941784c62d5e52e63f9",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-camera",
+      "name": "camera",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "photo"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-camera.png",
+      "preview": "/series-art/prop-camera.png",
+      "sha256": "3c0d59a39e3c79905f5e224676a9084adc4cea059ae053e78585fff4f2016b13",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-suitcase",
+      "name": "suitcase",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "travel"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-suitcase.png",
+      "preview": "/series-art/prop-suitcase.png",
+      "sha256": "4cb49c764250a25e9e79750563b66ca4645a52ae4fb9c9e534e5ca9ae20f9f7f",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-film",
+      "name": "film",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "movie"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-film.png",
+      "preview": "/series-art/prop-film.png",
+      "sha256": "8e5e0929671595e763160d80e898fef6e116b6bcd68f7b1700e97703db6db183",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-trophy",
+      "name": "trophy",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "winner"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-trophy.png",
+      "preview": "/series-art/prop-trophy.png",
+      "sha256": "6f7898ed766fdf35d323806cd42a80e41a83a9562ab83beac91db8ea40abd663",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-gift",
+      "name": "gift",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "present"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-gift.png",
+      "preview": "/series-art/prop-gift.png",
+      "sha256": "d90a311bee33fd2d1e6b622914eac7e32b1b1d236e29da7e43fbbf04b9332680",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-flag",
+      "name": "flag",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "marker"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-flag.png",
+      "preview": "/series-art/prop-flag.png",
+      "sha256": "8e0f72c4ae963e7cb157449cb21e253a5ed301625fe230cde48a4b87935f799f",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-bulb",
+      "name": "bulb",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "light"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-bulb.png",
+      "preview": "/series-art/prop-bulb.png",
+      "sha256": "4488d291e914b1fe74dce621990a0634f730a044516af1af4893fb4dca554187",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-calendar",
+      "name": "calendar",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "date"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-calendar.png",
+      "preview": "/series-art/prop-calendar.png",
+      "sha256": "248dc9e18ba1ecdf9d6bc9f2a0842ab9b7d4b61b5cfe1f6a7a4cdb09261814c6",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-clipboard",
+      "name": "clipboard",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "notes"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-clipboard.png",
+      "preview": "/series-art/prop-clipboard.png",
+      "sha256": "1c981d50124be91b64bdae3ec05ba7e8b333343bba867f279ac1f994a5835154",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-globe",
+      "name": "globe",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "world"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-globe.png",
+      "preview": "/series-art/prop-globe.png",
+      "sha256": "562bbc4ec6eff9184f5562498d8f72b11b23dcdcae1dc81d851306379072d5f3",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "prop-rocket",
+      "name": "rocket",
+      "role": "prop",
+      "style": "outline",
+      "tags": [
+        "space"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "prop-rocket.png",
+      "preview": "/series-art/prop-rocket.png",
+      "sha256": "6f1c3c6a722e661e34dd24ba69cf44e171a30dcd4fe8cbdf0730411dbd90ef42",
+      "source": "src/series/compose/elements/01-helpers.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "background-office",
+      "name": "office",
+      "role": "background",
+      "style": "illustrated",
+      "tags": [
+        "bank",
+        "workplace"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "background-office.png",
+      "preview": "/series-art/background-office.png",
+      "sha256": "7c6879cf5a77140de2683652bca66b8b1ba9f336481f12d6b9bb3f66c46d1de1",
+      "source": "src/series/compose/stickman.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "background-coffee-shop",
+      "name": "coffee shop",
+      "role": "background",
+      "style": "illustrated",
+      "tags": [
+        "cafe"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "background-coffee-shop.png",
+      "preview": "/series-art/background-coffee-shop.png",
+      "sha256": "f6b50c0b574c69094781d3fd9d9b346664c9e8381be8e9d2dbf8077999a89a5e",
+      "source": "src/series/compose/stickman.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "background-server-room",
+      "name": "server room",
+      "role": "background",
+      "style": "illustrated",
+      "tags": [
+        "computing"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "background-server-room.png",
+      "preview": "/series-art/background-server-room.png",
+      "sha256": "86027648f392fcdc07dcb5e2d71c7abce2e024354ff6324b7d9ccfc0601afeb0",
+      "source": "src/series/compose/stickman.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "background-street",
+      "name": "street",
+      "role": "background",
+      "style": "illustrated",
+      "tags": [
+        "city"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "background-street.png",
+      "preview": "/series-art/background-street.png",
+      "sha256": "3d0d1cd539f4c888df5df8c02412ba9ed4aea1ba6f6361b58faf3e06429762ab",
+      "source": "src/series/compose/stickman.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "background-stage",
+      "name": "stage",
+      "role": "background",
+      "style": "illustrated",
+      "tags": [
+        "performance"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "background-stage.png",
+      "preview": "/series-art/background-stage.png",
+      "sha256": "756ae36bd1a1a782b4693af0ac0260d175fef9d53add0a4867066d61c75312b5",
+      "source": "src/series/compose/stickman.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "treatment-paper",
+      "name": "paper",
+      "role": "treatment",
+      "style": "paper",
+      "tags": [
+        "texture"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "treatment-paper.png",
+      "preview": "/series-art/treatment-paper.png",
+      "sha256": "fc8b0305861c361e8589903666bc1c1d98ff613758f99ff11400b67738290728",
+      "source": "src/series/compose/sets.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "treatment-mesh",
+      "name": "mesh",
+      "role": "treatment",
+      "style": "mesh",
+      "tags": [
+        "gradient"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "treatment-mesh.png",
+      "preview": "/series-art/treatment-mesh.png",
+      "sha256": "7124ed9e263e294281609d80a4f35940a9fdbf039a83bfcc74fca1386978165f",
+      "source": "src/series/compose/sets.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    },
+    {
+      "id": "treatment-studio",
+      "name": "studio",
+      "role": "treatment",
+      "style": "studio",
+      "tags": [
+        "lighting"
+      ],
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "file": "treatment-studio.png",
+      "preview": "/series-art/treatment-studio.png",
+      "sha256": "63406e7a50bd54bfb2e09cbaf083ddf1f1f2d37012d9abf95e5cbc6d90026b50",
+      "source": "src/series/compose/sets.js",
+      "license": "MIT",
+      "attribution": "Mohit Kale · Reel Studio",
+      "version": 1
+    }
+  ]
+}

@@ -18,3 +18,24 @@ export const compileRequestSchema = z.strictObject({
     .optional(),
 });
 export type CompileRequest = z.infer<typeof compileRequestSchema>;
+
+export const directionActionSchema = z.strictObject({
+  id: compileRequestSchema.shape.id.unwrap(),
+  revision: compileRequestSchema.shape.revision,
+  direction: z.discriminatedUnion("action", [
+    z.strictObject({
+      action: z.literal("compare"),
+      scene: z.string().min(1).max(40),
+    }),
+    z.strictObject({
+      action: z.literal("apply"),
+      scene: z.string().min(1).max(40),
+      variant: z.number().int().min(0).max(2),
+    }),
+    z.strictObject({
+      action: z.literal("undo"),
+      scene: z.string().min(1).max(40),
+    }),
+  ]),
+});
+export type DirectionAction = z.infer<typeof directionActionSchema>;

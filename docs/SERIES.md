@@ -1713,3 +1713,96 @@ For a recompile, supply the saved `id`, preview, then apply using the returned
 `revision`. `lockedScenes` accepts stable scene keys.
 
 The starter menu loads an editable pack example. The [compact storyboards](../examples/series/storyboards) include three skits and three factual stories with portrait, square and landscape framing. Each uses bundled local cast or typography and works without creator media.
+
+### Direct shots from narration
+
+Add `staging.direction` to a compact scene to select its story beat. A
+[six-beat lantern conversation](../examples/series/storyboards/six-beat-lantern.json)
+includes an explicit opening detail shot, word cues, and a held closing shot.
+The compiled scene stores its framing, zoom, transition and reason. Studio and
+MCP compilation include draft cue times in `shots`. Building the project
+writes `shots.json` with times from the supplied timeline. A recorded word
+time takes precedence over the draft estimate.
+
+For a directed shot, `focus: [x, y]` locks the camera to a point on the
+1920 × 1080 stage. `minHold` reserves seconds before the next cut.
+`reducedMotion: true` fixes the camera and uses a cut. The
+[lantern framing example](../examples/series/storyboards/lantern-framing.json)
+puts one, two and three speakers on screen with a prop. The director fits
+the cast inside the selected frame and reports a conflicting locked focus.
+
+In a saved storyboard's **Storyboard** tab, select a scene and **Compare three
+shots**. Each local draft frame includes the framing decision. Apply a shot
+or undo the last direction change. The source records the scene variation
+alongside the pack version and seed. The MCP equivalent is
+`create_series_episode` with `id` and
+`direction: { "scene": "setup", "action": "compare" }`. For `apply`, send
+the selected `variant` and the returned top-level `revision`. For `undo`,
+send the revision from the apply. Neither action queues a production job.
+
+### Search bundled artwork
+
+The [art index](../public/series-art/index.json) identifies 22 original object
+icons, five environments and three background treatments by file hash. Each
+entry includes its preview, source file, license, attribution, style and
+supported aspects. Icons come from the Series vector library. Environments
+and treatments are local captures of the existing backdrops.
+
+```sh
+node --import tsx scripts/series-art.ts examples/series/art/bank-props.json
+node --import tsx scripts/series-art.ts --check
+```
+
+The same search fields go in `list_series_formats.graphics`. A search for
+`bank` with role `prop` returns the bank icon and safe. With role
+`background` it returns the office backdrop. The coverage report counts unique
+file hashes per role and identifies missing roles. Run
+`node --import tsx scripts/build-series-art.ts` to regenerate the pinned
+files from local sources with Chrome installed.
+
+### Supply local media to a slot
+
+A scene's optional `staging.mediaSlot` names a bundled art ID and an optional
+creator file under the episode's `media/` directory. The
+[camera example](../examples/series/storyboards/camera-slot.json) renders
+with its original camera icon. Add an image at `media/lens.png` to use it,
+or supply a local clip path and a source offset. Use the editor's media upload
+or `add_series_media` and paste its returned path into the slot. Preview
+compilation and render readiness identify the chosen media. Set `strict` to
+require the creator file. Uploaded media includes its own credit.
+
+Build a draft using `scripts/series-draft.ts` or render the expanded episode.
+For a slot episode the project includes `assets/media/episode.json`, pinned
+media and `credits.json`. Copy that folder to another local installation to
+replay the resolved composition with its original hashes, framing, and source
+offsets. Keep the compact storyboard to continue editing the slot.
+
+### Browse and contribute local artwork
+
+Open **Browse local artwork** in the Storyboard editor. Filter by role, style,
+license or frame. Choose a scene and use an asset to stage its replacement.
+Review the change, undo it, or preview and apply the new compilation. MCP
+clients receive the same references in `slotChanges`. To undo a saved edit,
+restore the original storyboard and recompile with the latest revision.
+
+The [starter manifest](../examples/series/art/library-pack.json) defines a
+reading card, an alias and a reference to the bundled key. Open **Community
+art pack**, load the starter and validate to see the generated previews.
+Selecting a graphic embeds the manifest in `pack.artwork`. References retain
+their source credit and license. Version 1 accepts up to 32 assets with up to
+16 filled rectangles or ellipses on a 96 × 96 canvas per drawing.
+
+```sh
+node --import tsx scripts/series-art.ts --validate examples/series/art/library-pack.json
+node --import tsx scripts/series-art.ts --check
+npm run test:unit -- src/library/series-art-pack.test.ts
+```
+
+Send the same manifest as `validateArtPack` to `create_series_episode` to
+check it before saving. Validation checks every entry, including unused ones.
+
+To attach an uploaded asset directly over MCP, pass `add_series_media` its
+usual episode ID and file or asset ID, plus a `bind` object with the scene key,
+slot ID and current revision. It returns the saved revision and resolved credits.
+
+Compare the [slot output frames](assets/series-local-artwork.jpg) for bundled, creator and community artwork in landscape, square and portrait.

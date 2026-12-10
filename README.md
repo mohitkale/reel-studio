@@ -65,6 +65,8 @@ The episode is a single JSON file you can reuse for the next cut.
 
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
 
+Direct individual shots, compare camera alternatives, and replace artwork from the [local catalog or a community manifest](docs/SERIES.md#browse-and-contribute-local-artwork).
+
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
 Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.

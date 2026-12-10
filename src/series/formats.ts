@@ -10,6 +10,7 @@ import {
   type SeriesAspect,
   type StagePlacement,
 } from "./aspect";
+import { frameCamera, framingPlacement, STAGE_SPOTS } from "./shot-framing";
 import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import { MEDIA_VIDEO_EXT } from "./compose/schema";
 import type { SeriesScene } from "./schema";
@@ -286,6 +287,7 @@ function thumb(scene: SeriesScene): string {
  */
 /** Where a build finds the files `media` elements show (a URL prefix). */
 export interface ComposeOptions {
+  mediaUrls?: Record<string, string>;
   /** Default "assets/media/": the project's copies (project.ts). */
   media?: string;
   /**
@@ -330,7 +332,9 @@ function withMedia<T extends ComposeSpec | null | undefined>(
   let k = 0;
   const elements = spec.elements.map((e) => {
     if (e.type !== "media") return e;
-    const url = base + e.src.split("/").map(encodeURIComponent).join("/");
+    const url =
+      opts.mediaUrls?.[e.src] ??
+      base + e.src.split("/").map(encodeURIComponent).join("/");
     if (!isVideoSrc(e.src)) return { ...e, src: url };
     const ref = `${id}-mv${k++}`;
     const frames = opts.clips?.[ref];
@@ -377,16 +381,6 @@ function compose(
 }
 
 /** Floor spots of a skit (stickman.js SPOT), in stage pixels. */
-const SPOT: Record<string, number> = {
-  "far-left": 260,
-  left: 560,
-  "center-left": 760,
-  center: 960,
-  "center-right": 1160,
-  right: 1360,
-  "far-right": 1660,
-};
-
 type Skit = Extract<
   NonNullable<SeriesScene["compose"]>["elements"][number],
   { type: "skit" }
@@ -402,7 +396,7 @@ export function reflowSkit(skit: Skit, view: [number, number]): Skit {
     typeof v === "number"
       ? v
       : typeof v === "string"
-        ? (SPOT[v] ?? fallback)
+        ? (STAGE_SPOTS[v] ?? fallback)
         : fallback;
   const xs = [
     ...(skit.props ?? []).map((p) => p.x),
@@ -529,6 +523,33 @@ export function reframed(html: string, aspect: SeriesAspect): string {
  * The composition for a generated format, or null for a custom scene. A 9:16
  * or 1:1 episode reframes it; 16:9 (the default) is unchanged.
  */
+export function framedScene(
+  scene: SeriesScene,
+  aspect: SeriesAspect,
+): SeriesScene {
+  if (!scene.direction || !scene.compose) return scene;
+  const skit = scene.compose.elements.find((e) => e.type === "skit");
+  const place = skit
+    ? framingPlacement(scene, skit, aspect)
+    : { k: 1, x: 0, y: 0 };
+  const safe = SERIES_FRAMES[aspect].safe;
+  const fitted = skit
+    ? reflowSkit(skit, [
+        (safe.l - place.x) / place.k,
+        (safe.r - place.x) / place.k,
+      ])
+    : undefined;
+  const compose = frameCamera(scene, aspect, fitted, place)!;
+  return {
+    ...scene,
+    compose: {
+      ...compose,
+      elements: compose.elements.map((e) =>
+        e === skit && fitted ? fitted : e,
+      ),
+    },
+  };
+}
 export function formatComposition(
   scene: SeriesScene,
   aspect: SeriesAspect = "16:9",
@@ -537,7 +558,8 @@ export function formatComposition(
   if (scene.format === "thumb") return reframed(thumb(scene), aspect);
   if (scene.format === "sting") return reframed(sting(scene), aspect);
   if (scene.format === "end") return reframed(end(scene), aspect);
-  if (scene.format === "compose") return compose(scene, aspect, opts);
+  if (scene.format === "compose")
+    return compose(framedScene(scene, aspect), aspect, opts);
   return null;
 }
 

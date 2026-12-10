@@ -5,8 +5,11 @@
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import { artPackSchema } from "./art-pack";
+import { slotSchema } from "@/series/media-slot";
 
 import { speechWordsSchema } from "@/lib/speech-words";
+import { shotPlanSchema } from "./direction";
 import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
@@ -108,6 +111,10 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    mediaSlot: slotSchema
+      .optional()
+      .describe("Optional creator media with a pinned local fallback."),
+    direction: shotPlanSchema.optional(),
     /** Data a series format fills itself from (for example the sting's kicker and subtitle). */
     data: z.record(z.string(), z.unknown()).default({}),
     /** Seconds of silence before the first line and after the last. */
@@ -332,6 +339,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {

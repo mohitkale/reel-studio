@@ -1,12 +1,15 @@
 import { z } from "zod";
 import { compileSeries, SeriesCompileError } from "@/series/compile";
 import type { CompileRequest } from "@/series/compile-request";
+import { resolveSeriesSlots } from "./series-media-slots";
+import { shotTimeline } from "@/series/direction";
 import { draftTimeline } from "@/series/draft";
 import { episodeSchema } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
 import {
   checkSeriesEpisode,
   createSeriesEpisode,
+  seriesEpisodeDir,
   episodeRevision,
   getSeriesEpisode,
   updateSeriesEpisode,
@@ -88,14 +91,32 @@ export async function runSeriesCompile(input: CompileRequest) {
     ...episode,
     authoring: { source: input.storyboard, lockedScenes },
   };
+  const timeline = draftTimeline(episode);
+  const slots = resolveSeriesSlots(
+    episode,
+    input.id ? seriesEpisodeDir(input.id) : undefined,
+  ).credits;
+  const slotChanges = episode.scenes.flatMap((s) => {
+    const before = byKey.get(s.slug)?.mediaSlot ?? null,
+      after = s.mediaSlot ?? null;
+    return episodeRevision(before) === episodeRevision(after)
+      ? []
+      : [{ scene: s.slug, before, after }];
+  });
   const report = {
+    slotChanges,
+    mediaSlots: slots,
     ...compiled,
     episode: expanded,
     diff,
     revision,
-    duration: draftTimeline(episode).total,
+    duration: timeline.total,
+    shots: shotTimeline(episode, timeline),
     warnings: [
       ...compiled.warnings,
+      ...slots
+        .filter((s) => s.fallback)
+        .map((s) => "Slot " + s.slot + " shows bundled " + s.source + "."),
       ...check.warnings.map((i) => i.path + " " + i.message),
     ],
   };

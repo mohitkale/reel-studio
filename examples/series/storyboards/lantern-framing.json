@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "Who has the lantern?",
+  "format": "9:16",
+  "seed": 33,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "cast": [
+      {
+        "id": "ana",
+        "name": "Ana",
+        "voiceId": "af_heart"
+      },
+      {
+        "id": "bob",
+        "name": "Bob",
+        "voiceId": "am_michael"
+      },
+      {
+        "id": "kim",
+        "name": "Kim",
+        "voiceId": "af_bella"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "An empty patch",
+      "narration": "Where did the circle of light go?",
+      "staging": {
+        "key": "hook",
+        "speaker": "ana",
+        "direction": {
+          "beat": "hook",
+          "at": {
+            "line": 0,
+            "word": "circle"
+          },
+          "shot": "detail",
+          "minHold": 3,
+          "focus": [960, 540]
+        },
+        "compose": {
+          "set": {
+            "type": "home"
+          },
+          "elements": [
+            {
+              "type": "skit",
+              "cast": [
+                {
+                  "id": "ana",
+                  "at": 960
+                }
+              ],
+              "props": [
+                {
+                  "kind": "phone",
+                  "x": 970,
+                  "y": 780,
+                  "scale": 0.65
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Set the lantern down",
+      "narration": "Set the lantern on our desk.",
+      "staging": {
+        "key": "setup",
+        "speaker": "bob",
+        "direction": {
+          "beat": "setup",
+          "at": {
+            "line": 0,
+            "word": "lantern"
+          },
+          "minHold": 3,
+          "transition": "wipe"
+        },
+        "compose": {
+          "set": {
+            "type": "home"
+          },
+          "elements": [
+            {
+              "type": "skit",
+              "cast": [
+                {
+                  "id": "ana",
+                  "at": 710
+                },
+                {
+                  "id": "bob",
+                  "at": 1210
+                }
+              ],
+              "props": [
+                {
+                  "kind": "phone",
+                  "x": 970,
+                  "y": 780,
+                  "scale": 0.65
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Move the card",
+      "narration": "Move the card between the lamp and the wall.",
+      "staging": {
+        "key": "explanation",
+        "speaker": "ana",
+        "direction": {
+          "beat": "explanation",
+          "at": {
+            "line": 0,
+            "word": "card"
+          },
+          "minHold": 3,
+          "reducedMotion": true
+        },
+        "compose": {
+          "set": {
+            "type": "home"
+          },
+          "elements": [
+            {
+              "type": "skit",
+              "cast": [
+                {
+                  "id": "ana",
+                  "at": 627
+                },
+                {
+                  "id": "bob",
+                  "at": 960
+                },
+                {
+                  "id": "kim",
+                  "at": 1293
+                }
+              ],
+              "props": [
+                {
+                  "kind": "phone",
+                  "x": 970,
+                  "y": 780,
+                  "scale": 0.65
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

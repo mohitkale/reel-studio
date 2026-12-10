@@ -10,7 +10,11 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { compileRequestSchema } from "@/series/compile-request";
+import {
+  compileRequestSchema,
+  directionActionSchema,
+} from "@/series/compile-request";
+import { artQuerySchema } from "@/series/art";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
@@ -275,10 +279,20 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Explicit conflicts include supported frames.",
-      inputSchema: discoverySchema.shape,
+        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Use graphics to search licensed local art.",
+      inputSchema: {
+        ...discoverySchema.shape,
+        graphics: artQuerySchema.optional(),
+      },
     },
     guard(async (query) => {
+      if (query.graphics) {
+        const params = new URLSearchParams({
+          graphics: "true",
+          ...query.graphics,
+        });
+        return json(await apiGet("/api/series-formats?" + params));
+      }
       const params = new URLSearchParams();
       for (const [key, value] of Object.entries(query))
         if (value !== undefined)
@@ -322,9 +336,11 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile id at revision with lockedScenes. Alternatively supply form + fields for a finished cut, or topic for an outline plan. Optional render or platform queues a ready cut.",
+        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        direction: directionActionSchema.shape.direction.optional(),
+        validateArtPack: z.record(z.string(), z.unknown()).optional(),
         topic: z.string().min(1).max(4000).optional(),
         format: z.string().min(1).max(40).optional(),
         form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
@@ -338,6 +354,38 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.validateArtPack)
+        return json(
+          await apiPost("/api/series-episodes/start", {
+            validateArtPack: input.validateArtPack,
+          }),
+        );
+      if (input.direction) {
+        const r = await apiPost<{
+          choices?: Array<{ jpeg: string; variant: number; shot: unknown }>;
+          revision: string;
+        }>("/api/series-episodes/start", input);
+        if (!r.choices) return json(r);
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: JSON.stringify({
+                revision: r.revision,
+                choices: r.choices.map((c) => ({
+                  variant: c.variant,
+                  shot: c.shot,
+                })),
+              }),
+            },
+            ...r.choices.map((c) => ({
+              type: "image" as const,
+              mimeType: "image/jpeg",
+              data: c.jpeg,
+            })),
+          ],
+        };
+      }
       if (input.storyboard)
         return json(await apiPost("/api/series-episodes/start", input));
       const r = await apiPost<{
@@ -846,33 +894,101 @@ export function registerSeriesTools(server: McpServer): void {
     "add_series_media",
     {
       description:
-        'Add an image (screenshot, logo, photo: .jpg, .png, .webp, .gif) or a short clip (.mp4, .webm) to a series episode\'s media/ folder, from a file on this computer (path) or from the assets library (assetId). Returns `src`: show it in a compose scene with { "type": "media", "src": <src>, "x", "y", "w", "h", "fit": cover|contain, "frame": rounded|none|browser|phone, "move": zoom-in|zoom-out|pan-left|pan-right|pan-up|pan-down|none, "caption", "start" (a clip\'s first second) }. Clips play muted under the voice; the media is copied into the project when it builds.',
+        "Add local image or video from path or library assetId. Returns the relative src for compose media. Optionally bind it to a compact storyboard slot using scene, slot and the saved revision.",
       inputSchema: {
         id: episodeId,
         path: z.string().min(1).max(4096).optional(),
         assetId: z.string().min(1).max(64).optional(),
+        bind: z
+          .strictObject({
+            scene: z.string().min(1).max(40),
+            slot: z.string().min(1).max(40),
+            revision: compileRequestSchema.shape.revision.unwrap(),
+          })
+          .optional(),
       },
     },
-    guard(async ({ id, path: file, assetId }) => {
+    guard(async ({ id, path: file, assetId, bind }) => {
       if (!file === !assetId)
         throw new Error("Give either the file's path or an assetId.");
-      if (assetId) {
-        const r = await apiPost<{ media: unknown }>(
-          `/api/series-episodes/${encode(id)}/media`,
-          { assetId },
+      const base = "/api/series-episodes/" + encode(id);
+      const sourceSchema = z.looseObject({
+        scenes: z.array(
+          z.looseObject({
+            staging: z
+              .looseObject({
+                key: z.string().optional(),
+                locked: z.boolean().optional(),
+                mediaSlot: z
+                  .looseObject({ id: z.string(), file: z.string().optional() })
+                  .optional(),
+              })
+              .optional(),
+          }),
+        ),
+      });
+      let source: z.infer<typeof sourceSchema> | undefined;
+      let slot: { file?: string } | undefined;
+      if (bind) {
+        const saved = await apiGet<{ episode: EpisodeDetail }>(base);
+        const { authoring } = z
+          .object({
+            authoring: z.object({
+              source: sourceSchema,
+              lockedScenes: z.array(z.string()),
+            }),
+          })
+          .parse(saved.episode.json);
+        source = authoring.source;
+        const scene = source.scenes.find(
+          (s, i) =>
+            (s.staging?.key ?? "s" + String(i + 1).padStart(2, "0")) ===
+            bind.scene,
         );
-        return json(r.media);
+        if (
+          !scene?.staging?.mediaSlot ||
+          scene.staging.mediaSlot.id !== bind.slot
+        )
+          throw new Error("No matching scene and media slot.");
+        if (scene.staging.locked || authoring.lockedScenes.includes(bind.scene))
+          throw new Error("Unlock the scene before binding media.");
+        await apiPost("/api/series-episodes/start", {
+          id,
+          storyboard: source,
+          dryRun: true,
+          revision: bind.revision,
+        });
+        slot = scene.staging.mediaSlot;
       }
-      const bytes = readFileSync(path.resolve(file!));
-      if (bytes.length > 25 * 1024 * 1024)
-        throw new Error(
-          "Files over 25 MB go through the editor's Add media button or the assets library.",
+      let upload;
+      if (assetId) upload = { assetId };
+      else {
+        const bytes = readFileSync(path.resolve(file!));
+        if (bytes.length > 25 * 1024 * 1024)
+          throw new Error(
+            "Files over 25 MB go through the editor or asset library.",
+          );
+        upload = {
+          base64: bytes.toString("base64"),
+          name: path.basename(file!),
+        };
+      }
+      const { media } = await apiPost<{
+        media: { src: string; url: string; kind: string };
+      }>(base + "/media", upload);
+      if (bind && slot && source) {
+        slot.file = media.src;
+        const result = await apiPost<{ revision: string; mediaSlots: unknown }>(
+          "/api/series-episodes/start",
+          { id, revision: bind.revision, storyboard: source },
         );
-      const r = await apiPost<{ media: unknown }>(
-        `/api/series-episodes/${encode(id)}/media`,
-        { base64: bytes.toString("base64"), name: path.basename(file!) },
-      );
-      return json(r.media);
+        return json({
+          ...media,
+          revision: result.revision,
+          mediaSlots: result.mediaSlots,
+        });
+      }
+      return json(media);
     }),
   );
 

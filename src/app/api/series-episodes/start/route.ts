@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { compileRequestSchema } from "@/series/compile-request";
+import { validateArtPack } from "@/library/series-art-pack";
+import { editDirection } from "@/library/series-direction";
+import {
+  compileRequestSchema,
+  directionActionSchema,
+} from "@/series/compile-request";
 import { runSeriesCompile } from "@/library/series-compile";
 import { SeriesCompileError } from "@/series/compile";
 import { authorize, authorizeRead, authorizeRequest } from "@/server/auth";
@@ -42,6 +47,16 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "validateArtPack" in raw) {
+      authorizeRead(req);
+      return NextResponse.json(validateArtPack(raw.validateArtPack));
+    }
+    if (raw && typeof raw === "object" && "direction" in raw) {
+      const input = parseClientInput(directionActionSchema, raw);
+      if (input.direction.action === "compare") authorizeRead(req);
+      else authorize(req);
+      return NextResponse.json(await editDirection(input));
+    }
     if (raw && typeof raw === "object" && "storyboard" in raw) {
       const input = parseClientInput(compileRequestSchema, raw);
       if (input.dryRun) authorizeRead(req);

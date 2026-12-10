@@ -672,14 +672,20 @@
           fy += (cam[k].fy - fy) * q;
         }
       }
-      zoom *= 1 + 0.012 * Math.sin(t * 0.5);
+      if (!spec.steadyCamera) zoom *= 1 + 0.012 * Math.sin(t * 0.5);
       let sh = 0;
       shakes.forEach((s0) => {
         if (t > s0 && t < s0 + 0.25)
           sh += Math.sin((t - s0) * 90) * 9 * (1 - (t - s0) / 0.25);
       });
-      const tx = fx - zoom * camAnchor[0] + 6 * Math.sin(t * 0.37) + sh,
-        ty = fy - zoom * camAnchor[1] + 4 * Math.cos(t * 0.31);
+      const tx =
+          fx -
+          zoom * camAnchor[0] +
+          (spec.steadyCamera ? 0 : 6 * Math.sin(t * 0.37) + sh),
+        ty =
+          fy -
+          zoom * camAnchor[1] +
+          (spec.steadyCamera ? 0 : 4 * Math.cos(t * 0.31));
       world.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
       const pull =
           cam.length > 2 ? tw(t, cam[2].t, cam[2].t + cam[2].dur, E.io3) : 0,
