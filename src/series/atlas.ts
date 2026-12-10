@@ -1,6 +1,7 @@
 import { z } from "zod";
 import gazetteer from "./atlas-places.json";
 
+export const regionCode = z.enum(gazetteer.regions as [string, ...string[]]);
 export const coordinates = z.tuple([
   z.number().min(-180).max(180),
   z.number().min(-90).max(90),
@@ -42,9 +43,7 @@ export const atlasMapSchema = z
     projection: z.enum(["equirectangular", "mercator"]),
     center: coordinates,
     zoom: z.number().min(1).max(48),
-    regions: z
-      .array(z.enum(gazetteer.regions as [string, ...string[]]))
-      .max(16),
+    regions: z.array(regionCode).max(16),
     stops: z.array(stop).max(8),
     reducedMotion: z.boolean().optional(),
   })

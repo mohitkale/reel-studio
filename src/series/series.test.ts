@@ -592,6 +592,7 @@ describe("compose element library", () => {
       "examples/series/count-stars.json",
       "examples/series/print-room-notes.json",
       "examples/series/math-plot.json",
+      "examples/series/field-table.json",
       "examples/series/checkout-experiment.json",
       "examples/series/vector-atlas.json",
       "examples/series/river-archive.json",

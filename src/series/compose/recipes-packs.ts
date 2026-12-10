@@ -1343,6 +1343,23 @@ const PACKS: {
       ctx,
     ),
   ],
+  "data-story": (r, ctx, b) => [
+    timed(
+      {
+        type: "data-board",
+        chart: r.chart,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   experiment: (r, ctx, b) => [
     timed(
       {

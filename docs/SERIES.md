@@ -2018,3 +2018,20 @@ previous tick's occupancy. The fictional rumour travels to immediate neighbours
 of each new sharer. The probability model draws independent trials with
 replacement. Edit `change` to set the single intervention. The numeric table
 under **Experiment results** shows the same values as every frame.
+
+### Data stories
+
+The `data-story` recipe accepts a local table or one or two seeded experiments.
+Start with `field-table`, `club-growth` or `queue-comparison` in
+`examples/series/storyboards`. Switch `chart.view` between `line`, `ranked`,
+`map` and `comparison`. A comparison uses two series. A map also requires the
+bundled region code for each series. The ledger keeps both equal ranks, signed
+values and explicit missing observations. Each mark refers to its source row
+or to the experiment event hash, metric and tick.
+
+To import CSV, run `node --import tsx scripts/series-table-import.ts table.csv`
+and place the resulting object in `chart.source`. The required headers are
+`period,name,value`. Optional columns are `unit` and `region`. Empty values
+remain missing. Compatible mass, length, time and energy units convert to the
+declared display unit. Custom units must match. Alternatively supply CSV text
+directly in a source with `kind: "csv"` and `text`.

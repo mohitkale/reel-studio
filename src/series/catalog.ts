@@ -141,6 +141,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       { id: "transitions-demo", thumb: { scene: "s06" } },
       { id: "print-room-notes", thumb: { scene: "s02", at: 1.6 } },
       { id: "checkout-experiment", thumb: { scene: "s01", at: 2 } },
+      { id: "field-table", thumb: { scene: "s03", at: 2 } },
       { id: "math-plot", thumb: { scene: "s01", at: 9 } },
     ],
     prompt: "series-recipes",

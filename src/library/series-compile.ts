@@ -1,3 +1,4 @@
+import { episodeDataStories } from "@/series/data-story";
 import { episodeExperiments, runExperimentAsync } from "@/series/experiment";
 import { seriesBibliography } from "@/series/evidence";
 import { reviewChildEpisode } from "@/series/child-review";
@@ -133,7 +134,9 @@ export async function runSeriesCompile(
       ...(await runExperimentAsync(experiment, signal)),
     });
   signal?.throwIfAborted();
+  const dataStories = episodeDataStories(episode);
   const report = {
+    ...(dataStories.length ? { dataStories } : {}),
     ...(experiments.length ? { experiments } : {}),
     sources: episode.evidence ? seriesBibliography(episode) : undefined,
     childReview:

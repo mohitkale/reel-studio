@@ -1,3 +1,4 @@
+import { dataReadings } from "./data-story";
 import { runExperiment } from "./experiment";
 /**
  * Series formats: scenes that are the same in every episode apart from their
@@ -333,7 +334,8 @@ function withMedia<T extends ComposeSpec | null | undefined>(
       (e) =>
         e.type === "media" ||
         e.type === "geo-map" ||
-        e.type === "experiment-board",
+        e.type === "experiment-board" ||
+        e.type === "data-board",
     )
   )
     return { spec, videos: "" };
@@ -341,6 +343,8 @@ function withMedia<T extends ComposeSpec | null | undefined>(
   let videos = "";
   let k = 0;
   const elements = spec.elements.map((e) => {
+    if (e.type === "data-board")
+      return { ...e, readings: dataReadings(e.chart) };
     if (e.type === "experiment-board") {
       const { labels, series, measure, intervention, assumptions } =
         runExperiment(e.experiment);

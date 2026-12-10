@@ -72,6 +72,28 @@
       }
     }
   }
+  function landPaths(v, zoom, fill) {
+    return Object.entries(window.ATLAS_REGIONS)
+      .map(([id, levels]) => {
+        const path = ringsPath(levels[zoom >= 3 ? 1 : 0], v);
+        return path
+          ? '<path data-region="' +
+              id +
+              '" d="' +
+              path +
+              '" fill="' +
+              fill(id) +
+              '" fill-rule="evenodd" stroke="#768f87" stroke-width="1.5"/>'
+          : "";
+      })
+      .join("");
+  }
+  window.seriesWorldLand = (w, h) =>
+    landPaths(
+      canvas({ center: [0, 0], projection: "equirectangular", zoom: 1 }, w, h),
+      1,
+      () => "#e2e1d2",
+    );
   ext["geo-map"] = {
     css: (p) =>
       `.${p}-geo{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#dae8e4;color:#193e45;font-family:"DM Sans",sans-serif;border:3px solid #376269}.${p}-geo h2{font-size:1.12em;line-height:1.08;margin:.36em .45em}.${p}-geo footer{background:#edf1e8;padding:.4em .7em;font-size:.55em;line-height:1.18;overflow-wrap:anywhere}.${p}-geo svg{display:block;width:100%;height:100%;background:#abcfd4}`,
@@ -84,20 +106,9 @@
           e.h - size * (3.1 + Math.ceil(m.stops.length / 4) * 0.8),
         ),
         v = canvas(m, w, ht);
-      const land = Object.entries(window.ATLAS_REGIONS)
-        .map(([id, levels]) => {
-          const path = ringsPath(levels[m.zoom >= 3 ? 1 : 0], v);
-          return path
-            ? '<path data-region="' +
-                id +
-                '" d="' +
-                path +
-                '" fill="' +
-                (m.regions.includes(id) ? "#dbab60" : "#f2edd4") +
-                '" fill-rule="evenodd" stroke="#768f87" stroke-width="1.5"/>'
-            : "";
-        })
-        .join("");
+      const land = landPaths(v, m.zoom, (id) =>
+        m.regions.includes(id) ? "#dbab60" : "#f2edd4",
+      );
       const boxes = [],
         labels = [],
         legs = [],

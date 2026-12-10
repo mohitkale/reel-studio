@@ -5,12 +5,19 @@ import { readFile } from "node:fs/promises";
 import { connectFixtureClient } from "./series-fixture-client.mjs";
 const { call, close } = await connectFixtureClient();
 try {
-  for (const file of process.argv.slice(2)) {
+  const data = process.argv.includes("--data");
+  for (const file of process.argv.slice(2).filter((f) => f !== "--data")) {
     const storyboard = JSON.parse(await readFile(file, "utf8"));
     const expected = JSON.parse(
       execFileSync(
         process.execPath,
-        ["--import", "tsx", "scripts/series-compile.ts", file, "--experiments"],
+        [
+          "--import",
+          "tsx",
+          "scripts/series-compile.ts",
+          file,
+          data ? "--data" : "--experiments",
+        ],
         { encoding: "utf8" },
       ),
     );
@@ -19,10 +26,12 @@ try {
       storyboard,
       dryRun: true,
     });
-    assert.deepEqual(result.experiments, expected);
+    assert.deepEqual(data ? result.dataStories : result.experiments, expected);
     console.log(
       file,
-      expected.map((r) => r.eventHash + "/" + r.metricHash).join(", "),
+      data
+        ? expected.map((r) => r.rows.length + " rows").join(", ")
+        : expected.map((r) => r.eventHash + "/" + r.metricHash).join(", "),
     );
   }
 } finally {

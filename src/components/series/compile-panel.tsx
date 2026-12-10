@@ -206,6 +206,39 @@ export function CompilePanel({
               </ol>
             </details>
           )}
+          {report.dataStories?.map((chart, i) => (
+            <details key={i}>
+              <summary>Chart data · {chart.scene}</summary>
+              <p>
+                {chart.origin} · {chart.assumptions}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    {["Period", "Series", "Value", "Source row or tick"].map(
+                      (k) => (
+                        <th key={k}>{k}</th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {chart.rows.map((row) => (
+                    <tr key={row.period + "-" + row.name}>
+                      <th>{row.period}</th>
+                      <td>{row.name}</td>
+                      <td>
+                        {row.value === null
+                          ? "No observation"
+                          : row.value + " " + chart.unit}
+                      </td>
+                      <td>{row.ref}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
           {report.experiments?.map((r, i) => (
             <details key={i}>
               <summary>Experiment results · {r.scene}</summary>
