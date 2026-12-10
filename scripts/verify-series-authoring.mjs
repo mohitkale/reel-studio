@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import puppeteer from "puppeteer";
 import { connectFixtureClient } from "./series-fixture-client.mjs";
 
@@ -47,9 +47,7 @@ try {
     await page
       .getByLabel("Start from a pack example")
       .selectOption(storyboard.pack.id);
-    await page.waitForFunction(() =>
-      document.querySelector("textarea")?.value.includes('"pack"'),
-    );
+    await expect(page.getByLabel("Storyboard JSON")).toHaveValue(/"pack"/);
     assert.deepEqual(
       JSON.parse(await page.getByLabel("Storyboard JSON").inputValue()),
       storyboard,
