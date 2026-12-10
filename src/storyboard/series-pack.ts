@@ -1,3 +1,4 @@
+import { learningSchema } from "@/series/learning-schema";
 import { rigSchema, rigCuesSchema } from "@/series/rig";
 import { characterBundleSchema } from "@/series/character";
 import {
@@ -37,6 +38,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  activity: learningSchema
+    .optional()
+    .describe("Local count, shape or branching story activity."),
   rigActions: rigCuesSchema
     .optional()
     .describe("Line-anchored local character actions."),

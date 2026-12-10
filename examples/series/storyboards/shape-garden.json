@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "Garden sign",
+  "format": "9:16",
+  "seed": "shape-garden",
+  "pack": {
+    "id": "shapes-and-colours",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Garden sign",
+      "narration": "Moss paints some shapes on the garden sign.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Garden sign",
+      "narration": "Which shape has three sides?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "shapes",
+          "objects": [
+            {
+              "shape": "circle",
+              "color": "red"
+            },
+            {
+              "shape": "triangle",
+              "color": "green"
+            },
+            {
+              "shape": "square",
+              "color": "blue"
+            }
+          ],
+          "answer": 1
+        }
+      }
+    }
+  ]
+}

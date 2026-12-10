@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "One small seed",
+  "format": "1:1",
+  "seed": "friends-seed",
+  "pack": {
+    "id": "animal-friendship",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One small seed",
+      "narration": "Pip found a seed beside the garden.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One small seed",
+      "narration": "Should they plant it by the gate or the pond?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "choice",
+          "choices": [
+            {
+              "label": "By the gate",
+              "ending": "They tucked the seed by the gate and watered it together."
+            },
+            {
+              "label": "By the pond",
+              "ending": "They planted the seed by the pond and marked it with a pebble."
+            }
+          ],
+          "selected": 1
+        }
+      }
+    }
+  ]
+}

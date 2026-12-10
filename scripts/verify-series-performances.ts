@@ -60,7 +60,7 @@ async function main() {
                 ).PREVIEW.seek(t),
               s,
             );
-          const at = Math.min(
+          let at = Math.min(
             timing.dur - 0.05,
             (timing.lines[0]?.start ?? 0) + 0.7,
           );
@@ -73,6 +73,44 @@ async function main() {
                 (nodes) => nodes.length,
               )) > 0,
               "No raster layers in " + scene.id,
+            );
+          }
+          const card = scene.compose?.elements.find(
+            (e) => e.type === "learning",
+          );
+          if (card) {
+            const outcome = () =>
+              page.$eval(
+                "[data-learning-answer]",
+                (el) => getComputedStyle(el).visibility,
+              );
+            assert.equal(await outcome(), "hidden");
+            if (card.activity.kind === "count")
+              assert.equal(
+                await page.$$eval(
+                  "[data-learning-object]",
+                  (els) => els.length,
+                ),
+                card.activity.count,
+              );
+            at = timing.lines[1]!.start + 0.08;
+            await seek(at);
+            assert.equal(await outcome(), "visible");
+            const bounds = await page.$eval("[data-learning-answer]", (el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                left: r.left,
+                right: r.right,
+                top: r.top,
+                bottom: r.bottom,
+              };
+            });
+            assert.ok(
+              bounds.left >= 0 &&
+                bounds.right <= f.w / 2 &&
+                bounds.top >= 0 &&
+                bounds.bottom < f.safe.b / 2,
+              JSON.stringify({ file, aspect, bounds }),
             );
           }
           const first = await page.screenshot();

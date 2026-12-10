@@ -1,3 +1,4 @@
+import { learningPacks } from "./learning";
 /**
  * The series format catalog: the kinds of video the series engine makes, each
  * backed by bundled examples in `examples/series/`. A format is what a person
@@ -33,6 +34,7 @@ export interface SeriesFormat {
     version: 1;
     kind: "dialogue" | "facts";
     sample: string;
+    activity?: "count" | "shapes" | "choice";
     performance?: "dialogue" | "ensemble" | "silent";
     look: {
       set?: "office" | "blueprint" | "coffee-shop" | "classroom" | "home";
@@ -419,6 +421,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     uses: ["every element"],
   },
   ...performancePacks,
+  ...learningPacks,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

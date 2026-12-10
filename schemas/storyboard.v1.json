@@ -876,6 +876,176 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "activity": {
+                    "description": "Local count, shape or branching story activity.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "count",
+                            "description": "Count and find."
+                          },
+                          "object": {
+                            "type": "object",
+                            "properties": {
+                              "shape": {
+                                "type": "string",
+                                "enum": [
+                                  "star",
+                                  "circle",
+                                  "square",
+                                  "triangle",
+                                  "leaf"
+                                ],
+                                "description": "Object shape."
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "red",
+                                  "blue",
+                                  "green",
+                                  "gold",
+                                  "purple"
+                                ],
+                                "description": "Object color."
+                              }
+                            },
+                            "required": [
+                              "shape",
+                              "color"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Repeated object."
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Number of objects displayed and spoken at reveal."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "object",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "shapes",
+                            "description": "Shapes and colors."
+                          },
+                          "objects": {
+                            "minItems": 2,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "shape": {
+                                  "type": "string",
+                                  "enum": [
+                                    "star",
+                                    "circle",
+                                    "square",
+                                    "triangle",
+                                    "leaf"
+                                  ],
+                                  "description": "Object shape."
+                                },
+                                "color": {
+                                  "type": "string",
+                                  "enum": [
+                                    "red",
+                                    "blue",
+                                    "green",
+                                    "gold",
+                                    "purple"
+                                  ],
+                                  "description": "Object color."
+                                }
+                              },
+                              "required": [
+                                "shape",
+                                "color"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Shapes to inspect."
+                          },
+                          "answer": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4,
+                            "description": "Index of the answer."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "objects",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "choice",
+                            "description": "Gentle story choice."
+                          },
+                          "choices": {
+                            "minItems": 2,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 55,
+                                  "description": "Choice to read aloud."
+                                },
+                                "ending": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160,
+                                  "description": "Original ending."
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "ending"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Possible paths."
+                          },
+                          "selected": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2,
+                            "description": "Choice saved in the local storyboard."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "choices",
+                          "selected"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "rigActions": {
                     "description": "Line-anchored local character actions.",
                     "maxItems": 24,

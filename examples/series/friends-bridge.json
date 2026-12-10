@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "A friendly crossing",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "cast": [
+    {
+      "rig": {
+        "character": "char-2786171991d0602fe2211a4f",
+        "parts": [
+          {
+            "layer": "leg",
+            "role": "leg",
+            "pivot": [
+              54,
+              88
+            ]
+          },
+          {
+            "layer": "body",
+            "role": "body",
+            "pivot": [
+              64,
+              82
+            ]
+          },
+          {
+            "layer": "head",
+            "role": "head",
+            "pivot": [
+              64,
+              64
+            ]
+          },
+          {
+            "layer": "eyes",
+            "role": "eyes",
+            "pivot": [
+              64,
+              44
+            ]
+          },
+          {
+            "layer": "mouth",
+            "role": "mouth",
+            "pivot": [
+              64,
+              54
+            ]
+          },
+          {
+            "layer": "arm",
+            "role": "arm",
+            "pivot": [
+              84,
+              66
+            ]
+          }
+        ]
+      },
+      "id": "moss",
+      "name": "Moss",
+      "color": "#287E63",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1
+      }
+    },
+    {
+      "rig": {
+        "character": "char-f677f39e79e11ca89a2663c1",
+        "parts": [
+          {
+            "layer": "leg",
+            "role": "leg",
+            "pivot": [
+              54,
+              88
+            ]
+          },
+          {
+            "layer": "body",
+            "role": "body",
+            "pivot": [
+              64,
+              82
+            ]
+          },
+          {
+            "layer": "head",
+            "role": "head",
+            "pivot": [
+              64,
+              64
+            ]
+          },
+          {
+            "layer": "eyes",
+            "role": "eyes",
+            "pivot": [
+              64,
+              44
+            ]
+          },
+          {
+            "layer": "mouth",
+            "role": "mouth",
+            "pivot": [
+              64,
+              54
+            ]
+          },
+          {
+            "layer": "arm",
+            "role": "arm",
+            "pivot": [
+              84,
+              66
+            ]
+          }
+        ]
+      },
+      "id": "pip",
+      "name": "Pip",
+      "color": "#C76427",
+      "style": "classic",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "characters": [
+    {
+      "version": 1,
+      "id": "char-2786171991d0602fe2211a4f",
+      "name": "Moss",
+      "rights": {
+        "license": "MIT",
+        "attribution": "Reel Studio original art"
+      },
+      "layers": [
+        {
+          "id": "leg",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAABHklEQVR42u3aQWpCMRAG4He/Kt5F2+QAIvQkvneJ1l5J614TsAvBaEBKmfJ9EMjiwYDzT9zMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEMfrmBerMX8tp3xcTflUT70vp7Qr9/l/qckN5Qd//2lA+6RN9Jq0pvBhIy7TOb7NotakoT7Bvc0o335GrUmzGem7fxrzIWpNWs3oncTLiVoTAUAAEAAEAAFAABAABEAABEAABEAABEAABEAABEAABEAABMBCSHNHbx+1JkNzOXPXvZ0zpY+oNWk/x/Puadzml6g1uduQtHm8m5fW0Wty71ku69d1A/fq/7nc6xP8W1P4FzUBAAAAAADgKWcpP/AQS9/7+gAAAABJRU5ErkJggg==",
+          "hash": "ecc6da5277c885a2ea931f92603baed3f6e2443cad95b6e12008a2e9cd64795e"
+        },
+        {
+          "id": "body",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD30lEQVR42u3dzWsTQRjH8YiiXtS7qCAWFXw/Cb5SPIooSC/WF/QgXgo2yc6k9JC/QMHie9EipZntnjxVUVB8w1oRjypaFb2J1oOvrdb6TGprocW8J7vj9wNLQ9tAur9nZ2Znd6exGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBmkO9KzE77ekvBVi2wd8vqefH0V99WAvB6y2+hr+Z5Rd+NGX5Qt5Rlvc1NP0yz2YATpQM+TQA9KuNck3G/ydaSYLfteo68mutWBps70XPZsyHmBtyxhVHspof+rGKRlOB83qaXs6fAd8YvkiPclpOFyBz9FIQzHfd2lOtUC9nyt+/eb6RnSb7fK9qXSwU8uBP3ZjivsZyCJWh31Rt+pdvBTtAi9SZNcQiJVFDfeNgn/Y63Dn1AEA82+V08yVdDcrfdKkz8YlvDHi0A+U9z3GkmoghLG21eNgV7Rm9G/4t36EElV4sj39W7ZwT9DG/7fluCHtAS7SKyc4Qd6VS1G+iW0BF+TQXItyZVrVs+o55EJf7wl0E+ZPSxLv6/aoxb+hO00CZYytSsXZOzAKqoFYAesSb9lI0kWYyQ2TZrRxxE++se2h/ZvIdBCJ3tkJO1A+GPbDhIttO+XI8eZAjD6AYkWcvRn9DqHjv7sJvMYa0g2/5F/m2sFIAPC4ySbd/+v37pXAPo1yeYTflfLctfCH+8GglQdCedq/rtTR1wtgIRJHSbhnNf69Sl3C0C1kXDOAaC+4WoByAWt6yScuwV46WwB+PoFCecsAPXe4S7gHQnnLoBBdwtAfydhCgB0AWAQCE4DwUQQmApGbNIj3lwM+t/vBlJvuBz8f98PcMLBFuAYycbyfxLItQJIZpKrSbawCaE+h24H6yXRAiWN3ulMC5DR20k0VtSDIY8cmPzpI8xizwYyqfWhXg8gnwWljNpAkqWdEp6LbgugTpJgiewj1rIjn0Uw/CfeZW8OCZalFWhZObosW2Tm/D8dzagVJFfmh0Xt8isRKIAhHgat5AphIV8kyq5RTFKVbQkaQ3nbmNzuJXMXe0ioKiuGefV/lnsPS/gfmgNvK8lUdaq4daG0BLdCEP79RJBYTCI10BA0TJebLHRNzhBkpC/he/YzkESN2aXbJZDOqgwQ7WKVRl3yMt589nzoLiOn6iSgs3ahxkos/ihdzhlWBo8AOwMnS7Lsl1OyK6UUg12dVLqXHrtGMbN6EZUO0jPjgd5kxwrSdF+QQG9LYfTbs4jsCt/ZVb6z/zSqP/uz7O8oZd9j38seBAAAAAAAAAAAAAAAAAAAABBuvwFOBE8ANh5noAAAAABJRU5ErkJggg==",
+          "hash": "e5cbb66e485babe7bf9254c6551dfcd1dfd1a5241e377a434791694435524095"
+        },
+        {
+          "id": "head",
+          "png": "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",
+          "hash": "1b7218553f42c2451997040572a3408ca6091f8e828cdcebd8d7df8b3cf57479"
+        },
+        {
+          "id": "eyes",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAtElEQVR42u3WsQ3CMBAF0FQMgjsvkBT2fAl7QjIG2FIaoDECBVl6T7rmml982bphAAAAAAAAAAAAAAAAAAAAAAAAAAD4gRjjKYz5Eqa0nsd8C1Ne6q73LBrVEsrcX2bpPYvmUtL6Xkraes+i0f4VP5VSdtfes/jqW05z71l8cpiVYurrPOQIPCgLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPiXB7ztYLkDSOpOAAAAAElFTkSuQmCC",
+          "hash": "559e9ecb34fffc1a2fdc8f8a22ca6589185547d2e786cee0da01c36afaba0ba9"
+        },
+        {
+          "id": "mouth",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAABJUlEQVR42u3WPUoDQRQA4NXCHwRPYZXCWZsQ3IGthFxgN4JCuhDQOwh2nsDWA8TOM+g1BA+iMytqQhAtbFy+Dx4Mj/ea92Z/igIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4A81VTltY7j+qS7X5FoT64lpXe9MYribxPK1iypcfld7WoWLz7rUk3tN8J+7KorNtPTF12LzJShvxuOD7Y+afM651ZqwyL0m2IfX/2i0m57op+UFt1X5knK3Od7PS8uP4TH3mFyPnJ8c7rWxvF9d9Hqky/BwNhzum1g/baSne5Z+9J7XFt/lwizXGFPfPwmDwVYTy7o5Ppp3kc8pZzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/MobR5VfSWsXIF0AAAAASUVORK5CYII=",
+          "hash": "64e754c03fb0d608f99ab46bbd4070d8a324aaff541c8af3855d9aa256b9bd67"
+        },
+        {
+          "id": "arm",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAB40lEQVR42u3bS04UQRwH4NETKMcRjeECmBhD9BRkGLpqXE1MMEbiNaSb2bjwSQK34BH0AAoXgPgIVkNYqtM9G7v6+5JKZjG9+dW/q6uqqwcDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+N8UZXFvVIb3a1U8qdvl72m8K5ncXQxujMr4clTFiz+0F0LKWN3Bf+n867YhqUyH/bUq/PpXAdT/GVbFksQyMplMbo6qcDTD3X9VBGU4qK+RXC5D/1Z4NGvnX7f1Mj6QXCbSsL7XtADSNTuSy8BwOlxIQ/qPpgWQ2vfx6/FtCXb97t8eP2nR+VdtO6xIsOsFUIZXrQsg7RlIsPvP/522BZB2CT9IsOsrgDJ8aT0CVOFYgt0vgNM5RoATCXa+AOL5HHOAcwn2uADS/OFMgn1+BJTxqwQ7vwqIn00Ce/0KOHycYxL4ToLd3wfYbD8COCCSwwjw2FZwj62+Wb1Vv9hp8zKovlaCeRwF222xB/BJcvksBR82ngBuFcuSG+R0JCweNiiA/foEseRyWg2kc/9pWP8506HQaXFfYnmuCJ7PUADPJNXfbwN8E9AH69XTxXqX7/KzsCp8Sx3/Np0cuiMZAAAAAAAAAAAAAAAAAAAAAAAAABr4DY+5sQLB9vjMAAAAAElFTkSuQmCC",
+          "hash": "d64b08136c968233b1d7c168ec2a00a0f0c3ffe67b195a82c7339dc780c1ed6f"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "char-f677f39e79e11ca89a2663c1",
+      "name": "Pip",
+      "rights": {
+        "license": "MIT",
+        "attribution": "Reel Studio original art"
+      },
+      "layers": [
+        {
+          "id": "leg",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAABIUlEQVR42u3aTWoCQRAG0LmfESE9nkiEnCKtB/HnNo7uTLJPxijBha0NEqTkPWiY3beor3RTTQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBzdPI26nNbbnL62s/b79x2/V5v31+GzZHJpELl9+xtA6eV2Gj2TwhbeHMTpbebpJWomxU3sf4Irh9Fv5DJqJuVhfNYOo5u1H1EzKajexNOLmokCoAAoAAqAAqAAKAAKoAAKoAAKoAAKoAAKoAAKoAAKoAAK0DgIuXyckdM+aiblbVzVb2NaRM2k4HB+XTuMXR4PomZybSP78+vbx5lpEj2Ta1vZn18fLnDP/5+P32nxX1v4iEwAAAAAAAC4yw8sq5/XrRlCuAAAAABJRU5ErkJggg==",
+          "hash": "9fbdb382d4704b490bff9bb35d92a71d49495cebed540017106645b3c9c8069f"
+        },
+        {
+          "id": "body",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAD60lEQVR42u3ca0sUURzH8Y2iemI9DwuiqKD7o6CbRE+CyNw9ZzCyknoQvYFu9BoKlG6W7swoQfgCKgqKbmRK9CToakUX9qLZgzIvXex/1qQNib3vzozfDxxaTVHnd/bMOf+ZOaEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAEbyxG2cnncjmhKOPxx1lxx19P+GoN3FbDcjHo6kmr1Ofc/Q9eR1N2NaxZFRtetG0bRZH0IcGWqy5Evh+CfW6tCF5PZZfU0NxW19LuKqxv6NhDkfW4/paraUJW10sLPT/dwb590LSrV/CkfaYj661QIK/LMP5z+IH/28b/xnqUn9HuJojX2Fjt2pmxG3rhAQzWOrgJzVbfTXzCvM7kESF3vUyYbtb9uAndQTdlXDqF5FIGUnwW2XG/rni4U+cFmQVEXMiW0imHOE7ao8MvyNeCT/tlDAiK4YGEiohWZ/vLcdEL/+RQP+S+sEBkipJ+BElQ+0Pr4af1gm+x+1IHYkVc9iPWisrMtPP/3TwTUarNSRXpKqevPNf+ib8v/WCZ1QPizL0m8qev8JPWx2cJcECmAsyZmLl2w5gJqx2ZANJ5lPlGwtNkwP42K/hp00Ke8zfQqI5F3sidX4Pf6LFopEdJJpzB9A9QekAMo95SKK5nPtdtTYw4U+0tvBqks2+3NscuA5g61Mkm/3w/z5wHcDRb0k2C312ZFkAwx9v7dZiEs58qfdQUDtA3LEOknDmDnAmuB1ANZNwxtKvvhnYU4Ctb5Bw5tr/68COALZ6RcKZR4D+wI4AjkqScOYRYCS4HUAPkzAdAJwCwCQQLANBIQiUgjH5EW8uBk35+wHecTl4SncA3RS8CaA6SbK5PQkUtAngKpLNZTno6O4ALf+6SDTXUcBVO4PSAZK2tZ1EQ/k8GKIfBaADdJNmnmLtap2X9wPI6tGwqFpPkgXNBVSLfzuAPk2CBTKPWEt18LkPw3/a11pbRYJFORWEV/zZls0vV/2+xBy1nOSK/LCo2X7FB+f9UR4GLeEOYV7fJMrsUUxSpX1srMGjt40NSwVzNwmVY04gmzKOb/HumVu9PiVdq4ZkyuhDtH6+jAa3PdABHsTarYUkUolqYac1Xd59RyuxQjAzfdkK7rD5HUii4rWCcLVccOkoy3bxslmlNLevddc8jrzXqoZyx42MBudTGzWWYvNHR59jZ/CQH24rq62SsPbJiHC1wM4wKPOMK2aPYqp6PvWk05qZcK2NZq4g5dk2aXck2N7UKsIsJ1O7fKdWFL3m/8zXyOnkiPke870cQQAAAAAAAAAAAAAAAAAAAADe9hsJKCHYO1QPZgAAAABJRU5ErkJggg==",
+          "hash": "b052d0b9830b810641b490b6034fbef08818b8b878097e4f374df0637f2e2972"
+        },
+        {
+          "id": "head",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFbUlEQVR42u2dbUybVRTHG+OmRo2ZmvgSX2Oc8ZuJGk1MNDHx5ZNxlA5dnNHNGeMHjWZmCw5R41zUTenzsEXiQoE5JRN8+bBlgAxFwW1uEWmhOGNMjCJlCzIgsPF2Pc9DWxgDbUuB9t7fLznp1lLWc/6n595zntvV4wEAAAAAAAAAAAAAAACYT47v9N0SKfNuiJTlft1VlhuOBLwDjrl/lvucx5yfwR/dhC/33iHBqJegqERMAtgUCeTcgz9Zjip5dklXwLujK5A7nmiw4kGT50jgip3fgT9ZyB8f+S4VxxuSDdRZFsg90Lt71TL8ybJ3vuPonIM1WUIbQ3t8S/EnS3DKZLqCNVlCvfasArUVX6+CtleFrEK5DYjVq5DdIbedcl+P2GjUeibucx+rV0GrdOI5Vo4KFV2XKf5kNZ2lK+5MZY1MZA09Xua73RU8bF8tAj4jQlaLdYup9JgVEauShFir2t+/aqH80Yp0lsqp1r3rMTVQ83K7CP+DCDSePtFnMfffsJr797/U0b0rT82HTxKrOr3e/eV5t6Y7SCc+Xa0Gv8lX40G/mnfRZ7Hx1iI12JDvvpZ0+6fVnCAS8G1Mn/BPqKFvC5yyvGjCz7BEqKHGTelNhIDvFX0SwJ1+zbHUl69UA7Xr5V3nzyDhp1WEoKUGD2xU3RXpWBq8tfrs/styj80lGD1Va9To0a0ZK/x0Gz36rvua59YSejt0av/6UwuEz9ngZVi5T3xZcF57pDzldrBfpwrQl3TJr1ipTjUWZKHwZ9qp7wpTWhIkAU7qVAF+SWoH/PEqNXzo7awXP2bDBzeLT48nOxUM6zQDqEumrx85vEUb8WM28uMW17ckBkI1GnUB7rXxhMq+827RTfzJSvBWEsuBd702CdBdmnNzIk47vbSu4sdsSPY1ibW9ecv1GgX/z0GJvn0vai9+zPr2vmDWKDg6DbxNetuxGad7lU+6QxRTEsAZZp2oXG3WxaBoO1g8k9Onm94wRvyYnW5+c7YBkKX3gZBpS0HvV88ZJ37MHN+NOhDi4Bx7mnppWMeWL+Gu4NDmqbv+eu2PhE07RGn3VK8bN1X8mPVUrx1zyr5quO9cj2mMtWzbZ3oCjP20da/HRNQx/3lyiuek6QkgF416VahwqXkJECp+GPFjx8z8DxqYAHLqFvFj5ww3mZcAQetLxI9btYkVoB3hYxXAbjMwAewuxI8nQKeBS4B9CvHje4AhE/cAQ4gft0ETE+BvhI9XgL/YBJqdACET9wBfIH58GlhlYhfwGsLHu4BXTawADyF+1FrtB8xLgCMlS8T5f0gAJwYGXgyKdgK7SQC73GMqsvm53/gEaCu+12MyUgUOGrz7P+wxHdkArTC4AjziAbcjMPFoWA3KxxKg3V5u2MWhQTkFdBPKn7kXeN6gtX8dis/cFVQYMPX7BKVnS4CW9y6UIDVpLH6jat52AUr/94TwEgnWEQ0ToEW17liGwokkQUfJ5e7//KmP+E2y0b0MZZP94EjIrtRgw/c5ZT/VJFCF5ziXSiWQI1ko/LB0NvmODyg55zmB/24J6G9ZdMLnV5nx34Vy6UwCKaMS3A1iA5k94LFfV78HzkexeWsVrRudS6iZtSy45b5MhT+4AYUWMhGC9oeLWhGCVr/cbkf4xUyE8DsXR78lpGnhvjDC/l61+tfIJ5wvQoHM+sj5lSLO05IQn6X1cwfO7wrae6TUP6Vai64g0llzgWn7tRPnDawCEXKniFgnt2H5+59nfWmUe5/7WK37s85z2qxH1c/+a4gkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKTCv5MVTeuYhEmRAAAAAElFTkSuQmCC",
+          "hash": "0a8738f5038eb1c4a013899af8625dda9e1ae456d3908e33f3378c17c004a8e7"
+        },
+        {
+          "id": "eyes",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAtElEQVR42u3WsQ3CMBAF0FQMgjsvkBT2fAl7QjIG2FIaoDECBVl6T7rmml982bphAAAAAAAAAAAAAAAAAAAAAAAAAAD4gRjjKYz5Eqa0nsd8C1Ne6q73LBrVEsrcX2bpPYvmUtL6Xkraes+i0f4VP5VSdtfes/jqW05z71l8cpiVYurrPOQIPCgLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPiXB7ztYLkDSOpOAAAAAElFTkSuQmCC",
+          "hash": "559e9ecb34fffc1a2fdc8f8a22ca6589185547d2e786cee0da01c36afaba0ba9"
+        },
+        {
+          "id": "mouth",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAABJUlEQVR42u3WPUoDQRQA4NXCHwRPYZXCWZsQ3IGthFxgN4JCuhDQOwh2nsDWA8TOM+g1BA+iMytqQhAtbFy+Dx4Mj/ea92Z/igIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4A81VTltY7j+qS7X5FoT64lpXe9MYribxPK1iypcfld7WoWLz7rUk3tN8J+7KorNtPTF12LzJShvxuOD7Y+afM651ZqwyL0m2IfX/2i0m57op+UFt1X5knK3Od7PS8uP4TH3mFyPnJ8c7rWxvF9d9Hqky/BwNhzum1g/baSne5Z+9J7XFt/lwizXGFPfPwmDwVYTy7o5Ppp3kc8pZzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/MobR5VfSWsXIF0AAAAASUVORK5CYII=",
+          "hash": "64e754c03fb0d608f99ab46bbd4070d8a324aaff541c8af3855d9aa256b9bd67"
+        },
+        {
+          "id": "arm",
+          "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAB4ElEQVR42u3bS4rUQBgH8NYTqMfxgXgBB7oqol5mEBRRvIEwSS/mBL5Bb+EDdeemO73RneKDtmrwsRmZTmZjVX4/KLphOpt/ffMlqVRmMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPjfrPfChVUXH/Vt7PM4+L5ozkumcpvN7MSqC3f6Lm4OG+lvt6VUsTzB/5r8vyPclFS1bT/8OKoA8m+W3fySxGpq/bu7J9N5/s3R//1/usCrfIzkKtF3Tdx+8n91gkXYkVw1BRBeDC6ANj6TXAU+3G/OpMn8NrgAuvD10/710xIs/8r/2tDJ/z3WXbgiwfLb/72xBZDXDCRYegdI5/LRBdDGxxIsvgDC+/EFEN5KsPxTwHpsAeTnBBIsvgDil9EFkI6V4KQLIHyW4IRPAekuYCnB4tcB4jsXgdNeCHpyjA7wUILlF8DdYxSADSKlW7bxqqXgCfvY7pzKD3bGPAzKx0qwjlvB5yOWgZ9KrpYC2Avz4R2guSy5WT1bwvo2vB6wBPwy7yCWXE1dIO37T/f137fZFLpeNBclVmMRtPHWFsu/NyQ12XcDvBMwkU4wP5dX+Q5eDevCKn0+SBeKZyUDAAAAAAAAAAAAAAAAAAAAAAAAwAA/Aa5nIrn0tsf3AAAAAElFTkSuQmCC",
+          "hash": "662b3ed8547749c527570bedca13b74425b855935e4c7f202505ccff2d18b84d"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "opening",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "home"
+        },
+        "camera": [
+          {
+            "zoom": 1.1
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "moss",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "pip",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "moss",
+                "pose": "stand",
+                "expression": "happy",
+                "look": "pip"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "pip",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "moss"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "pip",
+                "pose": "stand",
+                "expression": "confused",
+                "look": "moss"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.65
+        }
+      ],
+      "direction": {
+        "reducedMotion": true,
+        "beat": "reaction",
+        "shot": "reaction",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reaction beat, seeded reaction framing.",
+        "recipe": "skit",
+        "zoom": 1.1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Moss and Pip reached a little stream.",
+          "who": "moss"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "activity",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "home"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "pip",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "moss",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "pip",
+                "pose": "stand",
+                "expression": "confused",
+                "look": "moss"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "moss",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "pip"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "pip",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "moss"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "moss",
+                "pose": "stand",
+                "expression": "happy",
+                "look": "pip"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "at": "end"
+                },
+                "who": "pip",
+                "pose": "stand",
+                "expression": "excited",
+                "look": "moss"
+              }
+            ]
+          },
+          {
+            "x": 240,
+            "y": 120,
+            "layer": "screen",
+            "type": "learning",
+            "activity": {
+              "kind": "choice",
+              "choices": [
+                {
+                  "label": "Build a bridge",
+                  "ending": "Moss laid a board and Pip held it steady. They crossed together."
+                },
+                {
+                  "label": "Take the path",
+                  "ending": "They followed the path to a shallow crossing and walked through together."
+                }
+              ],
+              "selected": 0
+            },
+            "answer": "Moss laid a board and Pip held it steady. They crossed together.",
+            "revealAt": {
+              "line": 1
+            },
+            "w": 1440
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 2.5
+        }
+      ],
+      "direction": {
+        "reducedMotion": true,
+        "beat": "reveal",
+        "shot": "wide",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reveal beat, seeded wide framing.",
+        "recipe": "skit",
+        "zoom": 1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Should they build a bridge or take the path?",
+          "who": "pip"
+        },
+        {
+          "text": "Moss laid a board and Pip held it steady. They crossed together.",
+          "who": "moss"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

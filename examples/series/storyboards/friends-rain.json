@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "A rainy afternoon",
+  "format": "16:9",
+  "seed": "friends-rain",
+  "pack": {
+    "id": "animal-friendship",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A rainy afternoon",
+      "narration": "Soft rain tapped on the leaves.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A rainy afternoon",
+      "narration": "Would they share a leaf umbrella or wait under the tree?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "choice",
+          "choices": [
+            {
+              "label": "Share a leaf",
+              "ending": "Pip held the leaf while Moss carried their picnic home."
+            },
+            {
+              "label": "Wait together",
+              "ending": "They waited under the tree and watched the puddles grow."
+            }
+          ],
+          "selected": 0
+        }
+      }
+    }
+  ]
+}

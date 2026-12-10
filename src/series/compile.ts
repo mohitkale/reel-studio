@@ -1,3 +1,4 @@
+import { animalCast, bundledAnimals, learningAnswer } from "./learning";
 import { rigProblem, rigCapabilities } from "./rig";
 import { z } from "zod";
 import {
@@ -146,9 +147,21 @@ export function compileSeries(input: unknown): CompiledSeries {
   const seed = board.seed ?? board.title;
   const defaults: string[] = [];
   if (board.seed === undefined) defaults.push("Seed derived from the title.");
+  const child = definition.activity;
+  const characters = child
+    ? [
+        ...(pack.characters ?? []),
+        ...bundledAnimals.filter(
+          (b) => !pack.characters?.some((c) => c.id === b.id),
+        ),
+      ]
+    : pack.characters;
+  if (child && !board.scenes.some((s) => s.staging?.activity?.kind === child))
+    fail("/scenes", "Include a " + child + " activity.");
   const cast = dialogue
     ? (
-        pack.cast ?? [
+        pack.cast ??
+        (child ? animalCast : undefined) ?? [
           { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
           { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
         ]
@@ -161,7 +174,10 @@ export function compileSeries(input: unknown): CompiledSeries {
         voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
       }))
     : undefined;
-  if (dialogue && !pack.cast) defaults.push("Bundled cast: Ana and Bob.");
+  if (dialogue && !pack.cast)
+    defaults.push(
+      child ? "Bundled cast: Moss and Pip." : "Bundled cast: Ana and Bob.",
+    );
   if (cast && new Set(cast.map((c) => c.id)).size !== cast.length)
     fail("/pack/cast", "Each cast id must be unique.");
   let opening;
@@ -177,7 +193,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (c.rig) {
       const error = rigProblem(
         c.rig,
-        pack.characters?.find((b) => b.id === c.rig!.character),
+        characters?.find((b) => b.id === c.rig!.character),
       );
       if (error) {
         const [prop, msg] = error.split(": ");
@@ -205,12 +221,39 @@ export function compileSeries(input: unknown): CompiledSeries {
         "#ffffff",
     };
     const lines: Array<{ text: string; who?: string }> = [
-      { text: scene.narration, who: staging?.speaker },
+      {
+        text: scene.narration,
+        who: staging?.speaker ?? (child ? cast?.[0]?.id : undefined),
+      },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,
         text: l.text,
       })),
     ];
+    const activity = staging?.activity;
+    let answer = "";
+    if (activity) {
+      if (activity.kind !== child)
+        fail(
+          at + "/staging/activity/kind",
+          "Choose the matching learning pack.",
+        );
+      try {
+        answer = learningAnswer(activity);
+      } catch (e) {
+        const [k, msg] = (e as Error).message.split(": ");
+        fail(at + "/staging/activity/" + k, msg!);
+      }
+      if (staging?.additionalLines?.length)
+        fail(
+          at + "/staging/additionalLines",
+          "The activity supplies the answer line.",
+        );
+      lines.push({
+        text: answer,
+        who: cast?.find((c) => c.id !== lines[0]?.who)?.id ?? lines[0]?.who,
+      });
+    }
     for (const [n, line] of lines.entries()) {
       if (
         dialogue
@@ -232,7 +275,8 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/compose",
         "Manual composition conflicts with scene set or accent.",
       );
-    const directed = pack.acting || staging?.acting || definition.performance;
+    const directed =
+      pack.acting || staging?.acting || definition.performance || child;
     if (directed && !dialogue)
       fail(at + "/staging/acting", "Choose a dialogue pack for acting.");
     const performance =
@@ -244,7 +288,10 @@ export function compileSeries(input: unknown): CompiledSeries {
             i === board.scenes.length - 1,
           )
         : undefined;
-    if (performance && pack.motion === "reduced") {
+    if (
+      performance &&
+      (pack.motion === "reduced" || (child && pack.motion !== "full"))
+    ) {
       for (const cue of performance.skit.do ?? [])
         if (cue.pose) cue.pose = "stand";
     }
@@ -254,10 +301,26 @@ export function compileSeries(input: unknown): CompiledSeries {
           cue.at = 0.25 + cue.at.line * 1.25 + (cue.at.at === "end" ? 0.82 : 0);
       }
     }
+    if (performance && activity)
+      performance.hold = staging?.acting?.hold ?? 2.5;
     const elements = () =>
       performance
         ? [
             performance.skit,
+            ...(activity
+              ? [
+                  {
+                    type: "learning",
+                    x: 240,
+                    y: 120,
+                    w: 1440,
+                    layer: "screen",
+                    activity,
+                    answer,
+                    revealAt: { line: 1 },
+                  },
+                ]
+              : []),
             ...(silent
               ? [
                   {
@@ -355,7 +418,9 @@ export function compileSeries(input: unknown): CompiledSeries {
         const baseline = planBeat(
           {
             ...camera,
-            ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+            ...(pack.motion === "reduced" || (child && pack.motion !== "full")
+              ? { reducedMotion: true }
+              : {}),
             variant: undefined,
           },
           seed,
@@ -371,7 +436,10 @@ export function compileSeries(input: unknown): CompiledSeries {
             : planBeat(
                 {
                   ...camera,
-                  ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+                  ...(pack.motion === "reduced" ||
+                  (child && pack.motion !== "full")
+                    ? { reducedMotion: true }
+                    : {}),
                 },
                 seed,
                 slug,
@@ -416,7 +484,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     version: 1,
     kind: "series-episode",
     artwork: pack.artwork,
-    characters: pack.characters,
+    characters,
     series: dialogue ? "stickman" : "glimpse",
     episode: {
       mark: board.title,

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "title": "A leafy path",
+  "format": "1:1",
+  "seed": "count-leaves",
+  "pack": {
+    "id": "count-and-find",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A leafy path",
+      "narration": "Little leaves have landed on the path.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A leafy path",
+      "narration": "How many leaves are on the path?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "count",
+          "object": {
+            "shape": "leaf",
+            "color": "green"
+          },
+          "count": 5
+        }
+      }
+    }
+  ]
+}

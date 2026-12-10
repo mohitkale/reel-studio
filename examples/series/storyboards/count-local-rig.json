@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "title": "Lantern night",
+  "format": "9:16",
+  "seed": "count-stars",
+  "pack": {
+    "id": "count-and-find",
+    "version": 1,
+    "characters": [
+      {
+        "version": 1,
+        "id": "char-b60efba70f6d8f722564604c",
+        "name": "Finch",
+        "rights": {
+          "license": "MIT",
+          "attribution": "Reel Studio original art"
+        },
+        "layers": [
+          {
+            "id": "leg",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAACS0lEQVR42u3av27TUBQH4EqwwEbFwICYyDUNMCHRBakSG2KAJUNjBzb6AjDnAapKkKQtmdmYOnUqzHmAvgAsDNARFv7aRG0T20OidKit75MyJNK9w/GNfX7JWVoCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACg6rY7jZVB0ljdajWXF9ln8Lx5rdcOj7K9VLVCBnEYDpLo7/gVjvpxNNqOG49nWtsJD9J1+/04fDndI3qnqhXST8LHiYs3frXDk1nW9pLwML82PQyHqlqpAxB9LhyAZyu3Z1m70757JV3/Z+oAJNGv4Yt7l1W2ArZa1y8N4uj31MVP32efz/EI+ZQ/QL31xn3VrYCd5Nadwrc/vaBz3UHiaK+4R7ShuhWQPsOflly8D3M1kUnolhyiXdWtRAKIXhWauCS8nWuPtGEsNoLRSHUrFwFPmriX8+zxutO8UbgDJNGP7traRRWucQTMJYmv+X3exDebKlzjCJjb56DkLhCrcM0j4MSjZLOkEdxU5ZpHwNMkEMUlvcSBKtc8Ah7Lnvclh+mbKtc8Ah5731q6kP4H8D2/X5YQVLrGETD3i+DoLBIFFYuAEwdqt5gEQlelax4BJx4pGyW/CO6pdM0j4ElTmf4DeFapggpFwKlDlYSf+X2H6+Gqitc4Ak43guGwMBuQTg2p+DmTzfyNu/ZwNHEHGC6cLNJ5wInRsGxOcD+bG1Txc90PNJezSd5sOnjxA9BY/T8ZnE4IqywAAAAAAABQLf8As4z6SnR1U3UAAAAASUVORK5CYII=",
+            "hash": "52adda45dba11f57d707a894386e3fdf74b6837f769941ded30e6569e986cae1"
+          },
+          {
+            "id": "body",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEHklEQVR42u3dyWsTYRjH8XG9qAeXv8CLFNG7gnpxw4N4yaLWIq6o9SK43CYzAWtdqigIHkTUW+Z9Y63bUQW9COKCiMtJcUFBqweXVml93tpYsQiTZJLMO/l+YEBKUur7e+d93zzzZsZxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAConVX7i9NTuWB1xtedaU9dS3v6WcbT7zOe+v770O/Nz9K+ujr0Gl9nzXtoOYut7OyeIqFul+O2BPxTgh0s6/j9nluZvNqWcguTaVFLrHZ7ZshZ3iVn8+eyQ/9/Z/gko8IR87tp4ZiSs3SiDOf7TFiRBT/qUL3SufZsOXVqAi0eIxm/2CLh3K1d8P+OCOph1g3m0vIxIENzm5z1X+sW/si08DXlB60k0CiDg2MkhJycjQN1D39kJBiQKeGA+VsIpM7hy+r+ZMOCH90RjhNKPYd9OetiE/7IAvEoydQj/LzeGb/w/4wE7SRUy9V+PpgvDd0X1w4g01J/Oq8WkpRTm3KuNPLb2J79pU7gq9drOi5PJbGoz35Pn497+H+NBGdILELZvF5uS/ilI+vpJSQXRYm3UBgnZ9Qj2zqAqRa6rjuWBKsu86r11oVfmgpyei0JVsGcQdKQz23tALJueUKVsKo6v1phbfilIx8sJcnKK36XbO8A8n+4SJJOZRs7ZP7/Yf0IIDuL2EhS2WXeTdaHP3KdYD2JNuHw/1d1sJtEy1z9R7qnr/EjQC81gXIqf7LdKjnhD1cG/WA2yYYv/mxJWgfI5NRGkg0//3clrQPIlHaIZMMXgLoT1wE8pUk2/EfAB4mbAnx1j2TDX/t/lcAR4CXJhl8E9iZvBNAfSDb0IlD3J7AD9JEsHQBMAWjKRaAcL0iWj4EIOQJcSOAIoEiWUjDCSOWKm7kY1MwdwL8wJ3lTQLGFZJ0ytoPX9F4/bAixoBagexLTAWRRS6JlTwPBhuQsAHUbiTqVfB3c/m3hpqwtt7CbRqJNOg2wI9hprq+Fj+oAebWYJKvZHm5u7GzvJpDHfDm02mkgp9ZZvPjLkmAkNQF138LwH/DZP7prA8ssuzvIAHN/5FcI1VmLCj+nSSz628FPk5HgDbeJa+ZO4BXnxf1GkRkvWEBStZ0K2mP7BdC83kFC9dky1hHDz/xdJFPfTnAiRkP/MRJxGvDACF/vbfQDI8xDK6j2NfaycWtDHhnjqy/mWYQkEANrXDVz6Bl/9Qv/TsovzKLlY8Q8yk2C2V3LbxXJQu+jDPu7FrnXx9PiTow3knj6cLR7Cs3zAvVBNnZYpPXQuUnyeJmt0hFuVrazyLxH3TD3KzK/ixa1vIwsi8X00MOmPH1FyrVP5XhnHhwtHye/mX8P/+yyeY15LeVcAAAAAAAAAAAAAAAAAAAAAIBFfgHPRXLcruSkPwAAAABJRU5ErkJggg==",
+            "hash": "66ab2a5f6a2905afbf4077e3175c0675f192f79b4f23e29a78c7e9074a90edbf"
+          },
+          {
+            "id": "head",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAADvUlEQVR42u3c3UsUURjH8b3q7aYX6MXLuu3faNfClCKCqOw/CCqL7qK7oCx3TbbUNSmsxBDRnVk1KaF0Z5QNL4rSbJe6SCGs+8iYnrOibZqQ28zOmfX7gYNSusj8njnnzMw5EwoBAAAAAAAAAAAAAAAAAAAAgLZuDqR3NJj2kZhh10szY4Y1GTXtbzHT+q6a+l7aO/V/UdO6oX42brzczpELsPbh4U0SaK0EOyQh/4yZtrOWJr83HzWsQWmn1WdxRINytnelN0vwF+Usn1lr6Ks2+SzpGerUZ3OENRY1xw5LUDnXgl/RrGyjYVdxpDXs7qXLjnkX/PLhwXrQ3JfZwpHXwK3+TIWcmROlCr+gZZqMsT0k4Gf4xvg+1S37EP5CT2DYH9TfQBI+iA+O7pIQ3vsVfuG8gJ7Aj5m+P93+au0Vl4olJJd5LRqFvzgcxEmmRJd6uoW/2BpN6xAJed/1Z3UtADUpZCjwkNyEuaRr+AVFcJ6kvBj3U6mNcrPns/YFYFqz3DL2ZuJXq3v4Sy2VPkVirk/+1FO9gBSAaQ2QmMvP89Xj2aAUgPpbG3omtpGcW2d/cuxocM7+hdaQtGpIzr3xvz5oBSCTwesk514BmIErAMPuIzm3CkCLhz5rXkU0SXLu9QBfdQ77dfsJ59njK87DnkfObXN0sQf4QnKu9QBq9a6+BZBLRJba1L0aZ6TjgtP95M6PT/EqVhavtwIobNnW8Lx8HZF2ebqlcj9JlukQsFoBrCyISDabiMSybZUH3nQd30CyZTIJ/NcC+KMYEuFv8rUr1xY5w1AR8MvAYgqAoaKMbgT9V/iJ8EwuEU5KEVyVVv2xubKCxJfJ7+srhzkAYRdHbdTU+WHQ38OOzBK2u8PAU10L4G37McfqOOv0d15zOrvvO619qeck5jK1Szc4D4LGTpLYOl0SpnYSszDUs1VBVp32BZC0z5FUaH0uC5d5yjRnf8jzpeFV+hZA+iAJlWYouKvfAhCriWRCJXz/j+zP12jiN64mqSRT0quCFzvlrJvSYTtYtNfaTSIhf14QoQLwM/zGXnsvSfhIvZxB7c/3o9vnzNfrJlFJXxLF/j8dLxFlf76nQ4Jc53OpF4RXxskWbTdvG+c/S+7wcZMnaMNC/gGSNVDMo+T8q2JNu1/t9OUSL+DURk21V09t15LJW1K9GFq+n/v9smhrLv9vspsn/zOpdHXzUGYrRw4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABTrF1XZAmhQis61AAAAAElFTkSuQmCC",
+            "hash": "aa9673967cc40eec4a78baae30cdcb757ffaf563c0b9631541fec747b738c32f"
+          },
+          {
+            "id": "eyes",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAq0lEQVR42u3WsRHCMAwF0FRZI65dOXW0H2FPAmOATcUlC3Cn9+7UqPyWbU0TAAAAAAAAAAAAAAAAAAAAAAAA/Kta67y07V7a9iwtjqXFPnqSSWIceFnj/VujJ5kkvjf/NAC995JMmgGI4zIAazwkk/gL6HWTTKolsA/BeAksgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALl8AJi+LvN3a+3XAAAAAElFTkSuQmCC",
+            "hash": "3f0248a833744331f223bda972e0b2759c3aa542c14a23ebde05a7432b55c929"
+          },
+          {
+            "id": "mouth",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAZUlEQVR42u3SQQkAAAgEQVvZxC6m1ww+hRnYAsdFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPNGVc81qDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALyxclk0g4/o4VsAAAAASUVORK5CYII=",
+            "hash": "43b09bb09cca4aad3f71ed02e96da972035360e6f41a2b4ea370e39e3ee56744"
+          },
+          {
+            "id": "arm",
+            "png": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAAsTAAALEwEAmpwYAAACfklEQVR42u3by48MQRwH8HEUjh5XXLBkszGP5Q/Z2O0exF+yyWzV7EEchPX8CwgnwVWcHbw5IWFJPI44EKtml41EYs2aTrpnPp+kkjn14Vu/qqnqrqrVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4E/1mdBqZuF8M4vPGnn43GvNPDxt5PFcI+82JTSkJqfj9tTR15p5XPpry+LVQ+3ZbRIbImnET6SOfbNm56+2sJgKZlxyQ6CRze9K0/vHf+/8ldbIwodWe26nBCtsbGp2c+rMB/12/moR5OH+ePvEJklWdvTHS+vt/N/aBUlWc9E3nkbwt/8tgN4zGu24X6KVG/3h1gBG/69F4Q2JVmn0H+nsHVznr7T6TNwj2aps+/LYHXQBpL+COclWwtKG1FkvBl0Aqb3sPVu+Zf/vTwu2Ajp/ufX+WiRc+gLoHi+qAFrtcFTCZS+APJwtqgDS6+TTEi7/9u9OYQWQh9sSLv/bvydFFUD6pvBIwuWfAd4WOAMsSrj8M8CXwmaA9GwJj3IBpNNDEq6V/fBHPwc/+p4BXku4/GuAx8VtA8NDCdsGUu4PQeFMgdvAUxIufQF0jxVYAG0Jl1wrj2PFFUBnt4RrFfgcnMXnPgeP9j2AWMAWsCPZ2ugeCTP9V+9Y2M0BvgG8LtEKzgJp1f51EMfCm9OdfRKt5uGQiy6GjLCDUyc3piK4u/6FX7jnaljV3wukC56pM9+v47Xvu8nD8zskOCTXxHqHOfoY+a9cBxsyE1Nxa1oUXllj1H9PnX+5PjO7RWLDOhtk8/V0ZmBh+exgFj/12s/fC/U8HJAQAAAAAAAAAAAAAAAAAAAAAAAAlfUDxPavy0pimnEAAAAASUVORK5CYII=",
+            "hash": "83a565aafa46f65d60bca408c458a172fb6bdfd4aafe11de00e7e94a26ce5925"
+          }
+        ]
+      }
+    ],
+    "cast": [
+      {
+        "id": "moss",
+        "name": "Finch",
+        "voiceId": "af_heart",
+        "rig": {
+          "character": "char-b60efba70f6d8f722564604c",
+          "parts": [
+            {
+              "layer": "leg",
+              "role": "leg",
+              "pivot": [
+                54,
+                88
+              ]
+            },
+            {
+              "layer": "body",
+              "role": "body",
+              "pivot": [
+                64,
+                82
+              ]
+            },
+            {
+              "layer": "head",
+              "role": "head",
+              "pivot": [
+                64,
+                64
+              ]
+            },
+            {
+              "layer": "eyes",
+              "role": "eyes",
+              "pivot": [
+                64,
+                44
+              ]
+            },
+            {
+              "layer": "mouth",
+              "role": "mouth",
+              "pivot": [
+                64,
+                54
+              ]
+            },
+            {
+              "layer": "arm",
+              "role": "arm",
+              "pivot": [
+                84,
+                66
+              ]
+            }
+          ]
+        },
+        "color": "#287E63"
+      },
+      {
+        "id": "pip",
+        "name": "Pip",
+        "voiceId": "am_michael",
+        "rig": {
+          "character": "char-f677f39e79e11ca89a2663c1",
+          "parts": [
+            {
+              "layer": "leg",
+              "role": "leg",
+              "pivot": [
+                54,
+                88
+              ]
+            },
+            {
+              "layer": "body",
+              "role": "body",
+              "pivot": [
+                64,
+                82
+              ]
+            },
+            {
+              "layer": "head",
+              "role": "head",
+              "pivot": [
+                64,
+                64
+              ]
+            },
+            {
+              "layer": "eyes",
+              "role": "eyes",
+              "pivot": [
+                64,
+                44
+              ]
+            },
+            {
+              "layer": "mouth",
+              "role": "mouth",
+              "pivot": [
+                64,
+                54
+              ]
+            },
+            {
+              "layer": "arm",
+              "role": "arm",
+              "pivot": [
+                84,
+                66
+              ]
+            }
+          ]
+        },
+        "color": "#C76427"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Lantern night",
+      "narration": "Come see the stars above the garden.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Lantern night",
+      "narration": "How many stars can you count?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "count",
+          "object": {
+            "shape": "star",
+            "color": "gold"
+          },
+          "count": 3
+        }
+      }
+    }
+  ]
+}

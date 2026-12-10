@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "A friendly crossing",
+  "format": "9:16",
+  "seed": "friends-bridge",
+  "pack": {
+    "id": "animal-friendship",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A friendly crossing",
+      "narration": "Moss and Pip reached a little stream.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A friendly crossing",
+      "narration": "Should they build a bridge or take the path?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "choice",
+          "choices": [
+            {
+              "label": "Build a bridge",
+              "ending": "Moss laid a board and Pip held it steady. They crossed together."
+            },
+            {
+              "label": "Take the path",
+              "ending": "They followed the path to a shallow crossing and walked through together."
+            }
+          ],
+          "selected": 0
+        }
+      }
+    }
+  ]
+}

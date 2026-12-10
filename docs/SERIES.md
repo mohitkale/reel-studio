@@ -1046,6 +1046,9 @@ Each format opens an editable example. The table lists supported frames and the 
 | home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
 | shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
+| count-and-find     | 9:16, 1:1, 16:9 | Edit an example         |
+| shapes-and-colours | 9:16, 1:1, 16:9 | Edit an example         |
+| animal-friendship  | 9:16, 1:1, 16:9 | Edit an example         |
 
 ### Chat story
 
@@ -1878,3 +1881,17 @@ The [garden rig storyboard](../examples/series/storyboards/garden-rig.json)
 maps two original figures and stages six actions. Rebuild its portable layers
 with `node --import tsx scripts/build-series-rig-fixture.ts`. Inspect the
 [reopened frames](assets/series-original-rigs.jpg) in three aspect ratios.
+
+### Preschool stories with original characters
+
+Choose **Count and find**, **Shapes and colours** or **Animal friendship**.
+Each includes three stories and the local Moss and Pip character bundles.
+The [counting](../examples/series/storyboards/count-stars.json),
+[shape](../examples/series/storyboards/shape-garden.json) and
+[friendship](../examples/series/storyboards/friends-bridge.json) starters
+contain the written question and a structured activity. The activity determines
+the objects and spoken answer. To choose a different ending, edit
+`activity.selected`. The characters pause for a response before revealing it.
+Use `staging.acting.hold` to set the response time. Use a mapped local rig in
+`pack.cast` to replace either animal. Aspect and reduced-motion settings apply
+to both characters. All choices are stored in the creator's JSON.

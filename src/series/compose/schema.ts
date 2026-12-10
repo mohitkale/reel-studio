@@ -1,3 +1,4 @@
+import { learningSchema } from "../learning-schema";
 import { rigCuesSchema } from "../rig";
 /**
  * Compose scenes: a scene written as data. A backdrop, an optional camera, and
@@ -4143,6 +4144,14 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .max(8)
       .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("learning"),
+    activity: learningSchema,
+    answer: z.string().max(200),
+    revealAt: anchorSchema,
+    w: z.number().min(200).max(1920),
   }),
   recipeSchema,
 ]);
