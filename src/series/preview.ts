@@ -1,3 +1,4 @@
+import { displayCast } from "./rig-runtime";
 /**
  * The series preview: an episode plays in the editor before it is rendered, one
  * scene at a time, like a video buffering chunk by chunk.
@@ -257,15 +258,7 @@ export function scenePreviewPage(input: {
   const cast = episode.cast?.length
     ? `window.CAST = ${jsonScript(
         Object.fromEntries(
-          episode.cast.map((c) => [
-            c.id,
-            {
-              name: c.name,
-              style: c.style,
-              ...(c.color ? { color: c.color } : {}),
-              ...(c.appearance ? { appearance: c.appearance } : {}),
-            },
-          ]),
+          episode.cast.map((c) => [c.id, displayCast(c, episode)]),
         ),
       )};`
     : "";

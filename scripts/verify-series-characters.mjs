@@ -49,6 +49,17 @@ try {
     await page.getByLabel("Storyboard JSON").inputValue(),
   );
   assert.equal(next.pack.characters[0].name, "Moss");
+  await page
+    .getByText("Map joints and stage an action", { exact: true })
+    .click();
+  await page.getByLabel("Cast member", { exact: true }).selectOption("ana");
+  await page.getByLabel("Action", { exact: true }).selectOption("wave");
+  await page.getByRole("button", { name: "Stage mapped character" }).click();
+  const mapped = JSON.parse(
+    await page.getByLabel("Storyboard JSON").inputValue(),
+  );
+  assert.equal(mapped.pack.cast[0].rig.character, next.pack.characters[0].id);
+  assert.equal(mapped.scenes[0].staging.rigActions[0].action, "wave");
   await page.getByRole("button", { name: "Preview compilation" }).click();
   await page.getByRole("button", { name: "Apply compilation" }).click();
   console.log(

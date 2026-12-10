@@ -1,3 +1,4 @@
+import { rigSchema } from "./rig";
 import { characterBundleSchema } from "./character";
 import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
 /**
@@ -42,6 +43,7 @@ export const STICK_STYLES = STICK_STYLE_NAMES;
 
 /** A character of the episode: who they are, how they look and how they sound. */
 export const castMemberSchema = z.object({
+  rig: rigSchema.optional(),
   appearance: appearanceSchema.optional(),
   id: castId,
   /** The name on their name tag and in the planner's script ("Ana"). */

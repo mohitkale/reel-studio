@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { RigEditor } from "./rig-editor";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { apiPost } from "@/lib/api-client";
@@ -125,6 +126,12 @@ export function CharacterImport({
             <Button variant="outline" onClick={attach}>
               Add character to storyboard
             </Button>
+            <RigEditor
+              key={result.bundle.id}
+              bundle={result.bundle}
+              input={input}
+              onEdit={onEdit}
+            />
             <details>
               <summary>Portable character JSON</summary>
               <pre className="max-h-40 overflow-auto">

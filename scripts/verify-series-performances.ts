@@ -65,6 +65,16 @@ async function main() {
             (timing.lines[0]?.start ?? 0) + 0.7,
           );
           await seek(at);
+          const rigs = episode.cast?.filter((c) => c.rig).length ?? 0;
+          if (rigs) {
+            assert.ok(
+              (await page.$$eval(
+                "[data-puppet] image",
+                (nodes) => nodes.length,
+              )) > 0,
+              "No raster layers in " + scene.id,
+            );
+          }
           const first = await page.screenshot();
           const geometry = await page.$$eval("[data-head]", (nodes) =>
             nodes.map((n) => {
@@ -85,6 +95,11 @@ async function main() {
           await seek(timing.dur - 0.02);
           await seek(0);
           await seek(at);
+          if (rigs) {
+            await page.reload();
+            await page.evaluate(() => document.fonts.ready.then(() => true));
+            await seek(at);
+          }
           const final = await page.screenshot();
           const a = await sharp(first).raw().toBuffer(),
             b = await sharp(final).raw().toBuffer();

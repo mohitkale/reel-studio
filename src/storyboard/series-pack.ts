@@ -1,3 +1,4 @@
+import { rigSchema, rigCuesSchema } from "@/series/rig";
 import { characterBundleSchema } from "@/series/character";
 import {
   appearanceSchema,
@@ -36,6 +37,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  rigActions: rigCuesSchema
+    .optional()
+    .describe("Line-anchored local character actions."),
   continuity: continuityEditSchema
     .optional()
     .describe("Pass a prop, reverse the shot or reset continuity."),
@@ -117,6 +121,9 @@ export const seriesPackSchema = z.strictObject({
     .array(
       z.strictObject({
         id: castId,
+        rig: rigSchema
+          .optional()
+          .describe("Portable character selection and joint map."),
         appearance: appearanceSchema
           .optional()
           .describe("Character wardrobe, hair and proportions."),

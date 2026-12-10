@@ -1,3 +1,4 @@
+import { rigProblem, rigCapabilities } from "./rig";
 import { z } from "zod";
 import {
   videoStoryboardSchema,
@@ -156,6 +157,7 @@ export function compileSeries(input: unknown): CompiledSeries {
         name: c.name,
         color: c.color,
         appearance: c.appearance,
+        rig: c.rig,
         voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
       }))
     : undefined;
@@ -171,6 +173,17 @@ export function compileSeries(input: unknown): CompiledSeries {
     const [path, message] = (error as Error).message.split(": ");
     fail(path!, message!);
   }
+  for (const [i, c] of (cast ?? []).entries())
+    if (c.rig) {
+      const error = rigProblem(
+        c.rig,
+        pack.characters?.find((b) => b.id === c.rig!.character),
+      );
+      if (error) {
+        const [prop, msg] = error.split(": ");
+        fail("/pack/cast/" + i + "/rig/" + prop, msg!);
+      }
+    }
   const initial = opening;
   let ongoing = initial;
   const keys = new Set<string>();
@@ -292,6 +305,24 @@ export function compileSeries(input: unknown): CompiledSeries {
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
+    if (staging?.rigActions) {
+      const skit = compose.elements.find((e) => e.type === "skit");
+      if (!skit) fail(at + "/staging/rigActions", "Choose a skit scene.");
+      for (const [i, cue] of staging.rigActions.entries()) {
+        const p = at + "/staging/rigActions/" + i;
+        const rig = cast?.find((c) => c.id === cue.who)?.rig;
+        if (!rig || !skit.cast.some((c) => c.id === cue.who))
+          fail(p + "/who", "Choose a mapped character on stage.");
+        if (cue.line >= lines.length || silent)
+          fail(p + "/line", "Choose an existing spoken line.");
+        if (!rigCapabilities(rig).includes(cue.action))
+          fail(
+            p + "/action",
+            "Unsupported action. Available: " + rigCapabilities(rig).join(", "),
+          );
+      }
+      skit.rigActions = staging.rigActions;
+    }
     let continuity;
     if (staging?.continuity && !initial)
       fail(

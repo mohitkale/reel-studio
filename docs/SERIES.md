@@ -1867,3 +1867,14 @@ Send that source JSON as `character: {action: "import", source}` to
 `create_series_episode`. To verify a portable bundle on another installation,
 send `character: {action: "inspect", bundle}`. Both operations return a preview
 and rights metadata. A creator decides whether to save the result.
+
+Under **Map joints and stage an action**, assign each layer a role, parent and
+pivot. Choose a cast member, scene and action, then preview and apply the
+compilation. The editor's Preview tab plays the saved action. A flat character
+can hold or move as a cutout. A mapped mouth, eye, arm or leg enables the
+corresponding actions. Unsupported explicit cues identify the missing mapping.
+
+The [garden rig storyboard](../examples/series/storyboards/garden-rig.json)
+maps two original figures and stages six actions. Rebuild its portable layers
+with `node --import tsx scripts/build-series-rig-fixture.ts`. Inspect the
+[reopened frames](assets/series-original-rigs.jpg) in three aspect ratios.

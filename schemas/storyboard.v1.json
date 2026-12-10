@@ -559,6 +559,80 @@
                     "pattern": "^[a-z][a-z0-9-]{0,23}$",
                     "description": "Short stable cast id, such as ana."
                   },
+                  "rig": {
+                    "description": "Portable character selection and joint map.",
+                    "type": "object",
+                    "properties": {
+                      "character": {
+                        "type": "string",
+                        "pattern": "^char-[a-f0-9]{24}$",
+                        "description": "Content ID of the character."
+                      },
+                      "parts": {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "layer": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                              "description": "Layer ID in the character bundle."
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "body",
+                                "head",
+                                "arm",
+                                "leg",
+                                "eyes",
+                                "mouth",
+                                "decoration"
+                              ],
+                              "description": "Animated body part."
+                            },
+                            "parent": {
+                              "description": "Optional parent layer for inherited transforms.",
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                            },
+                            "pivot": {
+                              "type": "array",
+                              "items": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 128
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 128
+                                }
+                              ],
+                              "additionalItems": false,
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "description": "Joint x and y on the 128-pixel image."
+                            }
+                          },
+                          "required": [
+                            "layer",
+                            "role",
+                            "pivot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Ordered part mapping. Flat art uses no joints."
+                      }
+                    },
+                    "required": [
+                      "character",
+                      "parts"
+                    ],
+                    "additionalProperties": false
+                  },
                   "appearance": {
                     "description": "Character wardrobe, hair and proportions.",
                     "type": "object",
@@ -801,6 +875,53 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "rigActions": {
+                    "description": "Line-anchored local character actions.",
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "who": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                          "description": "Cast member performing the action."
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "hold",
+                            "move",
+                            "wave",
+                            "walk",
+                            "blink",
+                            "speak",
+                            "point"
+                          ],
+                          "description": "Named rig action."
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 39,
+                          "description": "Zero-based line cue."
+                        },
+                        "seconds": {
+                          "type": "number",
+                          "minimum": 0.15,
+                          "maximum": 10,
+                          "description": "Action duration in seconds."
+                        }
+                      },
+                      "required": [
+                        "who",
+                        "action",
+                        "line",
+                        "seconds"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "continuity": {
                     "description": "Pass a prop, reverse the shot or reset continuity.",
