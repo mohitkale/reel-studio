@@ -2,7 +2,7 @@ import type { SeriesEpisode } from "@/series/schema";
 import { voiceEpisode, readMono16 } from "@/series/voice";
 import { seriesPhonemes, seriesSynth } from "./series-voice";
 import { readSeriesTake } from "./series-cloud-takes";
-import type { SeriesVoice } from "@/series/voice-selection";
+import { localHindiSpeech, type SeriesVoice } from "@/series/voice-selection";
 
 /** Rendering is always local, including when a saved take originally came from a vendor. */
 export function voiceSeries(
@@ -12,12 +12,7 @@ export function voiceSeries(
 ) {
   const local = (v: SeriesVoice) => async (text: string) => {
     signal?.throwIfAborted();
-    if (
-      /\p{Script=Devanagari}/u.test(text) ||
-      (/^(hi|hindi|hinglish)(-|$)/i.test(ep.language ?? "") &&
-        v.language !== "en") ||
-      /^h[fm]_/.test(v.voiceId)
-    )
+    if (localHindiSpeech(v, ep.language, text))
       throw new Error(
         "The local Series phonemizer speaks English. Select a Hindi provider for this line.",
       );

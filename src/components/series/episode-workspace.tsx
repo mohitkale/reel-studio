@@ -1877,7 +1877,14 @@ export function EpisodeWorkspace({
           {result.ok ? (
             <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="size-4" />
-              Ready to render
+              {d &&
+              [d.voice, ...castOf(d).map((c) => c.voice)].some(
+                (v) =>
+                  isObject(v) &&
+                  (v.provider === "cartesia" || v.provider === "elevenlabs"),
+              )
+                ? "Valid episode JSON · review cloud speech before render"
+                : "Ready to render"}
             </span>
           ) : (
             <span className="text-destructive flex items-center gap-1.5">

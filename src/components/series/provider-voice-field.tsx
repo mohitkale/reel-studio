@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { KokoroVoiceField } from "./voice-picker";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -171,18 +171,23 @@ export function SeriesSpeechPanel({ episode }: { episode: unknown }) {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [audio, setAudio] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const source = JSON.stringify(episode);
   const active = review?.source === source ? review : undefined;
   async function run(
     action: "preflight" | "prepare" | "sample",
     line?: string,
   ) {
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
     setMessage("");
     setAudio("");
     try {
       const res = await fetch("/api/series-episodes/speech", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action,
@@ -205,6 +210,7 @@ export function SeriesSpeechPanel({ episode }: { episode: unknown }) {
       setMessage(e instanceof Error ? e.message : "Speech request failed.");
       if (action === "prepare") setReview(undefined);
     } finally {
+      pending.current = null;
       setBusy(false);
     }
   }
@@ -280,6 +286,15 @@ export function SeriesSpeechPanel({ episode }: { episode: unknown }) {
             </Button>
           )}
         </>
+      )}
+      {busy && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => pending.current?.abort()}
+        >
+          Stop request
+        </Button>
       )}
       {audio && <audio controls autoPlay src={audio} />}
       <p role="status">{busy ? "Working…" : message}</p>

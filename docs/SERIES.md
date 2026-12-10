@@ -126,7 +126,7 @@ episode from JSON"):
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
 
-   Every voice field lists the local Kokoro voices by language. **View all**
+   The Kokoro picker lists local voices by language. **View all**
    next to it opens every voice as a table per language: play a sample, then
    **Use**. A sample is made on this computer the first time it is played
    (about 2 seconds) and kept, so it then plays at once here and on the
@@ -293,7 +293,7 @@ Episode fields:
 - **`series`** is `glimpse` or `stickman` (skits with a `cast`; see
   [Stickman skits](#stickman-skits)).
 - **`cast`** (optional) lists the characters of a skit; lines name them with `who`.
-- **`voice`** is any Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
+- **`voice`** defaults to local Kokoro. For optional cloud speech see [Series voice providers](#series-voice-providers). Local episodes use a Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
   `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
 - **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
   `moments` are story beats over the scene moods:
@@ -880,11 +880,85 @@ source's `media/` files. Cues on a word (`{ line, word }`) become cues on
 their line, later by about the time the words before it take to say (the
 translated line no longer has the word).
 
-The series voice reads English phonemes only: the bundled phonemizer
-(`vendor/phonemizer`) is built with the English dictionary alone. A copy with
-a Spanish, French, Hindi, Italian, Japanese, Portuguese or Mandarin voice
-checks out and builds, and `series:check` warns that its voice would
-mispronounce the lines until a multilingual phonemizer is installed.
+The local Series phonemizer uses the English dictionary. For Hindi or Hinglish,
+select a compatible cloud voice before preparing speech. A language copy keeps
+each compatible cloud voice ID and updates its language. Review translated word
+anchors and listen to names, numbers and code switching before export.
+
+### Series voice providers
+
+A legacy file such as `{"voiceId":"af_heart","speed":1.04}` stays local.
+A narrator and each cast member can select a complete voice. Omitting a cast
+voice inherits the narrator. Switching one actor leaves the others alone.
+[Five runnable JSON examples](../examples/series/voices) cover local English,
+Hindi narration with each vendor, and mixed local/cloud and two-cloud casts.
+The example cloud IDs are synthetic. Substitute voices you own or may use.
+Use `list_voice_providers`, `list_voice_models` and `list_voices` in MCP
+to discover account voices. Vendor catalog lookup can require internet.
+
+| Provider   | Model                                           | Voice and controls                                                                                                                                                |
+| ---------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kokoro     | Local 82M                                       | Local voice ID, speed 0.7–1.3. The Series phonemizer reads English.                                                                                               |
+| Cartesia   | `sonic-3.5`                                     | Voice UUID, `en` or `hi`, speed and optional emotion.                                                                                                             |
+| ElevenLabs | `eleven_multilingual_v2` or `eleven_flash_v2_5` | 20-character voice ID, `en` or `hi`, speed, optional stability and similarity (0–1). Flash receives the language code. Multilingual v2 infers language from text. |
+
+Cloud speed is 0.7–1.2. Use `hi` for Hindi and Hindi-led Hinglish.
+Write Devanagari or Romanized words as you want them spoken. A line's `text`
+is the caption and `say` is the optional pronunciation override. The offline
+kit includes Noto Sans Devanagari under the [SIL Open Font License](../src/series/glimpse/kit/fonts/NotoSansDevanagari-OFL.txt).
+
+**Studio.** Set vendor credentials in local Settings. In **Episode, voice & cover**
+or **Cast**, select the provider, voice and controls. **Review all lines locally**
+shows exactly what will leave the machine, new requests, input characters,
+cache hits and credential status. The price depends on your account.
+Review a single line to audition it or approve the listed requests. After
+preparation, review again and choose **Play cached line**. Use the audio controls
+to stop playback. Save the episode and preview or render normally.
+
+**MCP.** Run `node examples/series/voices-mcp.mjs examples/series/voices/hindi-cartesia.json` for a no-LLM example that saves an episode and prints its local preflight. With a saved episode ID, call `preview_series_episode` with
+`{"id":"ep_abcdefghij","speech":"preflight","line":"scenes.0.lines.0"}`.
+Show the returned text and request count to the creator. With their agreement,
+repeat with `speech:"prepare"`, the same line and the returned `permit` object.
+Use `speech:"sample"` and that line to hear the cached WAV. Omit `line` for
+episode-wide preflight and preparation. A named MCP token needs read/write
+scopes, the vendor in both provider lists and enough paid requests.
+Cached audio retrieval requires artifact read access. Legacy and automatic
+local-engine tokens cannot authorize paid synthesis. Ordinary previews, imports,
+queued renders, batch jobs and validation never initiate paid voice requests.
+
+**CLI.** Start from the repository root with vendor keys in the local process
+environment. The following commands use a JSON file with your own voice ID.
+Preflight needs no network. Inspect the report before the second command.
+
+```sh
+node --import tsx scripts/series-render.ts episode.json --speech-preflight > review.json
+node --import tsx scripts/series-render.ts episode.json --prepare-speech review.json
+npm run series:render -- episode.json --quality preview -o out/preview.mp4
+```
+
+On HTTP, post the episode and `action` (preflight, prepare or sample) to
+`/api/series-episodes/speech`. The optional line path and permit match MCP.
+Consent expires in five minutes and covers one revision and at most 200 distinct
+requests. For larger scripts prepare one line at a time. A changed script,
+account or expired consent needs fresh review. A vendor error can still incur
+a charge. Reel Studio makes no automatic paid retry or voice substitution.
+
+**Replay and privacy.** One spoken line produces one cloud request. Audio and
+word times are saved together under `.data/series-speech` by default. Protect
+this folder as private audio. Copying JSON alone reproduces local Kokoro
+episodes after setup. For exact offline cloud replay, keep the prepared takes
+and the matching account marker. A new machine with only the JSON needs a
+configured vendor and permission to prepare missing takes. Changing a key uses
+a separate cache namespace. Set `REEL_SERIES_VOICE_PROFILE` to separate projects
+or `REEL_SERIES_TAKE_DIR` to place the private cache on a different local disk.
+
+**Quality check.** Measured word times drive matching cues. Missing or
+incompatible timing falls back to an estimate. Cloud mouths use the audio
+envelope. The offline tests use fixtures and cannot establish pronunciation
+quality. For an optional live check, approve one line per vendor, listen with
+a fluent speaker and record the model, voice, cost and verdict. Check conjuncts,
+vowel marks, names, digits, English acronyms and switches in both directions.
+Review captions once with sound off and check gesture/SFX timing with sound on.
 
 ### Brand
 
@@ -1558,3 +1632,5 @@ first issue of each scene (`frames`, 0 to 4 per scene; `--frames <dir>` on the C
 writes them as JPEGs) so an assistant can look before it changes anything. Fixes are
 a diff as above; nothing is saved without `apply` (the Plan tab's **Save these
 changes**).
+
+[Sampled fixture frames](assets/series/voice-provider-fixtures.jpg) show both Hindi narrator configurations and the same two-speaker Hinglish scene in landscape, square and portrait. The samples use synthetic audio to test timing.

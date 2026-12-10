@@ -348,6 +348,7 @@ export function episodeFromScript(input: {
       ...(base.episode.lipSync ? { lipSync: base.episode.lipSync } : {}),
     },
     ...(base.cast?.length ? { cast: base.cast } : {}),
+    ...(base.language ? { language: base.language } : {}),
     voice: base.voice,
     score: {
       bpm: base.score.bpm,
@@ -436,7 +437,12 @@ function skitEpisodeFromScript(input: {
       ...(script.scenes.length ? { markFrom: "s01", markTo: endId } : {}),
       noCaps: [endId],
       hud,
+      ...(base.episode.aspect ? { aspect: base.episode.aspect } : {}),
+      ...(base.episode.rotate ? { rotate: base.episode.rotate } : {}),
+      ...(base.episode.captions ? { captions: base.episode.captions } : {}),
+      ...(base.episode.lipSync ? { lipSync: base.episode.lipSync } : {}),
     },
+    ...(base.language ? { language: base.language } : {}),
     voice: base.voice,
     cast,
     score: {

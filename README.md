@@ -62,6 +62,8 @@ The episode is a single JSON file you can reuse for the next cut.
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
 Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.
+Series and Stickman can also use [optional Cartesia and ElevenLabs voices](docs/SERIES.md#series-voice-providers) for English, Hindi and Hinglish. Review the lines before spending credits. Once speech is cached, rendering runs locally.
+
 See the [Series guide](docs/SERIES.md), [bundled examples](examples/series), and
 [full Glimpse episodes](docs/series/episodes/README.md).
 

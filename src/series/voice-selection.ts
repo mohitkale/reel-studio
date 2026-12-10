@@ -7,7 +7,7 @@ const local = z.strictObject({
     .regex(/^[a-z][fm]_[a-z0-9_]+$/)
     .default("af_heart"),
   speed: z.number().min(0.7).max(1.3).default(1.04),
-  modelId: z.literal("Kokoro-82M-v1.0").optional(),
+  modelId: z.literal("kokoro-82M").optional(),
   language: z.literal("en").optional(),
 });
 const base = {
@@ -49,4 +49,18 @@ export function lineVoice(
   who?: string,
 ) {
   return episode.cast?.find((c) => c.id === who)?.voice ?? episode.voice;
+}
+
+export function localHindiSpeech(
+  v: SeriesVoice,
+  language: string | undefined,
+  text: string,
+) {
+  return (
+    !isCloudVoice(v) &&
+    (/\p{Script=Devanagari}/u.test(text) ||
+      /^h[fm]_/.test(v.voiceId) ||
+      (/^(hi|hindi|hinglish)(-|$)/i.test(language ?? "") &&
+        v.language !== "en"))
+  );
 }

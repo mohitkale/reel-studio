@@ -2,6 +2,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import {
+  seriesTakeDir as dir,
+  seriesVoiceProfile,
+} from "./series-voice-profile";
+import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { getProvider } from "@/providers/voice/registry";
 import { ProviderError } from "@/providers/voice/types";
@@ -10,22 +15,15 @@ import { speechWordsSchema, speechWordsMatchText } from "@/lib/speech-words";
 import type { SeriesEpisode } from "@/series/schema";
 import {
   lineVoice,
+  localHindiSpeech,
   isCloudVoice,
   type CloudVoice,
 } from "@/series/voice-selection";
 
-const dir = () =>
-  process.env.REEL_SERIES_TAKE_DIR || path.resolve(".data", "series-speech");
 const hash = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
 const key = (v: CloudVoice, t: string) =>
-  hash([
-    1,
-    "mono-pcm16-24000",
-    process.env.REEL_SERIES_VOICE_PROFILE || "default",
-    v,
-    t,
-  ]);
+  hash([1, "mono-pcm16-24000", seriesVoiceProfile(v.provider), v, t]);
 const file = (k: string) => path.join(dir(), k + ".json");
 const takeSchema = z.object({
   audio: z.string(),
@@ -135,6 +133,23 @@ export async function seriesSpeechPreflight(
   }
   return {
     lines,
+    localLines: ep.scenes.flatMap((sc, i) =>
+      sc.lines.flatMap((l, j) => {
+        const v = lineVoice(ep, l.who);
+        return !isCloudVoice(v)
+          ? [
+              {
+                path: `scenes.${i}.lines.${j}`,
+                provider: "kokoro",
+                voiceId: v.voiceId,
+                language: "en",
+                supported: !localHindiSpeech(v, ep.language, l.say ?? l.text),
+              },
+            ]
+          : [];
+      }),
+    ),
+
     cacheHits: lines.length - missing.length,
     requests: missing.length,
     inputCharacters: missing.reduce((n, r) => n + [...r.text].length, 0),
@@ -150,6 +165,7 @@ export async function prepareSeriesSpeech(
   reserve: (provider: CloudVoice["provider"]) => Promise<void>,
   signal?: AbortSignal,
   line?: string,
+  checkAllowance?: (providers: CloudVoice["provider"][], count: number) => void,
 ) {
   permit = permitSchema.parse(permit);
   const all = unique(ep, line);
@@ -183,6 +199,10 @@ export async function prepareSeriesSpeech(
       "Missing, expired or insufficient speech consent. Review preflight again.",
       403,
     );
+  checkAllowance?.(
+    [...new Set(missing.map((r) => r.voice.provider))],
+    missing.length,
+  );
   if (missing.some((r) => !getProvider(r.voice.provider).isConfigured()))
     throw new ProviderError(
       "Configure the requested voice providers in Settings first.",
@@ -201,9 +221,24 @@ export async function prepareSeriesSpeech(
     const lock = path.join(dir(), r.key + ".lock");
     try {
       await fs.mkdir(lock);
-    } catch {
+    } catch (e) {
+      if (!(e instanceof Error && "code" in e && e.code === "EEXIST")) throw e;
+      // Another client owns the request. Wait only for its published result.
+      // Never initiate a retry after its vendor connection fails.
+      const until = Math.min(grant.expires, Date.now() + 120_000);
+      while (
+        Date.now() < until &&
+        (await fs.stat(lock).then(
+          () => true,
+          () => false,
+        ))
+      ) {
+        await delay(100, undefined, { signal });
+      }
+      if (await read(r.key)) continue;
       throw new ProviderError(
-        r.path + " is already being prepared. Check preflight again.",
+        r.path +
+          " did not finish in another process. Review a fresh preflight.",
         409,
       );
     }
@@ -211,7 +246,18 @@ export async function prepareSeriesSpeech(
       if (await read(r.key)) continue;
       if (Date.now() >= grant.expires)
         throw new ProviderError("Speech consent expired.", 403);
+      if (key(r.voice, r.text) !== r.key)
+        throw new ProviderError(
+          "Voice account changed. Review a new preflight.",
+          409,
+        );
       await reserve(r.voice.provider);
+      if (key(r.voice, r.text) !== r.key)
+        throw new ProviderError(
+          "Voice account changed. Review a new preflight.",
+          409,
+        );
+      seriesVoiceProfile(r.voice.provider, true);
       signal?.throwIfAborted();
       try {
         const result = await getProvider(r.voice.provider).synth!({

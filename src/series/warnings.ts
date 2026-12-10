@@ -10,7 +10,7 @@
  */
 import { draftSceneTiming } from "./preview";
 import type { SeriesEpisode } from "./schema";
-import { isCloudVoice } from "./voice-selection";
+import { isCloudVoice, lineVoice, localHindiSpeech } from "./voice-selection";
 import { seriesVoiceSpeaks } from "./language";
 
 export interface SeriesWarning {
@@ -224,6 +224,20 @@ export function seriesWarnings(episode: SeriesEpisode): SeriesWarning[] {
         message: `The series voice reads English phonemes only, so ${v.id} would mispronounce these lines; voice this language elsewhere or keep an English voice until a multilingual phonemizer is installed.`,
       });
   episode.scenes.forEach((scene, n) => {
+    scene.lines.forEach((l, i) => {
+      if (
+        localHindiSpeech(
+          lineVoice(episode, l.who),
+          episode.language,
+          l.say ?? l.text,
+        )
+      )
+        out.push({
+          path: `scenes.${n}.lines.${i}`,
+          message:
+            "This line needs a Hindi-capable voice before speech preparation or render.",
+        });
+    });
     skitWarnings(episode, scene, n, out);
     repeatedWordWarnings(scene, n, out);
   });

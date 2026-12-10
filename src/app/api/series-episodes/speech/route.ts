@@ -53,24 +53,6 @@ export async function POST(req: Request) {
         await seriesSpeechPreflight(data.episode, principal, data.line),
       );
     authorizeRequest(req, "studio:write");
-    if (auth.origin === "mcp") {
-      if (auth.token.kind !== "named")
-        throw new ProviderError(
-          "Paid Series speech requires a named token with explicit paid allowances.",
-          403,
-        );
-      const policy = auth.token.record,
-        d = providerPolicyDecision(policy, data.permit.providers);
-      if (
-        !d.allowed ||
-        data.permit.maxRequests >
-          policy.paidRequestLimit - policy.paidRequestsUsed
-      )
-        throw new ProviderError(
-          d.reason ?? "Insufficient paid-request allowance.",
-          403,
-        );
-    }
     return Response.json(
       await prepareSeriesSpeech(
         data.episode,
@@ -81,6 +63,25 @@ export async function POST(req: Request) {
         },
         req.signal,
         data.line,
+        (providers, count) => {
+          if (auth.origin === "mcp") {
+            if (auth.token.kind !== "named")
+              throw new ProviderError(
+                "Paid Series speech requires a named token with explicit paid allowances.",
+                403,
+              );
+            const policy = auth.token.record,
+              d = providerPolicyDecision(policy, providers);
+            if (
+              !d.allowed ||
+              count > policy.paidRequestLimit - policy.paidRequestsUsed
+            )
+              throw new ProviderError(
+                d.reason ?? "Insufficient paid-request allowance.",
+                403,
+              );
+          }
+        },
       ),
     );
   } catch (e) {

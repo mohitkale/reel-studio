@@ -139,6 +139,7 @@ export function createCartesiaProvider(): VoiceProvider {
           headers: { ...headers(), "Content-Type": "application/json" },
           body: JSON.stringify(body),
           signal: opts.signal,
+          ...(opts.singleRequest ? { redirect: "error" as const } : {}),
         },
         "cartesia",
         { timeoutMs: 120_000 },

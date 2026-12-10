@@ -177,7 +177,11 @@ function cueWarnings(episode: SeriesEpisode): SeriesIssue[] {
             path: at,
             message: `Scene ${scene.id}: a cue points at line ${o.line}, but the scene has ${scene.lines.length} line(s) (numbered from 0)`,
           });
-        else if (typeof o.word === "string" && !line.text.includes(o.word))
+        else if (
+          typeof o.word === "string" &&
+          !line.text.includes(o.word) &&
+          !line.say?.includes(o.word)
+        )
           out.push({
             path: `${at}.word`,
             message: `Scene ${scene.id}: "${o.word}" is not in line ${o.line} ("${line.text.slice(0, 60)}${line.text.length > 60 ? "…" : ""}"); the cue falls back to the line's start`,
@@ -571,6 +575,23 @@ export async function getSeriesEpisode(
   };
 }
 
+/** Even a work-in-progress episode is shareable. Reject credentials before raw JSON is stored. */
+function rejectEpisodeCredentials(raw: unknown): void {
+  if (!raw || typeof raw !== "object") return;
+  for (const [k, v] of Object.entries(raw)) {
+    if (
+      /^(api[-_]?key|access[-_]?token|authorization|client[-_]?secret|cartesia_api_key|elevenlabs_api_key)$/i.test(
+        k,
+      )
+    )
+      throw new ProviderError(
+        "Keep credentials in local Settings. Remove the credential field from this episode.",
+        400,
+      );
+    rejectEpisodeCredentials(v);
+  }
+}
+
 /**
  * Save a new episode. Invalid JSON is saved too (so work in progress is never
  * lost), but the response lists its issues and it cannot be rendered.
@@ -579,6 +600,7 @@ export async function createSeriesEpisode(input: {
   episode: unknown;
   name?: string;
 }): Promise<SeriesEpisodeDetail> {
+  rejectEpisodeCredentials(input.episode);
   const id = `ep_${randomBytes(8).toString("hex").slice(0, 10)}`;
   const dir = dirOf(id);
   await fs.mkdir(dir, { recursive: true });
@@ -604,6 +626,7 @@ export async function updateSeriesEpisode(
 ): Promise<SeriesEpisodeDetail> {
   const meta = await readMeta(id);
   if (input.episode !== undefined) {
+    rejectEpisodeCredentials(input.episode);
     const file = path.join(dirOf(id), "episode.json");
     await fs.writeFile(`${file}.tmp`, JSON.stringify(input.episode, null, 2));
     await fs.rename(`${file}.tmp`, file);

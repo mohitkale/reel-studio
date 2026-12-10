@@ -13,6 +13,8 @@
  * in is the render's own page (head, scene composition, root timeline), so what
  * the preview shows is what the render captures.
  */
+import { seriesVoiceProfile } from "@/library/series-voice-profile";
+import { lineVoice, isCloudVoice } from "./voice-selection";
 import { createHash } from "node:crypto";
 
 import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
@@ -107,7 +109,18 @@ export function sceneAudioKey(
   scene: SeriesScene,
 ): string {
   const speakers = new Set(scene.lines.map((l) => l.who).filter(Boolean));
+  const providers = [
+    ...new Set(
+      scene.lines
+        .map((l) => lineVoice(episode, l.who))
+        .filter(isCloudVoice)
+        .map((v) => v.provider),
+    ),
+  ];
   const heard = {
+    ...(providers.length
+      ? { profiles: providers.map((p) => seriesVoiceProfile(p)) }
+      : {}),
     v: 1,
     format: scene.format,
     lines: scene.lines,

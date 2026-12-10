@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "Studio",
+    "markFrom": "s01",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes",
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": {
+        "provider": "elevenlabs",
+        "modelId": "eleven_multilingual_v2",
+        "language": "en",
+        "voiceId": "ExampleVoice00000001",
+        "speed": 1,
+        "stability": 0.45
+      },
+      "notes": "Site reliability engineer. Calm, dry, explains with analogies."
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "round",
+      "voice": {
+        "provider": "cartesia",
+        "modelId": "sonic-3.5",
+        "language": "hi",
+        "voiceId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "speed": 1
+      },
+      "notes": "Junior developer. Eager, panics first, asks the questions the viewer has."
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "captions",
+      "format": "compose",
+      "lead": 0.6,
+      "tail": 0.8,
+      "mood": {
+        "level": 1,
+        "progression": "warm"
+      },
+      "lines": [
+        {
+          "who": "bob",
+          "text": "मेरी meeting पाँच मिनट में है।"
+        },
+        {
+          "who": "ana",
+          "text": "Camera on?"
+        },
+        {
+          "who": "bob",
+          "text": "एक मिनट!",
+          "say": "बस एक मिनट!"
+        }
+      ],
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "bob",
+                "at": "left"
+              },
+              {
+                "id": "ana",
+                "at": "right"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "bob",
+                "pose": "shrug",
+                "expression": "confused"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "ana",
+                "pose": "point",
+                "target": [960, 960]
+              },
+              {
+                "at": {
+                  "line": 2
+                },
+                "who": "bob",
+                "pose": "wave",
+                "expression": "happy"
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "line": 0,
+          "word": "meeting",
+          "type": "pop",
+          "gain": 0.65
+        }
+      ]
+    }
+  ],
+  "language": "hi"
+}
