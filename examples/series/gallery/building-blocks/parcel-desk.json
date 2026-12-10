@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "building-blocks",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Parcels shared one pile.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "title",
+              "text": "The parcel desk",
+              "y": 200
+            },
+            {
+              "type": "kicker",
+              "label": "FIELD NOTE",
+              "text": "Parcels shared one pile",
+              "x": 960,
+              "y": 430
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "steps",
+              "title": "The parcel desk",
+              "steps": [
+                {
+                  "title": "Read the tag"
+                },
+                {
+                  "title": "Match the shelf"
+                },
+                {
+                  "title": "Deliver the box"
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

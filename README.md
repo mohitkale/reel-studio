@@ -234,3 +234,5 @@ Series creators can compile [versioned channels and multi-pack seasons](docs/SER
 The [Series production review](docs/SERIES.md#production-review) checks pacing, framing, continuity and sources from saved JSON and returns frame evidence in Studio and MCP.
 
 A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
+
+Browse [96 reproducible stories across 32 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.

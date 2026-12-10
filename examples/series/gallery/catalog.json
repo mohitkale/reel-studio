@@ -1,0 +1,908 @@
+[
+  {
+    "id": "explainer",
+    "aspects": [
+      "16:9"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/explainer/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/explainer/lantern-walk.json",
+        "episode": "gallery/explainer/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/explainer/parcel-desk.json",
+        "episode": "gallery/explainer/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/explainer/seed-swap.json",
+        "episode": "gallery/explainer/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "recipe-explainer",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/recipe-explainer/frames.jpg",
+    "stories": [
+      {
+        "title": "Two garden beds",
+        "source": "storyboards/math-area.json",
+        "episode": "gallery/recipe-explainer/math-area.episode.json"
+      },
+      {
+        "title": "A second checkout",
+        "source": "storyboards/checkout-experiment.json",
+        "episode": "gallery/recipe-explainer/checkout-experiment.episode.json"
+      },
+      {
+        "title": "Two field stations",
+        "source": "storyboards/field-table.json",
+        "episode": "gallery/recipe-explainer/field-table.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "teaser",
+    "aspects": [
+      "16:9"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/teaser/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/teaser/lantern-walk.json",
+        "episode": "gallery/teaser/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/teaser/parcel-desk.json",
+        "episode": "gallery/teaser/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/teaser/seed-swap.json",
+        "episode": "gallery/teaser/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "stickman-skit",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "cast"
+    ],
+    "sheet": "gallery/stickman-skit/frames.jpg",
+    "stories": [
+      {
+        "title": "The second cup",
+        "source": "storyboards/second-cup.json",
+        "episode": "gallery/stickman-skit/second-cup.episode.json"
+      },
+      {
+        "title": "The quiet bell",
+        "source": "storyboards/acting-comedy.json",
+        "episode": "gallery/stickman-skit/acting-comedy.episode.json"
+      },
+      {
+        "title": "The folded square",
+        "source": "storyboards/acting-classroom.json",
+        "episode": "gallery/stickman-skit/acting-classroom.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "chat-story",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/chat-story/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/chat-story/lantern-walk.json",
+        "episode": "gallery/chat-story/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/chat-story/parcel-desk.json",
+        "episode": "gallery/chat-story/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/chat-story/seed-swap.json",
+        "episode": "gallery/chat-story/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "story-narration",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "video"
+    ],
+    "sheet": "gallery/story-narration/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/story-narration/lantern-walk.json",
+        "episode": "gallery/story-narration/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/story-narration/parcel-desk.json",
+        "episode": "gallery/story-narration/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/story-narration/seed-swap.json",
+        "episode": "gallery/story-narration/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "quiz",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/quiz/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/quiz/lantern-walk.json",
+        "episode": "gallery/quiz/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/quiz/parcel-desk.json",
+        "episode": "gallery/quiz/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/quiz/seed-swap.json",
+        "episode": "gallery/quiz/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "top-n",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/top-n/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/top-n/lantern-walk.json",
+        "episode": "gallery/top-n/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/top-n/parcel-desk.json",
+        "episode": "gallery/top-n/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/top-n/seed-swap.json",
+        "episode": "gallery/top-n/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "data-race",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "table"
+    ],
+    "sheet": "gallery/data-race/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/data-race/lantern-walk.json",
+        "episode": "gallery/data-race/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/data-race/parcel-desk.json",
+        "episode": "gallery/data-race/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/data-race/seed-swap.json",
+        "episode": "gallery/data-race/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "iceberg",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/iceberg/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/iceberg/lantern-walk.json",
+        "episode": "gallery/iceberg/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/iceberg/parcel-desk.json",
+        "episode": "gallery/iceberg/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/iceberg/seed-swap.json",
+        "episode": "gallery/iceberg/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "whiteboard",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/whiteboard/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/whiteboard/lantern-walk.json",
+        "episode": "gallery/whiteboard/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/whiteboard/parcel-desk.json",
+        "episode": "gallery/whiteboard/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/whiteboard/seed-swap.json",
+        "episode": "gallery/whiteboard/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "documentary",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/documentary/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/documentary/lantern-walk.json",
+        "episode": "gallery/documentary/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/documentary/parcel-desk.json",
+        "episode": "gallery/documentary/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/documentary/seed-swap.json",
+        "episode": "gallery/documentary/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "calm",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/calm/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/calm/lantern-walk.json",
+        "episode": "gallery/calm/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/calm/parcel-desk.json",
+        "episode": "gallery/calm/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/calm/seed-swap.json",
+        "episode": "gallery/calm/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "versus",
+    "aspects": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/versus/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/versus/lantern-walk.json",
+        "episode": "gallery/versus/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/versus/parcel-desk.json",
+        "episode": "gallery/versus/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/versus/seed-swap.json",
+        "episode": "gallery/versus/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "before-after",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/before-after/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/before-after/lantern-walk.json",
+        "episode": "gallery/before-after/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/before-after/parcel-desk.json",
+        "episode": "gallery/before-after/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/before-after/seed-swap.json",
+        "episode": "gallery/before-after/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "myth-fact",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/myth-fact/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/myth-fact/lantern-walk.json",
+        "episode": "gallery/myth-fact/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/myth-fact/parcel-desk.json",
+        "episode": "gallery/myth-fact/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/myth-fact/seed-swap.json",
+        "episode": "gallery/myth-fact/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "pov",
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/pov/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/pov/lantern-walk.json",
+        "episode": "gallery/pov/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/pov/parcel-desk.json",
+        "episode": "gallery/pov/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/pov/seed-swap.json",
+        "episode": "gallery/pov/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "building-blocks",
+    "aspects": [
+      "16:9"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/building-blocks/frames.jpg",
+    "stories": [
+      {
+        "title": "The lantern walk",
+        "source": "gallery/building-blocks/lantern-walk.json",
+        "episode": "gallery/building-blocks/lantern-walk.episode.json"
+      },
+      {
+        "title": "The parcel desk",
+        "source": "gallery/building-blocks/parcel-desk.json",
+        "episode": "gallery/building-blocks/parcel-desk.episode.json"
+      },
+      {
+        "title": "The seed swap",
+        "source": "gallery/building-blocks/seed-swap.json",
+        "episode": "gallery/building-blocks/seed-swap.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "home-sitcom",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/home-sitcom/frames.jpg",
+    "stories": [
+      {
+        "title": "The toast timer",
+        "source": "storyboards/sitcom-toast.json",
+        "episode": "gallery/home-sitcom/sitcom-toast.episode.json"
+      },
+      {
+        "title": "The spare minute",
+        "source": "storyboards/sitcom-clock.json",
+        "episode": "gallery/home-sitcom/sitcom-clock.episode.json"
+      },
+      {
+        "title": "A note on the door",
+        "source": "storyboards/sitcom-note.json",
+        "episode": "gallery/home-sitcom/sitcom-note.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "shop-gag",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/shop-gag/frames.jpg",
+    "stories": [
+      {
+        "title": "A toast to the empty cup",
+        "source": "storyboards/gag-cup.json",
+        "episode": "gallery/shop-gag/gag-cup.episode.json"
+      },
+      {
+        "title": "The ringing pocket",
+        "source": "storyboards/gag-phone.json",
+        "episode": "gallery/shop-gag/gag-phone.episode.json"
+      },
+      {
+        "title": "The open sign",
+        "source": "storyboards/gag-sign.json",
+        "episode": "gallery/shop-gag/gag-sign.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "classroom-ensemble",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/classroom-ensemble/frames.jpg",
+    "stories": [
+      {
+        "title": "A corner meets a corner",
+        "source": "storyboards/ensemble-fold.json",
+        "episode": "gallery/classroom-ensemble/ensemble-fold.episode.json"
+      },
+      {
+        "title": "The pencil problem",
+        "source": "storyboards/ensemble-ruler.json",
+        "episode": "gallery/classroom-ensemble/ensemble-ruler.episode.json"
+      },
+      {
+        "title": "Where did the shadow go?",
+        "source": "storyboards/ensemble-shadow.json",
+        "episode": "gallery/classroom-ensemble/ensemble-shadow.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "count-and-find",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/count-and-find/frames.jpg",
+    "stories": [
+      {
+        "title": "Lantern night",
+        "source": "storyboards/count-stars.json",
+        "episode": "gallery/count-and-find/count-stars.episode.json"
+      },
+      {
+        "title": "A leafy path",
+        "source": "storyboards/count-leaves.json",
+        "episode": "gallery/count-and-find/count-leaves.episode.json"
+      },
+      {
+        "title": "The pebble basket",
+        "source": "storyboards/count-circles.json",
+        "episode": "gallery/count-and-find/count-circles.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "shapes-and-colours",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/shapes-and-colours/frames.jpg",
+    "stories": [
+      {
+        "title": "Garden sign",
+        "source": "storyboards/shape-garden.json",
+        "episode": "gallery/shapes-and-colours/shape-garden.episode.json"
+      },
+      {
+        "title": "A bright window",
+        "source": "storyboards/shape-window.json",
+        "episode": "gallery/shapes-and-colours/shape-window.episode.json"
+      },
+      {
+        "title": "Festival flags",
+        "source": "storyboards/shape-flag.json",
+        "episode": "gallery/shapes-and-colours/shape-flag.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "animal-friendship",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "cast",
+      "image"
+    ],
+    "sheet": "gallery/animal-friendship/frames.jpg",
+    "stories": [
+      {
+        "title": "A friendly crossing",
+        "source": "storyboards/friends-bridge.json",
+        "episode": "gallery/animal-friendship/friends-bridge.episode.json"
+      },
+      {
+        "title": "One small seed",
+        "source": "storyboards/friends-seed.json",
+        "episode": "gallery/animal-friendship/friends-seed.episode.json"
+      },
+      {
+        "title": "A rainy afternoon",
+        "source": "storyboards/friends-rain.json",
+        "episode": "gallery/animal-friendship/friends-rain.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "question-led-essay",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image",
+      "table"
+    ],
+    "sheet": "gallery/question-led-essay/frames.jpg",
+    "stories": [
+      {
+        "title": "Can shade change where people sit?",
+        "source": "storyboards/essay-courtyard.json",
+        "episode": "gallery/question-led-essay/essay-courtyard.episode.json"
+      },
+      {
+        "title": "Why did the second request finish sooner?",
+        "source": "storyboards/essay-cache.json",
+        "episode": "gallery/question-led-essay/essay-cache.episode.json"
+      },
+      {
+        "title": "Does a smaller fill boil sooner?",
+        "source": "storyboards/essay-kettle.json",
+        "episode": "gallery/question-led-essay/essay-kettle.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "history-archive",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/history-archive/frames.jpg",
+    "stories": [
+      {
+        "title": "Paper across the estuary",
+        "source": "storyboards/archive-paper-trade.json",
+        "episode": "gallery/history-archive/archive-paper-trade.episode.json"
+      },
+      {
+        "title": "The first night lamps",
+        "source": "storyboards/archive-lamp-post.json",
+        "episode": "gallery/history-archive/archive-lamp-post.episode.json"
+      },
+      {
+        "title": "The bell at Low Reach",
+        "source": "storyboards/archive-tide-bell.json",
+        "episode": "gallery/history-archive/archive-tide-bell.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "biography-portrait",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/biography-portrait/frames.jpg",
+    "stories": [
+      {
+        "title": "Ira and the inking wheel",
+        "source": "storyboards/portrait-ink-wheel.json",
+        "episode": "gallery/biography-portrait/portrait-ink-wheel.episode.json"
+      },
+      {
+        "title": "The Vale star index",
+        "source": "storyboards/portrait-star-index.json",
+        "episode": "gallery/biography-portrait/portrait-star-index.episode.json"
+      },
+      {
+        "title": "Lio saves the hill beans",
+        "source": "storyboards/portrait-seed-bank.json",
+        "episode": "gallery/biography-portrait/portrait-seed-bank.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "geography-fieldbook",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/geography-fieldbook/frames.jpg",
+    "stories": [
+      {
+        "title": "A town beyond the canal",
+        "source": "storyboards/fieldbook-growing-city.json",
+        "episode": "gallery/geography-fieldbook/fieldbook-growing-city.episode.json"
+      },
+      {
+        "title": "Marsh at Grey Inlet",
+        "source": "storyboards/fieldbook-marsh.json",
+        "episode": "gallery/geography-fieldbook/fieldbook-marsh.episode.json"
+      },
+      {
+        "title": "Walking the orchard road",
+        "source": "storyboards/fieldbook-orchard.json",
+        "episode": "gallery/geography-fieldbook/fieldbook-orchard.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "case-files",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/case-files/frames.jpg",
+    "stories": [
+      {
+        "title": "The missing stamp",
+        "source": "storyboards/case-lost-stamp.json",
+        "episode": "gallery/case-files/case-lost-stamp.episode.json"
+      },
+      {
+        "title": "One place on the shelf",
+        "source": "storyboards/case-shelf-order.json",
+        "episode": "gallery/case-files/case-shelf-order.episode.json"
+      },
+      {
+        "title": "Reading a refill log",
+        "source": "storyboards/case-water-log.json",
+        "episode": "gallery/case-files/case-water-log.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "everyday-comic",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/everyday-comic/frames.jpg",
+    "stories": [
+      {
+        "title": "The pencil test",
+        "source": "storyboards/comic-pencil.json",
+        "episode": "gallery/everyday-comic/comic-pencil.episode.json"
+      },
+      {
+        "title": "The last seat",
+        "source": "storyboards/comic-seat.json",
+        "episode": "gallery/everyday-comic/comic-seat.episode.json"
+      },
+      {
+        "title": "The meeting about meetings",
+        "source": "storyboards/comic-meeting.json",
+        "episode": "gallery/everyday-comic/comic-meeting.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "concept-notebook",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/concept-notebook/frames.jpg",
+    "stories": [
+      {
+        "title": "A month of studio memberships",
+        "source": "storyboards/notebook-subscriptions.json",
+        "episode": "gallery/concept-notebook/notebook-subscriptions.episode.json"
+      },
+      {
+        "title": "The empty shelf",
+        "source": "storyboards/notebook-buffer.json",
+        "episode": "gallery/concept-notebook/notebook-buffer.episode.json"
+      },
+      {
+        "title": "Try the sign for a day",
+        "source": "storyboards/notebook-reversal.json",
+        "episode": "gallery/concept-notebook/notebook-reversal.episode.json"
+      }
+    ]
+  },
+  {
+    "id": "scale-lab",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "image"
+    ],
+    "sheet": "gallery/scale-lab/frames.jpg",
+    "stories": [
+      {
+        "title": "Earth and Mars",
+        "source": "storyboards/scale-planets.json",
+        "episode": "gallery/scale-lab/scale-planets.episode.json"
+      },
+      {
+        "title": "Zoom through the workshop",
+        "source": "storyboards/scale-workshop.json",
+        "episode": "gallery/scale-lab/scale-workshop.episode.json"
+      },
+      {
+        "title": "Points in a box",
+        "source": "storyboards/scale-particles.json",
+        "episode": "gallery/scale-lab/scale-particles.episode.json"
+      }
+    ]
+  }
+]

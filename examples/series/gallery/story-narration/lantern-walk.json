@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "story-narration",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "story",
+              "title": "The lantern walk",
+              "community": "Workshop notes",
+              "author": "Mira",
+              "body": "The gate was dark. Three lanterns marked the gate.",
+              "source": "Original fiction"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

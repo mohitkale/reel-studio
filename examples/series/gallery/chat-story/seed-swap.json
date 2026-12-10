@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "chat-story",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas? A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "chat",
+              "name": "Orchard Room",
+              "me": "Mira",
+              "messages": [
+                {
+                  "from": "Sol",
+                  "text": "Which packet holds the peas?",
+                  "at": 0
+                },
+                {
+                  "from": "Mira",
+                  "text": "The green packet.",
+                  "at": 2
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "The pencil test",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1
+      }
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "classic",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "dilemma",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "comic-panels",
+            "headline": "One clean margin",
+            "label": "DRAMATIZATION",
+            "turns": [
+              {
+                "by": "Ana",
+                "text": "I can start once every pencil is sharpened."
+              },
+              {
+                "by": "Bob",
+                "text": "How many pencils does one sentence need?"
+              }
+            ],
+            "reaction": "Ana pauses."
+          }
+        ],
+        "transition": "cut"
+      },
+      "evidence": {
+        "kind": "dramatization",
+        "claims": []
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.32
+        }
+      ],
+      "direction": {
+        "beat": "hook",
+        "shot": "wide",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "hook beat, seeded wide framing.",
+        "recipe": "comic-panels",
+        "zoom": 1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "I can start once every pencil is sharpened.",
+          "who": "ana"
+        },
+        {
+          "text": "How many pencils does one sentence need?",
+          "who": "bob"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "alternative",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.14,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "comic-panels",
+            "headline": "The alternate choice",
+            "label": "DRAMATIZATION",
+            "turns": [
+              {
+                "by": "Ana",
+                "text": "One blunt pencil. One deliberately messy sentence."
+              },
+              {
+                "by": "Bob",
+                "text": "There. Now you have something to revise."
+              }
+            ],
+            "reaction": "Ana pauses."
+          }
+        ],
+        "transition": "cut"
+      },
+      "evidence": {
+        "kind": "dramatization",
+        "claims": []
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.65
+        }
+      ],
+      "direction": {
+        "beat": "reaction",
+        "shot": "detail",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reaction beat, seeded detail framing.",
+        "recipe": "comic-panels",
+        "zoom": 1.14
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "One blunt pencil. One deliberately messy sentence.",
+          "who": "ana"
+        },
+        {
+          "text": "There. Now you have something to revise.",
+          "who": "bob"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "takeaway",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "office"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.06,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "comic-panels",
+            "headline": "What changed",
+            "label": "DRAMATIZATION",
+            "turns": [
+              {
+                "by": "Ana",
+                "text": "The list was a starting gate I kept polishing."
+              },
+              {
+                "by": "Bob",
+                "text": "Today you tried stepping through it."
+              }
+            ],
+            "reaction": "Ana smiles."
+          }
+        ],
+        "transition": "cut"
+      },
+      "evidence": {
+        "kind": "dramatization",
+        "claims": []
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.2
+        }
+      ],
+      "direction": {
+        "beat": "reveal",
+        "shot": "medium",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reveal beat, seeded medium framing.",
+        "recipe": "comic-panels",
+        "zoom": 1.06
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 1.2,
+      "lines": [
+        {
+          "text": "The list was a starting gate I kept polishing.",
+          "who": "ana"
+        },
+        {
+          "text": "Today you tried stepping through it.",
+          "who": "bob"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

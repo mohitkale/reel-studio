@@ -10,6 +10,7 @@ const proofs = new Set([
   "verify-series-workflow.mjs",
   "verify-series-bundle.mjs",
   "verify-series-benchmark.mjs",
+  "verify-series-gallery.mjs",
 ]);
 const [script, ...args] = process.argv.slice(2);
 if (!proofs.has(script))

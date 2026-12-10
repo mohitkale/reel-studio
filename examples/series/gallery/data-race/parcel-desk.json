@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "data-race",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Mira and Sol counted each exchange. Compare their totals over this fictional day.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "race",
+              "title": "The parcel desk · demo counts",
+              "rows": [
+                {
+                  "entity": "Mira",
+                  "period": "Morning",
+                  "value": 3
+                },
+                {
+                  "entity": "Mira",
+                  "period": "Noon",
+                  "value": 4
+                },
+                {
+                  "entity": "Mira",
+                  "period": "Evening",
+                  "value": 7
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Morning",
+                  "value": 1
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Noon",
+                  "value": 5
+                },
+                {
+                  "entity": "Sol",
+                  "period": "Evening",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

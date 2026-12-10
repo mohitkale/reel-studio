@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "before-after",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "before-after",
+              "title": "The parcel desk",
+              "before": {
+                "title": "Before",
+                "sub": "Parcels shared one pile"
+              },
+              "after": {
+                "title": "After",
+                "sub": "Each shelf had a label"
+              }
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

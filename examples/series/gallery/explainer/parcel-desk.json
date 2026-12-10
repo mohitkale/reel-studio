@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "definition",
+              "term": "Shelf",
+              "meaning": "Each shelf had a label"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "steps",
+              "title": "The parcel desk",
+              "steps": [
+                {
+                  "title": "Read the tag"
+                },
+                {
+                  "title": "Match the shelf"
+                },
+                {
+                  "title": "Deliver the box"
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@
  * `npm run series:thumbs`). Formats whose examples are all missing are left out.
  */
 import { z } from "zod";
+import galleryCatalog from "../../examples/series/gallery/catalog.json";
 import {
   discoverFormats,
   packCapabilities,
@@ -20,6 +21,7 @@ import { listSeriesExamples } from "@/library/series-episodes";
 import { ProviderError } from "@/providers/voice/types";
 
 export interface SeriesFormatView extends Omit<SeriesFormat, "examples"> {
+  gallery?: { sheet: string; stories: string[] };
   examples: Array<{
     id: string;
     name: string;
@@ -59,6 +61,9 @@ export async function readSeriesExampleThumb(id: string): Promise<Buffer> {
   if (!EXAMPLE_ID.test(id))
     throw new ProviderError("No thumbnail for that example", 404);
   try {
+    const gallery = galleryCatalog.find((p) => "gallery-" + p.id === id);
+    if (gallery)
+      return await fs.readFile(path.resolve("examples/series", gallery.sheet));
     return await fs.readFile(path.join(THUMBS_DIR(), `${id}.jpg`));
   } catch {
     throw new ProviderError("No thumbnail for that example", 404);
@@ -83,6 +88,7 @@ export async function discoverSeriesPacks(query: DiscoveryQuery) {
           : format.examples[0]!.id;
         return {
           ...format,
+          gallery: gallerySummary(format.id),
           ...packCapabilities(definition),
           reasons,
           conflicts,
@@ -122,4 +128,32 @@ export async function discoverSeriesPacks(query: DiscoveryQuery) {
       },
     ),
   );
+}
+
+function gallerySummary(id: string) {
+  const pack = galleryCatalog.find((p) => p.id === id);
+  return pack
+    ? {
+        sheet: "/api/series-formats/thumbs/gallery-" + id,
+        stories: pack.stories.map((s) => s.title),
+      }
+    : undefined;
+}
+export async function readGalleryStory(id: string, index: number) {
+  const story = galleryCatalog.find((f) => f.id === id)?.stories[index];
+  if (!story)
+    throw new ProviderError(
+      "Choose an installed pack and gallery story 0, 1 or 2.",
+      400,
+    );
+  const load = async (file: string): Promise<unknown> =>
+    JSON.parse(
+      await fs.readFile(path.resolve("examples/series", file), "utf8"),
+    );
+  return {
+    title: story.title,
+    storyboard: await load(story.source),
+    episode: await load(story.episode),
+    sheet: gallerySummary(id)!.sheet,
+  };
 }

@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "The folded square",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "cast": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "color": "#22d3ee",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1
+      }
+    },
+    {
+      "id": "bob",
+      "name": "Bob",
+      "color": "#ff9f43",
+      "style": "classic",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "opening",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "classroom"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.14,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "bob",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "ana",
+                "pose": "shrug",
+                "expression": "confused",
+                "look": "bob"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "ana"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "ana",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "bob"
+              },
+              {
+                "at": {
+                  "line": 1
+                },
+                "who": "bob",
+                "pose": "wave",
+                "expression": "happy",
+                "look": "ana"
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "at": "end"
+                },
+                "who": "ana",
+                "pose": "think",
+                "expression": "confused",
+                "look": "bob"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.32
+        }
+      ],
+      "direction": {
+        "beat": "hook",
+        "shot": "detail",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "hook beat, seeded detail framing.",
+        "recipe": "skit",
+        "zoom": 1.14
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "What happens if we fold this square?",
+          "who": "ana"
+        },
+        {
+          "text": "The corners meet.",
+          "who": "bob"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "ending",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "classroom"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.06,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "ana",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "bob",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "ana",
+                "pose": "point",
+                "expression": "happy",
+                "look": "bob"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "bob",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "ana"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "bob",
+                "pose": "celebrate",
+                "expression": "excited",
+                "look": "ana"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.2
+        }
+      ],
+      "direction": {
+        "beat": "reveal",
+        "shot": "medium",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reveal beat, seeded medium framing.",
+        "recipe": "skit",
+        "zoom": 1.06
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Now open it. We made two triangles.",
+          "who": "ana"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

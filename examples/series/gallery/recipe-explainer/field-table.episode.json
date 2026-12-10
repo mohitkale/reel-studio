@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Two field stations",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "line",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "data-story",
+            "chart": {
+              "view": "line",
+              "title": "Two field stations",
+              "unit": "kg",
+              "origin": "Synthetic field ledger",
+              "assumptions": "Net mass change can be negative. A blank cell records a missing observation.",
+              "sampleSize": 2,
+              "source": {
+                "kind": "table",
+                "rows": [
+                  {
+                    "period": 1,
+                    "name": "North station",
+                    "value": -250,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 2,
+                    "name": "North station",
+                    "value": 500,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 4,
+                    "name": "North station",
+                    "value": null,
+                    "unit": "kg",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 1,
+                    "name": "South station",
+                    "value": 0.3,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 2,
+                    "name": "South station",
+                    "value": 0.5,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 4,
+                    "name": "South station",
+                    "value": 0.6,
+                    "unit": "kg",
+                    "region": "USA"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Net mass change can be negative. A blank cell records a missing observation."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "ranked",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "data-story",
+            "chart": {
+              "view": "ranked",
+              "title": "Two field stations",
+              "unit": "kg",
+              "origin": "Synthetic field ledger",
+              "assumptions": "Net mass change can be negative. A blank cell records a missing observation.",
+              "sampleSize": 2,
+              "source": {
+                "kind": "table",
+                "rows": [
+                  {
+                    "period": 1,
+                    "name": "North station",
+                    "value": -250,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 2,
+                    "name": "North station",
+                    "value": 500,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 4,
+                    "name": "North station",
+                    "value": null,
+                    "unit": "kg",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 1,
+                    "name": "South station",
+                    "value": 0.3,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 2,
+                    "name": "South station",
+                    "value": 0.5,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 4,
+                    "name": "South station",
+                    "value": 0.6,
+                    "unit": "kg",
+                    "region": "USA"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Net mass change can be negative. A blank cell records a missing observation."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "map",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "data-story",
+            "chart": {
+              "view": "map",
+              "title": "Two field stations",
+              "unit": "kg",
+              "origin": "Synthetic field ledger",
+              "assumptions": "Net mass change can be negative. A blank cell records a missing observation.",
+              "sampleSize": 2,
+              "source": {
+                "kind": "table",
+                "rows": [
+                  {
+                    "period": 1,
+                    "name": "North station",
+                    "value": -250,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 2,
+                    "name": "North station",
+                    "value": 500,
+                    "unit": "g",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 4,
+                    "name": "North station",
+                    "value": null,
+                    "unit": "kg",
+                    "region": "CAN"
+                  },
+                  {
+                    "period": 1,
+                    "name": "South station",
+                    "value": 0.3,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 2,
+                    "name": "South station",
+                    "value": 0.5,
+                    "unit": "kg",
+                    "region": "USA"
+                  },
+                  {
+                    "period": 4,
+                    "name": "South station",
+                    "value": 0.6,
+                    "unit": "kg",
+                    "region": "USA"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Net mass change can be negative. A blank cell records a missing observation."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

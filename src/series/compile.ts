@@ -165,7 +165,13 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...explicit.profile,
     };
   }
-  const definition = findSeriesFormat(pack.id)?.compiler;
+  const registered = findSeriesFormat(pack.id);
+  // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
+  const definition =
+    registered?.compiler ??
+    (registered && board.scenes.every((s) => s.staging?.compose)
+      ? findSeriesFormat("recipe-explainer")!.compiler
+      : undefined);
   if (!definition)
     fail(
       "/pack/id",

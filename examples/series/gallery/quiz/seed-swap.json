@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "quiz",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas? A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quiz",
+              "question": "Which packet holds the peas?",
+              "options": [
+                {
+                  "text": "The striped packet"
+                },
+                {
+                  "text": "The green packet"
+                }
+              ],
+              "answer": 1,
+              "seconds": 2
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The parcel desk",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "16:9"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "beat-1",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "race",
+            "title": "The parcel desk · demo counts",
+            "rows": [
+              {
+                "entity": "Mira",
+                "period": "Morning",
+                "value": 3
+              },
+              {
+                "entity": "Mira",
+                "period": "Noon",
+                "value": 4
+              },
+              {
+                "entity": "Mira",
+                "period": "Evening",
+                "value": 7
+              },
+              {
+                "entity": "Sol",
+                "period": "Morning",
+                "value": 1
+              },
+              {
+                "entity": "Sol",
+                "period": "Noon",
+                "value": 5
+              },
+              {
+                "entity": "Sol",
+                "period": "Evening",
+                "value": 8
+              }
+            ]
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Mira and Sol counted each exchange. Compare their totals over this fictional day."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

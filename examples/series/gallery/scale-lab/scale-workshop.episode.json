@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Zoom through the workshop",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "model",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "science-lab",
+            "science": {
+              "source": "Original synthetic workshop measurements",
+              "assumption": "Circle diameter encodes measured length. Larger objects leave the zoomed view.",
+              "kind": "sizes",
+              "view": "zoom",
+              "objects": [
+                {
+                  "name": "Bench",
+                  "value": 2,
+                  "unit": "m"
+                },
+                {
+                  "name": "Block",
+                  "value": 5,
+                  "unit": "cm"
+                },
+                {
+                  "name": "Shim",
+                  "value": 0.1,
+                  "unit": "mm"
+                }
+              ]
+            },
+            "title": "Zoom through the workshop",
+            "reduced": false
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Each new ruler magnifies the next object."
+        },
+        {
+          "text": "Bench · 2 m. Magnification 1×."
+        },
+        {
+          "text": "Block · 5 cm. Magnification 40×."
+        },
+        {
+          "text": "Shim · 0.1 mm. Magnification 20000×."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

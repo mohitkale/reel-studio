@@ -124,6 +124,35 @@ function FormatCard({
           {format.description}
         </p>
       </div>
+      {format.gallery && (
+        <details>
+          <summary>Reproducible stories</summary>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local gallery contact sheet */}
+          <img
+            loading="lazy"
+            alt={"Sample frames from three " + format.name + " stories"}
+            src={format.gallery.sheet}
+          />
+          <ul>
+            {format.gallery.stories.map((title, index) => (
+              <li key={title}>
+                <a
+                  className="underline"
+                  href={
+                    "/api/series-formats?format=" +
+                    encodeURIComponent(format.id) +
+                    "&gallery=" +
+                    index
+                  }
+                  download={format.id + "-" + index + ".json"}
+                >
+                  {title} · JSON
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {format.examples.length > 1 && (
         <div className="flex flex-wrap gap-1.5" role="radiogroup">
           {format.examples.map((e) => (

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "quiz",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quiz",
+              "question": "Where did the small box go?",
+              "options": [
+                {
+                  "text": "The window ledge"
+                },
+                {
+                  "text": "The blue shelf"
+                }
+              ],
+              "answer": 1,
+              "seconds": 2
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

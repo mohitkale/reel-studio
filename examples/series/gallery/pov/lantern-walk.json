@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "pov",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "pov",
+              "pov": "Which path leads to the gate?",
+              "beats": [
+                {
+                  "text": "Find the gate"
+                },
+                {
+                  "text": "Hang lanterns"
+                },
+                {
+                  "text": "Walk together"
+                }
+              ],
+              "twist": {
+                "text": "The lit path"
+              }
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

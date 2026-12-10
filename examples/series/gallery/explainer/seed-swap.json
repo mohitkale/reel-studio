@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "16:9",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "definition",
+              "term": "Dot",
+              "meaning": "A green dot marked the peas"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "steps",
+              "title": "The seed swap",
+              "steps": [
+                {
+                  "title": "Sort the seeds"
+                },
+                {
+                  "title": "Mark each packet"
+                },
+                {
+                  "title": "Trade with a friend"
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

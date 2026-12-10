@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The parcel desk",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "16:9"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "beat-1",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "y": 200,
+            "type": "title",
+            "text": "The parcel desk"
+          },
+          {
+            "x": 960,
+            "y": 430,
+            "type": "kicker",
+            "label": "FIELD NOTE",
+            "text": "Parcels shared one pile"
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Parcels shared one pile."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "beat-2",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "steps",
+            "title": "The parcel desk",
+            "steps": [
+              {
+                "title": "Read the tag"
+              },
+              {
+                "title": "Match the shelf"
+              },
+              {
+                "title": "Deliver the box"
+              }
+            ]
+          }
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Each shelf had a label."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

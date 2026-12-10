@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "9:16",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "story-narration",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas? A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "story",
+              "title": "The seed swap",
+              "community": "Workshop notes",
+              "author": "Mira",
+              "body": "The packets looked alike. A green dot marked the peas.",
+              "source": "Original fiction"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

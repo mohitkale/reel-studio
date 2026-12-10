@@ -302,10 +302,21 @@ export function registerSeriesTools(server: McpServer): void {
         "Discover packs. Page with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.",
       inputSchema: {
         ...discoverySchema.shape,
+        gallery: z.number().int().min(0).max(2).optional(),
         graphics: artQuerySchema.optional(),
       },
     },
     guard(async (query) => {
+      if (query.gallery !== undefined)
+        return json(
+          await apiGet(
+            "/api/series-formats?" +
+              new URLSearchParams({
+                format: query.format ?? "",
+                gallery: String(query.gallery),
+              }),
+          ),
+        );
       if (query.graphics) {
         const params = new URLSearchParams({
           graphics: "true",

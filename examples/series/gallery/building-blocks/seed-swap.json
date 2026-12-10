@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "16:9",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "building-blocks",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "The packets looked alike.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "title",
+              "text": "The seed swap",
+              "y": 200
+            },
+            {
+              "type": "kicker",
+              "label": "FIELD NOTE",
+              "text": "The packets looked alike",
+              "x": 960,
+              "y": 430
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "A green dot marked the peas.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "steps",
+              "title": "The seed swap",
+              "steps": [
+                {
+                  "title": "Sort the seeds"
+                },
+                {
+                  "title": "Mark each packet"
+                },
+                {
+                  "title": "Trade with a friend"
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "calm",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "One lamp waits by the gate. Another glows beside it. There is room for one more.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "verse",
+              "text": "One lamp waits by the gate. Another glows beside it. There is room for one more.",
+              "by": "Original studio verse",
+              "breathe": true
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

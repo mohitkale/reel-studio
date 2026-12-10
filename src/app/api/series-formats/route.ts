@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { NextResponse } from "next/server";
 
 import { authorizeRead } from "@/server/auth";
@@ -5,7 +6,10 @@ import { artQuerySchema } from "@/series/art";
 import { findSeriesArt } from "@/library/series-art";
 import { discoverySchema } from "@/series/discovery";
 import { errorResponse, parseClientInput } from "@/server/api-helpers";
-import { discoverSeriesPacks } from "@/library/series-formats";
+import {
+  discoverSeriesPacks,
+  readGalleryStory,
+} from "@/library/series-formats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +22,18 @@ export async function GET(req: Request) {
   try {
     authorizeRead(req);
     const params = new URL(req.url).searchParams;
+    if (params.has("gallery")) {
+      const query = parseClientInput(
+        z.strictObject({
+          format: z.string().min(1).max(40),
+          gallery: z.enum(["0", "1", "2"]),
+        }),
+        Object.fromEntries(params),
+      );
+      return NextResponse.json(
+        await readGalleryStory(query.format, Number(query.gallery)),
+      );
+    }
     if (params.has("graphics")) {
       const query = parseClientInput(artQuerySchema, {
         ...Object.fromEntries([...params].filter(([k]) => k !== "graphics")),
@@ -48,15 +64,13 @@ export async function GET(req: Request) {
       const first = query.offset ?? 0,
         end = first + (query.limit ?? 10);
       return NextResponse.json({
-        formats: all
-          .slice(first, end)
-          .map((f) => ({
-            id: f.id,
-            name: f.name,
-            aspects: f.aspects,
-            sample: f.sample,
-            authoring: f.authoring,
-          })),
+        formats: all.slice(first, end).map((f) => ({
+          id: f.id,
+          name: f.name,
+          aspects: f.aspects,
+          sample: f.sample,
+          authoring: f.authoring,
+        })),
         total: all.length,
         nextOffset: end < all.length ? end : null,
       });

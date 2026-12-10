@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "myth-fact",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "myth-fact",
+              "myth": "The long path was the answer.",
+              "fact": "The lit path solved the puzzle."
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

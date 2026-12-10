@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "The seed swap",
+  "format": "16:9",
+  "seed": "seed-swap",
+  "pack": {
+    "id": "teaser",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Which packet holds the peas?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Which packet holds the peas?",
+              "kicker": "A short mystery"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The seed swap",
+      "narration": "Look for the dot.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Look for the dot",
+              "sub": "Orchard Room"
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

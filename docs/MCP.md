@@ -524,3 +524,5 @@ On another host apply its outbound-deny policy and run the same Node command. Fo
 The transcript exercises every installed pack, changes direction, checks a stale revision and invalid media path, tests denied scopes, cancels a request waiting for approval and reconnects to the same job until the worker returns the finished MP4. All provider allowlists in the fixture are empty. A remote MCP host such as Claude receives the storyboard, excerpts, previews or audio returned by the tools it calls. The host is optional. Use a local SDK client for a workflow confined to this machine.
 
 Export a completed Series job with `render_series_episode {jobId, bundle: true}`. The response gives its local folder, file names, normalized episode hash and any replacement assets. The [portable bundle guide](SERIES.md#portable-creator-bundles) covers import and verification.
+
+Retrieve one gallery story with `list_series_formats {format: "quiz", gallery: 2}`. Its response contains the source storyboard, expanded episode and a local sheet URL. The [gallery](SERIES.md#reproducible-pack-gallery) lists the three stories and supported aspects of every installed format.

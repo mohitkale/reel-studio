@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "9:16",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "calm",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "A folded note sits on a box. A blue line leads it home. The hall grows quiet.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "verse",
+              "text": "A folded note sits on a box. A blue line leads it home. The hall grows quiet.",
+              "by": "Original studio verse",
+              "breathe": true
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

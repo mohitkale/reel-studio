@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "The parcel desk",
+  "format": "16:9",
+  "seed": "parcel-desk",
+  "pack": {
+    "id": "iceberg",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The parcel desk",
+      "narration": "Where did the small box go? Each shelf had a label.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "iceberg",
+              "title": "The parcel desk",
+              "tiers": [
+                {
+                  "name": "Read the tag",
+                  "depth": "SURFACE",
+                  "items": [
+                    "tag"
+                  ]
+                },
+                {
+                  "name": "Match the shelf",
+                  "depth": "BELOW",
+                  "items": [
+                    "shelf"
+                  ]
+                },
+                {
+                  "name": "Deliver the box",
+                  "depth": "FOUNDATION",
+                  "items": [
+                    "parcel"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}

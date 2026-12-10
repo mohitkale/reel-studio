@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "16:9",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate?",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "definition",
+              "term": "Lantern",
+              "meaning": "Three lanterns marked the gate"
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    },
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "steps",
+              "title": "The lantern walk",
+              "steps": [
+                {
+                  "title": "Find the gate"
+                },
+                {
+                  "title": "Hang lanterns"
+                },
+                {
+                  "title": "Walk together"
+                }
+              ]
+            }
+          ]
+        },
+        "key": "beat-2"
+      }
+    }
+  ]
+}

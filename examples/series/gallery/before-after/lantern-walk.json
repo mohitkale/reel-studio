@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "The lantern walk",
+  "format": "9:16",
+  "seed": "lantern-walk",
+  "pack": {
+    "id": "before-after",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The lantern walk",
+      "narration": "Which path leads to the gate? Three lanterns marked the gate.",
+      "staging": {
+        "compose": {
+          "set": {
+            "type": "blueprint"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "before-after",
+              "title": "The lantern walk",
+              "before": {
+                "title": "Before",
+                "sub": "The gate was dark"
+              },
+              "after": {
+                "title": "After",
+                "sub": "Three lanterns marked the gate"
+              }
+            }
+          ]
+        },
+        "key": "beat-1"
+      }
+    }
+  ]
+}
