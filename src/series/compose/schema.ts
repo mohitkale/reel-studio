@@ -338,6 +338,7 @@ const holdSchema = z.union([
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
   "dated-history",
+  "comic-panels",
   "data-story",
   "experiment",
   "vector-map",
@@ -390,6 +391,17 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
     .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
 }
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("comic-panels"),
+    headline: z.string().min(1).max(120),
+    label: short,
+    turns: z
+      .array(z.object({ by: short, text: z.string().min(1).max(200) }))
+      .min(1)
+      .max(13),
+    reaction: short,
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("data-story"),

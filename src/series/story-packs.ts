@@ -6,6 +6,7 @@ function pack(
   guide: string,
   uses: string[],
   stories: [string, string, string],
+  kind: "dialogue" | "facts" = "facts",
 ): SeriesFormat {
   return {
     id,
@@ -13,7 +14,7 @@ function pack(
     description,
     guide,
     uses,
-    family: "explainer",
+    family: kind === "dialogue" ? "stickman" : "explainer",
     aspects: ["9:16", "1:1", "16:9"],
     minutes: 2,
     fields: [],
@@ -22,7 +23,7 @@ function pack(
     examples: stories.map((id) => ({ id, thumb: { scene: "s01", at: 1.5 } })),
     compiler: {
       version: 1,
-      kind: "facts",
+      kind,
       sample: stories[0],
       look: { set: "blueprint" },
     },
@@ -36,5 +37,14 @@ export const storyPacks = [
     "Choose fiction, logic or sourced evidence. Link the solution to visible clue IDs and supply frozen original claims for an investigation.",
     ["ordered clues", "response hold", "source card"],
     ["case-lost-stamp", "case-shelf-order", "case-water-log"],
+  ),
+  pack(
+    "everyday-comic",
+    "Everyday comic",
+    "Explore a choice through two speakers, an alternate outcome and a takeaway.",
+    "Choose panels or character staging. Classify each scene as an opinion, dramatization or sourced evidence.",
+    ["speaker bubbles", "timed reaction", "alternate choice"],
+    ["comic-pencil", "comic-seat", "comic-meeting"],
+    "dialogue",
   ),
 ];

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "The pencil test",
+  "format": "9:16",
+  "seed": "pencil",
+  "pack": {
+    "id": "everyday-comic",
+    "version": 1,
+    "comicStyle": "panels",
+    "profile": {
+      "set": "office"
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "One clean margin",
+      "narration": "I can start once every pencil is sharpened.",
+      "staging": {
+        "key": "dilemma",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "How many pencils does one sentence need?"
+          }
+        ],
+        "acting": {
+          "beat": "anticipation"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The alternate choice",
+      "narration": "One blunt pencil. One deliberately messy sentence.",
+      "staging": {
+        "key": "alternative",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "There. Now you have something to revise."
+          }
+        ],
+        "acting": {
+          "beat": "pause"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What changed",
+      "narration": "The list was a starting gate I kept polishing.",
+      "staging": {
+        "key": "takeaway",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "Today you tried stepping through it."
+          }
+        ],
+        "acting": {
+          "beat": "payoff"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    }
+  ]
+}

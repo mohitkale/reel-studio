@@ -128,6 +128,12 @@ export const seriesPackSchema = z.strictObject({
     .describe(
       "Explicit English local voice for unsupported practice languages or voices.",
     ),
+  comicStyle: z
+    .enum(["panels", "character"])
+    .optional()
+    .describe(
+      "Stage the same everyday comic dialogue as paired speech panels or a character scene.",
+    ),
   documentaryStyle: z
     .enum(["vintage", "editorial"])
     .optional()

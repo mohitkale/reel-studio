@@ -1046,6 +1046,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | home-sitcom         | 9:16, 1:1, 16:9 | Edit an example         |
 | shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
+| everyday-comic      | 9:16, 1:1, 16:9 | Edit an example         |
 | case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2048,3 +2049,7 @@ claims, while invented stories are labelled on the board. Mark a clue
 `redacted: true` to discard its text from the public episode and saved authoring
 JSON. Keep the private original locally if you need it. The cover uses local
 illustration when a creator image is absent.
+
+### Everyday comic stories
+
+Use `pack.id: "everyday-comic"` and set `pack.comicStyle` to `panels` or `character`. The speaker, narration, following turns and caption timings are shared. Panel scenes accept up to 200 characters per turn. Each pair appears in reading order on its spoken cues and the final reaction follows the last turn. Use `staging.evidence.kind` to distinguish opinion, dramatization and reviewed claims. Open **The pencil test**, **The last seat** or **The meeting about meetings** in the Series gallery.

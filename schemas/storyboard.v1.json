@@ -198,6 +198,14 @@
               "minLength": 1,
               "maxLength": 40
             },
+            "comicStyle": {
+              "description": "Stage the same everyday comic dialogue as paired speech panels or a character scene.",
+              "type": "string",
+              "enum": [
+                "panels",
+                "character"
+              ]
+            },
             "documentaryStyle": {
               "description": "Visual treatment for a history, biography or geography documentary.",
               "type": "string",

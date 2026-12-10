@@ -1320,6 +1320,60 @@ function editorial(
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
+  "comic-panels": (r, ctx, b) => {
+    const width = Math.round(b.w * 0.95);
+    const parts = packHeading(
+      r.headline,
+      r.in ?? 0,
+      ctx,
+      { x: b.l, y: b.t, w: b.w },
+      { max: b.wide ? 70 : 46, kicker: r.label },
+    );
+    // Long exchanges turn the page together. Each bubble follows its own spoken line.
+    for (const [line, turn] of r.turns.entries()) {
+      const second = line % 2 === 1;
+      const nextPair = line - (line % 2) + 2;
+      const maxSize = b.wide ? 55 : 32;
+      const size =
+        turn.text.length <= 34
+          ? fit(turn.text, width - 120, maxSize, 0.56)
+          : Math.min(
+              maxSize,
+              Math.max(
+                20,
+                Math.floor(
+                  Math.sqrt(
+                    ((width - 114) * Math.max(50, b.h * 0.34 - 138)) /
+                      (turn.text.length * 0.62),
+                  ),
+                ),
+              ),
+            );
+      parts.push({
+        type: "quote",
+        text: turn.text,
+        by: turn.by,
+        tail: second ? "right" : "left",
+        w: width,
+        size,
+        x: second ? b.r - width : b.l,
+        y: Math.round(b.t + b.h * (second ? 0.55 : 0.18)),
+        in: { line },
+        ...(nextPair < r.turns.length ? { out: { line: nextPair } } : {}),
+      });
+    }
+    parts.push({
+      type: "title",
+      text: r.reaction,
+      x: b.l,
+      y: b.b - 32,
+      w: b.w,
+      align: "center",
+      size: 30,
+      in: { line: r.turns.length - 1, at: "end" },
+    });
+    return parts;
+  },
   "paper-collage": editorial,
   "document-markup": editorial,
   "quote-highlight": editorial,

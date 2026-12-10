@@ -16,6 +16,7 @@ import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
 import { framedScene } from "./formats";
 import { initialContinuity, stageContinuity } from "./continuity";
+import { comicElements } from "./comic";
 import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
@@ -252,6 +253,9 @@ export function compileSeries(input: unknown): CompiledSeries {
         fail("/pack/cast/" + i + "/rig/" + prop, msg!);
       }
     }
+  const comic = pack.id === "everyday-comic";
+  if (pack.comicStyle && !comic)
+    fail("/pack/comicStyle", "Choose the everyday comic pack.");
   const documentary = documentaryPacks.some((p) => p.id === pack.id);
   if (pack.documentaryStyle && !documentary)
     fail("/pack/documentaryStyle", "Choose a documentary pack for this style.");
@@ -451,8 +455,26 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/compose",
         "Manual composition conflicts with scene set or accent.",
       );
+    if (comic && !staging?.evidence)
+      fail(
+        at + "/staging/evidence",
+        "Classify the dialogue as opinion, dramatization or sourced evidence.",
+      );
+    if (
+      comic &&
+      staging?.evidence?.kind === "evidence" &&
+      !pack.evidence?.strict
+    )
+      fail(
+        at + "/staging/evidence",
+        "Supply reviewed sources in strict factual mode.",
+      );
     const directed =
-      pack.acting || staging?.acting || definition.performance || child;
+      pack.acting ||
+      staging?.acting ||
+      definition.performance ||
+      child ||
+      comic;
     if (directed && !dialogue)
       fail(at + "/staging/acting", "Choose a dialogue pack for acting.");
     const performance =
@@ -587,7 +609,16 @@ export function compileSeries(input: unknown): CompiledSeries {
                 experiment: staging.experiment,
               },
             ]
-          : elements(),
+          : comic && performance
+            ? comicElements(
+                pack.comicStyle ?? "panels",
+                scene.headline,
+                staging!.evidence!.kind,
+                lines,
+                cast!,
+                performance.skit,
+              )
+            : elements(),
       },
       at + "/staging/compose",
     );
@@ -693,6 +724,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       direction,
       evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
+      ...(comic ? { tail: 1.2 } : {}),
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
       dialogueHolds: lesson
