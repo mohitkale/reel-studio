@@ -262,6 +262,10 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
+export function episodeUsesDevanagari(episode: SeriesEpisode): boolean {
+  return /\p{Script=Devanagari}/u.test(JSON.stringify(episode));
+}
+
 /**
  * The page head every series page shares (the episode project and the preview):
  * the kit's scripts and fonts from `kit`, then the series CSS. `timeline` is the
@@ -270,6 +274,7 @@ function escapeHtml(value: string): string {
 export function seriesPageHead(input: {
   W: number;
   H: number;
+  devanagari?: boolean;
   kit?: string;
   timeline?: string;
   /** A 9:16 or 1:1 episode: the framing script and the frame's furniture. */
@@ -284,8 +289,23 @@ export function seriesPageHead(input: {
   const kit = input.kit ?? "_kit";
   const timeline =
     input.timeline ?? `    <script src="${kit}/timeline.js"></script>`;
-  const font = (family: string, file: string, format: string, extra = "") =>
-    `@font-face { font-family: "${family}"; src: url("${kit}/fonts/${file}") format("${format}"); ${extra} }`;
+  const font = (family: string, file: string, format: string, extra = "") => {
+    const face = (src: string, f: string, descriptors: string) =>
+      `@font-face { font-family: "${family}"; src: url("${kit}/fonts/${src}") format("${f}"); ${descriptors} }`;
+    const latin = face(file, format, extra);
+    // Match the Latin face's exact weight/style. A broad variable weight range
+    // changes Chrome's face selection for bold Latin text in mixed captions.
+    return input.devanagari
+      ? latin +
+          "\n" +
+          face(
+            "NotoSansDevanagari.ttf",
+            "truetype",
+            extra +
+              " unicode-range: U+0900-097F,U+1CD0-1CFF,U+A8E0-A8FF,U+200C-200D;",
+          )
+      : latin;
+  };
   return `    <meta charset="UTF-8" />
     <meta name="viewport" content="width=${W}, height=${H}" />
     <script src="${kit}/gsap.min.js"></script>
@@ -309,7 +329,6 @@ ${aspectScript(input.aspect, kit)}${(input.addons ?? [])
       ${font("DM Sans", "DMSans-Medium.ttf", "truetype", "font-weight: 500;")}
       ${font("DM Sans", "DMSans-SemiBold.ttf", "truetype", "font-weight: 600;")}
       ${font("DM Sans", "DMSans-Bold.ttf", "truetype", "font-weight: 700;")}
-      ${["DM Sans", "Bebas Neue", "Caveat", "Archivo Black", "JetBrains Mono", "Instrument Serif"].map((f) => font(f, "NotoSansDevanagari.ttf", "truetype", "font-weight: 100 900; unicode-range: U+0900-097F,U+1CD0-1CFF,U+A8E0-A8FF,U+200C-200D;")).join("\n")}
       :root {
         --ink: #06070c; --ink2: #0d1018; --ink3: #151a26; --line: #262b3a; --paper: #f2f3f7; --mute: #8a90a2;
         --sun1: #ff9f43; --sun2: #ff5c8a; --sun3: #a78bff; --cyan: #22d3ee; --alarm: #ff4d5e; --money: #3ddc84;
@@ -595,7 +614,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   const html = `<!doctype html>
 <html lang="en">
   <head>
-${seriesPageHead({ W, H, aspect, addons, brand: episode.brand })}
+${seriesPageHead({ W, H, aspect, addons, brand: episode.brand, devanagari: episodeUsesDevanagari(episode) })}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: ${frame.w}px; height: ${frame.h}px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}

@@ -24,6 +24,7 @@ import {
   seriesFxLayer,
   seriesAddons,
   seriesPageHead,
+  episodeUsesDevanagari,
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
@@ -266,6 +267,7 @@ export function scenePreviewPage(input: {
   const head = seriesPageHead({
     W: FW,
     H: FH,
+    devanagari: episodeUsesDevanagari(episode),
     kit,
     aspect,
     // the preview boxes a failing element instead of blanking its scene (M8.2)

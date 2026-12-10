@@ -46,6 +46,14 @@ describe("series brand (M9.3)", () => {
     expect(withSeriesBrand(branded, null)).not.toHaveProperty("brand");
   });
 
+  it("adds Devanagari glyphs only for episodes that use them, at the original face weights", () => {
+    expect(seriesPageHead({ W: 1080, H: 1920 })).not.toContain(
+      "NotoSansDevanagari",
+    );
+    const mixed = seriesPageHead({ W: 1080, H: 1920, devanagari: true });
+    expect(mixed).toContain("NotoSansDevanagari.ttf");
+    expect(mixed).not.toContain("font-weight: 100 900");
+  });
   it("adds CSS only with a brand, so unbranded pages are unchanged", () => {
     expect(brandCss(undefined, "assets/media/")).toBe("");
     expect(brandCss({}, "assets/media/")).toBe("");
