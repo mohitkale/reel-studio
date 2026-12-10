@@ -5,6 +5,7 @@ import {
 } from "@/storyboard/schema";
 import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
+import { framedScene } from "./formats";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
 import { episodeSchema, type SeriesEpisode } from "./schema";
@@ -252,9 +253,10 @@ export function compileSeries(input: unknown): CompiledSeries {
         fail(path ?? pointer, message ?? "Invalid shot.");
       }
       const frame = { zoom: direction.zoom };
-      compose.camera = direction.held
-        ? [frame]
-        : [{ zoom: 1 }, { ...frame, at: direction.at, dur: 0.45 }];
+      compose.camera =
+        direction.held || direction.reducedMotion
+          ? [frame]
+          : [{ zoom: 1 }, { ...frame, at: direction.at, dur: 0.45 }];
       compose.transition = direction.transition;
     }
     previousShot = direction;
@@ -265,7 +267,9 @@ export function compileSeries(input: unknown): CompiledSeries {
       format: "compose",
       lines,
       compose,
-      hold: scene.durationHint,
+      hold: direction?.minHold
+        ? Math.max(scene.durationHint ?? 0, direction.minHold)
+        : scene.durationHint,
     };
   });
   const episode = validated(episodeSchema, {
@@ -292,5 +296,13 @@ export function compileSeries(input: unknown): CompiledSeries {
       sfxVolume: board.sfx === "off" ? 0 : 0.62,
     },
   });
+  for (const [i, scene] of episode.scenes.entries()) {
+    if (!scene.direction) continue;
+    try {
+      framedScene(scene, board.format ?? "16:9");
+    } catch (e) {
+      fail("/scenes/" + i + "/staging/direction", (e as Error).message);
+    }
+  }
   return { episode, seed, defaults, warnings: [] };
 }

@@ -443,6 +443,35 @@
                     "description": "Plan a shot from a story beat and narration cue.",
                     "type": "object",
                     "properties": {
+                      "focus": {
+                        "description": "Lock camera focus to this point on the landscape stage in pixels.",
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1920
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1080
+                          }
+                        ],
+                        "additionalItems": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "reducedMotion": {
+                        "description": "Use fixed framing and a cut between scenes.",
+                        "type": "boolean"
+                      },
+                      "minHold": {
+                        "description": "Minimum duration of this shot in seconds.",
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 30
+                      },
                       "beat": {
                         "type": "string",
                         "enum": [

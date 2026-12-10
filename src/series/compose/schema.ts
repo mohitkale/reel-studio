@@ -4311,6 +4311,7 @@ export const composeSchema = z.object({
     .max(12)
     .default([]),
   /** The world point the camera is centred on at zoom 1. */
+  steadyCamera: z.boolean().optional(),
   cameraAnchor: z.tuple([z.number(), z.number()]).optional(),
   elements: z.array(elementSchema).max(40).default([]),
   fadeIn: z.number().min(0).max(3).optional(),

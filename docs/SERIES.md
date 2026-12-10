@@ -1723,3 +1723,10 @@ The compiled scene stores its framing, zoom, transition and reason. Studio and
 MCP compilation include draft cue times in `shots`. Building the project
 writes `shots.json` with times from the supplied timeline. A recorded word
 time takes precedence over the draft estimate.
+
+For a directed shot, `focus: [x, y]` locks the camera to a point on the
+1920 × 1080 stage. `minHold` reserves seconds before the next cut.
+`reducedMotion: true` fixes the camera and uses a cut. The
+[lantern framing example](../examples/series/storyboards/lantern-framing.json)
+puts one, two and three speakers on screen with a prop. The director fits
+the cast inside the selected frame and reports a conflicting locked focus.

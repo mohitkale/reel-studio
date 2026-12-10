@@ -28,7 +28,26 @@ const cue = z.strictObject({
     .optional()
     .describe("Optional spoken word in that line."),
 });
+const constraints = {
+  focus: z
+    .tuple([z.number().min(0).max(1920), z.number().min(0).max(1080)])
+    .optional()
+    .describe(
+      "Lock camera focus to this point on the landscape stage in pixels.",
+    ),
+  reducedMotion: z
+    .boolean()
+    .optional()
+    .describe("Use fixed framing and a cut between scenes."),
+  minHold: z
+    .number()
+    .min(1)
+    .max(30)
+    .optional()
+    .describe("Minimum duration of this shot in seconds."),
+};
 export const beatInputSchema = z.strictObject({
+  ...constraints,
   beat: beat.describe("Story purpose of this shot."),
   shot: framing.optional().describe("Explicit framing for this beat."),
   at: cue.optional().describe("Narration cue for the framing change."),
@@ -47,6 +66,7 @@ export const beatInputSchema = z.strictObject({
 });
 type BeatInput = z.infer<typeof beatInputSchema>;
 export const shotPlanSchema = z.strictObject({
+  ...constraints,
   beat,
   shot: framing,
   transition,
@@ -112,14 +132,18 @@ export function planBeat(
     : (input.shot ?? ranked.find((s) => s !== previous?.shot)!);
   const first = compose.elements[0];
   return {
+    focus: input.focus ?? (input.hold ? previous?.focus : undefined),
+    reducedMotion: input.reducedMotion,
+    minHold: input.minHold,
     beat: input.beat,
     shot,
     at,
     held: input.hold ?? false,
     zoom: zoom[shot],
-    transition:
-      input.transition ??
-      (input.hold ? "cut" : input.beat === "closing" ? "fade" : "cut"),
+    transition: input.reducedMotion
+      ? "cut"
+      : (input.transition ??
+        (input.hold ? "cut" : input.beat === "closing" ? "fade" : "cut")),
     recipe:
       first?.type === "recipe" ? first.recipe : (first?.type ?? "backdrop"),
     reason: input.hold

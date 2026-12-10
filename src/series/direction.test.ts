@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import framingStory from "../../examples/series/storyboards/lantern-framing.json";
+import { framedScene } from "./formats";
 import lantern from "../../examples/series/storyboards/six-beat-lantern.json";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
@@ -58,3 +60,27 @@ it.each([{ line: 99 }, { line: 0, word: "nonexistent" }])(
     );
   },
 );
+
+it("fits the cast and prop in every aspect, retains locked focus and a fixed reduced-motion camera", () => {
+  for (const format of ["16:9", "1:1", "9:16"] as const) {
+    const { episode } = compileSeries({ ...framingStory, format });
+    for (const scene of episode.scenes) {
+      const framed = framedScene(scene, format);
+      expect(framed.compose?.steadyCamera).toBe(true);
+      expect(scene.hold).toBeGreaterThanOrEqual(3);
+      expect(
+        framed.compose?.camera.every(
+          (k) => k.zoom >= 1 && k.zoom <= scene.direction!.zoom,
+        ),
+      ).toBe(true);
+    }
+    expect(
+      framedScene(episode.scenes[0]!, format).compose?.cameraAnchor,
+    ).toEqual([960, 540]);
+    expect(episode.scenes[2]!.compose?.camera).toHaveLength(1);
+    expect(episode.scenes[2]!.compose?.transition).toBe("cut");
+  }
+  const bad = structuredClone(framingStory);
+  bad.scenes[0]!.staging.direction.focus = [0, 0];
+  expect(() => compileSeries(bad)).toThrow(/focus/);
+});
