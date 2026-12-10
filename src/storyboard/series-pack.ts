@@ -1,3 +1,4 @@
+import { mathInputSchema } from "@/series/worked-math";
 import { essayBeatSchema } from "@/series/essay";
 import { seriesEvidenceSchema, sceneEvidenceSchema } from "@/series/evidence";
 import { learningSchema } from "@/series/learning-schema";
@@ -40,6 +41,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  math: mathInputSchema
+    .optional()
+    .describe("A locally checked worked example."),
   essayBeat: essayBeatSchema
     .optional()
     .describe("Role of this scene in a question-led essay."),

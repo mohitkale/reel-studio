@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Two garden beds",
+  "format": "9:16",
+  "seed": "math-area",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Two garden beds",
+      "narration": "Find the combined area of these two beds.",
+      "staging": {
+        "key": "problem",
+        "math": {
+          "kind": "area",
+          "widths": [2, 3],
+          "height": 4,
+          "unit": "m",
+          "answer": 20,
+          "hold": 2.5
+        }
+      }
+    }
+  ]
+}

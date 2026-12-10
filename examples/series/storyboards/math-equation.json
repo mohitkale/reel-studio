@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Solve for x",
+  "format": "9:16",
+  "seed": "math-equation",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Solve for x",
+      "narration": "What fraction solves this equation?",
+      "staging": {
+        "key": "problem",
+        "math": {
+          "kind": "linear",
+          "a": 4,
+          "b": 1,
+          "rhs": 3,
+          "answer": 0.5,
+          "hold": 2.5
+        }
+      }
+    }
+  ]
+}

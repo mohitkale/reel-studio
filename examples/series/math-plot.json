@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Plot a parabola",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "problem",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "worked-board",
+            "lesson": {
+              "question": "Plot y = x^2 - 1",
+              "steps": [
+                {
+                  "title": "Point 1",
+                  "text": "x = -2   ·   y = 3",
+                  "line": 1
+                },
+                {
+                  "title": "Point 2",
+                  "text": "x = -1   ·   y = 0",
+                  "line": 2
+                },
+                {
+                  "title": "Point 3",
+                  "text": "x = 0   ·   y = -1",
+                  "line": 3
+                },
+                {
+                  "title": "Point 4",
+                  "text": "x = 1   ·   y = 0",
+                  "line": 4
+                },
+                {
+                  "title": "Point 5",
+                  "text": "x = 2   ·   y = 3",
+                  "line": 5
+                }
+              ],
+              "plot": {
+                "x": [
+                  -2,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "y": [
+                  3,
+                  0,
+                  -1,
+                  0,
+                  3
+                ],
+                "xLabel": "x (units)",
+                "yLabel": "y (units)"
+              }
+            }
+          }
+        ]
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 2.5
+        }
+      ],
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Where will each point fall on the graph?"
+        },
+        {
+          "text": "Point 1. x = -2   ·   y = 3"
+        },
+        {
+          "text": "Point 2. x = -1   ·   y = 0"
+        },
+        {
+          "text": "Point 3. x = 0   ·   y = -1"
+        },
+        {
+          "text": "Point 4. x = 1   ·   y = 0"
+        },
+        {
+          "text": "Point 5. x = 2   ·   y = 3"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

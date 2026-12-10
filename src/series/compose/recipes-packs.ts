@@ -1325,6 +1325,23 @@ const PACKS: {
   "chart-annotation": editorial,
   "split-comparison": editorial,
   "cutout-study": editorial,
+  "worked-board": (r, ctx, b) => [
+    timed(
+      {
+        type: "lesson-board",
+        lesson: r.lesson,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   "source-card": sourceCard,
   chat,
   story,

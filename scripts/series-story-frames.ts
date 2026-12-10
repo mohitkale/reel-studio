@@ -67,6 +67,27 @@ async function main() {
               ).PREVIEW.seek(t),
             v,
           );
+        if (await page.$("[data-lesson-board]")) {
+          const reveal = timing.lines[1]?.start;
+          assert.ok(reveal !== undefined, "A lesson needs an answer line.");
+          const shown = () =>
+            page.$$eval(
+              "[data-lesson-step]",
+              (nodes) => nodes.filter((n) => !(n as HTMLElement).hidden).length,
+            );
+          await seek(reveal - 0.05);
+          assert.equal(
+            await shown(),
+            0,
+            "The answer appeared before the hold ended.",
+          );
+          await seek(reveal + 0.05);
+          assert.equal(
+            await shown(),
+            1,
+            "The answer did not appear on its spoken line.",
+          );
+        }
         const at = Math.min(
           timing.dur - 0.12,
           Math.max(timing.dur * 0.65, 1.7),

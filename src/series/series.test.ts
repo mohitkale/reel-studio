@@ -591,6 +591,7 @@ describe("compose element library", () => {
       "examples/series/stickman-demo.json",
       "examples/series/count-stars.json",
       "examples/series/print-room-notes.json",
+      "examples/series/math-plot.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(

@@ -1124,6 +1124,195 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "math": {
+                    "description": "A locally checked worked example.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "linear",
+                            "description": "Solve a linear equation."
+                          },
+                          "a": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Nonzero coefficient of x."
+                          },
+                          "b": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Term added to the left side."
+                          },
+                          "rhs": {
+                            "type": "integer",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Value on the right side."
+                          },
+                          "answer": {
+                            "type": "number",
+                            "minimum": -10000,
+                            "maximum": 10000,
+                            "description": "Expected value of x."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "a",
+                          "b",
+                          "rhs",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "area",
+                            "description": "Add the areas of adjacent rectangles."
+                          },
+                          "widths": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 10000
+                            },
+                            "description": "Widths of the adjacent rectangles."
+                          },
+                          "height": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 10000,
+                            "description": "Shared height."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 16,
+                            "description": "Unit displayed with the result."
+                          },
+                          "answer": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 100000000,
+                            "description": "Expected total area in square units."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "widths",
+                          "height",
+                          "unit",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hold": {
+                            "description": "Response time after the question in seconds.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "note": {
+                            "description": "Optional creator-supplied step shown as unchecked.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "plot",
+                            "description": "Plot ordered samples from a safe expression in x."
+                          },
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Numbers, x, parentheses and basic arithmetic."
+                          },
+                          "x": {
+                            "minItems": 2,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -10000,
+                              "maximum": 10000
+                            },
+                            "description": "Increasing sample positions."
+                          },
+                          "y": {
+                            "minItems": 2,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -1000000,
+                              "maximum": 1000000
+                            },
+                            "description": "Expected result at each position."
+                          },
+                          "xLabel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20,
+                            "description": "Horizontal axis and unit."
+                          },
+                          "yLabel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20,
+                            "description": "Vertical axis and unit."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "expression",
+                          "x",
+                          "y",
+                          "xLabel",
+                          "yLabel"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "essayBeat": {
                     "description": "Role of this scene in a question-led essay.",
                     "type": "string",

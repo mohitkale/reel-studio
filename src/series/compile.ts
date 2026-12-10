@@ -1,3 +1,4 @@
+import { workedMath, type LessonBoard } from "./worked-math";
 import { essayPack, essaySelection } from "./essay";
 import { seriesBibliography } from "./evidence";
 import { animalCast, bundledAnimals, learningAnswer } from "./learning";
@@ -247,6 +248,29 @@ export function compileSeries(input: unknown): CompiledSeries {
         text: l.text,
       })),
     ];
+    let lesson: LessonBoard | undefined;
+    if (staging?.math) {
+      if (
+        staging.compose ||
+        staging.additionalLines?.length ||
+        staging.activity
+      )
+        fail(
+          at + "/staging/math",
+          "Use the lesson to supply the composition and answer lines.",
+        );
+      try {
+        lesson = workedMath(staging.math);
+      } catch (e) {
+        fail(at + "/staging/math", (e as Error).message);
+      }
+      lines.push(
+        ...lesson.steps.map((s) => ({
+          text: s.title + ". " + s.text,
+          who: lines[0]?.who,
+        })),
+      );
+    }
     const activity = staging?.activity;
     let answer = "";
     if (activity) {
@@ -322,65 +346,67 @@ export function compileSeries(input: unknown): CompiledSeries {
       performance.hold =
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
     const elements = () =>
-      performance
-        ? [
-            performance.skit,
-            ...(activity
-              ? [
-                  {
-                    type: "learning",
-                    x: 240,
-                    y: 120,
-                    w: 1440,
-                    layer: "screen",
-                    activity,
-                    answer,
-                    revealAt: { line: 1 },
-                  },
-                ]
-              : []),
-            ...(silent
-              ? [
-                  {
-                    type: "title",
-                    text: scene.headline,
-                    size: 58,
-                    anchor: "center",
-                    x: 960,
-                    y: 150,
-                    w: 1400,
-                  },
-                ]
-              : []),
-          ]
-        : dialogue
+      lesson
+        ? [{ type: "recipe", recipe: "worked-board", lesson }]
+        : performance
           ? [
-              {
-                type: "skit",
-                cast: cast!.map((c, j) => ({
-                  id: c.id,
-                  at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
-                })),
-              },
-              {
-                type: "title",
-                text: scene.headline,
-                x: 960,
-                y: 120,
-                w: 1500,
-                anchor: "center",
-                size: 72,
-                color: look.accent,
-              },
+              performance.skit,
+              ...(activity
+                ? [
+                    {
+                      type: "learning",
+                      x: 240,
+                      y: 120,
+                      w: 1440,
+                      layer: "screen",
+                      activity,
+                      answer,
+                      revealAt: { line: 1 },
+                    },
+                  ]
+                : []),
+              ...(silent
+                ? [
+                    {
+                      type: "title",
+                      text: scene.headline,
+                      size: 58,
+                      anchor: "center",
+                      x: 960,
+                      y: 150,
+                      w: 1400,
+                    },
+                  ]
+                : []),
             ]
-          : [
-              {
-                type: "recipe",
-                ...factualScene(scene, at),
-                accent: look.accent,
-                layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
-              },
-            ];
+          : dialogue
+            ? [
+                {
+                  type: "skit",
+                  cast: cast!.map((c, j) => ({
+                    id: c.id,
+                    at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
+                  })),
+                },
+                {
+                  type: "title",
+                  text: scene.headline,
+                  x: 960,
+                  y: 120,
+                  w: 1500,
+                  anchor: "center",
+                  size: 72,
+                  color: look.accent,
+                },
+              ]
+            : [
+                {
+                  type: "recipe",
+                  ...factualScene(scene, at),
+                  accent: look.accent,
+                  layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
+                },
+              ];
     const compose = validated(
       composeSchema,
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
@@ -488,9 +514,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       mediaSlot: staging?.mediaSlot,
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
-      dialogueHolds: performance?.hold
-        ? [{ line: 0, seconds: performance.hold }]
-        : undefined,
+      dialogueHolds: lesson
+        ? [{ line: 0, seconds: staging?.math?.hold ?? 2 }]
+        : performance?.hold
+          ? [{ line: 0, seconds: performance.hold }]
+          : undefined,
       format: "compose",
       lines: silent ? [] : lines,
       compose,
