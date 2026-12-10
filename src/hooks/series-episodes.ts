@@ -304,14 +304,14 @@ export function useSaveSeriesCastMember() {
   });
 }
 
-export function useSeriesFormats() {
+export function useSeriesFormats(params = "") {
   return useQuery({
-    queryKey: ["series-formats"],
+    queryKey: ["series-formats", params],
     staleTime: 5 * 60_000,
     queryFn: () =>
-      apiGet<{ formats: SeriesFormatView[] }>("/api/series-formats").then(
-        (r) => r.formats,
-      ),
+      apiGet<{ formats: Array<SeriesFormatView & { reasons?: string[] }> }>(
+        "/api/series-formats" + (params ? "?" + params : ""),
+      ).then((r) => r.formats),
   });
 }
 

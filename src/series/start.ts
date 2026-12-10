@@ -61,8 +61,11 @@ const RULES: Array<{ format: string; words: RegExp }> = [
 ];
 
 export function suggestSeriesFormat(topic: string): string {
-  for (const r of RULES) if (r.words.test(topic)) return r.format;
-  return "recipe-explainer";
+  return matchedTopicFormat(topic) ?? "recipe-explainer";
+}
+
+export function matchedTopicFormat(topic: string) {
+  return RULES.find((r) => r.words.test(topic))?.format;
 }
 
 /** The aspect to use: the one asked for when the format supports it, else the format's first. */

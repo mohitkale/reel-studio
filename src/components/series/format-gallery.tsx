@@ -12,6 +12,9 @@ import {
 } from "@/hooks/series-episodes";
 import type { SeriesFormatView } from "@/library/series-formats";
 import { formatOutline, type SeriesFormatField } from "@/series/catalog";
+import { SERIES_ASPECTS } from "@/series/aspect";
+import { NativeSelect } from "@/components/ui/native-select";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -213,8 +216,16 @@ function FormatCard({
 export function FormatGalleryDialog() {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
+  const [topic, setTopic] = React.useState("");
+  const [aspect, setAspect] = React.useState("");
+  const [asset, setAsset] = React.useState("");
+  const search = useDebouncedValue(topic, 250);
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("topic", search.trim());
+  if (aspect) params.set("aspect", aspect);
+  if (asset) params.set("assets", asset);
   const { data, isLoading, isError, error, refetch, isFetching } =
-    useSeriesFormats();
+    useSeriesFormats(params.toString());
   const done = (id: string) => {
     setOpen(false);
     router.push(`/series/${id}`);
@@ -236,6 +247,35 @@ export function FormatGalleryDialog() {
             runs here).
           </DialogDescription>
         </DialogHeader>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            aria-label="Story topic"
+            placeholder="Story topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          />
+          <NativeSelect
+            aria-label="Filter by frame"
+            value={aspect}
+            onChange={(e) => setAspect(e.target.value)}
+          >
+            <option value="">All frames</option>
+            {SERIES_ASPECTS.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            aria-label="Available local asset"
+            value={asset}
+            onChange={(e) => setAsset(e.target.value)}
+          >
+            <option value="">Bundled assets</option>
+            {["cast", "image", "video", "table"].map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </NativeSelect>
+        </div>
+        {data?.length === 0 && <p>No formats match these filters.</p>}
         {isError && (
           <QueryError
             title="Could not load the formats"
@@ -250,7 +290,14 @@ export function FormatGalleryDialog() {
                 <Skeleton key={i} className="h-72 w-full rounded-xl" />
               ))
             : data?.map((f) => (
-                <FormatCard key={f.id} format={f} onDone={done} />
+                <div key={f.id}>
+                  <FormatCard format={f} onDone={done} />
+                  {params.size > 0 && (
+                    <p className="text-muted-foreground text-xs">
+                      {f.reasons?.join(" ")}
+                    </p>
+                  )}
+                </div>
               ))}
         </div>
       </DialogContent>

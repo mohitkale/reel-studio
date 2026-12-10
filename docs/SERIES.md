@@ -1013,6 +1013,12 @@ them, so other projects build exactly as before. When the example has a cast,
 the planner writes every line for a cast member (`who`) and keeps the cast, the
 frame, the captions and the backdrops of the example.
 
+In Studio, filter **From a format** by topic, frame and local assets. The MCP
+tool `list_series_formats` accepts the same filters (`topic`, `aspect`,
+`assets`). Pass `format` for an explicit selection and `schema: true` for its
+schema and sample JSON. Each match includes its version, reasons, required
+fields and optional features. An explicit incompatible frame returns a conflict.
+
 ### Catalog authoring options
 
 Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.

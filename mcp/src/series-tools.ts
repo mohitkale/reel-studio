@@ -10,6 +10,7 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
@@ -273,11 +274,20 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "The kinds of video the series engine makes (narrated explainer, recipe explainer, stickman skit, cold open, building blocks, ...): each with a description, aspect ratios, typical length, the fields a new one needs, the MCP prompt that writes one, and bundled examples with thumbnails. Start from an example with save_series_episode { example }, or plan a new one with plan_series_episode { outline, from: <example id> }.",
-      inputSchema: {},
+        "Discover by topic, aspect, available assets or explicit format. With format and schema=true receive the authoring schema and sample JSON. The kinds of video the series engine makes (narrated explainer, recipe explainer, stickman skit, cold open, building blocks, ...): each with a description, aspect ratios, typical length, the fields a new one needs, the MCP prompt that writes one, and bundled examples with thumbnails. Start from an example with save_series_episode { example }, or plan a new one with plan_series_episode { outline, from: <example id> }.",
+      inputSchema: discoverySchema.shape,
     },
-    guard(async () => {
-      const r = await apiGet<{ formats: FormatView[] }>("/api/series-formats");
+    guard(async (query) => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query))
+        if (value !== undefined)
+          params.set(
+            key,
+            Array.isArray(value) ? value.join(",") : String(value),
+          );
+      const r = await apiGet<{ formats: FormatView[] }>(
+        "/api/series-formats" + (params.size ? "?" + params : ""),
+      );
       return json(
         r.formats.map((f) => ({
           ...f,

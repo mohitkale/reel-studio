@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { authorizeRead } from "@/server/auth";
-import { errorResponse } from "@/server/api-helpers";
-import { listSeriesFormats } from "@/library/series-formats";
+import { discoverySchema } from "@/series/discovery";
+import { errorResponse, parseClientInput } from "@/server/api-helpers";
+import { discoverSeriesPacks } from "@/library/series-formats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,22 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   try {
     authorizeRead(req);
-    return NextResponse.json({ formats: await listSeriesFormats() });
+    const params = new URL(req.url).searchParams;
+    const query = parseClientInput(discoverySchema, {
+      ...Object.fromEntries(params),
+      ...(params.has("assets")
+        ? {
+            assets: params
+              .getAll("assets")
+              .flatMap((v) => v.split(","))
+              .filter(Boolean),
+          }
+        : {}),
+      ...(params.has("schema")
+        ? { schema: params.get("schema") === "true" }
+        : {}),
+    });
+    return NextResponse.json({ formats: await discoverSeriesPacks(query) });
   } catch (error) {
     return errorResponse(error);
   }

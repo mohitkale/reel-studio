@@ -10,6 +10,7 @@
  * - A showcase without a form starts as its example.
  */
 import type { SeriesAspect } from "@/series/aspect";
+import { availableFormats } from "@/series/discovery";
 import { findSeriesFormat, formatOutline } from "@/series/catalog";
 import {
   buildFromForm,
@@ -114,6 +115,11 @@ async function startCore(input: SeriesStartInput): Promise<SeriesStartResult> {
       400,
     );
   const topic = input.topic?.trim() ?? "";
+  if (form && input.format && input.format !== form.format)
+    throw new ProviderError(
+      "The " + form.id + " form belongs to " + form.format + ".",
+      400,
+    );
   const formatId =
     form?.format ??
     input.format?.trim() ??
@@ -121,13 +127,25 @@ async function startCore(input: SeriesStartInput): Promise<SeriesStartResult> {
   if (!formatId)
     throw new ProviderError("Say what it is about, or pick a format", 400);
   const format = findSeriesFormat(formatId);
-  if (!format) throw new ProviderError(`No format "${formatId}"`, 400);
+  if (!format)
+    throw new ProviderError(
+      `No format "${formatId}". Available: ${availableFormats()}`,
+      400,
+    );
   if (form && form.format !== format.id)
     throw new ProviderError(
       `The ${form.id} form belongs to the ${form.format} format`,
       400,
     );
   const suggested = !form && !input.format?.trim();
+  if (input.aspect && !format.aspects.includes(input.aspect))
+    throw new ProviderError(
+      format.name +
+        " supports " +
+        format.aspects.join(", ") +
+        ". Choose a supported frame.",
+      400,
+    );
   const aspect = startAspect(format.id, input.aspect);
   const title = input.title?.trim();
 
