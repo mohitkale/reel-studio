@@ -11,6 +11,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const enqueue = vi.hoisted(() => vi.fn());
+vi.mock("@/library/series-readiness", () => ({
+  requireSeriesReadiness: vi.fn(),
+}));
 vi.mock("@/library/repositories/production-jobs", () => ({
   enqueueProductionJob: enqueue,
   getProductionJob: vi.fn(async () => null),
@@ -75,13 +78,9 @@ it("builds from a form, plans from a topic, starts a showcase from its example",
     (skeleton.json as { episode: { aspect: string } }).episode.aspect,
   ).toBe("9:16");
 
-  // an aspect the format does not have falls back to its own
-  const showcase = await startSeriesEpisode({
-    format: "building-blocks",
-    aspect: "9:16",
-  });
-  expect(showcase).toMatchObject({ mode: "example", aspect: "16:9" });
-
+  await expect(
+    startSeriesEpisode({ format: "building-blocks", aspect: "9:16" }),
+  ).rejects.toThrow("supports 16:9");
   await expect(startSeriesEpisode({ format: "quiz" })).rejects.toThrow(
     /fill in one of its forms \(quiz\)/,
   );

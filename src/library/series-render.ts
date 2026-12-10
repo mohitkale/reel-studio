@@ -20,6 +20,7 @@ import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import { writeSeriesProject } from "@/series/project";
 import { monoWav } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
+import { requireSeriesReadiness } from "./series-readiness";
 import { voiceSeries } from "@/library/series-speech";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
@@ -211,6 +212,11 @@ export async function renderSeriesEpisode(
     quality?: SeriesRenderQuality;
   },
 ): Promise<RenderedSeriesEpisode> {
+  await requireSeriesReadiness(
+    input.episode,
+    input.episodeDir,
+    Boolean(input.timeline),
+  );
   const started = Date.now();
   const quality = input.quality ?? "standard";
   const frame = seriesQualityFrame(quality);

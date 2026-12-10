@@ -1,0 +1,96 @@
+{
+  "outline": "# S1E02 · The second cup",
+  "from": "stickman-two-demo",
+  "aspect": "9:16",
+  "script": {
+    "thumb": {
+      "lines": ["THE SECOND", "CUP"]
+    },
+    "scenes": [
+      {
+        "slug": "cold-open",
+        "title": "The last cup",
+        "lines": [
+          {
+            "who": "bob",
+            "text": "Who took the last cup?"
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 1
+        }
+      },
+      {
+        "slug": "setup",
+        "title": "The cupboard",
+        "lines": [
+          {
+            "who": "ana",
+            "text": "Check the shelf."
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 2
+        }
+      },
+      {
+        "slug": "count",
+        "title": "Count them",
+        "lines": [
+          {
+            "who": "bob",
+            "text": "I see two saucers."
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 3
+        }
+      },
+      {
+        "slug": "search",
+        "title": "The blue one",
+        "lines": [
+          {
+            "who": "ana",
+            "text": "Look behind the blue bowl."
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 4
+        }
+      },
+      {
+        "slug": "reveal",
+        "title": "Found it",
+        "lines": [
+          {
+            "who": "bob",
+            "text": "There is my cup!"
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 5
+        }
+      },
+      {
+        "slug": "closing",
+        "title": "Tea for two",
+        "lines": [
+          {
+            "who": "ana",
+            "text": "Now we can both have tea."
+          }
+        ],
+        "visual": "Ana and Bob talk in the kitchen.",
+        "hud": {
+          "CUPS": 6
+        }
+      }
+    ]
+  }
+}

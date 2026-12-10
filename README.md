@@ -59,6 +59,12 @@ countdowns, explainers, or stickman skits. Edit the narration and visuals scene 
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
 
+[Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
+
+[Check offline render readiness](docs/GETTING_STARTED.md#check-offline-series-production) for a saved episode or JSON fixture.
+
+Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
+
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
 Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.

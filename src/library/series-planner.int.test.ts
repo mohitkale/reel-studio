@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import fixture from "../../examples/series/continuations/second-cup.json";
+import { episodeSchema } from "@/series/schema";
 import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
 
 vi.mock("@/library/repositories/production-jobs", () => ({
@@ -33,6 +35,7 @@ beforeEach(() => {
     "glimpse-s1e03.json",
     "stickman-pilot.json",
     "stickman-demo.json",
+    "stickman-two-demo.json",
   ])
     copyFileSync(
       path.join(repo, "examples", "series", f),
@@ -241,3 +244,44 @@ it("plans a stickman skit with its own cast: dialogue, a talking rough cut, skit
   expect(prompt).toContain("## Stickman skits");
   expect(prompt).toContain('"type":"skit"');
 });
+
+it.each([undefined, "9:16", "1:1"] as const)(
+  "keeps the skit's speakers, voices and framing through a saved continuation (%s)",
+  async (aspect) => {
+    const base = episodeSchema.parse(
+      await store.readSeriesExample("stickman-two-demo"),
+    );
+    const source = await store.createSeriesEpisode({ episode: base });
+    const { outline, script } = fixture;
+    const plan = await planner.startSeriesPlan({
+      from: source.id,
+      outline,
+      aspect,
+    });
+    expect(
+      (await planner.applySeriesScript(plan.episode.id, JSON.stringify(script)))
+        .ok,
+    ).toBe(true);
+    const saved = episodeSchema.parse(
+      (await store.getSeriesEpisode(plan.episode.id)).json,
+    );
+    expect(saved.cast).toEqual(base.cast);
+    expect(saved.voice).toEqual(base.voice);
+    expect(saved.episode.aspect ?? "16:9").toBe(aspect ?? "16:9");
+    expect(saved.episode.captions).toEqual({ style: "comic", speakers: true });
+    expect(saved.episode.lipSync).toBe("phonemes");
+    expect(saved.episode.hud[0]?.keys).toEqual(
+      saved.scenes.slice(1, -1).map((scene, i) => [scene.id, i + 1]),
+    );
+    const continuation = await planner.startSeriesPlan({
+      from: plan.episode.id,
+      outline,
+    });
+    expect(episodeSchema.parse(continuation.episode.json).episode.aspect).toBe(
+      aspect,
+    );
+    expect(
+      episodeSchema.parse((await store.getSeriesEpisode(source.id)).json),
+    ).toEqual(base);
+  },
+);

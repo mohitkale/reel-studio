@@ -1,0 +1,151 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { SERIES_FORMATS } from "@/series/catalog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { apiGet, apiPost } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import type { runSeriesCompile } from "@/library/series-compile";
+type Report = Awaited<ReturnType<typeof runSeriesCompile>>;
+
+export function CompilePanel({
+  id,
+  source,
+  onSaved,
+}: {
+  id?: string;
+  source?: unknown;
+  onSaved?: (episode: unknown) => void;
+}) {
+  const router = useRouter();
+  const key = React.useId();
+  const [input, setInput] = React.useState(
+    source ? JSON.stringify(source, null, 2) : "",
+  );
+  const [report, setReport] = React.useState<Report>();
+  const [error, setError] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const requestKey = React.useRef<string | undefined>(undefined);
+  async function loadStarter(format: string) {
+    if (!format) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { formats } = await apiGet<{
+        formats: Array<{ sampleJson: unknown }>;
+      }>(
+        "/api/series-formats?format=" +
+          encodeURIComponent(format) +
+          "&schema=true",
+      );
+      const pack = formats[0];
+      if (!pack) throw new Error("Pack example unavailable.");
+      setInput(JSON.stringify(pack.sampleJson, null, 2));
+      setReport(undefined);
+      requestKey.current = undefined;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function run(dryRun: boolean) {
+    setError("");
+    setBusy(true);
+    try {
+      const storyboard: unknown = JSON.parse(input);
+      requestKey.current ??= crypto.randomUUID();
+      const response = await apiPost<Report>("/api/series-episodes/start", {
+        storyboard,
+        dryRun,
+        ...(id
+          ? { id, revision: dryRun ? undefined : report?.revision }
+          : dryRun
+            ? {}
+            : { requestKey: requestKey.current }),
+      });
+      setReport(response);
+      if (!dryRun && "id" in response) {
+        if (onSaved) onSaved(response.episode);
+        else router.push("/series/" + response.id);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-2">
+      {!id && !input.trim() && (
+        <NativeSelect
+          aria-label="Start from a pack example"
+          value=""
+          disabled={busy}
+          onChange={(e) => void loadStarter(e.target.value)}
+        >
+          <option value="">Choose a pack example or paste JSON</option>
+          {SERIES_FORMATS.filter((f) => f.compiler).map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+      <Label htmlFor={key}>Storyboard JSON</Label>
+      <Textarea
+        id={key}
+        value={input}
+        disabled={busy}
+        onChange={(e) => {
+          setInput(e.target.value);
+          setReport(undefined);
+          setError("");
+          requestKey.current = undefined;
+        }}
+        className="h-52 font-mono text-xs"
+        spellCheck={false}
+      />
+      <div className="flex gap-2">
+        <Button
+          disabled={busy || !input.trim()}
+          variant="outline"
+          onClick={() => void run(true)}
+        >
+          Preview compilation
+        </Button>
+        <Button disabled={busy || !report} onClick={() => void run(false)}>
+          {id ? "Apply compilation" : "Save episode"}
+        </Button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {report && (
+        <div role="status">
+          <p>
+            {report.diff.length} scene changes · {report.duration.toFixed(1)}{" "}
+            seconds estimated
+          </p>
+          <ul>
+            {report.diff.map((d) => (
+              <li key={d.scene}>
+                {d.scene} · {d.change}
+              </li>
+            ))}
+          </ul>
+          {[...report.defaults, ...report.warnings].map((text, i) => (
+            <p key={i}>{text}</p>
+          ))}
+          <details>
+            <summary>Expanded episode JSON</summary>
+            <pre className="max-h-60 overflow-auto text-xs">
+              {JSON.stringify(report.episode, null, 2)}
+            </pre>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}

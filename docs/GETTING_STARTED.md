@@ -223,3 +223,35 @@ Use `npm run db:migrate` for migrations; never `db:push` on an existing database
 Older release notes are in [archive/releases](archive/releases/).
 
 Problems? See [Troubleshooting](TROUBLESHOOTING.md).
+
+## Check offline Series production
+
+After setup, open a saved episode's **Render** tab and choose **Check offline
+readiness**. From the repository, run the same check against a local JSON file:
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/voices/local-english.json --readiness
+```
+
+The JSON report lists Node, FFmpeg, FFprobe, Chrome, fonts, runtime files,
+episode assets and the voices used by the episode. Missing prerequisites include
+a remedy. With a saved episode, MCP returns the same report from
+`render_series_episode { "id": "<episode id>", "readiness": true }` using
+`studio:read`. The check reads local files and runs version probes. Setup and
+model downloads remain explicit. Render submission repeats the check before
+queueing work.
+
+For a native smoke test, run `node scripts/verify-series-offline.mjs` inside
+a network-isolated environment with loopback enabled. On macOS the included
+profile applies to the renderer and all its children:
+
+```sh
+sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/verify-series-offline.mjs
+```
+
+The fixture uses the installed Kokoro model with an empty take cache, then
+decodes the resulting MP4 and reports frame size, duration and audio format.
+
+For the SDK stdio comparison, run the fixture with `--mcp` against a local Studio
+inside the same loopback-only environment. Set `REEL_STUDIO_URL` and a named
+`REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write` and `production:submit`.

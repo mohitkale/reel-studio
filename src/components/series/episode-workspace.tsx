@@ -27,6 +27,7 @@ import {
   useAddSeriesMedia,
   useCancelSeriesRender,
   useCheckSeriesEpisode,
+  useSeriesReadiness,
   useRenderSeriesEpisode,
   useSaveSeriesEpisode,
   useSaveSeriesCastMember,
@@ -47,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CompilePanel } from "./compile-panel";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -1635,6 +1637,7 @@ function RendersTab({
       episode?: { aspect?: SeriesAspect; captions?: { style?: string } };
     } | null
   )?.episode;
+  const readiness = useSeriesReadiness(episode.id);
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
@@ -1688,6 +1691,16 @@ function RendersTab({
             {...(own?.captions?.style ? { captions: own.captions.style } : {})}
           />
           <Button
+            variant="outline"
+            disabled={!episode.ok || readiness.isPending}
+            onClick={async () => {
+              if (dirty && !(await saveFirst())) return;
+              readiness.mutate();
+            }}
+          >
+            {readiness.isPending ? "Checking…" : "Check offline readiness"}
+          </Button>
+          <Button
             disabled={render.isPending || busy || !episode.ok}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
@@ -1709,6 +1722,21 @@ function RendersTab({
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
             {dirty ? "Save and render" : "Render video"}
           </Button>
+          <div role="status">
+            {readiness.error?.message}
+            {readiness.data?.ready && "Ready for local export."}
+            {readiness.data && !readiness.data.ready && (
+              <ul>
+                {readiness.data.checks
+                  .filter((c) => !c.ready)
+                  .map((c) => (
+                    <li key={c.component}>
+                      {c.component}: {c.remedy}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
           <p className="text-muted-foreground min-w-64 flex-1 text-xs">
             Runs on this computer: Kokoro voice, music and sound effects, every
             scene, captions, MP4 and thumbnail. Uses the graphics card when
@@ -1929,6 +1957,9 @@ export function EpisodeWorkspace({
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
+          {Boolean(d?.authoring) && isObject(d?.authoring) && (
+            <TabsTrigger value="storyboard">Storyboard</TabsTrigger>
+          )}
           {episode.planned && <TabsTrigger value="plan">Plan</TabsTrigger>}
           <TabsTrigger value="scenes">Scenes</TabsTrigger>
           <TabsTrigger value="episode">Episode, voice &amp; cover</TabsTrigger>
@@ -1941,6 +1972,22 @@ export function EpisodeWorkspace({
             ) && <Loader2 className="ml-1 size-3 animate-spin" />}
           </TabsTrigger>
         </TabsList>
+        {isObject(d?.authoring) && (
+          <TabsContent value="storyboard" className="mt-4">
+            {dirty ? (
+              <p>Save your episode edits before recompiling.</p>
+            ) : (
+              <CompilePanel
+                source={d.authoring.source}
+                id={episode.id}
+                onSaved={(json) => {
+                  setDraftRaw(clone(json));
+                  setSaved(JSON.stringify(json));
+                }}
+              />
+            )}
+          </TabsContent>
+        )}
         {episode.planned && (
           <TabsContent value="plan" className="mt-4">
             <PlanTab

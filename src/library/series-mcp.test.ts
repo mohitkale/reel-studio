@@ -209,6 +209,34 @@ it("list_series_formats returns the catalog with absolute thumbnail links", asyn
   ]);
 });
 
+it("forwards pack lookup and sample schema filters through scoped discovery", async () => {
+  mocks.get.mockResolvedValueOnce({
+    formats: [
+      {
+        id: "new-pack",
+        examples: [],
+        reasons: ["Explicitly selected."],
+        sampleJson: { title: "Sample" },
+      },
+    ],
+  });
+  const r = await tools()
+    .get("list_series_formats")!
+    .run({
+      format: "new-pack",
+      aspect: "1:1",
+      assets: ["image"],
+      schema: true,
+    });
+  expect(mocks.get).toHaveBeenLastCalledWith(
+    "/api/series-formats?format=new-pack&aspect=1%3A1&assets=image&schema=true",
+  );
+  expect(JSON.parse(r.content[0]!.text!)[0]).toMatchObject({
+    id: "new-pack",
+    sampleJson: { title: "Sample" },
+  });
+});
+
 it("render_series_episode starts a render, then reports it with the contact sheet", async () => {
   mocks.post.mockResolvedValueOnce({
     render: {
@@ -320,9 +348,10 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
   ];
   const r = await tools()
     .get("plan_series_episode")!
-    .run({ outline: "# Why hash passwords? · 2:00", cast });
+    .run({ outline: "# Why hash passwords? · 2:00", cast, aspect: "1:1" });
   expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/plan", {
     outline: "# Why hash passwords? · 2:00",
+    aspect: "1:1",
     from: undefined,
     name: undefined,
     cast,

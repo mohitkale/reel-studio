@@ -1,0 +1,115 @@
+import { z } from "zod";
+import { compileSeries, SeriesCompileError } from "@/series/compile";
+import type { CompileRequest } from "@/series/compile-request";
+import { draftTimeline } from "@/series/draft";
+import { episodeSchema } from "@/series/schema";
+import { ProviderError } from "@/providers/voice/types";
+import {
+  checkSeriesEpisode,
+  createSeriesEpisode,
+  episodeRevision,
+  getSeriesEpisode,
+  updateSeriesEpisode,
+} from "./series-episodes";
+
+const authoringSchema = z.object({
+  source: z.record(z.string(), z.unknown()),
+  lockedScenes: z.array(z.string()),
+});
+function problem(path: string, message: string): never {
+  throw new SeriesCompileError([{ path, message }]);
+}
+export async function runSeriesCompile(input: CompileRequest) {
+  const compiled = compileSeries(input.storyboard);
+  const previous = input.id ? await getSeriesEpisode(input.id) : undefined;
+  const old = previous ? episodeSchema.parse(previous.json) : undefined;
+  const metadata = z
+    .object({ authoring: authoringSchema.optional() })
+    .parse(previous?.json ?? {}).authoring;
+  const revision = previous ? episodeRevision(previous.json) : undefined;
+  if (input.id && input.requestKey)
+    problem("/requestKey", "Request keys apply to creation only.");
+  if (input.revision && input.revision !== revision)
+    throw new ProviderError(
+      "Revision changed. Review the current episode.",
+      409,
+    );
+  if (previous && !input.dryRun && !input.revision)
+    problem("/revision", "Supply the revision returned by the dry run.");
+  const { episode } = compiled;
+  const lockSet = new Set(input.lockedScenes ?? metadata?.lockedScenes ?? []);
+  const { scenes: sourceScenes } = z
+    .object({
+      scenes: z.array(
+        z.object({
+          staging: z.object({ locked: z.boolean().optional() }).optional(),
+        }),
+      ),
+    })
+    .parse(input.storyboard);
+  sourceScenes.forEach((scene, i) => {
+    const key = episode.scenes[i]!.slug;
+    if (scene.staging?.locked === true) lockSet.add(key);
+    if (scene.staging?.locked === false) lockSet.delete(key);
+  });
+  const lockedScenes = [...lockSet];
+  const byKey = new Map(old?.scenes.map((s) => [s.slug, s]));
+  const nextKeys = new Set(episode.scenes.map((s) => s.slug));
+  for (const key of lockedScenes)
+    if (!nextKeys.has(key))
+      problem("/lockedScenes", "Unlock " + key + " before removing it.");
+  episode.scenes = episode.scenes.map((s) => {
+    const saved = byKey.get(s.slug);
+    return lockedScenes.includes(s.slug) && saved ? { ...saved, id: s.id } : s;
+  });
+  const check = checkSeriesEpisode(episode);
+  if (!check.ok)
+    throw new SeriesCompileError(
+      check.issues.map((i) => ({
+        path: "/" + i.path.split(".").join("/"),
+        message: i.message,
+      })),
+    );
+  const diff = [
+    ...episode.scenes
+      .filter(
+        (s) =>
+          episodeRevision(s) !== episodeRevision(byKey.get(s.slug) ?? null),
+      )
+      .map((s) => ({
+        scene: s.slug,
+        change: byKey.has(s.slug) ? "changed" : "added",
+      })),
+    ...[...byKey.keys()]
+      .filter((k) => !nextKeys.has(k))
+      .map((scene) => ({ scene, change: "removed" })),
+  ];
+  const expanded = {
+    ...episode,
+    authoring: { source: input.storyboard, lockedScenes },
+  };
+  const report = {
+    ...compiled,
+    episode: expanded,
+    diff,
+    revision,
+    duration: draftTimeline(episode).total,
+    warnings: [
+      ...compiled.warnings,
+      ...check.warnings.map((i) => i.path + " " + i.message),
+    ],
+  };
+  if (input.dryRun) return report;
+  const saved = previous
+    ? await updateSeriesEpisode(previous.id, { episode: expanded, revision })
+    : await createSeriesEpisode({
+        episode: expanded,
+        requestKey: input.requestKey,
+      });
+  return {
+    ...report,
+    id: saved.id,
+    episode: saved.json,
+    revision: episodeRevision(saved.json),
+  };
+}

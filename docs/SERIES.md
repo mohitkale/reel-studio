@@ -1013,6 +1013,37 @@ them, so other projects build exactly as before. When the example has a cast,
 the planner writes every line for a cast member (`who`) and keeps the cast, the
 frame, the captions and the backdrops of the example.
 
+In Studio, filter **From a format** by topic, frame and local assets. The MCP
+tool `list_series_formats` accepts the same filters (`topic`, `aspect`,
+`assets`). Pass `format` for an explicit selection and `schema: true` for its
+schema and sample JSON. Each match includes its version, reasons, required
+fields and optional features. An explicit incompatible frame returns a conflict.
+
+### Catalog authoring options
+
+Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
+
+| Format           | Frames          | Forms built from fields |
+| ---------------- | --------------- | ----------------------- |
+| explainer        | 16:9            | Outline planner         |
+| recipe-explainer | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser           | 16:9            | Outline planner         |
+| stickman-skit    | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story       | 9:16, 16:9, 1:1 | chat                    |
+| story-narration  | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz             | 9:16, 16:9, 1:1 | quiz                    |
+| top-n            | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race        | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg          | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard       | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary      | 16:9, 9:16, 1:1 | Outline planner         |
+| calm             | 9:16, 16:9, 1:1 | Outline planner         |
+| versus           | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after     | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact        | 9:16, 16:9, 1:1 | Outline planner         |
+| pov              | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks  | 16:9            | Edit an example         |
+
 ### Chat story
 
 A story told as a text conversation, one message per line, each person in
@@ -1636,3 +1667,49 @@ a diff as above; nothing is saved without `apply` (the Plan tab's **Save these
 changes**).
 
 [Sampled fixture frames](assets/series/voice-provider-fixtures.jpg) show both Hindi narrator configurations and the same two-speaker Hinglish scene in landscape, square and portrait. The samples use synthetic audio to test timing.
+
+### Continue a Stickman episode
+
+Use the saved episode id or a bundled example as `from` in `plan_series_episode`.
+The new episode inherits the cast, voices, frame, captions and lip sync. Pass
+`aspect` when starting the plan to change its frame. The source episode keeps
+its settings. The new script supplies its own scene ids and counters.
+
+The [second cup fixture](../examples/series/continuations/second-cup.json)
+contains both steps. Send its `outline`, `from` and `aspect` first, then send
+its `script` with the returned `id`. Reopen the JSON with `get_series_episode`.
+
+### Compile a compact storyboard
+
+Use a Storyboard v1 video with a versioned `pack`. The [skit](../examples/series/storyboards/second-cup.json)
+names each speaker in `staging`. The [factual explainer](../examples/series/storyboards/fraction.json)
+uses the storyboard's definition and steps. Both produce editable Series scenes locally:
+
+```sh
+node --import tsx scripts/series-compile.ts examples/series/storyboards/second-cup.json > second-cup.episode.json
+npm run series:render -- second-cup.episode.json --quality check -o second-cup.mp4
+```
+
+Keep the source storyboard to reproduce a cut. Its seed (or title when omitted)
+and pinned pack version determine the layouts. Scene settings override the
+profile, then the pack's look and engine defaults. Use a stable `staging.key`
+to identify a scene across edits. A scene can supply its complete manual
+`staging.compose` in place of automatic staging. The compiler validates it
+against the Series compose schema. A saved expanded episode can be imported
+and edited independently. New pack behavior that changes a cut requires an
+explicit new pack version. Unsupported versions fail with a JSON pointer.
+
+In **Series → New episode**, choose **Compact storyboard JSON**, paste the
+storyboard and select **Preview compilation**. Review the resolved scenes and
+estimated duration, then **Save episode**. The editor's **Storyboard** tab
+recompiles the source. Give a scene a stable `staging.key` and set
+`staging.locked` to `true` to keep its saved, manually edited cut. Set it to
+`false` to regenerate it. The **JSON** tab exports the editable episode.
+
+With MCP, send the same object to `create_series_episode` as `storyboard`.
+Use `dryRun: true` to inspect the cut. To save it, omit `dryRun` and include
+a `requestKey`; retrying that key and input returns the existing episode.
+For a recompile, supply the saved `id`, preview, then apply using the returned
+`revision`. `lockedScenes` accepts stable scene keys.
+
+The starter menu loads an editable pack example. The [compact storyboards](../examples/series/storyboards) include three skits and three factual stories with portrait, square and landscape framing. Each uses bundled local cast or typography and works without creator media.

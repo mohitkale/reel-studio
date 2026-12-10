@@ -25,6 +25,15 @@ import type {
   SeriesPlanView,
 } from "@/library/series-planner";
 
+export function useSeriesReadiness(id: string) {
+  return useMutation({
+    mutationFn: () =>
+      apiGet<import("@/library/series-readiness").SeriesReadiness>(
+        `/api/series-episodes/${id}/renders?readiness=true`,
+      ),
+  });
+}
+
 export function useSeriesEpisodes() {
   return useQuery({
     queryKey: ["series-episodes"],
@@ -295,14 +304,14 @@ export function useSaveSeriesCastMember() {
   });
 }
 
-export function useSeriesFormats() {
+export function useSeriesFormats(params = "") {
   return useQuery({
-    queryKey: ["series-formats"],
+    queryKey: ["series-formats", params],
     staleTime: 5 * 60_000,
     queryFn: () =>
-      apiGet<{ formats: SeriesFormatView[] }>("/api/series-formats").then(
-        (r) => r.formats,
-      ),
+      apiGet<{ formats: Array<SeriesFormatView & { reasons?: string[] }> }>(
+        "/api/series-formats" + (params ? "?" + params : ""),
+      ).then((r) => r.formats),
   });
 }
 

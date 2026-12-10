@@ -5,8 +5,15 @@
  * on the worker, through the same path as `npm run series:render`.
  */
 import { execFile } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { existsSync, promises as fs } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import {
+  existsSync,
+  promises as fs,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
@@ -19,6 +26,7 @@ import {
   withPlatformCaptions,
   type SeriesPlatform,
 } from "@/series/platforms";
+import { requireSeriesReadiness, seriesReadiness } from "./series-readiness";
 import { writePlatformExport } from "@/library/series-platform-export";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
 import { seriesWarnings } from "@/series/warnings";
@@ -63,6 +71,7 @@ export const seriesEpisodeJobInputSchema = z.object({
 });
 
 const metaSchema = z.object({
+  creationHash: z.string().optional(),
   id: z.string(),
   name: z.string(),
   createdAt: z.string(),
@@ -250,8 +259,9 @@ async function readMeta(id: string): Promise<Meta> {
 
 async function writeMeta(meta: Meta): Promise<void> {
   const file = path.join(dirOf(meta.id), "meta.json");
-  await fs.writeFile(`${file}.tmp`, JSON.stringify(meta, null, 2));
-  await fs.rename(`${file}.tmp`, file);
+  const temp = file + "." + randomBytes(8).toString("hex") + ".tmp";
+  await fs.writeFile(temp, JSON.stringify(meta, null, 2));
+  await fs.rename(temp, file);
 }
 
 function nameOf(input: unknown, fallback: string): string {
@@ -596,40 +606,98 @@ function rejectEpisodeCredentials(raw: unknown): void {
  * Save a new episode. Invalid JSON is saved too (so work in progress is never
  * lost), but the response lists its issues and it cannot be rendered.
  */
+export function episodeRevision(input: unknown) {
+  const canonical = JSON.stringify(input, (_key, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(
+          Object.entries(value).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0,
+          ),
+        )
+      : value,
+  );
+  return createHash("sha256").update(canonical).digest("hex");
+}
+
 export async function createSeriesEpisode(input: {
   episode: unknown;
   name?: string;
+  requestKey?: string;
 }): Promise<SeriesEpisodeDetail> {
   rejectEpisodeCredentials(input.episode);
-  const id = `ep_${randomBytes(8).toString("hex").slice(0, 10)}`;
+  const keyHash = input.requestKey
+    ? episodeRevision(input.requestKey)
+    : undefined;
+  const creationHash = keyHash
+    ? episodeRevision([keyHash, input.episode])
+    : undefined;
+  const id = "ep_" + (keyHash ?? randomBytes(8).toString("hex")).slice(0, 10);
   const dir = dirOf(id);
-  await fs.mkdir(dir, { recursive: true });
-  const now = new Date().toISOString();
-  await fs.writeFile(
-    path.join(dir, "episode.json"),
-    JSON.stringify(input.episode, null, 2),
-  );
-  await writeMeta({
-    id,
-    name: input.name?.trim() || nameOf(input.episode, "Untitled episode"),
-    createdAt: now,
-    updatedAt: now,
-    cover: null,
-    renders: [],
-  });
+  await fs.mkdir(ROOT(), { recursive: true });
+  const stage = await fs.mkdtemp(path.join(ROOT(), ".create-"));
+  try {
+    const now = new Date().toISOString();
+    const meta: Meta = {
+      id,
+      name: input.name?.trim() || nameOf(input.episode, "Untitled episode"),
+      createdAt: now,
+      updatedAt: now,
+      cover: null,
+      renders: [],
+      creationHash,
+    };
+    await fs.writeFile(
+      path.join(stage, "episode.json"),
+      JSON.stringify(input.episode, null, 2),
+    );
+    await fs.writeFile(
+      path.join(stage, "meta.json"),
+      JSON.stringify(meta, null, 2),
+    );
+    try {
+      await fs.rename(stage, dir);
+    } catch (error) {
+      if (!creationHash || !existsSync(dir)) throw error;
+      if ((await readMeta(id)).creationHash !== creationHash)
+        throw new ProviderError(
+          "This request key already belongs to another episode input.",
+          409,
+        );
+    }
+  } finally {
+    await fs.rm(stage, { recursive: true, force: true });
+  }
   return getSeriesEpisode(id);
 }
 
 export async function updateSeriesEpisode(
   id: string,
-  input: { episode?: unknown; name?: string },
+  input: { episode?: unknown; name?: string; revision?: string },
 ): Promise<SeriesEpisodeDetail> {
   const meta = await readMeta(id);
   if (input.episode !== undefined) {
     rejectEpisodeCredentials(input.episode);
     const file = path.join(dirOf(id), "episode.json");
-    await fs.writeFile(`${file}.tmp`, JSON.stringify(input.episode, null, 2));
-    await fs.rename(`${file}.tmp`, file);
+    // SQLite's process lock is released by the OS if an editor exits mid-save.
+    const lock = new DatabaseSync(path.join(ROOT(), ".episode-edits.sqlite"), {
+      timeout: 5000,
+    });
+    try {
+      lock.exec("BEGIN IMMEDIATE");
+      if (
+        input.revision &&
+        episodeRevision(JSON.parse(readFileSync(file, "utf8"))) !==
+          input.revision
+      )
+        throw new ProviderError(
+          "The episode changed. Preview the new diff before applying it.",
+          409,
+        );
+      writeFileSync(file + ".tmp", JSON.stringify(input.episode, null, 2));
+      renameSync(file + ".tmp", file);
+    } finally {
+      lock.close();
+    }
   }
   await writeMeta({
     ...meta,
@@ -802,6 +870,21 @@ export function withStudioCover(
   return { ...episode, scenes };
 }
 
+/** The same snapshot and local assets used by the queue's readiness gate. */
+export async function savedSeriesReadiness(id: string) {
+  const dir = dirOf(id);
+  const meta = await readMeta(id);
+  const check = checkSeriesEpisode(
+    JSON.parse(await fs.readFile(path.join(dir, "episode.json"), "utf8")),
+  );
+  if (!check.ok || !check.episode)
+    throw new ProviderError(
+      "Fix the saved episode JSON before checking render readiness.",
+      400,
+    );
+  return seriesReadiness(withStudioCover(check.episode, meta.cover), dir);
+}
+
 /** Queue a render of the episode as it is saved now. */
 export async function submitSeriesRender(
   id: string,
@@ -848,6 +931,10 @@ export async function submitSeriesRender(
       "This episode is already rendering; wait for it or cancel it first",
       409,
     );
+  await requireSeriesReadiness(
+    withStudioCover(check.episode!, meta.cover),
+    dirOf(id),
+  );
   const job = await enqueueProductionJob({
     kind: "series_episode",
     idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,

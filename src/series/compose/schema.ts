@@ -337,23 +337,6 @@ export const PACK_RECIPES = [
   "verse",
   "pov",
 ] as const;
-export const RECIPE_NAMES = [
-  "title-card",
-  "big-number",
-  "versus",
-  "before-after",
-  "myth-fact",
-  "steps",
-  "ranked-list",
-  "timeline",
-  "quote",
-  "definition",
-  "how-it-works",
-  "chapter",
-  "skit-with-diagram",
-  ...PACK_RECIPES,
-] as const;
-
 const recipeBase = {
   type: z.literal("recipe"),
   /** When the first part appears (default: the scene's first line). */
@@ -854,6 +837,10 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     twist: z.object({ text: z.string().min(1).max(40), at: partAt }).optional(),
   }),
 ]);
+export const RECIPE_NAMES = recipeSchema.options.map(
+  (option) => option.shape.recipe.value,
+);
+
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [

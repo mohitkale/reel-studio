@@ -10,11 +10,13 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { compileRequestSchema } from "@/series/compile-request";
+import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { SERIES_PLATFORMS } from "@/series/platforms";
-import { anchorSchema } from "@/series/compose/schema";
+import { anchorSchema, RECIPE_NAMES } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { recipeCatalog } from "@/series/plan";
 import { seriesHelpCatalog } from "@/series/help";
@@ -214,7 +216,7 @@ export const SERIES_INSTRUCTIONS =
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
-  'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
+  `A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields. The series-recipes prompt lists all ${RECIPE_NAMES.length} recipes. ` +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
   "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode; to change some scenes in place, revise_series_episode.";
 
@@ -273,11 +275,20 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "The kinds of video the series engine makes (narrated explainer, recipe explainer, stickman skit, cold open, building blocks, ...): each with a description, aspect ratios, typical length, the fields a new one needs, the MCP prompt that writes one, and bundled examples with thumbnails. Start from an example with save_series_episode { example }, or plan a new one with plan_series_episode { outline, from: <example id> }.",
-      inputSchema: {},
+        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Explicit conflicts include supported frames.",
+      inputSchema: discoverySchema.shape,
     },
-    guard(async () => {
-      const r = await apiGet<{ formats: FormatView[] }>("/api/series-formats");
+    guard(async (query) => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query))
+        if (value !== undefined)
+          params.set(
+            key,
+            Array.isArray(value) ? value.join(",") : String(value),
+          );
+      const r = await apiGet<{ formats: FormatView[] }>(
+        "/api/series-formats" + (params.size ? "?" + params : ""),
+      );
       return json(
         r.formats.map((f) => ({
           ...f,
@@ -311,8 +322,9 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Make a series episode in one call. form + fields (a form from list_series_formats: quiz, countdown, fact, chat) builds it at once from the fields, no writing needed, ready to render. topic (+ optional format, minutes, title, cast) plans it: the format is picked from the topic when left out, and the reply has the script prompt to answer with plan_series_episode { id, script }. A showcase format starts as its example. aspect: 16:9, 9:16 or 1:1 when the format has it. render (a quality: check for a fast look) or platform queues the render at once when it is ready, and returns its jobId: follow it with render_series_episode { jobId } (progress, then the video and a contact sheet of frames).",
+        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile id at revision with lockedScenes. Alternatively supply form + fields for a finished cut, or topic for an outline plan. Optional render or platform queues a ready cut.",
       inputSchema: {
+        ...compileRequestSchema.partial().shape,
         topic: z.string().min(1).max(4000).optional(),
         format: z.string().min(1).max(40).optional(),
         form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
@@ -326,6 +338,8 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.storyboard)
+        return json(await apiPost("/api/series-episodes/start", input));
       const r = await apiPost<{
         render?: RenderView;
         renderError?: string;
@@ -676,9 +690,10 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Start with outline and optional from, cast or castFrom. Apply script to the returned id. Request a scene prompt with sceneId and submit its JSON with reply. review adds frame and layout checks. An id alone reports progress.",
+        "Start with outline and optional from, aspect, cast or castFrom. Apply script to the returned id. Request a scene prompt with sceneId and submit its JSON with reply. review adds frame and layout checks. An id alone reports progress.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
         from: z.string().min(1).max(80).optional(),
         name: z.string().min(1).max(120).optional(),
         cast: z.array(castMemberSchema).min(1).max(6).optional(),
@@ -696,6 +711,7 @@ export function registerSeriesTools(server: McpServer): void {
     guard(
       async ({
         outline,
+        aspect,
         from,
         name,
         cast,
@@ -714,6 +730,7 @@ export function registerSeriesTools(server: McpServer): void {
             prompt: string;
           }>("/api/series-episodes/plan", {
             outline,
+            aspect,
             from,
             name,
             cast,
@@ -1096,10 +1113,11 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Render a saved series episode to an MP4 locally (a 5-minute episode takes tens of minutes; quality=check makes a fast 360p file to verify the JSON, quality=preview a 720p one) and return the jobId. aspect 9:16 (or 1:1) renders a cut in that frame instead of the episode's own (recipe scenes lay out natively, the rest is reframed). platform (youtube 16:9, shorts, reels and tiktok 9:16, linkedin 1:1) renders in its frame and caption style, then encodes it at its bitrate with its thumbnails (refused when clearly too long). With jobId: that render's progress, and once done its video, thumbnail, platform exports and contact sheet image (one frame per scene) to review; with jobId and platform: encode that finished render for the platform (it must be in the platform's frame); cancel=true stops it. wait=true blocks up to waitSeconds.",
+        "With id, check offline prerequisites (readiness=true) or queue an MP4 (quality=check for fastest preview). aspect cuts to a frame. platform sets frame, captions and encoding. With jobId, report progress, video and contact sheet, optionally wait, cancel or export to platform.",
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
+        readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
@@ -1112,6 +1130,7 @@ export function registerSeriesTools(server: McpServer): void {
       async ({
         id,
         jobId,
+        readiness,
         quality: q,
         aspect,
         platform,
@@ -1119,6 +1138,11 @@ export function registerSeriesTools(server: McpServer): void {
         wait,
         waitSeconds,
       }) => {
+        if (readiness) {
+          if (!id || jobId || cancel || wait || platform || q || aspect)
+            throw new Error("Use readiness with only the saved episode id.");
+          return json(await apiGet(renderPath(id) + "?readiness=true"));
+        }
         // a render followed by its jobId alone: find its episode first
         if (!id) {
           if (!jobId)
@@ -1207,7 +1231,15 @@ export function registerSeriesResources(server: McpServer): void {
     "Series formats",
     "The format catalog: every kind of series video with its description, aspect ratios, length, form fields, MCP prompt and bundled example ids (use one with save_series_episode { example }).",
     "application/json",
-    () => JSON.stringify(SERIES_FORMATS, null, 1),
+    () =>
+      JSON.stringify(
+        SERIES_FORMATS.map((format) => ({
+          ...format,
+          forms: seriesFormsFor(format.id),
+        })),
+        null,
+        1,
+      ),
   );
   add(
     "series-example",
@@ -1295,8 +1327,7 @@ Rules: one narrator, short spoken sentences, one everyday comparison per idea; e
     "series-recipes",
     {
       title: "Recipe explainer episode",
-      description:
-        "A fast narrated explainer where every scene is one recipe (title card, big number, versus, before/after, myth vs fact, steps, ranked list, timeline, quote, definition, how it works, chapter): content in fields, laid out at build time.",
+      description: `A narrated explainer built from content fields. Available recipes: ${RECIPE_NAMES.join(", ")}.`,
       argsSchema: {
         topic: z.string(),
         minutes: z.string().optional(),
@@ -1312,7 +1343,7 @@ ${
     : ""
 }
 How:
-1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json uses all twelve (start from it with save_series_episode { example: "recipes-demo" } if you like).
+1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json demonstrates the general explainer recipes (start from it with save_series_episode { example: "recipes-demo" } if you like).
 2. plan_series_episode with an outline ("# Title · 2:00", what it covers) and from "recipes-demo". Reply to the script prompt with the script JSON.
 3. For each scene, reply with { "compose": { "set": { "type": "night", "tint": "..." }, "elements": [ { "type": "recipe", "recipe": "...", ...fields } ] } }: one recipe per scene, the parts appear on the lines in order, so write one line per part (a title line, then one line per step or item).
 4. preview_series_episode with a sceneId shows its frames in seconds; render_series_episode when it reads well.

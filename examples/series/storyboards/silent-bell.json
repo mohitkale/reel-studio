@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "title": "The silent doorbell",
+  "format": "16:9",
+  "seed": 23,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "At the door",
+      "narration": "I pressed the button three times.",
+      "staging": {
+        "key": "button",
+        "speaker": "ana"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A quiet welcome",
+      "narration": "That button turns on the porch light. Come in!",
+      "staging": {
+        "key": "inside",
+        "speaker": "bob"
+      }
+    }
+  ]
+}

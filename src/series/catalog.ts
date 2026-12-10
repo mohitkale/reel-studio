@@ -27,6 +27,13 @@ export interface SeriesFormatExample {
 }
 
 export interface SeriesFormat {
+  optionalAssets?: Array<"cast" | "image" | "video" | "table">;
+  compiler?: {
+    version: 1;
+    kind: "dialogue" | "facts";
+    sample: string;
+    look: { set?: "office" | "blueprint"; accent?: string };
+  };
   id: string;
   name: string;
   /** One or two sentences: what the video is and who it suits. */
@@ -107,6 +114,13 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "recipe-explainer",
+    optionalAssets: ["image"],
+    compiler: {
+      version: 1,
+      kind: "facts",
+      sample: "fraction",
+      look: { set: "blueprint", accent: "#51cde4" },
+    },
     name: "Recipe explainer",
     description:
       "A fast explainer written in fields, not pixels: every scene is a recipe (versus, steps, big number, myth vs fact, timeline, …) that lays itself out and changes layout from scene to scene.",
@@ -136,6 +150,13 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "stickman-skit",
+    optionalAssets: ["cast"],
+    compiler: {
+      version: 1,
+      kind: "dialogue",
+      sample: "second-cup",
+      look: { set: "office", accent: "#22d3ee" },
+    },
     name: "Stickman skit",
     description:
       "A cast of stickmen, each in their own voice, act out a tech idea on a set, with props, faces, freeze-and-label beats and explainer elements beside them.",
@@ -164,6 +185,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "chat-story",
+    optionalAssets: ["cast", "image"],
     name: "Chat story",
     description:
       "A story told as a text conversation: messages pop in on an iMessage-, WhatsApp- or Discord-like screen, the other side types first, receipts turn to Read, and a twist lands at the end. Each person has their own voice.",
@@ -187,6 +209,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "story-narration",
+    optionalAssets: ["video"],
     name: "Story narration",
     description:
       "One voice reads a story post, its words lighting up as they are read, over a generated satisfying loop (marbles, a rooftop runner, slime) or a clip of your own; comments and an update follow, with the source and credit on screen.",
@@ -232,6 +255,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "data-race",
+    optionalAssets: ["table"],
     name: "Data race",
     description:
       "A bar chart race from a table of entity, period and value (CSV or JSON): bars overtake each other with value labels, flags or icons, a period counter and a line of commentary per period; or a map race where countries light up by value.",
@@ -277,6 +301,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   {
     id: "documentary",
+    optionalAssets: ["image"],
     name: "Documentary and history",
     description:
       "History told like a documentary: archive stills that drift slowly under film grain and a sepia tone, a date typed out with the place under it, an old map that flies to where it happened, and a timeline spine that walks through the years.",

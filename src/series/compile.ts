@@ -1,0 +1,269 @@
+import { z } from "zod";
+import {
+  videoStoryboardSchema,
+  type VideoStoryboard,
+} from "@/storyboard/schema";
+import { hashSeed } from "@/video/variety";
+import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
+import { composeSchema } from "./compose/schema";
+import { episodeSchema, type SeriesEpisode } from "./schema";
+
+type Scene = VideoStoryboard["scenes"][number];
+type Issue = { path: string; message: string };
+export class SeriesCompileError extends Error {
+  constructor(readonly issues: Issue[]) {
+    super(issues.map((i) => i.path + " " + i.message).join("\n"));
+  }
+}
+function fail(path: string, message: string): never {
+  throw new SeriesCompileError([{ path, message }]);
+}
+function validated<T>(schema: z.ZodType<T>, input: unknown, prefix = ""): T {
+  const parsed = schema.safeParse(input);
+  if (parsed.success) return parsed.data;
+  throw new SeriesCompileError(
+    parsed.error.issues.map((i) => ({
+      path:
+        prefix +
+        i.path
+          .map(
+            (k) => "/" + String(k).replaceAll("~", "~0").replaceAll("/", "~1"),
+          )
+          .join(""),
+      message: i.message,
+    })),
+  );
+}
+function factualScene(scene: Scene, at: string) {
+  if (scene.type === "definition") {
+    if (!scene.definition)
+      fail(at + "/definition", "Supply the term and meaning.");
+    return { recipe: "definition", ...scene.definition };
+  }
+  if (scene.type === "comparison" || scene.type === "before-after") {
+    if (!scene.compare) fail(at + "/compare", "Supply both sides.");
+    const side = (v: { label: string; text: string }) => ({
+      title: v.label,
+      sub: v.text,
+    });
+    return scene.type === "comparison"
+      ? {
+          recipe: "versus",
+          left: side(scene.compare.left),
+          right: side(scene.compare.right),
+        }
+      : {
+          recipe: "before-after",
+          before: side(scene.compare.left),
+          after: side(scene.compare.right),
+        };
+  }
+  if (scene.type === "quote") {
+    if (!scene.quote)
+      fail(at + "/quote", "Supply the quotation and attribution.");
+    return {
+      recipe: "quote",
+      text: scene.quote.text,
+      by: scene.quote.attribution,
+    };
+  }
+  if (scene.type === "steps" || scene.type === "list") {
+    if (!scene.items) fail(at + "/items", "Supply the items in order.");
+    return {
+      recipe: "steps",
+      title: scene.headline,
+      steps: scene.items.map((title) => ({ title })),
+    };
+  }
+  if (scene.type === "stat") {
+    if (!scene.stat) fail(at + "/stat", "Supply the value and label.");
+    return {
+      recipe: "title-card",
+      title: scene.stat.value,
+      sub: scene.stat.label,
+      kicker: scene.headline,
+    };
+  }
+  if (!["hook", "statement", "cta", "kinetic-text"].includes(scene.type))
+    fail(
+      at + "/type",
+      "Choose a supported factual recipe or supply staging.compose.",
+    );
+  return { recipe: "title-card", title: scene.headline, sub: scene.body };
+}
+
+export interface CompiledSeries {
+  episode: SeriesEpisode;
+  seed: string | number | null;
+  defaults: string[];
+  warnings: string[];
+}
+
+/** Pure compilation. The expanded episode can be edited and rendered on its own. */
+export function compileSeries(input: unknown): CompiledSeries {
+  if (
+    input &&
+    typeof input === "object" &&
+    "kind" in input &&
+    input.kind === "series-episode"
+  )
+    return {
+      episode: validated(episodeSchema, input),
+      seed: null,
+      defaults: [],
+      warnings: [],
+    };
+  const board = validated(videoStoryboardSchema, input);
+  const pack = board.pack;
+  if (!pack) fail("/pack", "Choose a versioned Series pack.");
+  const definition = findSeriesFormat(pack.id)?.compiler;
+  if (!definition)
+    fail(
+      "/pack/id",
+      "Available compact packs: " +
+        SERIES_FORMATS.filter((f) => f.compiler)
+          .map((f) => f.id)
+          .join(", "),
+    );
+  if (definition.version !== pack.version)
+    fail("/pack/version", "Unsupported pack version.");
+  if (board.scenes.length > 90)
+    fail("/scenes", "A Series episode supports up to 90 scenes.");
+  if (board.voice?.enabled === false)
+    fail("/voice/enabled", "These narrated packs require a voice.");
+  const dialogue = definition.kind === "dialogue";
+  if (!dialogue && pack.cast)
+    fail("/pack/cast", "Choose a dialogue pack to use a cast.");
+  const seed = board.seed ?? board.title;
+  const defaults: string[] = [];
+  if (board.seed === undefined) defaults.push("Seed derived from the title.");
+  const cast = dialogue
+    ? (
+        pack.cast ?? [
+          { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
+          { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
+        ]
+      ).map((c) => ({
+        id: c.id,
+        name: c.name,
+        color: c.color,
+        voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
+      }))
+    : undefined;
+  if (dialogue && !pack.cast) defaults.push("Bundled cast: Ana and Bob.");
+  if (cast && new Set(cast.map((c) => c.id)).size !== cast.length)
+    fail("/pack/cast", "Each cast id must be unique.");
+  const keys = new Set<string>();
+  const scenes = board.scenes.map((scene, i) => {
+    const at = "/scenes/" + i,
+      staging = scene.staging;
+    const id = "s" + String(i + 1).padStart(2, "0");
+    const slug = staging?.key ?? id;
+    if (keys.has(slug))
+      fail(at + "/staging/key", "Each scene key must be unique.");
+    keys.add(slug);
+    const look = {
+      set: staging?.set ?? pack.profile?.set ?? definition.look.set ?? "night",
+      accent:
+        staging?.accent ??
+        pack.profile?.accent ??
+        definition.look.accent ??
+        "#ffffff",
+    };
+    const lines: Array<{ text: string; who?: string }> = [
+      { text: scene.narration, who: staging?.speaker },
+      ...(staging?.additionalLines ?? []).map((l) => ({
+        who: l.speaker,
+        text: l.text,
+      })),
+    ];
+    for (const [n, line] of lines.entries()) {
+      if (
+        dialogue
+          ? !cast?.some((c) => c.id === line.who)
+          : line.who !== undefined
+      )
+        fail(
+          at +
+            (n === 0
+              ? "/staging/speaker"
+              : "/staging/additionalLines/" + (n - 1) + "/speaker"),
+          dialogue
+            ? "Name a speaker from the cast."
+            : "Use a dialogue pack for speaker lines.",
+        );
+    }
+    if (staging?.compose && (staging.set || staging.accent))
+      fail(
+        at + "/staging/compose",
+        "Manual composition conflicts with scene set or accent.",
+      );
+    const elements = () =>
+      dialogue
+        ? [
+            {
+              type: "skit",
+              cast: cast!.map((c, j) => ({
+                id: c.id,
+                at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
+              })),
+            },
+            {
+              type: "title",
+              text: scene.headline,
+              x: 960,
+              y: 120,
+              w: 1500,
+              anchor: "center",
+              size: 72,
+              color: look.accent,
+            },
+          ]
+        : [
+            {
+              type: "recipe",
+              ...factualScene(scene, at),
+              accent: look.accent,
+              layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
+            },
+          ];
+    const compose = validated(
+      composeSchema,
+      staging?.compose ?? { set: { type: look.set }, elements: elements() },
+      at + "/staging/compose",
+    );
+    return {
+      id,
+      slug,
+      format: "compose",
+      lines,
+      compose,
+      hold: scene.durationHint,
+    };
+  });
+  const episode = validated(episodeSchema, {
+    version: 1,
+    kind: "series-episode",
+    series: dialogue ? "stickman" : "glimpse",
+    episode: {
+      mark: board.title,
+      aspect: board.format,
+      noCaps: board.captions === "off" ? scenes.map((s) => s.id) : [],
+      ...(dialogue
+        ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
+        : {}),
+    },
+    scenes,
+    cast,
+    voice: {
+      voiceId: board.voice?.voiceId ?? "af_heart",
+      speed: board.voice?.speed ?? 1,
+    },
+    language: board.language,
+    score: {
+      musicVolume: board.music === "none" ? 0 : 0.42,
+      sfxVolume: board.sfx === "off" ? 0 : 0.62,
+    },
+  });
+  return { episode, seed, defaults, warnings: [] };
+}

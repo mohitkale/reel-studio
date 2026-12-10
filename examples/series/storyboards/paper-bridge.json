@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "title": "The paper bridge",
+  "format": "1:1",
+  "seed": 34,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Bridge challenge",
+      "narration": "Can this paper bridge hold a pencil?",
+      "staging": {
+        "key": "challenge",
+        "speaker": "bob"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One more fold",
+      "narration": "Give it an accordion fold. Now try the pencil.",
+      "staging": {
+        "key": "fold",
+        "speaker": "ana"
+      }
+    }
+  ]
+}

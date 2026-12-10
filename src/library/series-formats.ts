@@ -3,6 +3,15 @@
  * their scene counts and thumbnails (examples/series/thumbs, made by
  * `npm run series:thumbs`). Formats whose examples are all missing are left out.
  */
+import { z } from "zod";
+import {
+  discoverFormats,
+  packCapabilities,
+  type DiscoveryQuery,
+} from "@/series/discovery";
+import { seriesPackSchema } from "@/storyboard/series-pack";
+import { videoStoryboardSchema } from "@/storyboard/schema";
+import { episodeSchema } from "@/series/schema";
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -54,4 +63,53 @@ export async function readSeriesExampleThumb(id: string): Promise<Buffer> {
   } catch {
     throw new ProviderError("No thumbnail for that example", 404);
   }
+}
+
+export async function discoverSeriesPacks(query: DiscoveryQuery) {
+  const entries = await listSeriesFormats();
+  if (query.schema && !query.format)
+    throw new ProviderError("Choose a format to inspect its schema.", 400);
+  if (query.format && !entries.some((f) => f.id === query.format))
+    throw new ProviderError(
+      "Unknown pack. Available: " + entries.map((f) => f.id).join(", "),
+      400,
+    );
+  return Promise.all(
+    discoverFormats(entries, query).map(
+      async ({ format, reasons, conflicts }) => {
+        const definition = SERIES_FORMATS.find((f) => f.id === format.id)!;
+        const sample = format.compiler
+          ? "storyboards/" + format.compiler.sample
+          : format.examples[0]!.id;
+        return {
+          ...format,
+          ...packCapabilities(definition),
+          reasons,
+          conflicts,
+          sample,
+          ...(query.schema
+            ? {
+                inputSchema: z.toJSONSchema(
+                  format.compiler
+                    ? videoStoryboardSchema.extend({
+                        pack: seriesPackSchema.extend({
+                          id: z.literal(format.id),
+                          version: z.literal(format.compiler.version),
+                        }),
+                      })
+                    : episodeSchema,
+                  { io: "input", unrepresentable: "any" },
+                ),
+                sampleJson: JSON.parse(
+                  await fs.readFile(
+                    path.resolve("examples/series", sample + ".json"),
+                    "utf8",
+                  ),
+                ) as unknown,
+              }
+            : {}),
+        };
+      },
+    ),
+  );
 }

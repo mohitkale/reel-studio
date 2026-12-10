@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatSeconds } from "@/components/series/format";
 import { FormatGalleryDialog } from "@/components/series/format-gallery";
+import { CompilePanel } from "@/components/series/compile-panel";
 import { StartBox } from "@/components/series/start-box";
 import { BatchDialog } from "@/components/series/batch-dialog";
 
@@ -125,6 +126,7 @@ function NewEpisodeDialog() {
             value={source}
             onChange={(e) => setSource(e.target.value)}
           >
+            <option value="compact">Compact storyboard JSON</option>
             <option value="outline">
               An outline (written with a chat assistant)
             </option>
@@ -136,6 +138,7 @@ function NewEpisodeDialog() {
             ))}
           </NativeSelect>
         </div>
+        {source === "compact" && <CompilePanel />}
         {source === "outline" && (
           <div className="grid gap-3">
             <div className="grid gap-2">
@@ -221,20 +224,22 @@ function NewEpisodeDialog() {
           <DialogClose asChild>
             <Button variant="ghost">Cancel</Button>
           </DialogClose>
-          <Button
-            onClick={submit}
-            disabled={
-              create.isPending ||
-              plan.isPending ||
-              ((source === "paste" || source === "outline") && !text.trim())
-            }
-          >
-            {create.isPending || plan.isPending
-              ? "Saving…"
-              : source === "outline"
-                ? "Plan episode"
-                : "Create"}
-          </Button>
+          {source !== "compact" && (
+            <Button
+              onClick={submit}
+              disabled={
+                create.isPending ||
+                plan.isPending ||
+                ((source === "paste" || source === "outline") && !text.trim())
+              }
+            >
+              {create.isPending || plan.isPending
+                ? "Saving…"
+                : source === "outline"
+                  ? "Plan episode"
+                  : "Create"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
