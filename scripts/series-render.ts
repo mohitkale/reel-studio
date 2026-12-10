@@ -14,6 +14,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import {
+  seriesSpeechPreflight,
+  prepareSeriesSpeech,
+  permitSchema,
+} from "../src/library/series-cloud-takes";
 import { closeSeriesVoice } from "../src/library/series-voice";
 import { isSeriesAspect } from "../src/series/aspect";
 import { episodeSchema, timelineSchema } from "../src/series/schema";
@@ -42,6 +47,36 @@ async function main(): Promise<void> {
   const episode = episodeSchema.parse(
     JSON.parse(readFileSync(episodeFile, "utf8")),
   );
+  if (args.includes("--speech-preflight")) {
+    console.log(
+      JSON.stringify(
+        await seriesSpeechPreflight(episode, "cli", value("--line")),
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  if (args.includes("--prepare-speech")) {
+    const approval = value("--prepare-speech");
+    if (!approval) throw new Error("Supply the reviewed preflight JSON file.");
+    const permit = permitSchema.parse(
+      JSON.parse(readFileSync(approval, "utf8")).permit,
+    );
+    console.log(
+      JSON.stringify(
+        await prepareSeriesSpeech(
+          episode,
+          permit,
+          "cli",
+          async () => {},
+          undefined,
+          value("--line"),
+        ),
+      ),
+    );
+    return;
+  }
   const timelineFile = value("--timeline");
   const quality = (value("--quality") ?? "standard") as SeriesRenderQuality;
   if (!["check", "preview", "draft", "standard", "high"].includes(quality))

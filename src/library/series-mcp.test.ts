@@ -975,3 +975,23 @@ it("revise_series_episode asks for a scoped patch, then saves it and says what i
     .run({ id: "ep_abcdefghij" });
   expect(none.isError).toBe(true);
 });
+
+it("reviews a line's cloud speech without starting the scene preview", async () => {
+  mocks.post.mockResolvedValue({ requests: 1, price: null });
+  const r = await call("preview_series_episode", {
+    id: episode.id,
+    episode: episode.json,
+    speech: "preflight",
+    line: "scenes.0.lines.0",
+  });
+  expect(r.data.requests).toBe(1);
+  expect(mocks.post).toHaveBeenCalledExactlyOnceWith(
+    "/api/series-episodes/speech",
+    {
+      action: "preflight",
+      episode: episode.json,
+      line: "scenes.0.lines.0",
+      permit: undefined,
+    },
+  );
+});
