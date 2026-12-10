@@ -426,6 +426,15 @@ export const episodeSchema = z
         }
       }
     }
+    const experiments = ep.scenes.flatMap(
+      (s) => s.compose?.elements.filter((e) => "experiment" in e) ?? [],
+    );
+    if (experiments.length > 8)
+      ctx.addIssue({
+        code: "custom",
+        path: ["scenes"],
+        message: "Use at most eight experiments per episode.",
+      });
     const ids = new Set(ep.scenes.map((s) => s.id));
     if (ids.size !== ep.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene ids must be unique" });

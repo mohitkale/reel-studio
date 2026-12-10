@@ -1,3 +1,4 @@
+import { experimentSchema } from "@/series/experiment";
 import { practiceSchema } from "@/series/practice";
 import { teachingTraceSchema } from "@/series/teaching-trace";
 import { mathInputSchema } from "@/series/worked-math";
@@ -43,6 +44,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  experiment: experimentSchema
+    .optional()
+    .describe("A bounded local experiment that drives its chart and metrics."),
   practice: practiceSchema
     .optional()
     .describe("Local recall practice with supplied words and translations."),

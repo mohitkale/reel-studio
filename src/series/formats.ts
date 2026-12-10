@@ -1,3 +1,4 @@
+import { runExperiment } from "./experiment";
 /**
  * Series formats: scenes that are the same in every episode apart from their
  * data, generated here instead of written by hand. Each returns a scene
@@ -328,13 +329,26 @@ function withMedia<T extends ComposeSpec | null | undefined>(
 ): { spec: T; videos: string } {
   if (
     !spec ||
-    !spec.elements.some((e) => e.type === "media" || e.type === "geo-map")
+    !spec.elements.some(
+      (e) =>
+        e.type === "media" ||
+        e.type === "geo-map" ||
+        e.type === "experiment-board",
+    )
   )
     return { spec, videos: "" };
   const base = opts.media ?? "assets/media/";
   let videos = "";
   let k = 0;
   const elements = spec.elements.map((e) => {
+    if (e.type === "experiment-board") {
+      const { labels, series, measure, intervention, assumptions } =
+        runExperiment(e.experiment);
+      return {
+        ...e,
+        model: { labels, series, measure, intervention, assumptions },
+      };
+    }
     if (e.type === "geo-map")
       return { ...e, map: { ...e.map, stops: e.map.stops.map(resolveStop) } };
     if (e.type !== "media") return e;

@@ -1343,6 +1343,24 @@ const PACKS: {
       ctx,
     ),
   ],
+  experiment: (r, ctx, b) => [
+    timed(
+      {
+        type: "experiment-board",
+        experiment: r.experiment,
+        title: r.title,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   "vector-map": (r, ctx, b) => [
     timed(
       {

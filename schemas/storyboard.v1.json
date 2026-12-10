@@ -1138,6 +1138,92 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "experiment": {
+                    "description": "A bounded local experiment that drives its chart and metrics.",
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "number",
+                        "const": 1,
+                        "description": "Fixed-step experiment version."
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295,
+                        "description": "Unsigned 32-bit random seed."
+                      },
+                      "ticks": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 120,
+                        "description": "Number of observed fixed steps."
+                      },
+                      "population": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 64,
+                        "description": "Finite number of agents or trials."
+                      },
+                      "unit": {
+                        "type": "string",
+                        "const": "tick",
+                        "description": "Unit of the independent model clock."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "checkout",
+                        "description": "Finite single queue."
+                      },
+                      "arrivalChance": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Percent chance of the next arrival in each intake slot."
+                      },
+                      "counters": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8,
+                        "description": "Starting checkout counters."
+                      },
+                      "change": {
+                        "type": "object",
+                        "properties": {
+                          "tick": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 119,
+                            "description": "Tick at which the intervention takes effect."
+                          },
+                          "counters": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Counters after the intervention."
+                          }
+                        },
+                        "required": [
+                          "tick",
+                          "counters"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Scheduled capacity change."
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "seed",
+                      "ticks",
+                      "population",
+                      "unit",
+                      "kind",
+                      "arrivalChance",
+                      "counters",
+                      "change"
+                    ],
+                    "additionalProperties": false
+                  },
                   "practice": {
                     "description": "Local recall practice with supplied words and translations.",
                     "oneOf": [

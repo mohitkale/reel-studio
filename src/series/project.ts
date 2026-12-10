@@ -44,6 +44,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "atlas-geometry.js": { elements: ["geo-map"] },
+  "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
   "geo-map.js": { elements: ["geo-map"] },
   "lesson-board.js": { elements: ["lesson-board"] },

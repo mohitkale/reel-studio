@@ -206,6 +206,35 @@ export function CompilePanel({
               </ol>
             </details>
           )}
+          {report.experiments?.map((r, i) => (
+            <details key={i}>
+              <summary>Experiment results · {r.scene}</summary>
+              <p>{r.assumptions}</p>
+              <p>
+                {r.events.length} events · {r.intervention}. Event hash{" "}
+                {r.eventHash}, metric hash {r.metricHash}.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    {["Tick", ...r.labels].map((l) => (
+                      <th key={l}>{l}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.series.map((row) => (
+                    <tr key={row.tick}>
+                      <th>{row.tick}</th>
+                      {row.values.map((v, j) => (
+                        <td key={j}>{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
           {report.childReview && (
             <section aria-label="Preschool review">
               <h3>Preschool review</h3>

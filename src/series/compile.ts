@@ -498,9 +498,26 @@ export function compileSeries(input: unknown): CompiledSeries {
                   layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
                 },
               ];
+    if (staging?.experiment && (staging.compose || lesson || performance))
+      fail(
+        at + "/staging/experiment",
+        "Use one experiment or a manual composition per scene.",
+      );
     const compose = validated(
       composeSchema,
-      staging?.compose ?? { set: { type: look.set }, elements: elements() },
+      staging?.compose ?? {
+        set: { type: look.set },
+        elements: staging?.experiment
+          ? [
+              {
+                type: "recipe",
+                recipe: "experiment",
+                title: scene.headline,
+                experiment: staging.experiment,
+              },
+            ]
+          : elements(),
+      },
       at + "/staging/compose",
     );
     if (documentary && pack.documentaryStyle)

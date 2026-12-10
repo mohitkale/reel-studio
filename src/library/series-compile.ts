@@ -1,3 +1,4 @@
+import { episodeExperiments, runExperimentAsync } from "@/series/experiment";
 import { seriesBibliography } from "@/series/evidence";
 import { reviewChildEpisode } from "@/series/child-review";
 import { inspectCharacter } from "./series-character";
@@ -25,7 +26,10 @@ const authoringSchema = z.object({
 function problem(path: string, message: string): never {
   throw new SeriesCompileError([{ path, message }]);
 }
-export async function runSeriesCompile(input: CompileRequest) {
+export async function runSeriesCompile(
+  input: CompileRequest,
+  signal?: AbortSignal,
+) {
   const compiled = compileSeries(input.storyboard);
   if (compiled.episode.characters) {
     const seen = new Set<string>();
@@ -122,7 +126,15 @@ export async function runSeriesCompile(input: CompileRequest) {
       ? []
       : [{ scene: s.slug, before, after }];
   });
+  const experiments = [];
+  for (const { scene, experiment } of episodeExperiments(episode))
+    experiments.push({
+      scene,
+      ...(await runExperimentAsync(experiment, signal)),
+    });
+  signal?.throwIfAborted();
   const report = {
+    ...(experiments.length ? { experiments } : {}),
     sources: episode.evidence ? seriesBibliography(episode) : undefined,
     childReview:
       episode.audience === "preschool"

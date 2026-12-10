@@ -1999,3 +1999,15 @@ Set `pack.documentaryStyle` to `vintage` or `editorial` to restyle the panels.
 The `object` media slot accepts a local still, its focal point and attribution.
 Without a still, it draws the bundled object. The project includes frozen source
 notes in `bibliography.json` and media attribution in `assets/media/credits.json`.
+
+### Fixed-step experiments
+
+The checkout example opens a counter on tick eight. Try it in Studio's compact
+JSON panel, expand **Experiment results**, or run
+`node --import tsx scripts/series-compile.ts examples/series/storyboards/checkout-experiment.json --experiments`.
+Scoped `create_series_episode` with `dryRun: true` returns the same local event
+log, per-tick metrics, assumptions and checkpoints. Counts and event order
+depend on the seed and inputs. At each tick the intervention applies first,
+followed by arrivals and service. The model limits each experiment to 120 ticks
+and 64 agents, with at most eight experiments per episode. The event and metric
+hashes support reproducibility comparisons. They are 32-bit FNV-1a fingerprints.

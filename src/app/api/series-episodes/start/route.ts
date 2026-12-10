@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       const input = parseClientInput(compileRequestSchema, raw);
       if (input.dryRun) authorizeRead(req);
       else authorize(req);
-      return NextResponse.json(await runSeriesCompile(input), {
+      return NextResponse.json(await runSeriesCompile(input, req.signal), {
         status: input.dryRun || input.id ? 200 : 201,
       });
     }
