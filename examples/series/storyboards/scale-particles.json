@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Points in a box",
+  "format": "9:16",
+  "seed": 340,
+  "pack": {
+    "id": "scale-lab",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Points in a box",
+      "narration": "Follow the same six points at each model time.",
+      "staging": {
+        "key": "model",
+        "science": {
+          "kind": "particles",
+          "count": 6,
+          "seed": 33,
+          "times": [0, 2, 4],
+          "assumption": "No collisions between points. Walls reflect each velocity component.",
+          "source": "Original idealized model \u00b7 unit square \u00b7 time in seconds"
+        }
+      }
+    }
+  ]
+}

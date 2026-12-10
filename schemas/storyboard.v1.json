@@ -1214,6 +1214,142 @@
                     ],
                     "additionalProperties": false
                   },
+                  "science": {
+                    "description": "Local size comparison, scale zoom or particle demonstration.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Frozen reference or original model note."
+                          },
+                          "assumption": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Assumption displayed with the model."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "sizes",
+                            "description": "Compare physical lengths."
+                          },
+                          "view": {
+                            "type": "string",
+                            "enum": [
+                              "linear",
+                              "zoom"
+                            ],
+                            "description": "Use a common ruler or successive magnification."
+                          },
+                          "objects": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 30,
+                                  "description": "Legend name."
+                                },
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 1e-8,
+                                  "maximum": 10000000000,
+                                  "description": "Measured length."
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mm",
+                                    "cm",
+                                    "m",
+                                    "km"
+                                  ],
+                                  "description": "Length unit."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "value",
+                                "unit"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Reference values. In a zoom enter lengths from largest to smallest."
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "assumption",
+                          "kind",
+                          "view",
+                          "objects"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Frozen reference or original model note."
+                          },
+                          "assumption": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Assumption displayed with the model."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "particles",
+                            "description": "Reflecting, noninteracting point particles in a unit box."
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 20,
+                            "description": "Number of point particles."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 65535,
+                            "description": "Local initial position and velocity seed."
+                          },
+                          "times": {
+                            "minItems": 2,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            "description": "Increasing illustrative model times in seconds."
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "assumption",
+                          "kind",
+                          "count",
+                          "seed",
+                          "times"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "caseFile": {
                     "description": "Evidence-aware clue sequence for the case-files pack.",
                     "type": "object",

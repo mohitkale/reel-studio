@@ -1,3 +1,4 @@
+import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
 import { caseSchema } from "@/series/case-files";
 import { experimentSchema } from "@/series/experiment";
@@ -51,6 +52,9 @@ export const packSceneSchema = packLookSchema.extend({
     .describe(
       "Checked hypothetical monthly revenue from supplied plan counts and local prices.",
     ),
+  science: scienceSchema
+    .optional()
+    .describe("Local size comparison, scale zoom or particle demonstration."),
   caseFile: caseSchema
     .optional()
     .describe("Evidence-aware clue sequence for the case-files pack."),

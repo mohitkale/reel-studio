@@ -1,3 +1,4 @@
+import { scienceModel } from "./science";
 import { subscriptionStory } from "./subscription";
 import { redactCaseSource, caseLesson } from "./case-files";
 import { documentaryLook, documentaryPacks } from "./documentary-packs";
@@ -302,10 +303,28 @@ export function compileSeries(input: unknown): CompiledSeries {
         staging?.practice,
         staging?.caseFile,
         staging?.subscription,
+        staging?.science,
         staging?.experiment,
       ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    const science = staging?.science;
+    if (science) {
+      if (
+        pack.id !== "scale-lab" ||
+        staging?.compose ||
+        staging?.additionalLines?.length
+      )
+        fail(
+          at + "/staging/science",
+          "Use the scale lab and let model events supply the spoken lines.",
+        );
+      lines.push(
+        ...scienceModel(science).steps.map((s) => ({
+          text: s.caption + ". " + s.detail + ".",
+        })),
+      );
+    }
     const subscription = staging?.subscription
       ? subscriptionStory(staging.subscription)
       : undefined;
@@ -619,27 +638,37 @@ export function compileSeries(input: unknown): CompiledSeries {
       composeSchema,
       staging?.compose ?? {
         set: { type: look.set },
-        elements: subscription
-          ? [subscription.element]
-          : staging?.experiment
-            ? [
-                {
-                  type: "recipe",
-                  recipe: "experiment",
-                  title: scene.headline,
-                  experiment: staging.experiment,
-                },
-              ]
-            : comic && performance
-              ? comicElements(
-                  pack.comicStyle ?? "panels",
-                  scene.headline,
-                  staging!.evidence!.kind,
-                  lines,
-                  cast!,
-                  performance.skit,
-                )
-              : elements(),
+        elements: science
+          ? [
+              {
+                type: "recipe",
+                recipe: "science-lab",
+                title: scene.headline,
+                science,
+                reduced: pack.motion === "reduced",
+              },
+            ]
+          : subscription
+            ? [subscription.element]
+            : staging?.experiment
+              ? [
+                  {
+                    type: "recipe",
+                    recipe: "experiment",
+                    title: scene.headline,
+                    experiment: staging.experiment,
+                  },
+                ]
+              : comic && performance
+                ? comicElements(
+                    pack.comicStyle ?? "panels",
+                    scene.headline,
+                    staging!.evidence!.kind,
+                    lines,
+                    cast!,
+                    performance.skit,
+                  )
+                : elements(),
       },
       at + "/staging/compose",
     );

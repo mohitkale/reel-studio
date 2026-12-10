@@ -1,3 +1,4 @@
+import { scienceSchema } from "../science";
 import { dataStorySchema } from "../data-story";
 import { experimentSchema } from "../experiment";
 import { historySchema } from "../history";
@@ -339,6 +340,7 @@ const holdSchema = z.union([
 export const PACK_RECIPES = [
   "dated-history",
   "comic-panels",
+  "science-lab",
   "data-story",
   "experiment",
   "vector-map",
@@ -391,6 +393,13 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
     .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
 }
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("science-lab"),
+    science: scienceSchema,
+    title: short,
+    reduced: z.boolean().optional(),
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("comic-panels"),
@@ -928,6 +937,15 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("science-board"),
+    science: scienceSchema,
+    title: short,
+    reduced: z.boolean().optional(),
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
   z.object({
     ...base,
     type: z.literal("data-board"),

@@ -1320,6 +1320,24 @@ function editorial(
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
+  "science-lab": (r, ctx, b) => [
+    timed(
+      {
+        type: "science-board",
+        science: r.science,
+        title: r.title,
+        reduced: r.reduced,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   "comic-panels": (r, ctx, b) => {
     const width = Math.round(b.w * 0.95);
     const parts = packHeading(

@@ -1,3 +1,4 @@
+import { scienceModel } from "./science";
 import { dataReadings } from "./data-story";
 import { runExperiment } from "./experiment";
 /**
@@ -334,6 +335,7 @@ function withMedia<T extends ComposeSpec | null | undefined>(
       (e) =>
         e.type === "media" ||
         e.type === "geo-map" ||
+        e.type === "science-board" ||
         e.type === "experiment-board" ||
         e.type === "data-board",
     )
@@ -343,6 +345,8 @@ function withMedia<T extends ComposeSpec | null | undefined>(
   let videos = "";
   let k = 0;
   const elements = spec.elements.map((e) => {
+    if (e.type === "science-board")
+      return { ...e, model: scienceModel(e.science) };
     if (e.type === "data-board")
       return { ...e, readings: dataReadings(e.chart) };
     if (e.type === "experiment-board") {

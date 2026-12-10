@@ -152,8 +152,40 @@ async function main() {
           solution?.type === "recipe" && solution.recipe === "worked-board"
             ? timing.lines[solution.lesson.answerLine ?? -1]?.start
             : undefined;
-        const targets =
-          experiment && "experiment" in experiment
+        const science = scene.compose?.elements.find(
+          (e) => e.type === "recipe" && e.recipe === "science-lab",
+        );
+        const scienceTimes: number[] = [];
+        if (science?.type === "recipe" && science.recipe === "science-lab") {
+          for (const [i, line] of timing.lines.slice(1).entries()) {
+            await seek(line.start + 0.02);
+            const step = await page.$eval("[data-science]", (n) =>
+              Number((n as HTMLElement).dataset.step),
+            );
+            assert.equal(
+              step,
+              i,
+              "The model event should follow the spoken cue.",
+            );
+            const fits = await page.$eval("[data-science]", (n) => {
+              const section = n.getBoundingClientRect(),
+                footer = n.querySelector("footer")!.getBoundingClientRect(),
+                diagram = n.querySelector("svg")!.getBoundingClientRect();
+              return (
+                footer.bottom <= section.bottom + 1 &&
+                diagram.height >= section.height * 0.2
+              );
+            });
+            assert.ok(
+              fits,
+              "The model and its reference note must fit the science board.",
+            );
+            scienceTimes.push(Math.min(timing.dur - 0.1, line.start + 0.35));
+          }
+        }
+        const targets = scienceTimes.length
+          ? scienceTimes
+          : experiment && "experiment" in experiment
             ? [
                 Math.max(0, experiment.experiment.change.tick - 1),
                 experiment.experiment.change.tick,

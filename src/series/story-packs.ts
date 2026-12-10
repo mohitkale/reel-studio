@@ -55,4 +55,12 @@ export const storyPacks = [
     ["source excerpt", "worked example", "unit economics"],
     ["notebook-subscriptions", "notebook-buffer", "notebook-reversal"],
   ),
+  pack(
+    "scale-lab",
+    "Science and scale lab",
+    "Compare reference sizes or follow an illustrative particle across spoken model times.",
+    "Supply measured lengths and units or a bounded particle seed, reference note and assumptions. Use reduced motion for discrete states.",
+    ["unit legend", "scale zoom", "particle model"],
+    ["scale-planets", "scale-workshop", "scale-particles"],
+  ),
 ];

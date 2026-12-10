@@ -1048,6 +1048,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
 | everyday-comic      | 9:16, 1:1, 16:9 | Edit an example         |
 | concept-notebook    | 9:16, 1:1, 16:9 | Edit an example         |
+| scale-lab           | 9:16, 1:1, 16:9 | Edit an example         |
 | case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2058,3 +2059,7 @@ Use `pack.id: "everyday-comic"` and set `pack.comicStyle` to `panels` or `charac
 ### Business and concept notebook
 
 Freeze the supplied notes in `pack.evidence.sources`. Cite the original excerpt for direct quotation and label the following interpretation as commentary. The gallery includes a monthly studio subscription ledger, an original summary about buffers and a worked decision about a reversible trial. Use `staging.subscription` for a hypothetical full billing month. Enter account counts and prices in minor units of USD, EUR or GBP. The compiler reconciles the total before it writes the narration or chart.
+
+### Science and scale lab
+
+Use `staging.science` for a shared-scale comparison, a magnified sequence or an illustrative point-particle box. Every snapshot has a spoken cue. `pack.motion: "reduced"` selects discrete snapshots. The figures retain their original measurements in the legend when an object is too small or large to draw. The planetary fixture freezes the mean radii of Earth and Mars. The other examples use original workshop measurements and a seeded idealized model. [JPL planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html)
