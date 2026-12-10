@@ -1,3 +1,4 @@
+import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
 /**
  * A series episode: everything the series engine needs to build and render
  * one episode of a series such as Glimpse. The JSON says what each scene is
@@ -40,6 +41,7 @@ export const STICK_STYLES = STICK_STYLE_NAMES;
 
 /** A character of the episode: who they are, how they look and how they sound. */
 export const castMemberSchema = z.object({
+  appearance: appearanceSchema.optional(),
   id: castId,
   /** The name on their name tag and in the planner's script ("Ana"). */
   name: z.string().min(1).max(24),
@@ -111,6 +113,7 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    continuity: continuitySnapshotSchema.optional(),
     dialogueHolds: z
       .array(
         z.object({

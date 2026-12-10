@@ -6,6 +6,7 @@ import {
 import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
 import { framedScene } from "./formats";
+import { initialContinuity, stageContinuity } from "./continuity";
 import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
@@ -150,12 +151,24 @@ export function compileSeries(input: unknown): CompiledSeries {
         id: c.id,
         name: c.name,
         color: c.color,
+        appearance: c.appearance,
         voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
       }))
     : undefined;
   if (dialogue && !pack.cast) defaults.push("Bundled cast: Ana and Bob.");
   if (cast && new Set(cast.map((c) => c.id)).size !== cast.length)
     fail("/pack/cast", "Each cast id must be unique.");
+  let opening;
+  try {
+    opening = pack.continuity
+      ? initialContinuity(pack.continuity, cast?.map((c) => c.id) ?? [])
+      : undefined;
+  } catch (error) {
+    const [path, message] = (error as Error).message.split(": ");
+    fail(path!, message!);
+  }
+  const initial = opening;
+  let ongoing = initial;
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
   const scenes = board.scenes.map((scene, i) => {
@@ -250,6 +263,28 @@ export function compileSeries(input: unknown): CompiledSeries {
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
+    let continuity;
+    if (staging?.continuity && !initial)
+      fail(
+        at + "/staging/continuity",
+        "Declare the starting state in pack.continuity.",
+      );
+    if (initial && ongoing) {
+      try {
+        continuity = stageContinuity(
+          initial,
+          ongoing,
+          staging?.continuity ?? {},
+          compose,
+          lines.length,
+          at + "/staging/continuity",
+        );
+        ongoing = continuity.after;
+      } catch (error) {
+        const [path, message] = (error as Error).message.split(": ");
+        fail(path!, message!);
+      }
+    }
     let direction;
     const camera =
       staging?.direction ??
@@ -296,6 +331,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       slug,
       direction,
       mediaSlot: staging?.mediaSlot,
+      continuity,
       dialogueHolds: performance?.hold
         ? [{ line: 0, seconds: performance.hold }]
         : undefined,

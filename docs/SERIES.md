@@ -1819,3 +1819,12 @@ in the Storyboard tab or send them unchanged to `create_series_episode`.
 Choose an anticipation, pause or payoff beat in `staging.acting`; its
 optional `pose` and `hold` override the speaking gesture and the silence
 after the first line. `staging.direction.shot` sets camera framing independently.
+
+### Carry a cast and their props between shots
+
+The [borrowed cup storyboard](../examples/series/storyboards/borrowed-cup.json)
+defines two original wardrobes and two neighbours. `pack.continuity` declares
+initial prop owners and relationships. A scene can pass one item on a line,
+reverse its staging or reset to the opening state for a flashback. Inspect
+`scene.continuity.before` and `.after` in the expanded JSON. Each saved episode
+keeps its own cast. Use `series_cast` to save or load reusable appearances.

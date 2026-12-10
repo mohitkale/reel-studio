@@ -263,6 +263,7 @@ export function scenePreviewPage(input: {
               name: c.name,
               style: c.style,
               ...(c.color ? { color: c.color } : {}),
+              ...(c.appearance ? { appearance: c.appearance } : {}),
             },
           ]),
         ),

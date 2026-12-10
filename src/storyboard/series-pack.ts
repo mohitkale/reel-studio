@@ -1,3 +1,8 @@
+import {
+  appearanceSchema,
+  continuitySchema,
+  continuityEditSchema,
+} from "@/series/continuity";
 import { actingSchema } from "@/series/acting";
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
@@ -30,6 +35,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  continuity: continuityEditSchema
+    .optional()
+    .describe("Pass a prop, reverse the shot or reset continuity."),
   acting: actingSchema
     .optional()
     .describe(
@@ -75,6 +83,9 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  continuity: continuitySchema
+    .optional()
+    .describe("Initial prop owners and relationships of the cast."),
   acting: z
     .literal("directed")
     .optional()
@@ -96,6 +107,9 @@ export const seriesPackSchema = z.strictObject({
     .array(
       z.strictObject({
         id: castId,
+        appearance: appearanceSchema
+          .optional()
+          .describe("Character wardrobe, hair and proportions."),
         name: z
           .string()
           .min(1)

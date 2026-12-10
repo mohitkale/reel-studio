@@ -251,7 +251,12 @@ function castScript(episode: SeriesEpisode): string {
   const cast = Object.fromEntries(
     episode.cast.map((c) => [
       c.id,
-      { name: c.name, style: c.style, ...(c.color ? { color: c.color } : {}) },
+      {
+        name: c.name,
+        style: c.style,
+        ...(c.color ? { color: c.color } : {}),
+        ...(c.appearance ? { appearance: c.appearance } : {}),
+      },
     ]),
   );
   return `window.CAST = ${JSON.stringify(cast)};\n`;

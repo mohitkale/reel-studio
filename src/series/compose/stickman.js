@@ -430,7 +430,18 @@
           style,
           col,
           pt: paint(style, col),
-          S: STYLES[style],
+          appearance: info.appearance,
+          S: info.appearance?.proportions
+            ? {
+                ...STYLES[style],
+                head:
+                  STYLES[style].head *
+                  (info.appearance.proportions === "compact" ? 1.12 : 0.94),
+                torso:
+                  STYLES[style].torso *
+                  (info.appearance.proportions === "compact" ? 0.86 : 1.12),
+              }
+            : STYLES[style],
           name: info.name || c.id,
         };
       });
@@ -450,6 +461,14 @@
           style === "robot"
             ? `<rect x="${-r}" y="${-r * 0.9}" width="${2 * r}" height="${1.8 * r}" rx="${r * 0.3}" fill="${pt.head}" stroke="${pt.line}" stroke-width="5"/><path d="M0 ${-r * 0.9} V ${-r * 1.35}" stroke="${pt.limb}" stroke-width="5"/><circle data-ant cx="0" cy="${-r * 1.42}" r="7" fill="${c.col}"/>`
             : `<circle r="${r}" fill="${pt.head}" ${pt.line === "none" ? "" : `stroke="${pt.line}" stroke-width="${style === "chibi" ? 6 : style === "thick" ? 5 : S.sw}"`}/>${style === "chibi" ? `<ellipse data-blsh cx="${r * 0.5}" cy="${r * 0.32}" rx="${r * 0.16}" ry="${r * 0.09}" fill="${c.col}" opacity="0.45"/>` : ""}`;
+        const a = c.appearance;
+        const hair =
+          a?.hair && a.hair !== "none"
+            ? `<path data-hair transform="scale(${r})" fill="${a.hairColor || "#583c35"}" d="${a.hair === "curl" ? "M-.96 -.1 Q-1.45 -.77 -.78 -.86 Q-.65 -1.43 -.16 -1 Q.3 -1.48 .62 -.97 Q1.35 -1.02 .91 -.18 Q.56 -.64 .26 -.39 Q-.03 -.72 -.33 -.45 Q-.56 -.82 -.96 -.1Z" : "M-.98 -.03 Q-1.07 -1 .05 -1.07 Q.96 -1.15 .99 -.12 L.57 -.5 -.24 -.46 -.72 -.25Z"}"/>`
+            : "";
+        const glasses = a?.glasses
+          ? `<g data-glasses transform="scale(${r})" stroke="#29344c" stroke-width=".075" fill="none"><circle cx="-.34" cy="-.02" r=".27"/><circle cx=".34" cy="-.02" r=".27"/><path d="M-.07 -.05 Q0 -.13 .07 -.05"/></g>`
+          : "";
         const face = `<g data-face fill="none" stroke="${pt.face}" stroke-width="${Math.max(3, r * 0.09).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round">
             <path data-eye="0"/><path data-eye="1"/><path data-brow="0"/><path data-brow="1"/><path data-mouth/></g>`;
         const torso =
@@ -462,8 +481,8 @@
             : "";
         return `<g data-char="${c.i}" opacity="0"><g data-flip><g data-rot>
             <g data-seat opacity="0"><path d="M-46 0 V -70 M46 0 V -70 M-56 -70 H 56" stroke="#5c6680" stroke-width="8" stroke-linecap="round" fill="none"/></g>
-            <path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${torso}<path data-limb="legF" ${limb}/>${joints}
-            <g data-head>${head}${face}<g data-emote></g></g>
+            <path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${torso}${a?.clothing ? `<path data-garment fill="none" stroke="${a.fabric || c.col}" stroke-width="${a.clothing === "coat" ? 50 : 37}" stroke-linecap="round"/>` : ""}<path data-limb="legF" ${limb}/>${joints}
+            <g data-head>${head}${hair}${face}${glasses}<g data-emote></g></g>
             <path data-limb="armF" ${limb}/><g data-held></g></g></g></g>`;
       };
       const tags =
@@ -814,6 +833,7 @@
           rot: n.querySelector("[data-rot]"),
           seat: n.querySelector("[data-seat]"),
           torso: n.querySelector("[data-torso]"),
+          garment: n.querySelector("[data-garment]"),
           head: n.querySelector("[data-head]"),
           face: n.querySelector("[data-face]"),
           eyes: Array.from(n.querySelectorAll("[data-eye]")),
@@ -1133,6 +1153,7 @@
               parts.joints[k].setAttribute("cy", f1(j[1]));
             });
           } else parts.torso.setAttribute("d", seg(hip, neck));
+          if (parts.garment) parts.garment.setAttribute("d", seg(hip, neck));
           const hc = [
             neck[0] + up[0] * (S.neck + r),
             neck[1] + up[1] * (S.neck + r),

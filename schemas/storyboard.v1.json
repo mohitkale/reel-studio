@@ -192,6 +192,87 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "continuity": {
+              "description": "Initial prop owners and relationships of the cast.",
+              "type": "object",
+              "properties": {
+                "props": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string",
+                        "enum": [
+                          "laptop",
+                          "phone",
+                          "coffee",
+                          "padlock",
+                          "sign",
+                          "database",
+                          "cloud",
+                          "server",
+                          "money",
+                          "trophy",
+                          "bug",
+                          "rocket"
+                        ],
+                        "description": "Held prop kind."
+                      },
+                      "owner": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "Cast member carrying the prop."
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "owner"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One portable prop per actor."
+                },
+                "relationships": {
+                  "maxItems": 15,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "a": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "First character."
+                      },
+                      "b": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "Second character."
+                      },
+                      "role": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45,
+                        "description": "Relationship, such as classmates."
+                      }
+                    },
+                    "required": [
+                      "a",
+                      "b",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Relationships between recurring actors."
+                }
+              },
+              "required": [
+                "props",
+                "relationships"
+              ],
+              "additionalProperties": false
+            },
             "acting": {
               "description": "Automatically stage gestures, listening and reactions for dialogue.",
               "type": "string",
@@ -374,6 +455,52 @@
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9-]{0,23}$",
                     "description": "Short stable cast id, such as ana."
+                  },
+                  "appearance": {
+                    "description": "Character wardrobe, hair and proportions.",
+                    "type": "object",
+                    "properties": {
+                      "hair": {
+                        "description": "Original hairstyle.",
+                        "type": "string",
+                        "enum": [
+                          "crop",
+                          "curl",
+                          "none"
+                        ]
+                      },
+                      "clothing": {
+                        "description": "Torso garment.",
+                        "type": "string",
+                        "enum": [
+                          "shirt",
+                          "coat"
+                        ]
+                      },
+                      "glasses": {
+                        "description": "Wear glasses.",
+                        "type": "boolean"
+                      },
+                      "fabric": {
+                        "description": "Six-digit garment color.",
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$"
+                      },
+                      "hairColor": {
+                        "description": "Six-digit hair color.",
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$"
+                      },
+                      "proportions": {
+                        "description": "Head and torso proportions.",
+                        "type": "string",
+                        "enum": [
+                          "compact",
+                          "tall"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "name": {
                     "type": "string",
@@ -571,6 +698,68 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "continuity": {
+                    "description": "Pass a prop, reverse the shot or reset continuity.",
+                    "type": "object",
+                    "properties": {
+                      "reset": {
+                        "description": "Restore initial cast state before this scene.",
+                        "type": "boolean"
+                      },
+                      "reverse": {
+                        "description": "Reverse the placement of the performers.",
+                        "type": "boolean"
+                      },
+                      "pass": {
+                        "description": "Transfer a prop on a spoken cue.",
+                        "type": "object",
+                        "properties": {
+                          "item": {
+                            "type": "string",
+                            "enum": [
+                              "laptop",
+                              "phone",
+                              "coffee",
+                              "padlock",
+                              "sign",
+                              "database",
+                              "cloud",
+                              "server",
+                              "money",
+                              "trophy",
+                              "bug",
+                              "rocket"
+                            ],
+                            "description": "Previously held prop."
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Current owner."
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Recipient."
+                          },
+                          "line": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 12,
+                            "description": "Zero-based spoken line for the handoff."
+                          }
+                        },
+                        "required": [
+                          "item",
+                          "from",
+                          "to",
+                          "line"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "acting": {
                     "description": "Direct speaking and listening performances with optional overrides.",
