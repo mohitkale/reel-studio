@@ -69,6 +69,8 @@ export const synthOptionsSchema = z.object({
   rawText: z.boolean().optional(),
 });
 export type SynthOptions = z.infer<typeof synthOptionsSchema> & {
+  /** Allow only one vendor request for an explicitly budgeted Series take. */
+  singleRequest?: boolean;
   signal?: AbortSignal;
 };
 

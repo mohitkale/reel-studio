@@ -1,0 +1,72 @@
+import { z } from "zod";
+import { episodeSchema } from "@/series/schema";
+import {
+  seriesSpeechPreflight,
+  prepareSeriesSpeech,
+  permitSchema,
+} from "@/library/series-cloud-takes";
+import { authorizeRequest, authorizeProviderRequest } from "@/server/auth";
+import {
+  readRequestJson,
+  parseClientInput,
+  errorResponse,
+} from "@/server/api-helpers";
+import { ProviderError } from "@/providers/voice/types";
+import { providerPolicyDecision } from "@/production/mcp-access";
+export const runtime = "nodejs";
+const input = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("preflight"), episode: episodeSchema }),
+  z.strictObject({
+    action: z.literal("prepare"),
+    episode: episodeSchema,
+    permit: permitSchema,
+  }),
+]);
+export async function POST(req: Request) {
+  try {
+    const auth = authorizeRequest(req, "studio:read");
+    const data = parseClientInput(input, await readRequestJson(req));
+    const principal =
+      auth.origin === "web"
+        ? "web"
+        : auth.token.kind === "named"
+          ? auth.token.record.id
+          : auth.token.kind;
+    if (data.action === "preflight")
+      return Response.json(
+        await seriesSpeechPreflight(data.episode, principal),
+      );
+    authorizeRequest(req, "studio:write");
+    if (auth.origin === "mcp") {
+      if (auth.token.kind !== "named")
+        throw new ProviderError(
+          "Paid Series speech requires a named token with explicit paid allowances.",
+          403,
+        );
+      const policy = auth.token.record,
+        d = providerPolicyDecision(policy, data.permit.providers);
+      if (
+        !d.allowed ||
+        data.permit.maxRequests >
+          policy.paidRequestLimit - policy.paidRequestsUsed
+      )
+        throw new ProviderError(
+          d.reason ?? "Insufficient paid-request allowance.",
+          403,
+        );
+    }
+    return Response.json(
+      await prepareSeriesSpeech(
+        data.episode,
+        data.permit,
+        principal,
+        async (p) => {
+          await authorizeProviderRequest(req, [p]);
+        },
+        req.signal,
+      ),
+    );
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
