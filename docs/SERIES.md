@@ -1915,3 +1915,11 @@ patterns in the supplied timeline and text. They do not certify compliance.
 The activities run locally without child profiles, viewer input collection or
 telemetry. The [rendered frames](assets/series-preschool.jpg) show both
 bundled animals and the optional [Finch drawing](../examples/series/characters/finch.svg).
+
+### Frozen claims and source cards
+
+Supply local source JSON under `pack.evidence`. The compiler reads the sources, excerpts, claims and conflicts from a frozen Research EvidencePack. Each source may add an author. Put public labels and excerpts in the JSON. Filesystem paths and provider accounting have no place in a source card.
+
+Scenes use `staging.evidence.kind` to distinguish evidence, illustration, opinion and dramatization. Evidence scenes list claim IDs in `claims` and can set `card: true` to show the first excerpt. A card displays up to the first 140 characters. The full excerpt, author, date, public URL and associated scenes are retained in first-use order in the compiler report and the rendered project's `bibliography.json`. Source IDs stay attached through narration edits and scene reordering. Turn off the card to use the manual composition.
+
+A citation records where a statement came from. A creator records their own review in `reviewedClaims`. With `strict: true`, missing references, unreviewed claims, conflicting claims or provider-generated excerpts prevent export. The example [courtyard ledger](../examples/series/storyboards/courtyard-ledger.json) contains synthetic survey data. Paste it into the Studio compiler, run `node --import tsx scripts/series-compile.ts examples/series/storyboards/courtyard-ledger.json`, or pass it as `storyboard` to the scoped `create_series_episode` tool.

@@ -8,6 +8,11 @@ import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import {
+  seriesEvidenceSchema,
+  sceneEvidenceSchema,
+  seriesBibliography,
+} from "./evidence";
 import { artPackSchema } from "./art-pack";
 import { slotSchema } from "@/series/media-slot";
 
@@ -116,6 +121,7 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    evidence: sceneEvidenceSchema.optional(),
     continuity: continuitySnapshotSchema.optional(),
     dialogueHolds: z
       .array(
@@ -356,10 +362,18 @@ export const episodeSchema = z
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
     audience: z.literal("preschool").optional(),
     characters: z.array(characterBundleSchema).max(6).optional(),
+    evidence: seriesEvidenceSchema.optional(),
     artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    if (ep.evidence?.strict)
+      for (const issue of seriesBibliography(ep).issues)
+        ctx.addIssue({
+          code: "custom",
+          path: issue.path.slice(1).split("/"),
+          message: issue.message,
+        });
     const ids = new Set(ep.scenes.map((s) => s.id));
     if (ids.size !== ep.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene ids must be unique" });

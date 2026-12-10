@@ -1,3 +1,4 @@
+import { seriesBibliography } from "./evidence";
 import { animalCast, bundledAnimals, learningAnswer } from "./learning";
 import { rigProblem, rigCapabilities } from "./rig";
 import { z } from "zod";
@@ -112,13 +113,17 @@ export function compileSeries(input: unknown): CompiledSeries {
     typeof input === "object" &&
     "kind" in input &&
     input.kind === "series-episode"
-  )
+  ) {
+    const episode = validated(episodeSchema, input);
     return {
-      episode: validated(episodeSchema, input),
+      episode,
       seed: null,
       defaults: [],
-      warnings: [],
+      warnings: seriesBibliography(episode).issues.map(
+        (i) => i.path + " " + i.message,
+      ),
     };
+  }
   const board = validated(videoStoryboardSchema, input);
   const pack = board.pack;
   if (!pack) fail("/pack", "Choose a versioned Series pack.");
@@ -468,6 +473,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       id,
       slug,
       direction,
+      evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
@@ -488,6 +494,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     version: 1,
     kind: "series-episode",
     audience: child ? "preschool" : undefined,
+    evidence: pack.evidence,
     artwork: pack.artwork,
     characters,
     series: dialogue ? "stickman" : "glimpse",
@@ -519,5 +526,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       fail("/scenes/" + i + "/staging/direction", (e as Error).message);
     }
   }
-  return { episode, seed, defaults, warnings: [] };
+  return {
+    episode,
+    seed,
+    defaults,
+    warnings: seriesBibliography(episode).issues.map(
+      (i) => i.path + " " + i.message,
+    ),
+  };
 }

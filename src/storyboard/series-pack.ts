@@ -1,3 +1,4 @@
+import { seriesEvidenceSchema, sceneEvidenceSchema } from "@/series/evidence";
 import { learningSchema } from "@/series/learning-schema";
 import { rigSchema, rigCuesSchema } from "@/series/rig";
 import { characterBundleSchema } from "@/series/character";
@@ -38,6 +39,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  evidence: sceneEvidenceSchema
+    .optional()
+    .describe("Frozen scene claim references and treatment."),
   activity: learningSchema
     .optional()
     .describe("Local count, shape or branching story activity."),
@@ -92,6 +96,9 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  evidence: seriesEvidenceSchema
+    .optional()
+    .describe("Supplied local evidence with ordered source excerpts."),
   childPacing: z
     .strictObject({
       readingHold: z

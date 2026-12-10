@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { withSourceCards } from "@/series/evidence";
 import { resolveArtPack } from "./series-art-pack";
 import { artManifestSchema } from "@/series/art";
 import type { SeriesEpisode, SeriesScene } from "@/series/schema";
@@ -78,7 +79,8 @@ function safeBytes(root: string, file: string, at: string): Buffer | undefined {
     closeSync(fd);
   }
 }
-export function resolveSeriesSlots(episode: SeriesEpisode, root?: string) {
+export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
+  const episode = withSourceCards(input);
   const files = new Map<string, Buffer>();
   const credits: Array<{
     scene: string;

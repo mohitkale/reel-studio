@@ -1,3 +1,4 @@
+import { seriesBibliography } from "./evidence";
 import { displayCast } from "./rig-runtime";
 /**
  * Write a renderable HyperFrames project for a series episode: index.html with
@@ -577,6 +578,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       JSON.stringify(slots.credits, null, 2),
     );
   }
+  if (episode.evidence)
+    writeFileSync(
+      path.join(dir, "bibliography.json"),
+      JSON.stringify(seriesBibliography(episode), null, 2),
+    );
   const shots = shotTimeline(episode, timeline);
   if (shots.length)
     writeFileSync(path.join(dir, "shots.json"), JSON.stringify(shots, null, 2));

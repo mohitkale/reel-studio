@@ -1221,9 +1221,62 @@ function pov(r: Of<"pov">, ctx: Ctx, B: Box): PlacedElement[] {
   return els;
 }
 
+function sourceCard(r: Of<"source-card">, ctx: Ctx, b: Box): PlacedElement[] {
+  const rows = [
+    {
+      text: r.title,
+      y: 0.08,
+      size: b.wide ? 46 : 62,
+      font: "sans" as const,
+      color: ctx.accent,
+    },
+    {
+      text: r.text,
+      y: 0.33,
+      size: b.wide ? 84 : 94,
+      font: "serif" as const,
+      color: "paper" as const,
+    },
+    {
+      text: r.by,
+      y: 0.8,
+      size: b.wide ? 36 : 48,
+      font: "sans" as const,
+      color: "paper" as const,
+    },
+  ];
+  return rows
+    .filter((row) => row.text)
+    .map((row) =>
+      timed(
+        {
+          type: "text",
+          text: row.text,
+          x: b.l,
+          y: Math.round(b.t + b.h * row.y),
+          w: b.w,
+          size: Math.min(
+            row.size,
+            Math.max(
+              32,
+              Math.floor(b.w / (Math.max(18, row.text.length / 3) * 0.59)),
+            ),
+          ),
+          font: row.font,
+          color: row.color,
+          align: "left",
+          enter: "fade",
+        },
+        r.in,
+        0,
+        ctx,
+      ),
+    );
+}
 const PACKS: {
   [K in PackRecipe]: (r: Of<K>, ctx: Ctx, box: Box) => PlacedElement[];
 } = {
+  "source-card": sourceCard,
   chat,
   story,
   quiz,

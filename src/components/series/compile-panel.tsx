@@ -192,6 +192,20 @@ export function CompilePanel({
               → {s.after?.file ?? s.after?.fallback ?? "Empty slot"}
             </p>
           ))}
+          {report.sources && (
+            <details>
+              <summary>
+                Source bibliography ({report.sources.bibliography.length})
+              </summary>
+              <ol>
+                {report.sources.bibliography.map((s) => (
+                  <li key={JSON.stringify([s.sourceId, s.excerptId])}>
+                    {s.title} · {s.author} {s.date} <q>{s.excerpt}</q>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
           {report.childReview && (
             <section aria-label="Preschool review">
               <h3>Preschool review</h3>

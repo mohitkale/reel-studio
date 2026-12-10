@@ -192,6 +192,227 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "evidence": {
+              "description": "Supplied local evidence with ordered source excerpts.",
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1,
+                  "description": "Frozen source format version."
+                },
+                "strict": {
+                  "description": "Require a resolved, creator-reviewed source for each evidence beat.",
+                  "type": "boolean"
+                },
+                "reviewedClaims": {
+                  "default": [],
+                  "description": "Claim IDs explicitly checked by the creator.",
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                    "description": "Stable public evidence identifier."
+                  }
+                },
+                "sources": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "description": "Public source title."
+                      },
+                      "author": {
+                        "description": "Public author credit.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "publishedAt": {
+                        "description": "Publication date when available.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "url": {
+                        "description": "Optional public source URL.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "excerpts": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8000,
+                              "description": "Supplied statement in its original wording."
+                            },
+                            "kind": {
+                              "default": "source_text",
+                              "description": "Verbatim source text or generated provider segment.",
+                              "type": "string",
+                              "enum": [
+                                "source_text",
+                                "provider_segment"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "text"
+                          ]
+                        },
+                        "description": "Frozen excerpts in this source."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "excerpts"
+                    ]
+                  },
+                  "description": "Supplied sources."
+                },
+                "claims": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8000,
+                        "description": "Supplied statement in its original wording."
+                      },
+                      "references": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "sourceId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            },
+                            "excerptId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            }
+                          },
+                          "required": [
+                            "sourceId",
+                            "excerptId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Source and excerpt IDs supporting the statement."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "text",
+                      "references"
+                    ]
+                  },
+                  "description": "Claims available to scenes."
+                },
+                "conflicts": {
+                  "default": [],
+                  "description": "Unresolved conflicts recorded by the creator.",
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                        "description": "Stable public evidence identifier."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8000,
+                        "description": "Reason these claims disagree."
+                      },
+                      "claimIds": {
+                        "minItems": 2,
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                          "description": "Stable public evidence identifier."
+                        },
+                        "description": "IDs of conflicting claims."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "description",
+                      "claimIds"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "sources",
+                "claims"
+              ]
+            },
             "childPacing": {
               "description": "Pacing for preschool activities.",
               "type": "object",
@@ -894,6 +1115,41 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "evidence": {
+                    "description": "Frozen scene claim references and treatment.",
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "evidence",
+                          "illustration",
+                          "opinion",
+                          "dramatization"
+                        ],
+                        "description": "How viewers should interpret this scene."
+                      },
+                      "claims": {
+                        "default": [],
+                        "description": "Stable IDs in the episode's frozen evidence.",
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                          "description": "Stable public evidence identifier."
+                        }
+                      },
+                      "card": {
+                        "description": "Show the first referenced source excerpt as this scene's visual.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
                   },
                   "activity": {
                     "description": "Local count, shape or branching story activity.",

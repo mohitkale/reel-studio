@@ -1,3 +1,4 @@
+import { seriesBibliography } from "@/series/evidence";
 import { reviewChildEpisode } from "@/series/child-review";
 import { inspectCharacter } from "./series-character";
 import { z } from "zod";
@@ -115,6 +116,7 @@ export async function runSeriesCompile(input: CompileRequest) {
       : [{ scene: s.slug, before, after }];
   });
   const report = {
+    sources: episode.evidence ? seriesBibliography(episode) : undefined,
     childReview:
       episode.audience === "preschool"
         ? reviewChildEpisode(episode)

@@ -326,6 +326,7 @@ const holdSchema = z.union([
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
+  "source-card",
   "chat",
   "story",
   "quiz",
@@ -361,6 +362,13 @@ const recipeSide = z.object({
 });
 
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("source-card"),
+    title: z.string().min(1).max(140),
+    text: z.string().min(1).max(140),
+    by: z.string().max(100),
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("title-card"),
