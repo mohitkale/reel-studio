@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 
+import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
   composeSchema,
@@ -44,13 +45,8 @@ export const castMemberSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
   style: z.enum(STICK_STYLES).default("classic"),
-  /** A Kokoro voice and speed; without one the line uses the episode voice. */
-  voice: z
-    .object({
-      voiceId: z.string().min(1),
-      speed: z.number().min(0.7).max(1.3).default(1.04),
-    })
-    .optional(),
+  /** A complete voice override. Omit to inherit the episode voice. */
+  voice: seriesVoiceSchema.optional(),
   /** Personality notes for the planner ("calm SRE, dry jokes"). Not shown on screen. */
   notes: z.string().max(400).optional(),
 });
@@ -280,12 +276,7 @@ export const episodeSchema = z
         )
         .optional(),
     }),
-    voice: z
-      .object({
-        voiceId: z.string().min(1).default("af_heart"),
-        speed: z.number().min(0.7).max(1.3).default(1.04),
-      })
-      .default({ voiceId: "af_heart", speed: 1.04 }),
+    voice: seriesVoiceSchema.default({ voiceId: "af_heart", speed: 1.04 }),
     /** The characters of a skit episode (stickman series); lines name them with `who`. */
     cast: z.array(castMemberSchema).max(6).optional(),
     /** The language its lines are in (M9.5), such as "es" or "pt-BR"; English when left out. */
