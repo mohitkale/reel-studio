@@ -277,6 +277,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       id,
       slug,
       direction,
+      mediaSlot: staging?.mediaSlot,
       format: "compose",
       lines,
       compose,

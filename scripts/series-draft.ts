@@ -20,6 +20,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { resolveSeriesSlots } from "../src/library/series-media-slots";
 import { SERIES_FRAMES, isSeriesAspect } from "../src/series/aspect";
 import { draftSceneTiming, previewFrameTimes } from "../src/series/preview";
 import { writeSeriesProject } from "../src/series/project";
@@ -42,7 +43,13 @@ if (!file || !projectDir) {
   );
   process.exit(2);
 }
-const episode = episodeSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+const sourceEpisode = episodeSchema.parse(
+  JSON.parse(readFileSync(file, "utf8")),
+);
+const episode = resolveSeriesSlots(
+  sourceEpisode,
+  path.dirname(path.resolve(file)),
+).episode;
 const aspectArg = value("--aspect");
 if (aspectArg !== undefined && !isSeriesAspect(aspectArg)) {
   console.error(`--aspect must be 16:9, 9:16 or 1:1 (got "${aspectArg}")`);
@@ -56,7 +63,7 @@ const dir = path.resolve(projectDir);
 const timeline = draftTimeline(episode);
 rmSync(dir, { recursive: true, force: true });
 writeSeriesProject({
-  episode,
+  episode: sourceEpisode,
   timeline,
   episodeDir: path.dirname(path.resolve(file)),
   dir,

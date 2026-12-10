@@ -287,6 +287,7 @@ function thumb(scene: SeriesScene): string {
  */
 /** Where a build finds the files `media` elements show (a URL prefix). */
 export interface ComposeOptions {
+  mediaUrls?: Record<string, string>;
   /** Default "assets/media/": the project's copies (project.ts). */
   media?: string;
   /**
@@ -331,7 +332,9 @@ function withMedia<T extends ComposeSpec | null | undefined>(
   let k = 0;
   const elements = spec.elements.map((e) => {
     if (e.type !== "media") return e;
-    const url = base + e.src.split("/").map(encodeURIComponent).join("/");
+    const url =
+      opts.mediaUrls?.[e.src] ??
+      base + e.src.split("/").map(encodeURIComponent).join("/");
     if (!isVideoSrc(e.src)) return { ...e, src: url };
     const ref = `${id}-mv${k++}`;
     const frames = opts.clips?.[ref];

@@ -5,6 +5,7 @@
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import { slotSchema } from "@/series/media-slot";
 
 import { speechWordsSchema } from "@/lib/speech-words";
 import { shotPlanSchema } from "./direction";
@@ -109,6 +110,9 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    mediaSlot: slotSchema
+      .optional()
+      .describe("Optional creator media with a pinned local fallback."),
     direction: shotPlanSchema.optional(),
     /** Data a series format fills itself from (for example the sting's kicker and subtitle). */
     data: z.record(z.string(), z.unknown()).default({}),

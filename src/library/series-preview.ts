@@ -10,6 +10,7 @@
  * Files: media/series/<id>/preview/episode.json (the draft) and
  * preview/<sceneAudioKey>/{scene.json, mix.wav}.
  */
+import { resolveSeriesSlots } from "./series-media-slots";
 import { createHash } from "node:crypto";
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
@@ -299,7 +300,16 @@ export async function seriesPreviewPage(
   id: string,
   sceneId: string,
 ): Promise<string> {
-  const episode = await readDraft(id);
+  const slots = resolveSeriesSlots(await readDraft(id), seriesEpisodeDir(id)),
+    episode = slots.episode;
+  const mediaUrls = Object.fromEntries(
+    slots.credits.map((c) => [
+      c.file,
+      c.fallback
+        ? "/series-art/" + c.source + ".png"
+        : seriesMediaUrl(id, c.source),
+    ]),
+  );
   const scene = episode.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new ProviderError(`No scene ${sceneId}`, 404);
   const timing =
@@ -311,6 +321,7 @@ export async function seriesPreviewPage(
     timing,
     kit: "/api/series-preview/kit",
     media: seriesMediaUrl(id, ""),
+    mediaUrls,
   });
 }
 

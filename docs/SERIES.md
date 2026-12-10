@@ -1759,3 +1759,20 @@ The same search fields go in `list_series_formats.graphics`. A search for
 file hashes per role and identifies missing roles. Run
 `node --import tsx scripts/build-series-art.ts` to regenerate the pinned
 files from local sources with Chrome installed.
+
+### Supply local media to a slot
+
+A scene's optional `staging.mediaSlot` names a bundled art ID and an optional
+creator file under the episode's `media/` directory. The
+[camera example](../examples/series/storyboards/camera-slot.json) renders
+with its original camera icon. Add an image at `media/lens.png` to use it,
+or supply a local clip path and a source offset. Use the editor's media upload
+or `add_series_media` and paste its returned path into the slot. Preview
+compilation and render readiness identify the chosen media. Set `strict` to
+require the creator file. Uploaded media includes its own credit.
+
+Build a draft using `scripts/series-draft.ts` or render the expanded episode.
+For a slot episode the project includes `assets/media/episode.json`, pinned
+media and `credits.json`. Copy that folder to another local installation to
+replay the resolved composition with its original hashes, framing, and source
+offsets. Keep the compact storyboard to continue editing the slot.

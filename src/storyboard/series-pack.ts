@@ -1,5 +1,6 @@
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
+import { slotSchema } from "@/series/media-slot";
 
 import { beatInputSchema } from "@/series/direction";
 
@@ -27,6 +28,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  mediaSlot: slotSchema
+    .optional()
+    .describe("Optional creator media with a pinned local fallback."),
   direction: beatInputSchema
     .optional()
     .describe("Plan a shot from a story beat and narration cue."),

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "title": "Inside a camera",
+  "format": "9:16",
+  "seed": "lens",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The lens",
+      "narration": "Light enters the lens.",
+      "staging": {
+        "key": "lens",
+        "compose": {
+          "set": {
+            "type": "desk"
+          },
+          "elements": []
+        },
+        "mediaSlot": {
+          "id": "subject",
+          "fallback": "prop-camera",
+          "file": "media/lens.png",
+          "credit": "Studio fixture artist",
+          "fit": "contain",
+          "focus": [0.5, 0.5],
+          "box": [610, 180, 700, 540]
+        }
+      }
+    }
+  ]
+}

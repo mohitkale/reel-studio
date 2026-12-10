@@ -6,10 +6,12 @@ import { videoStoryboardSchema } from "@/storyboard/schema";
 import { draftSceneTiming, scenePreviewPage } from "@/series/preview";
 import { seriesKitFile, seriesMediaFiles } from "@/series/project";
 import { SERIES_FRAMES } from "@/series/aspect";
+import { resolveSeriesSlots } from "./series-media-slots";
 import { getAssetStore } from "./storage";
 import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesEpisode,
+  seriesEpisodeDir,
   updateSeriesEpisode,
   episodeRevision,
 } from "./series-episodes";
@@ -40,7 +42,11 @@ async function frames(id: string, episodes: SeriesEpisode[], index: number) {
   try {
     const page = await browser.newPage();
     const origin = "http://127.0.0.1";
-    const validMedia = new Set(seriesMediaFiles(episodes[0]!));
+    const resolved = episodes.map((e) =>
+      resolveSeriesSlots(e, seriesEpisodeDir(id)),
+    );
+    const validMedia = new Set(seriesMediaFiles(resolved[0]!.episode));
+    const localSlots = resolved[0]!.files;
     let html = "";
     await page.setRequestInterception(true);
     page.on("request", async (r) => {
@@ -58,6 +64,8 @@ async function frames(id: string, episodes: SeriesEpisode[], index: number) {
             });
         }
         const file = decodeURIComponent(u.pathname.slice(7));
+        if (u.pathname.startsWith("/media/") && localSlots.has(file))
+          return await r.respond({ body: localSlots.get(file)! });
         if (u.pathname.startsWith("/media/") && validMedia.has(file))
           return await r.respond({
             body: await getAssetStore().get("series/" + id + "/" + file),
@@ -68,7 +76,7 @@ async function frames(id: string, episodes: SeriesEpisode[], index: number) {
       }
     });
     const results: string[] = [];
-    for (const episode of episodes) {
+    for (const { episode } of resolved) {
       const scene = episode.scenes[index]!,
         timing = draftSceneTiming(scene);
       const frame = SERIES_FRAMES[episode.episode.aspect ?? "16:9"];
