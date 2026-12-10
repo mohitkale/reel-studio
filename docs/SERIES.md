@@ -1895,3 +1895,23 @@ the objects and spoken answer. To choose a different ending, edit
 Use `staging.acting.hold` to set the response time. Use a mapped local rig in
 `pack.cast` to replace either animal. Aspect and reduced-motion settings apply
 to both characters. All choices are stored in the creator's JSON.
+
+### Review preschool pacing and accessibility
+
+Preschool packs default to gentle camera movement and use high-contrast activity
+cards. Set `pack.childPacing.readingHold` for the time following narration and
+`answerHold` for the response interval. Preview compilation in Studio for a
+scene-by-scene checklist. Use `review_series_episode` with the saved episode
+ID and `childReview: true` for the same checklist.
+
+```sh
+node --import tsx scripts/series-child-review.ts examples/series/storyboards/count-stars.json
+node --import tsx scripts/series-child-review.ts examples/series/review/preschool-needs-edits.json
+```
+
+Reviewers check the intended age, comprehension, character rights, spoken
+prompts, caption legibility and pacing themselves. The automated checks flag
+patterns in the supplied timeline and text. They do not certify compliance.
+The activities run locally without child profiles, viewer input collection or
+telemetry. The [rendered frames](assets/series-preschool.jpg) show both
+bundled animals and the optional [Finch drawing](../examples/series/characters/finch.svg).

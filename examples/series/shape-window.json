@@ -151,6 +151,7 @@
     "sfxVolume": 0.62,
     "moments": []
   },
+  "audience": "preschool",
   "characters": [
     {
       "version": 1,
@@ -319,7 +320,7 @@
       },
       "data": {},
       "lead": 0.5,
-      "tail": 0.7,
+      "tail": 1.5,
       "lines": [
         {
           "text": "Pip puts two paper shapes in the window.",
@@ -454,7 +455,7 @@
       },
       "data": {},
       "lead": 0.5,
-      "tail": 0.7,
+      "tail": 1.5,
       "lines": [
         {
           "text": "Which shape has four equal sides?",

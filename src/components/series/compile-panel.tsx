@@ -192,6 +192,28 @@ export function CompilePanel({
               → {s.after?.file ?? s.after?.fallback ?? "Empty slot"}
             </p>
           ))}
+          {report.childReview && (
+            <section aria-label="Preschool review">
+              <h3>Preschool review</h3>
+              <p>
+                {report.childReview.ok
+                  ? "Automated checks passed."
+                  : report.childReview.findings.length + " items to review."}
+              </p>
+              <ul>
+                {report.childReview.findings.map((f, i) => (
+                  <li key={i}>
+                    {f.scene} · {f.rule} · {f.path} · {f.suggestion}
+                  </li>
+                ))}
+              </ul>
+              <ul>
+                {report.childReview.manual.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {[...report.defaults, ...report.warnings].map((text, i) => (
             <p key={i}>{text}</p>
           ))}

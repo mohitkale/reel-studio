@@ -148,6 +148,8 @@ export function compileSeries(input: unknown): CompiledSeries {
   const defaults: string[] = [];
   if (board.seed === undefined) defaults.push("Seed derived from the title.");
   const child = definition.activity;
+  if (pack.childPacing && !child)
+    fail("/pack/childPacing", "Choose a preschool pack.");
   const characters = child
     ? [
         ...(pack.characters ?? []),
@@ -302,7 +304,8 @@ export function compileSeries(input: unknown): CompiledSeries {
       }
     }
     if (performance && activity)
-      performance.hold = staging?.acting?.hold ?? 2.5;
+      performance.hold =
+        staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
     const elements = () =>
       performance
         ? [
@@ -466,6 +469,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       slug,
       direction,
       mediaSlot: staging?.mediaSlot,
+      ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
       dialogueHolds: performance?.hold
         ? [{ line: 0, seconds: performance.hold }]
@@ -483,6 +487,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
+    audience: child ? "preschool" : undefined,
     artwork: pack.artwork,
     characters,
     series: dialogue ? "stickman" : "glimpse",

@@ -1,3 +1,4 @@
+import { reviewChildEpisode } from "@/series/child-review";
 import { inspectCharacter } from "./series-character";
 import { z } from "zod";
 import { compileSeries, SeriesCompileError } from "@/series/compile";
@@ -114,6 +115,10 @@ export async function runSeriesCompile(input: CompileRequest) {
       : [{ scene: s.slug, before, after }];
   });
   const report = {
+    childReview:
+      episode.audience === "preschool"
+        ? reviewChildEpisode(episode)
+        : undefined,
     slotChanges,
     mediaSlots: slots,
     ...compiled,

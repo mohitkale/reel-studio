@@ -92,6 +92,23 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  childPacing: z
+    .strictObject({
+      readingHold: z
+        .number()
+        .min(0.3)
+        .max(10)
+        .optional()
+        .describe("Seconds to read after narration."),
+      answerHold: z
+        .number()
+        .min(0.3)
+        .max(10)
+        .optional()
+        .describe("Seconds to respond before the reveal."),
+    })
+    .optional()
+    .describe("Pacing for preschool activities."),
   characters: z
     .array(characterBundleSchema)
     .max(6)

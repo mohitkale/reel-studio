@@ -263,12 +263,20 @@ export function registerSeriesTools(server: McpServer): void {
       description:
         "List, save or remove reusable Stickman characters and their complete voice settings. Pass saved ids as castFrom when planning.",
       inputSchema: {
-        save: castMemberSchema.optional(),
+        save: z
+          .record(z.string(), z.unknown())
+          .optional()
+          .describe(
+            "Cast JSON: id, name and optional style, voice, appearance or rig.",
+          ),
         remove: z.string().min(1).max(24).optional(),
       },
     },
     guard(async ({ save, remove }) => {
-      if (save) return json(await apiPost("/api/series-cast", save));
+      if (save)
+        return json(
+          await apiPost("/api/series-cast", castMemberSchema.parse(save)),
+        );
       if (remove)
         return json(await apiDelete(`/api/series-cast/${encode(remove)}`));
       return json((await apiGet<{ cast: unknown[] }>("/api/series-cast")).cast);
@@ -1191,8 +1199,9 @@ export function registerSeriesTools(server: McpServer): void {
     "review_series_episode",
     {
       description:
-        "Review a series episode (M8.5) on a draft build (no voice): the text check (overflow, clipping, safe area, text on text) plus heuristics: an empty frame (nothing on screen for a second), a still frame (nothing moves for more than 2 s), text over the captions while a line is spoken. Returns the issues with their JSON paths, a frame (image) at the first issue of each scene, and the fixes it can make as a diff: moves (off the captions, inside the frame), widen or shrink, and a pulse on the biggest element in a still stretch; what it cannot fix comes back with a suggestion. Nothing is saved unless apply=true. scenes: only these; frames: images per scene (0-4, default 1).",
+        "Review layout, motion and caption clearance with frames and suggested edits. Supply apply=true to save fixes. Use childReview=true for preschool pacing, safety and rights checks.",
       inputSchema: {
+        childReview: z.boolean().optional(),
         id: episodeId,
         episode: z.unknown().optional(),
         scenes: z
@@ -1204,43 +1213,55 @@ export function registerSeriesTools(server: McpServer): void {
         frames: z.number().int().min(0).max(4).optional(),
       },
     },
-    guard(async ({ id, episode, scenes, aspect, apply, frames }) => {
-      const { review } = await apiPost<{ review: ReviewView }>(
-        `/api/series-episodes/${encode(id)}/review`,
-        {
-          ...(episode !== undefined ? { episode } : {}),
-          ...(scenes ? { scenes } : {}),
-          ...(aspect ? { aspect } : {}),
-          ...(apply ? { apply } : {}),
-          ...(frames !== undefined ? { frames } : {}),
-        },
-      );
-      return {
-        content: [
-          {
-            type: "text" as const,
-            text: JSON.stringify({
-              applied: review.applied,
-              issues: review.before,
-              diff: review.diff,
-              fixes: review.fixes,
-              skipped: review.skipped,
-              left: review.after,
-              next: review.applied
-                ? "Saved. Check it with preview_series_episode."
-                : review.fixes.length
-                  ? "Nothing saved: call again with apply=true to save these fixes."
-                  : "Nothing to fix automatically; see skipped for suggestions.",
+    guard(
+      async ({ id, episode, scenes, aspect, apply, frames, childReview }) => {
+        if (childReview) {
+          if (apply)
+            throw new Error("Preschool review accepts read-only input.");
+          return json(
+            await apiPost("/api/series-episodes/" + encode(id) + "/review", {
+              childReview: true,
+              ...(episode === undefined ? {} : { episode }),
             }),
+          );
+        }
+        const { review } = await apiPost<{ review: ReviewView }>(
+          `/api/series-episodes/${encode(id)}/review`,
+          {
+            ...(episode !== undefined ? { episode } : {}),
+            ...(scenes ? { scenes } : {}),
+            ...(aspect ? { aspect } : {}),
+            ...(apply ? { apply } : {}),
+            ...(frames !== undefined ? { frames } : {}),
           },
-          ...(review.frames ?? []).map((f) => ({
-            type: "image" as const,
-            data: f.jpeg,
-            mimeType: "image/jpeg",
-          })),
-        ],
-      };
-    }),
+        );
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: JSON.stringify({
+                applied: review.applied,
+                issues: review.before,
+                diff: review.diff,
+                fixes: review.fixes,
+                skipped: review.skipped,
+                left: review.after,
+                next: review.applied
+                  ? "Saved. Check it with preview_series_episode."
+                  : review.fixes.length
+                    ? "Nothing saved: call again with apply=true to save these fixes."
+                    : "Nothing to fix automatically; see skipped for suggestions.",
+              }),
+            },
+            ...(review.frames ?? []).map((f) => ({
+              type: "image" as const,
+              data: f.jpeg,
+              mimeType: "image/jpeg",
+            })),
+          ],
+        };
+      },
+    ),
   );
 
   server.registerTool(

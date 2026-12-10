@@ -192,6 +192,25 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "childPacing": {
+              "description": "Pacing for preschool activities.",
+              "type": "object",
+              "properties": {
+                "readingHold": {
+                  "description": "Seconds to read after narration.",
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 10
+                },
+                "answerHold": {
+                  "description": "Seconds to respond before the reveal.",
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 10
+                }
+              },
+              "additionalProperties": false
+            },
             "characters": {
               "description": "Original normalized character layers, credits and checksums.",
               "maxItems": 6,

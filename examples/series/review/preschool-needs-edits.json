@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "title": "Lantern night",
+  "format": "9:16",
+  "seed": "count-stars",
+  "pack": {
+    "id": "count-and-find",
+    "version": 1,
+    "cast": [
+      {
+        "id": "moss",
+        "name": "Moss",
+        "voiceId": "af_heart"
+      },
+      {
+        "id": "pip",
+        "name": "Pip",
+        "voiceId": "am_michael"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Lantern night",
+      "narration": "Come see the stars above the garden.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Lantern night",
+      "narration": "There are three stars. Subscribe now and enter your email.",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "count",
+          "object": {
+            "shape": "star",
+            "color": "gold"
+          },
+          "count": 3
+        },
+        "compose": {
+          "set": {
+            "type": "paper"
+          },
+          "transition": "whip",
+          "elements": [
+            {
+              "type": "title",
+              "size": 24,
+              "text": "www.example.invalid",
+              "color": "#ffffff",
+              "pulse": [
+                0.1,
+                0.2,
+                0.4,
+                0.7
+              ]
+            },
+            {
+              "type": "learning",
+              "activity": {
+                "kind": "count",
+                "object": {
+                  "shape": "star",
+                  "color": "gold"
+                },
+                "count": 3
+              },
+              "revealAt": 0,
+              "answer": "There are three stars.",
+              "w": 1000
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

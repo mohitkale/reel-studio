@@ -354,6 +354,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    audience: z.literal("preschool").optional(),
     characters: z.array(characterBundleSchema).max(6).optional(),
     artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
