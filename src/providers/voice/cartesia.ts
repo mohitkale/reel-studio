@@ -183,7 +183,20 @@ export function createCartesiaProvider(): VoiceProvider {
             event.status_code ?? 502,
             "cartesia",
           );
-        if (event.data) chunks.push(Buffer.from(event.data, "base64"));
+        if (event.data) {
+          if (
+            done ||
+            !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+              event.data,
+            )
+          )
+            throw new ProviderError(
+              "Invalid Cartesia audio chunk",
+              502,
+              "cartesia",
+            );
+          chunks.push(Buffer.from(event.data, "base64"));
+        }
         if (event.word_timestamps) {
           const t = event.word_timestamps;
           if (
@@ -213,7 +226,14 @@ export function createCartesiaProvider(): VoiceProvider {
           502,
           "cartesia",
         );
-      const wav = pcmToWav(Buffer.concat(chunks), {
+      const pcm = Buffer.concat(chunks);
+      if (!pcm.length || pcm.length % 2)
+        throw new ProviderError(
+          "Incomplete Cartesia PCM sample",
+          502,
+          "cartesia",
+        );
+      const wav = pcmToWav(pcm, {
         sampleRate,
         channels: 1,
         bitsPerSample: 16,
