@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Finding } from "@/series/production-review";
 import { Button } from "@/components/ui/button";
 type Report = {
@@ -11,6 +11,7 @@ type Report = {
   patch: { path: string; from: number; value: number }[];
 };
 export function ProductionReview({ id }: { id: string }) {
+  const optionsHelp = useId();
   const [report, setReport] = useState<Report>(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,9 +53,13 @@ export function ProductionReview({ id }: { id: string }) {
             setOptions(e.target.value);
             setReport(undefined);
           }}
-          aria-description="Optional priorEpisodes and overrides with scene, rule and reason."
+          aria-describedby={optionsHelp}
         />
       </label>
+      <p id={optionsHelp} className="text-sm">
+        Use priorEpisodes for season comparisons. Each override needs a scene,
+        rule and reason.
+      </p>
       <Button disabled={busy} onClick={() => void check()}>
         Check saved episode
       </Button>
@@ -73,8 +78,8 @@ export function ProductionReview({ id }: { id: string }) {
               ({f.start.toFixed(2)}–{f.end.toFixed(2)} s) {f.observed} {f.unit},
               threshold {f.threshold}. {f.reason ?? f.severity}{" "}
               <code>{f.path}</code>
-              {/* eslint-disable-next-line @next/next/no-img-element -- frame evidence is an in-memory JPEG */}
               {f.frame && (
+                // eslint-disable-next-line @next/next/no-img-element -- frame evidence is an in-memory JPEG
                 <img
                   alt={"Representative frame for " + f.scene}
                   src={"data:image/jpeg;base64," + f.frame.jpeg}

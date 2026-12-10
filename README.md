@@ -221,8 +221,7 @@ Measure sound, pacing and text in existing MP4s with `npm run quality:baseline`.
 All guides: [docs](docs/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) ·
 [Security](SECURITY.md).
 
-Development is paused. The source and [GitHub releases](https://github.com/mohitkale/reel-studio/releases)
-remain available. See [project status](https://github.com/mohitkale/reel-studio/issues/296).
+The [v3 roadmap](https://github.com/mohitkale/reel-studio/issues/305) follows the [v2 development pause](https://github.com/mohitkale/reel-studio/pull/296). See the [v3 release evidence](docs/RELEASE_READINESS.md#v3-source-release-decision) and [published releases](https://github.com/mohitkale/reel-studio/releases).
 
 Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenAI Codex and
 [Claude Code](https://claude.com/claude-code). App code is **MIT**; HyperFrames is

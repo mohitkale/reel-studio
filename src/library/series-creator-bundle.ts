@@ -50,7 +50,6 @@ const snapshotSchema = z.object({
   ),
   cover: z.boolean(),
 });
-type Snapshot = z.infer<typeof snapshotSchema>;
 const pretty = (x: unknown) => JSON.stringify(x, null, 2) + "\n";
 const fileName = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,100}$/);
 const manifestSchema = z.strictObject({

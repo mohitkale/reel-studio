@@ -248,15 +248,20 @@ try {
         base ? difference(cold.output, base.output, t) : 0,
       ),
     );
-    const removePath = ({ output, ...rest }) => rest;
+    const measurements = ({ seconds, peakResidentBytes, cache, disk }) => ({
+      seconds,
+      peakResidentBytes,
+      cache,
+      disk,
+    });
     const row = {
       name,
       duration: timing.total,
       scenes: episode.scenes.length,
       lines: timing.scenes.reduce((n, s) => n + s.lines.length, 0),
-      cold: removePath(cold),
-      warm: removePath(warm),
-      baseline: base ? removePath(base) : null,
+      cold: measurements(cold),
+      warm: measurements(warm),
+      baseline: base ? measurements(base) : null,
       sdkSeconds: Number(sdkSeconds.toFixed(2)),
       sampleChangedFractions: deltas,
       streams,
