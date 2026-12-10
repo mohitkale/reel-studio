@@ -297,7 +297,9 @@ export function StartBox() {
           <span className="text-muted-foreground text-xs">
             {form
               ? "Built from your fields on this computer, ready to preview and render."
-              : "Planned here; a chat assistant (or an MCP agent) writes the script from the prompt on the Plan tab."}
+              : chosen && !chosen.fields.length
+                ? "Opens the bundled example for editing."
+                : "Planned here; a chat assistant (or an MCP agent) writes the script from the prompt on the Plan tab."}
           </span>
         </div>
       </CardContent>

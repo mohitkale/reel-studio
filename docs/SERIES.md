@@ -1013,6 +1013,31 @@ them, so other projects build exactly as before. When the example has a cast,
 the planner writes every line for a cast member (`who`) and keeps the cast, the
 frame, the captions and the backdrops of the example.
 
+### Catalog authoring options
+
+Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
+
+| Format           | Frames          | Forms built from fields |
+| ---------------- | --------------- | ----------------------- |
+| explainer        | 16:9            | Outline planner         |
+| recipe-explainer | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser           | 16:9            | Outline planner         |
+| stickman-skit    | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story       | 9:16, 16:9, 1:1 | chat                    |
+| story-narration  | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz             | 9:16, 16:9, 1:1 | quiz                    |
+| top-n            | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race        | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg          | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard       | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary      | 16:9, 9:16, 1:1 | Outline planner         |
+| calm             | 9:16, 16:9, 1:1 | Outline planner         |
+| versus           | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after     | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact        | 9:16, 16:9, 1:1 | Outline planner         |
+| pov              | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks  | 16:9            | Edit an example         |
+
 ### Chat story
 
 A story told as a text conversation, one message per line, each person in

@@ -14,6 +14,10 @@ const base = JSON.parse(
 );
 const { call, close } = await connectFixtureClient();
 try {
+  const catalog = await call("list_series_formats", {});
+  assert.ok(catalog.length >= 18);
+  const skit = catalog.find((f) => f.id === "stickman-skit");
+  assert.ok(skit.examples.some((e) => e.id === plan.from));
   await mkdir(out, { recursive: true });
   for (const aspect of ["9:16", "1:1", "16:9"]) {
     const { id } = await call("plan_series_episode", { ...plan, aspect });

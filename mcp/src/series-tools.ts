@@ -14,7 +14,7 @@ import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { SERIES_PLATFORMS } from "@/series/platforms";
-import { anchorSchema } from "@/series/compose/schema";
+import { anchorSchema, RECIPE_NAMES } from "@/series/compose/schema";
 import { castMemberSchema, episodeSchema } from "@/series/schema";
 import { recipeCatalog } from "@/series/plan";
 import { seriesHelpCatalog } from "@/series/help";
@@ -214,7 +214,7 @@ export const SERIES_INSTRUCTIONS =
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
-  'A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields (no coordinates); the series-recipes prompt lists the twelve recipes. ' +
+  `A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields. The series-recipes prompt lists all ${RECIPE_NAMES.length} recipes. ` +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
   "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode; to change some scenes in place, revise_series_episode.";
 
@@ -1217,7 +1217,15 @@ export function registerSeriesResources(server: McpServer): void {
     "Series formats",
     "The format catalog: every kind of series video with its description, aspect ratios, length, form fields, MCP prompt and bundled example ids (use one with save_series_episode { example }).",
     "application/json",
-    () => JSON.stringify(SERIES_FORMATS, null, 1),
+    () =>
+      JSON.stringify(
+        SERIES_FORMATS.map((format) => ({
+          ...format,
+          forms: seriesFormsFor(format.id),
+        })),
+        null,
+        1,
+      ),
   );
   add(
     "series-example",
@@ -1305,8 +1313,7 @@ Rules: one narrator, short spoken sentences, one everyday comparison per idea; e
     "series-recipes",
     {
       title: "Recipe explainer episode",
-      description:
-        "A fast narrated explainer where every scene is one recipe (title card, big number, versus, before/after, myth vs fact, steps, ranked list, timeline, quote, definition, how it works, chapter): content in fields, laid out at build time.",
+      description: `A narrated explainer built from content fields. Available recipes: ${RECIPE_NAMES.join(", ")}.`,
       argsSchema: {
         topic: z.string(),
         minutes: z.string().optional(),
@@ -1322,7 +1329,7 @@ ${
     : ""
 }
 How:
-1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json uses all twelve (start from it with save_series_episode { example: "recipes-demo" } if you like).
+1. Read reel://series/formats (format "recipe-explainer") and the "Scene recipes" part of reel://series/guide; examples/series/recipes-demo.json demonstrates the general explainer recipes (start from it with save_series_episode { example: "recipes-demo" } if you like).
 2. plan_series_episode with an outline ("# Title · 2:00", what it covers) and from "recipes-demo". Reply to the script prompt with the script JSON.
 3. For each scene, reply with { "compose": { "set": { "type": "night", "tint": "..." }, "elements": [ { "type": "recipe", "recipe": "...", ...fields } ] } }: one recipe per scene, the parts appear on the lines in order, so write one line per part (a title line, then one line per step or item).
 4. preview_series_episode with a sceneId shows its frames in seconds; render_series_episode when it reads well.
