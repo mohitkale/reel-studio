@@ -1146,6 +1146,74 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "subscription": {
+                    "description": "Checked hypothetical monthly revenue from supplied plan counts and local prices.",
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                        "description": "Billing month, YYYY-MM."
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ],
+                        "description": "Currency with 100 minor units per major unit."
+                      },
+                      "plans": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 30,
+                              "description": "Unique plan name."
+                            },
+                            "accounts": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "Paying accounts for the full month."
+                            },
+                            "priceMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "Monthly price in minor currency units."
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "accounts",
+                            "priceMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Hypothetical full-month subscription groups."
+                      },
+                      "totalMinor": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50000000000,
+                        "description": "Expected monthly revenue in minor currency units."
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "currency",
+                      "plans",
+                      "totalMinor"
+                    ],
+                    "additionalProperties": false
+                  },
                   "caseFile": {
                     "description": "Evidence-aware clue sequence for the case-files pack.",
                     "type": "object",

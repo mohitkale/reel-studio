@@ -47,4 +47,12 @@ export const storyPacks = [
     ["comic-pencil", "comic-seat", "comic-meeting"],
     "dialogue",
   ),
+  pack(
+    "concept-notebook",
+    "Business and concept notebook",
+    "Explain a business model or an idea from local notes with a worked example.",
+    "Use reviewed excerpts for quotes, label commentary and supply full-month plan counts and prices for a hypothetical ledger.",
+    ["source excerpt", "worked example", "unit economics"],
+    ["notebook-subscriptions", "notebook-buffer", "notebook-reversal"],
+  ),
 ];

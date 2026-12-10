@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "title": "A month of studio memberships",
+  "format": "9:16",
+  "seed": "subscriptions",
+  "pack": {
+    "id": "concept-notebook",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["note"],
+      "sources": [
+        {
+          "id": "notebook",
+          "title": "Studio plan notes",
+          "author": "Studio workshop",
+          "excerpts": [
+            {
+              "id": "entry",
+              "text": "A full-month membership pays a fixed price for that month.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "note",
+          "text": "A full-month membership pays a fixed price for that month.",
+          "references": [
+            {
+              "sourceId": "notebook",
+              "excerptId": "entry"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "From the workshop notes",
+      "narration": "A full-month membership pays a fixed price for that month.",
+      "staging": {
+        "key": "quote",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["note"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quote-highlight",
+              "headline": "Original note",
+              "excerpt": "A full-month membership pays a fixed price for that month.",
+              "highlight": "fixed price",
+              "source": "Studio plan notes \u00b7 Studio workshop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Reading the note",
+      "narration": "A plan price alone cannot tell us monthly revenue.",
+      "staging": {
+        "key": "commentary",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Commentary",
+              "sub": "A plan price alone cannot tell us monthly revenue."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Try the idea",
+      "narration": "Use this hypothetical April ledger.",
+      "staging": {
+        "key": "worked",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "subscription": {
+          "month": "2025-04",
+          "currency": "USD",
+          "plans": [
+            {
+              "name": "Desk",
+              "accounts": 25,
+              "priceMinor": 800
+            },
+            {
+              "name": "Workshop",
+              "accounts": 12,
+              "priceMinor": 1250
+            }
+          ],
+          "totalMinor": 35000
+        }
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { subscriptionStory } from "./subscription";
 import { redactCaseSource, caseLesson } from "./case-files";
 import { documentaryLook, documentaryPacks } from "./documentary-packs";
 import { practiceVoice, practiceLesson } from "./practice";
@@ -300,9 +301,27 @@ export function compileSeries(input: unknown): CompiledSeries {
         staging?.trace,
         staging?.practice,
         staging?.caseFile,
+        staging?.subscription,
+        staging?.experiment,
       ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    const subscription = staging?.subscription
+      ? subscriptionStory(staging.subscription)
+      : undefined;
+    if (subscription) {
+      if (
+        pack.id !== "concept-notebook" ||
+        staging?.compose ||
+        staging?.additionalLines?.length ||
+        staging?.evidence?.kind !== "illustration"
+      )
+        fail(
+          at + "/staging/subscription",
+          "Use a hypothetical illustration in the concept notebook. The ledger supplies its lines and chart.",
+        );
+      lines.push(...subscription.lines);
+    }
     if (staging?.caseFile) {
       if (
         pack.id !== "case-files" ||
@@ -600,25 +619,27 @@ export function compileSeries(input: unknown): CompiledSeries {
       composeSchema,
       staging?.compose ?? {
         set: { type: look.set },
-        elements: staging?.experiment
-          ? [
-              {
-                type: "recipe",
-                recipe: "experiment",
-                title: scene.headline,
-                experiment: staging.experiment,
-              },
-            ]
-          : comic && performance
-            ? comicElements(
-                pack.comicStyle ?? "panels",
-                scene.headline,
-                staging!.evidence!.kind,
-                lines,
-                cast!,
-                performance.skit,
-              )
-            : elements(),
+        elements: subscription
+          ? [subscription.element]
+          : staging?.experiment
+            ? [
+                {
+                  type: "recipe",
+                  recipe: "experiment",
+                  title: scene.headline,
+                  experiment: staging.experiment,
+                },
+              ]
+            : comic && performance
+              ? comicElements(
+                  pack.comicStyle ?? "panels",
+                  scene.headline,
+                  staging!.evidence!.kind,
+                  lines,
+                  cast!,
+                  performance.skit,
+                )
+              : elements(),
       },
       at + "/staging/compose",
     );

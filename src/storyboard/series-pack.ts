@@ -1,3 +1,4 @@
+import { subscriptionSchema } from "@/series/subscription";
 import { caseSchema } from "@/series/case-files";
 import { experimentSchema } from "@/series/experiment";
 import { practiceSchema } from "@/series/practice";
@@ -45,6 +46,11 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  subscription: subscriptionSchema
+    .optional()
+    .describe(
+      "Checked hypothetical monthly revenue from supplied plan counts and local prices.",
+    ),
   caseFile: caseSchema
     .optional()
     .describe("Evidence-aware clue sequence for the case-files pack."),

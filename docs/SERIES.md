@@ -1047,6 +1047,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
 | everyday-comic      | 9:16, 1:1, 16:9 | Edit an example         |
+| concept-notebook    | 9:16, 1:1, 16:9 | Edit an example         |
 | case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2053,3 +2054,7 @@ illustration when a creator image is absent.
 ### Everyday comic stories
 
 Use `pack.id: "everyday-comic"` and set `pack.comicStyle` to `panels` or `character`. The speaker, narration, following turns and caption timings are shared. Panel scenes accept up to 200 characters per turn. Each pair appears in reading order on its spoken cues and the final reaction follows the last turn. Use `staging.evidence.kind` to distinguish opinion, dramatization and reviewed claims. Open **The pencil test**, **The last seat** or **The meeting about meetings** in the Series gallery.
+
+### Business and concept notebook
+
+Freeze the supplied notes in `pack.evidence.sources`. Cite the original excerpt for direct quotation and label the following interpretation as commentary. The gallery includes a monthly studio subscription ledger, an original summary about buffers and a worked decision about a reversible trial. Use `staging.subscription` for a hypothetical full billing month. Enter account counts and prices in minor units of USD, EUR or GBP. The compiler reconciles the total before it writes the narration or chart.
