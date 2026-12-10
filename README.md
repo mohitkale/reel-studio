@@ -65,6 +65,8 @@ The episode is a single JSON file you can reuse for the next cut.
 
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
 
+Build local Stickman and preschool stories with bundled cast or original SVG and PNG characters. Preview the [preschool packs and audience checks](docs/SERIES.md#preschool-stories-with-original-characters).
+
 Direct individual shots, compare camera alternatives, and replace artwork from the [local catalog or a community manifest](docs/SERIES.md#browse-and-contribute-local-artwork).
 
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),

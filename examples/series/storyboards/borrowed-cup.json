@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "title": "The borrowed cup",
+  "format": "9:16",
+  "seed": "acting-comedy",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "coffee-shop"
+    },
+    "cast": [
+      {
+        "id": "ana",
+        "name": "Ana",
+        "voiceId": "af_heart",
+        "appearance": {
+          "glasses": true,
+          "hair": "curl",
+          "clothing": "coat",
+          "fabric": "#1D9997",
+          "hairColor": "#694735",
+          "proportions": "compact"
+        }
+      },
+      {
+        "id": "bob",
+        "name": "Bob",
+        "voiceId": "am_michael",
+        "appearance": {
+          "glasses": false,
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#E18431",
+          "hairColor": "#2A3245",
+          "proportions": "tall"
+        }
+      }
+    ],
+    "continuity": {
+      "props": [
+        {
+          "item": "coffee",
+          "owner": "ana"
+        }
+      ],
+      "relationships": [
+        {
+          "a": "ana",
+          "b": "bob",
+          "role": "neighbours"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One borrowed cup",
+      "narration": "Hold my cup while I open the door.",
+      "staging": {
+        "key": "opening",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "I have it."
+          }
+        ],
+        "continuity": {
+          "pass": {
+            "item": "coffee",
+            "from": "ana",
+            "to": "bob",
+            "line": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The reverse shot",
+      "narration": "Still warm.",
+      "staging": {
+        "key": "ending",
+        "speaker": "bob",
+        "continuity": {
+          "reverse": true
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Earlier that morning",
+      "narration": "Before we left, this was my cup.",
+      "staging": {
+        "speaker": "ana",
+        "key": "flashback",
+        "continuity": {
+          "reset": true
+        }
+      }
+    }
+  ]
+}

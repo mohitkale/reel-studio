@@ -1,3 +1,6 @@
+import { rigSchema } from "./rig";
+import { characterBundleSchema } from "./character";
+import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
 /**
  * A series episode: everything the series engine needs to build and render
  * one episode of a series such as Glimpse. The JSON says what each scene is
@@ -40,6 +43,8 @@ export const STICK_STYLES = STICK_STYLE_NAMES;
 
 /** A character of the episode: who they are, how they look and how they sound. */
 export const castMemberSchema = z.object({
+  rig: rigSchema.optional(),
+  appearance: appearanceSchema.optional(),
   id: castId,
   /** The name on their name tag and in the planner's script ("Ana"). */
   name: z.string().min(1).max(24),
@@ -111,6 +116,16 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    continuity: continuitySnapshotSchema.optional(),
+    dialogueHolds: z
+      .array(
+        z.object({
+          line: z.number().int().min(0).max(39),
+          seconds: z.number().min(0).max(10),
+        }),
+      )
+      .max(40)
+      .optional(),
     mediaSlot: slotSchema
       .optional()
       .describe("Optional creator media with a pinned local fallback."),
@@ -339,6 +354,8 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    audience: z.literal("preschool").optional(),
+    characters: z.array(characterBundleSchema).max(6).optional(),
     artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })

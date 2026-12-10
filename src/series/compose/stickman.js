@@ -430,7 +430,19 @@
           style,
           col,
           pt: paint(style, col),
-          S: STYLES[style],
+          appearance: info.appearance,
+          puppet: info.puppet,
+          S: info.appearance?.proportions
+            ? {
+                ...STYLES[style],
+                head:
+                  STYLES[style].head *
+                  (info.appearance.proportions === "compact" ? 1.12 : 0.94),
+                torso:
+                  STYLES[style].torso *
+                  (info.appearance.proportions === "compact" ? 0.86 : 1.12),
+              }
+            : STYLES[style],
           name: info.name || c.id,
         };
       });
@@ -450,6 +462,14 @@
           style === "robot"
             ? `<rect x="${-r}" y="${-r * 0.9}" width="${2 * r}" height="${1.8 * r}" rx="${r * 0.3}" fill="${pt.head}" stroke="${pt.line}" stroke-width="5"/><path d="M0 ${-r * 0.9} V ${-r * 1.35}" stroke="${pt.limb}" stroke-width="5"/><circle data-ant cx="0" cy="${-r * 1.42}" r="7" fill="${c.col}"/>`
             : `<circle r="${r}" fill="${pt.head}" ${pt.line === "none" ? "" : `stroke="${pt.line}" stroke-width="${style === "chibi" ? 6 : style === "thick" ? 5 : S.sw}"`}/>${style === "chibi" ? `<ellipse data-blsh cx="${r * 0.5}" cy="${r * 0.32}" rx="${r * 0.16}" ry="${r * 0.09}" fill="${c.col}" opacity="0.45"/>` : ""}`;
+        const a = c.appearance;
+        const hair =
+          a?.hair && a.hair !== "none"
+            ? `<path data-hair transform="scale(${r})" fill="${a.hairColor || "#583c35"}" d="${a.hair === "curl" ? "M-.96 -.1 Q-1.45 -.77 -.78 -.86 Q-.65 -1.43 -.16 -1 Q.3 -1.48 .62 -.97 Q1.35 -1.02 .91 -.18 Q.56 -.64 .26 -.39 Q-.03 -.72 -.33 -.45 Q-.56 -.82 -.96 -.1Z" : "M-.98 -.03 Q-1.07 -1 .05 -1.07 Q.96 -1.15 .99 -.12 L.57 -.5 -.24 -.46 -.72 -.25Z"}"/>`
+            : "";
+        const glasses = a?.glasses
+          ? `<g data-glasses transform="scale(${r})" stroke="#29344c" stroke-width=".075" fill="none"><circle cx="-.34" cy="-.02" r=".27"/><circle cx=".34" cy="-.02" r=".27"/><path d="M-.07 -.05 Q0 -.13 .07 -.05"/></g>`
+          : "";
         const face = `<g data-face fill="none" stroke="${pt.face}" stroke-width="${Math.max(3, r * 0.09).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round">
             <path data-eye="0"/><path data-eye="1"/><path data-brow="0"/><path data-brow="1"/><path data-mouth/></g>`;
         const torso =
@@ -460,11 +480,14 @@
           style === "robot"
             ? `<g data-joints fill="${c.col}"><circle r="6"/><circle r="6"/><circle r="6"/><circle r="6"/></g>`
             : "";
-        return `<g data-char="${c.i}" opacity="0"><g data-flip><g data-rot>
+        const puppet = c.puppet
+          ? `<g data-puppet transform="translate(-138 -292) scale(2.2)">${c.puppet.layers.map((l) => `<image data-piece="${l.id}" width="128" height="128" href="data:image/png;base64,${l.png}"/>`).join("")}</g>`
+          : "";
+        return `<g data-char="${c.i}" opacity="0"><g data-flip><g data-rot>${puppet}${puppet ? '<g opacity="0">' : ""}
             <g data-seat opacity="0"><path d="M-46 0 V -70 M46 0 V -70 M-56 -70 H 56" stroke="#5c6680" stroke-width="8" stroke-linecap="round" fill="none"/></g>
-            <path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${torso}<path data-limb="legF" ${limb}/>${joints}
-            <g data-head>${head}${face}<g data-emote></g></g>
-            <path data-limb="armF" ${limb}/><g data-held></g></g></g></g>`;
+            <path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${torso}${a?.clothing ? `<path data-garment fill="none" stroke="${a.fabric || c.col}" stroke-width="${a.clothing === "coat" ? 50 : 37}" stroke-linecap="round"/>` : ""}<path data-limb="legF" ${limb}/>${joints}
+            <g data-head>${head}${hair}${face}${glasses}<g data-emote></g></g>
+            <path data-limb="armF" ${limb}/><g data-held></g>${puppet ? "</g>" : ""}</g></g></g>`;
       };
       const tags =
         e.tags === false
@@ -814,6 +837,11 @@
           rot: n.querySelector("[data-rot]"),
           seat: n.querySelector("[data-seat]"),
           torso: n.querySelector("[data-torso]"),
+          garment: n.querySelector("[data-garment]"),
+          pieces: Array.from(n.querySelectorAll("[data-piece]")),
+          rigCues: (e.rigActions || [])
+            .filter((q) => q.who === P0.ch.id)
+            .map((q) => ({ ...q, start: c.T({ line: q.line }, 0) })),
           head: n.querySelector("[data-head]"),
           face: n.querySelector("[data-face]"),
           eyes: Array.from(n.querySelectorAll("[data-eye]")),
@@ -1133,6 +1161,7 @@
               parts.joints[k].setAttribute("cy", f1(j[1]));
             });
           } else parts.torso.setAttribute("d", seg(hip, neck));
+          if (parts.garment) parts.garment.setAttribute("d", seg(hip, neck));
           const hc = [
             neck[0] + up[0] * (S.neck + r),
             neck[1] + up[1] * (S.neck + r),
@@ -1186,6 +1215,49 @@
             );
           });
           let mo;
+          if (P0.ch.puppet) {
+            const spec = P0.ch.puppet;
+            const explicit = parts.rigCues.findLast(
+              (q) => t >= q.start && t < q.start + q.seconds,
+            );
+            const action = explicit?.action || (talking ? "speak" : ev.name);
+            const age = explicit ? t - explicit.start : tr;
+            const active = Math.sin(age * 9);
+            const transforms = new Map();
+            for (const part of spec.parts) {
+              const [px, py] = part.pivot;
+              let transform = "";
+              if (
+                part.role === "arm" &&
+                (action === "wave" || action === "point")
+              )
+                transform = `rotate(${action === "point" ? -68 : -40 - 35 * active} ${px} ${py})`;
+              if (part.role === "leg" && action === "walk")
+                transform = `rotate(${18 * active} ${px} ${py})`;
+              const sy =
+                part.role === "eyes" && (action === "blink" || t % 3.2 < 0.11)
+                  ? action === "blink"
+                    ? 0.12 + 0.88 * Math.abs(Math.cos(age * 5))
+                    : 0.16
+                  : part.role === "mouth" && (action === "speak" || talking)
+                    ? 0.45 + 1.15 * Math.abs(active)
+                    : 1;
+              if (sy !== 1)
+                transform = `translate(${px} ${py}) scale(1 ${sy}) translate(${-px} ${-py})`;
+              transforms.set(part.layer, transform);
+            }
+            for (const piece of parts.pieces) {
+              const chain = [];
+              let parent = piece.dataset.piece;
+              for (let depth = 0; parent && depth < 12; depth++) {
+                chain.unshift(transforms.get(parent) || "");
+                parent = spec.parts.find((p) => p.layer === parent)?.parent;
+              }
+              if (action === "move")
+                chain.unshift(`translate(${6 * Math.sin(age * 3)} 0)`);
+              piece.setAttribute("transform", chain.join(" ").trim());
+            }
+          }
           if (talking) {
             const l = spk.line;
             const tq = Math.floor(t * 12) / 12;

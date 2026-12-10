@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "The quiet bell",
+  "format": "9:16",
+  "seed": "acting-comedy",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "coffee-shop"
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The quiet bell",
+      "narration": "Did you fix the silent bell?",
+      "staging": {
+        "key": "opening",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "I wrote it a louder label."
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The quiet bell",
+      "narration": "It says ring quietly.",
+      "staging": {
+        "key": "ending",
+        "speaker": "bob"
+      }
+    }
+  ]
+}

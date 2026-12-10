@@ -1,3 +1,12 @@
+import { learningSchema } from "@/series/learning-schema";
+import { rigSchema, rigCuesSchema } from "@/series/rig";
+import { characterBundleSchema } from "@/series/character";
+import {
+  appearanceSchema,
+  continuitySchema,
+  continuityEditSchema,
+} from "@/series/continuity";
+import { actingSchema } from "@/series/acting";
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
 import { artPackSchema } from "@/series/art-pack";
@@ -29,6 +38,20 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  activity: learningSchema
+    .optional()
+    .describe("Local count, shape or branching story activity."),
+  rigActions: rigCuesSchema
+    .optional()
+    .describe("Line-anchored local character actions."),
+  continuity: continuityEditSchema
+    .optional()
+    .describe("Pass a prop, reverse the shot or reset continuity."),
+  acting: actingSchema
+    .optional()
+    .describe(
+      "Direct speaking and listening performances with optional overrides.",
+    ),
   mediaSlot: slotSchema
     .optional()
     .describe("Optional creator media with a pinned local fallback."),
@@ -69,6 +92,41 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  childPacing: z
+    .strictObject({
+      readingHold: z
+        .number()
+        .min(0.3)
+        .max(10)
+        .optional()
+        .describe("Seconds to read after narration."),
+      answerHold: z
+        .number()
+        .min(0.3)
+        .max(10)
+        .optional()
+        .describe("Seconds to respond before the reveal."),
+    })
+    .optional()
+    .describe("Pacing for preschool activities."),
+  characters: z
+    .array(characterBundleSchema)
+    .max(6)
+    .optional()
+    .describe("Original normalized character layers, credits and checksums."),
+  motion: z
+    .enum(["full", "reduced"])
+    .optional()
+    .describe("Keep framing fixed and use restrained gestures."),
+  continuity: continuitySchema
+    .optional()
+    .describe("Initial prop owners and relationships of the cast."),
+  acting: z
+    .literal("directed")
+    .optional()
+    .describe(
+      "Automatically stage gestures, listening and reactions for dialogue.",
+    ),
   artwork: artPackSchema
     .optional()
     .describe("Portable local artwork and its contributor credit."),
@@ -84,6 +142,12 @@ export const seriesPackSchema = z.strictObject({
     .array(
       z.strictObject({
         id: castId,
+        rig: rigSchema
+          .optional()
+          .describe("Portable character selection and joint map."),
+        appearance: appearanceSchema
+          .optional()
+          .describe("Character wardrobe, hair and proportions."),
         name: z
           .string()
           .min(1)

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "title": "The toast timer",
+  "format": "9:16",
+  "seed": "sitcom-toast",
+  "pack": {
+    "id": "home-sitcom",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The toast timer",
+      "narration": "Does the toast pop when the bell rings?",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The toast timer",
+      "narration": "Only if the toaster can hear it.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The toast timer",
+      "narration": "I moved the bell beside the toaster.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "kit"
+      }
+    }
+  ]
+}

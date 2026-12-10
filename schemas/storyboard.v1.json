@@ -192,6 +192,214 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "childPacing": {
+              "description": "Pacing for preschool activities.",
+              "type": "object",
+              "properties": {
+                "readingHold": {
+                  "description": "Seconds to read after narration.",
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 10
+                },
+                "answerHold": {
+                  "description": "Seconds to respond before the reveal.",
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 10
+                }
+              },
+              "additionalProperties": false
+            },
+            "characters": {
+              "description": "Original normalized character layers, credits and checksums.",
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1,
+                    "description": "Portable character bundle version."
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^char-[a-f0-9]{24}$",
+                    "description": "Content-addressed character ID."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48,
+                    "description": "Character name."
+                  },
+                  "rights": {
+                    "type": "object",
+                    "properties": {
+                      "license": {
+                        "type": "string",
+                        "enum": [
+                          "MIT",
+                          "CC0-1.0",
+                          "CC-BY-4.0",
+                          "Creator-owned"
+                        ],
+                        "description": "Rights to the original artwork."
+                      },
+                      "attribution": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "description": "Artist credit."
+                      }
+                    },
+                    "required": [
+                      "license",
+                      "attribution"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Artist and rights."
+                  },
+                  "layers": {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                          "description": "Stable drawing layer name."
+                        },
+                        "png": {
+                          "type": "string",
+                          "minLength": 12,
+                          "maxLength": 96000,
+                          "pattern": "^[A-Za-z0-9+/]+=*$",
+                          "description": "Local normalized 128-pixel PNG in base64."
+                        },
+                        "hash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "SHA-256 of decoded image bytes."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "png",
+                        "hash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Ordered, flattened drawing layers."
+                  }
+                },
+                "required": [
+                  "version",
+                  "id",
+                  "name",
+                  "rights",
+                  "layers"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "motion": {
+              "description": "Keep framing fixed and use restrained gestures.",
+              "type": "string",
+              "enum": [
+                "full",
+                "reduced"
+              ]
+            },
+            "continuity": {
+              "description": "Initial prop owners and relationships of the cast.",
+              "type": "object",
+              "properties": {
+                "props": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string",
+                        "enum": [
+                          "laptop",
+                          "phone",
+                          "coffee",
+                          "padlock",
+                          "sign",
+                          "database",
+                          "cloud",
+                          "server",
+                          "money",
+                          "trophy",
+                          "bug",
+                          "rocket"
+                        ],
+                        "description": "Held prop kind."
+                      },
+                      "owner": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "Cast member carrying the prop."
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "owner"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One portable prop per actor."
+                },
+                "relationships": {
+                  "maxItems": 15,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "a": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "First character."
+                      },
+                      "b": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "Second character."
+                      },
+                      "role": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 45,
+                        "description": "Relationship, such as classmates."
+                      }
+                    },
+                    "required": [
+                      "a",
+                      "b",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Relationships between recurring actors."
+                }
+              },
+              "required": [
+                "props",
+                "relationships"
+              ],
+              "additionalProperties": false
+            },
+            "acting": {
+              "description": "Automatically stage gestures, listening and reactions for dialogue.",
+              "type": "string",
+              "const": "directed"
+            },
             "artwork": {
               "description": "Portable local artwork and its contributor credit.",
               "type": "object",
@@ -369,6 +577,126 @@
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9-]{0,23}$",
                     "description": "Short stable cast id, such as ana."
+                  },
+                  "rig": {
+                    "description": "Portable character selection and joint map.",
+                    "type": "object",
+                    "properties": {
+                      "character": {
+                        "type": "string",
+                        "pattern": "^char-[a-f0-9]{24}$",
+                        "description": "Content ID of the character."
+                      },
+                      "parts": {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "layer": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                              "description": "Layer ID in the character bundle."
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "body",
+                                "head",
+                                "arm",
+                                "leg",
+                                "eyes",
+                                "mouth",
+                                "decoration"
+                              ],
+                              "description": "Animated body part."
+                            },
+                            "parent": {
+                              "description": "Optional parent layer for inherited transforms.",
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                            },
+                            "pivot": {
+                              "type": "array",
+                              "items": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 128
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 128
+                                }
+                              ],
+                              "additionalItems": false,
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "description": "Joint x and y on the 128-pixel image."
+                            }
+                          },
+                          "required": [
+                            "layer",
+                            "role",
+                            "pivot"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Ordered part mapping. Flat art uses no joints."
+                      }
+                    },
+                    "required": [
+                      "character",
+                      "parts"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "appearance": {
+                    "description": "Character wardrobe, hair and proportions.",
+                    "type": "object",
+                    "properties": {
+                      "hair": {
+                        "description": "Original hairstyle.",
+                        "type": "string",
+                        "enum": [
+                          "crop",
+                          "curl",
+                          "none"
+                        ]
+                      },
+                      "clothing": {
+                        "description": "Torso garment.",
+                        "type": "string",
+                        "enum": [
+                          "shirt",
+                          "coat"
+                        ]
+                      },
+                      "glasses": {
+                        "description": "Wear glasses.",
+                        "type": "boolean"
+                      },
+                      "fabric": {
+                        "description": "Six-digit garment color.",
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$"
+                      },
+                      "hairColor": {
+                        "description": "Six-digit hair color.",
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$"
+                      },
+                      "proportions": {
+                        "description": "Head and torso proportions.",
+                        "type": "string",
+                        "enum": [
+                          "compact",
+                          "tall"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "name": {
                     "type": "string",
@@ -566,6 +894,329 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "activity": {
+                    "description": "Local count, shape or branching story activity.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "count",
+                            "description": "Count and find."
+                          },
+                          "object": {
+                            "type": "object",
+                            "properties": {
+                              "shape": {
+                                "type": "string",
+                                "enum": [
+                                  "star",
+                                  "circle",
+                                  "square",
+                                  "triangle",
+                                  "leaf"
+                                ],
+                                "description": "Object shape."
+                              },
+                              "color": {
+                                "type": "string",
+                                "enum": [
+                                  "red",
+                                  "blue",
+                                  "green",
+                                  "gold",
+                                  "purple"
+                                ],
+                                "description": "Object color."
+                              }
+                            },
+                            "required": [
+                              "shape",
+                              "color"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Repeated object."
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Number of objects displayed and spoken at reveal."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "object",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "shapes",
+                            "description": "Shapes and colors."
+                          },
+                          "objects": {
+                            "minItems": 2,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "shape": {
+                                  "type": "string",
+                                  "enum": [
+                                    "star",
+                                    "circle",
+                                    "square",
+                                    "triangle",
+                                    "leaf"
+                                  ],
+                                  "description": "Object shape."
+                                },
+                                "color": {
+                                  "type": "string",
+                                  "enum": [
+                                    "red",
+                                    "blue",
+                                    "green",
+                                    "gold",
+                                    "purple"
+                                  ],
+                                  "description": "Object color."
+                                }
+                              },
+                              "required": [
+                                "shape",
+                                "color"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Shapes to inspect."
+                          },
+                          "answer": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4,
+                            "description": "Index of the answer."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "objects",
+                          "answer"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "choice",
+                            "description": "Gentle story choice."
+                          },
+                          "choices": {
+                            "minItems": 2,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 55,
+                                  "description": "Choice to read aloud."
+                                },
+                                "ending": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160,
+                                  "description": "Original ending."
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "ending"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Possible paths."
+                          },
+                          "selected": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2,
+                            "description": "Choice saved in the local storyboard."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "choices",
+                          "selected"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "rigActions": {
+                    "description": "Line-anchored local character actions.",
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "who": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                          "description": "Cast member performing the action."
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "hold",
+                            "move",
+                            "wave",
+                            "walk",
+                            "blink",
+                            "speak",
+                            "point"
+                          ],
+                          "description": "Named rig action."
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 39,
+                          "description": "Zero-based line cue."
+                        },
+                        "seconds": {
+                          "type": "number",
+                          "minimum": 0.15,
+                          "maximum": 10,
+                          "description": "Action duration in seconds."
+                        }
+                      },
+                      "required": [
+                        "who",
+                        "action",
+                        "line",
+                        "seconds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "continuity": {
+                    "description": "Pass a prop, reverse the shot or reset continuity.",
+                    "type": "object",
+                    "properties": {
+                      "reset": {
+                        "description": "Restore initial cast state before this scene.",
+                        "type": "boolean"
+                      },
+                      "reverse": {
+                        "description": "Reverse the placement of the performers.",
+                        "type": "boolean"
+                      },
+                      "pass": {
+                        "description": "Transfer a prop on a spoken cue.",
+                        "type": "object",
+                        "properties": {
+                          "item": {
+                            "type": "string",
+                            "enum": [
+                              "laptop",
+                              "phone",
+                              "coffee",
+                              "padlock",
+                              "sign",
+                              "database",
+                              "cloud",
+                              "server",
+                              "money",
+                              "trophy",
+                              "bug",
+                              "rocket"
+                            ],
+                            "description": "Previously held prop."
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Current owner."
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Recipient."
+                          },
+                          "line": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 12,
+                            "description": "Zero-based spoken line for the handoff."
+                          }
+                        },
+                        "required": [
+                          "item",
+                          "from",
+                          "to",
+                          "line"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "acting": {
+                    "description": "Direct speaking and listening performances with optional overrides.",
+                    "type": "object",
+                    "properties": {
+                      "beat": {
+                        "description": "Comic or dramatic purpose of this scene.",
+                        "type": "string",
+                        "enum": [
+                          "anticipation",
+                          "pause",
+                          "payoff"
+                        ]
+                      },
+                      "pose": {
+                        "description": "Override the active speaker's gesture.",
+                        "type": "string",
+                        "enum": [
+                          "stand",
+                          "point",
+                          "wave",
+                          "shrug",
+                          "think",
+                          "facepalm",
+                          "type",
+                          "walk",
+                          "run",
+                          "jump",
+                          "celebrate",
+                          "fall",
+                          "sit",
+                          "hold",
+                          "cross",
+                          "panic"
+                        ]
+                      },
+                      "hold": {
+                        "description": "Seconds of silence after the first line.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 8
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "mediaSlot": {
                     "description": "Optional creator media with a pinned local fallback.",

@@ -22,6 +22,10 @@ export function anchorLine(at: unknown): number | null {
  */
 export function scenePauses(scene: SeriesScene): Map<number, number> {
   const out = new Map<number, number>();
+  for (const { line, seconds } of scene.dialogueHolds ?? []) {
+    if (line < scene.lines.length)
+      out.set(line, Math.max(out.get(line) ?? 0, seconds));
+  }
   for (const el of scene.compose?.elements ?? []) {
     if (el.type !== "skit") continue;
     for (const label of el.labels ?? []) {

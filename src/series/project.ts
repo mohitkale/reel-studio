@@ -1,3 +1,4 @@
+import { displayCast } from "./rig-runtime";
 /**
  * Write a renderable HyperFrames project for a series episode: index.html with
  * the series root timeline, the vendored kit, the timeline, and one scene
@@ -41,6 +42,7 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  * load it. An episode loads a pack file only when it uses one of them.
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
+  "learning.js": { elements: ["learning"] },
   "chat.js": { elements: ["messenger"] },
   "story.js": { elements: ["post"], sets: ["satisfying"] },
   "quiz.js": { elements: ["quiz"] },
@@ -249,10 +251,7 @@ export function episodeConfig(episode: SeriesEpisode["episode"]) {
 function castScript(episode: SeriesEpisode): string {
   if (!episode.cast?.length) return "";
   const cast = Object.fromEntries(
-    episode.cast.map((c) => [
-      c.id,
-      { name: c.name, style: c.style, ...(c.color ? { color: c.color } : {}) },
-    ]),
+    episode.cast.map((c) => [c.id, displayCast(c, episode)]),
   );
   return `window.CAST = ${JSON.stringify(cast)};\n`;
 }

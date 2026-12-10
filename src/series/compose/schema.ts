@@ -1,3 +1,5 @@
+import { learningSchema } from "../learning-schema";
+import { rigCuesSchema } from "../rig";
 /**
  * Compose scenes: a scene written as data. A backdrop, an optional camera, and
  * elements placed in 1920 x 1080 pixels that appear and leave on a spoken line
@@ -3923,6 +3925,7 @@ export const elementSchema = z.discriminatedUnion("type", [
      * world layer by default, so it stays on the set's floor when the camera moves.
      */
     type: z.literal("skit"),
+    rigActions: rigCuesSchema.optional(),
     /** The floor line the feet stand on (y, default 820, which the stickman sets share). */
     floor: z.number().min(300).max(1060).optional(),
     /** Draws every character bigger or smaller (default 1, about 340 px tall). */
@@ -4141,6 +4144,14 @@ export const elementSchema = z.discriminatedUnion("type", [
       )
       .max(8)
       .optional(),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("learning"),
+    activity: learningSchema,
+    answer: z.string().max(200),
+    revealAt: anchorSchema,
+    w: z.number().min(200).max(1920),
   }),
   recipeSchema,
 ]);

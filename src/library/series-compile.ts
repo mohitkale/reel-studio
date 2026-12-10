@@ -1,3 +1,5 @@
+import { reviewChildEpisode } from "@/series/child-review";
+import { inspectCharacter } from "./series-character";
 import { z } from "zod";
 import { compileSeries, SeriesCompileError } from "@/series/compile";
 import type { CompileRequest } from "@/series/compile-request";
@@ -24,6 +26,15 @@ function problem(path: string, message: string): never {
 }
 export async function runSeriesCompile(input: CompileRequest) {
   const compiled = compileSeries(input.storyboard);
+  if (compiled.episode.characters) {
+    const seen = new Set<string>();
+    for (const character of compiled.episode.characters) {
+      if (seen.has(character.id))
+        problem("/pack/characters", "Duplicate character bundle.");
+      seen.add(character.id);
+      await inspectCharacter(character);
+    }
+  }
   const previous = input.id ? await getSeriesEpisode(input.id) : undefined;
   const old = previous ? episodeSchema.parse(previous.json) : undefined;
   const metadata = z
@@ -104,6 +115,10 @@ export async function runSeriesCompile(input: CompileRequest) {
       : [{ scene: s.slug, before, after }];
   });
   const report = {
+    childReview:
+      episode.audience === "preschool"
+        ? reviewChildEpisode(episode)
+        : undefined,
     slotChanges,
     mediaSlots: slots,
     ...compiled,

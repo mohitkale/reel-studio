@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "title": "A note on the door",
+  "format": "16:9",
+  "seed": "sitcom-note",
+  "pack": {
+    "id": "home-sitcom",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A note on the door",
+      "narration": "Did you see the note about the missing pen?",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A note on the door",
+      "narration": "Yes. What did you write it with?",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A note on the door",
+      "narration": "The missing pen.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "kit"
+      }
+    }
+  ]
+}

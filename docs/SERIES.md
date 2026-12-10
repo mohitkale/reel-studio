@@ -1023,26 +1023,32 @@ fields and optional features. An explicit incompatible frame returns a conflict.
 
 Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
 
-| Format           | Frames          | Forms built from fields |
-| ---------------- | --------------- | ----------------------- |
-| explainer        | 16:9            | Outline planner         |
-| recipe-explainer | 16:9, 9:16, 1:1 | Outline planner         |
-| teaser           | 16:9            | Outline planner         |
-| stickman-skit    | 16:9, 9:16, 1:1 | Outline planner         |
-| chat-story       | 9:16, 16:9, 1:1 | chat                    |
-| story-narration  | 9:16, 16:9, 1:1 | Outline planner         |
-| quiz             | 9:16, 16:9, 1:1 | quiz                    |
-| top-n            | 9:16, 16:9, 1:1 | countdown, fact         |
-| data-race        | 16:9, 9:16, 1:1 | Outline planner         |
-| iceberg          | 16:9, 9:16, 1:1 | Outline planner         |
-| whiteboard       | 16:9, 9:16, 1:1 | Outline planner         |
-| documentary      | 16:9, 9:16, 1:1 | Outline planner         |
-| calm             | 9:16, 16:9, 1:1 | Outline planner         |
-| versus           | 16:9, 9:16, 1:1 | Outline planner         |
-| before-after     | 9:16, 16:9, 1:1 | Outline planner         |
-| myth-fact        | 9:16, 16:9, 1:1 | Outline planner         |
-| pov              | 9:16, 16:9, 1:1 | Outline planner         |
-| building-blocks  | 16:9            | Edit an example         |
+| Format             | Frames          | Forms built from fields |
+| ------------------ | --------------- | ----------------------- |
+| explainer          | 16:9            | Outline planner         |
+| recipe-explainer   | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser             | 16:9            | Outline planner         |
+| stickman-skit      | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story         | 9:16, 16:9, 1:1 | chat                    |
+| story-narration    | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz               | 9:16, 16:9, 1:1 | quiz                    |
+| top-n              | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race          | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg            | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard         | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary        | 16:9, 9:16, 1:1 | Outline planner         |
+| calm               | 9:16, 16:9, 1:1 | Outline planner         |
+| versus             | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after       | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact          | 9:16, 16:9, 1:1 | Outline planner         |
+| pov                | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks    | 16:9            | Edit an example         |
+| home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
+| shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
+| classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
+| count-and-find     | 9:16, 1:1, 16:9 | Edit an example         |
+| shapes-and-colours | 9:16, 1:1, 16:9 | Edit an example         |
+| animal-friendship  | 9:16, 1:1, 16:9 | Edit an example         |
 
 ### Chat story
 
@@ -1806,3 +1812,106 @@ usual episode ID and file or asset ID, plus a `bind` object with the scene key,
 slot ID and current revision. It returns the saved revision and resolved credits.
 
 Compare the [slot output frames](assets/series-local-artwork.jpg) for bundled, creator and community artwork in landscape, square and portrait.
+
+### Direct dialogue automatically
+
+Use `pack.acting: "directed"` in a Stickman storyboard. Each speaker gets a
+gesture on their line, other characters look and listen, and the last line
+cues a reaction. The speaker's local voice drives the mouth and caption.
+Try the [quiet bell](../examples/series/storyboards/acting-comedy.json),
+[classroom](../examples/series/storyboards/acting-classroom.json) or
+[solo](../examples/series/storyboards/acting-solo.json) story. Edit these
+in the Storyboard tab or send them unchanged to `create_series_episode`.
+Choose an anticipation, pause or payoff beat in `staging.acting`; its
+optional `pose` and `hold` override the speaking gesture and the silence
+after the first line. `staging.direction.shot` sets camera framing independently.
+
+### Carry a cast and their props between shots
+
+The [borrowed cup storyboard](../examples/series/storyboards/borrowed-cup.json)
+defines two original wardrobes and two neighbours. `pack.continuity` declares
+initial prop owners and relationships. A scene can pass one item on a line,
+reverse its staging or reset to the opening state for a flashback. Inspect
+`scene.continuity.before` and `.after` in the expanded JSON. Each saved episode
+keeps its own cast. Use `series_cast` to save or load reusable appearances.
+
+**Home sitcom**, **Silent shop gag** and **Classroom ensemble** each include
+three editable stories. Discover them in the format gallery or with
+`list_series_formats`. Choose a starter in **Compact storyboard JSON** to
+replace the dialogue, cast or setting. Use `pack.motion: "reduced"` for fixed
+framing and quiet gestures. The shop pack plays its visual joke with intertitles
+and a held prop. Set `voice.enabled` to true to hear the written narration.
+The [toast timer](../examples/series/storyboards/sitcom-toast.json),
+[ringing pocket](../examples/series/storyboards/gag-phone.json) and
+[folded corner](../examples/series/storyboards/ensemble-fold.json) show the
+three styles. All use bundled artwork. The [acting contact sheet](assets/series-acting-continuity.jpg)
+shows the original cast and borrowed cup after the handoff.
+
+### Import original characters
+
+Open **Original characters** on the Storyboard tab. Load an original SVG or
+PNG, set the artist and license in the source JSON, and inspect its preview.
+**Add character to storyboard** embeds the normalized bundle. The bundle
+contains 128 × 128 PNG layers with SHA-256 checksums and a stable content ID.
+A flat drawing or PNG supports cutout movement. Named layers identify limbs,
+eyes and mouth for rigging. The importer reports missing parts.
+
+The [layered Moss drawing](../examples/series/characters/moss.svg),
+[flat badge](../examples/series/characters/flat-badge.json) and
+[built-in character](../examples/series/characters/builtin.json) are original
+examples. SVG accepts a viewBox, groups, solid fills or strokes, and bounded
+paths and geometric primitives. Layer names come from top-level group IDs.
+
+```sh
+node --import tsx scripts/series-character.ts examples/series/characters/moss.json
+```
+
+Send that source JSON as `character: {action: "import", source}` to
+`create_series_episode`. To verify a portable bundle on another installation,
+send `character: {action: "inspect", bundle}`. Both operations return a preview
+and rights metadata. A creator decides whether to save the result.
+
+Under **Map joints and stage an action**, assign each layer a role, parent and
+pivot. Choose a cast member, scene and action, then preview and apply the
+compilation. The editor's Preview tab plays the saved action. A flat character
+can hold or move as a cutout. A mapped mouth, eye, arm or leg enables the
+corresponding actions. Unsupported explicit cues identify the missing mapping.
+
+The [garden rig storyboard](../examples/series/storyboards/garden-rig.json)
+maps two original figures and stages six actions. Rebuild its portable layers
+with `node --import tsx scripts/build-series-rig-fixture.ts`. Inspect the
+[reopened frames](assets/series-original-rigs.jpg) in three aspect ratios.
+
+### Preschool stories with original characters
+
+Choose **Count and find**, **Shapes and colours** or **Animal friendship**.
+Each includes three stories and the local Moss and Pip character bundles.
+The [counting](../examples/series/storyboards/count-stars.json),
+[shape](../examples/series/storyboards/shape-garden.json) and
+[friendship](../examples/series/storyboards/friends-bridge.json) starters
+contain the written question and a structured activity. The activity determines
+the objects and spoken answer. To choose a different ending, edit
+`activity.selected`. The characters pause for a response before revealing it.
+Use `staging.acting.hold` to set the response time. Use a mapped local rig in
+`pack.cast` to replace either animal. Aspect and reduced-motion settings apply
+to both characters. All choices are stored in the creator's JSON.
+
+### Review preschool pacing and accessibility
+
+Preschool packs default to gentle camera movement and use high-contrast activity
+cards. Set `pack.childPacing.readingHold` for the time following narration and
+`answerHold` for the response interval. Preview compilation in Studio for a
+scene-by-scene checklist. Use `review_series_episode` with the saved episode
+ID and `childReview: true` for the same checklist.
+
+```sh
+node --import tsx scripts/series-child-review.ts examples/series/storyboards/count-stars.json
+node --import tsx scripts/series-child-review.ts examples/series/review/preschool-needs-edits.json
+```
+
+Reviewers check the intended age, comprehension, character rights, spoken
+prompts, caption legibility and pacing themselves. The automated checks flag
+patterns in the supplied timeline and text. They do not certify compliance.
+The activities run locally without child profiles, viewer input collection or
+telemetry. The [rendered frames](assets/series-preschool.jpg) show both
+bundled animals and the optional [Finch drawing](../examples/series/characters/finch.svg).

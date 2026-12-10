@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "Where did the shadow go?",
+  "format": "16:9",
+  "seed": "ensemble-shadow",
+  "pack": {
+    "id": "classroom-ensemble",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      },
+      {
+        "id": "jo",
+        "name": "Jo",
+        "voiceId": "af_bella",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "shirt",
+          "fabric": "#986A98"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Where did the shadow go?",
+      "narration": "The shadow reached our mark.",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Where did the shadow go?",
+      "narration": "I moved the lamp one step back.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia",
+        "additionalLines": [
+          {
+            "speaker": "jo",
+            "text": "Let me try."
+          },
+          {
+            "speaker": "kit",
+            "text": "I will watch."
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Where did the shadow go?",
+      "narration": "The shadow moved without taking a step.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "jo"
+      }
+    }
+  ]
+}

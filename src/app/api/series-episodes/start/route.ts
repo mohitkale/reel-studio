@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { importCharacter, inspectCharacter } from "@/library/series-character";
 import { validateArtPack } from "@/library/series-art-pack";
 import { editDirection } from "@/library/series-direction";
 import {
@@ -47,6 +48,21 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "character" in raw) {
+      authorizeRead(req);
+      const input = parseClientInput(
+        z.discriminatedUnion("action", [
+          z.strictObject({ action: z.literal("import"), source: z.unknown() }),
+          z.strictObject({ action: z.literal("inspect"), bundle: z.unknown() }),
+        ]),
+        raw.character,
+      );
+      return NextResponse.json(
+        input.action === "import"
+          ? await importCharacter(input.source)
+          : await inspectCharacter(input.bundle),
+      );
+    }
     if (raw && typeof raw === "object" && "validateArtPack" in raw) {
       authorizeRead(req);
       return NextResponse.json(validateArtPack(raw.validateArtPack));

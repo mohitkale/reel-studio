@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "title": "The spare minute",
+  "format": "1:1",
+  "seed": "sitcom-clock",
+  "pack": {
+    "id": "home-sitcom",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The spare minute",
+      "narration": "Why is that clock one minute slow?",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The spare minute",
+      "narration": "We keep one minute for emergencies.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The spare minute",
+      "narration": "We just spent it explaining.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "kit"
+      }
+    }
+  ]
+}

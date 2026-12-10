@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g id="leg"><path d="M55 92 L52 113 M70 92 L74 113" fill="none" stroke="#945C27" stroke-width="5"/></g>
+  <g id="body"><ellipse cx="62" cy="74" rx="27" ry="31" fill="#5782AD"/></g>
+  <g id="head"><circle cx="62" cy="45" r="23" fill="#91B5C8"/><polygon points="79,43 99,49 79,53" fill="#DE9C46"/></g>
+  <g id="eyes"><circle cx="69" cy="40" r="3" fill="#20313C"/></g>
+  <g id="mouth"><path d="M78 49 L91 49" fill="none" stroke="#795637" stroke-width="2"/></g>
+  <g id="arm"><ellipse cx="50" cy="73" rx="12" ry="18" fill="#355B85"/></g>
+</svg>

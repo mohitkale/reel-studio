@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "title": "Lantern night",
+  "format": "9:16",
+  "seed": "count-stars",
+  "pack": {
+    "id": "count-and-find",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Lantern night",
+      "narration": "Come see the stars above the garden.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Lantern night",
+      "narration": "How many stars can you count?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "count",
+          "object": {
+            "shape": "star",
+            "color": "gold"
+          },
+          "count": 3
+        }
+      }
+    }
+  ]
+}

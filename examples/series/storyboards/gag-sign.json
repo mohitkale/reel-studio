@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "title": "The open sign",
+  "format": "16:9",
+  "seed": "gag-sign",
+  "pack": {
+    "id": "shop-gag",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      }
+    ],
+    "continuity": {
+      "props": [
+        {
+          "item": "sign",
+          "owner": "kit"
+        }
+      ],
+      "relationships": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Kit plants a sign by the door.",
+      "narration": "Kit plants a sign by the door.",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit",
+        "acting": {
+          "beat": "anticipation",
+          "pose": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Nia turns it around.",
+      "narration": "Nia turns it around.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia",
+        "acting": {
+          "beat": "pause",
+          "pose": "think"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Open on both sides!",
+      "narration": "Open on both sides!",
+      "staging": {
+        "key": "payoff",
+        "speaker": "kit",
+        "acting": {
+          "beat": "payoff",
+          "pose": "celebrate"
+        }
+      }
+    }
+  ]
+}

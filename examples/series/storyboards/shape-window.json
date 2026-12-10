@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "A bright window",
+  "format": "1:1",
+  "seed": "shape-window",
+  "pack": {
+    "id": "shapes-and-colours",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A bright window",
+      "narration": "Pip puts two paper shapes in the window.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A bright window",
+      "narration": "Which shape has four equal sides?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "shapes",
+          "objects": [
+            {
+              "shape": "square",
+              "color": "gold"
+            },
+            {
+              "shape": "circle",
+              "color": "blue"
+            }
+          ],
+          "answer": 0
+        }
+      }
+    }
+  ]
+}

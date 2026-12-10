@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { authorize } from "@/server/auth";
+import { reviewChildEpisode } from "@/series/child-review";
+import { episodeSchema } from "@/series/schema";
+import { getSeriesEpisode } from "@/library/series-episodes";
+import { authorize, authorizeRead, authorizeRequest } from "@/server/auth";
 import {
   errorResponse,
   parseClientInput,
@@ -23,8 +26,28 @@ type Context = { params: Promise<{ id: string }> };
  */
 export async function POST(req: Request, context: Context) {
   try {
-    authorize(req);
+    authorizeRequest(req);
     const { id } = await context.params;
+    const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "childReview" in raw) {
+      authorizeRead(req);
+      const options = parseClientInput(
+        z.strictObject({
+          childReview: z.literal(true),
+          episode: z.unknown().optional(),
+        }),
+        raw,
+      );
+      return NextResponse.json(
+        reviewChildEpisode(
+          parseClientInput(
+            episodeSchema,
+            options.episode ?? (await getSeriesEpisode(id)).json,
+          ),
+        ),
+      );
+    }
+    authorize(req);
     const body = parseClientInput(
       z.object({
         episode: z.unknown().optional(),
@@ -36,7 +59,7 @@ export async function POST(req: Request, context: Context) {
         apply: z.boolean().optional(),
         frames: z.number().int().min(0).max(4).optional(),
       }),
-      await readRequestJson(req),
+      raw,
     );
     return NextResponse.json({
       review: await reviewSavedSeriesEpisode(id, body),

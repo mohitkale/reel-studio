@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "title": "The pebble basket",
+  "format": "16:9",
+  "seed": "count-circles",
+  "pack": {
+    "id": "count-and-find",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The pebble basket",
+      "narration": "We sorted the round pebbles into a basket.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The pebble basket",
+      "narration": "Can you find all the circles?",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "count",
+          "object": {
+            "shape": "circle",
+            "color": "purple"
+          },
+          "count": 2
+        }
+      }
+    }
+  ]
+}

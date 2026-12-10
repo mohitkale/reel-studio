@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "Festival flags",
+  "format": "16:9",
+  "seed": "shape-flag",
+  "pack": {
+    "id": "shapes-and-colours",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Festival flags",
+      "narration": "Flags are hanging by the gate.",
+      "staging": {
+        "speaker": "moss",
+        "key": "opening"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Festival flags",
+      "narration": "Find the shape with five points.",
+      "staging": {
+        "speaker": "pip",
+        "key": "activity",
+        "activity": {
+          "kind": "shapes",
+          "objects": [
+            {
+              "shape": "triangle",
+              "color": "red"
+            },
+            {
+              "shape": "square",
+              "color": "green"
+            },
+            {
+              "shape": "star",
+              "color": "purple"
+            }
+          ],
+          "answer": 2
+        }
+      }
+    }
+  ]
+}

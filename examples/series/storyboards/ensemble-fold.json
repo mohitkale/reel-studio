@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "A corner meets a corner",
+  "format": "9:16",
+  "seed": "ensemble-fold",
+  "pack": {
+    "id": "classroom-ensemble",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      },
+      {
+        "id": "jo",
+        "name": "Jo",
+        "voiceId": "af_bella",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "shirt",
+          "fabric": "#986A98"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A corner meets a corner",
+      "narration": "Can a square wear a triangle hat?",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A corner meets a corner",
+      "narration": "Fold this corner to the opposite one.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia",
+        "additionalLines": [
+          {
+            "speaker": "jo",
+            "text": "Let me try."
+          },
+          {
+            "speaker": "kit",
+            "text": "I will watch."
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A corner meets a corner",
+      "narration": "One fold made two triangles.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "jo"
+      }
+    }
+  ]
+}
