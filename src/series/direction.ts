@@ -127,9 +127,17 @@ export function planBeat(
     (hashSeed(String(seed) + "|" + slug) + (input.variant ?? 0)) %
     options.length;
   const ranked = [...options.slice(offset), ...options.slice(0, offset)];
+  const selectable = [
+    ...new Set([...choices[input.beat], ...framing.options]),
+  ].filter((s) => s !== previous?.shot);
   const shot = input.hold
     ? previous!.shot
-    : (input.shot ?? ranked.find((s) => s !== previous?.shot)!);
+    : input.variant !== undefined
+      ? selectable[
+          (hashSeed(String(seed) + "|" + slug) + input.variant) %
+            selectable.length
+        ]!
+      : (input.shot ?? ranked.find((s) => s !== previous?.shot)!);
   const first = compose.elements[0];
   return {
     focus: input.focus ?? (input.hold ? previous?.focus : undefined),
@@ -146,11 +154,14 @@ export function planBeat(
         (input.hold ? "cut" : input.beat === "closing" ? "fade" : "cut")),
     recipe:
       first?.type === "recipe" ? first.recipe : (first?.type ?? "backdrop"),
-    reason: input.hold
-      ? "Hold the preceding framing."
-      : input.shot
-        ? "Explicit scene framing."
-        : input.beat + " beat, seeded " + shot + " framing.",
+    reason:
+      input.variant !== undefined
+        ? input.beat + " variation " + input.variant + ": " + shot + " framing."
+        : input.hold
+          ? "Hold the preceding framing."
+          : input.shot
+            ? "Explicit scene framing."
+            : input.beat + " beat, seeded " + shot + " framing.",
   };
 }
 export function timedShot(

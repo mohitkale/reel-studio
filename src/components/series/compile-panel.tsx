@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DirectionPanel } from "./direction-panel";
 import { useRouter } from "next/navigation";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -78,6 +79,21 @@ export function CompilePanel({
       setBusy(false);
     }
   }
+  const sceneKeys = React.useMemo(() => {
+    if (
+      !id ||
+      !source ||
+      typeof source !== "object" ||
+      !("scenes" in source) ||
+      !Array.isArray(source.scenes)
+    )
+      return [];
+    return source.scenes.map((scene, i) =>
+      typeof scene?.staging?.key === "string"
+        ? String(scene.staging.key)
+        : "s" + String(i + 1).padStart(2, "0"),
+    );
+  }, [id, source]);
   return (
     <div className="grid gap-2">
       {!id && !input.trim() && (
@@ -121,6 +137,21 @@ export function CompilePanel({
           {id ? "Apply compilation" : "Save episode"}
         </Button>
       </div>
+      {id &&
+        onSaved &&
+        sceneKeys.length > 0 &&
+        input === JSON.stringify(source, null, 2) && (
+          <DirectionPanel
+            id={id}
+            scenes={sceneKeys}
+            onSaved={(json) => {
+              const result = json as { authoring: { source: unknown } };
+              setInput(JSON.stringify(result.authoring.source, null, 2));
+              setReport(undefined);
+              onSaved(json);
+            }}
+          />
+        )}
       {error && <p role="alert">{error}</p>}
       {report && (
         <div role="status">

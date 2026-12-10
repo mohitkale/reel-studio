@@ -239,8 +239,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (staging?.direction) {
       const pointer = at + "/staging/direction";
       try {
-        direction = planBeat(
-          staging.direction,
+        const baseline = planBeat(
+          { ...staging.direction, variant: undefined },
           seed,
           slug,
           previousShot,
@@ -248,6 +248,19 @@ export function compileSeries(input: unknown): CompiledSeries {
           compose,
           pointer,
         );
+        direction =
+          staging.direction.variant === undefined
+            ? baseline
+            : planBeat(
+                staging.direction,
+                seed,
+                slug,
+                previousShot,
+                lines,
+                compose,
+                pointer,
+              );
+        previousShot = baseline;
       } catch (error) {
         const [path, message] = (error as Error).message.split(": ");
         fail(path ?? pointer, message ?? "Invalid shot.");
@@ -259,7 +272,7 @@ export function compileSeries(input: unknown): CompiledSeries {
           : [{ zoom: 1 }, { ...frame, at: direction.at, dur: 0.45 }];
       compose.transition = direction.transition;
     }
-    previousShot = direction;
+    if (!direction) previousShot = undefined;
     return {
       id,
       slug,

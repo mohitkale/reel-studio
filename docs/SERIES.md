@@ -1730,3 +1730,12 @@ For a directed shot, `focus: [x, y]` locks the camera to a point on the
 [lantern framing example](../examples/series/storyboards/lantern-framing.json)
 puts one, two and three speakers on screen with a prop. The director fits
 the cast inside the selected frame and reports a conflicting locked focus.
+
+In a saved storyboard's **Storyboard** tab, select a scene and **Compare three
+shots**. Each local draft frame includes the framing decision. Apply a shot
+or undo the last direction change. The source records the scene variation
+alongside the pack version and seed. The MCP equivalent is
+`create_series_episode` with `id` and
+`direction: { "scene": "setup", "action": "compare" }`. For `apply`, send
+the selected `variant` and the returned top-level `revision`. For `undo`,
+send the revision from the apply. Neither action queues a production job.

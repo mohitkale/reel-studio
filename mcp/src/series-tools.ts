@@ -10,7 +10,10 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { compileRequestSchema } from "@/series/compile-request";
+import {
+  compileRequestSchema,
+  directionActionSchema,
+} from "@/series/compile-request";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
@@ -322,9 +325,10 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile id at revision with lockedScenes. Alternatively supply form + fields for a finished cut, or topic for an outline plan. Optional render or platform queues a ready cut.",
+        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        direction: directionActionSchema.shape.direction.optional(),
         topic: z.string().min(1).max(4000).optional(),
         format: z.string().min(1).max(40).optional(),
         form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
@@ -338,6 +342,32 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.direction) {
+        const r = await apiPost<{
+          choices?: Array<{ jpeg: string; variant: number; shot: unknown }>;
+          revision: string;
+        }>("/api/series-episodes/start", input);
+        if (!r.choices) return json(r);
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: JSON.stringify({
+                revision: r.revision,
+                choices: r.choices.map((c) => ({
+                  variant: c.variant,
+                  shot: c.shot,
+                })),
+              }),
+            },
+            ...r.choices.map((c) => ({
+              type: "image" as const,
+              mimeType: "image/jpeg",
+              data: c.jpeg,
+            })),
+          ],
+        };
+      }
       if (input.storyboard)
         return json(await apiPost("/api/series-episodes/start", input));
       const r = await apiPost<{
