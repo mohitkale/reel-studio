@@ -942,6 +942,8 @@ Consent expires in five minutes and covers one revision and at most 200 distinct
 requests. For larger scripts prepare one line at a time. A changed script,
 account or expired consent needs fresh review. A vendor error can still incur
 a charge. Reel Studio makes no automatic paid retry or voice substitution.
+If preparation is interrupted, run preflight again. Completed lines stay cached.
+Review any missing line and its possible charge before approving it again.
 
 **Replay and privacy.** One spoken line produces one cloud request. Audio and
 word times are saved together under `.data/series-speech` by default. Protect

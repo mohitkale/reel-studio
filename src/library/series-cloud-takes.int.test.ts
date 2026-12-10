@@ -8,6 +8,7 @@ import {
   mkdir,
 } from "node:fs/promises";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import { episodeSchema } from "@/series/schema";
@@ -190,6 +191,39 @@ it("coalesces concurrent approvals, changes just one take, and detects a damaged
   const files = (await readdir(dir)).filter((x) => x.endsWith(".json"));
   for (const f of files) await writeFile(path.join(dir, f), "{}");
   expect((await check(ep, "one")).requests).toBe(2);
+});
+it("recovers a line after the preparing process exits and requires fresh consent", async () => {
+  const ep = await example("hindi-cartesia");
+  const scope = "scenes.0.lines.0";
+  const first = await check(ep, "cli", scope);
+  const child = spawnSync(
+    process.execPath,
+    [
+      "--require",
+      "tsx/cjs",
+      "-e",
+      `
+    global.fetch = () => { throw Error("unexpected network") };
+    const {prepareSeriesSpeech} = require("./src/library/series-cloud-takes.ts");
+    const [ep,permit,line] = JSON.parse(process.argv[1]);
+    prepareSeriesSpeech(ep, permit, "cli", async () => process.exit(17), undefined, line)
+      .catch(() => {process.exitCode = 1});
+  `,
+      JSON.stringify([ep, first.permit, scope]),
+    ],
+    { timeout: 15000, encoding: "utf8" },
+  );
+  expect(child.status, child.stderr).toBe(17);
+  await expect(
+    prepare(ep, first.permit, "cli", reserve, undefined, scope),
+  ).rejects.toThrow("consent");
+  expect(transport).not.toHaveBeenCalled();
+  const fresh = await check(ep, "cli", scope);
+  expect(
+    (await prepare(ep, fresh.permit, "cli", reserve, undefined, scope))
+      .prepared,
+  ).toBe(1);
+  expect(transport).toHaveBeenCalledTimes(1);
 });
 it("stops queued lines and scrubs provider failures without retrying", async () => {
   const ep = await example("hindi-elevenlabs"),

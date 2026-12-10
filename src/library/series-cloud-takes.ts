@@ -1,5 +1,6 @@
 // Only prepareSeriesSpeech can reach a provider. Workers and previews use readSeriesTake.
 import { createHash, randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import {
@@ -158,6 +159,17 @@ export async function seriesSpeechPreflight(
     permit,
   };
 }
+function tryTakeLock(file: string) {
+  const db = new DatabaseSync(file, { timeout: 0 });
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    return db;
+  } catch (e) {
+    db.close();
+    if (e instanceof Error && "errcode" in e && e.errcode === 5) return;
+    throw e;
+  }
+}
 export async function prepareSeriesSpeech(
   ep: SeriesEpisode,
   permit: z.infer<typeof permitSchema>,
@@ -218,22 +230,20 @@ export async function prepareSeriesSpeech(
   for (const r of missing) {
     signal?.throwIfAborted();
     if (await read(r.key)) continue;
-    const lock = path.join(dir(), r.key + ".lock");
-    try {
-      await fs.mkdir(lock);
-    } catch (e) {
-      if (!(e instanceof Error && "code" in e && e.code === "EEXIST")) throw e;
-      // Another client owns the request. Wait only for its published result.
-      // Never initiate a retry after its vendor connection fails.
+    // The OS releases SQLite locks even if the preparing process is killed.
+    // Never unlink an active lock database or retry a failed owner's request.
+    const lockPath = path.join(dir(), r.key + ".sqlite");
+    const lock = tryTakeLock(lockPath);
+    if (!lock) {
       const until = Math.min(grant.expires, Date.now() + 120_000);
-      while (
-        Date.now() < until &&
-        (await fs.stat(lock).then(
-          () => true,
-          () => false,
-        ))
-      ) {
+      while (Date.now() < until) {
         await delay(100, undefined, { signal });
+        if (await read(r.key)) break;
+        const probe = tryTakeLock(lockPath);
+        if (probe) {
+          probe.close();
+          break;
+        }
       }
       if (await read(r.key)) continue;
       throw new ProviderError(
@@ -298,7 +308,7 @@ export async function prepareSeriesSpeech(
         );
       }
     } finally {
-      await fs.rmdir(lock);
+      lock.close();
     }
   }
   return { prepared, reused: all.length - prepared };
