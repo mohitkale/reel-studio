@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "The folded square",
+  "format": "9:16",
+  "seed": "acting-classroom",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "classroom"
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The folded square",
+      "narration": "What happens if we fold this square?",
+      "staging": {
+        "key": "opening",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "The corners meet."
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The folded square",
+      "narration": "Now open it. We made two triangles.",
+      "staging": {
+        "key": "ending",
+        "speaker": "ana"
+      }
+    }
+  ]
+}

@@ -111,6 +111,15 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    dialogueHolds: z
+      .array(
+        z.object({
+          line: z.number().int().min(0).max(39),
+          seconds: z.number().min(0).max(8),
+        }),
+      )
+      .max(40)
+      .optional(),
     mediaSlot: slotSchema
       .optional()
       .describe("Optional creator media with a pinned local fallback."),

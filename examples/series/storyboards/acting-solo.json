@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "title": "A pocket of seeds",
+  "format": "9:16",
+  "seed": "acting-solo",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "home"
+    },
+    "cast": [
+      {
+        "id": "ana",
+        "name": "Ana",
+        "voiceId": "af_heart"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A pocket of seeds",
+      "narration": "I put one seed in my pocket.",
+      "staging": {
+        "key": "opening",
+        "speaker": "ana"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A pocket of seeds",
+      "narration": "A week later I found a whole garden in my notebook.",
+      "staging": {
+        "key": "ending",
+        "speaker": "ana"
+      }
+    }
+  ]
+}

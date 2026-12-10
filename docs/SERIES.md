@@ -1806,3 +1806,16 @@ usual episode ID and file or asset ID, plus a `bind` object with the scene key,
 slot ID and current revision. It returns the saved revision and resolved credits.
 
 Compare the [slot output frames](assets/series-local-artwork.jpg) for bundled, creator and community artwork in landscape, square and portrait.
+
+### Direct dialogue automatically
+
+Use `pack.acting: "directed"` in a Stickman storyboard. Each speaker gets a
+gesture on their line, other characters look and listen, and the last line
+cues a reaction. The speaker's local voice drives the mouth and caption.
+Try the [quiet bell](../examples/series/storyboards/acting-comedy.json),
+[classroom](../examples/series/storyboards/acting-classroom.json) or
+[solo](../examples/series/storyboards/acting-solo.json) story. Edit these
+in the Storyboard tab or send them unchanged to `create_series_episode`.
+Choose an anticipation, pause or payoff beat in `staging.acting`; its
+optional `pose` and `hold` override the speaking gesture and the silence
+after the first line. `staging.direction.shot` sets camera framing independently.

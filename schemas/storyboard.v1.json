@@ -192,6 +192,11 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "acting": {
+              "description": "Automatically stage gestures, listening and reactions for dialogue.",
+              "type": "string",
+              "const": "directed"
+            },
             "artwork": {
               "description": "Portable local artwork and its contributor credit.",
               "type": "object",
@@ -566,6 +571,50 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "acting": {
+                    "description": "Direct speaking and listening performances with optional overrides.",
+                    "type": "object",
+                    "properties": {
+                      "beat": {
+                        "description": "Comic or dramatic purpose of this scene.",
+                        "type": "string",
+                        "enum": [
+                          "anticipation",
+                          "pause",
+                          "payoff"
+                        ]
+                      },
+                      "pose": {
+                        "description": "Override the active speaker's gesture.",
+                        "type": "string",
+                        "enum": [
+                          "stand",
+                          "point",
+                          "wave",
+                          "shrug",
+                          "think",
+                          "facepalm",
+                          "type",
+                          "walk",
+                          "run",
+                          "jump",
+                          "celebrate",
+                          "fall",
+                          "sit",
+                          "hold",
+                          "cross",
+                          "panic"
+                        ]
+                      },
+                      "hold": {
+                        "description": "Seconds of silence after the first line.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 8
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "mediaSlot": {
                     "description": "Optional creator media with a pinned local fallback.",

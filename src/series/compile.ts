@@ -6,6 +6,7 @@ import {
 import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
 import { framedScene } from "./formats";
+import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
 import { episodeSchema, type SeriesEpisode } from "./schema";
@@ -201,46 +202,63 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/compose",
         "Manual composition conflicts with scene set or accent.",
       );
+    const directed = pack.acting || staging?.acting;
+    if (directed && !dialogue)
+      fail(at + "/staging/acting", "Choose a dialogue pack for acting.");
+    const performance =
+      directed && !staging?.compose
+        ? directDialogue(
+            lines,
+            staging?.acting ?? {},
+            cast!.map((c) => c.id),
+            i === board.scenes.length - 1,
+          )
+        : undefined;
     const elements = () =>
-      dialogue
-        ? [
-            {
-              type: "skit",
-              cast: cast!.map((c, j) => ({
-                id: c.id,
-                at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
-              })),
-            },
-            {
-              type: "title",
-              text: scene.headline,
-              x: 960,
-              y: 120,
-              w: 1500,
-              anchor: "center",
-              size: 72,
-              color: look.accent,
-            },
-          ]
-        : [
-            {
-              type: "recipe",
-              ...factualScene(scene, at),
-              accent: look.accent,
-              layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
-            },
-          ];
+      performance
+        ? [performance.skit]
+        : dialogue
+          ? [
+              {
+                type: "skit",
+                cast: cast!.map((c, j) => ({
+                  id: c.id,
+                  at: Math.round(320 + (1280 * (j + 0.5)) / cast!.length),
+                })),
+              },
+              {
+                type: "title",
+                text: scene.headline,
+                x: 960,
+                y: 120,
+                w: 1500,
+                anchor: "center",
+                size: 72,
+                color: look.accent,
+              },
+            ]
+          : [
+              {
+                type: "recipe",
+                ...factualScene(scene, at),
+                accent: look.accent,
+                layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
+              },
+            ];
     const compose = validated(
       composeSchema,
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
     let direction;
-    if (staging?.direction) {
+    const camera =
+      staging?.direction ??
+      (performance ? { beat: performance.cameraBeat } : undefined);
+    if (camera) {
       const pointer = at + "/staging/direction";
       try {
         const baseline = planBeat(
-          { ...staging.direction, variant: undefined },
+          { ...camera, variant: undefined },
           seed,
           slug,
           previousShot,
@@ -249,10 +267,10 @@ export function compileSeries(input: unknown): CompiledSeries {
           pointer,
         );
         direction =
-          staging.direction.variant === undefined
+          camera.variant === undefined
             ? baseline
             : planBeat(
-                staging.direction,
+                camera,
                 seed,
                 slug,
                 previousShot,
@@ -278,6 +296,9 @@ export function compileSeries(input: unknown): CompiledSeries {
       slug,
       direction,
       mediaSlot: staging?.mediaSlot,
+      dialogueHolds: performance?.hold
+        ? [{ line: 0, seconds: performance.hold }]
+        : undefined,
       format: "compose",
       lines,
       compose,

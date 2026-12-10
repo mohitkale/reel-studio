@@ -1,3 +1,4 @@
+import { actingSchema } from "@/series/acting";
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
 import { artPackSchema } from "@/series/art-pack";
@@ -29,6 +30,11 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  acting: actingSchema
+    .optional()
+    .describe(
+      "Direct speaking and listening performances with optional overrides.",
+    ),
   mediaSlot: slotSchema
     .optional()
     .describe("Optional creator media with a pinned local fallback."),
@@ -69,6 +75,12 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  acting: z
+    .literal("directed")
+    .optional()
+    .describe(
+      "Automatically stage gestures, listening and reactions for dialogue.",
+    ),
   artwork: artPackSchema
     .optional()
     .describe("Portable local artwork and its contributor credit."),
