@@ -1,3 +1,4 @@
+import { runExperiment } from "../src/series/experiment";
 // Capture each authored beat in three aspects and verify seek/replay at the same time.
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -129,59 +130,97 @@ async function main() {
             assert.equal(await active(), indices[i]);
           }
         }
-        const at = Math.min(
-          timing.dur - 0.12,
-          Math.max(timing.dur * 0.65, 1.7),
+        const experiment = scene.compose?.elements.find(
+          (e) => "experiment" in e,
         );
-        await seek(at);
-        const before = await page.screenshot();
-        const labels = await page.$$eval("[data-editorial] footer", (nodes) =>
-          nodes.map((n) => {
-            const r = n.getBoundingClientRect();
-            return {
-              top: r.top,
-              bottom: r.bottom,
-              left: r.left,
-              right: r.right,
-              clipped: n.scrollWidth > n.clientWidth + 2,
-            };
-          }),
-        );
-        for (const box of labels)
-          assert.ok(
-            !box.clipped &&
-              box.bottom <= f.safe.b / 2 + 2 &&
-              box.left >= 0 &&
-              box.right <= f.w / 2 + 1,
-            JSON.stringify({ aspect, scene: scene.id, box }),
+        const clock = experiment
+          ? await page.$eval("[data-model-time]", (el) => ({
+              start: Number((el as HTMLElement).dataset.start),
+              end: Number((el as HTMLElement).dataset.end),
+            }))
+          : { start: 0, end: timing.dur };
+        const first = clock.start;
+        const atTick = (tick: number, ticks: number) =>
+          first + ((clock.end - first) * (tick + 0.5)) / ticks;
+        const targets =
+          experiment && "experiment" in experiment
+            ? [
+                Math.max(0, experiment.experiment.change.tick - 1),
+                experiment.experiment.change.tick,
+                experiment.experiment.ticks - 2,
+              ].map((t) => atTick(t, experiment.experiment.ticks))
+            : [Math.min(timing.dur - 0.12, Math.max(timing.dur * 0.65, 1.7))];
+        for (const at of targets) {
+          await seek(at);
+          if (experiment && "experiment" in experiment) {
+            const model = runExperiment(experiment.experiment);
+            const frame = await page.$eval("[data-experiment]", (n) => ({
+              tick: Number(
+                n.querySelector<HTMLElement>("[data-model-time]")!.dataset.tick,
+              ),
+              values: [...n.querySelectorAll("b")].map((v) =>
+                Number(v.textContent),
+              ),
+            }));
+            assert.deepEqual(frame.values, model.series[frame.tick]!.values);
+            assert.equal(
+              frame.tick,
+              Math.floor(
+                ((at - first) / (clock.end - first)) * model.series.length,
+              ),
+            );
+          }
+          const before = await page.screenshot();
+          const labels = await page.$$eval(
+            "[data-editorial] footer, [data-experiment] footer",
+            (nodes) =>
+              nodes.map((n) => {
+                const r = n.getBoundingClientRect();
+                return {
+                  top: r.top,
+                  bottom: r.bottom,
+                  left: r.left,
+                  right: r.right,
+                  clipped: n.scrollWidth > n.clientWidth + 2,
+                };
+              }),
           );
-        await seek(timing.dur - 0.02);
-        await seek(0);
-        await seek(at);
-        const final = await page.screenshot(),
-          a = await sharp(before).raw().toBuffer(),
-          b = await sharp(final).raw().toBuffer();
-        let diff = 0;
-        for (let n = 0; n < a.length; n++)
-          if (Math.abs(a[n]! - b[n]!) > 24) diff++;
-        if (diff / a.length >= 0.005) {
-          await writeFile(path.join(proj, scene.id + "-first.png"), before);
-          await writeFile(path.join(proj, scene.id + "-replay.png"), final);
-          console.error("Compare frames in " + proj);
+          for (const box of labels)
+            assert.ok(
+              !box.clipped &&
+                box.bottom <= f.safe.b / 2 + 2 &&
+                box.left >= 0 &&
+                box.right <= f.w / 2 + 1,
+              JSON.stringify({ aspect, scene: scene.id, box }),
+            );
+          await seek(timing.dur - 0.02);
+          await seek(0);
+          await seek(at);
+          const final = await page.screenshot(),
+            a = await sharp(before).raw().toBuffer(),
+            b = await sharp(final).raw().toBuffer();
+          let diff = 0;
+          for (let n = 0; n < a.length; n++)
+            if (Math.abs(a[n]! - b[n]!) > 24) diff++;
+          if (diff / a.length >= 0.005) {
+            await writeFile(path.join(proj, scene.id + "-first.png"), before);
+            await writeFile(path.join(proj, scene.id + "-replay.png"), final);
+            console.error("Compare frames in " + proj);
+          }
+          assert.ok(
+            diff / a.length < 0.005,
+            `Unstable seek: ${scene.id} ${aspect} ${diff / a.length}`,
+          );
+          tiles.push({
+            input: await sharp(final)
+              .resize(360, 270, { fit: "contain", background: "#15202b" })
+              .png()
+              .toBuffer(),
+            left: col * 364,
+            top: row * 274,
+          });
+          row++;
         }
-        assert.ok(
-          diff / a.length < 0.005,
-          `Unstable seek: ${scene.id} ${aspect} ${diff / a.length}`,
-        );
-        tiles.push({
-          input: await sharp(final)
-            .resize(360, 270, { fit: "contain", background: "#15202b" })
-            .png()
-            .toBuffer(),
-          left: col * 364,
-          top: row * 274,
-        });
-        row++;
       }
       height = Math.max(height, row * 274);
     }

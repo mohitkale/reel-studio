@@ -2011,3 +2011,10 @@ depend on the seed and inputs. At each tick the intervention applies first,
 followed by arrivals and service. The model limits each experiment to 120 ticks
 and 64 agents, with at most eight experiments per episode. The event and metric
 hashes support reproducibility comparisons. They are 32-bit FNV-1a fingerprints.
+
+The other experiment storyboards are `traffic-slowdown`, `rumour-ring` and
+`probability-draws`. The road allows one car per cell and moves from the
+previous tick's occupancy. The fictional rumour travels to immediate neighbours
+of each new sharer. The probability model draws independent trials with
+replacement. Edit `change` to set the single intervention. The numeric table
+under **Experiment results** shows the same values as every frame.

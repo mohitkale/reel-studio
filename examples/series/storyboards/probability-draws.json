@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "Change the draw probability",
+  "format": "9:16",
+  "seed": "probability-draws",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Change the draw probability",
+      "narration": "Compare successes before and after the chance changes.",
+      "staging": {
+        "key": "probability-draws",
+        "experiment": {
+          "version": 1,
+          "seed": 25,
+          "ticks": 20,
+          "population": 44,
+          "unit": "tick",
+          "kind": "probability",
+          "batch": 2,
+          "chance": 25,
+          "change": {
+            "tick": 8,
+            "chance": 75
+          }
+        }
+      }
+    }
+  ]
+}

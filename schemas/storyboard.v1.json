@@ -1140,89 +1140,341 @@
                   },
                   "experiment": {
                     "description": "A bounded local experiment that drives its chart and metrics.",
-                    "type": "object",
-                    "properties": {
-                      "version": {
-                        "type": "number",
-                        "const": 1,
-                        "description": "Fixed-step experiment version."
-                      },
-                      "seed": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 4294967295,
-                        "description": "Unsigned 32-bit random seed."
-                      },
-                      "ticks": {
-                        "type": "integer",
-                        "minimum": 2,
-                        "maximum": 120,
-                        "description": "Number of observed fixed steps."
-                      },
-                      "population": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 64,
-                        "description": "Finite number of agents or trials."
-                      },
-                      "unit": {
-                        "type": "string",
-                        "const": "tick",
-                        "description": "Unit of the independent model clock."
-                      },
-                      "kind": {
-                        "type": "string",
-                        "const": "checkout",
-                        "description": "Finite single queue."
-                      },
-                      "arrivalChance": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 100,
-                        "description": "Percent chance of the next arrival in each intake slot."
-                      },
-                      "counters": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 8,
-                        "description": "Starting checkout counters."
-                      },
-                      "change": {
+                    "oneOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "tick": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 119,
-                            "description": "Tick at which the intervention takes effect."
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "checkout",
+                            "description": "Finite single queue."
+                          },
+                          "arrivalChance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Percent arrival chance per intake slot."
                           },
                           "counters": {
                             "type": "integer",
                             "minimum": 1,
                             "maximum": 8,
-                            "description": "Counters after the intervention."
+                            "description": "Starting checkout counters."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "counters": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8,
+                                "description": "New counter count."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "counters"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Scheduled capacity change."
                           }
                         },
                         "required": [
-                          "tick",
-                          "counters"
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "arrivalChance",
+                          "counters",
+                          "change"
                         ],
-                        "additionalProperties": false,
-                        "description": "Scheduled capacity change."
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "traffic",
+                            "description": "One-way cellular road."
+                          },
+                          "cells": {
+                            "type": "integer",
+                            "minimum": 3,
+                            "maximum": 30,
+                            "description": "Number of one-car road cells."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Initial percent chance to advance into a free cell."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New movement chance."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "cells",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "rumour",
+                            "description": "Fictional news spread on a ring."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Percent chance of informing a neighbour."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New neighbour transmission chance."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "probability",
+                            "description": "Bounded independent Bernoulli trials."
+                          },
+                          "batch": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Trials drawn per tick."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Initial success percentage."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New success percentage."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "batch",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
                       }
-                    },
-                    "required": [
-                      "version",
-                      "seed",
-                      "ticks",
-                      "population",
-                      "unit",
-                      "kind",
-                      "arrivalChance",
-                      "counters",
-                      "change"
-                    ],
-                    "additionalProperties": false
+                    ]
                   },
                   "practice": {
                     "description": "Local recall practice with supplied words and translations.",

@@ -57,3 +57,47 @@ it("cancels a running experiment without returning a partial result or changing 
   await expect(job).rejects.toThrow();
   expect(await runExperimentAsync(input)).toEqual(runExperiment(input));
 });
+
+it("reconciles all four experiments with their events, preserves population and repeats fixed seeds", async () => {
+  for (const [file, changeKind] of [
+    ["checkout-experiment", "set counters"],
+    ["traffic-slowdown", "set chance"],
+    ["rumour-ring", "set chance"],
+    ["probability-draws", "set chance"],
+  ]) {
+    const { readFileSync } = await import("node:fs");
+    const raw = JSON.parse(
+      readFileSync("examples/series/storyboards/" + file + ".json", "utf8"),
+    ).scenes[0].staging.experiment;
+    const r = runExperiment(raw);
+    expect(r.eventHash).toEqual(runExperiment(raw).eventHash);
+    expect(r.eventHash).not.toEqual(
+      runExperiment({ ...raw, seed: raw.seed + 30 }).eventHash,
+    );
+    expect(
+      r.events.filter((e) => e.kind === changeKind).map((e) => e.tick),
+    ).toEqual([raw.change.tick]);
+    for (const row of r.series) {
+      const sum = (kind: string) =>
+        r.events
+          .filter((e) => e.tick <= row.tick && e.kind === kind)
+          .reduce((a, v) => a + v.count, 0);
+      const n = raw.population;
+      const v =
+        raw.kind === "traffic"
+          ? [n - sum("enter"), sum("enter") - sum("exit"), sum("exit")]
+          : raw.kind === "rumour"
+            ? [
+                n - 1 - sum("inform"),
+                1 + sum("inform") - sum("finish sharing"),
+                sum("finish sharing"),
+              ]
+            : raw.kind === "probability"
+              ? [n - sum("success") - sum("miss"), sum("success"), sum("miss")]
+              : [n - sum("arrive"), sum("arrive") - sum("serve"), sum("serve")];
+      expect(row.values).toEqual(v);
+      expect(row.values.reduce((a, b) => a + b)).toBe(n);
+      expect(row.values.every((v) => v >= 0 && v <= n)).toBe(true);
+    }
+  }
+});
