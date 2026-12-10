@@ -13,6 +13,7 @@ import {
   resolveSeriesCast,
   SeriesCastMissing,
 } from "@/library/series-cast";
+import { SERIES_ASPECTS } from "@/series/aspect";
 import { castMemberSchema } from "@/series/schema";
 
 export const runtime = "nodejs";
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
     const body = parseClientInput(
       z.object({
         outline: z.string().min(1).max(20_000),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
         from: z.string().max(80).optional(),
         name: z.string().max(120).optional(),
         /** Characters for a stickman episode (they replace the base episode's cast). */

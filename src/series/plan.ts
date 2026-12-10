@@ -222,6 +222,17 @@ export function roughCutCompose(
   });
 }
 
+/** Only these presentation settings survive a change of scene IDs. */
+function seriesPresentation({
+  aspect,
+  rotate,
+  captions,
+  lipSync,
+  letterbox,
+}: SeriesEpisode["episode"]) {
+  return structuredClone({ aspect, rotate, captions, lipSync, letterbox });
+}
+
 /**
  * The episode a script makes: the series furniture from the base episode, the
  * thumbnail card, the sting, every scene as a plain title card, and the end card.
@@ -340,12 +351,7 @@ export function episodeFromScript(input: {
       markTo,
       noCaps: [endId],
       hud,
-      ...(base.episode.letterbox ? { letterbox: true } : {}),
-      // a format pack's frame, look and captions carry over from its example
-      ...(base.episode.aspect ? { aspect: base.episode.aspect } : {}),
-      ...(base.episode.rotate ? { rotate: base.episode.rotate } : {}),
-      ...(base.episode.captions ? { captions: base.episode.captions } : {}),
-      ...(base.episode.lipSync ? { lipSync: base.episode.lipSync } : {}),
+      ...seriesPresentation(base.episode),
     },
     ...(base.cast?.length ? { cast: base.cast } : {}),
     ...(base.language ? { language: base.language } : {}),
@@ -437,10 +443,7 @@ function skitEpisodeFromScript(input: {
       ...(script.scenes.length ? { markFrom: "s01", markTo: endId } : {}),
       noCaps: [endId],
       hud,
-      ...(base.episode.aspect ? { aspect: base.episode.aspect } : {}),
-      ...(base.episode.rotate ? { rotate: base.episode.rotate } : {}),
-      ...(base.episode.captions ? { captions: base.episode.captions } : {}),
-      ...(base.episode.lipSync ? { lipSync: base.episode.lipSync } : {}),
+      ...seriesPresentation(base.episode),
     },
     ...(base.language ? { language: base.language } : {}),
     voice: base.voice,

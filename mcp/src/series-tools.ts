@@ -676,9 +676,10 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Start with outline and optional from, cast or castFrom. Apply script to the returned id. Request a scene prompt with sceneId and submit its JSON with reply. review adds frame and layout checks. An id alone reports progress.",
+        "Start with outline and optional from, aspect, cast or castFrom. Apply script to the returned id. Request a scene prompt with sceneId and submit its JSON with reply. review adds frame and layout checks. An id alone reports progress.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
+        aspect: z.enum(SERIES_ASPECTS).optional(),
         from: z.string().min(1).max(80).optional(),
         name: z.string().min(1).max(120).optional(),
         cast: z.array(castMemberSchema).min(1).max(6).optional(),
@@ -696,6 +697,7 @@ export function registerSeriesTools(server: McpServer): void {
     guard(
       async ({
         outline,
+        aspect,
         from,
         name,
         cast,
@@ -714,6 +716,7 @@ export function registerSeriesTools(server: McpServer): void {
             prompt: string;
           }>("/api/series-episodes/plan", {
             outline,
+            aspect,
             from,
             name,
             cast,

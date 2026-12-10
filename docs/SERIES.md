@@ -1636,3 +1636,14 @@ a diff as above; nothing is saved without `apply` (the Plan tab's **Save these
 changes**).
 
 [Sampled fixture frames](assets/series/voice-provider-fixtures.jpg) show both Hindi narrator configurations and the same two-speaker Hinglish scene in landscape, square and portrait. The samples use synthetic audio to test timing.
+
+### Continue a Stickman episode
+
+Use the saved episode id or a bundled example as `from` in `plan_series_episode`.
+The new episode inherits the cast, voices, frame, captions and lip sync. Pass
+`aspect` when starting the plan to change its frame. The source episode keeps
+its settings. The new script supplies its own scene ids and counters.
+
+The [second cup fixture](../examples/series/continuations/second-cup.json)
+contains both steps. Send its `outline`, `from` and `aspect` first, then send
+its `script` with the returned `id`. Reopen the JSON with `get_series_episode`.

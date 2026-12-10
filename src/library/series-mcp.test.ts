@@ -320,9 +320,10 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
   ];
   const r = await tools()
     .get("plan_series_episode")!
-    .run({ outline: "# Why hash passwords? · 2:00", cast });
+    .run({ outline: "# Why hash passwords? · 2:00", cast, aspect: "1:1" });
   expect(mocks.post).toHaveBeenLastCalledWith("/api/series-episodes/plan", {
     outline: "# Why hash passwords? · 2:00",
+    aspect: "1:1",
     from: undefined,
     name: undefined,
     cast,
