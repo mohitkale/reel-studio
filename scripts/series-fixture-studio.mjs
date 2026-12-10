@@ -27,6 +27,7 @@ for (const [name, scopes] of Object.entries({
     "production:submit",
     "production:cancel",
     "production:automatic",
+    "artifacts:read",
   ],
   READ: ["studio:read"],
   SUBMIT: ["studio:read", "production:submit", "production:cancel"],

@@ -1110,12 +1110,12 @@ export async function executeSeriesEpisodeJob(
     throw new Error(
       `The episode is not valid: ${check.issues.map((i) => i.message).join("; ")}`,
     );
-  const episode = withStudioCover(
-    input.platform
-      ? withPlatformCaptions(check.episode, input.platform)
-      : check.episode,
-    meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null,
-  );
+  const authoredEpisode = input.platform
+    ? withPlatformCaptions(check.episode, input.platform)
+    : check.episode;
+  const cover =
+    meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null;
+  const episode = withStudioCover(authoredEpisode, cover);
   const writer = createProgressWriter<
     SeriesRenderProgress & {
       stageStartedAt: number;
@@ -1200,10 +1200,10 @@ export async function executeSeriesEpisodeJob(
       .object({ authoring: z.object({ source: z.unknown() }).optional() })
       .parse(input.episode);
     const normalized = {
-      ...episode,
+      ...authoredEpisode,
       episode: {
-        ...episode.episode,
-        aspect: input.aspect ?? episode.episode.aspect ?? "16:9",
+        ...authoredEpisode.episode,
+        aspect: input.aspect ?? authoredEpisode.episode.aspect ?? "16:9",
       },
     };
     // Persist real speech timing before disposing of the render project.
@@ -1215,7 +1215,7 @@ export async function executeSeriesEpisodeJob(
         timeline: done.timeline,
         quality: input.quality,
         platform: input.platform ?? null,
-        cover: Boolean(meta.cover),
+        cover: Boolean(cover),
         credits: existsSync(slotCredits)
           ? JSON.parse(await fs.readFile(slotCredits, "utf8"))
           : [],

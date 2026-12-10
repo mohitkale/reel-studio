@@ -146,6 +146,15 @@ try {
   });
   assert.equal(result.state, "succeeded", JSON.stringify(result));
   assert.ok(result.video);
+  const reviewed = await sdk.client.callTool({
+    name: "render_series_episode",
+    arguments: { jobId: job.jobId },
+  });
+  assert.ok(
+    reviewed.content.some(
+      (item) => item.type === "image" && item.mimeType === "image/jpeg",
+    ),
+  );
   console.log(
     JSON.stringify({
       packs: formats.length,

@@ -97,3 +97,34 @@ clip, use a plain-text `transcript` path in place of `storyboard`.
   denominator includes pauses, and each row identifies which text it used.
 - **Typography** reports the minimum, 10th percentile, median, 90th percentile,
   and maximum for the recognized word boxes in the sampled frames.
+
+## Offline Series benchmark
+
+Use a clean source checkout and complete local setup, including the Kokoro weights and voice files, before disconnecting. Supply a second checkout of M12 (`3259e6e`) with its dependencies provisioned to compare the same render path. From the first checkout on macOS:
+
+```bash
+sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/series-fixture-studio.mjs verify-series-benchmark.mjs --baseline=../m12-reference
+sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/series-fixture-studio.mjs verify-series-workflow.mjs
+sandbox-exec -f tests/fixtures/loopback-only.sb node scripts/series-fixture-studio.mjs verify-series-bundle.mjs
+```
+
+The policy permits loopback and local sockets. On other systems, provision the checkout first and apply an equivalent outbound firewall policy. Use a disposable checkout because these proofs save synthetic projects and renders under `media/series`. The harness creates scoped temporary tokens and a temporary SQLite database. The SDK uses stdio and the local Studio API. The JSON CLI runs independently with the same storyboard. The camera fixture uploads local artwork to its named slot through MCP.
+
+Each case compiles the entire story, renders once with an empty speech-take cache, renders again with the same cache, replays the M12 CLI with those takes and submits an independent MCP production job. `--only=acting-solo` selects one case. Detailed measurements, per-process logs and videos are under `.artifacts/series-benchmark/run-*/`. The checks compare expanded JSON, voiced timelines, stream metadata and RGB samples at 20%, 50% and 80% of duration. The frame comparison scales samples to 160 × 160 and fails if 1% or more of their channel values differ by over 24 levels. It does not establish perceptual equality at every frame.
+
+The reference machine ran macOS 26.7.3 on an Intel Core i7-9750H, 12 logical CPUs, 16 GiB RAM, with Node 24.18.1, FFmpeg 7.1, Puppeteer 25.18.1 and Chrome for Testing 157.0.8103.78. The clean source checkout reused installed lockfile dependencies and model files. Cache-cold refers to synthesized takes. Peak RSS comes from the CLI timing process and excludes a sum across concurrent browser and worker processes. Disk counts cover each render's project and encoded files. The measurements are single runs on this machine.
+
+| Fixture           | Voiced seconds | Cold CLI s | Warm CLI s | M12 warm s | Warm delta s | MCP job s | Cold peak MiB | Cold disk MiB | Cached takes / KiB |
+| ----------------- | -------------: | ---------: | ---------: | ---------: | -----------: | --------: | ------------: | ------------: | -----------------: |
+| `acting-solo`     |          7.664 |      22.06 |      15.85 |      14.22 |        +1.63 |     27.15 |           661 |          7.65 |            2 / 207 |
+| `count-stars`     |         12.051 |      23.64 |      17.01 |      16.58 |        +0.43 |     20.49 |           642 |         10.90 |            3 / 216 |
+| `essay-courtyard` |         25.550 |      46.93 |      24.91 |      23.87 |        +1.04 |     50.52 |           724 |         21.47 |            6 / 860 |
+| `camera-slot`     |          2.455 |      15.06 |      13.30 |      10.88 |        +2.42 |     10.23 |           616 |          3.64 |             1 / 59 |
+
+All four retained every cached take on warm replay. The CLI, scoped MCP and M12 produced identical timing and stream measurements for each fixture. None of the 12 sampled frames had a channel difference over the threshold. Each video contained H.264 and stereo 48 kHz AAC. Warm CLI runs were 0.43–2.42 seconds slower than the M12 runs. The CLI, renderer, voice and composition code are identical across these two revisions. The phase logs show differences in browser calibration, capture and encoding times. These single ordered runs cannot isolate an application performance regression.
+
+For failure paths, run `npm run test:int -- src/library/series-readiness.int.test.ts src/library/series-cloud-takes.int.test.ts --maxWorkers=2` for missing local files and interrupted speech preparation. The scoped workflow above checks a denied submission, a canceled approval request, invalid media, a stale revision and worker completion after the client reconnects. The bundle proof imports the approved episode and asks for the creator’s original cover separately.
+
+The four-case timing measurements cover check-quality exports on one Mac. Windows and Linux exercise the compatibility and integration suites in [group CI](https://github.com/mohitkale/reel-studio/pull/366/checks). High-resolution throughput, every video frame, cross-OS pixel equality and subjective audience or pronunciation ratings are unmeasured.
+
+The separate 288-frame demo comparison reported 21 differences across nine examples against the checked-in Linux image baseline on macOS. The difference view for `before-after-demo` shows text edges and placement. Use `npm run series:visual` on the baseline’s Linux runner for the platform-matched gate. Keep these differences visible when evaluating cross-platform replay.

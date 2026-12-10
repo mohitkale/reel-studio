@@ -14,6 +14,10 @@ try {
     requestKey: randomUUID(),
     brief: true,
   });
+  await call("set_series_cover", {
+    id,
+    path: path.resolve("public/series-art/prop-globe.png"),
+  });
   const render = await call("render_series_episode", {
     id,
     quality: "check",
@@ -27,6 +31,7 @@ try {
     jobId: render.jobId,
     bundle: true,
   });
+  assert.ok(bundle.replacements.includes("Supply the original Studio cover."));
   const url = new URL(
     "/api/series-episodes/" + id + "/renders/" + render.jobId + "/export",
     process.env.REEL_STUDIO_URL,
