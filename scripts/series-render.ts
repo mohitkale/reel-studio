@@ -14,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { closeSeriesVoice } from "../src/library/series-voice";
 import { isSeriesAspect } from "../src/series/aspect";
 import { episodeSchema, timelineSchema } from "../src/series/schema";
 import {
@@ -91,8 +92,8 @@ async function main(): Promise<void> {
 }
 
 main()
-  .then(() => process.exit(0))
+  .finally(closeSeriesVoice)
   .catch((error) => {
     console.error(error instanceof Error ? error.message : error);
-    process.exit(1);
+    process.exitCode = 1;
   });

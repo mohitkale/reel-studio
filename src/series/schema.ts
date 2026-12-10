@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 
+import { speechWordsSchema } from "@/lib/speech-words";
 import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
@@ -392,6 +393,8 @@ export const timelineSchema = z.object({
           end: z.number().min(0),
           /** The line's mouth shapes from its phonemes, 24 a second (`lipSync: "phonemes"`). */
           vis: z.string().optional(),
+          words: speechWordsSchema.optional(),
+          timingSource: z.enum(["provider", "estimated"]).optional(),
         }),
       ),
     }),

@@ -16,6 +16,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import {
+  lineVoice,
+  isCloudVoice,
+  type SeriesVoice,
+  type CloudVoice,
+} from "./voice-selection";
+import type { SpeechWord } from "@/lib/speech-words";
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
 import { scenePauses } from "./skit-pause";
@@ -45,7 +52,7 @@ export function monoWav(
   return pcmToWav(pcm, { sampleRate: rate, channels: 1, bitsPerSample: 16 });
 }
 
-function readMono16(buf: Buffer): Float32Array {
+export function readMono16(buf: Buffer): Float32Array {
   const info = parseWav(buf);
   const out = new Float32Array(info.dataLength / 2);
   for (let i = 0; i < out.length; i++)
@@ -222,7 +229,8 @@ export function lineBounds(
 export function cachedSynth(
   synth: (text: string) => Promise<Float32Array>,
   key: string,
-  cacheDir = path.join(os.homedir(), ".cache", "reel-studio", "series-vo"),
+  cacheDir = process.env.REEL_SERIES_LOCAL_TAKE_DIR ||
+    path.join(os.homedir(), ".cache", "reel-studio", "series-vo"),
   /** How a long text is cut into Kokoro passes (default: by characters). */
   split: (text: string) => Promise<string[]> | string[] = splitForKokoro,
 ): Synthesize {
@@ -256,9 +264,14 @@ export async function voiceEpisode(
   episode: SeriesEpisode,
   tts: Synthesize,
   options: {
+    cloudTake?: (
+      v: CloudVoice,
+      text: string,
+      location: string,
+    ) => Promise<{ samples: Float32Array; words?: SpeechWord[] }>;
     flow?: (sceneId: string) => boolean;
     /** The synthesiser for a cast member's own voice (lines with `who`); default: `tts`. */
-    ttsFor?: (voice: { voiceId: string; speed: number }) => Synthesize;
+    ttsFor?: (voice: SeriesVoice) => Synthesize;
     /** The phonemes Kokoro reads for a text: with `lipSync: "phonemes"`, each line gets a mouth track. */
     phonemes?: (text: string) => Promise<string>;
   } = {},
@@ -276,7 +289,7 @@ export async function voiceEpisode(
   /** A line's voice: its speaker's, or the episode's. */
   const voiceKey = (line: { who?: string }) => {
     const v = line.who ? voices.get(line.who) : undefined;
-    return v && options.ttsFor ? `${v.voiceId}|${v.speed}` : "";
+    return v && (options.ttsFor || isCloudVoice(v)) ? JSON.stringify(v) : "";
   };
   const synthFor = (line: { who?: string }): Synthesize => {
     const key = voiceKey(line);
@@ -327,7 +340,9 @@ export async function voiceEpisode(
         cur += pauses.get(n0) ?? 0;
         if (voiceKey(last) !== voiceKey(run[0]![1])) cur += turnGap;
       }
-      const speak = synthFor(run[0]![1]);
+      const selection = lineVoice(episode, run[0]![1].who);
+      const cloud = isCloudVoice(selection);
+      const speak = cloud ? tts : synthFor(run[0]![1]);
       const entry = (
         n: number,
         line: SeriesScene["lines"][number],
@@ -342,7 +357,7 @@ export async function voiceEpisode(
         end: r3(b),
         ...vis,
       });
-      if (flow) {
+      if (flow && !cloud) {
         const take = await speak(run.map(([, l]) => say(l)).join(" "));
         const d = take.length / SERIES_VOICE_RATE;
         const solo: number[] = [];
@@ -368,12 +383,35 @@ export async function voiceEpisode(
       } else {
         const gap = typeof scene.data.gap === "number" ? scene.data.gap : GAP;
         for (const [k, [n, line]] of run.entries()) {
-          const take = await speak(say(line));
+          if (cloud && !options.cloudTake)
+            throw new Error("Cloud voice needs a prepared take");
+          const cached = cloud
+            ? await options.cloudTake!(
+                selection,
+                say(line),
+                `scenes.${episode.scenes.indexOf(scene)}.lines.${n}`,
+              )
+            : undefined;
+          const take = cached?.samples ?? (await speak(say(line)));
           const d = take.length / SERIES_VOICE_RATE;
           clips.push([cur, take]);
-          lines.push(
-            entry(n, line, cur, cur + d, await track(line, take, 0, d)),
-          );
+          lines.push({
+            ...entry(
+              n,
+              line,
+              cur,
+              cur + d,
+              cloud ? {} : await track(line, take, 0, d),
+            ),
+            ...(cached
+              ? {
+                  words: cached.words,
+                  timingSource: cached.words
+                    ? ("provider" as const)
+                    : ("estimated" as const),
+                }
+              : {}),
+          });
           cur += d + (k < run.length - 1 ? gap : 0);
         }
       }

@@ -29,7 +29,7 @@ import {
   type SeriesScene,
   type SeriesTimeline,
 } from "@/series/schema";
-import { monoWav, voiceEpisode } from "@/series/voice";
+import { monoWav } from "@/series/voice";
 import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesEpisode,
@@ -37,7 +37,7 @@ import {
   seriesMediaUrl,
   type SeriesIssue,
 } from "@/library/series-episodes";
-import { seriesPhonemes, seriesSynth } from "@/library/series-voice";
+import { voiceSeries } from "@/library/series-speech";
 
 type SceneTiming = SeriesTimeline["scenes"][number];
 
@@ -159,14 +159,7 @@ async function voiceScene(
   await fs.mkdir(tmp, { recursive: true });
   try {
     const one = sceneEpisode(episode, scene);
-    const synth = await seriesSynth(episode.voice.voiceId, episode.voice.speed);
-    const voiced = await voiceEpisode(one, synth, {
-      ttsFor: (v) => {
-        const own = seriesSynth(v.voiceId, v.speed);
-        return async (text) => (await own)(text);
-      },
-      phonemes: seriesPhonemes,
-    });
+    const voiced = await voiceSeries(one);
     const voicePath = path.join(tmp, "voice.wav");
     await fs.writeFile(voicePath, monoWav(voiced.voice));
     await scoreEpisode(one, voiced.timeline, path.join(tmp, "audio"));

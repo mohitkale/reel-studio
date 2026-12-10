@@ -24,7 +24,12 @@ type KokoroGenerate = (
 ) => Promise<Float32Array>;
 
 let kokoro:
-  Promise<{ generate: KokoroGenerate; precision: string }> | undefined;
+  | Promise<{
+      generate: KokoroGenerate;
+      precision: string;
+      dispose: () => Promise<void>;
+    }>
+  | undefined;
 
 /** The phonemes Kokoro reads for a text (for phoneme lip sync), as the voice phonemizes it. */
 export async function seriesPhonemes(text: string): Promise<string> {
@@ -68,7 +73,13 @@ export async function seriesSynth(
       }
       return joinTakes(parts);
     };
-    return { precision: fp32 ? "fp32" : "q8", generate };
+    return {
+      precision: fp32 ? "fp32" : "q8",
+      generate,
+      dispose: async () => {
+        await tts.model.dispose();
+      },
+    };
   })();
   const { generate, precision } = await kokoro;
   return cachedSynth(
@@ -77,4 +88,11 @@ export async function seriesSynth(
     undefined,
     (text) => [text],
   );
+}
+
+/** Standalone CLI teardown. The Studio process keeps its shared model loaded. */
+export async function closeSeriesVoice() {
+  const instance = kokoro;
+  kokoro = undefined;
+  if (instance) await (await instance).dispose();
 }
