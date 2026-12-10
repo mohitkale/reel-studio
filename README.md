@@ -228,3 +228,5 @@ Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenA
 [Claude Code](https://claude.com/claude-code). App code is **MIT**; HyperFrames is
 **Apache-2.0**; the speech phonemizer is **GPL-3.0-or-later**; models, fonts and providers keep
 their own terms ([licensing](docs/LICENSING.md)).
+
+Series creators can compile [versioned channels and multi-pack seasons](docs/SERIES.md#channel-profiles-and-sequels), or make [short, square and localized cuts](docs/SERIES.md#make-editorial-cuts-from-one-master) from the same JSON through Studio, CLI and scoped MCP.

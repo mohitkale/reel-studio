@@ -31,6 +31,7 @@ export function CompilePanel({
   const [report, setReport] = React.useState<Report>();
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [cutInfo, setCutInfo] = React.useState("");
   const [channelStatus, setChannelStatus] = React.useState("");
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
@@ -60,7 +61,32 @@ export function CompilePanel({
     setError("");
     setBusy(true);
     try {
-      const storyboard: unknown = JSON.parse(input);
+      let storyboard: unknown = JSON.parse(input);
+      if (
+        storyboard &&
+        typeof storyboard === "object" &&
+        "master" in storyboard
+      ) {
+        if (id) throw new Error("Open a new episode to save an editorial cut.");
+        const cut = await apiPost<{
+          episode: unknown;
+          provenance: unknown;
+          diff: unknown;
+          warnings: string[];
+        }>("/api/series-episodes/start", { cut: storyboard });
+        setCutInfo(
+          JSON.stringify(
+            {
+              provenance: cut.provenance,
+              diff: cut.diff,
+              warnings: cut.warnings,
+            },
+            null,
+            2,
+          ),
+        );
+        storyboard = cut.episode;
+      }
       requestKey.current ??= crypto.randomUUID();
       const response = await apiPost<Report>("/api/series-episodes/start", {
         storyboard,
@@ -114,13 +140,16 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
-      <Label htmlFor={key}>Storyboard JSON</Label>
+      <Label htmlFor={key}>
+        {id ? "Storyboard JSON" : "Storyboard or cut JSON"}
+      </Label>
       <Textarea
         id={key}
         value={input}
         disabled={busy}
         onChange={(e) => {
           setInput(e.target.value);
+          setCutInfo("");
           setReport(undefined);
           setError("");
           requestKey.current = undefined;
@@ -140,6 +169,12 @@ export function CompilePanel({
           {id ? "Apply compilation" : "Save episode"}
         </Button>
       </div>
+      {cutInfo && (
+        <details>
+          <summary>Source-to-cut changes</summary>
+          <pre className="max-h-60 overflow-auto text-xs">{cutInfo}</pre>
+        </details>
+      )}
       <CharacterImport
         input={input}
         onEdit={(text) => {

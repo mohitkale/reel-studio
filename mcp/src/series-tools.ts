@@ -1,5 +1,3 @@
-import { seasonActionSchema } from "@/series/season";
-import { channelActionSchema } from "@/series/channel";
 /**
  * Series episodes over MCP: write one episode JSON, save it, check it, render
  * it on the local worker and review the result. Everything goes through the
@@ -346,10 +344,11 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Use channel actions to list, save or export pinned profiles. Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
+        "Compile storyboard or preview a cut. dryRun returns settings and diff. Save with requestKey or recompile at revision. Channel actions list/get/save profiles; direction compares/applies/undoes. Forms build episodes; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
-        channel: channelActionSchema.optional(),
+        cut: z.record(z.string(), z.unknown()).optional(),
+        channel: z.record(z.string(), z.unknown()).optional(),
         direction: directionActionSchema.shape.direction.optional(),
         character: z
           .discriminatedUnion("action", [
@@ -377,6 +376,10 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.cut)
+        return json(
+          await apiPost("/api/series-episodes/start", { cut: input.cut }),
+        );
       if (input.channel)
         return json(
           await apiPost("/api/series-episodes/start", {
@@ -464,9 +467,9 @@ export function registerSeriesTools(server: McpServer): void {
     "batch_series_episodes",
     {
       description:
-        "Compile ordered local season JSON with season actions check/run/status/cancel/resume, or build many shorts at once from a sheet: one row per short, a form's fields as columns (forms and columns: list_series_formats). Give sheet (CSV or TSV text, header first) or rows (objects). check=true only reports each row's problems by column; otherwise each valid row becomes an episode built from its fields (no writing needed) and, with render, a queued render (follow each with render_series_episode { id, jobId }). Up to 50 rows.",
+        "Compile a season with check, run, status, cancel or resume. For form batches, give a sheet or rows. check=true previews errors. Valid rows create episodes; render optionally queues jobs.",
       inputSchema: {
-        season: seasonActionSchema.optional(),
+        season: z.record(z.string(), z.unknown()).optional(),
         form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
         sheet: z.string().min(1).max(400_000).optional(),
         rows: z

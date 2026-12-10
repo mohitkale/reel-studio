@@ -8,7 +8,7 @@ const local = z.strictObject({
     .default("af_heart"),
   speed: z.number().min(0.7).max(1.3).default(1.04),
   modelId: z.literal("kokoro-82M").optional(),
-  language: z.literal("en").optional(),
+  language: z.enum(["en", "es"]).optional(),
 });
 const base = {
   language: z.enum(["en", "hi"]),

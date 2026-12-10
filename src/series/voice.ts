@@ -277,7 +277,8 @@ export async function voiceEpisode(
   } = {},
 ): Promise<SeriesVoiceResult> {
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
-  const say = (line: { text: string; say?: string }) => line.say ?? line.text;
+  const say = (line: { text: string; say?: string; ipa?: string }) =>
+    line.ipa ?? line.say ?? line.text;
   const clips: Array<[number, Float32Array]> = [];
   const scenes: SeriesTimeline["scenes"] = [];
   const voices = new Map(
@@ -302,12 +303,16 @@ export async function voiceEpisode(
     episode.episode.lipSync === "phonemes" ? options.phonemes : undefined;
   /** A line's mouth track over [a, b] of its take, when lip sync reads phonemes. */
   const track = async (
-    line: { text: string; say?: string },
+    line: { text: string; say?: string; ipa?: string },
     take: Float32Array,
     a: number,
     b: number,
   ) =>
-    phonemes ? { vis: visemeTrack(await phonemes(say(line)), take, a, b) } : {};
+    phonemes
+      ? {
+          vis: visemeTrack(line.ipa ?? (await phonemes(say(line))), take, a, b),
+        }
+      : {};
   let t = 0;
   for (const scene of episode.scenes) {
     const s0 = t;
