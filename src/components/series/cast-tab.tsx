@@ -15,7 +15,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { KokoroVoiceField } from "@/components/series/voice-picker";
+import {
+  ProviderVoiceField,
+  type DraftVoice,
+} from "@/components/series/provider-voice-field";
 import {
   SKIT_ACTIONS,
   SKIT_REACTIONS,
@@ -32,7 +35,7 @@ export interface CastDraft {
   name: string;
   style?: string;
   color?: string;
-  voice?: { voiceId: string; speed?: number };
+  voice?: DraftVoice;
   notes?: string;
 }
 
@@ -144,17 +147,11 @@ export function CastTab({
                 />
               </div>
               <div className="col-span-2 sm:col-span-3">
-                <KokoroVoiceField
+                <ProviderVoiceField
                   id={`cast-voice-${i}`}
-                  value={c.voice?.voiceId}
+                  value={c.voice}
                   episodeVoice={episodeVoice}
-                  onChange={(v) =>
-                    update(i, {
-                      voice: v
-                        ? { voiceId: v, speed: c.voice?.speed ?? 1 }
-                        : undefined,
-                    })
-                  }
+                  onChange={(v) => update(i, { voice: v })}
                 />
               </div>
               <div className="grid gap-1.5">

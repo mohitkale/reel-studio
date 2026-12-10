@@ -3,6 +3,7 @@ import { episodeSchema } from "@/series/schema";
 import {
   seriesSpeechPreflight,
   prepareSeriesSpeech,
+  cachedLineSample,
   permitSchema,
 } from "@/library/series-cloud-takes";
 import { authorizeRequest, authorizeProviderRequest } from "@/server/auth";
@@ -14,12 +15,19 @@ import {
 import { ProviderError } from "@/providers/voice/types";
 import { providerPolicyDecision } from "@/production/mcp-access";
 export const runtime = "nodejs";
+const line = z.string().regex(/^scenes\.\d+\.lines\.\d+$/);
 const input = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("preflight"), episode: episodeSchema }),
+  z.strictObject({
+    action: z.literal("preflight"),
+    episode: episodeSchema,
+    line: line.optional(),
+  }),
+  z.strictObject({ action: z.literal("sample"), episode: episodeSchema, line }),
   z.strictObject({
     action: z.literal("prepare"),
     episode: episodeSchema,
     permit: permitSchema,
+    line: line.optional(),
   }),
 ]);
 export async function POST(req: Request) {
@@ -32,9 +40,17 @@ export async function POST(req: Request) {
         : auth.token.kind === "named"
           ? auth.token.record.id
           : auth.token.kind;
+    if (data.action === "sample") {
+      authorizeRequest(req, "artifacts:read");
+      const wav = await cachedLineSample(data.episode, data.line);
+      return Response.json({
+        mimeType: "audio/wav",
+        audio: wav.toString("base64"),
+      });
+    }
     if (data.action === "preflight")
       return Response.json(
-        await seriesSpeechPreflight(data.episode, principal),
+        await seriesSpeechPreflight(data.episode, principal, data.line),
       );
     authorizeRequest(req, "studio:write");
     if (auth.origin === "mcp") {
@@ -64,6 +80,7 @@ export async function POST(req: Request) {
           await authorizeProviderRequest(req, [p]);
         },
         req.signal,
+        data.line,
       ),
     );
   } catch (e) {

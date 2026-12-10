@@ -87,8 +87,12 @@ function requests(ep: SeriesEpisode) {
     }),
   );
 }
-const unique = (ep: SeriesEpisode) => [
-  ...new Map(requests(ep).map((r) => [r.key, r])).values(),
+const unique = (ep: SeriesEpisode, line?: string) => [
+  ...new Map(
+    requests(ep)
+      .filter((r) => !line || r.path === line)
+      .map((r) => [r.key, r]),
+  ).values(),
 ];
 const permitSchema = z.strictObject({
   ticket: z.uuid(),
@@ -100,8 +104,9 @@ export { permitSchema };
 export async function seriesSpeechPreflight(
   ep: SeriesEpisode,
   principal: string,
+  line?: string,
 ) {
-  const all = unique(ep),
+  const all = unique(ep, line),
     lines = [];
   for (const r of all)
     lines.push({
@@ -144,9 +149,10 @@ export async function prepareSeriesSpeech(
   principal: string,
   reserve: (provider: CloudVoice["provider"]) => Promise<void>,
   signal?: AbortSignal,
+  line?: string,
 ) {
   permit = permitSchema.parse(permit);
-  const all = unique(ep);
+  const all = unique(ep, line);
   if (hash([ep, all.map((r) => r.key)]) !== permit.revision)
     throw new ProviderError(
       "Episode changed. Review a fresh speech preflight.",
@@ -250,4 +256,10 @@ export async function prepareSeriesSpeech(
     }
   }
   return { prepared, reused: all.length - prepared };
+}
+
+export async function cachedLineSample(ep: SeriesEpisode, line: string) {
+  const r = requests(ep).find((r) => r.path === line);
+  if (!r) throw new ProviderError("Select a cloud-voiced line.", 400);
+  return (await readSeriesTake(r.voice, r.text, r.path)).wav;
 }
