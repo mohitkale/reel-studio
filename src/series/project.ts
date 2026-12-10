@@ -309,6 +309,7 @@ ${aspectScript(input.aspect, kit)}${(input.addons ?? [])
       ${font("DM Sans", "DMSans-Medium.ttf", "truetype", "font-weight: 500;")}
       ${font("DM Sans", "DMSans-SemiBold.ttf", "truetype", "font-weight: 600;")}
       ${font("DM Sans", "DMSans-Bold.ttf", "truetype", "font-weight: 700;")}
+      ${["DM Sans", "Bebas Neue", "Caveat", "Archivo Black", "JetBrains Mono", "Instrument Serif"].map((f) => font(f, "NotoSansDevanagari.ttf", "truetype", "font-weight: 100 900; unicode-range: U+0900-097F,U+1CD0-1CFF,U+A8E0-A8FF,U+200C-200D;")).join("\n")}
       :root {
         --ink: #06070c; --ink2: #0d1018; --ink3: #151a26; --line: #262b3a; --paper: #f2f3f7; --mute: #8a90a2;
         --sun1: #ff9f43; --sun2: #ff5c8a; --sun3: #a78bff; --cyan: #22d3ee; --alarm: #ff4d5e; --money: #3ddc84;

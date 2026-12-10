@@ -15,7 +15,7 @@ export function voiceSeries(
     if (
       /\p{Script=Devanagari}/u.test(text) ||
       (/^(hi|hindi|hinglish)(-|$)/i.test(ep.language ?? "") &&
-        !/^[\x00-\x7F]*$/.test(text)) ||
+        v.language !== "en") ||
       /^h[fm]_/.test(v.voiceId)
     )
       throw new Error(

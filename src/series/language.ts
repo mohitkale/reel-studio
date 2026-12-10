@@ -229,8 +229,32 @@ export function seriesLanguageVersion<T>(
       throw new Error(`${path} is not a word on screen of this episode.`);
     if (text.trim()) setAt(out, path, text.trim());
   }
-  const voiceId = t.voiceId ?? seriesVoiceFor(t.language);
-  if (voiceId) out.voice = { ...(isObj(out.voice) ? out.voice : {}), voiceId };
+  const cloud = (v: unknown): v is Loose =>
+    isObj(v) && (v.provider === "cartesia" || v.provider === "elevenlabs");
+  const language = /^(hi|hindi|hinglish)(-|$)/i.test(t.language)
+    ? "hi"
+    : /^(en|english)(-|$)/i.test(t.language)
+      ? "en"
+      : undefined;
+  const updateCloud = (v: Loose) => {
+    if (!language)
+      throw new Error(
+        "This cloud selection supports English and Hindi. Choose a compatible voice before translating.",
+      );
+    v.language = language;
+  };
+  let voiceId = t.voiceId ?? seriesVoiceFor(t.language);
+  if (cloud(out.voice)) {
+    updateCloud(out.voice);
+    // The language dialog supplies a Kokoro suggestion. Preserve a compatible cloud identity.
+    if (t.voiceId && !/^[a-z][fm]_/.test(t.voiceId))
+      out.voice.voiceId = t.voiceId;
+    voiceId = String(out.voice.voiceId);
+  } else if (voiceId)
+    out.voice = { ...(isObj(out.voice) ? out.voice : {}), voiceId };
+  if (Array.isArray(out.cast))
+    for (const c of out.cast)
+      if (isObj(c) && cloud(c.voice)) updateCloud(c.voice);
   out.language = t.language;
   return { episode: out as T, cues, voiceId };
 }

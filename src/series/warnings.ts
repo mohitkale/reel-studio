@@ -10,6 +10,7 @@
  */
 import { draftSceneTiming } from "./preview";
 import type { SeriesEpisode } from "./schema";
+import { isCloudVoice } from "./voice-selection";
 import { seriesVoiceSpeaks } from "./language";
 
 export interface SeriesWarning {
@@ -199,13 +200,25 @@ function repeatedWordWarnings(
 export function seriesWarnings(episode: SeriesEpisode): SeriesWarning[] {
   const out: SeriesWarning[] = [];
   const voices = [
-    { path: "voice.voiceId", id: episode.voice.voiceId },
+    {
+      path: "voice.voiceId",
+      id: episode.voice.voiceId,
+      cloud: isCloudVoice(episode.voice),
+    },
     ...(episode.cast ?? []).flatMap((c, i) =>
-      c.voice ? [{ path: `cast.${i}.voice.voiceId`, id: c.voice.voiceId }] : [],
+      c.voice
+        ? [
+            {
+              path: `cast.${i}.voice.voiceId`,
+              id: c.voice.voiceId,
+              cloud: isCloudVoice(c.voice),
+            },
+          ]
+        : [],
     ),
   ];
   for (const v of voices)
-    if (!seriesVoiceSpeaks(v.id))
+    if (!v.cloud && !seriesVoiceSpeaks(v.id))
       out.push({
         path: v.path,
         message: `The series voice reads English phonemes only, so ${v.id} would mispronounce these lines; voice this language elsewhere or keep an English voice until a multilingual phonemizer is installed.`,

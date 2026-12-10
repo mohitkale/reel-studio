@@ -120,7 +120,9 @@ export function LanguageDialog({
               </NativeSelect>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="lang-voice">Voice</Label>
+              <Label htmlFor="lang-voice">
+                Local voice for Kokoro episodes
+              </Label>
               <NativeSelect
                 id="lang-voice"
                 className="w-64"
@@ -137,9 +139,9 @@ export function LanguageDialog({
           </div>
           {voiceId && !seriesVoiceSpeaks(voiceId) && (
             <p className="text-destructive text-xs" role="note">
-              The series voice reads English phonemes only for now, so this
-              voice would mispronounce the lines. The copy is made and checks
-              out; voice it once a multilingual phonemizer is installed.
+              Local Series speech uses English phonemes. For Hindi, select a
+              Cartesia or ElevenLabs voice in the copy. Existing cloud voices
+              keep their identity.
             </p>
           )}
           <div className="grid gap-1.5">
