@@ -1190,6 +1190,37 @@ export async function executeSeriesEpisodeJob(
         platform: input.platform,
         thumbAt,
       });
+    const slotCredits = path.join(
+      projectDir,
+      "assets",
+      "media",
+      "credits.json",
+    );
+    const authored = z
+      .object({ authoring: z.object({ source: z.unknown() }).optional() })
+      .parse(input.episode);
+    const normalized = {
+      ...episode,
+      episode: {
+        ...episode.episode,
+        aspect: input.aspect ?? episode.episode.aspect ?? "16:9",
+      },
+    };
+    // Persist real speech timing before disposing of the render project.
+    await fs.writeFile(
+      out.replace(/\.mp4$/i, ".remix.json"),
+      JSON.stringify({
+        input: authored.authoring?.source ?? check.episode,
+        episode: normalized,
+        timeline: done.timeline,
+        quality: input.quality,
+        platform: input.platform ?? null,
+        cover: Boolean(meta.cover),
+        credits: existsSync(slotCredits)
+          ? JSON.parse(await fs.readFile(slotCredits, "utf8"))
+          : [],
+      }),
+    );
     await writer.flush();
     await writer.stop();
     const rel = (f?: string) => (f ? path.relative(dir, f) : undefined);
@@ -1215,6 +1246,7 @@ export async function executeSeriesEpisodeJob(
       [
         out,
         `${out}.mux.mp4`,
+        `${base}.remix.json`,
         `${base}.thumbnail.jpg`,
         `${base}.sheet.jpg`,
         ...(input.platform

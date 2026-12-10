@@ -1344,11 +1344,12 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "With id, check offline prerequisites (readiness=true) or queue an MP4 (quality=check for fastest preview). aspect cuts to a frame. platform sets frame, captions and encoding. With jobId, report progress, video and contact sheet, optionally wait, cancel or export to platform.",
+        "Queue an MP4 by id and requestKey. readiness checks local prerequisites. Poll, wait or cancel by jobId. Use bundle=true for a creator folder or platform for a platform encode.",
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
         requestKey: z.string().min(1).max(120).optional(),
+        bundle: z.boolean().optional(),
         readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -1362,6 +1363,7 @@ export function registerSeriesTools(server: McpServer): void {
       async ({
         id,
         jobId,
+        bundle,
         readiness,
         quality: q,
         requestKey,
@@ -1385,6 +1387,13 @@ export function registerSeriesTools(server: McpServer): void {
               `/api/series-episodes/renders/${encode(jobId)}`,
             )
           ).episodeId;
+        }
+        if (bundle) {
+          if (!jobId || cancel || platform)
+            throw Error("Export a bundle with a completed jobId.");
+          return json(
+            await apiPost(renderPath(id, jobId) + "/export", { bundle: true }),
+          );
         }
         if (jobId && platform && !cancel) {
           const r = await apiPost<{ render: RenderView }>(

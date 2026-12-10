@@ -2091,3 +2091,16 @@ Open **Fix layout → Production review of the saved episode**, or run `node --i
 Supply up to twelve saved episode IDs in `priorEpisodes` to compare a season. Record an intentional choice with `overrides: [{scene, rule, reason}]`. The scoped `review_series_episode` tool accepts these options under `production`. Pages contain up to four findings with representative draft JPEGs. Use `nextOffset` or request `frames: false`. Review the proposed opening-silence change, then supply the same options, its `revision` and top-level `apply: true` to save and rerun. Source checks report gaps in the supplied records. Editorial judgment stays with the creator.
 
 The [local SDK transcript and capability matrix](MCP.md#local-series-production-transcript) cover discovery through export, including reconnecting to a render by request key and job ID.
+
+### Portable creator bundles
+
+Finish a local render, open its result in Studio and select **Export creator bundle**. The same export is available through `render_series_episode {jobId, bundle: true}`. The returned folder and file list point to local storage. It contains the finished MP4, alternate thumbnails, subtitles in SRT and WebVTT, the transcript, title, description, credits, settings, review and a SHA-256 manifest. Subtitle times come from the finished voice track. Reels exports include cover and profile-grid crops.
+
+`input.json` holds the saved compact source when available, or the original expanded input for a manually authored episode. `episode.json` pins the effective aspect, captions and editable scenes. Open this file in the Series JSON editor or pass it to `save_series_episode`. To verify a copied bundle before importing it as a new episode:
+
+```sh
+node --import tsx scripts/series-bundle.ts check /path/to/bundle
+node --import tsx scripts/series-bundle.ts import /path/to/bundle
+```
+
+The manifest lists creator media or artwork that needs replacement. Supply those files with permission when remixing. Repeating the export checks the existing files. A modified file or unrelated destination causes an error and preserves its contents. Jobs rendered before voiced timings were retained need a fresh render to make a bundle.

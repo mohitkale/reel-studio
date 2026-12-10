@@ -8,6 +8,7 @@ import {
   parseClientInput,
   readRequestJson,
 } from "@/server/api-helpers";
+import { exportSavedCreatorBundle } from "@/library/series-creator-bundle";
 import { exportSeriesRender } from "@/library/series-episodes";
 
 export const runtime = "nodejs";
@@ -25,9 +26,16 @@ export async function POST(
   try {
     authorizeRequest(req, "production:submit");
     const { id, jobId } = await context.params;
+    const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "bundle" in raw) {
+      parseClientInput(z.strictObject({ bundle: z.literal(true) }), raw);
+      return NextResponse.json(
+        await exportSavedCreatorBundle(id, jobId, req.signal),
+      );
+    }
     const { platform } = parseClientInput(
       z.object({ platform: z.enum(SERIES_PLATFORMS) }),
-      await readRequestJson(req),
+      raw,
     );
     return NextResponse.json(await exportSeriesRender(id, jobId, platform));
   } catch (error) {

@@ -522,3 +522,5 @@ On another host apply its outbound-deny policy and run the same Node command. Fo
 | Approve or cancel              | Approve the displayed job in Studio **Renders**, or call `render_series_episode {jobId, cancel: true}`              | Named tokens need submit scope to request, automatic scope for unattended rendering, and cancel scope to cancel.    |
 
 The transcript exercises every installed pack, changes direction, checks a stale revision and invalid media path, tests denied scopes, cancels a request waiting for approval and reconnects to the same job until the worker returns the finished MP4. All provider allowlists in the fixture are empty. A remote MCP host such as Claude receives the storyboard, excerpts, previews or audio returned by the tools it calls. The host is optional. Use a local SDK client for a workflow confined to this machine.
+
+Export a completed Series job with `render_series_episode {jobId, bundle: true}`. The response gives its local folder, file names, normalized episode hash and any replacement assets. The [portable bundle guide](SERIES.md#portable-creator-bundles) covers import and verification.

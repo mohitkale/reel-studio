@@ -85,6 +85,36 @@ export function RenderExports({
   file: string;
 }) {
   const exportRender = useExportSeriesRender(episodeId);
+  const [bundle, setBundle] = React.useState<{
+      folder: string;
+      files: string[];
+      replacements: string[];
+    }>(),
+    [bundling, setBundling] = React.useState(false);
+  async function createBundle() {
+    setBundling(true);
+    try {
+      const res = await fetch(
+        "/api/series-episodes/" +
+          episodeId +
+          "/renders/" +
+          render.jobId +
+          "/export",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bundle: true }),
+        },
+      );
+      const result = await res.json();
+      if (!res.ok) throw Error(result.error ?? "Bundle export failed.");
+      setBundle(result);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBundling(false);
+    }
+  }
   const fits = SERIES_PLATFORMS.filter(
     (p) =>
       SERIES_PLATFORM_PRESETS[p].aspect === render.aspect &&
@@ -95,6 +125,40 @@ export function RenderExports({
   const small = ["check", "preview"].includes(render.quality);
   return (
     <div className="grid gap-2" aria-label="Platform exports">
+      <Button
+        variant="outline"
+        disabled={bundling}
+        onClick={() => void createBundle()}
+      >
+        Export creator bundle
+      </Button>
+      {bundle && (
+        <div aria-live="polite">
+          <p>{bundle.folder}</p>
+          <ul>
+            {bundle.files.map((f) => (
+              <li key={f}>
+                <a
+                  href={
+                    "/media/series/" +
+                    episodeId +
+                    "/bundles/" +
+                    render.jobId +
+                    "/" +
+                    f
+                  }
+                  download
+                >
+                  {f}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {bundle.replacements.map((r) => (
+            <p key={r}>{r}</p>
+          ))}
+        </div>
+      )}
       {render.exports.map((e) => (
         <div key={e.platform} className="grid gap-1">
           <span className="text-xs font-medium">{e.name}</span>
