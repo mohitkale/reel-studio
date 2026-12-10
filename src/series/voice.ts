@@ -26,7 +26,7 @@ import type { SpeechWord } from "@/lib/speech-words";
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
 import { scenePauses } from "./skit-pause";
-import { visemeTrack } from "./visemes";
+import { envelopeMouth, visemeTrack } from "./visemes";
 
 export const SERIES_VOICE_RATE = 24000;
 const LEAD = 0.5;
@@ -405,6 +405,8 @@ export async function voiceEpisode(
             ),
             ...(cached
               ? {
+                  vis: envelopeMouth(take),
+                  mouthSource: "envelope" as const,
                   words: cached.words,
                   timingSource: cached.words
                     ? ("provider" as const)

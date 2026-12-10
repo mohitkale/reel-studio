@@ -3,6 +3,7 @@
  * (`compose/skit-plus.js`). Only episodes that use one of its features load it,
  * so every other project builds byte-identical.
  */
+import { isCloudVoice } from "./voice-selection";
 import { SKIT_HOLDABLE, SKIT_PROPS, SKIT_SETS } from "./compose/schema";
 import type { SeriesEpisode } from "./schema";
 
@@ -38,7 +39,10 @@ export function skitUsesPlus(skit: Skit): boolean {
 
 /** Whether an episode loads the skit add-on. */
 export function episodeUsesSkitPlus(episode: SeriesEpisode): boolean {
-  const phonemes = episode.episode.lipSync === "phonemes";
+  const phonemes =
+    episode.episode.lipSync === "phonemes" ||
+    isCloudVoice(episode.voice) ||
+    episode.cast?.some((c) => c.voice && isCloudVoice(c.voice));
   return episode.scenes.some((s) => {
     const set = s.compose?.set;
     if (

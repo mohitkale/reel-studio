@@ -360,7 +360,8 @@ export function previewFrameTimes(
     const i = a.word ? line.text.indexOf(a.word) : 0;
     const t =
       line.start +
-      (Math.max(0, i) / line.text.length) * (line.end - line.start) +
+      (line.words?.find((w) => w.text === a.word)?.startSeconds ??
+        (Math.max(0, i) / line.text.length) * (line.end - line.start)) +
       off;
     const after = a.offset == null ? " +0.5s" : "";
     return {

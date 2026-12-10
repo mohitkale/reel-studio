@@ -393,6 +393,7 @@ export const timelineSchema = z.object({
           end: z.number().min(0),
           /** The line's mouth shapes from its phonemes, 24 a second (`lipSync: "phonemes"`). */
           vis: z.string().optional(),
+          mouthSource: z.literal("envelope").optional(),
           words: speechWordsSchema.optional(),
           timingSource: z.enum(["provider", "estimated"]).optional(),
         }),

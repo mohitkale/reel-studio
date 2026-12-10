@@ -223,7 +223,9 @@
           i = L.indexOf(a.word);
         return +(
           lineAt(a.line) +
-          (Math.max(0, i) / L.length) * (lineEnd(a.line) - lineAt(a.line)) +
+          (sc.lines[a.line].words?.find((w) => w.text === a.word)
+            ?.startSeconds ??
+            (Math.max(0, i) / L.length) * (lineEnd(a.line) - lineAt(a.line))) +
           off
         ).toFixed(3);
       }
