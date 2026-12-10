@@ -1,3 +1,4 @@
+import { channelActionSchema } from "@/series/channel";
 /**
  * Series episodes over MCP: write one episode JSON, save it, check it, render
  * it on the local worker and review the result. Everything goes through the
@@ -344,9 +345,10 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
+        "Use channel actions to list, save or export pinned profiles. Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        channel: channelActionSchema.optional(),
         direction: directionActionSchema.shape.direction.optional(),
         character: z
           .discriminatedUnion("action", [
@@ -374,6 +376,12 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.channel)
+        return json(
+          await apiPost("/api/series-episodes/start", {
+            channel: input.channel,
+          }),
+        );
       if (input.character)
         return json(
           await apiPost("/api/series-episodes/start", {

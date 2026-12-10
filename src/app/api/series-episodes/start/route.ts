@@ -1,3 +1,5 @@
+import { manageSeriesChannel } from "@/library/series-channels";
+import { channelActionSchema } from "@/series/channel";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -48,6 +50,12 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "channel" in raw) {
+      const action = parseClientInput(channelActionSchema, raw.channel);
+      if (action.action === "save") authorize(req);
+      else authorizeRead(req);
+      return NextResponse.json(await manageSeriesChannel(action));
+    }
     if (raw && typeof raw === "object" && "character" in raw) {
       authorizeRead(req);
       const input = parseClientInput(

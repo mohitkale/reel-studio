@@ -31,6 +31,7 @@ export function CompilePanel({
   const [report, setReport] = React.useState<Report>();
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [channelStatus, setChannelStatus] = React.useState("");
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
     if (!format) return;
@@ -268,6 +269,51 @@ export function CompilePanel({
               </table>
             </details>
           ))}
+          {report.channel && (
+            <details>
+              <summary>
+                Channel · {report.channel.profile.name} · revision{" "}
+                {report.channel.profile.revision}
+              </summary>
+              <pre className="max-h-60 overflow-auto text-xs">
+                {JSON.stringify(
+                  {
+                    effective: report.channel.effective,
+                    continuation: report.channel.continuation,
+                  },
+                  null,
+                  2,
+                )}
+              </pre>
+              <Button
+                disabled={busy}
+                variant="outline"
+                onClick={async () => {
+                  setBusy(true);
+                  setChannelStatus("");
+                  try {
+                    await apiPost("/api/series-episodes/start", {
+                      channel: {
+                        action: "save",
+                        profile: report.channel!.profile,
+                      },
+                    });
+                    setChannelStatus(
+                      "Saved channel revision " +
+                        report.channel!.profile.revision,
+                    );
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : String(e));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Save channel revision
+              </Button>
+              <p role="status">{channelStatus}</p>
+            </details>
+          )}
           {report.childReview && (
             <section aria-label="Preschool review">
               <h3>Preschool review</h3>

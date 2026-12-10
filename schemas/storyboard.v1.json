@@ -192,6 +192,439 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "channel": {
+              "description": "Immutable public channel revision, predecessor state and episode overrides.",
+              "type": "object",
+              "properties": {
+                "profile": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1,
+                      "description": "Portable profile schema version."
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Stable channel ID."
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999,
+                      "description": "Immutable sequential profile revision."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48,
+                      "pattern": "^[^/\\\\\\r\\n]+$",
+                      "description": "Public channel name."
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "general",
+                        "preschool"
+                      ],
+                      "description": "Intended audience."
+                    },
+                    "preferredPack": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Default Series pack when starting an episode."
+                    },
+                    "set": {
+                      "type": "string",
+                      "enum": [
+                        "night",
+                        "office",
+                        "home",
+                        "blueprint",
+                        "classroom",
+                        "outdoors",
+                        "desk",
+                        "stage",
+                        "coffee-shop"
+                      ],
+                      "description": "Recurring set."
+                    },
+                    "accent": {
+                      "type": "string",
+                      "pattern": "^#[a-f0-9]{6}$",
+                      "description": "Public brand accent."
+                    },
+                    "captionStyle": {
+                      "type": "string",
+                      "enum": [
+                        "line",
+                        "comic",
+                        "pop",
+                        "karaoke"
+                      ],
+                      "description": "Default caption treatment."
+                    },
+                    "cast": {
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Recurring actor ID."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24,
+                            "pattern": "^[^/\\\\\\r\\n]+$",
+                            "description": "Public actor name."
+                          },
+                          "voiceId": {
+                            "type": "string",
+                            "pattern": "^[a-z][fm]_[a-z0-9_]+$",
+                            "description": "Local Kokoro voice ID."
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[a-f0-9]{6}$",
+                            "description": "Public speaker color."
+                          },
+                          "appearance": {
+                            "description": "Selected portable character appearance.",
+                            "type": "object",
+                            "properties": {
+                              "hair": {
+                                "description": "Original hairstyle.",
+                                "type": "string",
+                                "enum": [
+                                  "crop",
+                                  "curl",
+                                  "none"
+                                ]
+                              },
+                              "clothing": {
+                                "description": "Torso garment.",
+                                "type": "string",
+                                "enum": [
+                                  "shirt",
+                                  "coat"
+                                ]
+                              },
+                              "glasses": {
+                                "description": "Wear glasses.",
+                                "type": "boolean"
+                              },
+                              "fabric": {
+                                "description": "Six-digit garment color.",
+                                "type": "string",
+                                "pattern": "^#[0-9a-f]{6}$"
+                              },
+                              "hairColor": {
+                                "description": "Six-digit hair color.",
+                                "type": "string",
+                                "pattern": "^#[0-9a-f]{6}$"
+                              },
+                              "proportions": {
+                                "description": "Head and torso proportions.",
+                                "type": "string",
+                                "enum": [
+                                  "compact",
+                                  "tall"
+                                ]
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "voiceId",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Selected cast and local voices."
+                    },
+                    "opening": {
+                      "type": "object",
+                      "properties": {
+                        "props": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "item": {
+                                "type": "string",
+                                "enum": [
+                                  "laptop",
+                                  "phone",
+                                  "coffee",
+                                  "padlock",
+                                  "sign",
+                                  "database",
+                                  "cloud",
+                                  "server",
+                                  "money",
+                                  "trophy",
+                                  "bug",
+                                  "rocket"
+                                ],
+                                "description": "Held prop kind."
+                              },
+                              "owner": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Cast member carrying the prop."
+                              }
+                            },
+                            "required": [
+                              "item",
+                              "owner"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "One portable prop per actor."
+                        },
+                        "relationships": {
+                          "maxItems": 15,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "First character."
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Second character."
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 45,
+                                "description": "Relationship, such as classmates."
+                              }
+                            },
+                            "required": [
+                              "a",
+                              "b",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Relationships between recurring actors."
+                        }
+                      },
+                      "required": [
+                        "props",
+                        "relationships"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Initial prop ownership and relationships."
+                    },
+                    "questions": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[^/\\\\\\r\\n]+$"
+                      },
+                      "description": "Unresolved questions at the beginning of the channel."
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "id",
+                    "revision",
+                    "name",
+                    "audience",
+                    "preferredPack",
+                    "set",
+                    "accent",
+                    "captionStyle",
+                    "cast",
+                    "opening",
+                    "questions"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Frozen portable profile revision."
+                },
+                "previous": {
+                  "description": "A prior episode's continuation.",
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Originating channel."
+                    },
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999,
+                      "description": "Completed episode number."
+                    },
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "props": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "item": {
+                                "type": "string",
+                                "enum": [
+                                  "laptop",
+                                  "phone",
+                                  "coffee",
+                                  "padlock",
+                                  "sign",
+                                  "database",
+                                  "cloud",
+                                  "server",
+                                  "money",
+                                  "trophy",
+                                  "bug",
+                                  "rocket"
+                                ],
+                                "description": "Held prop kind."
+                              },
+                              "owner": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Cast member carrying the prop."
+                              }
+                            },
+                            "required": [
+                              "item",
+                              "owner"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "One portable prop per actor."
+                        },
+                        "relationships": {
+                          "maxItems": 15,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "First character."
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Second character."
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 45,
+                                "description": "Relationship, such as classmates."
+                              }
+                            },
+                            "required": [
+                              "a",
+                              "b",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Relationships between recurring actors."
+                        }
+                      },
+                      "required": [
+                        "props",
+                        "relationships"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Final prop owners and relationships."
+                    },
+                    "questions": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[^/\\\\\\r\\n]+$"
+                      },
+                      "description": "Unresolved questions after this episode."
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "number",
+                    "state",
+                    "questions"
+                  ],
+                  "additionalProperties": false
+                },
+                "number": {
+                  "description": "Expected episode number; defaults to the next number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "reset": {
+                  "description": "Intentionally restart continuity from the profile.",
+                  "type": "boolean"
+                },
+                "captionStyle": {
+                  "description": "Episode caption override.",
+                  "type": "string",
+                  "enum": [
+                    "line",
+                    "comic",
+                    "pop",
+                    "karaoke"
+                  ]
+                },
+                "resolve": {
+                  "description": "Existing questions answered in this episode.",
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[^/\\\\\\r\\n]+$"
+                  }
+                },
+                "ask": {
+                  "description": "New questions carried to the sequel.",
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[^/\\\\\\r\\n]+$"
+                  }
+                }
+              },
+              "required": [
+                "profile"
+              ],
+              "additionalProperties": false
+            },
             "practiceFallback": {
               "description": "Explicit English local voice for unsupported practice languages or voices.",
               "type": "string",

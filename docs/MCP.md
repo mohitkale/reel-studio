@@ -492,3 +492,5 @@ Editorial creation and revision tools share the REST stage contracts. See the
 storyboards, scope locks and guarded apply/undo. Start with
 `create_editorial_project`, inspect `get_editorial_script`, then preview the
 storyboard or a scoped revision before applying its current source hash.
+
+Versioned Series channels use `create_series_episode` with a `channel` list, get or save action. Read scope allows listing and exporting revisions. Saving requires write scope. Include the returned profile under `storyboard.pack.channel.profile`; the dry run reports the effective set, cast, captions, episode number and the continuation to pass to a sequel. [Channel examples](../examples/series/channels/clock-shop-episode.json)

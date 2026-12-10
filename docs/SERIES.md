@@ -2063,3 +2063,11 @@ Freeze the supplied notes in `pack.evidence.sources`. Cite the original excerpt 
 ### Science and scale lab
 
 Use `staging.science` for a shared-scale comparison, a magnified sequence or an illustrative point-particle box. Every snapshot has a spoken cue. `pack.motion: "reduced"` selects discrete snapshots. The figures retain their original measurements in the legend when an object is too small or large to draw. The planetary fixture freezes the mean radii of Earth and Mars. The other examples use original workshop measurements and a seeded idealized model. [JPL planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html)
+
+### Channel profiles and sequels
+
+Start from [Clock shop](../examples/series/channels/clock-shop-episode.json) or [Field team](../examples/series/channels/field-team-episode.json). The compact source embeds the public profile revision in `pack.channel.profile`. Set `pack.id` to `channel-default` to use its preferred pack. Scene look overrides episode look, which overrides channel defaults. Episode cast and caption choices also take precedence. The compilation report includes effective settings and the ending state. Open **Channel** in the preview to save its revision locally.
+
+Pass the preceding result's `channel.continuation` as `pack.channel.previous` to carry prop ownership, relationships, unanswered questions and the next number. Use `ask` and `resolve` to update questions. Use `reset: true` for an intentional break in continuity. Existing episodes retain their original embedded profile.
+
+Manage revisions with `node --import tsx scripts/series-channel.ts action.json` or `create_series_episode` with the same action under `channel`. Actions are `{"action":"list"}`, `{"action":"get","id":"clock-shop","revision":1}` and `{"action":"save","profile":...}`. Exporting a revision returns the selected public cast, voices, appearance, palette, set, captions and continuity. Keep media files in episode slots or character bundles.

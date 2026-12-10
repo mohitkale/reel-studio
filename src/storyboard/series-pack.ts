@@ -1,3 +1,4 @@
+import { channelPinSchema } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
 import { caseSchema } from "@/series/case-files";
@@ -130,6 +131,11 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  channel: channelPinSchema
+    .optional()
+    .describe(
+      "Immutable public channel revision, predecessor state and episode overrides.",
+    ),
   practiceFallback: z
     .string()
     .min(1)

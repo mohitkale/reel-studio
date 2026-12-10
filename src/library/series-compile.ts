@@ -137,6 +137,7 @@ export async function runSeriesCompile(
   signal?.throwIfAborted();
   const dataStories = episodeDataStories(episode);
   const report = {
+    ...(episode.channel ? { channel: episode.channel } : {}),
     ...(dataStories.length ? { dataStories } : {}),
     ...(experiments.length ? { experiments } : {}),
     sources: episode.evidence ? seriesBibliography(episode) : undefined,

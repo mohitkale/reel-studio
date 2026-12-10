@@ -1,3 +1,4 @@
+import { channelRecordSchema } from "./channel";
 import { practiceGlyphs, practiceVoice } from "./practice";
 import { rigSchema } from "./rig";
 import { characterBundleSchema } from "./character";
@@ -362,6 +363,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    channel: channelRecordSchema.optional(),
     audience: z.literal("preschool").optional(),
     characters: z.array(characterBundleSchema).max(6).optional(),
     evidence: seriesEvidenceSchema.optional(),

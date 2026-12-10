@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "field-team",
+  "revision": 1,
+  "name": "Field team",
+  "audience": "general",
+  "preferredPack": "stickman-skit",
+  "set": "outdoors",
+  "accent": "#31796a",
+  "captionStyle": "karaoke",
+  "cast": [
+    {
+      "id": "lee",
+      "name": "Lee",
+      "voiceId": "bf_emma",
+      "color": "#31796a"
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "voiceId": "bm_george",
+      "color": "#dabe54"
+    }
+  ],
+  "opening": {
+    "props": [
+      {
+        "item": "coffee",
+        "owner": "lee"
+      }
+    ],
+    "relationships": [
+      {
+        "a": "lee",
+        "b": "ash",
+        "role": "workshop partners"
+      }
+    ]
+  },
+  "questions": ["Which sketch matches the hill?"]
+}

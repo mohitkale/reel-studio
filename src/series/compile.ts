@@ -1,3 +1,4 @@
+import { channelOpening } from "./channel";
 import { scienceModel } from "./science";
 import { subscriptionStory } from "./subscription";
 import { redactCaseSource, caseLesson } from "./case-files";
@@ -140,8 +141,30 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/scenes", (e as Error).message);
   }
   const board = validated(videoStoryboardSchema, clean);
-  const pack = board.pack;
-  if (!pack) fail("/pack", "Choose a versioned Series pack.");
+  const explicit = board.pack;
+  if (!explicit) fail("/pack", "Choose a versioned Series pack.");
+  const pin = explicit.channel,
+    profile = pin?.profile;
+  const pack = {
+    ...explicit,
+    id:
+      explicit.id === "channel-default" && profile
+        ? profile.preferredPack
+        : explicit.id,
+  };
+  let inherited: ReturnType<typeof channelOpening> | undefined;
+  if (pin && profile) {
+    try {
+      inherited = channelOpening(pin, explicit.continuity);
+    } catch (e) {
+      fail("/pack/channel/previous", (e as Error).message);
+    }
+    pack.profile = {
+      set: profile.set,
+      accent: profile.accent,
+      ...explicit.profile,
+    };
+  }
   const definition = findSeriesFormat(pack.id)?.compiler;
   if (!definition)
     fail(
@@ -171,6 +194,26 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (board.voice?.enabled === false && !silent)
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
+  if (profile && inherited) {
+    if ((profile.audience === "preschool") !== !!definition.activity)
+      fail(
+        "/pack/channel/profile/audience",
+        "Choose a pack for the channel audience.",
+      );
+    if (dialogue) {
+      pack.cast ??= profile.cast;
+      if (
+        inherited.opening.props.length ||
+        inherited.opening.relationships.length ||
+        explicit.continuity
+      )
+        pack.continuity = inherited.opening;
+    } else if (explicit.continuity)
+      fail(
+        "/pack/continuity",
+        "Use a dialogue pack to stage explicit cast continuity.",
+      );
+  }
   const hosted = board.scenes.some(
     (s) =>
       s.staging?.trace?.style === "character" ||
@@ -809,6 +852,30 @@ export function compileSeries(input: unknown): CompiledSeries {
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
+    channel:
+      profile && inherited
+        ? {
+            profile,
+            continuation: {
+              channel: profile.id,
+              number: inherited.number,
+              state: ongoing ?? inherited.opening,
+              questions: inherited.questions,
+            },
+            effective: {
+              pack: pack.id,
+              number: inherited.number,
+              set: pack.profile!.set,
+              accent: pack.profile!.accent,
+              audience: profile.audience,
+              captionStyle: pin?.captionStyle ?? profile.captionStyle,
+              cast: cast?.map((c) => c.id) ?? [],
+            },
+          }
+        : undefined,
+    brand: profile
+      ? { name: profile.name, colors: { accent: pack.profile!.accent } }
+      : undefined,
     audience: child ? "preschool" : undefined,
     evidence: pack.evidence,
     artwork: pack.artwork,
@@ -821,10 +888,20 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...(dialogue || hosted
         ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
         : {}),
+      ...(profile
+        ? {
+            captions: {
+              style: pin?.captionStyle ?? profile.captionStyle,
+              speakers: dialogue,
+            },
+          }
+        : {}),
     },
     scenes,
     cast,
-    voice: localVoice(board.voice?.voiceId ?? "af_heart"),
+    voice: localVoice(
+      board.voice?.voiceId ?? profile?.cast[0]?.voiceId ?? "af_heart",
+    ),
     language: board.language,
     score: {
       musicVolume: board.music === "none" ? 0 : 0.42,
