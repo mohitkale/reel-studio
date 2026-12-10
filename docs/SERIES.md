@@ -1954,3 +1954,21 @@ The Studio preview offers **Previous step** and **Next step** on lesson boards. 
 Use a [vocabulary card](../examples/series/storyboards/practice-vocabulary.json), [two-speaker exchange](../examples/series/storyboards/practice-dialogue.json) or [concept quiz](../examples/series/storyboards/practice-concept.json). Supply an analogy, example, recall prompt, exact answer and explanation. Adjust `hold` and `repetitions` in the storyboard. Captions keep the supplied spelling, while `pronunciation` controls the local answer reading. An individual dialogue turn may use `say`.
 
 The bundled Series phonemizer speaks English. For non-English practice, supply your translation, an explicit English `pack.practiceFallback` voice and a pronunciation. Studio and MCP use the same compiler. The compiler checks the visible text against the bundled DM Sans and Devanagari glyphs and verifies the selected local voice. Export readiness also checks the installed model and voice files. There is no translation service in this workflow.
+
+### Offline vector geography
+
+Open `examples/series/storyboards/vector-atlas.json` in the compiler or submit
+the same JSON to scoped MCP. The `vector-map` recipe accepts longitude/latitude,
+a center, zoom 1–48, equirectangular or Mercator projection, and up to eight
+ordered stops. Select duplicate names using the numeric place IDs in the
+validation error. A point with a supplied label also works. Region highlights
+use the bundled three-character Natural Earth codes. Every stop appears in the
+key even when labels crowd together. Reduced motion shows the complete route.
+Existing `atlas` elements retain their original appearance.
+
+The pinned dataset contains 242 regions and 1,251 places. Atlas scenes load
+362,242 bytes of geometry. On a local x64 macOS run with Node 24.18.1, the median
+of 25 warm VM evaluations was 0.45 ms for the geometry and 13.60 ms to construct
+a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
+and voice synthesis. Attribution and rebuild instructions are in
+[Licensing](LICENSING.md#local-vector-atlas).

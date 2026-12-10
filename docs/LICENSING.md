@@ -207,3 +207,17 @@ Run `npm run security:inventory` to list every lockfile package location, versio
 and declared license, including nested copies, together with the lockfile SHA-256.
 Undeclared metadata and embedded components still require review. The security
 reachability snapshot is in [PORTABILITY_HARDENING.md](archive/guides/PORTABILITY_HARDENING.md).
+
+### Local vector atlas
+
+The atlas pins Natural Earth 1:50m admin-0 countries and populated places at
+v5.1.2, released May 13, 2022. Natural Earth puts its vector data in the public
+domain. Each map credits the dataset and version. It depicts the source's
+boundaries as of that edition. See the [release](https://github.com/nvkelso/natural-earth-vector/releases/tag/v5.1.2)
+and [terms of use](https://www.naturalearthdata.com/about/terms-of-use/).
+
+To regenerate, supply the release's `geojson/ne_50m_admin_0_countries.geojson`
+and `geojson/ne_50m_populated_places_simple.geojson` to
+`python3 scripts/build-series-atlas.py <countries.geojson> <places.geojson>`.
+The script checks both SHA-256 digests and keeps two levels of detail for each
+region, including islands and holes. Production reads the bundled files offline.

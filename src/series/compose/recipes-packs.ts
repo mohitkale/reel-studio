@@ -1325,6 +1325,23 @@ const PACKS: {
   "chart-annotation": editorial,
   "split-comparison": editorial,
   "cutout-study": editorial,
+  "vector-map": (r, ctx, b) => [
+    timed(
+      {
+        type: "geo-map",
+        map: r.map,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   "worked-board": (r, ctx, b) => [
     timed(
       {

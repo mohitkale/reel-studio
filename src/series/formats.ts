@@ -10,6 +10,7 @@ import {
   type SeriesAspect,
   type StagePlacement,
 } from "./aspect";
+import { resolveStop } from "./atlas";
 import { frameCamera, framingPlacement, STAGE_SPOTS } from "./shot-framing";
 import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import { MEDIA_VIDEO_EXT } from "./compose/schema";
@@ -325,12 +326,17 @@ function withMedia<T extends ComposeSpec | null | undefined>(
   id: string,
   opts: ComposeOptions,
 ): { spec: T; videos: string } {
-  if (!spec || !spec.elements.some((e) => e.type === "media"))
+  if (
+    !spec ||
+    !spec.elements.some((e) => e.type === "media" || e.type === "geo-map")
+  )
     return { spec, videos: "" };
   const base = opts.media ?? "assets/media/";
   let videos = "";
   let k = 0;
   const elements = spec.elements.map((e) => {
+    if (e.type === "geo-map")
+      return { ...e, map: { ...e.map, stops: e.map.stops.map(resolveStop) } };
     if (e.type !== "media") return e;
     const url =
       opts.mediaUrls?.[e.src] ??

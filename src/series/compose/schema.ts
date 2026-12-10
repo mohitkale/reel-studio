@@ -1,3 +1,4 @@
+import { atlasMapSchema } from "../atlas";
 import { lessonBoardSchema } from "../worked-math";
 import {
   editorialTreatments,
@@ -333,6 +334,7 @@ const holdSchema = z.union([
  */
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
+  "vector-map",
   "worked-board",
   ...editorialTreatments,
   "source-card",
@@ -382,6 +384,11 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
     .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
 }
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("vector-map"),
+    map: atlasMapSchema,
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("worked-board"),
@@ -887,6 +894,13 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("geo-map"),
+    map: atlasMapSchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
   z.object({
     ...base,
     type: z.literal("lesson-board"),
