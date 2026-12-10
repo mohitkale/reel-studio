@@ -13,6 +13,7 @@
  * in is the render's own page (head, scene composition, root timeline), so what
  * the preview shows is what the render captures.
  */
+import { applyShotTiming } from "./direction";
 import { seriesVoiceProfile } from "@/library/series-voice-profile";
 import { lineVoice, isCloudVoice } from "./voice-selection";
 import { createHash } from "node:crypto";
@@ -289,7 +290,7 @@ ${head}
     <script>window.__timelines = window.__timelines || {};</script>
     <div id="root">
       <div id="bg"><div id="bg-g1" class="glow"></div><div id="bg-g2" class="glow"></div></div>
-${sceneMarkup(scene, aspect, input.media, episode)}
+${sceneMarkup(applyShotTiming(scene, timing, episode.scenes.indexOf(scene)), aspect, input.media, episode)}
       <div id="fx">
         ${seriesFxLayer(cfg)}
       </div>

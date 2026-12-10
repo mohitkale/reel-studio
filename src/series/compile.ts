@@ -5,6 +5,7 @@ import {
 } from "@/storyboard/schema";
 import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
+import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
 import { episodeSchema, type SeriesEpisode } from "./schema";
 
@@ -154,6 +155,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (cast && new Set(cast.map((c) => c.id)).size !== cast.length)
     fail("/pack/cast", "Each cast id must be unique.");
   const keys = new Set<string>();
+  let previousShot: ReturnType<typeof planBeat> | undefined;
   const scenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
@@ -232,9 +234,34 @@ export function compileSeries(input: unknown): CompiledSeries {
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
+    let direction;
+    if (staging?.direction) {
+      const pointer = at + "/staging/direction";
+      try {
+        direction = planBeat(
+          staging.direction,
+          seed,
+          slug,
+          previousShot,
+          lines,
+          compose,
+          pointer,
+        );
+      } catch (error) {
+        const [path, message] = (error as Error).message.split(": ");
+        fail(path ?? pointer, message ?? "Invalid shot.");
+      }
+      const frame = { zoom: direction.zoom };
+      compose.camera = direction.held
+        ? [frame]
+        : [{ zoom: 1 }, { ...frame, at: direction.at, dur: 0.45 }];
+      compose.transition = direction.transition;
+    }
+    previousShot = direction;
     return {
       id,
       slug,
+      direction,
       format: "compose",
       lines,
       compose,

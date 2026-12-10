@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "The lantern circle",
+  "format": "9:16",
+  "seed": 33,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "An empty patch",
+      "narration": "Where did the circle of light go?",
+      "staging": {
+        "key": "hook",
+        "speaker": "ana",
+        "direction": {
+          "beat": "hook",
+          "at": {
+            "line": 0,
+            "word": "circle"
+          },
+          "shot": "detail"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Set the lantern down",
+      "narration": "Set the lantern on our desk.",
+      "staging": {
+        "key": "setup",
+        "speaker": "bob",
+        "direction": {
+          "beat": "setup",
+          "at": {
+            "line": 0,
+            "word": "lantern"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Move the card",
+      "narration": "Move the card between the lamp and the wall.",
+      "staging": {
+        "key": "explanation",
+        "speaker": "ana",
+        "direction": {
+          "beat": "explanation",
+          "at": {
+            "line": 0,
+            "word": "card"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Look at the wall",
+      "narration": "There is the circle, with a bite missing!",
+      "staging": {
+        "key": "reaction",
+        "speaker": "bob",
+        "direction": {
+          "beat": "reaction",
+          "at": {
+            "line": 0,
+            "word": "circle"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Pull the card away",
+      "narration": "Pull the card away. The circle is whole again.",
+      "staging": {
+        "key": "reveal",
+        "speaker": "ana",
+        "direction": {
+          "beat": "reveal",
+          "at": {
+            "line": 0,
+            "word": "away"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Try a new shape",
+      "narration": "Next time, try a star instead.",
+      "staging": {
+        "key": "closing",
+        "speaker": "bob",
+        "direction": {
+          "beat": "closing",
+          "at": {
+            "line": 0,
+            "word": "star"
+          },
+          "hold": true
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
 
+import { beatInputSchema } from "@/series/direction";
+
 const castId = z
   .string()
   .regex(/^[a-z][a-z0-9-]{0,23}$/)
@@ -25,6 +27,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  direction: beatInputSchema
+    .optional()
+    .describe("Plan a shot from a story beat and narration cue."),
   speaker: castId
     .optional()
     .describe("Cast id speaking this scene's narration."),

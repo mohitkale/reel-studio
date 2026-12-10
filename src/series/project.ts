@@ -5,6 +5,7 @@
  * This is the series build step, kept byte-for-byte compatible with the
  * hand-made episodes so their scenes render unchanged.
  */
+import { applyShotTiming, shotTimeline } from "./direction";
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -561,6 +562,9 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     mkdirSync(path.dirname(to), { recursive: true });
     copyFileSync(from, to);
   }
+  const shots = shotTimeline(episode, timeline);
+  if (shots.length)
+    writeFileSync(path.join(dir, "shots.json"), JSON.stringify(shots, null, 2));
   const clips = cutClips(episode, timeline, input.episodeDir, dir);
   writeFileSync(path.join(dir, "_kit", "compose.js"), composeKitSource());
   writeFileSync(
@@ -576,7 +580,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       `${scene.id}-${scene.slug}.html`,
     );
     const generated = formatComposition(
-      withCover(scene, input.episodeDir, dir),
+      withCover(
+        applyShotTiming(scene, timeline.scenes[i]!, i),
+        input.episodeDir,
+        dir,
+      ),
       aspect,
       {
         ...(Object.keys(clips).length ? { clips } : {}),

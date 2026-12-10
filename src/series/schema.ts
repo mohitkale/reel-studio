@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { speechWordsSchema } from "@/lib/speech-words";
+import { shotPlanSchema } from "./direction";
 import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
@@ -108,6 +109,7 @@ export const sceneSchema = z
     src: z.string().min(1).optional(),
     /** compose: the scene as data (backdrop, camera and elements); no scene code. */
     compose: composeSchema.optional(),
+    direction: shotPlanSchema.optional(),
     /** Data a series format fills itself from (for example the sting's kicker and subtitle). */
     data: z.record(z.string(), z.unknown()).default({}),
     /** Seconds of silence before the first line and after the last. */

@@ -1713,3 +1713,13 @@ For a recompile, supply the saved `id`, preview, then apply using the returned
 `revision`. `lockedScenes` accepts stable scene keys.
 
 The starter menu loads an editable pack example. The [compact storyboards](../examples/series/storyboards) include three skits and three factual stories with portrait, square and landscape framing. Each uses bundled local cast or typography and works without creator media.
+
+### Direct shots from narration
+
+Add `staging.direction` to a compact scene to select its story beat. A
+[six-beat lantern conversation](../examples/series/storyboards/six-beat-lantern.json)
+includes an explicit opening detail shot, word cues, and a held closing shot.
+The compiled scene stores its framing, zoom, transition and reason. Studio and
+MCP compilation include draft cue times in `shots`. Building the project
+writes `shots.json` with times from the supplied timeline. A recorded word
+time takes precedence over the draft estimate.

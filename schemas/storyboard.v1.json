@@ -439,6 +439,81 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "direction": {
+                    "description": "Plan a shot from a story beat and narration cue.",
+                    "type": "object",
+                    "properties": {
+                      "beat": {
+                        "type": "string",
+                        "enum": [
+                          "hook",
+                          "setup",
+                          "explanation",
+                          "reaction",
+                          "reveal",
+                          "closing"
+                        ],
+                        "description": "Story purpose of this shot."
+                      },
+                      "shot": {
+                        "description": "Explicit framing for this beat.",
+                        "type": "string",
+                        "enum": [
+                          "wide",
+                          "medium",
+                          "detail",
+                          "reaction",
+                          "two-shot"
+                        ]
+                      },
+                      "at": {
+                        "description": "Narration cue for the framing change.",
+                        "type": "object",
+                        "properties": {
+                          "line": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 39,
+                            "description": "Zero-based line that cues the camera."
+                          },
+                          "word": {
+                            "description": "Optional spoken word in that line.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          }
+                        },
+                        "required": [
+                          "line"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "transition": {
+                        "description": "How the scene opens.",
+                        "type": "string",
+                        "enum": [
+                          "cut",
+                          "fade",
+                          "wipe",
+                          "match"
+                        ]
+                      },
+                      "hold": {
+                        "description": "Keep the preceding shot and camera position.",
+                        "type": "boolean"
+                      },
+                      "variant": {
+                        "description": "Local variation of this scene.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9999
+                      }
+                    },
+                    "required": [
+                      "beat"
+                    ],
+                    "additionalProperties": false
+                  },
                   "speaker": {
                     "description": "Cast id speaking this scene's narration.",
                     "type": "string",
