@@ -192,6 +192,14 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "motion": {
+              "description": "Keep framing fixed and use restrained gestures.",
+              "type": "string",
+              "enum": [
+                "full",
+                "reduced"
+              ]
+            },
             "continuity": {
               "description": "Initial prop owners and relationships of the cast.",
               "type": "object",

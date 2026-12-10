@@ -133,7 +133,11 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/pack/version", "Unsupported pack version.");
   if (board.scenes.length > 90)
     fail("/scenes", "A Series episode supports up to 90 scenes.");
-  if (board.voice?.enabled === false)
+  const silent =
+    Boolean(definition.performance) &&
+    (board.voice?.enabled === false ||
+      (definition.performance === "silent" && board.voice?.enabled !== true));
+  if (board.voice?.enabled === false && !silent)
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
   if (!dialogue && pack.cast)
@@ -215,7 +219,7 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/compose",
         "Manual composition conflicts with scene set or accent.",
       );
-    const directed = pack.acting || staging?.acting;
+    const directed = pack.acting || staging?.acting || definition.performance;
     if (directed && !dialogue)
       fail(at + "/staging/acting", "Choose a dialogue pack for acting.");
     const performance =
@@ -227,9 +231,34 @@ export function compileSeries(input: unknown): CompiledSeries {
             i === board.scenes.length - 1,
           )
         : undefined;
+    if (performance && pack.motion === "reduced") {
+      for (const cue of performance.skit.do ?? [])
+        if (cue.pose) cue.pose = "stand";
+    }
+    if (performance && silent) {
+      for (const cue of performance.skit.do ?? []) {
+        if (typeof cue.at === "object" && cue.at.line !== undefined)
+          cue.at = 0.25 + cue.at.line * 1.25 + (cue.at.at === "end" ? 0.82 : 0);
+      }
+    }
     const elements = () =>
       performance
-        ? [performance.skit]
+        ? [
+            performance.skit,
+            ...(silent
+              ? [
+                  {
+                    type: "title",
+                    text: scene.headline,
+                    size: 58,
+                    anchor: "center",
+                    x: 960,
+                    y: 150,
+                    w: 1400,
+                  },
+                ]
+              : []),
+          ]
         : dialogue
           ? [
               {
@@ -289,11 +318,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     const camera =
       staging?.direction ??
       (performance ? { beat: performance.cameraBeat } : undefined);
-    if (camera) {
+    if (camera && !silent) {
       const pointer = at + "/staging/direction";
       try {
         const baseline = planBeat(
-          { ...camera, variant: undefined },
+          {
+            ...camera,
+            ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+            variant: undefined,
+          },
           seed,
           slug,
           previousShot,
@@ -305,7 +338,10 @@ export function compileSeries(input: unknown): CompiledSeries {
           camera.variant === undefined
             ? baseline
             : planBeat(
-                camera,
+                {
+                  ...camera,
+                  ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+                },
                 seed,
                 slug,
                 previousShot,
@@ -336,11 +372,13 @@ export function compileSeries(input: unknown): CompiledSeries {
         ? [{ line: 0, seconds: performance.hold }]
         : undefined,
       format: "compose",
-      lines,
+      lines: silent ? [] : lines,
       compose,
-      hold: direction?.minHold
-        ? Math.max(scene.durationHint ?? 0, direction.minHold)
-        : scene.durationHint,
+      hold: silent
+        ? Math.max(scene.durationHint ?? 0, 2 + lines.length * 1.25)
+        : direction?.minHold
+          ? Math.max(scene.durationHint ?? 0, direction.minHold)
+          : scene.durationHint,
     };
   });
   const episode = validated(episodeSchema, {

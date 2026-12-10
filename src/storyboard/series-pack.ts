@@ -83,6 +83,10 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  motion: z
+    .enum(["full", "reduced"])
+    .optional()
+    .describe("Keep framing fixed and use restrained gestures."),
   continuity: continuitySchema
     .optional()
     .describe("Initial prop owners and relationships of the cast."),

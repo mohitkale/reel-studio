@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "The pencil problem",
+  "format": "1:1",
+  "seed": "ensemble-ruler",
+  "pack": {
+    "id": "classroom-ensemble",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      },
+      {
+        "id": "jo",
+        "name": "Jo",
+        "voiceId": "af_bella",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "shirt",
+          "fabric": "#986A98"
+        }
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "The pencil problem",
+      "narration": "Can a ruler measure itself?",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The pencil problem",
+      "narration": "Place the pencil next to the ruler.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia",
+        "additionalLines": [
+          {
+            "speaker": "jo",
+            "text": "Let me try."
+          },
+          {
+            "speaker": "kit",
+            "text": "I will watch."
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The pencil problem",
+      "narration": "Now we know which one is longer.",
+      "staging": {
+        "key": "payoff",
+        "speaker": "jo"
+      }
+    }
+  ]
+}

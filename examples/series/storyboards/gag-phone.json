@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "title": "The ringing pocket",
+  "format": "1:1",
+  "seed": "gag-phone",
+  "pack": {
+    "id": "shop-gag",
+    "version": 1,
+    "cast": [
+      {
+        "id": "nia",
+        "name": "Nia",
+        "voiceId": "af_heart",
+        "appearance": {
+          "hair": "curl",
+          "glasses": true,
+          "clothing": "coat",
+          "fabric": "#217D7C"
+        }
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#CE6E34"
+        }
+      }
+    ],
+    "continuity": {
+      "props": [
+        {
+          "item": "phone",
+          "owner": "kit"
+        }
+      ],
+      "relationships": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A phone rings on the counter.",
+      "narration": "A phone rings on the counter.",
+      "staging": {
+        "key": "setup",
+        "speaker": "kit",
+        "acting": {
+          "beat": "anticipation",
+          "pose": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Kit pats every pocket.",
+      "narration": "Kit pats every pocket.",
+      "staging": {
+        "key": "pause",
+        "speaker": "nia",
+        "acting": {
+          "beat": "pause",
+          "pose": "think"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "It was in my hand!",
+      "narration": "It was in my hand!",
+      "staging": {
+        "key": "payoff",
+        "speaker": "kit",
+        "acting": {
+          "beat": "payoff",
+          "pose": "celebrate"
+        }
+      }
+    }
+  ]
+}

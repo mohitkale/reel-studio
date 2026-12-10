@@ -5,6 +5,7 @@
  * its examples in a click, or is planned from a topic with the format's MCP or
  * chat prompt. Pure data, shared by the dashboard, the API and MCP.
  */
+import { performancePacks } from "./performance-packs";
 import type { SeriesAspect } from "./aspect";
 
 export type { SeriesAspect };
@@ -32,7 +33,11 @@ export interface SeriesFormat {
     version: 1;
     kind: "dialogue" | "facts";
     sample: string;
-    look: { set?: "office" | "blueprint"; accent?: string };
+    performance?: "dialogue" | "ensemble" | "silent";
+    look: {
+      set?: "office" | "blueprint" | "coffee-shop" | "classroom" | "home";
+      accent?: string;
+    };
   };
   id: string;
   name: string;
@@ -413,6 +418,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     fields: [],
     uses: ["every element"],
   },
+  ...performancePacks,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

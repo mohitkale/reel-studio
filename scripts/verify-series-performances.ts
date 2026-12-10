@@ -60,7 +60,10 @@ async function main() {
                 ).PREVIEW.seek(t),
               s,
             );
-          const at = Math.min(timing.dur - 0.05, timing.lines[0]!.start + 0.7);
+          const at = Math.min(
+            timing.dur - 0.05,
+            (timing.lines[0]?.start ?? 0) + 0.7,
+          );
           await seek(at);
           const first = await page.screenshot();
           const geometry = await page.$$eval("[data-head]", (nodes) =>

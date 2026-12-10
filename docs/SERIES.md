@@ -1023,26 +1023,29 @@ fields and optional features. An explicit incompatible frame returns a conflict.
 
 Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
 
-| Format           | Frames          | Forms built from fields |
-| ---------------- | --------------- | ----------------------- |
-| explainer        | 16:9            | Outline planner         |
-| recipe-explainer | 16:9, 9:16, 1:1 | Outline planner         |
-| teaser           | 16:9            | Outline planner         |
-| stickman-skit    | 16:9, 9:16, 1:1 | Outline planner         |
-| chat-story       | 9:16, 16:9, 1:1 | chat                    |
-| story-narration  | 9:16, 16:9, 1:1 | Outline planner         |
-| quiz             | 9:16, 16:9, 1:1 | quiz                    |
-| top-n            | 9:16, 16:9, 1:1 | countdown, fact         |
-| data-race        | 16:9, 9:16, 1:1 | Outline planner         |
-| iceberg          | 16:9, 9:16, 1:1 | Outline planner         |
-| whiteboard       | 16:9, 9:16, 1:1 | Outline planner         |
-| documentary      | 16:9, 9:16, 1:1 | Outline planner         |
-| calm             | 9:16, 16:9, 1:1 | Outline planner         |
-| versus           | 16:9, 9:16, 1:1 | Outline planner         |
-| before-after     | 9:16, 16:9, 1:1 | Outline planner         |
-| myth-fact        | 9:16, 16:9, 1:1 | Outline planner         |
-| pov              | 9:16, 16:9, 1:1 | Outline planner         |
-| building-blocks  | 16:9            | Edit an example         |
+| Format             | Frames          | Forms built from fields |
+| ------------------ | --------------- | ----------------------- |
+| explainer          | 16:9            | Outline planner         |
+| recipe-explainer   | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser             | 16:9            | Outline planner         |
+| stickman-skit      | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story         | 9:16, 16:9, 1:1 | chat                    |
+| story-narration    | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz               | 9:16, 16:9, 1:1 | quiz                    |
+| top-n              | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race          | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg            | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard         | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary        | 16:9, 9:16, 1:1 | Outline planner         |
+| calm               | 9:16, 16:9, 1:1 | Outline planner         |
+| versus             | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after       | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact          | 9:16, 16:9, 1:1 | Outline planner         |
+| pov                | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks    | 16:9            | Edit an example         |
+| home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
+| shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
+| classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
 
 ### Chat story
 
@@ -1828,3 +1831,15 @@ initial prop owners and relationships. A scene can pass one item on a line,
 reverse its staging or reset to the opening state for a flashback. Inspect
 `scene.continuity.before` and `.after` in the expanded JSON. Each saved episode
 keeps its own cast. Use `series_cast` to save or load reusable appearances.
+
+**Home sitcom**, **Silent shop gag** and **Classroom ensemble** each include
+three editable stories. Discover them in the format gallery or with
+`list_series_formats`. Choose a starter in **Compact storyboard JSON** to
+replace the dialogue, cast or setting. Use `pack.motion: "reduced"` for fixed
+framing and quiet gestures. The shop pack plays its visual joke with intertitles
+and a held prop. Set `voice.enabled` to true to hear the written narration.
+The [toast timer](../examples/series/storyboards/sitcom-toast.json),
+[ringing pocket](../examples/series/storyboards/gag-phone.json) and
+[folded corner](../examples/series/storyboards/ensemble-fold.json) show the
+three styles. All use bundled artwork. The [acting contact sheet](assets/series-acting-continuity.jpg)
+shows the original cast and borrowed cup after the handoff.

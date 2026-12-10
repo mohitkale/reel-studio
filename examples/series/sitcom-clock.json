@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "stickman",
+  "episode": {
+    "mark": "The spare minute",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "1:1",
+    "captions": {
+      "style": "comic",
+      "speakers": true
+    },
+    "lipSync": "phonemes"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "cast": [
+    {
+      "appearance": {
+        "hair": "curl",
+        "clothing": "coat",
+        "glasses": true,
+        "fabric": "#217D7C"
+      },
+      "id": "nia",
+      "name": "Nia",
+      "style": "classic",
+      "voice": {
+        "voiceId": "af_heart",
+        "speed": 1
+      }
+    },
+    {
+      "appearance": {
+        "hair": "crop",
+        "clothing": "shirt",
+        "fabric": "#CE6E34"
+      },
+      "id": "kit",
+      "name": "Kit",
+      "style": "classic",
+      "voice": {
+        "voiceId": "am_michael",
+        "speed": 1
+      }
+    }
+  ],
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "setup",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "home"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.06,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "nia",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "kit",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "nia",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "kit"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "kit",
+                "pose": "shrug",
+                "expression": "confused",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "nia",
+                "pose": "think",
+                "expression": "confused",
+                "look": "kit"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.32
+        }
+      ],
+      "direction": {
+        "beat": "hook",
+        "shot": "medium",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "hook beat, seeded medium framing.",
+        "recipe": "skit",
+        "zoom": 1.06
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Why is that clock one minute slow?",
+          "who": "kit"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "pause",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "home"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1.1,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "nia",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "kit",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "nia",
+                "pose": "wave",
+                "expression": "happy",
+                "look": "kit"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "kit",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "kit",
+                "pose": "think",
+                "expression": "confused",
+                "look": "nia"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.65
+        }
+      ],
+      "direction": {
+        "beat": "reaction",
+        "shot": "reaction",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reaction beat, seeded reaction framing.",
+        "recipe": "skit",
+        "zoom": 1.1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "We keep one minute for emergencies.",
+          "who": "nia"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "payoff",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "home"
+        },
+        "camera": [
+          {
+            "zoom": 1
+          },
+          {
+            "at": {
+              "line": 0
+            },
+            "zoom": 1,
+            "dur": 0.45
+          }
+        ],
+        "elements": [
+          {
+            "type": "skit",
+            "cast": [
+              {
+                "id": "nia",
+                "at": 780,
+                "look": "auto"
+              },
+              {
+                "id": "kit",
+                "at": 1140,
+                "look": "auto"
+              }
+            ],
+            "do": [
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "nia",
+                "pose": "stand",
+                "expression": "neutral",
+                "look": "kit"
+              },
+              {
+                "at": {
+                  "line": 0
+                },
+                "who": "kit",
+                "pose": "point",
+                "expression": "happy",
+                "look": "nia"
+              },
+              {
+                "at": {
+                  "line": 0,
+                  "at": "end"
+                },
+                "who": "nia",
+                "pose": "celebrate",
+                "expression": "excited",
+                "look": "kit"
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "dialogueHolds": [
+        {
+          "line": 0,
+          "seconds": 0.2
+        }
+      ],
+      "direction": {
+        "beat": "reveal",
+        "shot": "wide",
+        "transition": "cut",
+        "at": {
+          "line": 0
+        },
+        "held": false,
+        "reason": "reveal beat, seeded wide framing.",
+        "recipe": "skit",
+        "zoom": 1
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "We just spent it explaining.",
+          "who": "kit"
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}
