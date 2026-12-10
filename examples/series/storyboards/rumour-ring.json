@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "A message around a ring",
+  "format": "9:16",
+  "seed": "rumour-ring",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A message around a ring",
+      "narration": "A fictional reading club passes a message to its neighbours.",
+      "staging": {
+        "key": "rumour-ring",
+        "experiment": {
+          "version": 1,
+          "seed": 25,
+          "ticks": 20,
+          "population": 44,
+          "unit": "tick",
+          "kind": "rumour",
+          "chance": 98,
+          "change": {
+            "tick": 5,
+            "chance": 40
+          }
+        }
+      }
+    }
+  ]
+}

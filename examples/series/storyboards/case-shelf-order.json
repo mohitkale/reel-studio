@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "title": "One place on the shelf",
+  "format": "9:16",
+  "seed": "case-shelf-order",
+  "pack": {
+    "id": "case-files",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "One place on the shelf",
+      "narration": "Examine this illustrated case file.",
+      "staging": {
+        "key": "cover",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "One place on the shelf",
+              "caption": "Illustration \u00b7 original case file",
+              "source": "Studio workshop \u00b7 fictional materials"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "cover",
+          "fallback": "prop-clipboard",
+          "file": "media/case-cover.png",
+          "fit": "contain",
+          "credit": "Creator case illustration"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Follow the clues",
+      "narration": "Read each clue before deciding.",
+      "staging": {
+        "key": "clues",
+        "caseFile": {
+          "mode": "logic",
+          "question": "Which tile belongs in the middle?",
+          "clues": [
+            {
+              "id": "left",
+              "text": "The amber tile is first."
+            },
+            {
+              "id": "withheld",
+              "redacted": true
+            },
+            {
+              "id": "right",
+              "text": "The violet tile is last.",
+              "after": ["left"]
+            },
+            {
+              "id": "pieces",
+              "text": "Only teal remains after those two are placed.",
+              "after": ["right"]
+            }
+          ],
+          "solution": {
+            "answer": "The teal tile",
+            "because": "Among three positions, the unfilled one is the middle.",
+            "clues": ["left", "right", "pieces"]
+          },
+          "hold": 2.5
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    }
+  ]
+}

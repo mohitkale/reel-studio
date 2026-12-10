@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "Sharing in the reading club",
+  "seed": 336,
+  "format": "9:16",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Sharing in the reading club",
+      "narration": "Participants share once with adjacent neighbours.",
+      "staging": {
+        "key": "line",
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "data-story",
+              "chart": {
+                "title": "Sharing in the reading club",
+                "unit": "people",
+                "origin": "Fixed-seed fictional ring",
+                "assumptions": "Participants share once with adjacent neighbours.",
+                "sampleSize": 44,
+                "source": {
+                  "kind": "experiments",
+                  "scenarios": [
+                    {
+                      "name": "Finished sharing",
+                      "model": {
+                        "version": 1,
+                        "seed": 25,
+                        "ticks": 20,
+                        "population": 44,
+                        "unit": "tick",
+                        "kind": "rumour",
+                        "chance": 98,
+                        "change": {
+                          "tick": 5,
+                          "chance": 40
+                        }
+                      },
+                      "column": 2
+                    }
+                  ]
+                },
+                "view": "line"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

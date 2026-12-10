@@ -204,6 +204,7 @@ export function seriesWarnings(episode: SeriesEpisode): SeriesWarning[] {
       path: "voice.voiceId",
       id: episode.voice.voiceId,
       cloud: isCloudVoice(episode.voice),
+      frozenSpanish: episode.voice.language === "es",
     },
     ...(episode.cast ?? []).flatMap((c, i) =>
       c.voice
@@ -212,13 +213,14 @@ export function seriesWarnings(episode: SeriesEpisode): SeriesWarning[] {
               path: `cast.${i}.voice.voiceId`,
               id: c.voice.voiceId,
               cloud: isCloudVoice(c.voice),
+              frozenSpanish: c.voice.language === "es",
             },
           ]
         : [],
     ),
   ];
   for (const v of voices)
-    if (!v.cloud && !seriesVoiceSpeaks(v.id))
+    if (!v.cloud && !v.frozenSpanish && !seriesVoiceSpeaks(v.id))
       out.push({
         path: v.path,
         message: `The series voice reads English phonemes only, so ${v.id} would mispronounce these lines; voice this language elsewhere or keep an English voice until a multilingual phonemizer is installed.`,

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { authorize } from "@/server/auth";
+import { seasonActionSchema } from "@/series/season";
+import { runSeriesSeason } from "@/library/series-season";
+import { authorize, authorizeRequest } from "@/server/auth";
 import {
   errorResponse,
   parseClientInput,
@@ -37,8 +39,26 @@ const batchSchema = z
  */
 export async function POST(req: Request) {
   try {
+    authorizeRequest(req);
+    const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "season" in raw) {
+      const action = parseClientInput(seasonActionSchema, raw.season);
+      const auth = authorizeRequest(
+        req,
+        action.action === "check" || action.action === "status"
+          ? "studio:read"
+          : "studio:write",
+      );
+      return NextResponse.json(
+        await runSeriesSeason(
+          action,
+          req.signal,
+          auth.token?.kind === "named" ? auth.token.record : undefined,
+        ),
+      );
+    }
     authorize(req);
-    const body = parseClientInput(batchSchema, await readRequestJson(req));
+    const body = parseClientInput(batchSchema, raw);
     const result = await batchSeriesEpisodes(body);
     return NextResponse.json(result, {
       status: result.created ? 201 : 200,

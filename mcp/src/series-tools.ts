@@ -344,9 +344,11 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Compile storyboard JSON. dryRun previews scenes, duration, defaults and diff. Save with requestKey or recompile at revision. For a saved id, direction compares, applies or undoes a scene variation. Forms build cuts; a topic plans one.",
+        "Compile storyboard or preview a cut. dryRun returns settings and diff. Save with requestKey or recompile at revision. Channel actions list/get/save profiles; direction compares/applies/undoes. Forms build episodes; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        cut: z.record(z.string(), z.unknown()).optional(),
+        channel: z.record(z.string(), z.unknown()).optional(),
         direction: directionActionSchema.shape.direction.optional(),
         character: z
           .discriminatedUnion("action", [
@@ -374,6 +376,16 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.cut)
+        return json(
+          await apiPost("/api/series-episodes/start", { cut: input.cut }),
+        );
+      if (input.channel)
+        return json(
+          await apiPost("/api/series-episodes/start", {
+            channel: input.channel,
+          }),
+        );
       if (input.character)
         return json(
           await apiPost("/api/series-episodes/start", {
@@ -455,9 +467,10 @@ export function registerSeriesTools(server: McpServer): void {
     "batch_series_episodes",
     {
       description:
-        "Many shorts at once from a sheet: one row per short, a form's fields as columns (forms and columns: list_series_formats). Give sheet (CSV or TSV text, header first) or rows (objects). check=true only reports each row's problems by column; otherwise each valid row becomes an episode built from its fields (no writing needed) and, with render, a queued render (follow each with render_series_episode { id, jobId }). Up to 50 rows.",
+        "Compile a season with check, run, status, cancel or resume. For form batches, give a sheet or rows. check=true previews errors. Valid rows create episodes; render optionally queues jobs.",
       inputSchema: {
-        form: z.enum(["quiz", "countdown", "fact", "chat"]),
+        season: z.record(z.string(), z.unknown()).optional(),
+        form: z.enum(["quiz", "countdown", "fact", "chat"]).optional(),
         sheet: z.string().min(1).max(400_000).optional(),
         rows: z
           .array(z.record(z.string().max(60), z.string().max(8000)))
@@ -470,6 +483,12 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.season)
+        return json(
+          await apiPost("/api/series-episodes/batch", { season: input.season }),
+        );
+      if (!input.form)
+        throw new Error("Choose a form or supply a season action.");
       if (input.sheet === undefined && input.rows === undefined)
         throw new Error("Give the sheet (CSV or TSV) or the rows.");
       const r = await apiPost<{

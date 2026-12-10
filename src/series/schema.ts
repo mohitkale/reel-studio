@@ -1,3 +1,5 @@
+import { cutProvenanceSchema } from "./cut-request";
+import { channelRecordSchema } from "./channel";
 import { practiceGlyphs, practiceVoice } from "./practice";
 import { rigSchema } from "./rig";
 import { characterBundleSchema } from "./character";
@@ -36,6 +38,8 @@ const castId = z
   .regex(/^[a-z][a-z0-9-]{0,23}$/, "Cast ids are lowercase words: ana, bob");
 
 export const lineSchema = z.object({
+  /** Frozen Kokoro phonemes for a creator-supplied localized take. */
+  ipa: z.string().trim().min(1).max(490).optional(),
   /** What the caption shows. */
   text: z.string().min(1).max(600),
   /** What the voice says, when it differs from the caption (pronunciation). */
@@ -362,6 +366,8 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    cut: cutProvenanceSchema.optional(),
+    channel: channelRecordSchema.optional(),
     audience: z.literal("preschool").optional(),
     characters: z.array(characterBundleSchema).max(6).optional(),
     evidence: seriesEvidenceSchema.optional(),
@@ -369,6 +375,25 @@ export const episodeSchema = z
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    ep.scenes.forEach((scene, i) =>
+      scene.lines.forEach((line, j) => {
+        const voice =
+          ep.cast?.find((c) => c.id === line.who)?.voice ?? ep.voice;
+        const spanish =
+          (!voice.provider || voice.provider === "kokoro") &&
+          voice.language === "es";
+        if (
+          (spanish && (!line.ipa || !/^e[fm]_/.test(voice.voiceId))) ||
+          (line.ipa && !spanish)
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "lines", j, "ipa"],
+            message:
+              "Localized Spanish speech requires a Spanish local voice and frozen phonemes for every line.",
+          });
+      }),
+    );
     if (
       ep.evidence?.strict ||
       ep.scenes.some((s) => s.compose?.elements.some((e) => "history" in e))
@@ -426,6 +451,15 @@ export const episodeSchema = z
         }
       }
     }
+    const experiments = ep.scenes.flatMap(
+      (s) => s.compose?.elements.filter((e) => "experiment" in e) ?? [],
+    );
+    if (experiments.length > 8)
+      ctx.addIssue({
+        code: "custom",
+        path: ["scenes"],
+        message: "Use at most eight experiments per episode.",
+      });
     const ids = new Set(ep.scenes.map((s) => s.id));
     if (ids.size !== ep.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene ids must be unique" });

@@ -1,3 +1,8 @@
+import { channelPinSchema } from "@/series/channel";
+import { scienceSchema } from "@/series/science";
+import { subscriptionSchema } from "@/series/subscription";
+import { caseSchema } from "@/series/case-files";
+import { experimentSchema } from "@/series/experiment";
 import { practiceSchema } from "@/series/practice";
 import { teachingTraceSchema } from "@/series/teaching-trace";
 import { mathInputSchema } from "@/series/worked-math";
@@ -43,6 +48,20 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  subscription: subscriptionSchema
+    .optional()
+    .describe(
+      "Checked hypothetical monthly revenue from supplied plan counts and local prices.",
+    ),
+  science: scienceSchema
+    .optional()
+    .describe("Local size comparison, scale zoom or particle demonstration."),
+  caseFile: caseSchema
+    .optional()
+    .describe("Evidence-aware clue sequence for the case-files pack."),
+  experiment: experimentSchema
+    .optional()
+    .describe("A bounded local experiment that drives its chart and metrics."),
   practice: practiceSchema
     .optional()
     .describe("Local recall practice with supplied words and translations."),
@@ -112,6 +131,11 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  channel: channelPinSchema
+    .optional()
+    .describe(
+      "Immutable public channel revision, predecessor state and episode overrides.",
+    ),
   practiceFallback: z
     .string()
     .min(1)
@@ -119,6 +143,12 @@ export const seriesPackSchema = z.strictObject({
     .optional()
     .describe(
       "Explicit English local voice for unsupported practice languages or voices.",
+    ),
+  comicStyle: z
+    .enum(["panels", "character"])
+    .optional()
+    .describe(
+      "Stage the same everyday comic dialogue as paired speech panels or a character scene.",
     ),
   documentaryStyle: z
     .enum(["vintage", "editorial"])

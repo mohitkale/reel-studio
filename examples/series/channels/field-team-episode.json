@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "title": "Field team opens",
+  "format": "9:16",
+  "seed": 341,
+  "pack": {
+    "id": "channel-default",
+    "version": 1,
+    "channel": {
+      "profile": {
+        "version": 1,
+        "id": "field-team",
+        "revision": 1,
+        "name": "Field team",
+        "audience": "general",
+        "preferredPack": "stickman-skit",
+        "set": "outdoors",
+        "accent": "#31796a",
+        "captionStyle": "karaoke",
+        "cast": [
+          {
+            "id": "lee",
+            "name": "Lee",
+            "voiceId": "bf_emma",
+            "color": "#31796a"
+          },
+          {
+            "id": "ash",
+            "name": "Ash",
+            "voiceId": "bm_george",
+            "color": "#dabe54"
+          }
+        ],
+        "opening": {
+          "props": [
+            {
+              "item": "coffee",
+              "owner": "lee"
+            }
+          ],
+          "relationships": [
+            {
+              "a": "lee",
+              "b": "ash",
+              "role": "workshop partners"
+            }
+          ]
+        },
+        "questions": ["Which sketch matches the hill?"]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Field team",
+      "narration": "Which sketch matches the hill?",
+      "staging": {
+        "speaker": "lee",
+        "key": "opening",
+        "additionalLines": [
+          {
+            "speaker": "ash",
+            "text": "Let us check the notebook."
+          }
+        ],
+        "continuity": {
+          "pass": {
+            "item": "coffee",
+            "from": "lee",
+            "to": "ash",
+            "line": 1
+          }
+        }
+      }
+    }
+  ]
+}

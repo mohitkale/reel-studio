@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "A second checkout",
+  "format": "9:16",
+  "seed": 334,
+  "pack": { "id": "recipe-explainer", "version": 1 },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Open a second counter",
+      "narration": "Watch the waiting line after the second counter opens.",
+      "staging": {
+        "key": "checkout",
+        "experiment": {
+          "version": 1,
+          "kind": "checkout",
+          "seed": 25,
+          "unit": "tick",
+          "ticks": 18,
+          "population": 36,
+          "arrivalChance": 80,
+          "counters": 1,
+          "change": { "tick": 8, "counters": 2 }
+        }
+      }
+    }
+  ]
+}

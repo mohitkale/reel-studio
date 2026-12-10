@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "Slowdown on a one-lane road",
+  "format": "9:16",
+  "seed": "traffic-slowdown",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Slowdown on a one-lane road",
+      "narration": "Watch the entrance when the movement chance falls.",
+      "staging": {
+        "key": "traffic-slowdown",
+        "experiment": {
+          "version": 1,
+          "seed": 25,
+          "ticks": 20,
+          "population": 44,
+          "unit": "tick",
+          "kind": "traffic",
+          "cells": 7,
+          "chance": 92,
+          "change": {
+            "tick": 9,
+            "chance": 34
+          }
+        }
+      }
+    }
+  ]
+}

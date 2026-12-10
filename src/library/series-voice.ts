@@ -21,6 +21,7 @@ type KokoroGenerate = (
   text: string,
   voice: string,
   speed: number,
+  frozenIpa: boolean,
 ) => Promise<Float32Array>;
 
 let kokoro:
@@ -41,6 +42,7 @@ export async function seriesPhonemes(text: string): Promise<string> {
 export async function seriesSynth(
   voiceId: string,
   speed: number,
+  frozenIpa = false,
 ): Promise<Synthesize> {
   kokoro ??= (async () => {
     const { KokoroTTS } = await import("kokoro-js");
@@ -55,10 +57,12 @@ export async function seriesSynth(
     );
     const { phonemize } = await import("phonemizer");
     // The speaker and speed come per call; this holds only the loaded model.
-    const generate: KokoroGenerate = async (text, voice, rate) => {
-      const phonemes = await phonemesOf(text, async (t) =>
-        (await phonemize(t, "en-us")).join(" "),
-      );
+    const generate: KokoroGenerate = async (text, voice, rate, frozenIpa) => {
+      const phonemes = frozenIpa
+        ? text
+        : await phonemesOf(text, async (t) =>
+            (await phonemize(t, "en-us")).join(" "),
+          );
       const parts: Float32Array[] = [];
       for (const batch of splitPhonemes(phonemes)) {
         const { input_ids } = tts.tokenizer(batch, { truncation: true });
@@ -83,8 +87,8 @@ export async function seriesSynth(
   })();
   const { generate, precision } = await kokoro;
   return cachedSynth(
-    (text) => generate(text, voiceId, speed),
-    `${voiceId}|${speed}|${precision}|kokoro-onnx-batches`,
+    (text) => generate(text, voiceId, speed, frozenIpa),
+    `${voiceId}|${speed}|${precision}|kokoro-onnx-batches${frozenIpa ? "-ipa" : ""}`,
     undefined,
     (text) => [text],
   );

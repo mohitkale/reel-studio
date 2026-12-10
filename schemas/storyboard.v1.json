@@ -192,11 +192,452 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "channel": {
+              "description": "Immutable public channel revision, predecessor state and episode overrides.",
+              "type": "object",
+              "properties": {
+                "profile": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1,
+                      "description": "Portable profile schema version."
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Stable channel ID."
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999,
+                      "description": "Immutable sequential profile revision."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48,
+                      "pattern": "^[^/\\\\\\r\\n]+$",
+                      "description": "Public channel name."
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "general",
+                        "preschool"
+                      ],
+                      "description": "Intended audience."
+                    },
+                    "preferredPack": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Default Series pack when starting an episode."
+                    },
+                    "set": {
+                      "type": "string",
+                      "enum": [
+                        "night",
+                        "office",
+                        "home",
+                        "blueprint",
+                        "classroom",
+                        "outdoors",
+                        "desk",
+                        "stage",
+                        "coffee-shop"
+                      ],
+                      "description": "Recurring set."
+                    },
+                    "accent": {
+                      "type": "string",
+                      "pattern": "^#[a-f0-9]{6}$",
+                      "description": "Public brand accent."
+                    },
+                    "captionStyle": {
+                      "type": "string",
+                      "enum": [
+                        "line",
+                        "comic",
+                        "pop",
+                        "karaoke"
+                      ],
+                      "description": "Default caption treatment."
+                    },
+                    "cast": {
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Recurring actor ID."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24,
+                            "pattern": "^[^/\\\\\\r\\n]+$",
+                            "description": "Public actor name."
+                          },
+                          "voiceId": {
+                            "type": "string",
+                            "pattern": "^[a-z][fm]_[a-z0-9_]+$",
+                            "description": "Local Kokoro voice ID."
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[a-f0-9]{6}$",
+                            "description": "Public speaker color."
+                          },
+                          "appearance": {
+                            "description": "Selected portable character appearance.",
+                            "type": "object",
+                            "properties": {
+                              "hair": {
+                                "description": "Original hairstyle.",
+                                "type": "string",
+                                "enum": [
+                                  "crop",
+                                  "curl",
+                                  "none"
+                                ]
+                              },
+                              "clothing": {
+                                "description": "Torso garment.",
+                                "type": "string",
+                                "enum": [
+                                  "shirt",
+                                  "coat"
+                                ]
+                              },
+                              "glasses": {
+                                "description": "Wear glasses.",
+                                "type": "boolean"
+                              },
+                              "fabric": {
+                                "description": "Six-digit garment color.",
+                                "type": "string",
+                                "pattern": "^#[0-9a-f]{6}$"
+                              },
+                              "hairColor": {
+                                "description": "Six-digit hair color.",
+                                "type": "string",
+                                "pattern": "^#[0-9a-f]{6}$"
+                              },
+                              "proportions": {
+                                "description": "Head and torso proportions.",
+                                "type": "string",
+                                "enum": [
+                                  "compact",
+                                  "tall"
+                                ]
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "voiceId",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Selected cast and local voices."
+                    },
+                    "opening": {
+                      "type": "object",
+                      "properties": {
+                        "props": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "item": {
+                                "type": "string",
+                                "enum": [
+                                  "laptop",
+                                  "phone",
+                                  "coffee",
+                                  "padlock",
+                                  "sign",
+                                  "database",
+                                  "cloud",
+                                  "server",
+                                  "money",
+                                  "trophy",
+                                  "bug",
+                                  "rocket"
+                                ],
+                                "description": "Held prop kind."
+                              },
+                              "owner": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Cast member carrying the prop."
+                              }
+                            },
+                            "required": [
+                              "item",
+                              "owner"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "One portable prop per actor."
+                        },
+                        "relationships": {
+                          "maxItems": 15,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "First character."
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Second character."
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 45,
+                                "description": "Relationship, such as classmates."
+                              }
+                            },
+                            "required": [
+                              "a",
+                              "b",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Relationships between recurring actors."
+                        }
+                      },
+                      "required": [
+                        "props",
+                        "relationships"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Initial prop ownership and relationships."
+                    },
+                    "questions": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[^/\\\\\\r\\n]+$"
+                      },
+                      "description": "Unresolved questions at the beginning of the channel."
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "id",
+                    "revision",
+                    "name",
+                    "audience",
+                    "preferredPack",
+                    "set",
+                    "accent",
+                    "captionStyle",
+                    "cast",
+                    "opening",
+                    "questions"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Frozen portable profile revision."
+                },
+                "previous": {
+                  "description": "A prior episode's continuation.",
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                      "description": "Originating channel."
+                    },
+                    "number": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999,
+                      "description": "Completed episode number."
+                    },
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "props": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "item": {
+                                "type": "string",
+                                "enum": [
+                                  "laptop",
+                                  "phone",
+                                  "coffee",
+                                  "padlock",
+                                  "sign",
+                                  "database",
+                                  "cloud",
+                                  "server",
+                                  "money",
+                                  "trophy",
+                                  "bug",
+                                  "rocket"
+                                ],
+                                "description": "Held prop kind."
+                              },
+                              "owner": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Cast member carrying the prop."
+                              }
+                            },
+                            "required": [
+                              "item",
+                              "owner"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "One portable prop per actor."
+                        },
+                        "relationships": {
+                          "maxItems": 15,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "First character."
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Second character."
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 45,
+                                "description": "Relationship, such as classmates."
+                              }
+                            },
+                            "required": [
+                              "a",
+                              "b",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Relationships between recurring actors."
+                        }
+                      },
+                      "required": [
+                        "props",
+                        "relationships"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Final prop owners and relationships."
+                    },
+                    "questions": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[^/\\\\\\r\\n]+$"
+                      },
+                      "description": "Unresolved questions after this episode."
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "number",
+                    "state",
+                    "questions"
+                  ],
+                  "additionalProperties": false
+                },
+                "number": {
+                  "description": "Expected episode number; defaults to the next number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "reset": {
+                  "description": "Intentionally restart continuity from the profile.",
+                  "type": "boolean"
+                },
+                "captionStyle": {
+                  "description": "Episode caption override.",
+                  "type": "string",
+                  "enum": [
+                    "line",
+                    "comic",
+                    "pop",
+                    "karaoke"
+                  ]
+                },
+                "resolve": {
+                  "description": "Existing questions answered in this episode.",
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[^/\\\\\\r\\n]+$"
+                  }
+                },
+                "ask": {
+                  "description": "New questions carried to the sequel.",
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[^/\\\\\\r\\n]+$"
+                  }
+                }
+              },
+              "required": [
+                "profile"
+              ],
+              "additionalProperties": false
+            },
             "practiceFallback": {
               "description": "Explicit English local voice for unsupported practice languages or voices.",
               "type": "string",
               "minLength": 1,
               "maxLength": 40
+            },
+            "comicStyle": {
+              "description": "Stage the same everyday comic dialogue as paired speech panels or a character scene.",
+              "type": "string",
+              "enum": [
+                "panels",
+                "character"
+              ]
             },
             "documentaryStyle": {
               "description": "Visual treatment for a history, biography or geography documentary.",
@@ -1137,6 +1578,661 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "subscription": {
+                    "description": "Checked hypothetical monthly revenue from supplied plan counts and local prices.",
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                        "description": "Billing month, YYYY-MM."
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "USD",
+                          "EUR",
+                          "GBP"
+                        ],
+                        "description": "Currency with 100 minor units per major unit."
+                      },
+                      "plans": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 30,
+                              "description": "Unique plan name."
+                            },
+                            "accounts": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "Paying accounts for the full month."
+                            },
+                            "priceMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000,
+                              "description": "Monthly price in minor currency units."
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "accounts",
+                            "priceMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Hypothetical full-month subscription groups."
+                      },
+                      "totalMinor": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50000000000,
+                        "description": "Expected monthly revenue in minor currency units."
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "currency",
+                      "plans",
+                      "totalMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "science": {
+                    "description": "Local size comparison, scale zoom or particle demonstration.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Frozen reference or original model note."
+                          },
+                          "assumption": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Assumption displayed with the model."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "sizes",
+                            "description": "Compare physical lengths."
+                          },
+                          "view": {
+                            "type": "string",
+                            "enum": [
+                              "linear",
+                              "zoom"
+                            ],
+                            "description": "Use a common ruler or successive magnification."
+                          },
+                          "objects": {
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 30,
+                                  "description": "Legend name."
+                                },
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 1e-8,
+                                  "maximum": 10000000000,
+                                  "description": "Measured length."
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mm",
+                                    "cm",
+                                    "m",
+                                    "km"
+                                  ],
+                                  "description": "Length unit."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "value",
+                                "unit"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Reference values. In a zoom enter lengths from largest to smallest."
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "assumption",
+                          "kind",
+                          "view",
+                          "objects"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Frozen reference or original model note."
+                          },
+                          "assumption": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "description": "Assumption displayed with the model."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "particles",
+                            "description": "Reflecting, noninteracting point particles in a unit box."
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 20,
+                            "description": "Number of point particles."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 65535,
+                            "description": "Local initial position and velocity seed."
+                          },
+                          "times": {
+                            "minItems": 2,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            "description": "Increasing illustrative model times in seconds."
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "assumption",
+                          "kind",
+                          "count",
+                          "seed",
+                          "times"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "caseFile": {
+                    "description": "Evidence-aware clue sequence for the case-files pack.",
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "fiction",
+                          "logic",
+                          "evidence"
+                        ],
+                        "description": "Fictional mystery, logic puzzle or sourced investigation."
+                      },
+                      "question": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 140,
+                        "description": "Question shown before revealing the solution."
+                      },
+                      "clues": {
+                        "minItems": 2,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$",
+                              "description": "Stable clue ID."
+                            },
+                            "text": {
+                              "description": "Clue text. Withheld text is removed before saving.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140
+                            },
+                            "redacted": {
+                              "description": "Withhold the clue text from every published surface.",
+                              "type": "boolean"
+                            },
+                            "after": {
+                              "description": "Earlier clues required by this clue.",
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                              }
+                            },
+                            "claim": {
+                              "description": "Frozen evidence claim for a factual clue.",
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Clues in presentation order."
+                      },
+                      "solution": {
+                        "type": "object",
+                        "properties": {
+                          "answer": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Literal solution withheld until the response hold ends."
+                          },
+                          "because": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 140,
+                            "description": "Explanation connecting the clues."
+                          },
+                          "clues": {
+                            "minItems": 1,
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,30}$"
+                            },
+                            "description": "Visible clues supporting the solution."
+                          }
+                        },
+                        "required": [
+                          "answer",
+                          "because",
+                          "clues"
+                        ],
+                        "additionalProperties": false,
+                        "description": "The linked solution."
+                      },
+                      "hold": {
+                        "type": "number",
+                        "minimum": 0.3,
+                        "maximum": 10,
+                        "description": "Silent response time before the solution in seconds."
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "question",
+                      "clues",
+                      "solution",
+                      "hold"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "experiment": {
+                    "description": "A bounded local experiment that drives its chart and metrics.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "checkout",
+                            "description": "Finite single queue."
+                          },
+                          "arrivalChance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Percent arrival chance per intake slot."
+                          },
+                          "counters": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Starting checkout counters."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "counters": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8,
+                                "description": "New counter count."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "counters"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Scheduled capacity change."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "arrivalChance",
+                          "counters",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "traffic",
+                            "description": "One-way cellular road."
+                          },
+                          "cells": {
+                            "type": "integer",
+                            "minimum": 3,
+                            "maximum": 30,
+                            "description": "Number of one-car road cells."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Initial percent chance to advance into a free cell."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New movement chance."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "cells",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "rumour",
+                            "description": "Fictional news spread on a ring."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Percent chance of informing a neighbour."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New neighbour transmission chance."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "number",
+                            "const": 1,
+                            "description": "Fixed-step experiment version."
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Unsigned 32-bit random seed."
+                          },
+                          "ticks": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 120,
+                            "description": "Number of observed fixed steps."
+                          },
+                          "population": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 64,
+                            "description": "Finite number of agents or trials."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "tick",
+                            "description": "Unit of the independent model clock."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "probability",
+                            "description": "Bounded independent Bernoulli trials."
+                          },
+                          "batch": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 8,
+                            "description": "Trials drawn per tick."
+                          },
+                          "chance": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "description": "Initial success percentage."
+                          },
+                          "change": {
+                            "type": "object",
+                            "properties": {
+                              "tick": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 119,
+                                "description": "Tick at which the intervention takes effect."
+                              },
+                              "chance": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100,
+                                "description": "New success percentage."
+                              }
+                            },
+                            "required": [
+                              "tick",
+                              "chance"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One scheduled intervention."
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "seed",
+                          "ticks",
+                          "population",
+                          "unit",
+                          "kind",
+                          "batch",
+                          "chance",
+                          "change"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   },
                   "practice": {
                     "description": "Local recall practice with supplied words and translations.",

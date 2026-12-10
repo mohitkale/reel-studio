@@ -31,6 +31,8 @@ export function CompilePanel({
   const [report, setReport] = React.useState<Report>();
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [cutInfo, setCutInfo] = React.useState("");
+  const [channelStatus, setChannelStatus] = React.useState("");
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
     if (!format) return;
@@ -59,7 +61,32 @@ export function CompilePanel({
     setError("");
     setBusy(true);
     try {
-      const storyboard: unknown = JSON.parse(input);
+      let storyboard: unknown = JSON.parse(input);
+      if (
+        storyboard &&
+        typeof storyboard === "object" &&
+        "master" in storyboard
+      ) {
+        if (id) throw new Error("Open a new episode to save an editorial cut.");
+        const cut = await apiPost<{
+          episode: unknown;
+          provenance: unknown;
+          diff: unknown;
+          warnings: string[];
+        }>("/api/series-episodes/start", { cut: storyboard });
+        setCutInfo(
+          JSON.stringify(
+            {
+              provenance: cut.provenance,
+              diff: cut.diff,
+              warnings: cut.warnings,
+            },
+            null,
+            2,
+          ),
+        );
+        storyboard = cut.episode;
+      }
       requestKey.current ??= crypto.randomUUID();
       const response = await apiPost<Report>("/api/series-episodes/start", {
         storyboard,
@@ -113,13 +140,16 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
-      <Label htmlFor={key}>Storyboard JSON</Label>
+      <Label htmlFor={key}>
+        {id ? "Storyboard JSON" : "Storyboard or cut JSON"}
+      </Label>
       <Textarea
         id={key}
         value={input}
         disabled={busy}
         onChange={(e) => {
           setInput(e.target.value);
+          setCutInfo("");
           setReport(undefined);
           setError("");
           requestKey.current = undefined;
@@ -139,6 +169,12 @@ export function CompilePanel({
           {id ? "Apply compilation" : "Save episode"}
         </Button>
       </div>
+      {cutInfo && (
+        <details>
+          <summary>Source-to-cut changes</summary>
+          <pre className="max-h-60 overflow-auto text-xs">{cutInfo}</pre>
+        </details>
+      )}
       <CharacterImport
         input={input}
         onEdit={(text) => {
@@ -204,6 +240,113 @@ export function CompilePanel({
                   </li>
                 ))}
               </ol>
+            </details>
+          )}
+          {report.dataStories?.map((chart, i) => (
+            <details key={i}>
+              <summary>Chart data · {chart.scene}</summary>
+              <p>
+                {chart.origin} · {chart.assumptions}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    {["Period", "Series", "Value", "Source row or tick"].map(
+                      (k) => (
+                        <th key={k}>{k}</th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {chart.rows.map((row) => (
+                    <tr key={row.period + "-" + row.name}>
+                      <th>{row.period}</th>
+                      <td>{row.name}</td>
+                      <td>
+                        {row.value === null
+                          ? "No observation"
+                          : row.value + " " + chart.unit}
+                      </td>
+                      <td>{row.ref}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
+          {report.experiments?.map((r, i) => (
+            <details key={i}>
+              <summary>Experiment results · {r.scene}</summary>
+              <p>{r.assumptions}</p>
+              <p>
+                {r.events.length} events · {r.intervention}. Event hash{" "}
+                {r.eventHash}, metric hash {r.metricHash}.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    {["Tick", ...r.labels].map((l) => (
+                      <th key={l}>{l}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.series.map((row) => (
+                    <tr key={row.tick}>
+                      <th>{row.tick}</th>
+                      {row.values.map((v, j) => (
+                        <td key={j}>{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
+          {report.channel && (
+            <details>
+              <summary>
+                Channel · {report.channel.profile.name} · revision{" "}
+                {report.channel.profile.revision}
+              </summary>
+              <pre className="max-h-60 overflow-auto text-xs">
+                {JSON.stringify(
+                  {
+                    effective: report.channel.effective,
+                    continuation: report.channel.continuation,
+                  },
+                  null,
+                  2,
+                )}
+              </pre>
+              <Button
+                disabled={busy}
+                variant="outline"
+                onClick={async () => {
+                  setBusy(true);
+                  setChannelStatus("");
+                  try {
+                    await apiPost("/api/series-episodes/start", {
+                      channel: {
+                        action: "save",
+                        profile: report.channel!.profile,
+                      },
+                    });
+                    setChannelStatus(
+                      "Saved channel revision " +
+                        report.channel!.profile.revision,
+                    );
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : String(e));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Save channel revision
+              </Button>
+              <p role="status">{channelStatus}</p>
             </details>
           )}
           {report.childReview && (

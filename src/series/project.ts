@@ -44,6 +44,9 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "atlas-geometry.js": { elements: ["geo-map"] },
+  "science.js": { elements: ["science-board"] },
+  "data-story.js": { elements: ["data-board"] },
+  "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
   "geo-map.js": { elements: ["geo-map"] },
   "lesson-board.js": { elements: ["lesson-board"] },
@@ -127,6 +130,12 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
       return set ? [set.type, ...(set.then ?? []).map((o) => o.type)] : [];
     }),
   );
+  if (
+    expandedElementsOf(episode).some(
+      (e) => e.type === "data-board" && e.chart.view === "map",
+    )
+  )
+    types.add("geo-map");
   for (const [file, use] of Object.entries(PACK_ADDONS))
     if (
       use.elements.some((t) => types.has(t)) ||

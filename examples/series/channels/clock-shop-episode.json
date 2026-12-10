@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "title": "Clock shop opens",
+  "format": "9:16",
+  "seed": 341,
+  "pack": {
+    "id": "channel-default",
+    "version": 1,
+    "channel": {
+      "profile": {
+        "version": 1,
+        "id": "clock-shop",
+        "revision": 1,
+        "name": "Clock shop",
+        "audience": "general",
+        "preferredPack": "stickman-skit",
+        "set": "home",
+        "accent": "#c75641",
+        "captionStyle": "comic",
+        "cast": [
+          {
+            "id": "mai",
+            "name": "Mai",
+            "voiceId": "af_heart",
+            "color": "#c75641"
+          },
+          {
+            "id": "tom",
+            "name": "Tom",
+            "voiceId": "am_michael",
+            "color": "#dabe54"
+          }
+        ],
+        "opening": {
+          "props": [
+            {
+              "item": "coffee",
+              "owner": "mai"
+            }
+          ],
+          "relationships": [
+            {
+              "a": "mai",
+              "b": "tom",
+              "role": "workshop partners"
+            }
+          ]
+        },
+        "questions": ["Which clock lost a minute?"]
+      }
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Clock shop",
+      "narration": "Which clock lost a minute?",
+      "staging": {
+        "speaker": "mai",
+        "key": "opening",
+        "additionalLines": [
+          {
+            "speaker": "tom",
+            "text": "Let us check the notebook."
+          }
+        ],
+        "continuity": {
+          "pass": {
+            "item": "coffee",
+            "from": "mai",
+            "to": "tom",
+            "line": 1
+          }
+        }
+      }
+    }
+  ]
+}

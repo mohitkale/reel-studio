@@ -163,7 +163,7 @@ export function hashSeed(text: string): number {
 }
 
 /** mulberry32: a small deterministic generator. */
-function rng(seed: number): () => number {
+export function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

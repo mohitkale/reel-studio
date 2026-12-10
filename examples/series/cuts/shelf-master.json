@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "title": "The spare shelf",
+  "format": "16:9",
+  "seed": 343,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Two boxes",
+      "narration": "Where will the second box go?",
+      "staging": {
+        "key": "hook",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Two boxes",
+              "in": {
+                "line": 0,
+                "word": "will"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Clear a space",
+      "narration": "An empty shelf makes a landing place.",
+      "staging": {
+        "key": "example",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Clear a space",
+              "in": {
+                "line": 0,
+                "word": "empty"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Add a label",
+      "narration": "In the workshop, a label marks the shelf.",
+      "staging": {
+        "key": "detail",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Add a label",
+              "in": {
+                "line": 0,
+                "word": "the"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One place to start",
+      "narration": "Leave a space for the next box.",
+      "staging": {
+        "key": "conclusion",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "One place to start",
+              "in": {
+                "line": 0,
+                "word": "a"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

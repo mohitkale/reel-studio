@@ -1,5 +1,6 @@
 "use client";
 
+import { SeasonPanel } from "./season-panel";
 import * as React from "react";
 import Link from "next/link";
 import { Download, Sheet, Upload } from "lucide-react";
@@ -264,6 +265,7 @@ export function BatchDialog() {
             Rows with problems are skipped.
           </span>
         </div>
+        <SeasonPanel />
       </DialogContent>
     </Dialog>
   );

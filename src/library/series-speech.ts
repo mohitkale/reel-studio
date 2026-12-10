@@ -16,7 +16,9 @@ export function voiceSeries(
       throw new Error(
         "The local Series phonemizer speaks English. Select a Hindi provider for this line.",
       );
-    const samples = await (await seriesSynth(v.voiceId, v.speed))(text);
+    const samples = await (
+      await seriesSynth(v.voiceId, v.speed, v.language === "es")
+    )(text);
     onTake?.();
     return samples;
   };

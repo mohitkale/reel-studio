@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "The last seat",
+  "format": "9:16",
+  "seed": "seat",
+  "pack": {
+    "id": "everyday-comic",
+    "version": 1,
+    "comicStyle": "character",
+    "profile": {
+      "set": "office"
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A chair for two",
+      "narration": "One seat left. Should it go to whoever arrived first?",
+      "staging": {
+        "key": "dilemma",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "What if someone else needs it more?"
+          }
+        ],
+        "acting": {
+          "beat": "anticipation"
+        },
+        "evidence": {
+          "kind": "opinion"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two rules",
+      "narration": "A queue remembers time. A chair can also answer a need.",
+      "staging": {
+        "key": "alternative",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "We could ask who wants to sit before choosing."
+          }
+        ],
+        "acting": {
+          "beat": "pause"
+        },
+        "evidence": {
+          "kind": "opinion"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The tradeoff",
+      "narration": "I like a rule people can predict.",
+      "staging": {
+        "key": "takeaway",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "I like a rule that leaves room to listen."
+          }
+        ],
+        "acting": {
+          "beat": "payoff"
+        },
+        "evidence": {
+          "kind": "opinion"
+        }
+      }
+    }
+  ]
+}

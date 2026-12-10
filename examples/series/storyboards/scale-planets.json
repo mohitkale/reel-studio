@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "title": "Earth and Mars",
+  "format": "9:16",
+  "seed": 340,
+  "pack": {
+    "id": "scale-lab",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Earth and Mars",
+      "narration": "Compare mean radii on one ruler.",
+      "staging": {
+        "key": "model",
+        "science": {
+          "kind": "sizes",
+          "view": "linear",
+          "objects": [
+            {
+              "name": "Earth",
+              "value": 6371.0084,
+              "unit": "km"
+            },
+            {
+              "name": "Mars",
+              "value": 3389.5,
+              "unit": "km"
+            }
+          ],
+          "assumption": "Circles show mean radius. Distances between centres are illustrative.",
+          "source": "NASA JPL \u00b7 Planetary Physical Parameters \u00b7 mean radii (km)"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "The meeting about meetings",
+  "format": "9:16",
+  "seed": "meeting",
+  "pack": {
+    "id": "everyday-comic",
+    "version": 1,
+    "comicStyle": "panels",
+    "profile": {
+      "set": "office"
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A free hour",
+      "narration": "My calendar has an empty square.",
+      "staging": {
+        "key": "dilemma",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "Quick! Book a meeting to protect it."
+          }
+        ],
+        "acting": {
+          "beat": "anticipation"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The alternative",
+      "narration": "What if the invitation just says: time to finish the draft?",
+      "staging": {
+        "key": "alternative",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "You mean a meeting with the draft?"
+          }
+        ],
+        "acting": {
+          "beat": "pause"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The minutes",
+      "narration": "The draft moved forward. The minutes are blank.",
+      "staging": {
+        "key": "takeaway",
+        "speaker": "ana",
+        "additionalLines": [
+          {
+            "speaker": "bob",
+            "text": "Finally, a meeting I want to repeat."
+          }
+        ],
+        "acting": {
+          "beat": "payoff"
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    }
+  ]
+}

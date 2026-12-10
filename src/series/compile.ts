@@ -1,3 +1,7 @@
+import { channelOpening } from "./channel";
+import { scienceModel } from "./science";
+import { subscriptionStory } from "./subscription";
+import { redactCaseSource, caseLesson } from "./case-files";
 import { documentaryLook, documentaryPacks } from "./documentary-packs";
 import { practiceVoice, practiceLesson } from "./practice";
 import { teachingTrace } from "./teaching-trace";
@@ -15,6 +19,7 @@ import { hashSeed } from "@/video/variety";
 import { findSeriesFormat, SERIES_FORMATS } from "./catalog";
 import { framedScene } from "./formats";
 import { initialContinuity, stageContinuity } from "./continuity";
+import { comicElements } from "./comic";
 import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
@@ -129,9 +134,37 @@ export function compileSeries(input: unknown): CompiledSeries {
       ),
     };
   }
-  const board = validated(videoStoryboardSchema, input);
-  const pack = board.pack;
-  if (!pack) fail("/pack", "Choose a versioned Series pack.");
+  let clean: unknown;
+  try {
+    clean = redactCaseSource(input);
+  } catch (e) {
+    fail("/scenes", (e as Error).message);
+  }
+  const board = validated(videoStoryboardSchema, clean);
+  const explicit = board.pack;
+  if (!explicit) fail("/pack", "Choose a versioned Series pack.");
+  const pin = explicit.channel,
+    profile = pin?.profile;
+  const pack = {
+    ...explicit,
+    id:
+      explicit.id === "channel-default" && profile
+        ? profile.preferredPack
+        : explicit.id,
+  };
+  let inherited: ReturnType<typeof channelOpening> | undefined;
+  if (pin && profile) {
+    try {
+      inherited = channelOpening(pin, explicit.continuity);
+    } catch (e) {
+      fail("/pack/channel/previous", (e as Error).message);
+    }
+    pack.profile = {
+      set: profile.set,
+      accent: profile.accent,
+      ...explicit.profile,
+    };
+  }
   const definition = findSeriesFormat(pack.id)?.compiler;
   if (!definition)
     fail(
@@ -161,6 +194,26 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (board.voice?.enabled === false && !silent)
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
+  if (profile && inherited) {
+    if ((profile.audience === "preschool") !== !!definition.activity)
+      fail(
+        "/pack/channel/profile/audience",
+        "Choose a pack for the channel audience.",
+      );
+    if (dialogue) {
+      pack.cast ??= profile.cast;
+      if (
+        inherited.opening.props.length ||
+        inherited.opening.relationships.length ||
+        explicit.continuity
+      )
+        pack.continuity = inherited.opening;
+    } else if (explicit.continuity)
+      fail(
+        "/pack/continuity",
+        "Use a dialogue pack to stage explicit cast continuity.",
+      );
+  }
   const hosted = board.scenes.some(
     (s) =>
       s.staging?.trace?.style === "character" ||
@@ -245,6 +298,9 @@ export function compileSeries(input: unknown): CompiledSeries {
         fail("/pack/cast/" + i + "/rig/" + prop, msg!);
       }
     }
+  const comic = pack.id === "everyday-comic";
+  if (pack.comicStyle && !comic)
+    fail("/pack/comicStyle", "Choose the everyday comic pack.");
   const documentary = documentaryPacks.some((p) => p.id === pack.id);
   if (pack.documentaryStyle && !documentary)
     fail("/pack/documentaryStyle", "Choose a documentary pack for this style.");
@@ -284,10 +340,110 @@ export function compileSeries(input: unknown): CompiledSeries {
     let lesson: LessonBoard | undefined;
     let holdLine = 0;
     if (
-      [staging?.math, staging?.trace, staging?.practice].filter(Boolean)
-        .length > 1
+      [
+        staging?.math,
+        staging?.trace,
+        staging?.practice,
+        staging?.caseFile,
+        staging?.subscription,
+        staging?.science,
+        staging?.experiment,
+      ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    const science = staging?.science;
+    if (science) {
+      if (
+        pack.id !== "scale-lab" ||
+        staging?.compose ||
+        staging?.additionalLines?.length
+      )
+        fail(
+          at + "/staging/science",
+          "Use the scale lab and let model events supply the spoken lines.",
+        );
+      lines.push(
+        ...scienceModel(science).steps.map((s) => ({
+          text: s.caption + ". " + s.detail + ".",
+        })),
+      );
+    }
+    const subscription = staging?.subscription
+      ? subscriptionStory(staging.subscription)
+      : undefined;
+    if (subscription) {
+      if (
+        pack.id !== "concept-notebook" ||
+        staging?.compose ||
+        staging?.additionalLines?.length ||
+        staging?.evidence?.kind !== "illustration"
+      )
+        fail(
+          at + "/staging/subscription",
+          "Use a hypothetical illustration in the concept notebook. The ledger supplies its lines and chart.",
+        );
+      lines.push(...subscription.lines);
+    }
+    if (staging?.caseFile) {
+      if (
+        pack.id !== "case-files" ||
+        staging.compose ||
+        staging.additionalLines?.length ||
+        child
+      )
+        fail(
+          at + "/staging/caseFile",
+          "Use the narrated case-files pack and let the clues supply the lines.",
+        );
+      const cf = staging.caseFile;
+      const earlier = board.scenes.slice(0, i);
+      const cardClaims = earlier.flatMap((s) =>
+        s.staging?.evidence?.card ? s.staging.evidence.claims : [],
+      );
+      const cited = pack.evidence?.claims
+        .filter((c) => cardClaims.includes(c.id))
+        .flatMap((c) =>
+          c.references.flatMap(
+            (ref) =>
+              pack.evidence?.sources
+                .find((src) => src.id === ref.sourceId)
+                ?.excerpts.filter((x) => x.id === ref.excerptId)
+                .map((x) => x.text) ?? [],
+          ),
+        );
+      if (
+        JSON.stringify([board.title, earlier, cited])
+          .toLowerCase()
+          .includes(cf.solution.answer.toLowerCase())
+      )
+        fail(
+          at + "/staging/caseFile/solution",
+          "The solution is visible in an earlier scene or the episode title.",
+        );
+      if (
+        cf.mode === "evidence"
+          ? staging.evidence?.kind !== "evidence"
+          : staging.evidence?.kind !== "dramatization"
+      )
+        fail(
+          at + "/staging/evidence",
+          "Classify the scene as evidence or dramatization to match the case.",
+        );
+      try {
+        const built = caseLesson(
+          cf,
+          scene.headline,
+          scene.narration,
+          staging.evidence?.claims ?? [],
+          !!pack.evidence?.strict,
+        );
+        lesson = built.lesson;
+        holdLine = built.holdLine;
+        lines.push(...built.lines);
+      } catch (e) {
+        fail(at + "/staging/caseFile", (e as Error).message);
+      }
+    }
     if (staging?.practice) {
       if (
         staging.compose ||
@@ -380,8 +536,26 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/compose",
         "Manual composition conflicts with scene set or accent.",
       );
+    if (comic && !staging?.evidence)
+      fail(
+        at + "/staging/evidence",
+        "Classify the dialogue as opinion, dramatization or sourced evidence.",
+      );
+    if (
+      comic &&
+      staging?.evidence?.kind === "evidence" &&
+      !pack.evidence?.strict
+    )
+      fail(
+        at + "/staging/evidence",
+        "Supply reviewed sources in strict factual mode.",
+      );
     const directed =
-      pack.acting || staging?.acting || definition.performance || child;
+      pack.acting ||
+      staging?.acting ||
+      definition.performance ||
+      child ||
+      comic;
     if (directed && !dialogue)
       fail(at + "/staging/acting", "Choose a dialogue pack for acting.");
     const performance =
@@ -498,9 +672,47 @@ export function compileSeries(input: unknown): CompiledSeries {
                   layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
                 },
               ];
+    if (staging?.experiment && (staging.compose || lesson || performance))
+      fail(
+        at + "/staging/experiment",
+        "Use one experiment or a manual composition per scene.",
+      );
     const compose = validated(
       composeSchema,
-      staging?.compose ?? { set: { type: look.set }, elements: elements() },
+      staging?.compose ?? {
+        set: { type: look.set },
+        elements: science
+          ? [
+              {
+                type: "recipe",
+                recipe: "science-lab",
+                title: scene.headline,
+                science,
+                reduced: pack.motion === "reduced",
+              },
+            ]
+          : subscription
+            ? [subscription.element]
+            : staging?.experiment
+              ? [
+                  {
+                    type: "recipe",
+                    recipe: "experiment",
+                    title: scene.headline,
+                    experiment: staging.experiment,
+                  },
+                ]
+              : comic && performance
+                ? comicElements(
+                    pack.comicStyle ?? "panels",
+                    scene.headline,
+                    staging!.evidence!.kind,
+                    lines,
+                    cast!,
+                    performance.skit,
+                  )
+                : elements(),
+      },
       at + "/staging/compose",
     );
     if (documentary && pack.documentaryStyle)
@@ -605,6 +817,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       direction,
       evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
+      ...(comic ? { tail: 1.2 } : {}),
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
       dialogueHolds: lesson
@@ -612,6 +825,7 @@ export function compileSeries(input: unknown): CompiledSeries {
             {
               line: holdLine,
               seconds:
+                staging?.caseFile?.hold ??
                 staging?.practice?.hold ??
                 staging?.trace?.hold ??
                 staging?.math?.hold ??
@@ -638,6 +852,30 @@ export function compileSeries(input: unknown): CompiledSeries {
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
+    channel:
+      profile && inherited
+        ? {
+            profile,
+            continuation: {
+              channel: profile.id,
+              number: inherited.number,
+              state: ongoing ?? inherited.opening,
+              questions: inherited.questions,
+            },
+            effective: {
+              pack: pack.id,
+              number: inherited.number,
+              set: pack.profile!.set,
+              accent: pack.profile!.accent,
+              audience: profile.audience,
+              captionStyle: pin?.captionStyle ?? profile.captionStyle,
+              cast: cast?.map((c) => c.id) ?? [],
+            },
+          }
+        : undefined,
+    brand: profile
+      ? { name: profile.name, colors: { accent: pack.profile!.accent } }
+      : undefined,
     audience: child ? "preschool" : undefined,
     evidence: pack.evidence,
     artwork: pack.artwork,
@@ -650,10 +888,20 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...(dialogue || hosted
         ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
         : {}),
+      ...(profile
+        ? {
+            captions: {
+              style: pin?.captionStyle ?? profile.captionStyle,
+              speakers: dialogue,
+            },
+          }
+        : {}),
     },
     scenes,
     cast,
-    voice: localVoice(board.voice?.voiceId ?? "af_heart"),
+    voice: localVoice(
+      board.voice?.voiceId ?? profile?.cast[0]?.voiceId ?? "af_heart",
+    ),
     language: board.language,
     score: {
       musicVolume: board.music === "none" ? 0 : 0.42,

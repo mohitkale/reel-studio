@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "title": "Two checkout schedules",
+  "seed": 336,
+  "format": "9:16",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Two checkout schedules",
+      "narration": "Same intake seed and population. The second counter opens at a different tick.",
+      "staging": {
+        "key": "comparison",
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "data-story",
+              "chart": {
+                "title": "Two checkout schedules",
+                "unit": "people",
+                "origin": "Paired checkout simulations",
+                "assumptions": "Same intake seed and population. The second counter opens at a different tick.",
+                "sampleSize": 36,
+                "source": {
+                  "kind": "experiments",
+                  "scenarios": [
+                    {
+                      "name": "Early opening",
+                      "model": {
+                        "version": 1,
+                        "kind": "checkout",
+                        "seed": 25,
+                        "unit": "tick",
+                        "ticks": 18,
+                        "population": 36,
+                        "arrivalChance": 80,
+                        "counters": 1,
+                        "change": {
+                          "tick": 4,
+                          "counters": 2
+                        }
+                      },
+                      "column": 2
+                    },
+                    {
+                      "name": "Later opening",
+                      "model": {
+                        "version": 1,
+                        "kind": "checkout",
+                        "seed": 25,
+                        "unit": "tick",
+                        "ticks": 18,
+                        "population": 36,
+                        "arrivalChance": 80,
+                        "counters": 1,
+                        "change": {
+                          "tick": 8,
+                          "counters": 2
+                        }
+                      },
+                      "column": 2
+                    }
+                  ]
+                },
+                "view": "comparison"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two checkout schedules",
+      "narration": "Same intake seed and population. The second counter opens at a different tick.",
+      "staging": {
+        "key": "line",
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "data-story",
+              "chart": {
+                "title": "Two checkout schedules",
+                "unit": "people",
+                "origin": "Paired checkout simulations",
+                "assumptions": "Same intake seed and population. The second counter opens at a different tick.",
+                "sampleSize": 36,
+                "source": {
+                  "kind": "experiments",
+                  "scenarios": [
+                    {
+                      "name": "Early opening",
+                      "model": {
+                        "version": 1,
+                        "kind": "checkout",
+                        "seed": 25,
+                        "unit": "tick",
+                        "ticks": 18,
+                        "population": 36,
+                        "arrivalChance": 80,
+                        "counters": 1,
+                        "change": {
+                          "tick": 4,
+                          "counters": 2
+                        }
+                      },
+                      "column": 2
+                    },
+                    {
+                      "name": "Later opening",
+                      "model": {
+                        "version": 1,
+                        "kind": "checkout",
+                        "seed": 25,
+                        "unit": "tick",
+                        "ticks": 18,
+                        "population": 36,
+                        "arrivalChance": 80,
+                        "counters": 1,
+                        "change": {
+                          "tick": 8,
+                          "counters": 2
+                        }
+                      },
+                      "column": 2
+                    }
+                  ]
+                },
+                "view": "line"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

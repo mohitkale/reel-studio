@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "title": "The missing stamp",
+  "format": "9:16",
+  "seed": "case-lost-stamp",
+  "pack": {
+    "id": "case-files",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The missing stamp",
+      "narration": "Examine this illustrated case file.",
+      "staging": {
+        "key": "cover",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "The missing stamp",
+              "caption": "Illustration \u00b7 original case file",
+              "source": "Studio workshop \u00b7 fictional materials"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "cover",
+          "fallback": "prop-mail",
+          "file": "media/case-cover.png",
+          "fit": "contain",
+          "credit": "Creator case illustration"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Follow the clues",
+      "narration": "Read each clue before deciding.",
+      "staging": {
+        "key": "clues",
+        "caseFile": {
+          "mode": "fiction",
+          "question": "Which drawer holds the stamp?",
+          "clues": [
+            {
+              "id": "edge",
+              "text": "The print left a scalloped edge."
+            },
+            {
+              "id": "withheld",
+              "redacted": true
+            },
+            {
+              "id": "note",
+              "text": "The three drawers are labelled smooth, notched and scalloped, from left to right.",
+              "after": ["edge"]
+            }
+          ],
+          "solution": {
+            "answer": "Drawer three",
+            "because": "The scalloped impression matches the note.",
+            "clues": ["edge", "note"]
+          },
+          "hold": 2.5
+        },
+        "evidence": {
+          "kind": "dramatization"
+        }
+      }
+    }
+  ]
+}

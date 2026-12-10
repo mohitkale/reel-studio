@@ -4,9 +4,33 @@ import os from "node:os";
 import path from "node:path";
 import { it, expect, vi } from "vitest";
 import script from "../../examples/series/storyboards/second-cup.json";
+import caseStory from "../../examples/series/storyboards/case-lost-stamp.json";
 import { runSeriesCompile } from "./series-compile";
 import { getSeriesEpisode, updateSeriesEpisode } from "./series-episodes";
 import { episodeSchema } from "@/series/schema";
+
+it("drops withheld evidence before preview, save and readback", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "reel-case-"));
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+  try {
+    const storyboard = structuredClone(caseStory);
+    delete storyboard.scenes[0]!.staging.mediaSlot;
+    const clue = storyboard.scenes[1]!.staging.caseFile!.clues.find(
+      (item) => item.redacted,
+    )!;
+    clue.text = "Synthetic withheld locker number 7531.";
+    const preview = await runSeriesCompile({ storyboard, dryRun: true });
+    expect(JSON.stringify(preview)).not.toContain(clue.text);
+    const saved = await runSeriesCompile({ storyboard });
+    if (!("id" in saved)) throw new Error("missing saved case");
+    const readback = JSON.stringify(await getSeriesEpisode(saved.id));
+    expect(readback).toContain("The print left a scalloped edge.");
+    expect(readback).not.toContain(clue.text);
+  } finally {
+    cwd.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 it("previews without writes, deduplicates concurrent creates and preserves locked edits through a recompile", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "reel-compile-"));

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Reading a refill log",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "early",
+      "late"
+    ],
+    "sources": [
+      {
+        "id": "refill-log",
+        "title": "Synthetic refill log",
+        "author": "Studio workshop",
+        "excerpts": [
+          {
+            "id": "early",
+            "text": "The morning entry records four litres.",
+            "kind": "source_text"
+          },
+          {
+            "id": "late",
+            "text": "The evening entry records seven litres.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "early",
+        "text": "The morning entry records four litres.",
+        "references": [
+          {
+            "sourceId": "refill-log",
+            "excerptId": "early"
+          }
+        ]
+      },
+      {
+        "id": "late",
+        "text": "The evening entry records seven litres.",
+        "references": [
+          {
+            "sourceId": "refill-log",
+            "excerptId": "late"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cover",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "Reading a refill log",
+            "caption": "Illustration · original case file",
+            "source": "Studio workshop · fictional materials"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "cover",
+        "fallback": "prop-jar",
+        "file": "media/case-cover.png",
+        "credit": "Creator case illustration",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Examine this illustrated case file."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "clues",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "worked-board",
+            "lesson": {
+              "answerLine": 4,
+              "question": "Sourced investigation · Follow the clues",
+              "steps": [
+                {
+                  "title": "Clue 1 · early",
+                  "text": "The morning entry records four litres.",
+                  "line": 1
+                },
+                {
+                  "title": "Clue 2 · late",
+                  "text": "The evening entry records seven litres.",
+                  "line": 2
+                },
+                {
+                  "title": "Your turn",
+                  "text": "Which shift recorded the larger refill?",
+                  "line": 3
+                },
+                {
+                  "title": "Solution · early, late",
+                  "text": "The evening shift",
+                  "line": 4,
+                  "detail": "Seven litres is greater than four litres."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "early",
+          "late"
+        ]
+      },
+      "dialogueHolds": [
+        {
+          "line": 3,
+          "seconds": 2.5
+        }
+      ],
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read each clue before deciding."
+        },
+        {
+          "text": "Clue 1 · early. The morning entry records four litres."
+        },
+        {
+          "text": "Clue 2 · late. The evening entry records seven litres."
+        },
+        {
+          "text": "Your turn. Which shift recorded the larger refill?"
+        },
+        {
+          "text": "Solution · early, late. The evening shift Seven litres is greater than four litres."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

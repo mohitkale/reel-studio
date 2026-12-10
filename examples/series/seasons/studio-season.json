@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "id": "studio-season",
+  "concurrency": 2,
+  "maxSeconds": 420,
+  "episodes": [
+    {
+      "key": "opening",
+      "storyboard": {
+        "version": 1,
+        "title": "Clock shop opens",
+        "format": "9:16",
+        "seed": 341,
+        "pack": {
+          "id": "channel-default",
+          "version": 1,
+          "channel": {
+            "profile": {
+              "version": 1,
+              "id": "clock-shop",
+              "revision": 1,
+              "name": "Clock shop",
+              "audience": "general",
+              "preferredPack": "stickman-skit",
+              "set": "home",
+              "accent": "#c75641",
+              "captionStyle": "comic",
+              "cast": [
+                {
+                  "id": "mai",
+                  "name": "Mai",
+                  "voiceId": "af_heart",
+                  "color": "#c75641"
+                },
+                {
+                  "id": "tom",
+                  "name": "Tom",
+                  "voiceId": "am_michael",
+                  "color": "#dabe54"
+                }
+              ],
+              "opening": {
+                "props": [
+                  {
+                    "item": "coffee",
+                    "owner": "mai"
+                  }
+                ],
+                "relationships": [
+                  {
+                    "a": "mai",
+                    "b": "tom",
+                    "role": "workshop partners"
+                  }
+                ]
+              },
+              "questions": ["Which clock lost a minute?"]
+            }
+          }
+        },
+        "scenes": [
+          {
+            "type": "statement",
+            "headline": "Clock shop",
+            "narration": "Which clock lost a minute?",
+            "staging": {
+              "speaker": "mai",
+              "key": "opening",
+              "additionalLines": [
+                {
+                  "speaker": "tom",
+                  "text": "Let us check the notebook."
+                }
+              ],
+              "continuity": {
+                "pass": {
+                  "item": "coffee",
+                  "from": "mai",
+                  "to": "tom",
+                  "line": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "sequel",
+      "sequelOf": "opening",
+      "storyboard": {
+        "version": 1,
+        "title": "Clock shop returns",
+        "format": "9:16",
+        "seed": 341,
+        "pack": {
+          "id": "channel-default",
+          "version": 1,
+          "channel": {
+            "profile": {
+              "version": 1,
+              "id": "clock-shop",
+              "revision": 1,
+              "name": "Clock shop",
+              "audience": "general",
+              "preferredPack": "stickman-skit",
+              "set": "home",
+              "accent": "#c75641",
+              "captionStyle": "comic",
+              "cast": [
+                {
+                  "id": "mai",
+                  "name": "Mai",
+                  "voiceId": "af_heart",
+                  "color": "#c75641"
+                },
+                {
+                  "id": "tom",
+                  "name": "Tom",
+                  "voiceId": "am_michael",
+                  "color": "#dabe54"
+                }
+              ],
+              "opening": {
+                "props": [
+                  {
+                    "item": "coffee",
+                    "owner": "mai"
+                  }
+                ],
+                "relationships": [
+                  {
+                    "a": "mai",
+                    "b": "tom",
+                    "role": "workshop partners"
+                  }
+                ]
+              },
+              "questions": ["Which clock lost a minute?"]
+            }
+          }
+        },
+        "scenes": [
+          {
+            "type": "statement",
+            "headline": "Clock shop",
+            "narration": "Which clock lost a minute?",
+            "staging": {
+              "speaker": "mai",
+              "key": "opening",
+              "additionalLines": [
+                {
+                  "speaker": "tom",
+                  "text": "Let us check the notebook."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "model",
+      "storyboard": {
+        "version": 1,
+        "title": "Earth and Mars",
+        "format": "9:16",
+        "seed": 340,
+        "pack": {
+          "id": "scale-lab",
+          "version": 1
+        },
+        "scenes": [
+          {
+            "type": "statement",
+            "headline": "Earth and Mars",
+            "narration": "Compare mean radii on one ruler.",
+            "staging": {
+              "key": "model",
+              "science": {
+                "kind": "sizes",
+                "view": "linear",
+                "objects": [
+                  {
+                    "name": "Earth",
+                    "value": 6371.0084,
+                    "unit": "km"
+                  },
+                  {
+                    "name": "Mars",
+                    "value": 3389.5,
+                    "unit": "km"
+                  }
+                ],
+                "assumption": "Circles show mean radius. Distances between centres are illustrative.",
+                "source": "NASA JPL \u00b7 Planetary Physical Parameters \u00b7 mean radii (km)"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "reading",
+      "after": ["model"],
+      "storyboard": {
+        "version": 1,
+        "title": "The empty shelf",
+        "format": "9:16",
+        "seed": "buffer",
+        "pack": {
+          "id": "concept-notebook",
+          "version": 1,
+          "evidence": {
+            "version": 1,
+            "strict": true,
+            "reviewedClaims": ["note"],
+            "sources": [
+              {
+                "id": "notebook",
+                "title": "The spare shelf",
+                "author": "Studio workshop",
+                "excerpts": [
+                  {
+                    "id": "entry",
+                    "text": "One empty shelf offers somewhere to put a box before you sort it.",
+                    "kind": "source_text"
+                  }
+                ]
+              }
+            ],
+            "claims": [
+              {
+                "id": "note",
+                "text": "One empty shelf offers somewhere to put a box before you sort it.",
+                "references": [
+                  {
+                    "sourceId": "notebook",
+                    "excerptId": "entry"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "type": "statement",
+            "headline": "From the workshop notes",
+            "narration": "One empty shelf offers somewhere to put a box before you sort it.",
+            "staging": {
+              "key": "quote",
+              "evidence": {
+                "kind": "evidence",
+                "claims": ["note"]
+              },
+              "compose": {
+                "set": {
+                  "type": "night"
+                },
+                "elements": [
+                  {
+                    "type": "recipe",
+                    "recipe": "quote-highlight",
+                    "headline": "Original note",
+                    "excerpt": "One empty shelf offers somewhere to put a box before you sort it.",
+                    "highlight": "empty shelf",
+                    "source": "The spare shelf \u00b7 Studio workshop"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "statement",
+            "headline": "Reading the note",
+            "narration": "I read the spare shelf as time to decide.",
+            "staging": {
+              "key": "commentary",
+              "evidence": {
+                "kind": "opinion"
+              },
+              "compose": {
+                "set": {
+                  "type": "night"
+                },
+                "elements": [
+                  {
+                    "type": "recipe",
+                    "recipe": "title-card",
+                    "title": "Commentary",
+                    "sub": "I read the spare shelf as time to decide."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "statement",
+            "headline": "Try the idea",
+            "narration": "Imagine a parcel arriving mid-sort. A free shelf holds it until the labels are ready.",
+            "staging": {
+              "key": "worked",
+              "evidence": {
+                "kind": "illustration"
+              },
+              "compose": {
+                "set": {
+                  "type": "night"
+                },
+                "elements": [
+                  {
+                    "type": "recipe",
+                    "recipe": "split-comparison",
+                    "headline": "Worked example",
+                    "source": "Original illustration \u00b7 The spare shelf",
+                    "items": [
+                      {
+                        "label": "Fill every shelf",
+                        "text": "No spare landing place"
+                      },
+                      {
+                        "label": "Reserve one shelf",
+                        "text": "Park the parcel while sorting"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "comic",
+      "storyboard": {
+        "version": 1,
+        "title": "The last seat",
+        "format": "9:16",
+        "seed": "seat",
+        "pack": {
+          "id": "everyday-comic",
+          "version": 1,
+          "comicStyle": "character",
+          "profile": {
+            "set": "office"
+          }
+        },
+        "scenes": [
+          {
+            "type": "statement",
+            "headline": "A chair for two",
+            "narration": "One seat left. Should it go to whoever arrived first?",
+            "staging": {
+              "key": "dilemma",
+              "speaker": "ana",
+              "additionalLines": [
+                {
+                  "speaker": "bob",
+                  "text": "What if someone else needs it more?"
+                }
+              ],
+              "acting": {
+                "beat": "anticipation"
+              },
+              "evidence": {
+                "kind": "opinion"
+              }
+            }
+          },
+          {
+            "type": "statement",
+            "headline": "Two rules",
+            "narration": "A queue remembers time. A chair can also answer a need.",
+            "staging": {
+              "key": "alternative",
+              "speaker": "ana",
+              "additionalLines": [
+                {
+                  "speaker": "bob",
+                  "text": "We could ask who wants to sit before choosing."
+                }
+              ],
+              "acting": {
+                "beat": "pause"
+              },
+              "evidence": {
+                "kind": "opinion"
+              }
+            }
+          },
+          {
+            "type": "statement",
+            "headline": "The tradeoff",
+            "narration": "I like a rule people can predict.",
+            "staging": {
+              "key": "takeaway",
+              "speaker": "ana",
+              "additionalLines": [
+                {
+                  "speaker": "bob",
+                  "text": "I like a rule that leaves room to listen."
+                }
+              ],
+              "acting": {
+                "beat": "payoff"
+              },
+              "evidence": {
+                "kind": "opinion"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "One place on the shelf",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "cover",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "One place on the shelf",
+            "caption": "Illustration · original case file",
+            "source": "Studio workshop · fictional materials"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "cover",
+        "fallback": "prop-clipboard",
+        "file": "media/case-cover.png",
+        "credit": "Creator case illustration",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Examine this illustrated case file."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "clues",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "worked-board",
+            "lesson": {
+              "answerLine": 6,
+              "question": "Logic puzzle · Follow the clues",
+              "steps": [
+                {
+                  "title": "Clue 1 · left",
+                  "text": "The amber tile is first.",
+                  "line": 1
+                },
+                {
+                  "title": "Clue 2 · withheld",
+                  "text": "Withheld from the public record.",
+                  "line": 2
+                },
+                {
+                  "title": "Clue 3 · right",
+                  "text": "The violet tile is last.",
+                  "line": 3
+                },
+                {
+                  "title": "Clue 4 · pieces",
+                  "text": "Only teal remains after those two are placed.",
+                  "line": 4
+                },
+                {
+                  "title": "Your turn",
+                  "text": "Which tile belongs in the middle?",
+                  "line": 5
+                },
+                {
+                  "title": "Solution · left, right, pieces",
+                  "text": "The teal tile",
+                  "line": 6,
+                  "detail": "Among three positions, the unfilled one is the middle."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "dramatization",
+        "claims": []
+      },
+      "dialogueHolds": [
+        {
+          "line": 5,
+          "seconds": 2.5
+        }
+      ],
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read each clue before deciding."
+        },
+        {
+          "text": "Clue 1 · left. The amber tile is first."
+        },
+        {
+          "text": "Clue 2 · withheld. Withheld from the public record."
+        },
+        {
+          "text": "Clue 3 · right. The violet tile is last."
+        },
+        {
+          "text": "Clue 4 · pieces. Only teal remains after those two are placed."
+        },
+        {
+          "text": "Your turn. Which tile belongs in the middle?"
+        },
+        {
+          "text": "Solution · left, right, pieces. The teal tile Among three positions, the unfilled one is the middle."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

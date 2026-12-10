@@ -1,3 +1,6 @@
+import { scienceSchema } from "../science";
+import { dataStorySchema } from "../data-story";
+import { experimentSchema } from "../experiment";
 import { historySchema } from "../history";
 import { atlasMapSchema } from "../atlas";
 import { lessonBoardSchema } from "../worked-math";
@@ -336,6 +339,10 @@ const holdSchema = z.union([
 /** Recipes of the format packs (recipes-packs.ts): laid out for every frame by one module. */
 export const PACK_RECIPES = [
   "dated-history",
+  "comic-panels",
+  "science-lab",
+  "data-story",
+  "experiment",
   "vector-map",
   "worked-board",
   ...editorialTreatments,
@@ -386,6 +393,35 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
     .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
 }
 export const recipeSchema = z.discriminatedUnion("recipe", [
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("science-lab"),
+    science: scienceSchema,
+    title: short,
+    reduced: z.boolean().optional(),
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("comic-panels"),
+    headline: z.string().min(1).max(120),
+    label: short,
+    turns: z
+      .array(z.object({ by: short, text: z.string().min(1).max(200) }))
+      .min(1)
+      .max(13),
+    reaction: short,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("data-story"),
+    chart: dataStorySchema,
+  }),
+  z.object({
+    ...recipeBase,
+    recipe: z.literal("experiment"),
+    title: z.string().min(1).max(120),
+    experiment: experimentSchema,
+  }),
   z.object({
     ...recipeBase,
     recipe: z.literal("dated-history"),
@@ -901,6 +937,30 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("science-board"),
+    science: scienceSchema,
+    title: short,
+    reduced: z.boolean().optional(),
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("data-board"),
+    chart: dataStorySchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
+  z.object({
+    ...base,
+    type: z.literal("experiment-board"),
+    title: z.string().min(1).max(120),
+    experiment: experimentSchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
   z.object({
     ...base,
     type: z.literal("historical-panel"),

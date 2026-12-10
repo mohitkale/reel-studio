@@ -1046,6 +1046,10 @@ Each format opens an editable example. The table lists supported frames and the 
 | home-sitcom         | 9:16, 1:1, 16:9 | Edit an example         |
 | shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
+| everyday-comic      | 9:16, 1:1, 16:9 | Edit an example         |
+| concept-notebook    | 9:16, 1:1, 16:9 | Edit an example         |
+| scale-lab           | 9:16, 1:1, 16:9 | Edit an example         |
+| case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
 | geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
@@ -1999,3 +2003,83 @@ Set `pack.documentaryStyle` to `vintage` or `editorial` to restyle the panels.
 The `object` media slot accepts a local still, its focal point and attribution.
 Without a still, it draws the bundled object. The project includes frozen source
 notes in `bibliography.json` and media attribution in `assets/media/credits.json`.
+
+### Fixed-step experiments
+
+The checkout example opens a counter on tick eight. Try it in Studio's compact
+JSON panel, expand **Experiment results**, or run
+`node --import tsx scripts/series-compile.ts examples/series/storyboards/checkout-experiment.json --experiments`.
+Scoped `create_series_episode` with `dryRun: true` returns the same local event
+log, per-tick metrics, assumptions and checkpoints. Counts and event order
+depend on the seed and inputs. At each tick the intervention applies first,
+followed by arrivals and service. The model limits each experiment to 120 ticks
+and 64 agents, with at most eight experiments per episode. The event and metric
+hashes support reproducibility comparisons. They are 32-bit FNV-1a fingerprints.
+
+The other experiment storyboards are `traffic-slowdown`, `rumour-ring` and
+`probability-draws`. The road allows one car per cell and moves from the
+previous tick's occupancy. The fictional rumour travels to immediate neighbours
+of each new sharer. The probability model draws independent trials with
+replacement. Edit `change` to set the single intervention. The numeric table
+under **Experiment results** shows the same values as every frame.
+
+### Data stories
+
+The `data-story` recipe accepts a local table or one or two seeded experiments.
+Start with `field-table`, `club-growth` or `queue-comparison` in
+`examples/series/storyboards`. Switch `chart.view` between `line`, `ranked`,
+`map` and `comparison`. A comparison uses two series. A map also requires the
+bundled region code for each series. The ledger keeps both equal ranks, signed
+values and explicit missing observations. Each mark refers to its source row
+or to the experiment event hash, metric and tick.
+
+To import CSV, run `node --import tsx scripts/series-table-import.ts table.csv`
+and place the resulting object in `chart.source`. The required headers are
+`period,name,value`. Optional columns are `unit` and `region`. Empty values
+remain missing. Compatible mass, length, time and energy units convert to the
+declared display unit. Custom units must match. Alternatively supply CSV text
+directly in a source with `kind: "csv"` and `text`.
+
+### Investigation and puzzle pack
+
+**Case files** includes an invented stamp mystery, a shelf-order logic puzzle
+and an investigation of a supplied synthetic refill log. Open the gallery starter
+or submit its compact JSON via `create_series_episode`. Each clue has a stable
+ID and can require earlier clues. Link the solution to visible IDs. Choose a
+response hold before the answer. Factual investigations require frozen reviewed
+claims, while invented stories are labelled on the board. Mark a clue
+`redacted: true` to discard its text from the public episode and saved authoring
+JSON. Keep the private original locally if you need it. The cover uses local
+illustration when a creator image is absent.
+
+### Everyday comic stories
+
+Use `pack.id: "everyday-comic"` and set `pack.comicStyle` to `panels` or `character`. The speaker, narration, following turns and caption timings are shared. Panel scenes accept up to 200 characters per turn. Each pair appears in reading order on its spoken cues and the final reaction follows the last turn. Use `staging.evidence.kind` to distinguish opinion, dramatization and reviewed claims. Open **The pencil test**, **The last seat** or **The meeting about meetings** in the Series gallery.
+
+### Business and concept notebook
+
+Freeze the supplied notes in `pack.evidence.sources`. Cite the original excerpt for direct quotation and label the following interpretation as commentary. The gallery includes a monthly studio subscription ledger, an original summary about buffers and a worked decision about a reversible trial. Use `staging.subscription` for a hypothetical full billing month. Enter account counts and prices in minor units of USD, EUR or GBP. The compiler reconciles the total before it writes the narration or chart.
+
+### Science and scale lab
+
+Use `staging.science` for a shared-scale comparison, a magnified sequence or an illustrative point-particle box. Every snapshot has a spoken cue. `pack.motion: "reduced"` selects discrete snapshots. The figures retain their original measurements in the legend when an object is too small or large to draw. The planetary fixture freezes the mean radii of Earth and Mars. The other examples use original workshop measurements and a seeded idealized model. [JPL planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html)
+
+### Channel profiles and sequels
+
+Start from [Clock shop](../examples/series/channels/clock-shop-episode.json) or [Field team](../examples/series/channels/field-team-episode.json). The compact source embeds the public profile revision in `pack.channel.profile`. Set `pack.id` to `channel-default` to use its preferred pack. Scene look overrides episode look, which overrides channel defaults. Episode cast and caption choices also take precedence. The compilation report includes effective settings and the ending state. Open **Channel** in the preview to save its revision locally.
+
+Pass the preceding result's `channel.continuation` as `pack.channel.previous` to carry prop ownership, relationships, unanswered questions and the next number. Use `ask` and `resolve` to update questions. Use `reset: true` for an intentional break in continuity. Existing episodes retain their original embedded profile.
+
+Manage revisions with `node --import tsx scripts/series-channel.ts action.json` or `create_series_episode` with the same action under `channel`. Actions are `{"action":"list"}`, `{"action":"get","id":"clock-shop","revision":1}` and `{"action":"save","profile":...}`. Exporting a revision returns the selected public cast, voices, appearance, palette, set, captions and continuity. Keep media files in episode slots or character bundles.
+
+### Compile a season
+
+Open **Series → From a sheet → Compile a season manifest** or use the local CLI. Check the [five-episode manifest](../examples/series/seasons/studio-season.json) with `node --import tsx scripts/series-season.ts check examples/series/seasons/studio-season.json`. Change `check` to `run` to compile the independent valid episodes. Each row reports its pinned source and dependency revision, output path, estimated duration and errors. A sequel inherits the previous channel state. Set `maxSeconds` for the total season and `concurrency` from 1 to 3. Only predecessors may appear in `after` or `sequelOf`.
+
+Use `status RUN_ID`, `cancel RUN_ID` and `resume RUN_ID [ENTRY ...]`. Cancellation preserves completed outputs. A revised manifest gets a new run ID. Unchanged independent episodes reuse their checked JSON, while edited sources and their dependants receive new episode IDs. Open any generated episode for manual changes and local rendering. The manifest and progress database live under `media/series-seasons`.
+
+### Make editorial cuts from one master
+
+Paste a cut specification into the new episode's JSON panel or use `node --import tsx scripts/series-cut.ts examples/series/cuts/shelf-spanish.json --episode`. The [short](../examples/series/cuts/shelf-short.json), [square summary](../examples/series/cuts/shelf-square.json) and [Spanish cut](../examples/series/cuts/shelf-spanish.json) share the same master. Select scene keys in master order and keep the opening and conclusion. Set `sourceRevision` to the hash from a previous preview to guard against stale inputs. Inspect the diff and save the cut as a new episode.
+
+Spanish local speech accepts supplied translations and frozen IPA for each spoken line. The bundled example uses the installed `ef_dora` Kokoro voice and original IPA generated with Spanish eSpeak NG during authoring. Playback and export use that JSON directly. An optional per-actor voice map retains cast identities. Translate screen text by its path. Preserve numbers, units, source labels and credits. Review duration and caption warnings before rendering.

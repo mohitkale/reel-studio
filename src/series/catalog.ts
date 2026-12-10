@@ -1,3 +1,4 @@
+import { storyPacks } from "./story-packs";
 import { documentaryPacks } from "./documentary-packs";
 import { essayPack } from "./essay";
 import { learningPacks } from "./learning";
@@ -140,6 +141,8 @@ export const SERIES_FORMATS: SeriesFormat[] = [
       { id: "recipes-demo", thumb: { scene: "s03" } },
       { id: "transitions-demo", thumb: { scene: "s06" } },
       { id: "print-room-notes", thumb: { scene: "s02", at: 1.6 } },
+      { id: "checkout-experiment", thumb: { scene: "s01", at: 2 } },
+      { id: "field-table", thumb: { scene: "s03", at: 2 } },
       { id: "math-plot", thumb: { scene: "s01", at: 9 } },
     ],
     prompt: "series-recipes",
@@ -432,6 +435,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   ...learningPacks,
   essayPack,
   ...documentaryPacks,
+  ...storyPacks,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {
