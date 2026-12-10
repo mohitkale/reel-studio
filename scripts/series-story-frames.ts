@@ -109,6 +109,26 @@ async function main() {
           await seek(at + 0.04);
           assert.equal(await hidden(), false);
         }
+        const historyFrames = await page.$$("[data-history-frame]");
+        if (historyFrames.length) {
+          const active = () =>
+            page.$eval("[data-history-frame]:not([hidden])", (n) =>
+              Number((n as HTMLElement).dataset.historyFrame),
+            );
+          const indices = [];
+          for (let i = 0; i <= 40; i++) {
+            await seek(((timing.dur - 0.01) * i) / 40);
+            indices.push(await active());
+          }
+          assert.deepEqual(
+            [...new Set(indices)],
+            historyFrames.map((_, i) => i),
+          );
+          for (let i = 40; i >= 0; i--) {
+            await seek(((timing.dur - 0.01) * i) / 40);
+            assert.equal(await active(), indices[i]);
+          }
+        }
         const at = Math.min(
           timing.dur - 0.12,
           Math.max(timing.dur * 0.65, 1.7),

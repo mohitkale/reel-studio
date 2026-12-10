@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "title": "River Sill archive exercise",
+  "format": "9:16",
+  "seed": 332,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["survey"],
+      "sources": [
+        {
+          "id": "river-archive",
+          "title": "Invented River Sill archive",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-03",
+          "excerpts": [
+            {
+              "id": "record",
+              "kind": "source_text",
+              "text": "Synthetic survey layers, family register and route years from the River Sill exercise."
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "survey",
+          "text": "This exercise follows the supplied archive.",
+          "references": [
+            {
+              "sourceId": "river-archive",
+              "excerptId": "record"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The river district",
+      "narration": "The archive lets us follow these changes across the years.",
+      "staging": {
+        "key": "territory",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["survey"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "territory",
+                "title": "The river district",
+                "frames": [
+                  {
+                    "year": 1840,
+                    "at": 0,
+                    "label": "First survey",
+                    "status": "approximate",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "from": 1830,
+                    "to": 1850,
+                    "outline": [
+                      [12, 42],
+                      [14, 42],
+                      [14.5, 43.2],
+                      [12, 43]
+                    ]
+                  },
+                  {
+                    "year": 1855,
+                    "at": 0.35,
+                    "label": "Gap in the survey",
+                    "status": "unavailable",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "from": 1851,
+                    "to": 1859
+                  },
+                  {
+                    "year": 1870,
+                    "at": 0.6,
+                    "label": "Later survey",
+                    "status": "disputed",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "from": 1860,
+                    "to": 1880,
+                    "outline": [
+                      [11.7, 41.9],
+                      [14, 42],
+                      [15, 43.7],
+                      [11.9, 43.5]
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Three generations of surveyors",
+      "narration": "The archive lets us follow these changes across the years.",
+      "staging": {
+        "key": "family",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["survey"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "family",
+                "title": "Three generations of surveyors",
+                "people": [
+                  {
+                    "id": "aya",
+                    "name": "Aya Vale",
+                    "born": 1800,
+                    "died": 1874,
+                    "parents": []
+                  },
+                  {
+                    "id": "lin",
+                    "name": "Lin Vale",
+                    "born": 1826,
+                    "parents": ["aya"]
+                  },
+                  {
+                    "id": "ren",
+                    "name": "Ren Vale",
+                    "born": 1851,
+                    "parents": ["lin"]
+                  }
+                ],
+                "frames": [
+                  {
+                    "year": 1820,
+                    "at": 0,
+                    "label": "A surveyor begins",
+                    "status": "reconstruction",
+                    "sourceId": "river-archive",
+                    "excerptId": "record"
+                  },
+                  {
+                    "year": 1840,
+                    "at": 0.3,
+                    "label": "A second generation",
+                    "status": "approximate",
+                    "sourceId": "river-archive",
+                    "excerptId": "record"
+                  },
+                  {
+                    "year": 1880,
+                    "at": 0.6,
+                    "label": "The surviving register",
+                    "status": "documented",
+                    "sourceId": "river-archive",
+                    "excerptId": "record"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Along the River Sill",
+      "narration": "The archive lets us follow these changes across the years.",
+      "staging": {
+        "key": "journey",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["survey"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "Along the River Sill",
+                "frames": [
+                  {
+                    "year": 1842,
+                    "at": 0,
+                    "label": "Mill landing",
+                    "status": "reconstruction",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "point": [12, 42]
+                  },
+                  {
+                    "year": 1843,
+                    "at": 0.33,
+                    "label": "Paper workshop",
+                    "status": "approximate",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "point": [13, 42.8]
+                  },
+                  {
+                    "year": 1845,
+                    "at": 0.6,
+                    "label": "Hill archive",
+                    "status": "disputed",
+                    "sourceId": "river-archive",
+                    "excerptId": "record",
+                    "point": [14, 43]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

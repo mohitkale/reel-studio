@@ -369,8 +369,13 @@ export const episodeSchema = z
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
-    if (ep.evidence?.strict)
-      for (const issue of seriesBibliography(ep).issues)
+    if (
+      ep.evidence?.strict ||
+      ep.scenes.some((s) => s.compose?.elements.some((e) => "history" in e))
+    )
+      for (const issue of seriesBibliography(ep).issues.filter(
+        (i) => ep.evidence?.strict || i.required,
+      ))
         ctx.addIssue({
           code: "custom",
           path: issue.path.slice(1).split("/"),

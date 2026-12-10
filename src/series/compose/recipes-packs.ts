@@ -1325,6 +1325,23 @@ const PACKS: {
   "chart-annotation": editorial,
   "split-comparison": editorial,
   "cutout-study": editorial,
+  "dated-history": (r, ctx, b) => [
+    timed(
+      {
+        type: "historical-panel",
+        history: r.history,
+        x: b.l,
+        y: b.t,
+        w: b.w,
+        h: b.h,
+        layer: "screen",
+        enter: "fade",
+      },
+      r.in,
+      0,
+      ctx,
+    ),
+  ],
   "vector-map": (r, ctx, b) => [
     timed(
       {

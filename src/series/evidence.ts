@@ -1,3 +1,4 @@
+import type { History } from "./history";
 import { z } from "zod";
 import {
   evidenceReferenceSchema,
@@ -160,6 +161,7 @@ type Input = {
         type: string;
         recipe?: string;
         treatment?: string;
+        history?: History;
         excerpt?: string;
       }>;
     };
@@ -179,18 +181,66 @@ export function seriesBibliography(episode: Input) {
     kind: "source_text" | "provider_segment";
     scenes: string[];
   }> = [];
-  const issues: Array<{ scene: string; path: string; message: string }> = [];
+  const historyCredits: Array<{
+    scene: string;
+    sourceId: string;
+    excerptId: string;
+    title: string;
+    excerpt: string;
+    year: number;
+    status: string;
+    from?: number;
+    to?: number;
+  }> = [];
+  const issues: Array<{
+    scene: string;
+    path: string;
+    message: string;
+    required?: boolean;
+  }> = [];
   const entries = new Map<string, (typeof bibliography)[number]>();
   const sources = new Map(e?.sources.map((s) => [s.id, s])),
     claims = new Map(e?.claims.map((c) => [c.id, c]));
   for (const [i, s] of episode.scenes.entries()) {
     const ref = s.evidence;
-    const issue = (message: string) =>
+    const issue = (message: string, required = false) =>
       issues.push({
         scene: s.slug,
         path: "/scenes/" + i + "/evidence",
         message,
+        ...(required ? { required: true } : {}),
       });
+    for (const element of s.compose?.elements ?? []) {
+      if (!element.history) continue;
+      for (const f of element.history.frames) {
+        const source = sources.get(f.sourceId),
+          excerpt = source?.excerpts.find(
+            (x) => x.id === f.excerptId && x.kind === "source_text",
+          );
+        if (!source || !excerpt) {
+          issue(
+            "Historical frame requires an original source/excerpt: " +
+              f.sourceId +
+              "/" +
+              f.excerptId,
+            true,
+          );
+          continue;
+        }
+        historyCredits.push({
+          scene: s.slug,
+          sourceId: source.id,
+          excerptId: excerpt.id,
+          title: source.title,
+          excerpt: excerpt.text,
+          year: f.year,
+          status: f.status,
+          ...("from" in f && "to" in f
+            ? { from: Number(f.from), to: Number(f.to) }
+            : {}),
+        });
+      }
+    }
     if (!ref) {
       if (e?.strict)
         issue(
@@ -270,7 +320,11 @@ export function seriesBibliography(episode: Input) {
         );
     }
   }
-  return { bibliography, issues };
+  return {
+    bibliography,
+    issues,
+    ...(historyCredits.length ? { historyCredits } : {}),
+  };
 }
 export function withSourceCards(episode: SeriesEpisode): SeriesEpisode {
   if (!episode.scenes.some((s) => s.evidence?.card)) return episode;

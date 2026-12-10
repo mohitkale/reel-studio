@@ -1972,3 +1972,15 @@ of 25 warm VM evaluations was 0.45 ms for the geometry and 13.60 ms to construct
 a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
 and voice synthesis. Attribution and rebuild instructions are in
 [Licensing](LICENSING.md#local-vector-atlas).
+
+### Dated documentary panels
+
+The `dated-history` recipe in `examples/series/storyboards/river-archive.json`
+takes a territory, journey or family sequence. Each cue specifies a year, a
+fraction of the scene from its entrance, a status and an original source/excerpt
+ID in the frozen evidence. Years increase along the timeline. Territory cues
+include an inclusive validity interval and a creator-supplied longitude/latitude
+outline. Mark a gap `unavailable` to show the missing outline explicitly.
+Family records name their parents by ID. Journeys show illustrative lines
+between dated stops. Exported `bibliography.json` includes the dated credits
+and uncertainty for every cue. This example uses a fictional archive.
