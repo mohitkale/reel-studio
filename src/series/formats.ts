@@ -472,7 +472,13 @@ function composeIn(
     : stagePlacement(aspect, native ? "native" : "window", {
         ...(spec.reframe ? { reframe: spec.reframe } : {}),
       });
-  if (native) place.screen = { k: canvas.k, x: 0, y: 0 };
+  if (
+    native ||
+    scene.compose?.elements.some(
+      (e) => e.type === "recipe" && e.recipe === "worked-board" && e.hosted,
+    )
+  )
+    place.screen = { k: canvas.k, x: 0, y: 0 };
   const elements = skit
     ? spec.elements.map((e) =>
         e.type === "skit" ? reflowSkit(e, place.view) : e,

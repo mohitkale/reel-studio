@@ -1,3 +1,4 @@
+import { teachingTrace } from "./teaching-trace";
 import { workedMath, type LessonBoard } from "./worked-math";
 import { essayPack, essaySelection } from "./essay";
 import { seriesBibliography } from "./evidence";
@@ -158,7 +159,10 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (board.voice?.enabled === false && !silent)
     fail("/voice/enabled", "These narrated packs require a voice.");
   const dialogue = definition.kind === "dialogue";
-  if (!dialogue && pack.cast)
+  const hosted = board.scenes.some(
+    (s) => s.staging?.trace?.style === "character",
+  );
+  if (!dialogue && !hosted && pack.cast)
     fail("/pack/cast", "Choose a dialogue pack to use a cast.");
   const seed = board.seed ?? board.title;
   const defaults: string[] = [];
@@ -176,22 +180,23 @@ export function compileSeries(input: unknown): CompiledSeries {
     : pack.characters;
   if (child && !board.scenes.some((s) => s.staging?.activity?.kind === child))
     fail("/scenes", "Include a " + child + " activity.");
-  const cast = dialogue
-    ? (
-        pack.cast ??
-        (child ? animalCast : undefined) ?? [
-          { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
-          { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
-        ]
-      ).map((c) => ({
-        id: c.id,
-        name: c.name,
-        color: c.color,
-        appearance: c.appearance,
-        rig: c.rig,
-        voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
-      }))
-    : undefined;
+  const cast =
+    dialogue || hosted
+      ? (
+          pack.cast ??
+          (child ? animalCast : undefined) ?? [
+            { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
+            { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
+          ]
+        ).map((c) => ({
+          id: c.id,
+          name: c.name,
+          color: c.color,
+          appearance: c.appearance,
+          rig: c.rig,
+          voice: { voiceId: c.voiceId, speed: board.voice?.speed ?? 1 },
+        }))
+      : undefined;
   if (dialogue && !pack.cast)
     defaults.push(
       child ? "Bundled cast: Moss and Pip." : "Bundled cast: Ana and Bob.",
@@ -238,10 +243,11 @@ export function compileSeries(input: unknown): CompiledSeries {
         definition.look.accent ??
         "#ffffff",
     };
+    const host = staging?.trace?.style === "character";
     const lines: Array<{ text: string; who?: string }> = [
       {
         text: scene.narration,
-        who: staging?.speaker ?? (child ? cast?.[0]?.id : undefined),
+        who: staging?.speaker ?? (child || host ? cast?.[0]?.id : undefined),
       },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,
@@ -249,20 +255,27 @@ export function compileSeries(input: unknown): CompiledSeries {
       })),
     ];
     let lesson: LessonBoard | undefined;
-    if (staging?.math) {
+    if (staging?.trace && staging.math)
+      fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.math || staging?.trace) {
       if (
         staging.compose ||
         staging.additionalLines?.length ||
         staging.activity
       )
         fail(
-          at + "/staging/math",
+          at + (staging.trace ? "/staging/trace" : "/staging/math"),
           "Use the lesson to supply the composition and answer lines.",
         );
       try {
-        lesson = workedMath(staging.math);
+        lesson = staging.trace
+          ? teachingTrace(staging.trace)
+          : workedMath(staging.math!);
       } catch (e) {
-        fail(at + "/staging/math", (e as Error).message);
+        fail(
+          at + (staging.trace ? "/staging/trace" : "/staging/math"),
+          (e as Error).message,
+        );
       }
       lines.push(
         ...lesson.steps.map((s) => ({
@@ -297,7 +310,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     }
     for (const [n, line] of lines.entries()) {
       if (
-        dialogue
+        dialogue || host
           ? !cast?.some((c) => c.id === line.who)
           : line.who !== undefined
       )
@@ -347,7 +360,23 @@ export function compileSeries(input: unknown): CompiledSeries {
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
     const elements = () =>
       lesson
-        ? [{ type: "recipe", recipe: "worked-board", lesson }]
+        ? [
+            ...(host
+              ? [
+                  {
+                    type: "skit",
+                    scale: 0.78,
+                    cast: [{ id: lines[0]!.who, at: 1380, pose: "point" }],
+                  },
+                ]
+              : []),
+            {
+              type: "recipe",
+              recipe: "worked-board",
+              lesson,
+              hosted: host || undefined,
+            },
+          ]
         : performance
           ? [
               performance.skit,
@@ -515,7 +544,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,
       dialogueHolds: lesson
-        ? [{ line: 0, seconds: staging?.math?.hold ?? 2 }]
+        ? [
+            {
+              line: 0,
+              seconds: staging?.trace?.hold ?? staging?.math?.hold ?? 2,
+            },
+          ]
         : performance?.hold
           ? [{ line: 0, seconds: performance.hold }]
           : undefined,
@@ -540,12 +574,12 @@ export function compileSeries(input: unknown): CompiledSeries {
     evidence: pack.evidence,
     artwork: pack.artwork,
     characters,
-    series: dialogue ? "stickman" : "glimpse",
+    series: dialogue || hosted ? "stickman" : "glimpse",
     episode: {
       mark: board.title,
       aspect: board.format,
       noCaps: board.captions === "off" ? scenes.map((s) => s.id) : [],
-      ...(dialogue
+      ...(dialogue || hosted
         ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
         : {}),
     },

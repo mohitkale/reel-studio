@@ -1942,3 +1942,9 @@ Set `pack.essayCut` to `chaptered` for the complete sequence and the timed `chap
 Set `staging.math` on a narrated beat to build a checked [linear equation](../examples/series/storyboards/math-equation.json), [area decomposition](../examples/series/storyboards/math-area.json) or [sampled graph](../examples/series/storyboards/math-plot.json). The first spoken line asks the question. `hold` sets the response interval before the first worked step. Preview or export through the Series compiler or scoped MCP.
 
 The expression grammar accepts decimal numbers, `x`, parentheses, unary signs and `+ - * / ^`. Powers associate right to left, ahead of unary minus. Exponents must be integers from −8 to 8. Values must be finite and within ±1,000,000. A graph supplies two to eight increasing x positions, expected y values and both axis labels. A zero linear coefficient, a mismatched answer or an undefined operation yields an editing error. A freeform `note` appears as an unchecked creator annotation.
+
+### Algorithm, memory and cache traces
+
+Set `staging.trace` to run the bounded [binary search](../examples/series/storyboards/trace-search.json), replay [recorded assignments](../examples/series/storyboards/trace-memory.json) or simulate a [cache](../examples/series/storyboards/trace-cache.json). Binary search displays low, mid, high, the probed value and the terminal result. Variable events contain the one-based source line, variable and recorded value. Source listings are rendered as text. Cache events show the ordered least-recently-used state and the path followed by each request.
+
+The Studio preview offers **Previous step** and **Next step** on lesson boards. Both pause playback on the selected spoken line. A scoped MCP client can request preview frames at the same cue times. Set `style: "character"` for the [presenter version](../examples/series/storyboards/trace-cache-presenter.json) using the same event stream.

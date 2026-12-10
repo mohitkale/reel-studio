@@ -1124,6 +1124,215 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "trace": {
+                    "description": "Data-only algorithm, memory or request trace.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "binary",
+                            "description": "Binary search over an ordered list."
+                          },
+                          "values": {
+                            "maxItems": 16,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "description": "Sorted integers, including an empty list."
+                          },
+                          "target": {
+                            "type": "integer",
+                            "minimum": -100000,
+                            "maximum": 100000,
+                            "description": "Value to locate."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "values",
+                          "target"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "memory",
+                            "description": "Supplied variable assignments synchronized to an inert listing."
+                          },
+                          "code": {
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "description": "Source lines for display only."
+                          },
+                          "events": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "line": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 24,
+                                  "description": "One-based source line."
+                                },
+                                "variable": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                  "description": "Short unique node or named variable."
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -100000,
+                                      "maximum": 100000
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 24
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ],
+                                  "description": "Value after the supplied assignment."
+                                }
+                              },
+                              "required": [
+                                "line",
+                                "variable",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Recorded assignment events in playback order."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "code",
+                          "events"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "description": "Choose a board or a local character presenter.",
+                            "type": "string",
+                            "enum": [
+                              "board",
+                              "character"
+                            ]
+                          },
+                          "hold": {
+                            "description": "Response time before the first event.",
+                            "type": "number",
+                            "minimum": 0.3,
+                            "maximum": 10
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "cache",
+                            "description": "Simulate requests to a bounded least-recently-used cache."
+                          },
+                          "nodes": {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                                "description": "Short unique node or named variable."
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "description": "Unique client, cache and origin node IDs in order."
+                          },
+                          "capacity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 6,
+                            "description": "Maximum number of cached keys."
+                          },
+                          "requests": {
+                            "minItems": 1,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,15}$",
+                              "description": "Short unique node or named variable."
+                            },
+                            "description": "Requested keys in order."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "nodes",
+                          "capacity",
+                          "requests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "math": {
                     "description": "A locally checked worked example.",
                     "oneOf": [

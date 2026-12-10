@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "Find the number",
+  "format": "9:16",
+  "seed": "trace-search",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Find the number",
+      "narration": "Which index holds the target?",
+      "staging": {
+        "key": "trace-search",
+        "trace": {
+          "kind": "binary",
+          "values": [2, 4, 7, 9, 12, 15, 21],
+          "target": 15
+        }
+      }
+    }
+  ]
+}

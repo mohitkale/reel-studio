@@ -74,6 +74,7 @@ export const lessonBoardSchema = z.object({
         title: z.string().min(1).max(100),
         text: z.string().min(1).max(230),
         line: z.number().int().min(1).max(39),
+        detail: z.string().max(220).optional(),
         unchecked: z.boolean().optional(),
       }),
     )

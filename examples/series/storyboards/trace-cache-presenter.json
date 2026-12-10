@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "Cache hit or miss",
+  "format": "9:16",
+  "seed": "trace-cache",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Cache hit or miss",
+      "narration": "Which requests have to reach the origin?",
+      "staging": {
+        "key": "trace-cache",
+        "trace": {
+          "kind": "cache",
+          "nodes": ["Reader", "Shelf", "Store"],
+          "capacity": 2,
+          "requests": ["blue", "red", "blue", "green", "red"],
+          "style": "character"
+        }
+      }
+    }
+  ]
+}

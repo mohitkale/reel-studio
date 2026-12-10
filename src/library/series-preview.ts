@@ -46,6 +46,7 @@ export type ScenePreviewState =
   "draft" | "queued" | "voicing" | "ready" | "error";
 
 export interface SeriesPreviewScene {
+  lessonSteps?: number[];
   id: string;
   slug: string;
   format: string;
@@ -98,7 +99,12 @@ async function readyTiming(
 function looksKey(episode: SeriesEpisode, scene: SeriesScene): string {
   return createHash("sha256")
     .update(
-      JSON.stringify({ scene, cast: episode.cast, furniture: episode.episode }),
+      JSON.stringify({
+        scene,
+        cast: episode.cast,
+        furniture: episode.episode,
+        evidence: scene.evidence ? episode.evidence : undefined,
+      }),
     )
     .digest("hex")
     .slice(0, 12);
@@ -125,13 +131,20 @@ async function view(
             : run?.queue.includes(scene.id)
               ? "queued"
               : "draft";
-      const dur = (timing ?? draftSceneTiming(scene)).dur;
+      const clock = timing ?? draftSceneTiming(scene);
+      const dur = clock.dur;
+      const lesson = scene.compose?.elements.some(
+        (e) =>
+          e.type === "lesson-board" ||
+          (e.type === "recipe" && e.recipe === "worked-board"),
+      );
       return {
         id: scene.id,
         slug: scene.slug,
         format: scene.format,
         state,
         dur,
+        ...(lesson ? { lessonSteps: clock.lines.map((l) => l.start) } : {}),
         // reloads only when what the scene shows (or its timing) changes
         page: `/api/series-episodes/${id}/preview/${scene.id}?v=${timing ? key : "draft"}-${looksKey(episode, scene)}`,
         ...(timing ? { audio: mediaUrl(id, key, "mix.wav") } : {}),

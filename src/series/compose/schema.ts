@@ -385,6 +385,7 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
   z.object({
     ...recipeBase,
     recipe: z.literal("worked-board"),
+    hosted: z.boolean().optional(),
     lesson: lessonBoardSchema,
   }),
   editorialRecipe("paper-collage"),

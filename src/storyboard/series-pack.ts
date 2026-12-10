@@ -1,3 +1,4 @@
+import { teachingTraceSchema } from "@/series/teaching-trace";
 import { mathInputSchema } from "@/series/worked-math";
 import { essayBeatSchema } from "@/series/essay";
 import { seriesEvidenceSchema, sceneEvidenceSchema } from "@/series/evidence";
@@ -41,6 +42,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  trace: teachingTraceSchema
+    .optional()
+    .describe("Data-only algorithm, memory or request trace."),
   math: mathInputSchema
     .optional()
     .describe("A locally checked worked example."),
