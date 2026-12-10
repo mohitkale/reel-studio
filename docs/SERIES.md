@@ -1739,3 +1739,23 @@ alongside the pack version and seed. The MCP equivalent is
 `direction: { "scene": "setup", "action": "compare" }`. For `apply`, send
 the selected `variant` and the returned top-level `revision`. For `undo`,
 send the revision from the apply. Neither action queues a production job.
+
+### Search bundled artwork
+
+The [art index](../public/series-art/index.json) identifies 22 original object
+icons, five environments and three background treatments by file hash. Each
+entry includes its preview, source file, license, attribution, style and
+supported aspects. Icons come from the Series vector library. Environments
+and treatments are local captures of the existing backdrops.
+
+```sh
+node --import tsx scripts/series-art.ts examples/series/art/bank-props.json
+node --import tsx scripts/series-art.ts --check
+```
+
+The same search fields go in `list_series_formats.graphics`. A search for
+`bank` with role `prop` returns the bank icon and safe. With role
+`background` it returns the office backdrop. The coverage report counts unique
+file hashes per role and identifies missing roles. Run
+`node --import tsx scripts/build-series-art.ts` to regenerate the pinned
+files from local sources with Chrome installed.

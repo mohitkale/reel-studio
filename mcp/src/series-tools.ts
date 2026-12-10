@@ -14,6 +14,7 @@ import {
   compileRequestSchema,
   directionActionSchema,
 } from "@/series/compile-request";
+import { artQuerySchema } from "@/series/art";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
@@ -278,10 +279,20 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Explicit conflicts include supported frames.",
-      inputSchema: discoverySchema.shape,
+        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Use graphics to search licensed local art.",
+      inputSchema: {
+        ...discoverySchema.shape,
+        graphics: artQuerySchema.optional(),
+      },
     },
     guard(async (query) => {
+      if (query.graphics) {
+        const params = new URLSearchParams({
+          graphics: "true",
+          ...query.graphics,
+        });
+        return json(await apiGet("/api/series-formats?" + params));
+      }
       const params = new URLSearchParams();
       for (const [key, value] of Object.entries(query))
         if (value !== undefined)
