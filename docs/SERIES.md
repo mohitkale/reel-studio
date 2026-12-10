@@ -1843,3 +1843,27 @@ The [toast timer](../examples/series/storyboards/sitcom-toast.json),
 [folded corner](../examples/series/storyboards/ensemble-fold.json) show the
 three styles. All use bundled artwork. The [acting contact sheet](assets/series-acting-continuity.jpg)
 shows the original cast and borrowed cup after the handoff.
+
+### Import original characters
+
+Open **Original characters** on the Storyboard tab. Load an original SVG or
+PNG, set the artist and license in the source JSON, and inspect its preview.
+**Add character to storyboard** embeds the normalized bundle. The bundle
+contains 128 × 128 PNG layers with SHA-256 checksums and a stable content ID.
+A flat drawing or PNG supports cutout movement. Named layers identify limbs,
+eyes and mouth for rigging. The importer reports missing parts.
+
+The [layered Moss drawing](../examples/series/characters/moss.svg),
+[flat badge](../examples/series/characters/flat-badge.json) and
+[built-in character](../examples/series/characters/builtin.json) are original
+examples. SVG accepts a viewBox, groups, solid fills or strokes, and bounded
+paths and geometric primitives. Layer names come from top-level group IDs.
+
+```sh
+node --import tsx scripts/series-character.ts examples/series/characters/moss.json
+```
+
+Send that source JSON as `character: {action: "import", source}` to
+`create_series_episode`. To verify a portable bundle on another installation,
+send `character: {action: "inspect", bundle}`. Both operations return a preview
+and rights metadata. A creator decides whether to save the result.

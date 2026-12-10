@@ -1,3 +1,4 @@
+import { characterBundleSchema } from "./character";
 import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
 /**
  * A series episode: everything the series engine needs to build and render
@@ -351,6 +352,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    characters: z.array(characterBundleSchema).max(6).optional(),
     artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })

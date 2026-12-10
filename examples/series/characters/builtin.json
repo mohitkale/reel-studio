@@ -1,0 +1,14 @@
+{
+  "name": "River",
+  "rights": {
+    "license": "MIT",
+    "attribution": "Reel Studio original art"
+  },
+  "source": {
+    "format": "builtin",
+    "appearance": {
+      "fabric": "#25808D",
+      "glasses": true
+    }
+  }
+}

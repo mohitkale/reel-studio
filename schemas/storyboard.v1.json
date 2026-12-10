@@ -192,6 +192,101 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "characters": {
+              "description": "Original normalized character layers, credits and checksums.",
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "const": 1,
+                    "description": "Portable character bundle version."
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^char-[a-f0-9]{24}$",
+                    "description": "Content-addressed character ID."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48,
+                    "description": "Character name."
+                  },
+                  "rights": {
+                    "type": "object",
+                    "properties": {
+                      "license": {
+                        "type": "string",
+                        "enum": [
+                          "MIT",
+                          "CC0-1.0",
+                          "CC-BY-4.0",
+                          "Creator-owned"
+                        ],
+                        "description": "Rights to the original artwork."
+                      },
+                      "attribution": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "description": "Artist credit."
+                      }
+                    },
+                    "required": [
+                      "license",
+                      "attribution"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Artist and rights."
+                  },
+                  "layers": {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                          "description": "Stable drawing layer name."
+                        },
+                        "png": {
+                          "type": "string",
+                          "minLength": 12,
+                          "maxLength": 96000,
+                          "pattern": "^[A-Za-z0-9+/]+=*$",
+                          "description": "Local normalized 128-pixel PNG in base64."
+                        },
+                        "hash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "SHA-256 of decoded image bytes."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "png",
+                        "hash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Ordered, flattened drawing layers."
+                  }
+                },
+                "required": [
+                  "version",
+                  "id",
+                  "name",
+                  "rights",
+                  "layers"
+                ],
+                "additionalProperties": false
+              }
+            },
             "motion": {
               "description": "Keep framing fixed and use restrained gestures.",
               "type": "string",

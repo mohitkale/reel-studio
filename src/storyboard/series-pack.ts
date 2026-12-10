@@ -1,3 +1,4 @@
+import { characterBundleSchema } from "@/series/character";
 import {
   appearanceSchema,
   continuitySchema,
@@ -83,6 +84,11 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  characters: z
+    .array(characterBundleSchema)
+    .max(6)
+    .optional()
+    .describe("Original normalized character layers, credits and checksums."),
   motion: z
     .enum(["full", "reduced"])
     .optional()

@@ -340,6 +340,18 @@ export function registerSeriesTools(server: McpServer): void {
       inputSchema: {
         ...compileRequestSchema.partial().shape,
         direction: directionActionSchema.shape.direction.optional(),
+        character: z
+          .discriminatedUnion("action", [
+            z.strictObject({
+              action: z.literal("import"),
+              source: z.record(z.string(), z.unknown()),
+            }),
+            z.strictObject({
+              action: z.literal("inspect"),
+              bundle: z.record(z.string(), z.unknown()),
+            }),
+          ])
+          .optional(),
         validateArtPack: z.record(z.string(), z.unknown()).optional(),
         topic: z.string().min(1).max(4000).optional(),
         format: z.string().min(1).max(40).optional(),
@@ -354,6 +366,12 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.character)
+        return json(
+          await apiPost("/api/series-episodes/start", {
+            character: input.character,
+          }),
+        );
       if (input.validateArtPack)
         return json(
           await apiPost("/api/series-episodes/start", {

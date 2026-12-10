@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
 import { useRouter } from "next/navigation";
@@ -138,6 +139,15 @@ export function CompilePanel({
           {id ? "Apply compilation" : "Save episode"}
         </Button>
       </div>
+      <CharacterImport
+        input={input}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          requestKey.current = undefined;
+        }}
+      />
       <ArtBrowser
         input={input}
         onEdit={(text) => {

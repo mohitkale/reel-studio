@@ -385,6 +385,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     version: 1,
     kind: "series-episode",
     artwork: pack.artwork,
+    characters: pack.characters,
     series: dialogue ? "stickman" : "glimpse",
     episode: {
       mark: board.title,

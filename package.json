@@ -134,18 +134,19 @@
     "esbuild": "0.28.2",
     "gsap": "3.15.0",
     "kokoro-js": "1.2.1",
+    "lottie-web": "5.13.0",
     "lucide-react": "1.49.0",
     "next": "16.4.6",
     "next-themes": "0.4.6",
+    "phonemizer": "file:vendor/phonemizer",
     "prisma": "7.10.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "saxes": "6.0.0",
     "sharp": "0.35.5",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.0",
-    "zod": "4.6.7",
-    "lottie-web": "5.13.0",
-    "phonemizer": "file:vendor/phonemizer"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
