@@ -796,9 +796,11 @@ export async function addSeriesMedia(
       .replace(/^-+|-+$/g, "")
       .slice(0, 40) || "media";
   await fs.mkdir(path.join(dir, "media"), { recursive: true });
-  let file = `${stem}${ext}`;
+  // The transcoder writes H.264 in an MP4 container for every supported input.
+  const outputExt = kind === "video" ? ".mp4" : ext;
+  let file = `${stem}${outputExt}`;
   for (let n = 2; existsSync(path.join(dir, "media", file)); n++)
-    file = `${stem}-${n}${ext}`;
+    file = `${stem}-${n}${outputExt}`;
   const target = path.join(dir, "media", file);
   if (kind === "video") {
     // A keyframe every second and no audio: the render seeks clips frame by
@@ -829,7 +831,6 @@ export async function addSeriesMedia(
           "30",
           "-movflags",
           "+faststart",
-          ...(ext === ".webm" ? ["-f", "mp4"] : []),
           target,
         ],
         { timeout: 300_000 },

@@ -5,6 +5,7 @@
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import { artPackSchema } from "./art-pack";
 import { slotSchema } from "@/series/media-slot";
 
 import { speechWordsSchema } from "@/lib/speech-words";
@@ -338,6 +339,7 @@ export const episodeSchema = z
           .default([]),
       })
       .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+    artwork: artPackSchema.optional(),
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {

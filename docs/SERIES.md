@@ -1776,3 +1776,33 @@ For a slot episode the project includes `assets/media/episode.json`, pinned
 media and `credits.json`. Copy that folder to another local installation to
 replay the resolved composition with its original hashes, framing, and source
 offsets. Keep the compact storyboard to continue editing the slot.
+
+### Browse and contribute local artwork
+
+Open **Browse local artwork** in the Storyboard editor. Filter by role, style,
+license or frame. Choose a scene and use an asset to stage its replacement.
+Review the change, undo it, or preview and apply the new compilation. MCP
+clients receive the same references in `slotChanges`. To undo a saved edit,
+restore the original storyboard and recompile with the latest revision.
+
+The [starter manifest](../examples/series/art/library-pack.json) defines a
+reading card, an alias and a reference to the bundled key. Open **Community
+art pack**, load the starter and validate to see the generated previews.
+Selecting a graphic embeds the manifest in `pack.artwork`. References retain
+their source credit and license. Version 1 accepts up to 32 assets with up to
+16 filled rectangles or ellipses on a 96 × 96 canvas per drawing.
+
+```sh
+node --import tsx scripts/series-art.ts --validate examples/series/art/library-pack.json
+node --import tsx scripts/series-art.ts --check
+npm run test:unit -- src/library/series-art-pack.test.ts
+```
+
+Send the same manifest as `validateArtPack` to `create_series_episode` to
+check it before saving. Validation checks every entry, including unused ones.
+
+To attach an uploaded asset directly over MCP, pass `add_series_media` its
+usual episode ID and file or asset ID, plus a `bind` object with the scene key,
+slot ID and current revision. It returns the saved revision and resolved credits.
+
+Compare the [slot output frames](assets/series-local-artwork.jpg) for bundled, creator and community artwork in landscape, square and portrait.

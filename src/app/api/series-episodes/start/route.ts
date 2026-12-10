@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { validateArtPack } from "@/library/series-art-pack";
 import { editDirection } from "@/library/series-direction";
 import {
   compileRequestSchema,
@@ -46,6 +47,10 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "validateArtPack" in raw) {
+      authorizeRead(req);
+      return NextResponse.json(validateArtPack(raw.validateArtPack));
+    }
     if (raw && typeof raw === "object" && "direction" in raw) {
       const input = parseClientInput(directionActionSchema, raw);
       if (input.direction.action === "compare") authorizeRead(req);

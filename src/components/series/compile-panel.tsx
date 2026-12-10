@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
 import { useRouter } from "next/navigation";
 import { SERIES_FORMATS } from "@/series/catalog";
@@ -137,6 +138,15 @@ export function CompilePanel({
           {id ? "Apply compilation" : "Save episode"}
         </Button>
       </div>
+      <ArtBrowser
+        input={input}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          requestKey.current = undefined;
+        }}
+      />
       {id &&
         onSaved &&
         sceneKeys.length > 0 &&
@@ -166,6 +176,12 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.slotChanges.map((s) => (
+            <p key={s.scene}>
+              {s.scene} · {s.before?.file ?? s.before?.fallback ?? "Empty slot"}{" "}
+              → {s.after?.file ?? s.after?.fallback ?? "Empty slot"}
+            </p>
+          ))}
           {[...report.defaults, ...report.warnings].map((text, i) => (
             <p key={i}>{text}</p>
           ))}

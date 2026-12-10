@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "library",
+  "license": "MIT",
+  "attribution": "Reel Studio example artist",
+  "assets": [
+    {
+      "id": "reading-card",
+      "name": "Reading card",
+      "shapes": [
+        {
+          "shape": "rect",
+          "x": 10,
+          "y": 20,
+          "w": 76,
+          "h": 56,
+          "color": "#24728F"
+        },
+        {
+          "shape": "ellipse",
+          "x": 20,
+          "y": 32,
+          "w": 18,
+          "h": 18,
+          "color": "#FFD46A"
+        },
+        {
+          "shape": "rect",
+          "x": 46,
+          "y": 35,
+          "w": 25,
+          "h": 4,
+          "color": "#FFFFFF"
+        },
+        {
+          "shape": "rect",
+          "x": 46,
+          "y": 44,
+          "w": 17,
+          "h": 4,
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    { "id": "borrower-card", "name": "Borrower card", "ref": "reading-card" },
+    { "id": "library-key", "name": "Library key", "ref": "prop-key" }
+  ]
+}

@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { resolveArtPack } from "./series-art-pack";
 import { artManifestSchema } from "@/series/art";
 import type { SeriesEpisode, SeriesScene } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
@@ -92,16 +93,28 @@ export function resolveSeriesSlots(episode: SeriesEpisode, root?: string) {
     start: number;
     focus: [number, number];
   }> = [];
-  if (!episode.scenes.some((s) => s.mediaSlot))
+  if (!episode.artwork && !episode.scenes.some((s) => s.mediaSlot))
     return { episode, files, credits };
   const catalog = artManifestSchema.parse(
     JSON.parse(readFileSync(path.join(artRoot(), "index.json"), "utf8")),
   );
+  const contributed = episode.artwork
+    ? resolveArtPack(episode.artwork, catalog.assets)
+    : undefined;
   const scenes = episode.scenes.map((s, i): SeriesScene => {
     const slot = s.mediaSlot;
     if (!slot) return s;
     const at = "/scenes/" + i + "/mediaSlot",
-      asset = catalog.assets.find((a) => a.id === slot.fallback);
+      local = contributed?.get(slot.fallback),
+      asset = local
+        ? {
+            id: local.id,
+            file: local.id + ".png",
+            sha256: local.sha256,
+            attribution: local.credit,
+            license: local.license,
+          }
+        : catalog.assets.find((a) => a.id === slot.fallback);
     if (!asset)
       throw new ProviderError(
         at + "/fallback: unknown bundled art ID " + slot.fallback,
@@ -127,7 +140,10 @@ export function resolveSeriesSlots(episode: SeriesEpisode, root?: string) {
           (slot.file ?? "a creator file"),
         409,
       );
-    const bytes = loaded ?? safeBytes(artRoot(), asset.file, at + "/fallback");
+    const bytes =
+      loaded ??
+      local?.bytes ??
+      safeBytes(artRoot(), asset.file, at + "/fallback");
     if (!bytes)
       throw new ProviderError(at + "/fallback: restore " + asset.file, 409);
     const sha256 = digest(bytes);

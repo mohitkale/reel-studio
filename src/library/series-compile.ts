@@ -96,7 +96,15 @@ export async function runSeriesCompile(input: CompileRequest) {
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,
   ).credits;
+  const slotChanges = episode.scenes.flatMap((s) => {
+    const before = byKey.get(s.slug)?.mediaSlot ?? null,
+      after = s.mediaSlot ?? null;
+    return episodeRevision(before) === episodeRevision(after)
+      ? []
+      : [{ scene: s.slug, before, after }];
+  });
   const report = {
+    slotChanges,
     mediaSlots: slots,
     ...compiled,
     episode: expanded,

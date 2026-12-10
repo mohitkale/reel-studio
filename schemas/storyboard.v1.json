@@ -192,6 +192,134 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "artwork": {
+              "description": "Portable local artwork and its contributor credit.",
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1,
+                  "description": "Pinned artwork manifest version."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                  "description": "Stable art pack ID."
+                },
+                "license": {
+                  "type": "string",
+                  "enum": [
+                    "MIT",
+                    "CC0-1.0",
+                    "CC-BY-4.0"
+                  ],
+                  "description": "License of the contributed artwork."
+                },
+                "attribution": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 140,
+                  "description": "Contributor credit."
+                },
+                "assets": {
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                        "description": "Unique graphic ID."
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "Graphic title."
+                      },
+                      "ref": {
+                        "description": "Use a bundled graphic or another entry's ID.",
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                      },
+                      "shapes": {
+                        "description": "Original shapes on a 96 by 96 transparent canvas.",
+                        "minItems": 1,
+                        "maxItems": 16,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "shape": {
+                              "type": "string",
+                              "enum": [
+                                "rect",
+                                "ellipse"
+                              ],
+                              "description": "Filled rectangle or ellipse."
+                            },
+                            "x": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 95,
+                              "description": "Left in the 96 pixel design."
+                            },
+                            "y": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 95,
+                              "description": "Top in the 96 pixel design."
+                            },
+                            "w": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 96,
+                              "description": "Width in pixels."
+                            },
+                            "h": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 96,
+                              "description": "Height in pixels."
+                            },
+                            "color": {
+                              "type": "string",
+                              "pattern": "^#[a-fA-F0-9]{6}$",
+                              "description": "Six-digit fill color."
+                            }
+                          },
+                          "required": [
+                            "shape",
+                            "x",
+                            "y",
+                            "w",
+                            "h",
+                            "color"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Up to 32 reusable graphics or references."
+                }
+              },
+              "required": [
+                "version",
+                "id",
+                "license",
+                "attribution",
+                "assets"
+              ],
+              "additionalProperties": false
+            },
             "id": {
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",

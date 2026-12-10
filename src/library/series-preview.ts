@@ -306,7 +306,10 @@ export async function seriesPreviewPage(
     slots.credits.map((c) => [
       c.file,
       c.fallback
-        ? "/series-art/" + c.source + ".png"
+        ? episode.artwork?.assets.some((a) => a.id === c.source)
+          ? "data:image/png;base64," +
+            slots.files.get(c.file)!.toString("base64")
+          : "/series-art/" + c.source + ".png"
         : seriesMediaUrl(id, c.source),
     ]),
   );

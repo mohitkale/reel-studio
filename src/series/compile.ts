@@ -289,6 +289,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
+    artwork: pack.artwork,
     series: dialogue ? "stickman" : "glimpse",
     episode: {
       mark: board.title,

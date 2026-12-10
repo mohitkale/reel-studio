@@ -1,5 +1,6 @@
 // Optional Storyboard v1 fields for the local Series compiler.
 import { z } from "zod";
+import { artPackSchema } from "@/series/art-pack";
 import { slotSchema } from "@/series/media-slot";
 
 import { beatInputSchema } from "@/series/direction";
@@ -68,6 +69,9 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  artwork: artPackSchema
+    .optional()
+    .describe("Portable local artwork and its contributor credit."),
   id: z
     .string()
     .regex(/^[a-z0-9][a-z0-9-]{0,39}$/)
