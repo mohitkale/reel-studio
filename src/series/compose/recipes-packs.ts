@@ -1294,6 +1294,7 @@ function editorial(
     timed(
       {
         type: "editorial",
+        ...(r.paperStyle ? { paperStyle: r.paperStyle } : {}),
         treatment,
         headline,
         source,

@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "Walking the orchard road",
+  "format": "9:16",
+  "seed": "fieldbook-orchard",
+  "pack": {
+    "id": "geography-fieldbook",
+    "version": 1,
+    "documentaryStyle": "editorial",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["change"],
+      "sources": [
+        {
+          "id": "fieldbook-orchard-record",
+          "title": "Walking the orchard road · fictional register",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-03",
+          "excerpts": [
+            {
+              "id": "entry",
+              "text": "1932 Pickers carried baskets back to the gate. 1946 A road joined the far grove to a packing shed. The tally records each basket at its new destination.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "change",
+          "text": "A road joined the far grove to a packing shed.",
+          "references": [
+            {
+              "sourceId": "fieldbook-orchard-record",
+              "excerptId": "entry"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Walking the orchard road",
+      "narration": "South gate. Packing shed.",
+      "staging": {
+        "key": "chronology",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "Walking the orchard road",
+                "frames": [
+                  {
+                    "year": 1932,
+                    "at": 0,
+                    "label": "South gate",
+                    "status": "reconstruction",
+                    "sourceId": "fieldbook-orchard-record",
+                    "excerptId": "entry",
+                    "point": [15.1, 44.7]
+                  },
+                  {
+                    "year": 1946,
+                    "at": 0.48,
+                    "label": "Packing shed",
+                    "status": "reconstruction",
+                    "sourceId": "fieldbook-orchard-record",
+                    "excerptId": "entry",
+                    "point": [15.4, 44.9]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "1946 · Harvest tally",
+      "narration": "The tally records each basket at its new destination.",
+      "staging": {
+        "key": "object",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "1946 · Harvest tally",
+              "caption": "Reconstruction · Harvest tally",
+              "source": "Studio workshop · synthetic object study"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "object",
+          "fallback": "prop-clipboard",
+          "file": "media/object-study.png",
+          "fit": "cover",
+          "focus": [0.4, 0.55],
+          "credit": "Studio workshop · original still"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What changed?",
+      "narration": "A road joined the far grove to a packing shed.",
+      "staging": {
+        "key": "consequence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What changed?",
+              "source": "Fictional register · Walking the orchard road",
+              "items": [
+                {
+                  "label": "1932",
+                  "text": "Pickers carried baskets back to the gate."
+                },
+                {
+                  "label": "1946",
+                  "text": "A road joined the far grove to a packing shed."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

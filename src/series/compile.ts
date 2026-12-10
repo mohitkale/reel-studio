@@ -1,3 +1,4 @@
+import { documentaryLook, documentaryPacks } from "./documentary-packs";
 import { practiceVoice, practiceLesson } from "./practice";
 import { teachingTrace } from "./teaching-trace";
 import { workedMath, type LessonBoard } from "./worked-math";
@@ -244,6 +245,9 @@ export function compileSeries(input: unknown): CompiledSeries {
         fail("/pack/cast/" + i + "/rig/" + prop, msg!);
       }
     }
+  const documentary = documentaryPacks.some((p) => p.id === pack.id);
+  if (pack.documentaryStyle && !documentary)
+    fail("/pack/documentaryStyle", "Choose a documentary pack for this style.");
   const initial = opening;
   let ongoing = initial;
   const keys = new Set<string>();
@@ -499,6 +503,8 @@ export function compileSeries(input: unknown): CompiledSeries {
       staging?.compose ?? { set: { type: look.set }, elements: elements() },
       at + "/staging/compose",
     );
+    if (documentary && pack.documentaryStyle)
+      documentaryLook(compose, pack.documentaryStyle);
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");
       if (!skit) fail(at + "/staging/rigActions", "Choose a skit scene.");

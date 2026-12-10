@@ -1023,33 +1023,36 @@ fields and optional features. An explicit incompatible frame returns a conflict.
 
 Each format opens an editable example. The table lists supported frames and the quickest route to a new episode. Studio and MCP use the same format registry.
 
-| Format             | Frames          | Forms built from fields |
-| ------------------ | --------------- | ----------------------- |
-| explainer          | 16:9            | Outline planner         |
-| recipe-explainer   | 16:9, 9:16, 1:1 | Outline planner         |
-| teaser             | 16:9            | Outline planner         |
-| stickman-skit      | 16:9, 9:16, 1:1 | Outline planner         |
-| chat-story         | 9:16, 16:9, 1:1 | chat                    |
-| story-narration    | 9:16, 16:9, 1:1 | Outline planner         |
-| quiz               | 9:16, 16:9, 1:1 | quiz                    |
-| top-n              | 9:16, 16:9, 1:1 | countdown, fact         |
-| data-race          | 16:9, 9:16, 1:1 | Outline planner         |
-| iceberg            | 16:9, 9:16, 1:1 | Outline planner         |
-| whiteboard         | 16:9, 9:16, 1:1 | Outline planner         |
-| documentary        | 16:9, 9:16, 1:1 | Outline planner         |
-| calm               | 9:16, 16:9, 1:1 | Outline planner         |
-| versus             | 16:9, 9:16, 1:1 | Outline planner         |
-| before-after       | 9:16, 16:9, 1:1 | Outline planner         |
-| myth-fact          | 9:16, 16:9, 1:1 | Outline planner         |
-| pov                | 9:16, 16:9, 1:1 | Outline planner         |
-| building-blocks    | 16:9            | Edit an example         |
-| home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
-| shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
-| classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
-| question-led-essay | 9:16, 1:1, 16:9 | Edit an example         |
-| count-and-find     | 9:16, 1:1, 16:9 | Edit an example         |
-| shapes-and-colours | 9:16, 1:1, 16:9 | Edit an example         |
-| animal-friendship  | 9:16, 1:1, 16:9 | Edit an example         |
+| Format              | Frames          | Forms built from fields |
+| ------------------- | --------------- | ----------------------- |
+| explainer           | 16:9            | Outline planner         |
+| recipe-explainer    | 16:9, 9:16, 1:1 | Outline planner         |
+| teaser              | 16:9            | Outline planner         |
+| stickman-skit       | 16:9, 9:16, 1:1 | Outline planner         |
+| chat-story          | 9:16, 16:9, 1:1 | chat                    |
+| story-narration     | 9:16, 16:9, 1:1 | Outline planner         |
+| quiz                | 9:16, 16:9, 1:1 | quiz                    |
+| top-n               | 9:16, 16:9, 1:1 | countdown, fact         |
+| data-race           | 16:9, 9:16, 1:1 | Outline planner         |
+| iceberg             | 16:9, 9:16, 1:1 | Outline planner         |
+| whiteboard          | 16:9, 9:16, 1:1 | Outline planner         |
+| documentary         | 16:9, 9:16, 1:1 | Outline planner         |
+| calm                | 9:16, 16:9, 1:1 | Outline planner         |
+| versus              | 16:9, 9:16, 1:1 | Outline planner         |
+| before-after        | 9:16, 16:9, 1:1 | Outline planner         |
+| myth-fact           | 9:16, 16:9, 1:1 | Outline planner         |
+| pov                 | 9:16, 16:9, 1:1 | Outline planner         |
+| building-blocks     | 16:9            | Edit an example         |
+| home-sitcom         | 9:16, 1:1, 16:9 | Edit an example         |
+| shop-gag            | 9:16, 1:1, 16:9 | Edit an example         |
+| classroom-ensemble  | 9:16, 1:1, 16:9 | Edit an example         |
+| history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
+| biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
+| geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
+| question-led-essay  | 9:16, 1:1, 16:9 | Edit an example         |
+| count-and-find      | 9:16, 1:1, 16:9 | Edit an example         |
+| shapes-and-colours  | 9:16, 1:1, 16:9 | Edit an example         |
+| animal-friendship   | 9:16, 1:1, 16:9 | Edit an example         |
 
 ### Chat story
 
@@ -1984,3 +1987,15 @@ outline. Mark a gap `unavailable` to show the missing outline explicitly.
 Family records name their parents by ID. Journeys show illustrative lines
 between dated stops. Exported `bibliography.json` includes the dated credits
 and uncertainty for every cue. This example uses a fictional archive.
+
+### History, biography and geography presets
+
+The gallery includes three stories for each documentary format. Open **Paper
+across the estuary** to follow a trade journey, **Ira and the inking wheel** for
+an invention, or **A town beyond the canal** for a city's growth. Each compact
+example in `examples/series/storyboards` includes the original fictional
+record, a labelled reconstruction, a dated object and a before-and-after view.
+Set `pack.documentaryStyle` to `vintage` or `editorial` to restyle the panels.
+The `object` media slot accepts a local still, its focal point and attribution.
+Without a still, it draws the bundled object. The project includes frozen source
+notes in `bibliography.json` and media attribution in `assets/media/credits.json`.

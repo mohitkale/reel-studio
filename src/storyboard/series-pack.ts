@@ -120,6 +120,12 @@ export const seriesPackSchema = z.strictObject({
     .describe(
       "Explicit English local voice for unsupported practice languages or voices.",
     ),
+  documentaryStyle: z
+    .enum(["vintage", "editorial"])
+    .optional()
+    .describe(
+      "Visual treatment for a history, biography or geography documentary.",
+    ),
   essayCut: z
     .enum(["short", "chaptered"])
     .optional()

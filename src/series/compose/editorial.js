@@ -4,6 +4,9 @@
   X.editorial = {
     css: (p) => `
       .${p}-paper{box-sizing:border-box;position:relative;overflow:hidden;background:#f2eddf;color:#20303b;display:grid;grid-template-rows:auto 1fr auto;gap:.42em;padding:.68em .82em;border-top:.14em solid #c45c30;font:500 var(--ed-size)/1.12 "DM Sans",sans-serif}
+      .${p}-paper[data-paper="vintage"]{background:#f3e9d2;color:#473c30;border-color:#9c703d}
+      .${p}-paper[data-paper="editorial"]{background:#e7efeb;color:#193b4a;border-color:#307a70}
+      .${p}-paper[data-paper="editorial"] h2{font-family:"DM Sans",sans-serif}
       .${p}-paper *{box-sizing:border-box}
       .${p}-paper h2{margin:0;font:700 1.12em/1.05 Georgia,serif;overflow-wrap:anywhere}
       .${p}-source{border-top:2px solid #7e817b;padding-top:.35em;font-size:.64em;line-height:1.12;overflow-wrap:anywhere}
@@ -93,6 +96,7 @@
       return (
         '<article data-editorial="' +
         e.treatment +
+        (e.paperStyle ? '" data-paper="' + e.paperStyle : "") +
         '" class="' +
         p +
         "-paper " +

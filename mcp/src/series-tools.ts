@@ -1559,7 +1559,11 @@ ${skitVocabulary()}`),
         },
       },
       ({ topic, minutes, aspect, cast }) =>
-        promptText(`Make a ${f.name.toLowerCase()} of about ${minutes ?? f.minutes} minute${(minutes ?? String(f.minutes)) === "1" ? "" : "s"} about: ${topic}
+        f.compiler
+          ? promptText(
+              `Write a Storyboard v1 JSON for ${f.name} about ${topic}. Use pack.id "${f.id}", pack.version 1 and frame ${aspect ?? f.aspects[0]}. Read reel://storyboard/schema and reel://series/formats. Start with examples/series/storyboards/${example}.json. ${f.guide} Submit storyboard to create_series_episode with dryRun=true and inspect warnings; keep the source editable. Preview and export through the local Series tools.`,
+            )
+          : promptText(`Make a ${f.name.toLowerCase()} of about ${minutes ?? f.minutes} minute${(minutes ?? String(f.minutes)) === "1" ? "" : "s"} about: ${topic}
 Frame: ${aspect ?? f.aspects[0]} (set "episode": { "aspect": ... } in the JSON when it is not 16:9; the pack's recipes lay out for any of ${f.aspects.join(", ")}).
 ${
   withCast && cast

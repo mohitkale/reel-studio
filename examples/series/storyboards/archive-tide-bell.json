@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "The bell at Low Reach",
+  "format": "9:16",
+  "seed": "archive-tide-bell",
+  "pack": {
+    "id": "history-archive",
+    "version": 1,
+    "documentaryStyle": "vintage",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["change"],
+      "sources": [
+        {
+          "id": "archive-tide-bell-record",
+          "title": "The bell at Low Reach · fictional register",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-03",
+          "excerpts": [
+            {
+              "id": "entry",
+              "text": "1803 Boat crews called from the slip. 1816 A bell at the landing marked each arrival. A worn clapper survived the move inland.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "change",
+          "text": "A bell at the landing marked each arrival.",
+          "references": [
+            {
+              "sourceId": "archive-tide-bell-record",
+              "excerptId": "entry"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The bell at Low Reach",
+      "narration": "Old slip. New landing.",
+      "staging": {
+        "key": "chronology",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "The bell at Low Reach",
+                "frames": [
+                  {
+                    "year": 1803,
+                    "at": 0,
+                    "label": "Old slip",
+                    "status": "reconstruction",
+                    "sourceId": "archive-tide-bell-record",
+                    "excerptId": "entry",
+                    "point": [-4.7, 50.2]
+                  },
+                  {
+                    "year": 1816,
+                    "at": 0.48,
+                    "label": "New landing",
+                    "status": "reconstruction",
+                    "sourceId": "archive-tide-bell-record",
+                    "excerptId": "entry",
+                    "point": [-4.4, 50.5]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "1816 · Landing bell",
+      "narration": "A worn clapper survived the move inland.",
+      "staging": {
+        "key": "object",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "1816 · Landing bell",
+              "caption": "Reconstruction · Landing bell",
+              "source": "Studio workshop · synthetic object study"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "object",
+          "fallback": "prop-bell",
+          "file": "media/object-study.png",
+          "fit": "cover",
+          "focus": [0.4, 0.55],
+          "credit": "Studio workshop · original still"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What changed?",
+      "narration": "A bell at the landing marked each arrival.",
+      "staging": {
+        "key": "consequence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What changed?",
+              "source": "Fictional register · The bell at Low Reach",
+              "items": [
+                {
+                  "label": "1803",
+                  "text": "Boat crews called from the slip."
+                },
+                {
+                  "label": "1816",
+                  "text": "A bell at the landing marked each arrival."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -198,6 +198,14 @@
               "minLength": 1,
               "maxLength": 40
             },
+            "documentaryStyle": {
+              "description": "Visual treatment for a history, biography or geography documentary.",
+              "type": "string",
+              "enum": [
+                "vintage",
+                "editorial"
+              ]
+            },
             "essayCut": {
               "description": "Keep all chapters or omit optional uncited illustration beats.",
               "type": "string",

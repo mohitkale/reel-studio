@@ -11,6 +11,7 @@ export type EditorialTreatment = (typeof editorialTreatments)[number];
 const text = z.string().trim().min(1);
 export const editorialContent = z.object({
   headline: text.max(70),
+  paperStyle: z.enum(["vintage", "editorial"]).optional(),
   caption: text.max(120).optional(),
   source: text.max(90),
   excerpt: text.max(240).optional(),

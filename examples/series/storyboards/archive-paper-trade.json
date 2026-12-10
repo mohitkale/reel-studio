@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "Paper across the estuary",
+  "format": "9:16",
+  "seed": "archive-paper-trade",
+  "pack": {
+    "id": "history-archive",
+    "version": 1,
+    "documentaryStyle": "vintage",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["change"],
+      "sources": [
+        {
+          "id": "archive-paper-trade-record",
+          "title": "Paper across the estuary · fictional register",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-03",
+          "excerpts": [
+            {
+              "id": "entry",
+              "text": "1852 Bundles waited for the weekly cart. 1861 A ferry took tied reams to the bindery. The waybill pairs a reed mark with the receiving stamp.",
+              "kind": "source_text"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "change",
+          "text": "A ferry took tied reams to the bindery.",
+          "references": [
+            {
+              "sourceId": "archive-paper-trade-record",
+              "excerptId": "entry"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Paper across the estuary",
+      "narration": "Reed Quay. North Bindery.",
+      "staging": {
+        "key": "chronology",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "Paper across the estuary",
+                "frames": [
+                  {
+                    "year": 1852,
+                    "at": 0,
+                    "label": "Reed Quay",
+                    "status": "reconstruction",
+                    "sourceId": "archive-paper-trade-record",
+                    "excerptId": "entry",
+                    "point": [11.2, 44.1]
+                  },
+                  {
+                    "year": 1861,
+                    "at": 0.48,
+                    "label": "North Bindery",
+                    "status": "reconstruction",
+                    "sourceId": "archive-paper-trade-record",
+                    "excerptId": "entry",
+                    "point": [12.1, 44.3]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "1861 · Waybill",
+      "narration": "The waybill pairs a reed mark with the receiving stamp.",
+      "staging": {
+        "key": "object",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "1861 · Waybill",
+              "caption": "Reconstruction · Waybill",
+              "source": "Studio workshop · synthetic object study"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "object",
+          "fallback": "prop-mail",
+          "file": "media/object-study.png",
+          "fit": "cover",
+          "focus": [0.4, 0.55],
+          "credit": "Studio workshop · original still"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What changed?",
+      "narration": "A ferry took tied reams to the bindery.",
+      "staging": {
+        "key": "consequence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["change"]
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What changed?",
+              "source": "Fictional register · Paper across the estuary",
+              "items": [
+                {
+                  "label": "1852",
+                  "text": "Bundles waited for the weekly cart."
+                },
+                {
+                  "label": "1861",
+                  "text": "A ferry took tied reams to the bindery."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
