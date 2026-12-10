@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Studio",
+    "markFrom": "s01",
+    "aspect": "9:16",
+    "noCaps": [],
+    "hud": [],
+    "captions": {
+      "style": "karaoke",
+      "box": true
+    }
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "modelId": "eleven_multilingual_v2",
+    "language": "hi",
+    "voiceId": "ExampleVoice00000001",
+    "speed": 1,
+    "stability": 0.45
+  },
+  "score": {
+    "bpm": 64,
+    "musicVolume": 0.6,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "begin",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "नमस्ते दुनिया।"
+        },
+        {
+          "text": "कल की बैठक पाँच मिनट में शुरू होगी।"
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.9
+      },
+      "compose": {
+        "set": {
+          "type": "calm",
+          "kind": "aurora"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "verse",
+            "by": "Demo text"
+          }
+        ]
+      }
+    }
+  ],
+  "language": "hi"
+}

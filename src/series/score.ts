@@ -166,6 +166,7 @@ export function episodeCues(
         if (cue.word) {
           const index = line.text.indexOf(cue.word);
           at +=
+            line.words?.find((w) => w.text === cue.word)?.startSeconds ??
             (Math.max(0, index) / line.text.length) * (line.end - line.start);
         }
         local = at - sc.start + cue.offset;

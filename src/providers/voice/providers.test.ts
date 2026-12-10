@@ -156,6 +156,28 @@ describe("cartesia", () => {
 });
 
 describe("elevenlabs", () => {
+  it("makes a single approved Hindi request, even when the plan rejects it", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ detail: "output_format subscription_required" }, 403),
+    );
+    await expect(
+      getProvider("elevenlabs").synth!({
+        voiceId: "example",
+        language: "hi",
+        modelId: "eleven_flash_v2_5",
+        speed: 0.9,
+        text: "मेरी meeting पाँच मिनट में है।",
+        singleRequest: true,
+      }),
+    ).rejects.toThrow();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain("wav_24000");
+    expect(JSON.parse((init as RequestInit).body as string)).toMatchObject({
+      language_code: "hi",
+      voice_settings: { speed: 0.9 },
+    });
+  });
   it("normalizes categories from the v2 voices response", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse({

@@ -18,9 +18,9 @@ import path from "node:path";
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
 import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import { writeSeriesProject } from "@/series/project";
-import { monoWav, voiceEpisode } from "@/series/voice";
+import { monoWav } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
-import { seriesPhonemes, seriesSynth } from "@/library/series-voice";
+import { voiceSeries } from "@/library/series-speech";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
 /**
@@ -134,26 +134,14 @@ export async function buildSeriesEpisode(
   let cues: BuiltSeriesEpisode["cues"];
   if (!timeline) {
     onProgress?.({ stage: "voice", progress: 0, message: "Loading the voice" });
-    const synth = await seriesSynth(episode.voice.voiceId, episode.voice.speed);
     const total = Math.max(1, voiceCalls(episode));
     let done = 0;
-    const counted =
-      (speak: (text: string) => Promise<Float32Array>) =>
-      async (text: string) => {
-        signal?.throwIfAborted();
-        const audio = await speak(text);
-        done += 1;
-        onProgress?.({ stage: "voice", progress: Math.min(1, done / total) });
-        return audio;
-      };
-    const voiced = await voiceEpisode(episode, counted(synth), {
-      // a cast member with their own Kokoro voice (stickman skits)
-      ttsFor: (v) => {
-        const own = seriesSynth(v.voiceId, v.speed);
-        return counted(async (text) => (await own)(text));
-      },
-      phonemes: seriesPhonemes,
-    });
+    const voiced = await voiceSeries(
+      episode,
+      () =>
+        onProgress?.({ stage: "voice", progress: Math.min(1, ++done / total) }),
+      signal,
+    );
     timeline = voiced.timeline;
     // Kept with the project, so episodes that share a folder do not overwrite each other.
     writeFileSync(

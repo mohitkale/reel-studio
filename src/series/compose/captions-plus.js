@@ -22,49 +22,16 @@
   const above = !!C.speakers && (C.speakers === "above" || comic);
   const lit = C.color || "#ffcf57";
   // the same phrases and word times as captions.js (keep in step with its split)
-  const split = (txt) => {
-    if (txt.length <= 52) return [txt];
-    const out = [];
-    let cur = "";
-    for (const p of txt.split(/(?<=[,.:;?])\s+/)) {
-      if ((cur + " " + p).trim().length > 52 && cur) {
-        out.push(cur.trim());
-        cur = p;
-      } else cur = (cur + " " + p).trim();
-    }
-    if (cur) out.push(cur.trim());
-    return out.flatMap((o) =>
-      o.length > 58
-        ? (() => {
-            const w = o.split(" "),
-              h = Math.ceil(w.length / 2);
-            return [w.slice(0, h).join(" "), w.slice(h).join(" ")];
-          })()
-        : [o],
-    );
-  };
   const NO = new Set(EP.noCaps || []);
-  const PH = [];
-  TLN.scenes.forEach(
-    (s) =>
-      !NO.has(s.id) &&
-      s.lines.forEach((ln) => {
-        const ch = split(ln.text),
-          tot = ch.reduce((a, c) => a + c.length, 0);
-        let t = ln.start;
-        ch.forEach((c) => {
-          const d = (ln.end - ln.start) * (c.length / tot);
-          let k = 0;
-          const words = c.split(" ").map((w) => {
-            const at = t + d * (k / c.length);
-            k += w.length + 1;
-            return at;
-          });
-          PH.push({ s: t, e: t + d, words, who: ln.who });
-          t += d;
-        });
-      }),
-  );
+  const PH = TLN.scenes
+    .filter((s) => !NO.has(s.id))
+    .flatMap((s) =>
+      s.lines.flatMap((ln) =>
+        window
+          .seriesCaptionPhrases(ln)
+          .map((p) => ({ ...p, words: p.words.map((w) => w.at) })),
+      ),
+    );
   const style = document.createElement("style");
   style.textContent = `
     #cap.cpx-comic { background: #fffdf5; color: #11131a; border: 4px solid #11131a; border-radius: 0.42em;

@@ -30,6 +30,7 @@ import {
 } from "./client.js";
 
 type ToolContent =
+  | { type: "audio"; data: string; mimeType: string }
   | { type: "text"; text: string }
   | { type: "image"; data: string; mimeType: string };
 type ToolResult = { content: ToolContent[]; isError?: boolean };
@@ -254,7 +255,7 @@ export function registerSeriesTools(server: McpServer): void {
     "series_cast",
     {
       description:
-        "The cast library: stickman characters saved once (id, name, style, color, Kokoro voice, notes) for any episode. No args: list them. save: a character (replaces its id). remove: an id. Plan a skit with them: plan_series_episode { castFrom: [ids] }.",
+        "List, save or remove reusable Stickman characters and their complete voice settings. Pass saved ids as castFrom when planning.",
       inputSchema: {
         save: castMemberSchema.optional(),
         remove: z.string().min(1).max(24).optional(),
@@ -475,7 +476,7 @@ export function registerSeriesTools(server: McpServer): void {
     "translate_series_episode",
     {
       description:
-        "A language version of a series episode, as a new episode (the source is not changed). With id and language only: the spoken lines (in order) and the words on screen (by path) to translate, and the Kokoro voice for the language; translate them yourself and call again with lines (one per spoken line, same order) and screen ({ path: text }). Or give providerId to translate with an AI provider configured in Settings. Word cues become line cues. The series voice reads English phonemes only for now, so a non-English version's check warns that its voice would mispronounce.",
+        "Get ordered lines and on-screen text with id and language. Submit translated lines and screen, or select an AI provider. Creates a copy, preserves compatible cloud voices and reports converted word cues. Local Series phonemes are English.",
       inputSchema: {
         id: episodeId,
         language: z.string().min(2).max(40),
@@ -532,7 +533,7 @@ export function registerSeriesTools(server: McpServer): void {
     "revise_series_episode",
     {
       description:
-        'Revise a series episode in place, scene by scene. With instructions (and scenes: the scene ids they are about) and no patch: the scenes in scope as JSON and how to answer; write the change yourself as a JSON Patch and call again with patch. A patch is RFC 6902 (add, remove, replace, move, copy, test); a path segment @<scene id> after /scenes names a scene, e.g. { op: "replace", path: "/scenes/@intro/lines/0/text", value: "..." }. With scenes, every operation must stay inside them. The result is checked the way a render reads it and saved (checkOnly: report only); nothing is saved when it has issues. changes says which scenes kept their voice and preview (unchanged, visual: only what is on screen changed) and which are voiced again (revoiced, added); a previewed episode re-voices only those.',
+        "Get a revision prompt with id and instructions. Submit an RFC 6902 patch, optionally limited to scenes. Use /scenes/@s01 for a scene by id. checkOnly validates without saving. Returns changed scenes and which previews need voicing.",
       inputSchema: {
         id: episodeId,
         instructions: z.string().min(1).max(4000).optional(),
@@ -675,7 +676,7 @@ export function registerSeriesTools(server: McpServer): void {
     "plan_series_episode",
     {
       description:
-        "Write a series episode from an outline, in steps. outline (+ optional from: the episode it continues) creates it and returns the script prompt. For a stickman skit, add cast (characters with id, name, style, color, Kokoro voice, personality notes) or from: \"stickman-pilot\" to reuse its cast, or castFrom: ids from the cast library (series_cast): the script is dialogue (every line has who) and the rough cut is the cast talking on a set. id + script applies your script JSON (every scene voiced: a rough cut that renders). id + sceneId returns that scene's visuals prompt; id + sceneId + reply applies your scene JSON (review=true then reviews that scene: empty or still frames, text over the captions, layout issues, with fixes as a diff; save them with review_series_episode apply=true). id alone: the plan's status. Problems come back with paths and a fix message.",
+        "Start with outline and optional from, cast or castFrom. Apply script to the returned id. Request a scene prompt with sceneId and submit its JSON with reply. review adds frame and layout checks. An id alone reports progress.",
       inputSchema: {
         outline: z.string().min(1).max(20_000).optional(),
         from: z.string().min(1).max(80).optional(),
@@ -862,8 +863,11 @@ export function registerSeriesTools(server: McpServer): void {
     "preview_series_episode",
     {
       description:
-        "Preview a series episode before rendering, in seconds instead of minutes. Starts (or refreshes) the editor's scene-by-scene preview of the saved episode, or of `episode` (a draft JSON, not saved), and voices its scenes in the background, sceneId first. Returns each scene's state (draft: timing estimated from its words; ready: voiced) and length. With sceneId: frames of that scene at `at` (seconds or { line, word } anchors, at most 8; a line or word is shown 0.5 s after it starts so its cues have played in, unless you give offset; default the middle of each line), the frames the render will capture. wait=true first waits (up to waitSeconds, default 90) until that scene is voiced so its timing is real. The user can watch it with sound in the editor's Preview.",
+        "Preview a saved Series or Stickman episode, optionally with draft JSON. sceneId and at return frames. For optional cloud speech use speech=preflight, review the listed text and costs with the user, then prepare with the returned permit. Set line to scenes.0.lines.0 for one audition. sample returns cached audio. Normal preview never spends credits.",
       inputSchema: {
+        speech: z.enum(["preflight", "prepare", "sample"]).optional(),
+        line: z.string().optional(),
+        permit: z.unknown().optional(),
         id: episodeId,
         episode: z.unknown().optional(),
         sceneId: z
@@ -875,82 +879,113 @@ export function registerSeriesTools(server: McpServer): void {
         waitSeconds: z.number().int().min(5).max(600).optional(),
       },
     },
-    guard(async ({ id, episode, sceneId, at, wait, waitSeconds }) => {
-      const base = `/api/series-episodes/${encode(id)}/preview`;
-      const draft =
-        episode === undefined
-          ? (
-              await apiGet<{ episode: { json: unknown } }>(
-                `/api/series-episodes/${encode(id)}`,
-              )
-            ).episode.json
-          : typeof episode === "string"
-            ? (JSON.parse(episode) as unknown)
-            : episode;
-      let view = await apiPost<PreviewView>(base, {
-        episode: draft,
-        ...(sceneId ? { focus: sceneId } : {}),
-      });
-      if (!view.ok)
-        return json({
-          ok: false,
-          issues: view.issues,
-          next: "Fix the issues (save_series_episode with checkOnly shows them all) and preview again.",
-        });
-      const stateOf = () => view.scenes.find((s) => s.id === sceneId)?.state;
-      if (sceneId && !view.scenes.some((s) => s.id === sceneId))
-        throw new Error(`The episode has no scene ${sceneId}.`);
-      if (sceneId && wait) {
-        const deadline = Date.now() + (waitSeconds ?? 90) * 1000;
-        while (
-          stateOf() !== "ready" &&
-          stateOf() !== "error" &&
-          Date.now() < deadline
-        ) {
-          await new Promise((resolve) => setTimeout(resolve, 1500));
-          view = await apiGet<PreviewView>(base);
+    guard(
+      async ({
+        id,
+        episode,
+        sceneId,
+        at,
+        wait,
+        waitSeconds,
+        speech,
+        line,
+        permit,
+      }) => {
+        const base = `/api/series-episodes/${encode(id)}/preview`;
+        const draft =
+          episode === undefined
+            ? (
+                await apiGet<{ episode: { json: unknown } }>(
+                  `/api/series-episodes/${encode(id)}`,
+                )
+              ).episode.json
+            : typeof episode === "string"
+              ? (JSON.parse(episode) as unknown)
+              : episode;
+        if (speech) {
+          const body = { action: speech, episode: draft, line, permit };
+          if (speech === "sample") {
+            const sample = await apiPost<{ audio: string; mimeType: string }>(
+              "/api/series-episodes/speech",
+              body,
+            );
+            return {
+              content: [
+                {
+                  type: "audio" as const,
+                  data: sample.audio,
+                  mimeType: sample.mimeType,
+                },
+              ],
+            };
+          }
+          return json(await apiPost("/api/series-episodes/speech", body));
         }
-      }
-      const status = {
-        ok: true,
-        scenes: view.scenes.map(
-          (s) =>
-            `${s.id} ${s.slug}: ${s.state === "ready" ? "voiced" : s.state} ${s.dur.toFixed(1)}s${s.error ? ` (${s.error})` : ""}`,
-        ),
-        voicing: view.busy,
-        watch: `${absoluteUrl(`/series/${id}`)} (press Preview to play it with sound)`,
-      };
-      if (!sceneId) return json(status);
-      const shots = await apiPost<PreviewFrames>(
-        `${base}/${encode(sceneId)}/frames`,
-        at ? { at } : {},
-      );
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(
-              {
-                ...status,
-                scene: shots.scene,
-                timing:
-                  shots.timing === "voiced"
-                    ? "voiced (real timing)"
-                    : "draft (estimated from the words; wait=true for real timing)",
-                frames: shots.frames.map((f) => `${f.t}s: ${f.label}`),
-              },
-              null,
-              1,
-            ),
-          },
-          ...shots.frames.map((f): ToolContent => ({
-            type: "image",
-            data: f.jpeg,
-            mimeType: "image/jpeg",
-          })),
-        ],
-      };
-    }),
+        let view = await apiPost<PreviewView>(base, {
+          episode: draft,
+          ...(sceneId ? { focus: sceneId } : {}),
+        });
+        if (!view.ok)
+          return json({
+            ok: false,
+            issues: view.issues,
+            next: "Fix the issues (save_series_episode with checkOnly shows them all) and preview again.",
+          });
+        const stateOf = () => view.scenes.find((s) => s.id === sceneId)?.state;
+        if (sceneId && !view.scenes.some((s) => s.id === sceneId))
+          throw new Error(`The episode has no scene ${sceneId}.`);
+        if (sceneId && wait) {
+          const deadline = Date.now() + (waitSeconds ?? 90) * 1000;
+          while (
+            stateOf() !== "ready" &&
+            stateOf() !== "error" &&
+            Date.now() < deadline
+          ) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            view = await apiGet<PreviewView>(base);
+          }
+        }
+        const status = {
+          ok: true,
+          scenes: view.scenes.map(
+            (s) =>
+              `${s.id} ${s.slug}: ${s.state === "ready" ? "voiced" : s.state} ${s.dur.toFixed(1)}s${s.error ? ` (${s.error})` : ""}`,
+          ),
+          voicing: view.busy,
+          watch: `${absoluteUrl(`/series/${id}`)} (press Preview to play it with sound)`,
+        };
+        if (!sceneId) return json(status);
+        const shots = await apiPost<PreviewFrames>(
+          `${base}/${encode(sceneId)}/frames`,
+          at ? { at } : {},
+        );
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                {
+                  ...status,
+                  scene: shots.scene,
+                  timing:
+                    shots.timing === "voiced"
+                      ? "voiced (real timing)"
+                      : "draft (estimated from the words; wait=true for real timing)",
+                  frames: shots.frames.map((f) => `${f.t}s: ${f.label}`),
+                },
+                null,
+                1,
+              ),
+            },
+            ...shots.frames.map((f): ToolContent => ({
+              type: "image",
+              data: f.jpeg,
+              mimeType: "image/jpeg",
+            })),
+          ],
+        };
+      },
+    ),
   );
 
   server.registerTool(

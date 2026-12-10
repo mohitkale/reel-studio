@@ -92,3 +92,17 @@ export function visemeTrack(
 
 const clamp = (x: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, x));
+
+/** Audio-energy fallback for a voice without local phonemes, including quiet ends. */
+export function envelopeMouth(take: Float32Array): string {
+  const hop = SERIES_VOICE_RATE / VIS_RATE;
+  let track = "";
+  for (let start = 0; start < take.length; start += hop) {
+    const end = Math.min(start + hop, take.length);
+    let power = 0;
+    for (let i = start; i < end; i++) power += take[i]! ** 2;
+    const rms = Math.sqrt(power / (end - start));
+    track += rms < 0.008 ? " " : rms < 0.04 ? "m" : rms < 0.12 ? "e" : "a";
+  }
+  return track;
+}

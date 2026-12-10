@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Studio",
+    "markFrom": "s01",
+    "aspect": "9:16",
+    "noCaps": [],
+    "hud": [],
+    "captions": {
+      "style": "karaoke",
+      "box": true
+    }
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 0.88
+  },
+  "score": {
+    "bpm": 64,
+    "musicVolume": 0.6,
+    "moments": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "begin",
+      "format": "compose",
+      "lead": 0.3,
+      "tail": 0.6,
+      "lines": [
+        {
+          "text": "Good morning."
+        }
+      ],
+      "mood": {
+        "level": 0,
+        "progression": "warm",
+        "pad": 0.9
+      },
+      "compose": {
+        "set": {
+          "type": "calm",
+          "kind": "aurora"
+        },
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "verse",
+            "by": "Demo text"
+          }
+        ]
+      }
+    }
+  ]
+}

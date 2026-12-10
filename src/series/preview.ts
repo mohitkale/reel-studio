@@ -13,6 +13,8 @@
  * in is the render's own page (head, scene composition, root timeline), so what
  * the preview shows is what the render captures.
  */
+import { seriesVoiceProfile } from "@/library/series-voice-profile";
+import { lineVoice, isCloudVoice } from "./voice-selection";
 import { createHash } from "node:crypto";
 
 import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
@@ -22,6 +24,7 @@ import {
   seriesFxLayer,
   seriesAddons,
   seriesPageHead,
+  episodeUsesDevanagari,
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
@@ -107,7 +110,18 @@ export function sceneAudioKey(
   scene: SeriesScene,
 ): string {
   const speakers = new Set(scene.lines.map((l) => l.who).filter(Boolean));
+  const providers = [
+    ...new Set(
+      scene.lines
+        .map((l) => lineVoice(episode, l.who))
+        .filter(isCloudVoice)
+        .map((v) => v.provider),
+    ),
+  ];
   const heard = {
+    ...(providers.length
+      ? { profiles: providers.map((p) => seriesVoiceProfile(p)) }
+      : {}),
     v: 1,
     format: scene.format,
     lines: scene.lines,
@@ -253,6 +267,7 @@ export function scenePreviewPage(input: {
   const head = seriesPageHead({
     W: FW,
     H: FH,
+    devanagari: episodeUsesDevanagari(episode),
     kit,
     aspect,
     // the preview boxes a failing element instead of blanking its scene (M8.2)
@@ -360,7 +375,8 @@ export function previewFrameTimes(
     const i = a.word ? line.text.indexOf(a.word) : 0;
     const t =
       line.start +
-      (Math.max(0, i) / line.text.length) * (line.end - line.start) +
+      (line.words?.find((w) => w.text === a.word)?.startSeconds ??
+        (Math.max(0, i) / line.text.length) * (line.end - line.start)) +
       off;
     const after = a.offset == null ? " +0.5s" : "";
     return {

@@ -67,7 +67,11 @@ import {
 } from "@/series/aspect";
 import { explodeRecipes } from "@/series/compose/recipes";
 import { SKIT_SETS, STICK_SETS, TRANSITIONS } from "@/series/compose/schema";
-import { KokoroVoiceField } from "@/components/series/voice-picker";
+import {
+  ProviderVoiceField,
+  SeriesSpeechPanel,
+  type DraftVoice,
+} from "@/components/series/provider-voice-field";
 import { LayoutPanel } from "@/components/series/layout-panel";
 import { SeriesPreviewPlayer } from "@/components/series/preview-player";
 import {
@@ -1085,6 +1089,7 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
+      <SeriesSpeechPanel episode={draft} />
       <BrandPanel episodeId={episode.id} draft={draft} onApplied={onReplaced} />
       <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px_170px_170px_210px]">
         <div className="grid gap-1.5">
@@ -1223,12 +1228,20 @@ function EpisodeTab({
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
         <div className="sm:col-span-2">
-          <KokoroVoiceField
+          <ProviderVoiceField
             id="ep-voice"
             value={
-              typeof voice.voiceId === "string" ? voice.voiceId : "af_heart"
+              {
+                ...voice,
+                voiceId:
+                  typeof voice.voiceId === "string"
+                    ? voice.voiceId
+                    : "af_heart",
+              } as DraftVoice
             }
-            onChange={(v) => setVoice({ voiceId: v ?? "af_heart" })}
+            onChange={(v) =>
+              setDraft({ ...draft, voice: v ?? { voiceId: "af_heart" } })
+            }
           />
         </div>
         <div className="grid gap-1.5">
@@ -1864,7 +1877,14 @@ export function EpisodeWorkspace({
           {result.ok ? (
             <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="size-4" />
-              Ready to render
+              {d &&
+              [d.voice, ...castOf(d).map((c) => c.voice)].some(
+                (v) =>
+                  isObject(v) &&
+                  (v.provider === "cartesia" || v.provider === "elevenlabs"),
+              )
+                ? "Valid episode JSON · review cloud speech before render"
+                : "Ready to render"}
             </span>
           ) : (
             <span className="text-destructive flex items-center gap-1.5">

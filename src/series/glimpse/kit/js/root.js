@@ -24,10 +24,20 @@
     if (cur) out.push(cur.trim());
     return out.flatMap((o) => (o.length > 58 ? (() => { const w = o.split(" "), h = Math.ceil(w.length / 2); return [w.slice(0, h).join(" "), w.slice(h).join(" ")]; })() : [o]));
   };
-  TLN.scenes.forEach((s) => !NO.has(s.id) && s.lines.forEach((ln) => {
-    const ch = split(ln.text), tot = ch.reduce((a, c) => a + c.length, 0); let t = ln.start;
-    ch.forEach((c) => { const d = (ln.end - ln.start) * (c.length / tot); CAPS.push([t, t + d, c]); t += d; });
-  }));
+  // Use provider times only when each displayed token matches in order. A say
+  // override can have different words, so preserve the original display timing there.
+  window.seriesCaptionPhrases = (ln) => {
+    const chunks=split(ln.text), norm=w=>w.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"");
+    const tokens=chunks.flatMap(c=>c.split(" ")), ws=ln.words;
+    const aligned=ws && ws.length===tokens.length && tokens.every((w,i)=>norm(w)===norm(ws[i].text));
+    const total=chunks.reduce((n,c)=>n+c.length,0);let start=ln.start, index=0;
+    return chunks.map((c,j)=>{
+      const parts=c.split(" "), end=aligned?(j===chunks.length-1?ln.end:ln.start+ws[index+parts.length].startSeconds):start+(ln.end-ln.start)*c.length/total;
+      let k=0;const words=parts.map(w=>{const at=aligned?ln.start+ws[index].startSeconds:start+(end-start)*k/c.length;index++;k+=w.length+1;return {w,at};});
+      const phrase={s:start,e:end,text:c,words,who:ln.who};start=end;return phrase;
+    });
+  };
+  TLN.scenes.forEach(s=>!NO.has(s.id)&&s.lines.forEach(ln=>window.seriesCaptionPhrases(ln).forEach(p=>CAPS.push([p.s,p.e,p.text]))));
 
   const GL = TLN.scenes.map((s) => [s.start, (EP.glows && EP.glows[s.id]) || ["#3b4bd9", "#ff5c8a", 0.14]]);
   const cap = $("#cap"), capW = $("#cap-wrap"), g1 = $("#bg-g1"), g2 = $("#bg-g2"), grain = $("#grain"), mark = $("#mark");
