@@ -67,7 +67,7 @@ export async function readSeriesExampleThumb(id: string): Promise<Buffer> {
 
 export async function discoverSeriesPacks(query: DiscoveryQuery) {
   const entries = await listSeriesFormats();
-  if (query.schema && !query.format)
+  if ((query.schema || query.sampleOnly) && !query.format)
     throw new ProviderError("Choose a format to inspect its schema.", 400);
   if (query.format && !entries.some((f) => f.id === query.format))
     throw new ProviderError(
@@ -87,6 +87,16 @@ export async function discoverSeriesPacks(query: DiscoveryQuery) {
           reasons,
           conflicts,
           sample,
+          ...(query.sampleOnly
+            ? {
+                sampleJson: JSON.parse(
+                  await fs.readFile(
+                    path.resolve("examples/series", sample + ".json"),
+                    "utf8",
+                  ),
+                ) as unknown,
+              }
+            : {}),
           ...(query.schema
             ? {
                 inputSchema: z.toJSONSchema(

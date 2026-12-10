@@ -110,6 +110,12 @@ function renderSummary(r: RenderView) {
   return {
     jobId: r.jobId,
     state: r.state,
+    ...(r.state === "awaiting_approval"
+      ? {
+          next: "Approve the job in Studio Renders, then poll by jobId.",
+          approval: absoluteUrl("/renders"),
+        }
+      : {}),
     stage: r.stage,
     percent: r.percent,
     ...(r.etaSeconds != null ? { secondsLeft: r.etaSeconds } : {}),
@@ -160,7 +166,13 @@ async function sheet(r: RenderView): Promise<ToolContent | undefined> {
   };
 }
 
-const TERMINAL = ["succeeded", "failed", "canceled", "missing"];
+const TERMINAL = [
+  "awaiting_approval",
+  "succeeded",
+  "failed",
+  "canceled",
+  "missing",
+];
 
 interface PlanView {
   step: "script" | "visuals" | "done";
@@ -287,7 +299,7 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "Discover formats by topic, aspect and available assets. Each result lists authoring modes, fields, examples and match reasons. Select format with schema=true for its input schema and sample JSON. Use graphics to search licensed local art.",
+        "Discover packs. Page with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.",
       inputSchema: {
         ...discoverySchema.shape,
         graphics: artQuerySchema.optional(),
@@ -308,6 +320,12 @@ export function registerSeriesTools(server: McpServer): void {
             key,
             Array.isArray(value) ? value.join(",") : String(value),
           );
+      if (
+        query.limit !== undefined ||
+        query.offset !== undefined ||
+        query.sampleOnly
+      )
+        return json(await apiGet("/api/series-formats?" + params));
       const r = await apiGet<{ formats: FormatView[] }>(
         "/api/series-formats" + (params.size ? "?" + params : ""),
       );
@@ -347,6 +365,7 @@ export function registerSeriesTools(server: McpServer): void {
         "Compile storyboard or preview a cut. dryRun returns settings and diff. Save with requestKey or recompile at revision. Channel actions list/get/save profiles; direction compares/applies/undoes. Forms build episodes; a topic plans one.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
+        brief: z.boolean().optional(),
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
         direction: directionActionSchema.shape.direction.optional(),
@@ -424,8 +443,29 @@ export function registerSeriesTools(server: McpServer): void {
           ],
         };
       }
-      if (input.storyboard)
-        return json(await apiPost("/api/series-episodes/start", input));
+      if (input.storyboard) {
+        const { brief, ...body } = input;
+        const result = await apiPost<{
+          id?: string;
+          revision?: string;
+          duration: number;
+          diff: unknown[];
+          warnings: string[];
+          episode: { scenes: unknown[] };
+        }>("/api/series-episodes/start", body);
+        return json(
+          brief
+            ? {
+                id: result.id,
+                revision: result.revision,
+                duration: result.duration,
+                scenes: result.episode.scenes.length,
+                changed: result.diff.length,
+                warnings: result.warnings.slice(0, 5),
+              }
+            : result,
+        );
+      }
       const r = await apiPost<{
         render?: RenderView;
         renderError?: string;
@@ -1308,6 +1348,7 @@ export function registerSeriesTools(server: McpServer): void {
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
+        requestKey: z.string().min(1).max(120).optional(),
         readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -1323,6 +1364,7 @@ export function registerSeriesTools(server: McpServer): void {
         jobId,
         readiness,
         quality: q,
+        requestKey,
         aspect,
         platform,
         cancel,
@@ -1361,6 +1403,7 @@ export function registerSeriesTools(server: McpServer): void {
           : (
               await apiPost<{ render: RenderView }>(renderPath(id), {
                 quality: q ?? "standard",
+                ...(requestKey ? { requestKey } : {}),
                 ...(aspect ? { aspect } : {}),
                 ...(platform ? { platform } : {}),
               })

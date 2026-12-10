@@ -26,6 +26,11 @@ export async function GET(req: Request) {
     }
     const query = parseClientInput(discoverySchema, {
       ...Object.fromEntries(params),
+      ...(params.has("offset") ? { offset: Number(params.get("offset")) } : {}),
+      ...(params.has("limit") ? { limit: Number(params.get("limit")) } : {}),
+      ...(params.has("sampleOnly")
+        ? { sampleOnly: params.get("sampleOnly") === "true" }
+        : {}),
       ...(params.has("assets")
         ? {
             assets: params
@@ -38,7 +43,25 @@ export async function GET(req: Request) {
         ? { schema: params.get("schema") === "true" }
         : {}),
     });
-    return NextResponse.json({ formats: await discoverSeriesPacks(query) });
+    const all = await discoverSeriesPacks(query);
+    if (query.limit !== undefined || query.offset !== undefined) {
+      const first = query.offset ?? 0,
+        end = first + (query.limit ?? 10);
+      return NextResponse.json({
+        formats: all
+          .slice(first, end)
+          .map((f) => ({
+            id: f.id,
+            name: f.name,
+            aspects: f.aspects,
+            sample: f.sample,
+            authoring: f.authoring,
+          })),
+        total: all.length,
+        nextOffset: end < all.length ? end : null,
+      });
+    }
+    return NextResponse.json({ formats: all });
   } catch (error) {
     return errorResponse(error);
   }

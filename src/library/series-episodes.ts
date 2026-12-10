@@ -40,6 +40,7 @@ import type { ProductionJobExecution } from "@/library/production-worker";
 import {
   enqueueProductionJob,
   getProductionJob,
+  getProductionJobByIdempotencyKey,
   upsertProductionJobStep,
 } from "@/library/repositories/production-jobs";
 import { createProgressWriter } from "@/library/progress-writer";
@@ -887,6 +888,12 @@ export async function savedSeriesReadiness(id: string) {
 }
 
 /** Queue a render of the episode as it is saved now. */
+export type SeriesRenderAccess = {
+  approval?: boolean;
+  maxSeconds?: number;
+  maxRows?: number;
+  requestKey?: string;
+};
 export async function submitSeriesRender(
   id: string,
   quality: z.infer<typeof seriesQualitySchema> = "standard",
@@ -894,6 +901,7 @@ export async function submitSeriesRender(
   aspectCut?: SeriesAspect,
   /** Render for a platform (M9.4): its frame, caption style and encode. */
   platform?: SeriesPlatform,
+  access: SeriesRenderAccess = {},
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const json = JSON.parse(
@@ -924,10 +932,52 @@ export async function submitSeriesRender(
       );
     aspectCut = fit.cut ? fit.aspect : undefined;
   }
+  if (
+    access.maxSeconds !== undefined &&
+    (await import("@/series/draft")).draftTimeline(check.episode!).total >
+      access.maxSeconds
+  )
+    throw new ProviderError(
+      "This episode exceeds the render duration allowed by the token.",
+      403,
+    );
+  const snapshot = {
+    episodeId: id,
+    quality,
+    ...(aspectCut ? { aspect: aspectCut } : {}),
+    ...(platform ? { platform } : {}),
+    episode: json,
+  };
+  const idempotencyKey =
+    "series-episode:" +
+    id +
+    ":" +
+    (access.requestKey
+      ? episodeRevision(access.requestKey)
+      : randomBytes(8).toString("hex"));
+  const prior = access.requestKey
+    ? await getProductionJobByIdempotencyKey(idempotencyKey)
+    : null;
+  if (
+    prior &&
+    episodeRevision(JSON.parse(prior.inputSnapshot)) !==
+      episodeRevision(snapshot)
+  )
+    throw new ProviderError(
+      "This requestKey belongs to a different render. Use a new key.",
+      409,
+    );
+  const existing = prior && meta.renders.find((r) => r.jobId === prior.id);
+  if (existing) return renderView(id, existing);
   const busy = await Promise.all(
     meta.renders.map((r) => getProductionJob(r.jobId)),
   );
-  if (busy.some((j) => j && ["queued", "running"].includes(j.state)))
+  if (
+    !prior &&
+    busy.some(
+      (j) => j && ["queued", "running", "awaiting_approval"].includes(j.state),
+    )
+  )
     throw new ProviderError(
       "This episode is already rendering; wait for it or cancel it first",
       409,
@@ -936,17 +986,19 @@ export async function submitSeriesRender(
     withStudioCover(check.episode!, meta.cover),
     dirOf(id),
   );
-  const job = await enqueueProductionJob({
-    kind: "series_episode",
-    idempotencyKey: `series-episode:${id}:${randomBytes(8).toString("hex")}`,
-    inputSnapshot: {
-      episodeId: id,
-      quality,
-      ...(aspectCut ? { aspect: aspectCut } : {}),
-      ...(platform ? { platform } : {}),
-      episode: json,
-    },
-  });
+  const job =
+    prior ??
+    (await enqueueProductionJob({
+      kind: "series_episode",
+      state: access.approval ? "awaiting_approval" : "queued",
+      idempotencyKey,
+      inputSnapshot: snapshot,
+    }));
+  if (
+    access.requestKey &&
+    episodeRevision(JSON.parse(job.inputSnapshot)) !== episodeRevision(snapshot)
+  )
+    throw new ProviderError("Request key conflict. Use a new key.", 409);
   const aspect = aspectCut ?? check.episode?.episode.aspect;
   const entry = {
     jobId: job.id,
@@ -959,7 +1011,9 @@ export async function submitSeriesRender(
   const latest = await readMeta(id);
   await writeMeta({
     ...latest,
-    renders: [...latest.renders, entry].slice(-20),
+    renders: [...latest.renders.filter((r) => r.jobId !== job.id), entry].slice(
+      -20,
+    ),
   });
   return renderView(id, entry);
 }

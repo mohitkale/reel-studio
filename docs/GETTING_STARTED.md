@@ -254,4 +254,4 @@ decodes the resulting MP4 and reports frame size, duration and audio format.
 
 For the SDK stdio comparison, run the fixture with `--mcp` against a local Studio
 inside the same loopback-only environment. Set `REEL_STUDIO_URL` and a named
-`REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write` and `production:submit`.
+`REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write`, `production:submit` and `production:automatic` for the unattended render. The [scoped SDK transcript](MCP.md#local-series-production-transcript) also tests an approval-only submission.

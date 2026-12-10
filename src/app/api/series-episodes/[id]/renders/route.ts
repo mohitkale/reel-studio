@@ -1,9 +1,10 @@
+import { seriesRenderAccess } from "@/server/series-render-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { SERIES_PLATFORMS } from "@/series/platforms";
-import { authorizeRead, authorizeRequest } from "@/server/auth";
+import { authorizeRead } from "@/server/auth";
 import {
   errorResponse,
   parseClientInput,
@@ -46,10 +47,11 @@ export async function GET(req: Request, context: Context) {
  */
 export async function POST(req: Request, context: Context) {
   try {
-    authorizeRequest(req, "production:submit");
+    const access = seriesRenderAccess(req);
     const { id } = await context.params;
-    const { quality, aspect, platform } = parseClientInput(
+    const { quality, aspect, platform, requestKey } = parseClientInput(
       z.object({
+        requestKey: z.string().min(1).max(120).optional(),
         quality: seriesQualitySchema.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
@@ -57,7 +59,12 @@ export async function POST(req: Request, context: Context) {
       await readRequestJson(req, { allowEmpty: true }),
     );
     return NextResponse.json(
-      { render: await submitSeriesRender(id, quality, aspect, platform) },
+      {
+        render: await submitSeriesRender(id, quality, aspect, platform, {
+          ...access,
+          requestKey,
+        }),
+      },
       { status: 202 },
     );
   } catch (error) {
