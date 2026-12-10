@@ -121,7 +121,7 @@ export const sceneSchema = z
       .array(
         z.object({
           line: z.number().int().min(0).max(39),
-          seconds: z.number().min(0).max(8),
+          seconds: z.number().min(0).max(10),
         }),
       )
       .max(40)

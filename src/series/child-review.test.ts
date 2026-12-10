@@ -7,14 +7,14 @@ import { draftSceneTiming } from "./preview";
 it("passes original local activities and resolves explicit reading and response holds", () => {
   const e = compileSeries({
     ...pass,
-    pack: { ...pass.pack, childPacing: { readingHold: 2, answerHold: 3 } },
+    pack: { ...pass.pack, childPacing: { readingHold: 2, answerHold: 10 } },
   }).episode;
   expect(e.audience).toBe("preschool");
   expect(reviewChildEpisode(e).ok).toBe(true);
   const s = e.scenes[1]!,
     t = draftSceneTiming(s);
   expect(s.tail).toBe(2);
-  expect(t.lines[1]!.start - t.lines[0]!.end).toBeGreaterThanOrEqual(3);
+  expect(t.lines[1]!.start - t.lines[0]!.end).toBeGreaterThanOrEqual(10);
 });
 it("reports scene and editing advice for individual audience, provenance and motion issues", () => {
   const e = compileSeries(fail).episode;
