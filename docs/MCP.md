@@ -498,3 +498,5 @@ Versioned Series channels use `create_series_episode` with a `channel` list, get
 `batch_series_episodes` accepts `{"season":{"action":"check","manifest":...}}`. Change the action to `run` to create episodes. Poll with `{"season":{"action":"status","run":"<run ID>"}}`, cancel with `cancel` or retry with `resume` and optional `only` entry keys. Each row has a stable output path and source revision. Named tokens need sufficient batch and per-episode duration allowances. [Season fixture](../examples/series/seasons/studio-season.json)
 
 Use `create_series_episode {"cut":...}` to preview a local editorial version and its source-to-cut diff. Save the returned expanded episode through `create_series_episode` with a new request key. The source revision identifies the master. [Runnable three-cut SDK verification](../scripts/verify-series-cuts.mjs)
+
+Use `review_series_episode {id, production: {}}` for paged review evidence. The [production review guide](SERIES.md#production-review) describes metrics, season inputs, overrides and revision-checked repairs.

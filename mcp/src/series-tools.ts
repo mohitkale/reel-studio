@@ -1218,8 +1218,9 @@ export function registerSeriesTools(server: McpServer): void {
     "review_series_episode",
     {
       description:
-        "Review layout, motion and caption clearance with frames and suggested edits. Supply apply=true to save fixes. Use childReview=true for preschool pacing, safety and rights checks.",
+        "Review layout, preschool (childReview) or production metrics (production: {offset, overrides, priorEpisodes}). Apply a production patch with its revision.",
       inputSchema: {
+        production: z.record(z.string(), z.unknown()).optional(),
         childReview: z.boolean().optional(),
         id: episodeId,
         episode: z.unknown().optional(),
@@ -1233,7 +1234,23 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(
-      async ({ id, episode, scenes, aspect, apply, frames, childReview }) => {
+      async ({
+        id,
+        episode,
+        scenes,
+        aspect,
+        apply,
+        frames,
+        childReview,
+        production,
+      }) => {
+        if (production)
+          return json(
+            await apiPost("/api/series-episodes/" + encode(id) + "/review", {
+              production,
+              apply,
+            }),
+          );
         if (childReview) {
           if (apply)
             throw new Error("Preschool review accepts read-only input.");
