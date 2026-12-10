@@ -97,6 +97,7 @@ export function createElevenLabsProvider(): VoiceProvider {
     outputFormat: string,
   ): Promise<SynthResult> {
     const voiceSettings: Record<string, number> = {};
+    if (opts.speed !== undefined) voiceSettings.speed = opts.speed;
     if (opts.stability !== undefined) voiceSettings.stability = opts.stability;
     if (opts.similarity !== undefined)
       voiceSettings.similarity_boost = opts.similarity;
@@ -104,6 +105,9 @@ export function createElevenLabsProvider(): VoiceProvider {
     const body = {
       text: opts.text,
       model_id: opts.modelId ?? ELEVENLABS_DEFAULT_MODEL,
+      ...(opts.language && opts.modelId === "eleven_flash_v2_5"
+        ? { language_code: opts.language }
+        : {}),
       ...(Object.keys(voiceSettings).length
         ? { voice_settings: voiceSettings }
         : {}),
@@ -176,9 +180,14 @@ export function createElevenLabsProvider(): VoiceProvider {
     async synth(opts: SynthOptions): Promise<SynthResult> {
       let audio: SynthResult;
       try {
-        audio = await requestSpeech(opts, PREFERRED_OUTPUT_FORMAT);
+        audio = await requestSpeech(
+          opts,
+          opts.singleRequest
+            ? FREE_TIER_OUTPUT_FORMAT
+            : PREFERRED_OUTPUT_FORMAT,
+        );
       } catch (err) {
-        if (!isOutputFormatPlanError(err)) throw err;
+        if (opts.singleRequest || !isOutputFormatPlanError(err)) throw err;
         audio = await requestSpeech(opts, FREE_TIER_OUTPUT_FORMAT);
       }
 
