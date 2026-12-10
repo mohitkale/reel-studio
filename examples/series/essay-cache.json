@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Why did the second request finish sooner?",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "observation"
+    ],
+    "sources": [
+      {
+        "id": "entry",
+        "title": "Bench timing sheet",
+        "author": "Studio workshop",
+        "publishedAt": "2026-01-09",
+        "excerpts": [
+          {
+            "id": "line",
+            "text": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "observation",
+        "text": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+        "references": [
+          {
+            "sourceId": "entry",
+            "excerptId": "line"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "question",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "Why did the second request finish sooner?"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Why did the second request finish sooner?"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "observation",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chart-annotation",
+            "headline": "What the record shows",
+            "source": "Bench timing sheet · synthetic",
+            "items": [
+              {
+                "label": "First lookup",
+                "value": 40,
+                "unit": "ms"
+              },
+              {
+                "label": "Repeat lookup",
+                "value": 8,
+                "unit": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The first lookup took 40 ms; the repeated lookup took 8 ms."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "mechanism",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "How it could work",
+            "caption": "The second request can reuse a value held close to the caller.",
+            "source": "Original explanatory illustration"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "diagram",
+        "fallback": "prop-clipboard",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The second request can reuse a value held close to the caller."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s05",
+      "slug": "counterpoint",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "split-comparison",
+            "headline": "What else could explain it?",
+            "source": "Competing explanations",
+            "items": [
+              {
+                "label": "Cached value",
+                "text": "Skip the repeated work."
+              },
+              {
+                "label": "Fresh value",
+                "text": "Read the source again."
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The sample is consistent with reuse; it does not isolate every delay."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s06",
+      "slug": "reading",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote-highlight",
+            "headline": "The source entry",
+            "source": "Bench timing sheet · synthetic",
+            "excerpt": "The first lookup took 40 ms; the repeated lookup took 8 ms.",
+            "highlight": "8 ms"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read the original entry."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s07",
+      "slug": "takeaway",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "What to take away",
+            "sub": "Time both requests and keep the conditions with the measurement."
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Time both requests and keep the conditions with the measurement."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

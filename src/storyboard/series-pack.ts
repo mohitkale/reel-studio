@@ -1,3 +1,4 @@
+import { essayBeatSchema } from "@/series/essay";
 import { seriesEvidenceSchema, sceneEvidenceSchema } from "@/series/evidence";
 import { learningSchema } from "@/series/learning-schema";
 import { rigSchema, rigCuesSchema } from "@/series/rig";
@@ -39,6 +40,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  essayBeat: essayBeatSchema
+    .optional()
+    .describe("Role of this scene in a question-led essay."),
   evidence: sceneEvidenceSchema
     .optional()
     .describe("Frozen scene claim references and treatment."),
@@ -96,6 +100,10 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  essayCut: z
+    .enum(["short", "chaptered"])
+    .optional()
+    .describe("Keep all chapters or omit optional uncited illustration beats."),
   evidence: seriesEvidenceSchema
     .optional()
     .describe("Supplied local evidence with ordered source excerpts."),

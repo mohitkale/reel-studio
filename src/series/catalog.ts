@@ -1,3 +1,4 @@
+import { essayPack } from "./essay";
 import { learningPacks } from "./learning";
 /**
  * The series format catalog: the kinds of video the series engine makes, each
@@ -422,6 +423,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   },
   ...performancePacks,
   ...learningPacks,
+  essayPack,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

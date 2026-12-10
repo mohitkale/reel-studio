@@ -1046,6 +1046,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | home-sitcom        | 9:16, 1:1, 16:9 | Edit an example         |
 | shop-gag           | 9:16, 1:1, 16:9 | Edit an example         |
 | classroom-ensemble | 9:16, 1:1, 16:9 | Edit an example         |
+| question-led-essay | 9:16, 1:1, 16:9 | Edit an example         |
 | count-and-find     | 9:16, 1:1, 16:9 | Edit an example         |
 | shapes-and-colours | 9:16, 1:1, 16:9 | Edit an example         |
 | animal-friendship  | 9:16, 1:1, 16:9 | Edit an example         |
@@ -1929,3 +1930,9 @@ A citation records where a statement came from. A creator records their own revi
 The [print-room storyboard](../examples/series/storyboards/print-room-notes.json) demonstrates paper collage, document markup, exact quote highlighting, chart annotation, split comparison and a cutout study. Add one of these recipes to a compose scene. Anchor the entrance with `in` and the emphasis with `emphasizeAt`. Set `reducedMotion: true` to hold the art still. Charts require one shared unit for their numeric values.
 
 Markup takes the exact supplied passage and a case-sensitive highlight. Strict evidence scenes also check that the passage occurs in the cited excerpt. Art scenes label the supplied still or bundled fallback as an illustration. To try a different image, place an original PNG at the example's `media/workshop.png` in a local episode or upload it using the Studio media slot. Crop and attribution follow the existing slot. Regenerate the [three-aspect frame sheet](assets/series-editorial-recipes.jpg) with `node --import tsx scripts/series-story-frames.ts examples/series/storyboards/print-room-notes.json editorial.jpg`.
+
+### Question-led essay
+
+Start **Question-led essay** in the Studio compiler and replace the question, observation and takeaway. The starter includes a mechanism and a counterpoint. Import the [courtyard seating](../examples/series/storyboards/essay-courtyard.json), [cache timing](../examples/series/storyboards/essay-cache.json) or [kettle timing](../examples/series/storyboards/essay-kettle.json) example through the same JSON or MCP workflow. The measurements and field notes in all three are synthetic.
+
+Set `pack.essayCut` to `chaptered` for the complete sequence and the timed `chapters.json` sidecar, or `short` to omit optional uncited illustration asides. The compiler explains each omission and preserves claim-bearing scenes, figures, units and source notes. Use `staging.locked: true` on a scene with a stable key to preserve manual edits when recompiling. Built-in artwork fills missing optional media slots. [Rendered courtyard essay in three aspects](assets/series-question-led-essay.jpg).

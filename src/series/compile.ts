@@ -1,3 +1,4 @@
+import { essayPack, essaySelection } from "./essay";
 import { seriesBibliography } from "./evidence";
 import { animalCast, bundledAnimals, learningAnswer } from "./learning";
 import { rigProblem, rigCapabilities } from "./rig";
@@ -140,6 +141,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/pack/version", "Unsupported pack version.");
   if (board.scenes.length > 90)
     fail("/scenes", "A Series episode supports up to 90 scenes.");
+  let essay: ReturnType<typeof essaySelection> | undefined;
+  if (pack.id === essayPack.id) {
+    try {
+      essay = essaySelection(board);
+    } catch (e) {
+      fail("/scenes", (e as Error).message);
+    }
+  } else if (pack.essayCut || board.scenes.some((s) => s.staging?.essayBeat))
+    fail("/pack/id", "Choose the question-led essay format.");
   const silent =
     Boolean(definition.performance) &&
     (board.voice?.enabled === false ||
@@ -211,7 +221,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   let ongoing = initial;
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
-  const scenes = board.scenes.map((scene, i) => {
+  const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
     const id = "s" + String(i + 1).padStart(2, "0");
@@ -472,6 +482,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     return {
       id,
       slug,
+      chapter: essay?.chapterAt.get(i),
       direction,
       evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
@@ -490,6 +501,10 @@ export function compileSeries(input: unknown): CompiledSeries {
           : scene.durationHint,
     };
   });
+  const scenes = essay
+    ? allScenes.filter((_, i) => !essay.omitted.has(i))
+    : allScenes;
+  if (essay) defaults.push(...essay.omitted.values());
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",

@@ -584,6 +584,16 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       path.join(dir, "bibliography.json"),
       JSON.stringify(seriesBibliography(episode), null, 2),
     );
+  const chapters = episode.scenes.flatMap((s, i) =>
+    s.chapter
+      ? [{ title: s.chapter, scene: s.slug, start: timeline.scenes[i]!.start }]
+      : [],
+  );
+  if (chapters.length)
+    writeFileSync(
+      path.join(dir, "chapters.json"),
+      JSON.stringify(chapters, null, 2),
+    );
   const shots = shotTimeline(episode, timeline);
   if (shots.length)
     writeFileSync(path.join(dir, "shots.json"), JSON.stringify(shots, null, 2));

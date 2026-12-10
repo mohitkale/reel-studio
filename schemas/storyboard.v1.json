@@ -192,6 +192,14 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "essayCut": {
+              "description": "Keep all chapters or omit optional uncited illustration beats.",
+              "type": "string",
+              "enum": [
+                "short",
+                "chaptered"
+              ]
+            },
             "evidence": {
               "description": "Supplied local evidence with ordered source excerpts.",
               "type": "object",
@@ -1115,6 +1123,18 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "essayBeat": {
+                    "description": "Role of this scene in a question-led essay.",
+                    "type": "string",
+                    "enum": [
+                      "hook",
+                      "evidence",
+                      "mechanism",
+                      "counterpoint",
+                      "aside",
+                      "payoff"
+                    ]
                   },
                   "evidence": {
                     "description": "Frozen scene claim references and treatment.",

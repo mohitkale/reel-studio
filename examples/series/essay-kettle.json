@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Does a smaller fill boil sooner?",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [
+      "observation"
+    ],
+    "sources": [
+      {
+        "id": "entry",
+        "title": "Kitchen timing sheet",
+        "author": "Studio workshop",
+        "publishedAt": "2026-01-09",
+        "excerpts": [
+          {
+            "id": "line",
+            "text": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "observation",
+        "text": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+        "references": [
+          {
+            "sourceId": "entry",
+            "excerptId": "line"
+          }
+        ]
+      }
+    ],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "question",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "Does a smaller fill boil sooner?"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Does a smaller fill boil sooner?"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "observation",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "chart-annotation",
+            "headline": "What the record shows",
+            "source": "Kitchen timing sheet · synthetic",
+            "items": [
+              {
+                "label": "Full fill",
+                "value": 6,
+                "unit": "minutes"
+              },
+              {
+                "label": "Small fill",
+                "value": 3,
+                "unit": "minutes"
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "The full fill took 6 minutes and the smaller fill took 3 minutes."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "mechanism",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "cutout-study",
+            "headline": "How it could work",
+            "caption": "Less water needs less energy for the same temperature rise.",
+            "source": "Original explanatory illustration"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "mediaSlot": {
+        "id": "diagram",
+        "fallback": "prop-jar",
+        "fit": "contain"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Less water needs less energy for the same temperature rise."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s05",
+      "slug": "counterpoint",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "split-comparison",
+            "headline": "What else could explain it?",
+            "source": "Competing explanations",
+            "items": [
+              {
+                "label": "Water volume",
+                "text": "The smaller fill holds less water."
+              },
+              {
+                "label": "Starting heat",
+                "text": "A warm start needs less energy."
+              }
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Starting temperature can also change the time to boiling."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s06",
+      "slug": "reading",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "quote-highlight",
+            "headline": "The source entry",
+            "source": "Kitchen timing sheet · synthetic",
+            "excerpt": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+            "highlight": "3 minutes"
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "evidence",
+        "claims": [
+          "observation"
+        ]
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Read the original entry."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s07",
+      "slug": "takeaway",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "night"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "title-card",
+            "title": "What to take away",
+            "sub": "Record both water volume and starting temperature for a fair comparison."
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "opinion",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Record both water volume and starting temperature for a fair comparison."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

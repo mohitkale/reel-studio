@@ -115,6 +115,7 @@ export const sfxCueSchema = z.union([
 export const sceneSchema = z
   .object({
     id: sceneId,
+    chapter: z.string().min(1).max(60).optional(),
     slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
     format: formatSchema,
     /** custom: the scene composition, relative to the episode file. */

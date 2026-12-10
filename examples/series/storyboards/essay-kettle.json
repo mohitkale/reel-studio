@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "title": "Does a smaller fill boil sooner?",
+  "format": "9:16",
+  "seed": "essay-kettle",
+  "chapters": [
+    {
+      "title": "The question",
+      "startScene": 0
+    },
+    {
+      "title": "The explanation",
+      "startScene": 2
+    },
+    {
+      "title": "The counterpoint",
+      "startScene": 4
+    }
+  ],
+  "pack": {
+    "id": "question-led-essay",
+    "version": 1,
+    "essayCut": "short",
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "reviewedClaims": ["observation"],
+      "sources": [
+        {
+          "id": "entry",
+          "title": "Kitchen timing sheet",
+          "author": "Studio workshop",
+          "publishedAt": "2026-01-09",
+          "excerpts": [
+            {
+              "id": "line",
+              "text": "The full fill took 6 minutes and the smaller fill took 3 minutes."
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "observation",
+          "text": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+          "references": [
+            {
+              "sourceId": "entry",
+              "excerptId": "line"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Does a smaller fill boil sooner?",
+      "narration": "Does a smaller fill boil sooner?",
+      "staging": {
+        "key": "question",
+        "essayBeat": "hook",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "Does a smaller fill boil sooner?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What the record shows",
+      "narration": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+      "staging": {
+        "key": "observation",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "chart-annotation",
+              "headline": "What the record shows",
+              "source": "Kitchen timing sheet · synthetic",
+              "items": [
+                {
+                  "label": "Full fill",
+                  "value": 6,
+                  "unit": "minutes"
+                },
+                {
+                  "label": "Small fill",
+                  "value": 3,
+                  "unit": "minutes"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "How it could work",
+      "narration": "Less water needs less energy for the same temperature rise.",
+      "staging": {
+        "key": "mechanism",
+        "essayBeat": "mechanism",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "cutout-study",
+              "headline": "How it could work",
+              "source": "Original explanatory illustration",
+              "caption": "Less water needs less energy for the same temperature rise."
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "diagram",
+          "fallback": "prop-jar",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Field sketch",
+      "narration": "A sketch of the kitchen counter.",
+      "staging": {
+        "key": "field-sketch",
+        "essayBeat": "aside",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "paper-collage",
+              "headline": "Field sketch",
+              "source": "Studio illustration"
+            }
+          ]
+        },
+        "mediaSlot": {
+          "id": "sketch",
+          "fallback": "prop-jar",
+          "fit": "contain"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What else could explain it?",
+      "narration": "Starting temperature can also change the time to boiling.",
+      "staging": {
+        "key": "counterpoint",
+        "essayBeat": "counterpoint",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "split-comparison",
+              "headline": "What else could explain it?",
+              "source": "Competing explanations",
+              "items": [
+                {
+                  "label": "Water volume",
+                  "text": "The smaller fill holds less water."
+                },
+                {
+                  "label": "Starting heat",
+                  "text": "A warm start needs less energy."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The source entry",
+      "narration": "Read the original entry.",
+      "staging": {
+        "key": "reading",
+        "essayBeat": "evidence",
+        "evidence": {
+          "kind": "evidence",
+          "claims": ["observation"]
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "quote-highlight",
+              "headline": "The source entry",
+              "source": "Kitchen timing sheet · synthetic",
+              "excerpt": "The full fill took 6 minutes and the smaller fill took 3 minutes.",
+              "highlight": "3 minutes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "What to take away",
+      "narration": "Record both water volume and starting temperature for a fair comparison.",
+      "staging": {
+        "key": "takeaway",
+        "essayBeat": "payoff",
+        "evidence": {
+          "kind": "opinion"
+        },
+        "compose": {
+          "set": {
+            "type": "night"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "title-card",
+              "title": "What to take away",
+              "sub": "Record both water volume and starting temperature for a fair comparison."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
