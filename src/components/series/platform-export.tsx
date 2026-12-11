@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, Loader2, Share2 } from "lucide-react";
+import { Download, Info, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useExportSeriesRender } from "@/hooks/series-episodes";
@@ -13,6 +13,7 @@ import {
   seriesPlatformFit,
   type SeriesPlatform,
 } from "@/series/platforms";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -43,7 +44,28 @@ export function PlatformPicker({
     : null;
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor="render-platform">Render for</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor="render-platform">Render for</Label>
+        {fit && (
+          <HintTooltip
+            label={[
+              SERIES_PLATFORM_PRESETS[fit.platform].note,
+              ...fit.notes,
+            ].join(" ")}
+            align="start"
+          >
+            <button
+              type="button"
+              aria-label={
+                SERIES_PLATFORM_PRESETS[fit.platform].name + " render details"
+              }
+              className={fit.ok ? "text-muted-foreground" : "text-destructive"}
+            >
+              <Info className="size-4" />
+            </button>
+          </HintTooltip>
+        )}
+      </div>
       <div className="w-56">
         <NativeSelect
           id="render-platform"
@@ -59,17 +81,6 @@ export function PlatformPicker({
           ))}
         </NativeSelect>
       </div>
-      {fit && (
-        <ul
-          aria-label="Platform notes"
-          className={`max-w-sm list-disc pl-4 text-xs ${fit.ok ? "text-muted-foreground" : "text-destructive"}`}
-        >
-          <li>{SERIES_PLATFORM_PRESETS[fit.platform].note}</li>
-          {fit.notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -78,11 +89,9 @@ export function PlatformPicker({
 export function RenderExports({
   episodeId,
   render,
-  file,
 }: {
   episodeId: string;
   render: SeriesRenderView;
-  file: string;
 }) {
   const exportRender = useExportSeriesRender(episodeId);
   const [bundle, setBundle] = React.useState<{
@@ -163,19 +172,17 @@ export function RenderExports({
         <div key={e.platform} className="grid gap-1">
           <span className="text-xs font-medium">{e.name}</span>
           <div className="flex flex-wrap gap-1.5">
-            <Button asChild size="sm" variant="outline">
-              <a href={e.videoUrl} download={`${file}-${e.platform}.mp4`}>
-                <Download className="size-3.5" />
-                MP4
-              </a>
-            </Button>
+            {e.videoUrl !== render.videoUrl && (
+              <Button asChild size="sm" variant="outline">
+                <a href={e.videoUrl} download>
+                  <Download className="size-3.5" />
+                  MP4
+                </a>
+              </Button>
+            )}
             {e.thumbs.map((t) => (
               <Button key={t.name} asChild size="sm" variant="outline">
-                <a
-                  href={t.url}
-                  download={`${file}-${e.platform}-${t.name}.jpg`}
-                  title={t.label}
-                >
+                <a href={t.url} download title={t.label}>
                   <Download className="size-3.5" />
                   {t.label.replace(/ [0-9].*$/, "")}
                 </a>

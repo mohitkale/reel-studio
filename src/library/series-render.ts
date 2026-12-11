@@ -209,6 +209,7 @@ export interface RenderedSeriesEpisode extends BuiltSeriesEpisode {
 export async function renderSeriesEpisode(
   input: BuildSeriesEpisodeInput & {
     out: string;
+    uploadedThumbnail?: string;
     quality?: SeriesRenderQuality;
   },
 ): Promise<RenderedSeriesEpisode> {
@@ -263,12 +264,13 @@ export async function renderSeriesEpisode(
     renameSync(muxed, out);
   }
   const base = out.replace(/\.mp4$/i, "");
-  let thumbnail: string | undefined;
+  let thumbnail = input.uploadedThumbnail;
   // a thumbnail card, or a compose scene marked as the thumbnail (a stickman title card)
   const first = input.episode.scenes[0];
   if (
-    first?.format === "thumb" ||
-    (first?.format === "compose" && first.data.thumbnail === true)
+    !thumbnail &&
+    (first?.format === "thumb" ||
+      (first?.format === "compose" && first.data.thumbnail === true))
   ) {
     thumbnail = `${base}.thumbnail.jpg`;
     execFileSync("ffmpeg", [

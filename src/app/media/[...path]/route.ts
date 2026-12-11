@@ -47,7 +47,16 @@ async function serve(
   try {
     asset = await getAssetStore().open(key);
   } catch {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    try {
+      if (segments[0] !== "series" || segments[2] !== "renders")
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      const { legacySeriesMediaKey } = await import("@/library/series-episodes");
+      const renamed = await legacySeriesMediaKey(segments);
+      if (!renamed) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      asset = await getAssetStore().open(renamed);
+    } catch {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
   }
 
   const ext = key.split(".").pop()?.toLowerCase() ?? "";

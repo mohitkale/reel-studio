@@ -26,3 +26,9 @@ export function steadyEstimate(
   if (next <= shown) return next;
   return next > shown * 1.15 + 60 ? next : shown;
 }
+
+export function formatRenderSize(bytes: number) {
+  if (bytes >= 1e9) return (bytes / 1e9).toFixed(2) + " GB";
+  if (bytes > 0 && bytes < 10000) return "< 0.01 MB";
+  return (bytes / 1e6).toFixed(2) + " MB";
+}

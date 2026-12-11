@@ -22,11 +22,12 @@ export interface PlatformExportFiles {
 
 export async function writePlatformExport(input: {
   video: string;
+  outputBase?: string;
   platform: SeriesPlatform;
   /** Where the thumbnails' frame is (0: the thumbnail card). */
   thumbAt: number;
 }): Promise<PlatformExportFiles> {
-  const base = input.video.replace(/\.mp4$/i, "");
+  const base = input.outputBase ?? input.video.replace(/\.mp4$/i, "");
   const video = `${base}.${input.platform}.mp4`;
   await run("ffmpeg", platformEncodeArgs(input.platform, input.video, video), {
     timeout: 30 * 60_000,

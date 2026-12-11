@@ -346,7 +346,7 @@ export function SeriesPreviewPlayer({
             {failures.slice(0, 3).join("; ")}
           </p>
         )}
-        <div className="relative mx-auto aspect-video w-full max-w-4xl overflow-hidden rounded-lg bg-black">
+        <div className="relative mx-auto aspect-video w-full max-w-[min(56rem,96dvh)] overflow-hidden rounded-lg bg-black">
           {loaded.map((s) => {
             const p = pinOf(s)!;
             return (

@@ -1355,12 +1355,13 @@ export function registerSeriesTools(server: McpServer): void {
     "render_series_episode",
     {
       description:
-        "Queue an MP4 by id and requestKey. readiness checks local prerequisites. Poll, wait or cancel by jobId. Use bundle=true for a creator folder or platform for a platform encode.",
+        "Queue an MP4 by id and requestKey. readiness checks local prerequisites. Poll, wait or cancel by jobId. Use bundle=true for a creator folder or platform for a platform encode. fileAction returns the local MP4 path or permanently deletes one finished render and its associated outputs.",
       inputSchema: {
         id: episodeId.optional(),
         jobId: z.string().min(1).optional(),
         requestKey: z.string().min(1).max(120).optional(),
         bundle: z.boolean().optional(),
+        fileAction: z.enum(["path", "delete"]).optional(),
         readiness: z.boolean().optional(),
         quality: quality.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -1375,6 +1376,7 @@ export function registerSeriesTools(server: McpServer): void {
         id,
         jobId,
         bundle,
+        fileAction,
         readiness,
         quality: q,
         requestKey,
@@ -1384,6 +1386,22 @@ export function registerSeriesTools(server: McpServer): void {
         wait,
         waitSeconds,
       }) => {
+        if (
+          fileAction &&
+          (!jobId ||
+            cancel ||
+            wait ||
+            readiness ||
+            bundle ||
+            platform ||
+            q ||
+            aspect ||
+            requestKey ||
+            waitSeconds)
+        )
+          throw new Error(
+            "Use fileAction with only the completed jobId and optionally its episode id.",
+          );
         if (readiness) {
           if (!id || jobId || cancel || wait || platform || q || aspect)
             throw new Error("Use readiness with only the saved episode id.");
@@ -1398,6 +1416,14 @@ export function registerSeriesTools(server: McpServer): void {
               `/api/series-episodes/renders/${encode(jobId)}`,
             )
           ).episodeId;
+        }
+        if (fileAction && jobId) {
+          const url = renderPath(id, jobId);
+          return json(
+            fileAction === "delete"
+              ? await apiDelete(url)
+              : await apiGet(url + "?path=true"),
+          );
         }
         if (bundle) {
           if (!jobId || cancel || platform)

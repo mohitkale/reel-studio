@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  FolderOpen,
   ImagePlus,
   Loader2,
   Play,
@@ -26,6 +27,7 @@ import { toast } from "sonner";
 import {
   useAddSeriesMedia,
   useCancelSeriesRender,
+  useDeleteSeriesRender,
   useCheckSeriesEpisode,
   useSeriesReadiness,
   useRenderSeriesEpisode,
@@ -35,12 +37,20 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { TrailerDialog } from "./trailer-dialog";
+import { apiGet, apiPost } from "@/lib/api-client";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type {
   SeriesEpisodeDetail,
   SeriesRenderView,
 } from "@/library/series-episodes";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -85,6 +95,7 @@ import {
 import {
   formatLeft,
   formatSeconds,
+  formatRenderSize,
   steadyEstimate,
 } from "@/components/series/format";
 
@@ -1414,21 +1425,9 @@ const QUALITY_LABEL: Record<string, string> = {
   high: "high 1080p",
 };
 
-/** "glimpse-s1-e02-three-apps-one-product" from the episode's name. */
-function fileBaseOf(name: string) {
-  return (
-    name
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "episode"
-  );
-}
-
 function RenderProgress({ render }: { render: SeriesRenderView }) {
   const running = render.state === "running";
-  const now = useNow(running);
+  const now = useNow(running || render.state === "queued");
   const [eta, setEta] = React.useState<{
     key: string;
     at: number;
@@ -1481,6 +1480,15 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
             </span>
           )}
         </span>
+        {render.state === "queued" &&
+          now - Date.parse(render.createdAt) >= 60_000 && (
+            <span>
+              Queued for{" "}
+              {formatSeconds((now - Date.parse(render.createdAt)) / 1000)}. If
+              no other job is running, check that the Studio worker is running
+              in your terminal.
+            </span>
+          )}
         {running && (
           <span className="tabular-nums">
             {elapsed != null && `${formatSeconds(elapsed)} elapsed · `}
@@ -1498,7 +1506,6 @@ function RenderRow({
   episodeId,
   render,
   version,
-  fileBase,
   onCancel,
   canceling,
 }: {
@@ -1506,14 +1513,46 @@ function RenderRow({
   render: SeriesRenderView;
   /** 1 for the episode's first render. */
   version: number;
-  /** The episode's name as a file name, for downloads. */
-  fileBase: string;
   onCancel: () => void;
   canceling: boolean;
 }) {
+  const remove = useDeleteSeriesRender(episodeId);
+  const copyPath = async () => {
+    try {
+      if (!navigator.clipboard)
+        throw new Error("Clipboard access is unavailable");
+      const readPath = () =>
+        apiGet<{ path: string }>(
+          `/api/series-episodes/${episodeId}/renders/${render.jobId}?path=true`,
+        ).then((r) => r.path);
+      // Start the clipboard operation during the click, including on Safari.
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+        const item = new ClipboardItem({
+          "text/plain": readPath().then(
+            (value) => new Blob([value], { type: "text/plain" }),
+          ),
+        });
+        await navigator.clipboard.write([item]);
+      } else {
+        await navigator.clipboard.writeText(await readPath());
+      }
+      toast.success("MP4 path copied");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not copy the MP4 path",
+      );
+    }
+  };
   const active = ["queued", "running"].includes(render.state);
   const label = `Version ${version}`;
-  const file = `${fileBase}-v${version}-${render.quality}${render.aspect !== "16:9" ? `-${render.aspect.replace(":", "x")}` : ""}`;
+  const fileName = render.videoUrl?.split("/").pop() ?? "";
+  const file = fileName.replace(/\.mp4$/i, "");
+  const bytes = render.sizeBytes;
+  const [mediaDuration, setMediaDuration] = React.useState<number | null>(null);
+  const openFolder = () =>
+    apiPost(`/api/series-episodes/${episodeId}/renders/${render.jobId}`, {
+      action: "open-folder",
+    }).catch((e: Error) => toast.error(e.message));
   return (
     <Card>
       <CardContent className="grid gap-3 p-4">
@@ -1563,39 +1602,115 @@ function RenderRow({
         )}
         {render.videoUrl && (
           <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
-            <figure className="grid gap-1.5">
+            <figure className="grid min-w-0 content-start gap-1.5">
               <video
+                onLoadedMetadata={(e) => {
+                  const seconds = e.currentTarget.duration;
+                  if (Number.isFinite(seconds) && seconds > 0)
+                    setMediaDuration(Math.floor(seconds * 1000) / 1000);
+                }}
                 src={render.videoUrl}
                 poster={render.thumbnailUrl ?? undefined}
                 controls
                 preload="metadata"
-                className="w-full rounded-lg bg-black"
+                className="mx-auto block max-h-[60dvh] w-auto max-w-full rounded-lg bg-black object-contain"
               />
               <figcaption className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
                 <span className="text-foreground font-medium">{label}</span>
-                <span>{file}.mp4</span>
+                <button
+                  type="button"
+                  title="Open episode renders folder"
+                  onClick={openFolder}
+                  className="inline-flex min-w-0 items-center gap-1 text-left underline-offset-2 hover:underline"
+                >
+                  <FolderOpen className="size-3.5 shrink-0" />
+                  <span className="break-all">{fileName}</span>
+                  {bytes != null && (
+                    <span className="shrink-0">
+                      · {formatRenderSize(bytes)}
+                    </span>
+                  )}
+                </button>
               </figcaption>
             </figure>
             <div className="grid content-start gap-2">
-              <Button asChild size="sm" variant="outline">
-                <a href={render.videoUrl} download={`${file}.mp4`}>
-                  <Download className="size-3.5" />
-                  Download MP4
-                </a>
-              </Button>
-              {render.thumbnailUrl && (
-                <Button asChild size="sm" variant="outline">
-                  <a href={render.thumbnailUrl} download={`${file}.jpg`}>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Delete ${file}.mp4, its thumbnails, trailers, remix data and platform exports from this computer?`,
+                      )
+                    ) {
+                      remove.mutate(render.jobId, {
+                        onSuccess: () => toast.success("Render deleted"),
+                        onError: (error) => toast.error(error.message),
+                      });
+                    }
+                  }}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Delete
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={remove.isPending}
+                  onClick={copyPath}
+                >
+                  <Copy aria-hidden="true" />
+                  Copy path
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild size="sm" variant="outline" className="px-2">
+                  <a href={render.videoUrl} download={`${file}.mp4`}>
                     <Download className="size-3.5" />
-                    Download thumbnail
+                    Download MP4
                   </a>
                 </Button>
-              )}
-              <RenderExports
+                {render.thumbnailUrl ? (
+                  <Button asChild size="sm" variant="outline">
+                    <a
+                      href={render.thumbnailUrl}
+                      download={render.thumbnailUrl.split("/").pop()}
+                    >
+                      <Download className="size-3.5" />
+                      Thumbnail
+                    </a>
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled
+                    title="This render has no thumbnail"
+                  >
+                    <Download className="size-3.5" />
+                    Thumbnail
+                  </Button>
+                )}
+              </div>
+              <TrailerDialog
                 episodeId={episodeId}
-                render={render}
-                file={file}
+                jobId={render.jobId}
+                original={render.aspect}
+                seconds={mediaDuration ?? render.durationSeconds}
               />
+              {render.trailers?.map((url) => (
+                <a
+                  key={url}
+                  className="text-xs break-all underline"
+                  href={url}
+                  download
+                >
+                  {url.split("/").pop()}
+                </a>
+              ))}
+              <RenderExports episodeId={episodeId} render={render} />
               {render.contactSheetUrl && (
                 <a
                   href={render.contactSheetUrl}
@@ -1756,8 +1871,7 @@ function RendersTab({
           key={r.jobId}
           episodeId={episode.id}
           render={r}
-          version={episode.renders.length - i}
-          fileBase={fileBaseOf(episode.name)}
+          version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
         />
@@ -1779,6 +1893,7 @@ export function EpisodeWorkspace({
   );
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
+  const latestVideo = episode.renders.find((render) => render.videoUrl);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
   const [previewing, setPreviewing] = React.useState(false);
   const [fixing, setFixing] = React.useState(false);
@@ -1839,11 +1954,37 @@ export function EpisodeWorkspace({
           className="h-9 max-w-xl text-base font-semibold"
           aria-label="Episode name"
         />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {dirty && (
             <span className="text-muted-foreground text-xs">
               Unsaved changes
             </span>
+          )}
+          {latestVideo?.videoUrl && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  <Play />
+                  Watch latest render
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                className="max-w-6xl gap-2 p-3"
+                aria-describedby={undefined}
+              >
+                <DialogTitle className="truncate pr-10">
+                  {episode.name}
+                </DialogTitle>
+                <video
+                  aria-label={episode.name}
+                  src={latestVideo.videoUrl}
+                  poster={latestVideo.thumbnailUrl ?? undefined}
+                  controls
+                  preload="metadata"
+                  className="mx-auto block max-h-[calc(100dvh-8rem)] w-auto max-w-full rounded-lg bg-black object-contain"
+                />
+              </DialogContent>
+            </Dialog>
           )}
           <Button
             variant="outline"

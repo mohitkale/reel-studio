@@ -1,0 +1,181 @@
+"use client";
+
+import { useId, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Scissors } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { apiPost } from "@/lib/api-client";
+import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
+
+export function TrailerDialog({
+  episodeId,
+  jobId,
+  original,
+  seconds,
+}: {
+  episodeId: string;
+  jobId: string;
+  original: SeriesAspect;
+  seconds: number | null;
+}) {
+  const id = useId();
+  const cache = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"scenes" | "range">("scenes");
+  const [start, setStart] = useState("0");
+  const [duration, setDuration] = useState("25");
+  const [aspect, setAspect] = useState(original);
+  const create = useMutation({
+    mutationFn: () =>
+      apiPost<{ url: string; sceneIds?: string[]; duration?: number }>(
+        `/api/series-episodes/${episodeId}/renders/${jobId}`,
+        {
+          action: "trailer",
+          mode,
+          ...(mode === "range" ? { start: Number(start) } : {}),
+          duration: Number(duration),
+          aspect,
+        },
+      ),
+    onSuccess: async (result) => {
+      await cache.invalidateQueries({
+        queryKey: ["series-episode", episodeId],
+      });
+      setOpen(false);
+      toast.success(
+        result.sceneIds && result.duration
+          ? `Trailer saved · ${result.sceneIds.length} ${result.sceneIds.length === 1 ? "scene" : "scenes"} · ${result.duration.toFixed(1)} seconds`
+          : "Trailer saved in the render folder",
+      );
+    },
+  });
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (create.isPending) return;
+        if (next) {
+          create.reset();
+          setMode("scenes");
+          setStart("0");
+          setDuration(String(Math.min(seconds ?? 25, 25)));
+          setAspect(original);
+        }
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline">
+          <Scissors />
+          Create trailer
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Create trailer</DialogTitle>
+        <DialogDescription>
+          {mode === "scenes"
+            ? "Pick complete scenes from across this render and keep them in story order. The finished trailer may run a little shorter or longer."
+            : "Clip one continuous time range from this render."}
+        </DialogDescription>
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create.mutate();
+          }}
+        >
+          <div className="grid gap-1.5">
+            <Label htmlFor={id + "-mode"}>Selection</Label>
+            <NativeSelect
+              id={id + "-mode"}
+              value={mode}
+              onChange={(e) => {
+                setMode(e.target.value as "scenes" | "range");
+                create.reset();
+              }}
+            >
+              <option value="scenes">Automatic · whole scenes</option>
+              <option value="range">Exact time range</option>
+            </NativeSelect>
+          </div>
+          <div className={mode === "range" ? "grid grid-cols-2 gap-3" : "grid"}>
+            {mode === "range" && (
+              <div className="grid gap-1.5">
+                <Label htmlFor={id + "-start"}>Start (seconds)</Label>
+                <Input
+                  id={id + "-start"}
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  max={seconds ?? undefined}
+                  required
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
+                />
+              </div>
+            )}
+            <div className="grid gap-1.5">
+              <Label htmlFor={id + "-duration"}>
+                {mode === "scenes"
+                  ? "Target duration (seconds)"
+                  : "Duration (seconds)"}
+              </Label>
+              <Input
+                id={id + "-duration"}
+                type="number"
+                min="0.001"
+                step="0.001"
+                max={
+                  mode === "scenes" || seconds == null
+                    ? undefined
+                    : Math.max(0, +(seconds - Number(start)).toFixed(3))
+                }
+                required
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={id + "-aspect"}>Orientation</Label>
+            <NativeSelect
+              id={id + "-aspect"}
+              value={aspect}
+              onChange={(e) => setAspect(e.target.value as SeriesAspect)}
+            >
+              {SERIES_ASPECTS.map((a) => (
+                <option key={a} value={a}>
+                  {a === "16:9"
+                    ? "Landscape"
+                    : a === "9:16"
+                      ? "Portrait"
+                      : "Square"}{" "}
+                  ({a}){a === original ? " · Original" : ""}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          {create.error && (
+            <p role="alert" className="text-destructive text-sm">
+              {create.error.message}
+            </p>
+          )}
+          <Button disabled={create.isPending} type="submit">
+            {create.isPending ? "Creating trailer…" : "Save trailer"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -237,6 +237,25 @@ it("forwards pack lookup and sample schema filters through scoped discovery", as
   });
 });
 
+it("scopes render file actions to the selected completed job", async () => {
+  const args = { id: episode.id, jobId: render.jobId };
+  const url = `/api/series-episodes/${episode.id}/renders/${render.jobId}`;
+  mocks.get.mockResolvedValue({ path: "/studio/sample.mp4" });
+  expect(
+    (await call("render_series_episode", { ...args, fileAction: "path" })).data
+      .path,
+  ).toBe("/studio/sample.mp4");
+  expect(mocks.get).toHaveBeenCalledWith(url + "?path=true");
+  const invalid = await tools()
+    .get("render_series_episode")!
+    .run({ ...args, fileAction: "delete", wait: true });
+  expect(invalid.isError).toBe(true);
+  expect(mocks.del).not.toHaveBeenCalled();
+  mocks.del.mockResolvedValue({ ok: true });
+  await call("render_series_episode", { ...args, fileAction: "delete" });
+  expect(mocks.del).toHaveBeenCalledWith(url);
+});
+
 it("render_series_episode starts a render, then reports it with the contact sheet", async () => {
   mocks.post.mockResolvedValueOnce({
     render: {
