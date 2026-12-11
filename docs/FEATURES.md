@@ -197,6 +197,7 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 | `PATCH /api/podcasts/[id]/turns`                          | POD01      |
 | `DELETE /api/podcasts/[id]/turns`                         | POD01      |
 | `GET /api/podcasts`                                       | POD01      |
+| `POST /api/mcp`                                           | MCP01      |
 | `GET /api/series-episodes`                                | SER01      |
 | `POST /api/series-episodes`                               | SER01      |
 | `POST /api/series-episodes/batch`                         | SER01      |
