@@ -89,7 +89,11 @@ export function useCreateSeriesEpisode() {
 export function useSaveSeriesEpisode(id: string) {
   const update = useEpisodeCache();
   return useMutation({
-    mutationFn: (body: { episode?: unknown; name?: string }) =>
+    mutationFn: (body: {
+      episode?: unknown;
+      name?: string;
+      revision?: string;
+    }) =>
       apiPut<{ episode: SeriesEpisodeDetail }>(
         `/api/series-episodes/${id}`,
         body,

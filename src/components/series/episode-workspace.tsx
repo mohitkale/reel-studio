@@ -37,6 +37,8 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { editorRevision } from "@/series/episode-revision";
+import { editLineOrder, missingCueWords } from "@/series/line-edits";
 import { SceneAssets } from "./scene-assets";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
@@ -390,6 +392,7 @@ const transitionOf = (compose: Json): string => {
 };
 
 function SceneForm({
+  reorder,
   scene,
   scenes,
   onChange,
@@ -399,6 +402,7 @@ function SceneForm({
 }: {
   /** The saved episode: media uploads go to its folder. */
   episodeId: string;
+  reorder: (from: number, to: number | null) => void;
   scene: Scene;
   scenes: Scene[];
   onChange: (scene: Scene) => void;
@@ -408,14 +412,9 @@ function SceneForm({
   aspect: SeriesAspect;
 }) {
   const lines = scene.lines ?? [];
-  const setLine = (i: number, line: Line | null) =>
-    onChange({
-      ...scene,
-      lines:
-        line === null
-          ? lines.filter((_, j) => j !== i)
-          : lines.map((l, j) => (j === i ? line : l)),
-    });
+  const missing = missingCueWords(scene);
+  const setLine = (i: number, line: Line) =>
+    onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
   const mood = scene.mood ?? {};
   return (
     <div className="grid gap-5">
@@ -599,9 +598,37 @@ function SceneForm({
                 variant="ghost"
                 className="size-8 shrink-0"
                 aria-label={`Remove line ${i}`}
-                onClick={() => setLine(i, null)}
+                onClick={() => reorder(i, null)}
               >
                 <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+            {missing.has(i) && (
+              <p role="alert" className="text-destructive text-sm">
+                Check the timing for {Array.from(missing.get(i)!).join(", ")}.
+                The cue words are missing from this line.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 pl-8">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!i}
+                aria-label={`Move line ${i} up`}
+                onClick={() => reorder(i, i - 1)}
+              >
+                <ArrowUp />
+                Move up
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={i === lines.length - 1}
+                aria-label={`Move line ${i} down`}
+                onClick={() => reorder(i, i + 1)}
+              >
+                <ArrowDown />
+                Move down
               </Button>
             </div>
             <div className="flex items-center gap-2 pl-8">
@@ -640,9 +667,8 @@ function SceneForm({
         ))}
         {scene.format === "compose" && lines.length > 0 && (
           <p className="text-muted-foreground text-xs">
-            Visual cues point at lines by number ({"{"} &quot;line&quot;: 1,
-            &quot;word&quot;: &quot;…&quot; {"}"}): keep the order when you
-            edit, and keep cue words in their line.
+            Timed cues follow a line when you move it here. Keep cue words in
+            the line and preview the result.
           </p>
         )}
       </div>
@@ -928,6 +954,13 @@ function ScenesTab({
               </Button>
             </div>
             <SceneForm
+              reorder={(from, to) => {
+                try {
+                  setDraft(editLineOrder(draft, index, from, to));
+                } catch (e) {
+                  toast.error((e as Error).message);
+                }
+              }}
               key={`${scene.id}-${index}`}
               scene={scene}
               scenes={scenes}
@@ -1954,7 +1987,8 @@ export function EpisodeWorkspace({
 
   const saveNow = React.useCallback(async () => {
     try {
-      const next = await save.mutateAsync({ episode: draft, name });
+      const revision = await editorRevision(saved);
+      const next = await save.mutateAsync({ episode: draft, name, revision });
       setSaved(JSON.stringify(next.json));
       toast.success(
         next.ok ? "Saved" : `Saved, with ${next.issues.length} issue(s) to fix`,
@@ -1964,7 +1998,7 @@ export function EpisodeWorkspace({
       toast.error("Could not save", { description: (e as Error).message });
       return false;
     }
-  }, [draft, name, save]);
+  }, [draft, name, save, saved]);
 
   const d = asDraft(draft);
   return (
@@ -2060,6 +2094,20 @@ export function EpisodeWorkspace({
 
       {fixing && (
         <LayoutPanel
+          dirty={dirty}
+          onTimingSaved={(lead) => {
+            // Keep edits typed while the review request was in flight.
+            const next = asDraft(draft);
+            if (!next?.scenes.length) return;
+            const updated = {
+              ...next,
+              scenes: next.scenes.map((s, i) => (i === 0 ? { ...s, lead } : s)),
+            };
+            setSaved(JSON.stringify(updated));
+            setDraftRaw((current: unknown) =>
+              current === draft ? updated : current,
+            );
+          }}
           episodeId={episode.id}
           draft={draft}
           onUse={(json) => {

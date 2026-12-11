@@ -37,6 +37,10 @@ export async function PUT(req: Request, context: Context) {
     const body = parseClientInput(
       z.object({
         episode: z.unknown().optional(),
+        revision: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .optional(),
         name: z.string().trim().min(1).max(120).optional(),
       }),
       await readRequestJson(req),

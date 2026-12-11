@@ -1,4 +1,5 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSeriesEpisodes } from "@/hooks/series-episodes";
 import { useId, useState } from "react";
 import type { Finding } from "@/series/production-review";
@@ -11,7 +12,16 @@ type Report = {
   findings: (Finding & { frame?: { jpeg: string } })[];
   patch: { path: string; from: number; value: number }[];
 };
-export function ProductionReview({ id }: { id: string }) {
+export function ProductionReview({
+  id,
+  dirty,
+  onTimingSaved,
+}: {
+  id: string;
+  dirty?: boolean;
+  onTimingSaved?: (lead: number) => void;
+}) {
+  const cache = useQueryClient();
   const { data } = useSeriesEpisodes();
   const [prior, setPrior] = useState<string[]>([]);
   const optionsHelp = useId();
@@ -39,6 +49,11 @@ export function ProductionReview({ id }: { id: string }) {
       const data = await res.json();
       if (!res.ok)
         throw Error(data.error?.message ?? data.error ?? "Review failed.");
+      if (data.applied) {
+        const lead = data.appliedPatch?.[0]?.value;
+        if (typeof lead === "number") onTimingSaved?.(lead);
+        void cache.invalidateQueries({ queryKey: ["series-episode", id] });
+      }
       setReport(data);
     } catch (e) {
       setError((e as Error).message);
@@ -160,7 +175,10 @@ export function ProductionReview({ id }: { id: string }) {
             </p>
           ))}
           {report.patch.length > 0 && (
-            <Button disabled={busy} onClick={() => void check(0, true)}>
+            <Button
+              disabled={busy || dirty}
+              onClick={() => void check(0, true)}
+            >
               Apply timing change and review again
             </Button>
           )}

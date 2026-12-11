@@ -17,6 +17,8 @@ import { useFixSeriesLayout } from "@/hooks/series-episodes";
  */
 export function LayoutPanel({
   episodeId,
+  dirty,
+  onTimingSaved,
   draft,
   scenes,
   review: reviewDefault = false,
@@ -26,6 +28,8 @@ export function LayoutPanel({
   onClose,
 }: {
   episodeId: string;
+  dirty?: boolean;
+  onTimingSaved?: (lead: number) => void;
   /** The draft to check; undefined checks the saved episode. */
   draft?: unknown;
   /** Only these scenes. */
@@ -112,7 +116,11 @@ export function LayoutPanel({
             </Button>
           </div>
         </div>
-        <ProductionReview id={episodeId} />
+        <ProductionReview
+          id={episodeId}
+          dirty={dirty}
+          onTimingSaved={onTimingSaved}
+        />
         {fix.isPending && (
           <p className="text-muted-foreground text-xs">
             Building the draft and checking each scene (a few seconds per

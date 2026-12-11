@@ -18,6 +18,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
 
+import { canonicalEpisode } from "@/series/episode-revision";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import {
   SERIES_PLATFORMS,
@@ -837,15 +838,7 @@ export function rejectEpisodeCredentials(raw: unknown): void {
  * lost), but the response lists its issues and it cannot be rendered.
  */
 export function episodeRevision(input: unknown) {
-  const canonical = JSON.stringify(input, (_key, value: unknown) =>
-    value && typeof value === "object" && !Array.isArray(value)
-      ? Object.fromEntries(
-          Object.entries(value).sort(([a], [b]) =>
-            a < b ? -1 : a > b ? 1 : 0,
-          ),
-        )
-      : value,
-  );
+  const canonical = canonicalEpisode(input);
   return createHash("sha256").update(canonical).digest("hex");
 }
 
