@@ -14,6 +14,7 @@ const rules = [
   "visual-coverage",
   "asset-resolution",
   "continuity",
+  "stage-order",
   "source-gap",
 ] as const;
 type Rule = (typeof rules)[number];
@@ -84,6 +85,21 @@ function stateKey(s: NonNullable<SeriesScene["continuity"]>["before"]) {
     s.props.map((p) => [p.item, p.owner]).sort(),
     s.relationships.map((p) => [p.a, p.b, p.role]).sort(),
   ]);
+}
+// A cut between two stationary actors on the same set should preserve screen direction.
+function stageOrder(scene?: SeriesScene) {
+  const cast = scene?.compose?.elements.filter((e) => e.type === "skit");
+  if (
+    !cast ||
+    cast.length !== 1 ||
+    cast[0].cast.length !== 2 ||
+    cast[0].do?.some((c) => c.move !== undefined)
+  )
+    return;
+  const [a, b] = cast[0].cast;
+  if (typeof a.at !== "number" || typeof b.at !== "number" || a.at === b.at)
+    return;
+  return a.at < b.at ? [a.id, b.id] : [b.id, a.id];
 }
 /** Draft pacing and declared shot geometry. Every value has an explicit unit. */
 export function productionFindings(
@@ -200,6 +216,17 @@ export function productionFindings(
         "source pixels per display pixel",
         "/mediaSlot",
       );
+    const previous = episode.scenes[i - 1];
+    const before = stageOrder(previous),
+      now = stageOrder(s);
+    if (
+      before &&
+      now &&
+      previous?.compose?.set?.type === s.compose?.set?.type &&
+      before[0] === now[1] &&
+      before[1] === now[0]
+    )
+      add("stage-order", 0, 1, "side swap", "/compose/elements");
     const prior = episode.scenes[i - 1]?.continuity?.after;
     if (
       prior &&
