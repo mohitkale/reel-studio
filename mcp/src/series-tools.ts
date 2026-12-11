@@ -224,6 +224,7 @@ const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
 export const SERIES_INSTRUCTIONS =
+  "For guided creator workflows prefer compact Storyboard v1. Call list_series_formats with format and sampleOnly, then create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
   "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (many at once from a sheet: batch_series_episodes) (list_series_formats shows each form's columns); with a topic it plans any format. " +
   "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +

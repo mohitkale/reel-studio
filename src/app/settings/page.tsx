@@ -29,6 +29,7 @@ import { ImageProviderCard } from "@/components/ai/image-provider-card";
 import { LocalWriterSetup } from "@/components/ai/local-writer-setup";
 import { StockProviderCard } from "@/components/stock/stock-provider-card";
 import { MusicProviderCard } from "@/components/music/music-provider-card";
+import { AssistantSetup } from "@/components/mcp/assistant-setup";
 import { McpTokenCard } from "@/components/mcp/mcp-token-card";
 import { cn } from "@/lib/utils";
 import { ModeSwitch } from "@/components/shell/mode-switch";
@@ -364,6 +365,7 @@ export default function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <AssistantSetup />
           <McpTokenCard />
         </CardContent>
       </Card>
