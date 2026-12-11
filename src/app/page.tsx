@@ -1,4 +1,5 @@
 "use client";
+import { ScriptStart } from "@/components/series/script-start";
 
 import Link from "next/link";
 
@@ -21,6 +22,7 @@ export default function CreatePage() {
       <Onboarding />
       <section className="space-y-2" aria-label="Create without a writer">
         <h2 className="text-lg font-semibold">Start with your own content</h2>
+        <ScriptStart />
         <div className="grid gap-2 sm:grid-cols-3">
           {[
             [

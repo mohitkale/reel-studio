@@ -1885,7 +1885,9 @@ function RendersTab({
 
 export function EpisodeWorkspace({
   episode,
+  startPreview = false,
 }: {
+  startPreview?: boolean;
   episode: SeriesEpisodeDetail;
 }) {
   const [draft, setDraftRaw] = React.useState<unknown>(() =>
@@ -1895,7 +1897,7 @@ export function EpisodeWorkspace({
   const [name, setName] = React.useState(episode.name);
   const latestVideo = episode.renders.find((render) => render.videoUrl);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
-  const [previewing, setPreviewing] = React.useState(false);
+  const [previewing, setPreviewing] = React.useState(startPreview);
   const [fixing, setFixing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
   const castLibrary = useSeriesCast();

@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
@@ -16,6 +17,7 @@ export default function SeriesEpisodePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const query = useSearchParams();
   const { data: episode, isLoading, error } = useSeriesEpisode(id);
 
   if (isLoading)
@@ -41,5 +43,11 @@ export default function SeriesEpisodePage({
       />
     );
   // A new key per episode resets the editor's unsaved draft when switching episodes.
-  return <EpisodeWorkspace key={episode.id} episode={episode} />;
+  return (
+    <EpisodeWorkspace
+      key={episode.id}
+      episode={episode}
+      startPreview={query.get("preview") === "1"}
+    />
+  );
 }

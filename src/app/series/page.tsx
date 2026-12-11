@@ -1,4 +1,5 @@
 "use client";
+import { ScriptStart } from "@/components/series/script-start";
 
 import * as React from "react";
 import Link from "next/link";
@@ -267,6 +268,9 @@ export default function SeriesPage() {
           </div>
         }
       />
+      <div className="flex flex-wrap gap-2">
+        <ScriptStart />
+      </div>
       <StartBox />
       {isError && (
         <QueryError
