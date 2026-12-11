@@ -11,7 +11,7 @@ const RULES: Array<{ format: string; words: RegExp }> = [
   {
     format: "count-and-find",
     words:
-      /\bcount and find\b|^(?=.*\b(?:preschool|kids?|children|toddlers?)\b)(?=.*\bcount(?:ing)?\b)/is,
+      /\bcount and find\b|^(?=.*\b(?:preschool|kids?|children|toddlers?)\b)(?=.*\bcount(?:ing)?\b)/i,
   },
   { format: "shapes-and-colours", words: /\bshapes? (?:and|&) colou?rs?\b/i },
   { format: "animal-friendship", words: /\banimal friendship\b/i },
@@ -73,7 +73,8 @@ export function suggestSeriesFormat(topic: string): string {
 }
 
 export function matchedTopicFormat(topic: string) {
-  return RULES.find((r) => r.words.test(topic))?.format;
+  const words = topic.replace(/\s+/g, " ");
+  return RULES.find((r) => r.words.test(words))?.format;
 }
 
 /** The aspect to use: the one asked for when the format supports it, else the format's first. */
