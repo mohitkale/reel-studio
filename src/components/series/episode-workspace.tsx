@@ -37,6 +37,7 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
 import { TrailerDialog } from "./trailer-dialog";
 import { apiGet, apiPost } from "@/lib/api-client";
@@ -1103,6 +1104,18 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
+      <SpeechDirection
+        scenes={draft.scenes}
+        onMix={setScore}
+        show={
+          isObject(draft.channel) &&
+          isObject(draft.channel.profile) &&
+          typeof draft.channel.profile.id === "string"
+            ? draft.channel.profile.id
+            : "default"
+        }
+        onApply={(scenes) => setDraft({ ...draft, scenes })}
+      />
       <SeriesSpeechPanel episode={draft} />
       <BrandPanel episodeId={episode.id} draft={draft} onApplied={onReplaced} />
       <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px_170px_170px_210px]">
