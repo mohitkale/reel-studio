@@ -220,11 +220,11 @@ try {
       });
     assert.equal(job.state, "succeeded", JSON.stringify(job));
     const sdkSeconds = (performance.now() - start) / 1000;
-    const mediaRoot = path.join("media", "series", saved.id, "renders"),
-      video = path.join(mediaRoot, job.jobId + ".mp4");
-    const snapshot = await json(
-        path.join(mediaRoot, job.jobId + ".remix.json"),
-      ),
+    const video = path.join(
+      "media",
+      new URL(job.video, "http://localhost").pathname.slice("/media/".length),
+    );
+    const snapshot = await json(video.slice(0, -4) + ".remix.json"),
       timing = await json(path.join(dir, "cold", "timeline.voiced.json"));
     assert.deepEqual(
       timing,

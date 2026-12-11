@@ -152,7 +152,22 @@ episode from JSON"):
 5. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
    contact sheet (one frame per scene) appear on the Render tab. You can leave
    the page while it renders. Voice is cached per line, so lines heard in the
-   preview are not voiced again.
+   preview are not voiced again. Keep the Studio terminal open while the worker
+   runs. The filename and size below the player identify the saved MP4. Click the
+   filename to open the episode’s renders folder with all versions. The uploaded cover keeps its original format
+   alongside the MP4. An episode remembers its uploaded cover for future renders. It replaces the opening thumbnail image or adds an opening thumbnail scene if needed. Both downloads are available in the same row.
+   **Create trailer** defaults to **Automatic · whole scenes**, a 25-second target
+   (or the duration of a shorter render), and the original orientation. It uses
+   the finished render’s saved scene timings to select scenes from across the
+   episode, joins them in story order, and keeps their original audio. The actual
+   duration depends on where those scenes end. **Exact time range** lets you set
+   a start time and precise duration and also works on older renders without a saved timeline. Changing orientation adds padding around
+   the full picture. Trailer MP4s appear with the source render and can be downloaded again.
+   **Copy path** copies the selected MP4’s absolute local path. **Delete**
+   asks for confirmation and removes that version’s MP4, thumbnails, contact
+   sheet, trailers, remix data and platform exports. The episode JSON and other versions
+   stay available. Over MCP, use `render_series_episode` with the `jobId` and
+   `fileAction: "path"` or `fileAction: "delete"`.
 
 **Claude, over MCP.** The default toolset has these tools:
 
@@ -778,7 +793,7 @@ Pick where the video is going under **Renders → Render for**, or pass
 `POST /api/series-episodes/[id]/renders`). The render takes the platform's
 frame (a cut when the episode's own differs), its caption style when the
 episode sets none, and is then encoded at its bitrate with its thumbnails,
-next to the render as `<render>.<platform>.mp4` and `.jpg` files.
+in the episode’s renders folder. The player, download and trailer use the selected platform MP4. Check and preview keep their smaller resolution. The info icon beside **Render for** explains the selected platform’s settings.
 
 | Platform        | Frame | Longest    | Captions | Video     | Thumbnails                      |
 | --------------- | ----- | ---------- | -------- | --------- | ------------------------------- |

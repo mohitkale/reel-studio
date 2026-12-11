@@ -2,10 +2,12 @@
 import {
   copyFileSync,
   readFileSync,
+  statSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -48,11 +50,17 @@ vi.mock("@/library/repositories/production-jobs", () => ({
   upsertProductionJobStep: vi.fn(),
 }));
 
+const { createSeriesTrailer } = await import("@/library/series-trailer");
 const {
   createSeriesEpisode,
   addSeriesMedia,
   seriesEpisodeDir,
   deleteSeriesEpisode,
+  deleteSeriesRender,
+  seriesRenderFilePath,
+  episodeRendersFolder,
+  legacySeriesMediaKey,
+  exportSeriesRender,
   getSeriesEpisode,
   getSeriesRender,
   listSeriesEpisodes,
@@ -196,6 +204,316 @@ describe("series episode store", () => {
     expect((await getSeriesEpisode(id)).renders).toEqual([]);
   });
 
+  it("copies the local MP4 path and deletes only the selected finished version", async () => {
+    const { id } = await createSeriesEpisode({
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    const { jobId } = await submitSeriesRender(id, "preview");
+    const base = path.join(seriesEpisodeDir(id), "renders", jobId);
+    mkdirSync(path.dirname(base), { recursive: true });
+    const outputs = [
+      ".mp4",
+      ".thumbnail.jpg",
+      ".sheet.jpg",
+      ".remix.json",
+      ".youtube.mp4",
+      ".youtube.thumb.jpg",
+    ];
+    for (const suffix of [...outputs, ".notes.txt"])
+      writeFileSync(base + suffix, "fixture");
+    await expect(deleteSeriesRender(id, jobId)).rejects.toThrow(/finished/);
+    await expect(seriesRenderFilePath(id, jobId)).rejects.toThrow(
+      /unavailable/,
+    );
+    const job = jobs.get(jobId)!;
+    job.state = "succeeded";
+    job.steps = [
+      {
+        key: "render_export",
+        detailJson: JSON.stringify({ video: `renders/${jobId}.mp4` }),
+      },
+    ];
+    const next = await submitSeriesRender(id, "high");
+    expect(await seriesRenderFilePath(id, jobId)).toBe(
+      path.join(
+        path.dirname(base),
+        "glimpse-demo-the-building-blocks-v1-preview.mp4",
+      ),
+    );
+    await expect(deleteSeriesRender(id, "../episode")).rejects.toThrow(
+      /not found/,
+    );
+    // Simulate a failed unlink. The MP4 remains visible for a safe retry.
+    rmSync(base + ".sheet.jpg");
+    mkdirSync(base + ".sheet.jpg");
+    await expect(deleteSeriesRender(id, jobId)).rejects.toThrow();
+    expect(await seriesRenderFilePath(id, jobId)).toBe(
+      path.join(
+        path.dirname(base),
+        "glimpse-demo-the-building-blocks-v1-preview.mp4",
+      ),
+    );
+    rmSync(base + ".sheet.jpg", { recursive: true });
+    await deleteSeriesRender(id, jobId);
+    await deleteSeriesRender(id, jobId);
+    for (const suffix of outputs) expect(existsSync(base + suffix)).toBe(false);
+    expect(existsSync(base + ".notes.txt")).toBe(true);
+    await expect(seriesRenderFilePath(id, jobId)).rejects.toThrow(/not found/);
+    expect((await getSeriesEpisode(id)).renders).toEqual([
+      expect.objectContaining({ jobId: next.jobId, version: 2 }),
+    ]);
+    expect((await listSeriesEpisodes())[0]?.latestVideoUrl).toBeNull();
+  });
+
+  it("opens the episode folder, retains older media links and uses the selected platform as the primary video", async () => {
+    const { id } = await createSeriesEpisode({
+      name: "The Napkin",
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    const { jobId } = await submitSeriesRender(
+      id,
+      "high",
+      undefined,
+      "youtube",
+    );
+    const folder = path.join(seriesEpisodeDir(id), "renders");
+    mkdirSync(folder);
+    const old = path.join(folder, jobId);
+    writeFileSync(old + ".mp4", "old generic");
+    writeFileSync(old + ".youtube.mp4", "platform encode");
+    writeFileSync(old + ".youtube.thumb.jpg", "platform thumbnail");
+    writeFileSync(old + ".remix.json", "{}");
+    writeFileSync(old + ".notes.txt", "creator notes");
+    const job = jobs.get(jobId)!;
+    job.state = "succeeded";
+    job.steps = [
+      {
+        key: "render_export",
+        detailJson: JSON.stringify({ video: "renders/" + jobId + ".mp4" }),
+      },
+    ];
+    const primary = path.join(folder, "the-napkin-v1-high.youtube.mp4");
+    expect(await seriesRenderFilePath(id, jobId)).toBe(primary);
+    expect((await getSeriesRender(id, jobId)).sizeBytes).toBe(15);
+    expect(await episodeRendersFolder(id, jobId)).toBe(folder);
+    expect(existsSync(old + ".youtube.mp4")).toBe(false);
+    expect(readFileSync(old + ".notes.txt", "utf8")).toBe("creator notes");
+    expect(readFileSync(primary, "utf8")).toBe("platform encode");
+    const prefix = ["series", id, "renders"];
+    expect(
+      await legacySeriesMediaKey([...prefix, jobId + ".youtube.thumb.jpg"]),
+    ).toBe([...prefix, "the-napkin-v1-high.youtube.thumb.jpg"].join("/"));
+    expect(
+      await legacySeriesMediaKey([...prefix, jobId + ".notes.txt"]),
+    ).toBeNull();
+    rmSync(path.join(folder, "the-napkin-v1-high.mp4"));
+    expect(await seriesRenderFilePath(id, jobId)).toBe(primary);
+    const unchanged = await exportSeriesRender(id, jobId, "youtube");
+    expect(unchanged.export.videoUrl).toBe(unchanged.render.videoUrl);
+    await deleteSeriesRender(id, jobId);
+    expect(existsSync(primary)).toBe(false);
+    expect(await legacySeriesMediaKey([...prefix, jobId + ".mp4"])).toBeNull();
+  });
+
+  it("clips the selected finished MP4 with audio and padding, and keeps its original upload", async () => {
+    const { id } = await createSeriesEpisode({
+      name: "Demo",
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    const cover = readFileSync(
+      path.join(repo, "docs/assets/examples/landscape-demo.jpg"),
+    );
+    await setSeriesCover(id, { bytes: cover, ext: ".jpg" });
+    const { jobId } = await submitSeriesRender(id, "preview");
+    const folder = path.join(seriesEpisodeDir(id), "renders");
+    mkdirSync(folder, { recursive: true });
+    const source = path.join(folder, jobId + ".mp4");
+    execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc2=s=320x180:r=20",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440",
+      "-t",
+      "2",
+      "-c:v",
+      "libx264",
+      "-c:a",
+      "aac",
+      source,
+    ]);
+    const job = jobs.get(jobId)!;
+    job.state = "succeeded";
+    job.steps = [
+      {
+        key: "render_export",
+        detailJson: JSON.stringify({ video: `renders/${jobId}.mp4` }),
+      },
+    ];
+    const file = await seriesRenderFilePath(id, jobId);
+    expect(path.basename(file)).toBe("demo-v1-preview.mp4");
+    expect(readFileSync(file.replace(".mp4", ".thumbnail.jpg"))).toEqual(cover);
+    expect((await getSeriesRender(id, jobId)).sizeBytes).toBe(
+      statSync(source).size,
+    );
+    await updateSeriesEpisode(id, { name: "New title" });
+    expect(await seriesRenderFilePath(id, jobId)).toBe(file);
+    const opts = { start: 0.5, duration: 0.75, aspect: "9:16" as const };
+    const { url } = await createSeriesTrailer(id, jobId, opts);
+    const clip = path.join(path.dirname(file), path.basename(url));
+    const info = JSON.parse(
+      execFileSync(
+        "ffprobe",
+        ["-v", "error", "-show_streams", "-show_format", "-of", "json", clip],
+        { encoding: "utf8" },
+      ),
+    );
+    expect(info.streams).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ codec_type: "audio" }),
+        expect.objectContaining({ width: 180, height: 320 }),
+      ]),
+    );
+    expect(Number(info.format.duration)).toBeCloseTo(0.75, 1);
+    const pixel = execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-i",
+      clip,
+      "-frames:v",
+      "1",
+      "-vf",
+      "crop=2:2:88:0",
+      "-f",
+      "rawvideo",
+      "-pix_fmt",
+      "rgb24",
+      "pipe:1",
+    ]);
+    expect(Math.max(...pixel)).toBeLessThan(10);
+    expect(await createSeriesTrailer(id, jobId, opts)).toEqual({ url });
+    expect((await getSeriesRender(id, jobId)).trailers).toEqual([url]);
+    await expect(
+      createSeriesTrailer(id, jobId, { ...opts, start: 2 }),
+    ).rejects.toThrow(/duration/);
+    expect(readFileSync(file)).toEqual(readFileSync(source));
+    await deleteSeriesRender(id, jobId);
+    expect(existsSync(clip)).toBe(false);
+  });
+
+  it("joins complete, nonadjacent scenes from the rendered timeline with their audio", async () => {
+    const { id } = await createSeriesEpisode({
+      name: "Scene test",
+      episode: await readSeriesExample("glimpse-elements-demo"),
+    });
+    const { jobId } = await submitSeriesRender(
+      id,
+      "draft",
+      undefined,
+      "youtube",
+    );
+    const folder = path.join(seriesEpisodeDir(id), "renders");
+    mkdirSync(folder, { recursive: true });
+    const base = path.join(folder, "scene-test-v1-draft");
+    const file = base + ".youtube.mp4";
+    execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=red:s=160x90:r=25:d=1[r];color=green:s=160x90:r=25:d=1[g];color=white:s=160x90:r=25:d=1[w];color=blue:s=160x90:r=25:d=1[b];[r][g][w][b]concat=n=4:v=1:a=0",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=4",
+      "-c:v",
+      "libx264",
+      "-c:a",
+      "aac",
+      file,
+    ]);
+    const job = jobs.get(jobId)!;
+    job.state = "succeeded";
+    job.steps = [
+      {
+        key: "render_export",
+        detailJson: JSON.stringify({ video: "renders/" + path.basename(file) }),
+      },
+    ];
+    const options = { duration: 2.1, aspect: "16:9" as const };
+    await expect(createSeriesTrailer(id, jobId, options)).rejects.toThrow(
+      /Exact time range/,
+    );
+    const scenes = Array.from({ length: 4 }, (_, i) => ({
+      id: "s0" + i,
+      slug: "part-" + i,
+      start: i,
+      dur: 1,
+      lines: [],
+    }));
+    writeFileSync(
+      base + ".remix.json",
+      JSON.stringify({
+        timeline: { total: 4, scenes },
+        episode: {
+          scenes: scenes.map(({ id }) => ({ id, format: "compose" })),
+        },
+      }),
+    );
+    const result = await createSeriesTrailer(id, jobId, options);
+    expect(result.sceneIds).toEqual(["s00", "s03"]);
+    expect(result.duration).toBe(2);
+    const trailer = path.join(folder, path.basename(result.url));
+    const info = JSON.parse(
+      execFileSync(
+        "ffprobe",
+        [
+          "-v",
+          "error",
+          "-show_streams",
+          "-show_format",
+          "-of",
+          "json",
+          trailer,
+        ],
+        { encoding: "utf8" },
+      ),
+    );
+    expect(Number(info.format.duration)).toBeCloseTo(2, 1);
+    expect(
+      info.streams.map((s: { codec_name: string }) => s.codec_name),
+    ).toEqual(["h264", "aac"]);
+    const pixel = (at: string) =>
+      execFileSync("ffmpeg", [
+        "-v",
+        "error",
+        "-ss",
+        at,
+        "-i",
+        trailer,
+        "-frames:v",
+        "1",
+        "-vf",
+        "scale=1:1",
+        "-pix_fmt",
+        "rgb24",
+        "-f",
+        "rawvideo",
+        "pipe:1",
+      ]);
+    expect(pixel("0.5")[0]).toBeGreaterThan(230);
+    expect(pixel("1.5")[2]).toBeGreaterThan(230);
+    expect((await getSeriesRender(id, jobId)).trailers).toContain(result.url);
+    await deleteSeriesRender(id, jobId);
+    expect(existsSync(trailer)).toBe(false);
+  });
+
   it("queues one render at a time with a snapshot of the saved JSON", async () => {
     const { id, json } = await createSeriesEpisode({
       episode: await readSeriesExample("glimpse-elements-demo"),
@@ -250,7 +568,7 @@ describe("series episode store", () => {
     const done = await getSeriesRender(id, render.jobId);
     expect(done).toMatchObject({
       percent: 100,
-      videoUrl: `/media/series/${id}/renders/${render.jobId}.mp4`,
+      videoUrl: `/media/series/${id}/renders/glimpse-demo-the-building-blocks-v1-draft.mp4`,
       thumbnailUrl: null,
       durationSeconds: 44.1,
     });

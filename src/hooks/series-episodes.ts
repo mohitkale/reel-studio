@@ -179,6 +179,19 @@ export function useRenderSeriesEpisode(id: string) {
   });
 }
 
+export function useDeleteSeriesRender(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) =>
+      apiDelete(`/api/series-episodes/${id}/renders/${jobId}`),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["series-episode", id] }),
+        qc.invalidateQueries({ queryKey: ["series-episodes"] }),
+      ]),
+  });
+}
+
 export function useCancelSeriesRender(id: string) {
   const qc = useQueryClient();
   return useMutation({

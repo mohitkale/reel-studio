@@ -83,6 +83,11 @@ const metaSchema = z.object({
     .array(
       z.object({
         jobId: z.string(),
+        version: z.number().int().positive().optional(),
+        stem: z
+          .string()
+          .regex(/^[a-z0-9-]{1,100}$/)
+          .optional(),
         quality: seriesQualitySchema,
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
@@ -247,11 +252,33 @@ export function checkSeriesEpisode(input: unknown): SeriesCheck {
   };
 }
 
+function renderStem(
+  name: string,
+  version: number,
+  quality: string,
+  aspect?: SeriesAspect,
+) {
+  const slug =
+    name
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "episode";
+  return `${slug}-v${version}-${quality}${aspect && aspect !== "16:9" ? "-" + aspect.replace(":", "x") : ""}`;
+}
+
 async function readMeta(id: string): Promise<Meta> {
   try {
-    return metaSchema.parse(
+    const meta = metaSchema.parse(
       JSON.parse(await fs.readFile(path.join(dirOf(id), "meta.json"), "utf8")),
     );
+    // Pin legacy names and versions on the next metadata write, including a rename.
+    meta.renders.forEach((r, index) => {
+      r.version ??= index + 1;
+      r.stem ??= renderStem(meta.name, r.version, r.quality, r.aspect);
+    });
+    return meta;
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     notFound();
@@ -285,6 +312,7 @@ export interface SeriesEpisodeSummary {
 
 export interface SeriesRenderView {
   jobId: string;
+  version?: number;
   quality: z.infer<typeof seriesQualitySchema>;
   /** The frame it was rendered in (the episode's own, or a cut's). */
   aspect: SeriesAspect;
@@ -301,6 +329,8 @@ export interface SeriesRenderView {
   percent: number;
   error: string | null;
   videoUrl: string | null;
+  sizeBytes?: number;
+  trailers?: string[];
   thumbnailUrl: string | null;
   contactSheetUrl: string | null;
   seconds: number | null;
@@ -449,9 +479,176 @@ function platformExports(
   });
 }
 
+type RenderEntry = Meta["renders"][number];
+
+function deliveryBase(id: string, r: RenderEntry) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(r.jobId) || !r.stem)
+    throw new ProviderError("Render not found", 404);
+  return path.join(dirOf(id), "renders", r.stem);
+}
+
+async function linkLegacyFile(source: string, target: string, retire = false) {
+  if (!existsSync(target)) {
+    try {
+      await fs.link(source, target);
+    } catch (error) {
+      if (
+        (error as NodeJS.ErrnoException).code !== "EEXIST" &&
+        !existsSync(target)
+      )
+        throw error;
+    }
+  }
+  if (retire) {
+    const old = await fs.lstat(source).catch((err: NodeJS.ErrnoException) => {
+      if (err.code !== "ENOENT") throw err;
+      return null;
+    });
+    const saved = await fs.lstat(target);
+    if (old?.isFile() && old.dev === saved.dev && old.ino === saved.ino)
+      await fs.rm(source, { force: true });
+  }
+}
+
+// Earlier releases wrote job-id basenames or human-readable files in a job-id directory.
+function legacyBases(id: string, entry: RenderEntry) {
+  const job = path.join(dirOf(id), "renders", entry.jobId);
+  return [path.join(job, entry.stem!), job];
+}
+
+function artifactSuffixes() {
+  return [
+    ".remix.json",
+    ".sheet.jpg",
+    ...COVER_TYPES.map((ext) => ".thumbnail" + ext),
+    ...SERIES_PLATFORMS.flatMap(platformSuffixes),
+  ];
+}
+
+function isTrailerSuffix(suffix: string) {
+  return /^(?:\.(?:youtube|shorts|reels|tiktok|linkedin))?\.trailer-(?:scenes-)?[0-9.xs-]+\.mp4$/.test(
+    suffix,
+  );
+}
+
+async function finishedFiles(
+  id: string,
+  entry: RenderEntry,
+  video: string,
+  thumbnail?: string,
+  cover?: string | null,
+  collect = false,
+) {
+  const dir = dirOf(id);
+  const base = deliveryBase(id, entry);
+  const folder = path.dirname(base);
+  const old = legacyBases(id, entry);
+  const primarySuffix = entry.platform ? "." + entry.platform + ".mp4" : ".mp4";
+  const source = path.join(dir, video);
+  if (
+    ![base, ...old].some(
+      (b) => source === b + ".mp4" || source === b + primarySuffix,
+    )
+  )
+    return null;
+
+  if (
+    old.some((b) => source === b + ".mp4" || source === b + primarySuffix) &&
+    !existsSync(deletionMarker(id, entry.jobId))
+  ) {
+    // Preserve old media URLs while exposing readable names in the episode folder.
+    const selectedExists = [base, ...old].some((b) =>
+      existsSync(b + primarySuffix),
+    );
+    const suffixes = artifactSuffixes();
+    if (collect || !entry.platform || !selectedExists) suffixes.push(".mp4");
+    for (const prefix of old) {
+      for (const suffix of suffixes) {
+        if (existsSync(prefix + suffix))
+          await linkLegacyFile(prefix + suffix, base + suffix, collect);
+      }
+    }
+    const oldNames = await fs
+      .readdir(path.dirname(old[0]!))
+      .catch((err: NodeJS.ErrnoException) => {
+        if (err.code !== "ENOENT") throw err;
+        return [];
+      });
+    for (const name of oldNames) {
+      if (
+        name.startsWith(entry.stem!) &&
+        isTrailerSuffix(name.slice(entry.stem!.length))
+      )
+        await linkLegacyFile(
+          path.join(path.dirname(old[0]!), name),
+          path.join(folder, name),
+          collect,
+        );
+    }
+    if (collect)
+      await fs
+        .rmdir(path.dirname(old[0]!))
+        .catch((err: NodeJS.ErrnoException) => {
+          if (!["ENOENT", "ENOTEMPTY", "EEXIST"].includes(err.code ?? ""))
+            throw err;
+        });
+    const uploadedAt = cover?.match(/^cover-([0-9a-z]+)\./)?.[1];
+    const oldThumb =
+      uploadedAt && parseInt(uploadedAt, 36) <= Date.parse(entry.createdAt)
+        ? cover
+        : thumbnail;
+    if (
+      oldThumb &&
+      existsSync(path.join(dir, oldThumb)) &&
+      !COVER_TYPES.some((ext) => existsSync(base + ".thumbnail" + ext))
+    )
+      await linkLegacyFile(
+        path.join(dir, oldThumb),
+        base + ".thumbnail" + path.extname(oldThumb),
+      );
+  }
+  const primary = [base + primarySuffix, base + ".mp4", source].find(
+    existsSync,
+  );
+  if (!primary) return null;
+  const stat = await fs.stat(primary);
+  const names = await fs.readdir(folder);
+  const url = (file: string) => seriesMediaUrl(id, path.relative(dir, file));
+  const thumb = COVER_TYPES.map((ext) => base + ".thumbnail" + ext).find(
+    existsSync,
+  );
+  const exports = platformExports(id, path.relative(dir, base + ".mp4")).filter(
+    (e) =>
+      e.platform !== entry.platform ||
+      !["check", "preview"].includes(entry.quality),
+  );
+  return {
+    sizeBytes: stat.size,
+    videoUrl: url(primary),
+    thumbnailUrl: thumb
+      ? url(thumb)
+      : (exports.find((e) => e.platform === entry.platform)?.thumbs[0]?.url ??
+        null),
+    contactSheetUrl: existsSync(base + ".sheet.jpg")
+      ? url(base + ".sheet.jpg")
+      : null,
+    exports,
+    trailers: names
+      .filter(
+        (name) =>
+          name.startsWith(entry.stem!) &&
+          isTrailerSuffix(name.slice(entry.stem!.length)),
+      )
+      .sort()
+      .map((name) => url(path.join(folder, name))),
+  };
+}
+
 async function renderView(
   id: string,
-  r: Meta["renders"][number],
+  r: RenderEntry,
+  cover?: string | null,
+  collect = false,
 ): Promise<SeriesRenderView> {
   const job = await getProductionJob(r.jobId);
   const step = job?.steps.find((s) => s.key === "render_export");
@@ -463,12 +660,19 @@ async function renderView(
   const done = job?.state === "succeeded";
   const file = (f?: string) =>
     f && existsSync(path.join(dirOf(id), f)) ? seriesMediaUrl(id, f) : null;
+  const artifacts =
+    done && d.video
+      ? await finishedFiles(id, r, d.video, d.thumbnail, cover, collect)
+      : null;
   return {
     jobId: r.jobId,
+    version: r.version,
+    sizeBytes: artifacts?.sizeBytes,
+    trailers: artifacts?.trailers ?? [],
     quality: r.quality,
     aspect: r.aspect ?? "16:9",
     platform: r.platform ?? null,
-    exports: done ? platformExports(id, d.video) : [],
+    exports: artifacts?.exports ?? [],
     thumbAt: d.thumbAt ?? (d.thumbnail ? 0 : 1),
     createdAt: r.createdAt,
     state: job?.state ?? "missing",
@@ -479,9 +683,10 @@ async function renderView(
         ? Math.round(span[0] + span[1] * (d.progress ?? 0))
         : 0,
     error: job?.error ?? null,
-    videoUrl: done ? file(d.video) : null,
-    thumbnailUrl: done ? file(d.thumbnail) : null,
-    contactSheetUrl: done ? file(d.contactSheet) : null,
+    videoUrl: artifacts?.videoUrl ?? null,
+    thumbnailUrl: artifacts?.thumbnailUrl ?? null,
+    contactSheetUrl:
+      artifacts?.contactSheetUrl ?? (done ? file(d.contactSheet) : null),
     seconds: d.seconds ?? null,
     durationSeconds: d.durationSeconds ?? null,
     startedAt: d.runStartedAt
@@ -501,6 +706,28 @@ async function renderView(
   };
 }
 
+// Deletion is independent of meta.json so a concurrent save or render submission
+// cannot restore a deleted version or lose the entry for another job.
+function deletionMarker(id: string, jobId: string): string {
+  if (!/^[a-zA-Z0-9_-]+$/.test(jobId))
+    throw new ProviderError("Render not found", 404);
+  return path.join(dirOf(id), "renders", `${jobId}.deleted`);
+}
+
+function isRenderDeleted(id: string, entry: RenderEntry) {
+  const { jobId } = entry;
+  if (!existsSync(deletionMarker(id, jobId))) return false;
+  return ![deliveryBase(id, entry), ...legacyBases(id, entry)].some(
+    (base) =>
+      existsSync(base + ".mp4") ||
+      (entry.platform && existsSync(base + "." + entry.platform + ".mp4")),
+  );
+}
+
+function visibleRenders(meta: Meta) {
+  return meta.renders.filter((r) => !isRenderDeleted(meta.id, r));
+}
+
 export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
   let ids: string[] = [];
   try {
@@ -517,8 +744,8 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
         );
         const check = checkSeriesEpisode(raw);
         let latest: SeriesRenderView | undefined;
-        for (const r of [...meta.renders].reverse()) {
-          const view = await renderView(id, r);
+        for (const r of [...visibleRenders(meta)].reverse()) {
+          const view = await renderView(id, r, meta.cover);
           if (view.videoUrl) {
             latest = view;
             break;
@@ -568,7 +795,9 @@ export async function getSeriesEpisode(
   );
   const check = checkSeriesEpisode(json);
   const renders = await Promise.all(
-    [...meta.renders].reverse().map((r) => renderView(id, r)),
+    visibleRenders(meta)
+      .reverse()
+      .map((r) => renderView(id, r, meta.cover)),
   );
   return {
     id,
@@ -858,9 +1087,19 @@ export function withStudioCover(
   const scenes = [...episode.scenes];
   if (scenes[0]?.format === "thumb")
     scenes[0] = { ...scenes[0], data: { ...scenes[0].data, image: cover } };
-  else if (!scenes.some((s) => s.id === "s00"))
+  else {
+    const ids = new Set(scenes.map((s) => s.id));
+    const id = Array.from(
+      { length: 100 },
+      (_, i) => "s" + String(i).padStart(2, "0"),
+    ).find((id) => !ids.has(id));
+    if (!id)
+      throw new ProviderError(
+        "Use a thumbnail scene for the uploaded cover when all 100 scene IDs are in use.",
+        400,
+      );
     scenes.unshift({
-      id: "s00",
+      id,
       slug: "cover",
       format: "thumb",
       data: { image: cover },
@@ -869,6 +1108,7 @@ export function withStudioCover(
       lines: [],
       sfx: [],
     });
+  }
   return { ...episode, scenes };
 }
 
@@ -968,7 +1208,17 @@ export async function submitSeriesRender(
       409,
     );
   const existing = prior && meta.renders.find((r) => r.jobId === prior.id);
-  if (existing) return renderView(id, existing);
+  if (
+    prior &&
+    (existing
+      ? isRenderDeleted(id, existing)
+      : existsSync(deletionMarker(id, prior.id)))
+  )
+    throw new ProviderError(
+      "This render was deleted. Start a new render with a new requestKey.",
+      410,
+    );
+  if (existing) return renderView(id, existing, meta.cover);
   const busy = await Promise.all(
     meta.renders.map((r) => getProductionJob(r.jobId)),
   );
@@ -1000,20 +1250,22 @@ export async function submitSeriesRender(
   )
     throw new ProviderError("Request key conflict. Use a new key.", 409);
   const aspect = aspectCut ?? check.episode?.episode.aspect;
+  const latest = await readMeta(id);
+  const queued = latest.renders.find((r) => r.jobId === job.id);
+  if (queued) return renderView(id, queued, latest.cover);
+  const version = (latest.renders.at(-1)?.version ?? 0) + 1;
   const entry = {
+    version,
+    stem: renderStem(latest.name, version, quality, aspect),
     jobId: job.id,
     quality,
     ...(aspect && aspect !== "16:9" ? { aspect } : {}),
     ...(platform ? { platform } : {}),
     createdAt: new Date().toISOString(),
   };
-  // Re-read: the cover may have changed while the job was being queued.
-  const latest = await readMeta(id);
   await writeMeta({
     ...latest,
-    renders: [...latest.renders.filter((r) => r.jobId !== job.id), entry].slice(
-      -20,
-    ),
+    renders: [...latest.renders, entry].slice(-20),
   });
   return renderView(id, entry);
 }
@@ -1031,11 +1283,11 @@ export async function findSeriesRender(
   for (const id of ids) {
     const meta = await readMeta(id).catch(() => null);
     const entry = meta?.renders.find((r) => r.jobId === jobId);
-    if (meta && entry)
+    if (meta && entry && !isRenderDeleted(id, entry))
       return {
         episodeId: id,
         name: meta.name,
-        render: await renderView(id, entry),
+        render: await renderView(id, entry, meta.cover),
       };
   }
   throw new ProviderError("Render not found", 404);
@@ -1047,8 +1299,125 @@ export async function getSeriesRender(
 ): Promise<SeriesRenderView> {
   const meta = await readMeta(id);
   const entry = meta.renders.find((r) => r.jobId === jobId);
+  if (!entry || isRenderDeleted(id, entry))
+    throw new ProviderError("Render not found", 404);
+  return renderView(id, entry, meta.cover);
+}
+
+export async function seriesRenderFilePath(id: string, jobId: string) {
+  const render = await getSeriesRender(id, jobId);
+  if (!render.videoUrl)
+    throw new ProviderError("The finished MP4 is unavailable", 404);
+  return path.join(
+    dirOf(id),
+    path.relative(seriesMediaUrl(id, ""), render.videoUrl),
+  );
+}
+
+/** Resolve bookmarked media URLs issued before renders shared an episode folder. */
+export async function legacySeriesMediaKey(parts: string[]) {
+  const [series, id, renders, ...tail] = parts;
+  if (
+    series !== "series" ||
+    !id ||
+    !SERIES_EPISODE_ID.test(id) ||
+    renders !== "renders" ||
+    (tail.length !== 1 && tail.length !== 2)
+  )
+    return null;
+  const jobId = tail[0]!.split(".")[0]!;
+  const entry = (await readMeta(id)).renders.find((r) => r.jobId === jobId);
+  if (!entry || isRenderDeleted(id, entry)) return null;
+  const oldStem = tail.length === 1 ? jobId : entry.stem!;
+  const name = tail.at(-1)!;
+  if (!name.startsWith(oldStem + ".")) return null;
+  const suffix = name.slice(oldStem.length);
+  if (
+    suffix !== ".mp4" &&
+    !artifactSuffixes().includes(suffix) &&
+    !isTrailerSuffix(suffix)
+  )
+    return null;
+  const base = deliveryBase(id, entry);
+  const file =
+    suffix === ".mp4" && !existsSync(base + suffix) && entry.platform
+      ? base + "." + entry.platform + ".mp4"
+      : base + suffix;
+  return path.posix.join("series", id, "renders", path.basename(file));
+}
+
+/** Collect old and new versions in the directory opened by the player's file button. */
+export async function episodeRendersFolder(id: string, jobId: string) {
+  await seriesRenderFilePath(id, jobId);
+  const meta = await readMeta(id);
+  const folder = path.join(dirOf(id), "renders");
+  const names = await fs.readdir(folder);
+  for (const entry of visibleRenders(meta)) {
+    if (
+      names.some(
+        (name) => name === entry.jobId || name.startsWith(entry.jobId + "."),
+      )
+    )
+      await renderView(id, entry, meta.cover, true);
+  }
+  return folder;
+}
+
+export function seriesArtifactBase(
+  video: string,
+  platform: SeriesPlatform | null,
+) {
+  const suffix = "." + platform + ".mp4";
+  return platform && video.endsWith(suffix)
+    ? video.slice(0, -suffix.length)
+    : video.slice(0, -4);
+}
+
+function platformSuffixes(platform: SeriesPlatform) {
+  return [
+    `.${platform}.mp4`,
+    ...SERIES_PLATFORM_PRESETS[platform].thumbs.map(
+      (t) => `.${platform}.${t.name}.jpg`,
+    ),
+  ];
+}
+
+export async function deleteSeriesRender(id: string, jobId: string) {
+  const meta = await readMeta(id);
+  const entry = meta.renders.find((r) => r.jobId === jobId);
   if (!entry) throw new ProviderError("Render not found", 404);
-  return renderView(id, entry);
+  const marker = deletionMarker(id, jobId);
+  if (isRenderDeleted(id, entry)) return;
+  if ((await getProductionJob(jobId))?.state !== "succeeded")
+    throw new ProviderError("Only a finished render can be deleted", 409);
+
+  const base = deliveryBase(id, entry);
+  const prefixes = [base, ...legacyBases(id, entry)];
+  const primary = entry.platform ? "." + entry.platform + ".mp4" : ".mp4";
+  await fs.writeFile(marker, "", { flag: "a" });
+  for (const prefix of prefixes) {
+    const dir = path.dirname(prefix);
+    const stem = path.basename(prefix);
+    const names = await fs.readdir(dir).catch((err: NodeJS.ErrnoException) => {
+      if (err.code !== "ENOENT") throw err;
+      return [];
+    });
+    const suffixes = artifactSuffixes();
+    for (const name of names) {
+      const suffix = name.slice(stem.length);
+      if (
+        name.startsWith(stem) &&
+        suffix !== primary &&
+        (suffixes.includes(suffix) || isTrailerSuffix(suffix))
+      )
+        await fs.rm(path.join(dir, name), { force: true });
+    }
+  }
+  // Remove playable files last so a partially failed deletion can be retried.
+  for (const prefix of prefixes) {
+    await fs.rm(prefix + ".mp4", { force: true });
+    if (entry.platform) await fs.rm(prefix + primary, { force: true });
+  }
 }
 
 /**
@@ -1084,13 +1453,32 @@ export async function exportSeriesRender(
       }).notes.join(" "),
       400,
     );
-  const video = path.join(dirOf(id), "renders", `${jobId}.mp4`);
+  const video = await seriesRenderFilePath(id, jobId);
   if (!existsSync(video)) throw new ProviderError("The video is missing", 404);
-  await writePlatformExport({
-    video,
-    platform,
-    thumbAt: render.thumbAt,
-  });
+  const existing = render.exports.find(
+    (e) => e.platform === platform && e.videoUrl === render.videoUrl,
+  );
+  if (existing) return { render, export: existing };
+  const base = seriesArtifactBase(video, render.platform);
+  const marker = deletionMarker(id, jobId);
+  if (existsSync(marker))
+    throw new ProviderError("Render deletion in progress", 409);
+  try {
+    await writePlatformExport({
+      video,
+      outputBase: base,
+      platform,
+      thumbAt: render.thumbAt,
+    });
+  } finally {
+    if (existsSync(marker)) {
+      await Promise.all(
+        platformSuffixes(platform).map((suffix) =>
+          fs.rm(base + suffix, { force: true }),
+        ),
+      );
+    }
+  }
   const next = await getSeriesRender(id, jobId);
   const made = next.exports.find((e) => e.platform === platform);
   if (!made) throw new ProviderError("The export was not written", 500);
@@ -1115,7 +1503,6 @@ export async function executeSeriesEpisodeJob(
     : check.episode;
   const cover =
     meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null;
-  const episode = withStudioCover(authoredEpisode, cover);
   const writer = createProgressWriter<
     SeriesRenderProgress & {
       stageStartedAt: number;
@@ -1138,11 +1525,24 @@ export async function executeSeriesEpisodeJob(
   let renderSeconds: number | undefined;
   let afterCaptureSeconds: number | undefined;
   const projectDir = path.join(dir, "work", job.id);
-  const out = path.join(dir, "renders", `${job.id}.mp4`);
+  const published: string[] = [];
+  const staging = path.join(projectDir, "delivery");
+  const base = path.join(staging, "episode");
+  const out = base + ".mp4";
+  const uploadedThumb = cover
+    ? base + ".thumbnail" + path.extname(cover)
+    : undefined;
   try {
+    await fs.mkdir(staging, { recursive: true });
+    if (cover && uploadedThumb)
+      await fs.copyFile(path.join(dir, cover), uploadedThumb);
     const done = await renderSeriesEpisode({
-      episode,
+      episode: withStudioCover(
+        authoredEpisode,
+        uploadedThumb ? path.relative(dir, uploadedThumb) : null,
+      ),
       episodeDir: dir,
+      uploadedThumbnail: uploadedThumb,
       projectDir,
       out,
       quality: input.quality,
@@ -1179,17 +1579,30 @@ export async function executeSeriesEpisodeJob(
     const thumbAt = done.thumbnail
       ? 0
       : Math.round((first ? first.start + first.dur * 0.6 : 1) * 100) / 100;
-    // rendered for a platform: its encode and thumbnails (a check or preview is too small)
-    if (
-      input.platform &&
-      !["check", "preview"].includes(input.quality) &&
-      done.timeline.total <= SERIES_PLATFORM_PRESETS[input.platform].maxSeconds
-    )
-      await writePlatformExport({
-        video: done.video,
-        platform: input.platform,
-        thumbAt,
-      });
+    let video = done.video;
+    if (input.platform) {
+      if (["check", "preview"].includes(input.quality)) {
+        video = base + "." + input.platform + ".mp4";
+        await fs.rename(done.video, video);
+      } else {
+        if (
+          done.timeline.total >
+          SERIES_PLATFORM_PRESETS[input.platform].maxSeconds
+        )
+          throw new ProviderError(
+            "The finished video exceeds the selected platform’s duration limit.",
+            400,
+          );
+        video = (
+          await writePlatformExport({
+            video: done.video,
+            platform: input.platform,
+            thumbAt,
+          })
+        ).video;
+        await fs.unlink(done.video);
+      }
+    }
     const slotCredits = path.join(
       projectDir,
       "assets",
@@ -1223,14 +1636,29 @@ export async function executeSeriesEpisodeJob(
     );
     await writer.flush();
     await writer.stop();
-    const rel = (f?: string) => (f ? path.relative(dir, f) : undefined);
+    const entry = (await readMeta(input.episodeId)).renders.find(
+      (r) => r.jobId === job.id,
+    );
+    if (!entry)
+      throw new Error("The queued render no longer belongs to this episode.");
+    const target = deliveryBase(input.episodeId, entry);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    const delivered = (f: string) => target + f.slice(base.length);
+    const rel = (f?: string) =>
+      f ? path.relative(dir, delivered(f)) : undefined;
+    for (const name of await fs.readdir(staging)) {
+      const file = path.join(staging, name);
+      const destination = delivered(file);
+      await fs.rename(file, destination);
+      published.push(destination);
+    }
     await upsertProductionJobStep(job.id, "render_export", {
       state: "succeeded",
       progress: 1,
       detail: {
         stage: "finish",
         progress: 1,
-        video: rel(done.video),
+        video: rel(video),
         thumbnail: rel(done.thumbnail),
         contactSheet: rel(done.contactSheet),
         seconds: Math.round(done.seconds),
@@ -1240,25 +1668,7 @@ export async function executeSeriesEpisodeJob(
       leaseOwner: job.leaseOwner,
     });
   } catch (error) {
-    // A failed or canceled render leaves no half-written video behind.
-    const base = out.replace(/\.mp4$/i, "");
-    await Promise.all(
-      [
-        out,
-        `${out}.mux.mp4`,
-        `${base}.remix.json`,
-        `${base}.thumbnail.jpg`,
-        `${base}.sheet.jpg`,
-        ...(input.platform
-          ? [
-              `${base}.${input.platform}.mp4`,
-              ...SERIES_PLATFORM_PRESETS[input.platform].thumbs.map(
-                (t) => `${base}.${input.platform}.${t.name}.jpg`,
-              ),
-            ]
-          : []),
-      ].map((f) => fs.rm(f, { force: true })),
-    );
+    await Promise.all(published.map((file) => fs.rm(file, { force: true })));
     throw error;
   } finally {
     // The finished video keeps its own copy of everything; the build folder can go.

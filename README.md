@@ -45,7 +45,9 @@ npm run dev
 1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.
 2. Under **Start from**, choose the **Myth or fact** example and click **Create**.
 3. Click **Preview** to play the episode. Open **Render**, select **Check (360p, fastest)**,
-   and click **Render video**. When it finishes, choose **Download MP4**.
+   and click **Render video**. Keep the Studio terminal open. When it finishes, choose
+   **Download MP4** or **Thumbnail**. Click the filename beside the file size to open the episode’s renders folder. Selecting a platform makes its MP4 the playback and clipping source.
+   **Create trailer** picks whole scenes from across this render to fit a target duration. Choose **Exact time range** for a manual cut. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.

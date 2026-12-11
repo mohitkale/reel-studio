@@ -25,6 +25,8 @@ import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesRender,
   seriesEpisodeDir,
+  seriesArtifactBase,
+  seriesRenderFilePath,
   episodeRevision,
   rejectEpisodeCredentials,
 } from "./series-episodes";
@@ -307,9 +309,11 @@ export async function exportSavedCreatorBundle(
   const render = await getSeriesRender(id, jobId);
   if (render.state !== "succeeded" || !render.videoUrl)
     throw new ProviderError("Choose a finished local render.", 409);
-  const dir = seriesEpisodeDir(id),
-    base = path.join(dir, "renders", jobId);
-  const raw = await readFile(base + ".remix.json", "utf8").catch((e) => {
+  const dir = seriesEpisodeDir(id);
+  const video = await seriesRenderFilePath(id, jobId);
+  const namedSnapshot =
+    seriesArtifactBase(video, render.platform) + ".remix.json";
+  const raw = await readFile(namedSnapshot, "utf8").catch((e) => {
     if (e.code === "ENOENT")
       throw new ProviderError(
         "Render this episode again to pin its voiced timings for a bundle.",
@@ -320,7 +324,7 @@ export async function exportSavedCreatorBundle(
   const result = await writeCreatorBundle(
     path.join(dir, "bundles"),
     jobId,
-    base + ".mp4",
+    video,
     JSON.parse(raw),
     signal,
   );

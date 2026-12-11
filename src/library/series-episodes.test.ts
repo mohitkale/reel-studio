@@ -181,6 +181,14 @@ describe("series cover", () => {
       format: "thumb",
       data: { image: "cover-1.jpg" },
     });
+    const occupied = {
+      ...noThumb,
+      scenes: noThumb.scenes.map((s, i) => (i === 0 ? { ...s, id: "s00" } : s)),
+    };
+    const [opening, next] = withStudioCover(occupied, "cover.png").scenes;
+    expect(opening?.format).toBe("thumb");
+    expect(opening?.id).not.toBe("s00");
+    expect(next?.id).toBe("s00");
     expect(withStudioCover(noThumb, null)).toBe(noThumb);
   });
 });
