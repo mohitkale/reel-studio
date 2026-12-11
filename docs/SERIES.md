@@ -18,6 +18,59 @@ The bundled examples are in `examples/series/`:
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
 
+## Guided creation
+
+Open **Series**, choose a starting point and edit the example. Select the frame
+and **Save and preview**. The local compiler checks the storyboard and opens an
+editable episode. These forms need no writing provider. Voice playback still
+needs local speech files. Export is a separate action.
+
+- **Paste my script** takes two or more paragraphs separated by a blank line.
+  Put a headline above the narration or use the first words as the headline.
+  **Edit scenes** lets you move, edit and remove scenes and undo changes.
+- **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
+  and separate scenes with a blank line. Choose the two voices, location, prop,
+  holder, last shot and pause. Set a show name to enable **Next episode** in
+  the saved editor. Use the same two names in the new dialogue. The saved
+  profile and continuity carry forward. You can resolve questions or leave a
+  new one for later. Each episode is saved separately.
+- **Kids activity** supports counting, identifying a shape and colour, or
+  choosing between two endings. Pick the response time. In counting mode
+  an optional second round adds one object and updates the answer. Watch the
+  reveal with sound and check the language, pace and answer before sharing.
+- **Teach or explain** can compare two measurements, present a historical
+  record or work through a linear equation. Verify the excerpt, claim, unit and
+  figures yourself. The sample record is fictional.
+
+Compare the same scene in three frames using the [skit](assets/series-guided-skit.jpg),
+[counting lesson](assets/series-guided-lesson.jpg) and
+[measurement comparison](assets/series-guided-evidence.jpg) draft contact sheets.
+
+### Edit and reuse a saved episode
+
+In **Scenes**, use **Move up** or **Move down** on a line. Its numbered visual,
+camera, sound and music cues follow the move. Adjust any cues attached to a
+line before removing it. Check missing cue words beside the caption. You can
+reuse another scene's backdrop or an uploaded image or clip already placed in
+the episode. Check the placement, fit and frame in preview.
+
+In the episode settings choose a mix, or enter one pronunciation per line
+such as `SQL = sequel`. Substitutions are case sensitive. Check the proposed
+spoken lines and apply them to the draft. Captions and explicit pronunciation
+overrides are preserved. **Save list locally** stores the list in this browser
+for the named show, or in the default list for other episodes.
+
+Save before running **Production review** in the layout panel. Select up to
+12 earlier episodes to compare framing. A side swap can be deliberate, so check
+the neighboring shots. If another editor or an assistant changed the episode,
+keep a copy of your draft JSON before reopening the newer version.
+
+**Make a cut** copies the selected scenes and episode media into a separate
+episode. Keep the opening, conclusion and sourced scenes. **Check cut** shows
+estimated time and warnings. Review again if the master changes. After rendering,
+**Export creator bundle** verifies the local files and lists any assets that
+need to be supplied separately.
+
 ## Six ways to make one
 
 **From one box.** The **Series** page opens with **What do you want to make?**:

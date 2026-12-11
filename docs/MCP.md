@@ -18,6 +18,17 @@ touches the database directly. By design it can do everything an editor can
 
 ## Setup
 
+Open **Create → Connect my assistant**. Select the client, enter the full paths
+to your Reel Studio folder and Node executable, and merge the generated entry
+into your existing client configuration. Restart the client. Use **Copy read-only test**
+to request the Stickman sample title. Then try **Copy first draft prompt**.
+The prompt asks for a dry run. It does not restrict local server permissions.
+
+Your client controls account access and usage limits. This setup does not
+transfer API credits, import subscription credentials or connect web chat apps
+to your computer. An assistant can receive the text, pictures and sound returned
+by its tools. Use a trusted client and inspect the storyboard before saving.
+
 Add the server to your AI tool and ask for a video. Nothing else is needed: the first time
 it runs, `reel-studio mcp` finds a studio engine on this computer or starts one in the
 background, and authenticates with a per-install secret kept in `.data/local-secret`
@@ -52,21 +63,21 @@ engine that the MCP server started after an idle timeout, and the published `npx
 
 Every client below runs the same command, `node /path/to/reel-studio/bin/reel-studio.mjs mcp`
 (replace the path with your clone; once the package is published this becomes
-`npx -y reel-studio mcp`). The config shapes come from each client's own documentation; **none
-of them has been run against a real install of that client yet**, so the status column says
-what was actually checked. The server itself was checked with the MCP SDK's stdio client on
-macOS on 17 Nov 2026.
+`npx -y reel-studio mcp`). The Codex check used an isolated profile, a fixture
+token and the installed CLI's app server. It verified discovery of all 24 default
+tools, including the Series tools. It did not run a model or a paid service.
 
-| Client         | Where the config goes                          | Status                    |
-| -------------- | ---------------------------------------------- | ------------------------- |
-| Claude Code    | `claude mcp add` (below)                       | not run in the client yet |
-| Claude Desktop | `claude_desktop_config.json`                   | not run in the client yet |
-| Cursor         | `~/.cursor/mcp.json` or `.cursor/mcp.json`     | not run in the client yet |
-| Codex CLI      | `~/.codex/config.toml`                         | not run in the client yet |
-| VS Code        | `.vscode/mcp.json`                             | not run in the client yet |
-| Windsurf       | `~/.codeium/windsurf/mcp_config.json`          | not run in the client yet |
-| Gemini CLI     | `~/.gemini/settings.json`                      | not run in the client yet |
-| T3 Code        | its MCP settings (standard stdio server entry) | not run in the client yet |
+| Client         | Where the config goes                          | Status                            |
+| -------------- | ---------------------------------------------- | --------------------------------- |
+| Claude Code    | `claude mcp add` (below)                       | not run in the client yet         |
+| Claude Desktop | `claude_desktop_config.json`                   | not run in the client yet         |
+| Cursor         | `~/.cursor/mcp.json` or `.cursor/mcp.json`     | not run in the client yet         |
+| Codex CLI      | `~/.codex/config.toml`                         | 0.177.1 on macOS, stdio discovery |
+| VS Code        | `.vscode/mcp.json`                             | not run in the client yet         |
+| Windsurf       | `~/.codeium/windsurf/mcp_config.json`          | not run in the client yet         |
+| Antigravity    | `mcp_config.json`                              | not run in the client yet         |
+| Gemini CLI     | `~/.gemini/settings.json`                      | not run in the client yet         |
+| T3 Code        | its MCP settings (standard stdio server entry) | not run in the client yet         |
 
 **Claude Code**
 
@@ -74,7 +85,7 @@ macOS on 17 Nov 2026.
 claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp
 ```
 
-**Claude Desktop, Cursor, Windsurf, Gemini CLI** (an `mcpServers` object):
+**Claude Desktop, Cursor, Windsurf, Antigravity, Gemini CLI** (an `mcpServers` object):
 
 ```json
 {
@@ -113,10 +124,29 @@ Then try the prompt `make-short` (in Claude Code: `/mcp__reel-studio__make-short
 for a video. Set the client's tool timeout to at least 10 minutes. Listing in the official MCP
 registry and the community directories waits for the published package.
 
+## Optional HTTP interface
+
+For a trusted machine client that can send an Authorization header, set
+`REEL_MCP_HTTP=1` on the Studio process and restart. The default is off.
+The stateless Streamable HTTP endpoint at `/api/mcp` accepts POST requests
+with a **named** bearer token. Browser Origin headers, legacy tokens and the
+local installation secret are rejected. Keep the dashboard private. This
+endpoint does not provide OAuth, public hosting or a tunnel.
+
+- Grant `studio:read` for pack samples, dry runs and saved production review.
+  Try `list_series_formats` with `format` set to `stickman-skit`.
+- Send a compact Storyboard v1 to `create_series_episode`. A dry run is the
+  default. To save a new episode, grant `studio:write` too, pass `dryRun: false`
+  and reuse the same `requestKey` when retrying the same request.
+- With `production:submit` added, `render_series_episode` accepts a saved
+  episode ID and a request key. Local policy still applies. Poll the same
+  tool with the returned `jobId` after reconnecting. Use Studio to preview
+  and download the result.
+
 ## Core tools
 
-Eight high-level tools cover the common path, so an agent does not have to learn the
-95-tool surface (about 35,300 tokens of definitions; the eight core tools are about 1,300).
+The default stdio server exposes eight core tools and the Series tools.
+Set `REEL_STUDIO_MCP_TOOLS=all` to enable the additional editing tools.
 
 | Tool             | Use                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |

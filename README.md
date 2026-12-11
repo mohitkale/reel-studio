@@ -56,6 +56,12 @@ setup, and Windows testing.
 
 ## Series episodes
 
+**Try a skit without an AI writer.** From **Create**, choose **Stickman skit**,
+give the show a name and select **Save and preview**. Replace the sample with
+your own dialogue, then use **Next episode** to keep the same cast and voices.
+[Guided creation](docs/SERIES.md#guided-creation) also works with a script,
+a preschool activity, a source excerpt or a maths problem.
+
 Plan an episode from an outline, or start with a format for quizzes, chat stories,
 countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
@@ -139,6 +145,11 @@ The full format is in [STORYBOARD.md](docs/STORYBOARD.md); there is a JSON Schem
 
 ## Use it from your agent
 
+**Create → Connect my assistant** prepares a local configuration for Claude
+Desktop, Codex or Antigravity. Test discovery first, then ask for a dry run of
+your storyboard. See [MCP setup](docs/MCP.md#setup) for permissions and the
+optional [HTTP interface](docs/MCP.md#optional-http-interface).
+
 Add the server to Claude Code, Cursor, Codex or any MCP client and ask for a video. It finds or
 starts the studio itself and needs no token on your own computer.
 
@@ -155,7 +166,7 @@ starts the studio itself and needs no token on your own computer.
 
 ![An agent makes a video through the MCP server](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/mcp-terminal.gif)
 
-Eight core tools by default; the rest are opt-in. See [MCP](docs/MCP.md). No agent? Use the
+The default tools include core production and Series. Additional editing tools are opt-in. See [MCP](docs/MCP.md). No agent? Use the
 [command line](docs/CLI.md): `node bin/reel-studio.mjs render story.json -o story.mp4`.
 An agent can review exported frames and revise a headline using the existing narration.
 
