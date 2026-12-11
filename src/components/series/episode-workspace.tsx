@@ -37,6 +37,7 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { SceneAssets } from "./scene-assets";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
 import { TrailerDialog } from "./trailer-dialog";
@@ -389,6 +390,7 @@ const transitionOf = (compose: Json): string => {
 
 function SceneForm({
   scene,
+  scenes,
   onChange,
   cast,
   aspect,
@@ -397,6 +399,7 @@ function SceneForm({
   /** The saved episode: media uploads go to its folder. */
   episodeId: string;
   scene: Scene;
+  scenes: Scene[];
   onChange: (scene: Scene) => void;
   /** The episode's characters: each line can name its speaker. */
   cast: CastDraft[];
@@ -708,6 +711,11 @@ function SceneForm({
 
       {scene.format === "compose" ? (
         <div className="grid gap-1.5">
+          <SceneAssets
+            scenes={scenes}
+            compose={scene.compose}
+            onEdit={(compose) => onChange({ ...scene, compose })}
+          />
           <JsonField
             label="Visuals (compose: backdrop, camera and elements)"
             hint="Element types and fields: see the episode guide"
@@ -921,6 +929,7 @@ function ScenesTab({
             <SceneForm
               key={`${scene.id}-${index}`}
               scene={scene}
+              scenes={scenes}
               cast={castOf(draft)}
               aspect={aspectOf(draft)}
               episodeId={episodeId}
