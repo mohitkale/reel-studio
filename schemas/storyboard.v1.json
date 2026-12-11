@@ -880,6 +880,10 @@
               "description": "Pacing for preschool activities.",
               "type": "object",
               "properties": {
+                "largeObjects": {
+                  "description": "Enlarge counting and shape objects in the activity card.",
+                  "type": "boolean"
+                },
                 "readingHold": {
                   "description": "Seconds to read after narration.",
                   "type": "number",

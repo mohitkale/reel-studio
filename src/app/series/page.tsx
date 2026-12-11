@@ -1,4 +1,5 @@
 "use client";
+import { LessonStart } from "@/components/series/lesson-start";
 import { SkitStart } from "@/components/series/skit-start";
 import { ScriptStart } from "@/components/series/script-start";
 
@@ -270,7 +271,7 @@ export default function SeriesPage() {
         }
       />
       <div className="flex flex-wrap gap-2">
-        <ScriptStart /> <SkitStart />
+        <ScriptStart /> <SkitStart /> <LessonStart />
       </div>
       <StartBox />
       {isError && (

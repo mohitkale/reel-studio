@@ -4297,6 +4297,7 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("learning"),
+    largeObjects: z.boolean().optional(),
     activity: learningSchema,
     answer: z.string().max(200),
     revealAt: anchorSchema,

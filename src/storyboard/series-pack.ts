@@ -165,6 +165,10 @@ export const seriesPackSchema = z.strictObject({
     .describe("Supplied local evidence with ordered source excerpts."),
   childPacing: z
     .strictObject({
+      largeObjects: z
+        .boolean()
+        .optional()
+        .describe("Enlarge counting and shape objects in the activity card."),
       readingHold: z
         .number()
         .min(0.3)

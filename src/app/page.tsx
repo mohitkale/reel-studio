@@ -1,4 +1,5 @@
 "use client";
+import { LessonStart } from "@/components/series/lesson-start";
 import { SkitStart } from "@/components/series/skit-start";
 import { ScriptStart } from "@/components/series/script-start";
 
@@ -23,7 +24,7 @@ export default function CreatePage() {
       <Onboarding />
       <section className="space-y-2" aria-label="Create without a writer">
         <h2 className="text-lg font-semibold">Start with your own content</h2>
-        <ScriptStart /> <SkitStart />{" "}
+        <ScriptStart /> <SkitStart /> <LessonStart />{" "}
         <Link href="/settings#connect-assistant" className="text-sm underline">
           Connect my assistant
         </Link>

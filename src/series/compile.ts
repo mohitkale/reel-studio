@@ -627,7 +627,10 @@ export function compileSeries(input: unknown): CompiledSeries {
                     {
                       type: "learning",
                       x: 240,
-                      y: 120,
+                      y: pack.childPacing?.largeObjects ? 64 : 120,
+                      ...(pack.childPacing?.largeObjects
+                        ? { largeObjects: true }
+                        : {}),
                       w: 1440,
                       layer: "screen",
                       activity,
