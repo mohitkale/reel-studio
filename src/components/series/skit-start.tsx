@@ -1,5 +1,6 @@
 "use client";
 import { useState, useId } from "react";
+import { startShow } from "@/series/skit-show";
 import { defaultSkit, parseDialogue, skitBoard } from "@/series/skit";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { GuidedStart } from "./guided-start";
 import { KokoroVoiceField } from "./voice-picker";
 export function SkitStart() {
+  const [show, setShow] = useState("");
   const [options, set] = useState(defaultSkit),
     id = useId();
   let names: string[] = [];
@@ -38,8 +40,18 @@ export function SkitStart() {
     <GuidedStart
       label="Stickman skit"
       initialTitle="Just checking"
-      build={(title, format) => skitBoard(title, format, options)}
+      build={(title, format) =>
+        startShow(skitBoard(title, format, options), show)
+      }
     >
+      <label>
+        Show name (optional, enables Next episode)
+        <Input
+          value={show}
+          maxLength={48}
+          onChange={(e) => setShow(e.target.value)}
+        />
+      </label>
       <label>
         Two speakers, one line per turn. A blank line starts a new scene.
         <Textarea

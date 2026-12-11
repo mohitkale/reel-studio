@@ -37,6 +37,7 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { NextEpisode } from "./next-episode";
 import { TrailerDialog } from "./trailer-dialog";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -1962,6 +1963,7 @@ export function EpisodeWorkspace({
               Unsaved changes
             </span>
           )}
+          {!dirty && <NextEpisode saved={draft} />}
           {latestVideo?.videoUrl && (
             <Dialog>
               <DialogTrigger asChild>
