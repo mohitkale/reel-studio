@@ -8,7 +8,12 @@ import { seriesLanguageVersion, seriesScreenTexts } from "@/series/language";
 import { SERIES_PLATFORM_PRESETS } from "@/series/platforms";
 import { draftTimeline } from "@/series/draft";
 import { ProviderError } from "@/providers/voice/types";
-import { episodeRevision } from "./series-episodes";
+import { z } from "zod";
+import {
+  getSeriesEpisode,
+  createSeriesEpisode,
+  episodeRevision,
+} from "./series-episodes";
 import { isCloudVoice } from "@/series/voice-selection";
 const localRequire = createRequire(path.join(process.cwd(), "package.json"));
 export function makeSeriesCut(raw: unknown, signal?: AbortSignal) {
@@ -172,5 +177,42 @@ export function makeSeriesCut(raw: unknown, signal?: AbortSignal) {
     provenance,
     duration,
     warnings,
+  };
+}
+
+export const savedCutSchema = cutRequestSchema
+  .pick({ aspect: true, name: true, scenes: true, sourceRevision: true })
+  .extend({
+    id: z.string().regex(/^ep_[a-z0-9]{10}$/),
+    requestKey: z.string().min(1).max(120).optional(),
+  });
+export async function savedCut(
+  input: z.infer<typeof savedCutSchema>,
+  signal?: AbortSignal,
+) {
+  const { id, requestKey, ...spec } = input;
+  const master = episodeSchema.parse((await getSeriesEpisode(id)).json);
+  if (
+    master.scenes.some(
+      (s) => s.evidence?.kind === "evidence" && !spec.scenes.includes(s.slug),
+    )
+  )
+    throw new ProviderError("Keep all sourced scenes.", 400);
+  const cut = makeSeriesCut({ ...spec, master }, signal);
+  if (requestKey && !spec.sourceRevision)
+    throw new ProviderError("Check the cut before saving.", 400);
+  const saved = requestKey
+    ? await createSeriesEpisode({
+        episode: cut.episode,
+        name: spec.name,
+        copyMediaFrom: id,
+        requestKey,
+      })
+    : undefined;
+  return {
+    id: saved?.id,
+    duration: cut.duration,
+    warnings: cut.warnings,
+    revision: cut.provenance.sourceRevision,
   };
 }

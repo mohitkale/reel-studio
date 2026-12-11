@@ -853,6 +853,7 @@ export async function createSeriesEpisode(input: {
   episode: unknown;
   name?: string;
   requestKey?: string;
+  copyMediaFrom?: string;
 }): Promise<SeriesEpisodeDetail> {
   rejectEpisodeCredentials(input.episode);
   const keyHash = input.requestKey
@@ -884,6 +885,22 @@ export async function createSeriesEpisode(input: {
       path.join(stage, "meta.json"),
       JSON.stringify(meta, null, 2),
     );
+    if (input.copyMediaFrom) {
+      const source = path.join(dirOf(input.copyMediaFrom), "media");
+      if (existsSync(source))
+        await fs.cp(source, path.join(stage, "media"), {
+          recursive: true,
+          filter: async (file) => {
+            const stat = await fs.lstat(file);
+            if (!stat.isFile() && !stat.isDirectory())
+              throw new ProviderError(
+                "Only regular episode media can be copied.",
+                400,
+              );
+            return true;
+          },
+        });
+    }
     try {
       await fs.rename(stage, dir);
     } catch (error) {

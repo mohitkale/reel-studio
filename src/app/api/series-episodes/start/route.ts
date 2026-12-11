@@ -1,5 +1,5 @@
 import { cutRequestSchema } from "@/series/cut-request";
-import { makeSeriesCut } from "@/library/series-cut";
+import { savedCut, savedCutSchema, makeSeriesCut } from "@/library/series-cut";
 import { manageSeriesChannel } from "@/library/series-channels";
 import { channelActionSchema } from "@/series/channel";
 import { seriesRenderAccess } from "@/server/series-render-access";
@@ -53,6 +53,12 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "savedCut" in raw) {
+      authorizeRead(req);
+      const input = parseClientInput(savedCutSchema, raw.savedCut);
+      if (input.requestKey) authorize(req);
+      return NextResponse.json(await savedCut(input, req.signal));
+    }
     if (raw && typeof raw === "object" && "cut" in raw) {
       authorizeRead(req);
       return NextResponse.json(

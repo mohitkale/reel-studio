@@ -40,6 +40,7 @@ import {
 import { SceneAssets } from "./scene-assets";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
+import { MakeCut, BundleButton } from "./creator-output";
 import { TrailerDialog } from "./trailer-dialog";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -1717,6 +1718,7 @@ function RenderRow({
                   </Button>
                 )}
               </div>
+              <BundleButton id={episodeId} job={render.jobId} />
               <TrailerDialog
                 episodeId={episodeId}
                 jobId={render.jobId}
@@ -1984,6 +1986,9 @@ export function EpisodeWorkspace({
             <span className="text-muted-foreground text-xs">
               Unsaved changes
             </span>
+          )}
+          {!dirty && d && Array.isArray(d.scenes) && result.ok && (
+            <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
           {!dirty && <NextEpisode saved={draft} />}
           {latestVideo?.videoUrl && (
