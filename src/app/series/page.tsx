@@ -258,7 +258,7 @@ export default function SeriesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Series"
-        description="Whole episodes from JSON alone: voice, scenes, captions, music, sound effects and thumbnail, made on this computer"
+        description="Write your script or remix a format. Voices, scenes, captions and music are produced on this computer."
         actions={
           <div className="flex items-center gap-2">
             <FormatGalleryDialog />

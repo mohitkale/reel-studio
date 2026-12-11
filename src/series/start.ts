@@ -7,6 +7,14 @@ import type { SeriesAspect } from "./aspect";
 import { findSeriesFormat } from "./catalog";
 
 const RULES: Array<{ format: string; words: RegExp }> = [
+  { format: "stickman-skit", words: /\bstick[ -]?m[ae]n\b/i },
+  {
+    format: "count-and-find",
+    words:
+      /\bcount and find\b|^(?=.*\b(?:preschool|kids?|children|toddlers?)\b)(?=.*\bcount(?:ing)?\b)/is,
+  },
+  { format: "shapes-and-colours", words: /\bshapes? (?:and|&) colou?rs?\b/i },
+  { format: "animal-friendship", words: /\banimal friendship\b/i },
   {
     format: "quiz",
     words:

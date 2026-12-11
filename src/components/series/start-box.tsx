@@ -110,6 +110,8 @@ export function StartBox() {
   const suggested = topic.trim() ? suggestSeriesFormat(topic) : "";
   const chosen = findSeriesFormat(format || suggested);
   const forms = chosen ? seriesFormsFor(chosen.id) : [];
+  const effectiveAspect =
+    chosen && aspect && !chosen.aspects.includes(aspect) ? "" : aspect;
   const form = forms.find((f) => f.id === formId);
 
   const submit = () =>
@@ -119,7 +121,7 @@ export function StartBox() {
         ...(chosen ? { format: chosen.id } : {}),
         ...(form ? { form: form.id, fields: values } : {}),
         ...(Number(minutes) > 0 ? { minutes: Number(minutes) } : {}),
-        ...(aspect ? { aspect } : {}),
+        ...(effectiveAspect ? { aspect: effectiveAspect } : {}),
         ...(title.trim() ? { title: title.trim() } : {}),
         ...(render ? { render } : {}),
       },
@@ -199,7 +201,7 @@ export function StartBox() {
             </Label>
             <NativeSelect
               id="start-aspect"
-              value={aspect}
+              value={effectiveAspect}
               onChange={(e) => setAspect(e.target.value as SeriesAspect | "")}
               className="h-8 text-xs"
             >
