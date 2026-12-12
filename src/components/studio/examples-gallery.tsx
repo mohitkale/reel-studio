@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { PageHeader } from "@/components/shell/page-header";
+import { GeoGallery } from "@/components/series/geo-gallery";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAIProviders } from "@/hooks/ai";
@@ -281,6 +282,7 @@ export function ExamplesGallery({
         title="Examples"
         description="Start from a finished storyboard. Change the words, keep the look, and make a video without any AI."
       />
+      <GeoGallery />
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}

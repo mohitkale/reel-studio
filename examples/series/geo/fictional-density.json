@@ -1,0 +1,23 @@
+[
+  {
+    "date": "2026-02-01",
+    "unit": "people/km²",
+    "sourceId": "studio-density",
+    "region": "PRT",
+    "value": 95
+  },
+  {
+    "date": "2026-02-01",
+    "unit": "people/km²",
+    "sourceId": "studio-density",
+    "region": "ESP",
+    "value": 40
+  },
+  {
+    "date": "2026-02-01",
+    "unit": "people/km²",
+    "sourceId": "studio-density",
+    "region": "FRA",
+    "value": null
+  }
+]

@@ -81,3 +81,58 @@ it("previews without writes, deduplicates concurrent creates and preserves locke
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+it("checks a Geo batch, fixes one item and replays the saved input without network or dry-run files", async ({
+  onTestFinished,
+}) => {
+  const { geoExamples } = await import("@/series/geo-examples");
+  const dir = await mkdtemp(path.join(os.tmpdir(), "geo-compile-"));
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+  const fetch = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("Offline"));
+  onTestFinished(async () => {
+    fetch.mockRestore();
+    cwd.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const board = structuredClone(geoExamples[0]!.storyboard);
+  const bad = structuredClone(board);
+  bad.pack.evidence.sources = [];
+  const results = await Promise.allSettled(
+    [board, bad, script].map((storyboard) =>
+      runSeriesCompile({ storyboard, dryRun: true }),
+    ),
+  );
+  expect(results.map((r) => r.status)).toEqual([
+    "fulfilled",
+    "rejected",
+    "fulfilled",
+  ]);
+  expect(results[1]).toMatchObject({
+    reason: {
+      issues: [
+        expect.objectContaining({
+          message: expect.stringContaining("Restore"),
+        }),
+        expect.anything(),
+      ],
+    },
+  });
+  if (results[2]?.status === "fulfilled")
+    expect(results[2].value).not.toHaveProperty("geography");
+  bad.pack.evidence.sources = board.pack.evidence.sources;
+  const retry = await runSeriesCompile({ storyboard: bad, dryRun: true });
+  expect(retry.geography?.length).toBe(2);
+  expect(await readdir(dir)).toEqual([]);
+  const saved = await runSeriesCompile({ storyboard: bad });
+  if (!("id" in saved)) throw Error("New draft missing");
+  const dry = await runSeriesCompile({
+    id: saved.id,
+    storyboard: board,
+    dryRun: true,
+  });
+  expect(dry.geography).toEqual(retry.geography);
+  expect(dry.revision).toBe(saved.revision);
+  expect(fetch).not.toHaveBeenCalled();
+});

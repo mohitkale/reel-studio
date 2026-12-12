@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "Eastbound to the West",
+  "format": "9:16",
+  "seed": 180,
+  "pack": {
+    "id": "geo-stories",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "id": "paper-plane",
+          "title": "Paper plane from Suva to Pago Pago",
+          "author": "Reel Studio",
+          "publishedAt": "2026-12-12",
+          "revision": "1",
+          "attribution": "Paper plane",
+          "rights": "Original fictional flight and narration licensed for reuse, remix and commercial export. City positions use the public domain Natural Earth atlas.",
+          "excerpts": [
+            {
+              "id": "crossing",
+              "text": "An imaginary paper plane crosses 180 degrees longitude between Suva and Pago Pago. The point on the meridian marks its illustrated path."
+            }
+          ]
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Eastbound to the West?",
+      "narration": "Can a paper plane fly east and land in the west?",
+      "staging": {
+        "key": "launch",
+        "evidence": { "kind": "illustration" },
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "Eastbound to the West?",
+          "style": "physical",
+          "projection": "equirectangular",
+          "center": [178.44, -18.13],
+          "zoom": 39,
+          "fit": "route",
+          "regions": ["FJI", "ASM"],
+          "labels": "full",
+          "stops": [
+            {
+              "place": "Suva",
+              "region": "FJI",
+              "label": "Suva, Fiji · 178° E"
+            },
+            {
+              "place": "Pago Pago",
+              "region": "ASM",
+              "label": "Pago Pago, American Samoa · 171° W"
+            }
+          ],
+          "flight": { "stop": 0, "at": 0.26, "dur": 1.05 },
+          "camera": [{ "kind": "fit-route", "at": 1.31, "dur": 0.96 }],
+          "journey": {
+            "kind": "illustrative",
+            "arrows": true,
+            "legs": [{ "at": 1.38, "dur": 2.12 }]
+          },
+          "sources": [
+            {
+              "layer": "route",
+              "sourceId": "paper-plane",
+              "revision": "1",
+              "kind": "illustrative"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The arrow keeps going",
+      "narration": "At the seam, longitude flips from east to west. The plane never turns.",
+      "staging": {
+        "key": "seam",
+        "evidence": { "kind": "illustration" },
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "The arrow keeps going",
+          "style": "physical",
+          "projection": "equirectangular",
+          "center": [180, -17.58],
+          "zoom": 46,
+          "fit": "manual",
+          "regions": ["FJI", "ASM"],
+          "labels": "full",
+          "stops": [
+            { "place": "Suva", "region": "FJI", "label": "178° E" },
+            { "point": [180, -17.57924], "label": "180°" },
+            { "place": "Pago Pago", "region": "ASM", "label": "171° W" }
+          ],
+          "camera": [
+            {
+              "kind": "fit-route",
+              "at": { "line": 0, "word": "longitude" },
+              "dur": 1.2
+            }
+          ],
+          "journey": {
+            "kind": "illustrative",
+            "arrows": true,
+            "legs": [
+              { "at": 0.22, "dur": 0.72, "hold": 0.32 },
+              { "at": 1.26, "dur": 1.48 }
+            ]
+          },
+          "sources": [
+            {
+              "layer": "route",
+              "sourceId": "paper-plane",
+              "revision": "1",
+              "kind": "illustrative"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

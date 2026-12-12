@@ -105,7 +105,13 @@ if (mode === "start" && !process.env.E2E_REUSE_BUILD) {
 }
 const app = spawn(
   process.execPath,
-  ["scripts/supervise.mjs", mode, "-p", PORT],
+  [
+    "scripts/supervise.mjs",
+    mode,
+    "-p",
+    PORT,
+    ...(mode === "dev" && env.E2E_FIXTURE_WEBPACK ? ["--webpack"] : []),
+  ],
   { env, stdio: "inherit", detached: process.platform !== "win32" },
 );
 let stopping = false;

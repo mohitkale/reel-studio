@@ -30,6 +30,17 @@ export function sceneHeadline(scene: SceneSummary) {
       : [];
   for (const [index, el] of elements.entries()) {
     if (!record(el)) continue;
+    const nested =
+      el.recipe === "vector-map" || el.type === "geo-map"
+        ? "map"
+        : el.recipe === "dated-history" || el.type === "historical-panel"
+          ? "history"
+          : undefined;
+    if (nested) {
+      const content = el[nested];
+      if (record(content) && typeof content.title === "string")
+        return { index, field: "title", nested, text: content.title };
+    }
     const candidates =
       el.type === "title"
         ? ["text"]

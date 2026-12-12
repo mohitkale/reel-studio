@@ -904,5 +904,65 @@
         "episode": "gallery/scale-lab/scale-particles.episode.json"
       }
     ]
+  },
+  {
+    "id": "geo-stories",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "table",
+      "image"
+    ],
+    "sheet": "gallery/geo-stories/frames.jpg",
+    "stories": [
+      {
+        "title": "Eastbound to the West",
+        "source": "storyboards/geo-fold.json",
+        "episode": "geo-fold.json"
+      },
+      {
+        "title": "Night Mail to the Moon",
+        "source": "storyboards/geo-night-mail.json",
+        "episode": "geo-night-mail.json"
+      },
+      {
+        "title": "Room for 95",
+        "source": "storyboards/geo-crowd.json",
+        "episode": "geo-crowd.json"
+      }
+    ]
+  },
+  {
+    "id": "geo-change",
+    "aspects": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "optionalAssets": [
+      "table",
+      "image"
+    ],
+    "sheet": "gallery/geo-change/frames.jpg",
+    "stories": [
+      {
+        "title": "The day Fiji turned striped",
+        "source": "storyboards/geo-weather.json",
+        "episode": "geo-weather.json"
+      },
+      {
+        "title": "The wharf in red ink",
+        "source": "storyboards/geo-dispute.json",
+        "episode": "geo-dispute.json"
+      },
+      {
+        "title": "A bridge the width of a pen",
+        "source": "storyboards/geo-bridge.json",
+        "episode": "geo-bridge.json"
+      }
+    ]
   }
 ]

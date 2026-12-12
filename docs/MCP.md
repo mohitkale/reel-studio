@@ -216,12 +216,96 @@ nothing is removed). Still to come in this set: re-rendering only the scenes a r
 
 Resources `reel://storyboard/schema`, `reel://storyboard/guide` (the writer guide),
 `reel://storyboard/examples` (an explainer, a list and a myth check) and `reel://options`
-(themes, scene types, voices, music) give the agent what the built-in writer gets. Prompts
+(themes, scene types, voices, music and Geo Stories gallery IDs) give the agent what the built-in writer gets. Prompts
 `make-short`, `make-explainer`, `make-podcast`, `repurpose` and `series` appear as slash
 commands in clients that support MCP prompts (in Claude Code: `/mcp__reel-studio__make-short`).
 Each asks the agent to research time-sensitive topics itself and put the sources in
-`storyboard.sources`. The server `instructions` give the four-sentence workflow. The older
+`storyboard.sources`. The server `instructions` give the workflow. The older
 `reel://authoring/*` resources stay.
+
+## Geo Stories over stdio
+
+For an automated check, run this command from a prepared checkout with
+ports 3191 and 3192 free. It starts a disposable Studio, uses temporary
+credentials and leaves your library alone.
+
+```bash
+node scripts/series-fixture-studio.mjs verify-geo-plans.mjs
+```
+
+Look for “Geo plans matched across Studio, MCP and CLI.” The check compares
+a route, weather, history and a story without maps. It removes a source,
+resolves an ambiguous place, saves a corrected draft and reopens it.
+To try the tools yourself, [connect a client](#setup) and use the following steps.
+
+Read `reel://storyboard/schema` for Storyboard v1 and `reel://options` for
+`geoStories` in gallery order. The `series-recipes` prompt accepts either
+Geo pack as its `pack` argument. Call `list_series_formats` with
+`{"format":"geo-change","gallery":0}` to load the weather example. The model
+edits only the returned `storyboard`. Studio compiles the expanded episode.
+
+| `format`      | `gallery: 0`  | `gallery: 1`     | `gallery: 2` |
+| ------------- | ------------- | ---------------- | ------------ |
+| `geo-stories` | `geo-fold`    | `geo-night-mail` | `geo-crowd`  |
+| `geo-change`  | `geo-weather` | `geo-dispute`    | `geo-bridge` |
+
+For a first check, call `create_series_episode` with this complete argument object.
+
+```json
+{
+  "dryRun": true,
+  "brief": true,
+  "storyboard": {
+    "version": 1,
+    "title": "The tiny crossing",
+    "format": "9:16",
+    "pack": { "id": "geo-stories", "version": 1 },
+    "scenes": [
+      {
+        "type": "statement",
+        "headline": "Across the seam",
+        "narration": "Imagine a paper plane crossing the seam from Suva to Pago Pago.",
+        "staging": {
+          "key": "seam",
+          "evidence": { "kind": "illustration" },
+          "map": {
+            "dataset": "natural-earth-5.1.2",
+            "title": "Across the seam",
+            "projection": "equirectangular",
+            "center": [178, -16],
+            "zoom": 8,
+            "fit": "route",
+            "regions": ["FJI", "ASM"],
+            "stops": [
+              { "place": "Suva", "region": "FJI" },
+              { "place": "Pago Pago", "region": "ASM" }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+Expect one scene with `geography[0].stops` in longitude, latitude order.
+Suva starts at `[178.441707, -18.133016]`. The scene's `start` is in seconds
+from the episode start. Camera and journey cues use draft seconds within
+that scene. The weather example includes observation dates and playback cues.
+The brief response omits the expanded episode. Ordinary stories without maps
+or historical geography omit `geography`.
+
+To try a correction, replace the first stop with `{"place":"Vancouver"}`.
+Choose an offered ID, for example `{"place":"1159151555"}`, then rerun.
+For missing evidence, reconnect the layer's source ID and revision to the
+corresponding entry in `pack.evidence.sources`. Keep fictional data labelled
+and leave unavailable observations missing.
+
+This dry run uses the local atlas. It saves no episode, downloads no assets
+and starts no render or paid request. Send `dryRun` only with a storyboard.
+To save after review, use `dryRun: false` and a fresh `requestKey`. Reuse it
+only for the same save. See [Series production](#local-series-production-transcript)
+for preview, review and export.
 
 ## Tools
 

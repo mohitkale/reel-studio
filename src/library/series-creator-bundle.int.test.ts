@@ -1,16 +1,24 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   mkdtemp,
   rm,
   mkdir,
   readdir,
   readFile,
+  rename,
   writeFile,
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import fixture from "../../examples/series/voices/local-english.json";
+import ink from "../../examples/series/geo/ink-channel.json";
+import geo from "../../examples/series/storyboards/geo-story.json";
+import weather from "../../examples/series/storyboards/geo-weather.json";
+import portrait from "../../examples/series/storyboards/portrait-star-index.json";
+import { compileSeries } from "@/series/compile";
+import { episodeRevision } from "./series-episodes";
 import { episodeSchema } from "@/series/schema";
 import { draftTimeline } from "@/series/draft";
 import { parseCaptions } from "@/lib/captions";
@@ -36,7 +44,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
-it("freezes captions to the spoken time, verifies imports, and reuses the committed folder", async () => {
+function fixtureVideo(seconds: number) {
   const video = path.join(root, "source.mp4");
   execFileSync("ffmpeg", [
     "-loglevel",
@@ -46,14 +54,20 @@ it("freezes captions to the spoken time, verifies imports, and reuses the commit
     "-i",
     "color=c=orange:s=64x96:r=10",
     "-t",
-    String(timeline.total),
+    String(seconds),
     "-c:v",
     "libx264",
     video,
   ]);
+  return video;
+}
+it("freezes captions to the spoken time, verifies imports, and reuses the committed folder", async () => {
+  const video = fixtureVideo(timeline.total);
   const result = await writeCreatorBundle(root, "approved", video, snapshot);
   const dir = path.join(root, "approved");
   expect((await verifyCreatorBundle(dir)).episode).toEqual(ep);
+  expect(result).not.toHaveProperty("snapshotHash");
+  expect(result.files).not.toContain("bibliography.json");
   expect(await writeCreatorBundle(root, "approved", video, snapshot)).toEqual(
     result,
   );
@@ -78,6 +92,293 @@ it("freezes captions to the spoken time, verifies imports, and reuses the commit
   ).rejects.toThrow(/checksum/i);
   expect(await readFile(path.join(dir, "title.txt"), "utf8")).toBe(
     "creator edit",
+  );
+});
+it("carries dated citations and portable map references without exporting private source text", async () => {
+  const localText = "Synthetic private field note for a review exercise.";
+  const file = "media/client-sketch.png";
+  const sha256 = "c".repeat(64);
+  const map = geo.scenes[0]!.staging.map;
+  const source = {
+    ...ink.pack.evidence.sources[0]!,
+    publishedAt: "2026-01-04",
+    sha256,
+    excerpts: [
+      { id: "route", text: localText },
+      ...ink.pack.evidence.sources[0]!.excerpts,
+    ],
+  };
+  const board = {
+    ...ink,
+    pack: {
+      ...ink.pack,
+      evidence: {
+        ...ink.pack.evidence,
+        sources: [source],
+        reviewedClaims: ["link"],
+        claims: [
+          {
+            id: "link",
+            text: localText,
+            references: [{ sourceId: "Ink", excerptId: "route" }],
+          },
+        ],
+      },
+    },
+    scenes: [
+      ink.scenes[0],
+      {
+        ...geo.scenes[0],
+        staging: {
+          key: "trip",
+          evidence: { kind: "evidence", claims: ["link"] },
+          map: {
+            ...map,
+            raster: {
+              file,
+              sha256,
+              kind: "synthetic",
+              projection: map.projection,
+              extent: [-180, -90, 180, 90],
+              credit: "Workshop",
+              rights: "Synthetic image",
+            },
+            sources: [
+              {
+                layer: "route",
+                sourceId: "Ink",
+                kind: "measured",
+                revision: source.revision,
+                sha256,
+              },
+            ],
+          },
+        },
+      },
+    ],
+  };
+  const { episode } = compileSeries(board);
+  const raw = {
+    ...snapshot,
+    episode,
+    input: board,
+    timeline: draftTimeline(episode),
+    credits: [
+      {
+        scene: "trip",
+        slot: "geo-raster",
+        source: file,
+        sha256,
+        credit: "Workshop",
+        license: "Synthetic image",
+        fallback: false,
+      },
+    ],
+  };
+  const before = structuredClone(raw);
+  const video = fixtureVideo(raw.timeline.total);
+  const result = await writeCreatorBundle(root, "map", video, raw);
+  const folder = path.join(root, "map");
+  const checked = await verifyCreatorBundle(folder);
+  expect(checked.manifest.originalEpisodeHash).toBe(episodeRevision(episode));
+  expect(checked.manifest.snapshotHash).toBe(episodeRevision(raw));
+  expect(result.manifestHash).toBe(episodeRevision(checked.manifest));
+  expect(checked.manifest.episodeHash).not.toBe(
+    checked.manifest.originalEpisodeHash,
+  );
+  expect(checked.episode.evidence).toMatchObject({
+    strict: false,
+    reviewedClaims: [],
+  });
+  expect(checked.episode.evidence!.sources[0]!.excerpts[0]!.text).toMatch(
+    /^Original excerpt withheld · SHA-256 [a-f0-9]{64}$/,
+  );
+  expect(checked.manifest.replacements.join(" ")).toContain(
+    "Restore the original source text",
+  );
+  for (const f of checked.files.filter((f) => !/\.(jpg|mp4)$/.test(f))) {
+    const text = await readFile(path.join(folder, f), "utf8");
+    expect(text).not.toContain("client-sketch");
+    for (const item of source.excerpts) expect(text).not.toContain(item.text);
+  }
+  const input = JSON.parse(
+    await readFile(path.join(folder, "input.json"), "utf8"),
+  );
+  expect(compileSeries(input).episode).toEqual(checked.episode);
+  const credits = JSON.parse(
+    await readFile(path.join(folder, "credits.json"), "utf8"),
+  );
+  expect(credits.media[0].source).toBe("local-raster");
+  await expect(
+    writeCreatorBundle(root, "private-credit", video, {
+      ...raw,
+      credits: [
+        { ...raw.credits[0], credit: "Workshop (media/client-sketch.png)" },
+      ],
+    }),
+  ).rejects.toThrow(/personal file path/);
+  expect(
+    JSON.parse(await readFile(path.join(folder, "bibliography.json"), "utf8")),
+  ).toEqual(credits.sources);
+  expect(credits.sources.issues).toEqual([]);
+  const review = JSON.parse(
+    await readFile(path.join(folder, "review.json"), "utf8"),
+  );
+  expect(review.findings).not.toContainEqual(
+    expect.objectContaining({ rule: "source-gap" }),
+  );
+  expect(credits.sources.historyCredits[0]).toMatchObject({
+    year: 1810,
+    sourceId: "Ink",
+    excerptId: "Seal",
+    author: source.author,
+    revision: source.revision,
+    attribution: source.attribution,
+    rights: source.rights,
+    date: source.publishedAt,
+    sha256,
+  });
+  expect(credits.sources.historyCredits[0]).not.toHaveProperty("excerpt");
+  expect(credits.sources.bibliography[0]).not.toHaveProperty("excerpt");
+  expect(credits.sources.mapCredits).toContainEqual(
+    expect.objectContaining({
+      layer: "route",
+      scene: "trip",
+      sourceId: "Ink",
+      sha256,
+      rights: source.rights,
+    }),
+  );
+  expect(raw).toEqual(before);
+  expect(await writeCreatorBundle(root, "map", video, raw)).toEqual(result);
+  await writeFile(
+    path.join(folder, "manifest.json"),
+    JSON.stringify({
+      ...checked.manifest,
+      originalEpisodeHash: "f".repeat(64),
+    }),
+  );
+  await expect(writeCreatorBundle(root, "map", video, raw)).rejects.toThrow(
+    /another episode/,
+  );
+});
+it("pins a platform cut and rejects rehashed substitutions without overwriting the saved files", async () => {
+  const { episode } = compileSeries(weather);
+  const raw = {
+    ...snapshot,
+    episode,
+    input: weather,
+    platform: "shorts",
+    timeline: draftTimeline(episode),
+    extraPin: "render-time detail",
+  };
+  const video = fixtureVideo(raw.timeline.total);
+  const dir = path.join(root, "weather");
+  const manifestFile = path.join(dir, "manifest.json");
+  const save = () => writeCreatorBundle(root, "weather", video, raw);
+  const result = await save();
+  expect(result.snapshotHash).toBe(episodeRevision(raw));
+  const { manifest } = await verifyCreatorBundle(dir);
+  const source = weather.pack.evidence.sources[0]!;
+  const text = await readFile(path.join(dir, "bibliography.json"), "utf8");
+  expect(text).not.toMatch(/"rows"|"value"|"excerpts"|"file"/);
+  expect(JSON.parse(text)).toMatchObject({
+    datasets: [
+      {
+        scene: "geo-weather",
+        sourceId: source.id,
+        revision: source.revision,
+        sha256: source.sha256,
+        unit: weather.scenes[0]!.staging.map.data.unit,
+        dates: ["2026-01-01", "2026-01-02", "2026-01-03"],
+      },
+    ],
+    mapCredits: expect.arrayContaining([
+      expect.objectContaining({
+        layer: "basemap",
+        revision: "5.1.2",
+        sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+        placesSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+      }),
+      expect.objectContaining({
+        layer: "data",
+        sourceId: source.id,
+        attribution: source.attribution,
+        rights: source.rights,
+        sha256: source.sha256,
+      }),
+    ]),
+  });
+  await expect(
+    writeCreatorBundle(root, "weather", video, { ...raw, extraPin: "new" }),
+  ).rejects.toThrow(/another render snapshot/);
+  await expect(
+    writeCreatorBundle(root, "weather", video, { ...raw, platform: "youtube" }),
+  ).rejects.toThrow(/rendered aspect/);
+  await expect(
+    writeCreatorBundle(root, "weather", video, raw, undefined, {
+      quality: "check",
+      platform: "reels",
+      aspect: "9:16",
+    }),
+  ).rejects.toThrow(/saved render/);
+  for (const key of [
+    "credits.json",
+    "bibliography.json",
+    "captions.srt",
+    "captions.vtt",
+    "settings.json",
+    "shorts.mp4",
+  ]) {
+    const file = path.join(dir, key);
+    const original = await readFile(file);
+    const substitute = Buffer.from("forged");
+    await writeFile(file, substitute);
+    await writeFile(
+      manifestFile,
+      JSON.stringify({
+        ...manifest,
+        files: {
+          ...manifest.files,
+          [key]: createHash("sha256").update(substitute).digest("hex"),
+        },
+      }),
+    );
+    await expect(save()).rejects.toThrow(/render snapshot|original cut/);
+    expect(await readFile(file)).toEqual(substitute);
+    await writeFile(file, original);
+  }
+  const thumb = "shorts.cover.jpg";
+  await rename(path.join(dir, thumb), path.join(root, thumb));
+  const files = { ...manifest.files };
+  delete files[thumb];
+  await writeFile(manifestFile, JSON.stringify({ ...manifest, files }));
+  await expect(save()).rejects.toThrow(/missing or unexpected/);
+  await rename(path.join(root, thumb), path.join(dir, thumb));
+  await writeFile(manifestFile, JSON.stringify(manifest));
+  expect(await save()).toEqual(result);
+});
+it("keeps a family-only source private without requiring Geo approval", async () => {
+  const { episode } = compileSeries(portrait);
+  const raw = {
+    ...snapshot,
+    episode,
+    input: portrait,
+    timeline: draftTimeline(episode),
+  };
+  const result = await writeCreatorBundle(
+    root,
+    "portrait",
+    fixtureVideo(raw.timeline.total),
+    raw,
+  );
+  expect(result).not.toHaveProperty("snapshotHash");
+  expect(result.files).not.toContain("bibliography.json");
+  const { episode: copy } = await verifyCreatorBundle(
+    path.join(root, "portrait"),
+  );
+  expect(copy.evidence?.sources[0]?.excerpts[0]?.text).toContain(
+    "Original excerpt withheld",
   );
 });
 it("retains unrelated folders, rolls back partial and canceled writes, and rejects private input", async () => {

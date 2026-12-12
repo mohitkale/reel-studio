@@ -250,8 +250,16 @@ function inspect(safe) {
           },
         );
     }
-    // clipped: an ancestor that hides overflow cuts the text (the scene's own frame excepted)
-    for (let n = t.parentElement; n && n !== stage; n = n.parentElement) {
+    // A wrapped atlas key or credit can clip itself, or fit its own row
+    // while the entire footer extends past the map. Check both boundaries.
+    const mapFooter = t.closest(
+      'section > svg[aria-label="Offline atlas"] ~ footer',
+    );
+    for (
+      let n = mapFooter ? t : t.parentElement;
+      n && n !== stage;
+      n = n.parentElement
+    ) {
       const cs = getComputedStyle(n);
       if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
       const r = n.getBoundingClientRect();
@@ -291,7 +299,7 @@ function inspect(safe) {
           },
         );
       }
-      break;
+      if (!mapFooter || cut > 2 || n === mapFooter.parentElement) break;
     }
     // a diagram's dashed frame should hold what is near it, not run through it
     if (!overlay(t) && !/-dfl\b/.test(t.className))

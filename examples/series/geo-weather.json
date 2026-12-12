@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The day Fiji turned striped",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [],
+    "sources": [
+      {
+        "id": "workshop",
+        "revision": "demo-1",
+        "attribution": "Fictional weather log",
+        "rights": "Original synthetic observations by Reel Studio. Reuse, adaptation and redistribution permitted.",
+        "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de",
+        "title": "Fictional temperature anomalies for Fiji and Samoa, January 1–3",
+        "author": "Reel Studio",
+        "publishedAt": "2026-01-03",
+        "excerpts": []
+      }
+    ],
+    "claims": [],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "geo-weather",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "measure": "anomaly",
+              "playback": {
+                "from": "2026-01-01",
+                "to": "2026-01-03",
+                "at": {
+                  "line": 0
+                },
+                "secondsPerDate": 6.2
+              },
+              "data": {
+                "sourceId": "workshop",
+                "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de",
+                "unit": "°C",
+                "rows": [
+                  {
+                    "date": "2026-01-01",
+                    "region": "FJI",
+                    "value": 0
+                  },
+                  {
+                    "date": "2026-01-01",
+                    "region": "WSM",
+                    "value": -1
+                  },
+                  {
+                    "date": "2026-01-02",
+                    "region": "FJI",
+                    "value": null
+                  },
+                  {
+                    "date": "2026-01-02",
+                    "region": "WSM",
+                    "value": 2.5
+                  },
+                  {
+                    "date": "2026-01-03",
+                    "region": "FJI",
+                    "value": -2.5
+                  },
+                  {
+                    "date": "2026-01-03",
+                    "region": "WSM",
+                    "value": 1
+                  }
+                ]
+              },
+              "camera": [
+                {
+                  "kind": "pan",
+                  "at": {
+                    "line": 0,
+                    "word": "goes"
+                  },
+                  "dur": 0.9,
+                  "center": [
+                    178.7,
+                    -17.4
+                  ]
+                },
+                {
+                  "kind": "zoom",
+                  "at": {
+                    "line": 0,
+                    "word": "Check"
+                  },
+                  "dur": 1.2,
+                  "zoom": 46
+                }
+              ],
+              "style": "dark",
+              "title": "Fiji and Samoa · Fictional weather",
+              "projection": "equirectangular",
+              "fit": "manual",
+              "center": [
+                -177,
+                -16
+              ],
+              "zoom": 25,
+              "regions": [
+                "FJI",
+                "WSM"
+              ],
+              "stops": [],
+              "sources": [
+                {
+                  "layer": "data",
+                  "sourceId": "workshop",
+                  "revision": "demo-1",
+                  "kind": "illustrative",
+                  "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Why did Fiji turn striped overnight? In this fictional weather log, zero means an average day. Watch Samoa warm up in red. Then Fiji goes striped. Check the key. Those stripes mark a missing reading. Day three brings blue, 2.5 degrees below average."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

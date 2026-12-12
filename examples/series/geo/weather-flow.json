@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "title": "A gap and a crossing",
+  "format": "9:16",
+  "seed": 425,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "author": "Reel Studio",
+          "revision": "demo-1",
+          "rights": "Original synthetic workshop fixture for reuse and remix.",
+          "excerpts": [],
+          "id": "workshop",
+          "title": "Fictional temperature anomalies for Fiji and Samoa",
+          "attribution": "Synthetic weather log",
+          "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de"
+        },
+        {
+          "author": "Reel Studio",
+          "revision": "demo-1",
+          "rights": "Original synthetic workshop fixture for reuse and remix.",
+          "excerpts": [
+            {
+              "id": "crates",
+              "text": "Twelve crates from Suva to Apia. Four crates on the return voyage. Both shipments are fictional."
+            }
+          ],
+          "id": "paper-harbor",
+          "title": "Paper Harbor, an invented exchange of cargo",
+          "attribution": "Paper Harbor exercise"
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The missing day",
+      "narration": "Fiji starts at zero. Stripes mark a missing reading. On day three our fictional weather log shows two and a half degrees below average.",
+      "staging": {
+        "key": "weather",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "projection": "equirectangular",
+          "style": "dark",
+          "center": [-177, -16],
+          "zoom": 18,
+          "regions": ["FJI", "WSM"],
+          "title": "Fiji and Samoa · Fictional weather",
+          "fit": "auto",
+          "stops": [],
+          "measure": "anomaly",
+          "data": {
+            "sourceId": "workshop",
+            "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de",
+            "unit": "°C",
+            "rows": [
+              {
+                "date": "2026-01-01",
+                "region": "FJI",
+                "value": 0
+              },
+              {
+                "date": "2026-01-01",
+                "region": "WSM",
+                "value": -1
+              },
+              {
+                "date": "2026-01-02",
+                "region": "FJI",
+                "value": null
+              },
+              {
+                "date": "2026-01-02",
+                "region": "WSM",
+                "value": 2.5
+              },
+              {
+                "date": "2026-01-03",
+                "region": "FJI",
+                "value": -2.5
+              },
+              {
+                "date": "2026-01-03",
+                "region": "WSM",
+                "value": 1
+              }
+            ]
+          },
+          "playback": {
+            "from": "2026-01-01",
+            "to": "2026-01-03",
+            "at": {
+              "line": 0
+            },
+            "secondsPerDate": 1.5
+          },
+          "sources": [
+            {
+              "layer": "data",
+              "sourceId": "workshop",
+              "revision": "demo-1",
+              "kind": "illustrative",
+              "sha256": "1808131d9bcd69089e6734f149eb9506a2aa1b9623d3b2dd207bca4e68d8b7de"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two ways across the date line",
+      "narration": "Now sail the same waters. In our imaginary trade, twelve crates travel from Suva to Apia. Four come back. Which arrow is thicker?",
+      "staging": {
+        "key": "trade",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "projection": "equirectangular",
+          "style": "dark",
+          "center": [-177, -16],
+          "zoom": 18,
+          "regions": ["FJI", "WSM"],
+          "title": "Paper Harbor · Fictional trade",
+          "fit": "route",
+          "stops": [
+            {
+              "place": "Suva"
+            },
+            {
+              "place": "Apia"
+            }
+          ],
+          "flow": {
+            "kind": "trade",
+            "unit": "crates",
+            "at": {
+              "line": 0
+            },
+            "dur": 2.5,
+            "links": [
+              {
+                "from": 0,
+                "to": 1,
+                "amount": 12
+              },
+              {
+                "from": 1,
+                "to": 0,
+                "amount": 4
+              }
+            ]
+          },
+          "sources": [
+            {
+              "layer": "route",
+              "sourceId": "paper-harbor",
+              "revision": "demo-1",
+              "kind": "illustrative"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

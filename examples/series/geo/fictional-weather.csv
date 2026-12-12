@@ -1,0 +1,7 @@
+date,sourceId,unit,region,value
+2026-01-03,workshop,°C,FJI,-2.5
+2026-01-01,workshop,°C,FJI,0
+2026-01-02,workshop,°C,FJI,NA
+2026-01-03,workshop,°C,WSM,1
+2026-01-01,workshop,°C,WSM,-1
+2026-01-02,workshop,°C,WSM,2.5

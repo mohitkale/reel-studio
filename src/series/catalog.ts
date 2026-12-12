@@ -1,3 +1,4 @@
+import { geoPacks } from "./geo-packs";
 import { storyPacks } from "./story-packs";
 import { documentaryPacks } from "./documentary-packs";
 import { essayPack } from "./essay";
@@ -148,7 +149,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     ],
     prompt: "series-recipes",
     fields: [title, topic, minutes(2)],
-    uses: ["recipe"],
+    uses: ["recipe", "vector-map"],
   },
   {
     id: "teaser",
@@ -437,6 +438,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   essayPack,
   ...documentaryPacks,
   ...storyPacks,
+  ...geoPacks,
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

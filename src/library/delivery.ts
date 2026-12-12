@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import {
   mkdir,
+  readdir,
   mkdtemp,
   copyFile,
   rename,
@@ -31,6 +32,8 @@ import {
   exportSavedCreatorBundle,
   verifyCreatorBundle,
 } from "./series-creator-bundle";
+import { episodeRevision } from "./series-episodes";
+import { geoDeliveryNotices } from "./geo-delivery";
 import { productionFindings } from "@/series/production-review";
 
 type Materials = {
@@ -108,6 +111,7 @@ async function episodeMaterials(
   id: string,
   job: string,
   fingerprint: string,
+  cut: Awaited<ReturnType<typeof resolveCut>>,
 ): Promise<Materials> {
   const bundle = await exportSavedCreatorBundle(id, job);
   const folder = path.resolve(bundle.folder);
@@ -120,10 +124,20 @@ async function episodeMaterials(
       "The Series MP4 differs from the saved creator bundle. Select the original cut or render again.",
     );
   const episode = verified.episode;
+  if (
+    verified.manifest.snapshotHash !== cut.snapshotHash ||
+    (cut.snapshotHash &&
+      (!verified.manifest.originalEpisodeHash ||
+        bundle.snapshotHash !== cut.snapshotHash ||
+        bundle.manifestHash !== episodeRevision(verified.manifest)))
+  )
+    return fail(
+      "The map or source snapshot changed. Restore this render’s original bundle and review it again.",
+    );
   const files = new Map<string, Buffer>();
   for (const f of verified.files) {
     if (
-      !/^(?:title|description)\.txt$|^captions\.(?:srt|vtt)$|^credits\.json$|\.jpg$/.test(
+      !/^(?:title|description)\.txt$|^captions\.(?:srt|vtt)$|^(?:credits|bibliography)\.json$|\.jpg$/.test(
         f,
       )
     )
@@ -133,11 +147,12 @@ async function episodeMaterials(
       return fail("The saved episode package changed.");
     if (data.length) files.set(f.endsWith(".jpg") ? "thumbnail-" + f : f, data);
   }
+  const settings = await readFile(path.join(folder, "settings.json"));
+  if (sha(settings) !== verified.manifest.files["settings.json"])
+    return fail("Export settings changed. Restore this cut’s settings.");
   const { duration } = z
     .object({ duration: z.number().positive() })
-    .parse(
-      JSON.parse(await readFile(path.join(folder, "settings.json"), "utf8")),
-    );
+    .parse(JSON.parse(settings.toString("utf8")));
   const notes: Notice[] = productionFindings(episode)
     .filter((f) => f.severity === "warning")
     .map((f) => ({
@@ -153,6 +168,8 @@ async function episodeMaterials(
         f.threshold +
         "). Review this shot.",
     }));
+  if (cut.snapshotHash)
+    notes.push(...geoDeliveryNotices(episode, files, Boolean(cut.campaignId)));
   if (bundle.replacements.length)
     notes.push({
       where: "credits.json",
@@ -208,6 +225,14 @@ export async function saveDelivery(
       },
     );
   async function verify(dir: string) {
+    const entries = await readdir(dir);
+    if (
+      entries.some((file) => !Object.hasOwn(hashes, file)) ||
+      entries.length !== Object.keys(hashes).length
+    )
+      return fail(
+        "The delivery folder has missing or unexpected files. Restore the original contents before sharing.",
+      );
     for (const [name, expected] of Object.entries(hashes))
       if ((await hashFile(path.join(dir, name))) !== expected)
         return fail("File changed. Check " + name + " before delivery.");
@@ -252,11 +277,13 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
     review.status === "approved" &&
     review.fingerprint === cut.fingerprint &&
     review.campaignId === post.campaign &&
-    review.brandKitId === cut.brandKitId;
+    review.brandKitId === cut.brandKitId &&
+    review.snapshotHash === cut.snapshotHash &&
+    review.brandHash === cut.brandHash;
   const [kind, id, job] = post.cut.split(":");
   const data =
     kind === "episode"
-      ? await episodeMaterials(id, job, cut.fingerprint)
+      ? await episodeMaterials(id, job, cut.fingerprint, cut)
       : await videoMaterials(id);
   const { files, source, notes } = data;
   const campaign = readClientWork().campaigns.find(
@@ -307,6 +334,9 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
     platform: action.destination,
     campaign: post.campaign,
     brandKit: cut.brandKitId,
+    ...(cut.snapshotHash
+      ? { snapshotHash: cut.snapshotHash, brandHash: cut.brandHash }
+      : {}),
     approved,
     assets: hashes,
   };
@@ -325,6 +355,20 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
     return fail(
       "Check the cut again, resolve blockers and confirm media rights.",
     );
+  if (cut.snapshotHash) {
+    const finalReview = await getCutReview(post.cut);
+    if (
+      finalReview.snapshotHash !== cut.snapshotHash ||
+      finalReview.fingerprint !== cut.fingerprint ||
+      finalReview.brandHash !== cut.brandHash ||
+      finalReview.campaignId !== cut.campaignId ||
+      finalReview.brandKitId !== cut.brandKitId ||
+      finalReview.revision !== review.revision
+    )
+      return fail(
+        "The approved map, brand or campaign changed during preparation. Check delivery again.",
+      );
+  }
   files.set("manifest.json", Buffer.from(contents));
   const outbox = action.action === "handoff";
   if (outbox && post.posted)

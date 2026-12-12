@@ -28,8 +28,16 @@ import { episodeSchema, type SeriesEpisode } from "./schema";
 type Scene = VideoStoryboard["scenes"][number];
 type Issue = { path: string; message: string };
 export class SeriesCompileError extends Error {
-  constructor(readonly issues: Issue[]) {
-    super(issues.map((i) => i.path + " " + i.message).join("\n"));
+  readonly issues: Issue[];
+  constructor(issues: Issue[]) {
+    // The same feedback travels through Studio, CLI and text-only MCP clients.
+    // One missing citation can otherwise repeat for every feature and date.
+    const bounded = issues.slice(0, 20).map(({ path, message }) => ({
+      path: path.slice(0, 240),
+      message: message.replace(/[\r\n]+/g, " ").slice(0, 380),
+    }));
+    super(bounded.map((i) => i.path + " " + i.message).join("\n"));
+    this.issues = bounded;
   }
 }
 function fail(path: string, message: string): never {
@@ -169,7 +177,8 @@ export function compileSeries(input: unknown): CompiledSeries {
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
   const definition =
     registered?.compiler ??
-    (registered && board.scenes.every((s) => s.staging?.compose)
+    (registered &&
+    board.scenes.every((s) => s.staging?.compose || s.staging?.map)
       ? findSeriesFormat("recipe-explainer")!.compiler
       : undefined);
   if (!definition)
@@ -348,6 +357,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     let holdLine = 0;
     if (
       [
+        staging?.map,
         staging?.math,
         staging?.trace,
         staging?.practice,
@@ -358,6 +368,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.map && (staging.compose || dialogue || staging.activity))
+      fail(
+        at + "/staging/map",
+        "Use a factual scene without a manual composition or activity.",
+      );
     const science = staging?.science;
     if (science) {
       if (
@@ -590,8 +605,26 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (performance && activity)
       performance.hold =
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
-    const elements = () =>
-      lesson
+    const elements = () => {
+      if (staging?.map)
+        return [
+          {
+            type: "recipe",
+            recipe: "vector-map",
+            map: {
+              ...(profile?.geo
+                ? {
+                    style: profile.geo.style,
+                    labels: profile.geo.labels,
+                    reducedMotion: profile.geo.reducedMotion,
+                  }
+                : {}),
+              ...staging.map,
+              ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+            },
+          },
+        ];
+      return lesson
         ? [
             ...(host
               ? [
@@ -682,6 +715,7 @@ export function compileSeries(input: unknown): CompiledSeries {
                   layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
                 },
               ];
+    };
     if (staging?.experiment && (staging.compose || lesson || performance))
       fail(
         at + "/staging/experiment",
@@ -886,7 +920,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     brand: profile
       ? {
           name: profile.name,
-          ...(profile.handle ? { handle: profile.handle } : {}),
+          ...((pin?.signature ?? profile.handle)
+            ? { handle: pin?.signature ?? profile.handle }
+            : {}),
           colors: { accent: pack.profile!.accent },
         }
       : undefined,

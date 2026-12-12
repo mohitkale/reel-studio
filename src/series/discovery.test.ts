@@ -30,3 +30,21 @@ it("respects explicit choices, reports conflicts, and discovers a newly register
     /Available: .*new-pack/,
   );
 });
+
+it("keeps place-led starts distinct from charts, fieldbooks and channel timelines", () => {
+  for (const [topic, name] of [
+    ["Map the trade route across the date line", "geo-stories"],
+    ["History archive", "history-archive"],
+    ["Geography fieldbook", "geography-fieldbook"],
+    ["Population chart", "data-race"],
+  ] as const)
+    expect(discoverFormats(SERIES_FORMATS, { topic })[0]!.format.id).toBe(name);
+  expect(
+    discoverFormats(SERIES_FORMATS, { topic: "Geo Stories" })[0]!.reasons[0],
+  ).toMatch(/Geo Stories/);
+  expect(
+    discoverFormats(SERIES_FORMATS, {
+      topic: "Travel guides",
+    })[0]!.reasons.join(" "),
+  ).not.toMatch(/Geo Stories/);
+});

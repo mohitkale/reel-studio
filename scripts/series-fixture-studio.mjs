@@ -1,4 +1,5 @@
 // Start a disposable Studio/worker and scoped SDK clients for the offline proofs.
+import { stageFixtureApp } from "./series-fixture-root.mjs";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -11,12 +12,17 @@ const proofs = new Set([
   "verify-series-bundle.mjs",
   "verify-series-benchmark.mjs",
   "verify-series-gallery.mjs",
+  "verify-geo-plans.mjs",
 ]);
 const [script, ...args] = process.argv.slice(2);
 if (!proofs.has(script))
   throw Error("Choose a supported Series verification script.");
 const root = mkdtempSync(path.join(os.tmpdir(), "reel-sdk-")),
   port = process.env.E2E_PORT ?? "3191";
+const sandbox = script === "verify-geo-plans.mjs";
+const cwd = sandbox
+  ? stageFixtureApp(path.join(root, "studio"), !!process.env.E2E_REUSE_BUILD)
+  : process.cwd();
 const origin = "http://127.0.0.1:" + port;
 const policies = [],
   tokens = {};
@@ -52,12 +58,14 @@ for (const [name, scopes] of Object.entries({
 const log = openSync(path.join(root, "server.log"), "w");
 const env = {
   ...process.env,
+  ...(sandbox ? { E2E_FIXTURE_WEBPACK: "1" } : {}),
   E2E_PORT: port,
   E2E_WRITER_PORT: String(Number(port) + 1),
   HF_HUB_OFFLINE: "1",
   TRANSFORMERS_OFFLINE: "1",
 };
 const server = spawn(process.execPath, ["e2e/start-server.mjs"], {
+  cwd,
   env: { ...env, MCP_NAMED_TOKENS: JSON.stringify(policies) },
   stdio: ["ignore", log, log],
 });
@@ -84,7 +92,11 @@ try {
   const child = spawn(
     process.execPath,
     ["--import", "tsx", "scripts/" + script, ...args],
-    { env: { ...env, ...tokens, REEL_STUDIO_URL: origin }, stdio: "inherit" },
+    {
+      cwd,
+      env: { ...env, ...tokens, REEL_STUDIO_URL: origin },
+      stdio: "inherit",
+    },
   );
   const [code] = await once(child, "exit");
   if (code !== 0) throw Error("Fixture failed. Inspect " + root);

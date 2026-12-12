@@ -142,6 +142,17 @@ export function showSummary(raw: unknown): ShowSummary | undefined {
     ("cut" in raw && raw.cut !== undefined)
   )
     return;
+  const geo = channelRecordSchema.safeParse(raw.channel);
+  if (geo.success && geo.data.profile.geo && canContinue(geo.data)) {
+    const { profile, continuation } = geo.data;
+    return {
+      id: profile.id,
+      name: profile.name,
+      number: continuation.number,
+      kind: "Geo Stories",
+      brand: profile.handle || profile.accent,
+    };
+  }
   const starter = starterContinuation(raw);
   const channel = starter?.previous ?? continuationFor(raw)?.channel;
   if (!channel || !canContinue(channel)) return;

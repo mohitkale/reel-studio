@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AdaptiveRecipeCatalog } from "@/components/editor/adaptive-recipe-catalog";
+import { GeoGallery } from "@/components/series/geo-gallery";
 import { SHOWPIECES } from "@/video/semantic-graphic";
 import { ShowpiecePreviewCard } from "@/components/editor/showpiece-preview-card";
 
@@ -197,6 +198,7 @@ export default function TemplatesPage() {
         title="Templates & motion"
         description="Explore story-driven motion with dimensional scenes, progressive reveals and sound accents. AI chooses from your content; manual treatments and layouts remain available."
       />
+      <GeoGallery />
       <div
         className="flex flex-wrap gap-2"
         role="group"

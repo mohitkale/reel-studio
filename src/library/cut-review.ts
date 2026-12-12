@@ -14,6 +14,7 @@ import {
 } from "@/lib/cut-review";
 import { ProviderError } from "@/providers/voice/types";
 import { localRecord, readClientWork } from "./client-work";
+import { geoCutIdentity } from "./geo-cut";
 import { getProductionJob } from "./repositories/production-jobs";
 import { seriesRenderFilePath } from "./series-episodes";
 import { getAssetStore } from "./storage";
@@ -113,6 +114,9 @@ export async function resolveCut(cut: string) {
     fingerprint,
     campaignId: campaign?.id ?? null,
     brandKitId: campaign?.brandKitId ?? null,
+    ...(kind === "episode"
+      ? await geoCutIdentity(id, jobId, relative, campaign?.brandKitId)
+      : {}),
   };
 }
 
@@ -163,12 +167,12 @@ export async function recordReview(raw: unknown) {
   const { entry } = request;
   if (!sameCut(request, current))
     throw new ProviderError(
-      "The MP4, campaign or brand changed. Reopen this cut before reviewing.",
+      "The MP4, source, campaign or brand changed. Reopen this cut before reviewing.",
       409,
     );
   if (entry.action === "import" && !sameCut(entry.file, current))
     throw new ProviderError(
-      "These notes belong to a different cut, campaign or brand.",
+      "These notes belong to a different cut, source, campaign or brand.",
       409,
     );
   const items = entry.action === "import" ? entry.file.notes : [entry];

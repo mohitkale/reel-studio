@@ -21,6 +21,7 @@ import { slotSchema } from "@/series/media-slot";
 
 import { speechWordsSchema } from "@/lib/speech-words";
 import { shotPlanSchema } from "./direction";
+import type { geoAnchor } from "./atlas";
 import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
@@ -164,6 +165,47 @@ export const sceneSchema = z
     sfx: z.array(sfxCueSchema).max(60).default([]),
   })
   .superRefine((scene, ctx) => {
+    scene.compose?.elements.forEach((el, index) => {
+      if (
+        el.type !== "geo-map" &&
+        !(el.type === "recipe" && el.recipe === "vector-map")
+      )
+        return;
+      function checkAnchor(
+        at: z.infer<typeof geoAnchor>,
+        ...path: (string | number)[]
+      ) {
+        if (typeof at === "number" || at.line === undefined) return;
+        const line = scene.lines[at.line];
+        if (!line || (at.word && !line.text.includes(at.word)))
+          ctx.addIssue({
+            code: "custom",
+            path: [
+              "compose",
+              "elements",
+              index,
+              "map",
+              ...path,
+              line ? "word" : "line",
+            ],
+            message:
+              "Choose an existing line and a matching phrase from its narration.",
+          });
+      }
+      el.map.camera?.forEach(({ at }, i) => checkAnchor(at, "camera", i, "at"));
+      for (const field of ["legs", "borders"] as const)
+        el.map.journey?.[field]?.forEach(({ at }, i) =>
+          checkAnchor(at, "journey", field, i, "at"),
+        );
+      for (const k of ["flow", "playback"] as const) {
+        const cue = el.map[k];
+        if (cue) checkAnchor(cue.at, k, "at");
+      }
+      const flight = el.map.flight;
+      if (flight) checkAnchor(flight.at, "flight", "at");
+      if (flight?.returnAt !== undefined)
+        checkAnchor(flight.returnAt, "flight", "returnAt");
+    });
     if (scene.format === "custom" && !scene.src)
       ctx.addIssue({ code: "custom", message: "A custom scene needs src" });
     if (scene.format === "compose" && !scene.compose)

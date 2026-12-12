@@ -98,6 +98,43 @@ then select **Make my version**. With a writer configured, you can also enter a
 new topic and choose **Rewrite for this topic**. The words and scene details
 appear for review with the same types and order before you make the video.
 
+## Make a Geo Story
+
+After setup you can do this with just the local Studio running. Leave the
+internet disconnected if you like. The first preview has captions and no
+audio. It needs neither a writer nor a voice model.
+
+1. Open **Create → Geo Stories**. In **Search places**, type `Vancouver`.
+   Compare the two regions, then use the arrow keys and Enter to choose
+   **CAN**. The map waits for you to choose.
+2. Select **Enter coordinates**. Name a fictional stop **Lantern Quay**.
+   Enter latitude `49.35` and longitude `-123.65`. Choose **Add place**.
+   Give the episode a title and try “Our imaginary ferry leaves Vancouver
+   for Lantern Quay” in **Narration**.
+3. Select **Play map**. Check both numbered stops and the caption. Try
+   a narrow screen at 375 px, then **Save and preview**. Find the title in
+   **Video library**. In **Scenes**, move a stop, choose **Undo edit** and
+   check the original order. [Edit a map and its layers](SERIES.md#direct-a-saved-map).
+4. Open **Series → Geo Stories** and watch **Eastbound to the West**.
+   Scrub to the second scene. The marker crosses 180° without turning
+   around. Try Home and End on the playhead. Compare the result with
+   [eight frames from the draft MP4](assets/geo-decoded.jpg).
+5. Choose **Remix story**. Keep the highlighted timing words when changing
+   narration. **Save remix** makes a copy. For a new route choose
+   **Change subject**, replace the places and script, name the channel and
+   save. Choose **Next episode** to check that the look carries over and
+   the stops start empty. [Draft a three-part series](SERIES.md#remix-a-story).
+6. Try **The day Fiji turned striped** for dated observations or **A bridge
+   the width of a pen** for historical change. Check the units, dates,
+   illustration labels and source credits before reusing a scene.
+   [Review the sources](SERIES.md#review-and-repair-geographical-sources)
+   and [check offline readiness](#check-offline-series-production) before rendering.
+
+To test the same examples from an assistant, follow the
+[Geo Stories MCP walkthrough](MCP.md#geo-stories-over-stdio). For a client,
+keep the approved cut and its original files together, then
+[check the delivery](#plan-and-deliver-a-post) before sharing anything.
+
 ## Simple and Pro
 
 A clean install opens in **Simple**: five destinations (Create, Library,
@@ -252,14 +289,16 @@ Generated and cloned voices can be restricted by provider terms; see
 ## Upgrading and rolling back
 
 1. Stop the app and background worker.
-2. Back up the SQLite database and `media/` folder together, including any WAL/SHM
-   files and `.env.local`.
+2. Back up the SQLite database, `media/`, `.env.local` and the whole Studio
+   home (`REEL_STUDIO_HOME`, normally `.data`) together. Include WAL/SHM
+   files and the campaign index `client-work.sqlite` if present. Protect
+   the backup as it can contain credentials.
 3. Update the code, run `npm ci`, then `npm run setup` (applies migrations through
    the backup-aware runner).
 4. Run `npm run doctor`, restart, and open an existing project and export.
 
-To roll back, stop the app and worker, restore the paired database and media
-backup, check out the prior release and use its locked install. Never open an
+To roll back, stop the app and worker, restore the matching database, media,
+Studio home and configuration, check out the prior release and use its locked install. Never open an
 upgraded database with an older app. Keep the backup until the upgrade is accepted.
 Use `npm run db:migrate` for migrations; never `db:push` on an existing database.
 Older release notes are in [archive/releases](archive/releases/).
@@ -359,6 +398,10 @@ matching video, thumbnails, posting text, available captions and a checksum
 manifest under `media/deliveries`. A draft has no delivery files. Choose
 the finished cut under **Reschedule → Version** to update a planned draft. Older renders without a
 saved revision or timing data may need a new export.
+
+For a Geo Story, open `bibliography.json` and `credits.json` in the package. Check the source editions, dataset dates, permissions, map imagery and both subtitle files against the intended use. The delivery omits the editable episode, imported tables and private source passages. Keep the creator bundle and the original render’s `.remix.json` locally. A recorded rights statement still needs your review.
+
+If two campaigns have the same name, verify the client and the campaign ID in the manifest. An approval covers the selected cut, campaign, kit and frozen map sources. After editing, render a new version and review it separately. To recover version A after editing B, restore the original campaign and kit, choose A in **Reschedule → Version**, then check delivery again. Keep the original video, snapshot and bundle together. If verification fails, restore the matching files from backup. Do not edit the manifest to match a changed file.
 
 **Save scheduler copy** writes the selected assets, `schedule.csv`,
 `post.v1.json` and `manifest.json` to a versioned folder under

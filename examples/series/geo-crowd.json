@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Room for 95",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "1:1"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [],
+    "sources": [
+      {
+        "id": "studio-density",
+        "revision": "demo-1",
+        "attribution": "Fictional census",
+        "rights": "Original synthetic observations by Reel Studio. Reuse, adaptation and redistribution permitted.",
+        "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054",
+        "title": "Fictional population densities for Portugal, Spain and France",
+        "author": "Reel Studio",
+        "publishedAt": "2026-02-01",
+        "excerpts": []
+      }
+    ],
+    "claims": [],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "geo-crowd",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "measure": "density",
+              "date": "2026-02-01",
+              "data": {
+                "sourceId": "studio-density",
+                "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054",
+                "unit": "people/km²",
+                "rows": [
+                  {
+                    "date": "2026-02-01",
+                    "region": "ESP",
+                    "value": 40
+                  },
+                  {
+                    "date": "2026-02-01",
+                    "region": "FRA",
+                    "value": null
+                  },
+                  {
+                    "date": "2026-02-01",
+                    "region": "PRT",
+                    "value": 95
+                  }
+                ]
+              },
+              "camera": [
+                {
+                  "kind": "zoom",
+                  "at": {
+                    "line": 0,
+                    "word": "Spain"
+                  },
+                  "dur": 1.3,
+                  "zoom": 18
+                },
+                {
+                  "kind": "pan",
+                  "at": {
+                    "line": 0,
+                    "word": "Portugal"
+                  },
+                  "dur": 1.1,
+                  "center": [
+                    -5.3,
+                    40.8
+                  ]
+                }
+              ],
+              "style": "vintage",
+              "title": "Portugal and Spain · Fictional density",
+              "projection": "equirectangular",
+              "fit": "manual",
+              "center": [
+                -3.5,
+                41.5
+              ],
+              "zoom": 14,
+              "regions": [
+                "PRT",
+                "ESP",
+                "FRA"
+              ],
+              "stops": [],
+              "sources": [
+                {
+                  "layer": "data",
+                  "sourceId": "studio-density",
+                  "revision": "demo-1",
+                  "kind": "illustrative",
+                  "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Which side of the border feels busier? Imagine a square kilometre on each side. In this fictional census, Spain averages forty people per square. Portugal, the narrow strip in deep red, averages 95. Same square, more than twice the crowd."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

@@ -43,6 +43,9 @@ import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
 import { useEpisodeHistory } from "./use-episode-history";
 import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
+import { syncGeoScene } from "@/series/geo-edit";
+import { GeoSceneMaps } from "./geo-scene-maps";
+import { GeoSourceReview } from "./geo-source-review";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
@@ -442,7 +445,17 @@ function SceneForm({
                 if (!isObject(compose) || !Array.isArray(compose.elements))
                   return;
                 const elements = compose.elements.map((el, i) =>
-                  i === headline.index ? { ...el, ...patch } : el,
+                  i !== headline.index
+                    ? el
+                    : headline.nested
+                      ? {
+                          ...el,
+                          [headline.nested]: {
+                            ...el[headline.nested],
+                            ...patch,
+                          },
+                        }
+                      : { ...el, ...patch },
                 );
                 onChange({ ...scene, compose: { ...compose, elements } });
               }}
@@ -1033,6 +1046,14 @@ function ScenesTab({
                 Delete
               </Button>
             </div>
+            <GeoSceneMaps
+              scene={scene}
+              aspect={aspectOf(draft)}
+              evidence={draft.evidence}
+              onChange={(compose) =>
+                setDraft(syncGeoScene(draft, index, { ...scene, compose }))
+              }
+            />
             <SceneForm
               reorder={(from, to) => {
                 try {
@@ -1047,9 +1068,7 @@ function ScenesTab({
               cast={castOf(draft)}
               aspect={aspectOf(draft)}
               episodeId={episodeId}
-              onChange={(s) =>
-                setScenes(scenes.map((x, j) => (j === index ? s : x)))
-              }
+              onChange={(s) => setDraft(syncGeoScene(draft, index, s))}
             />
           </CardContent>
         </Card>
@@ -2374,6 +2393,8 @@ export function EpisodeWorkspace({
           )}
         </CardContent>
       </Card>
+
+      {d && <GeoSourceReview draft={d} setDraft={setDraft} />}
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>

@@ -32,6 +32,8 @@ Start here.
 
 ## Plans and history
 
+See the [Geo Stories candidate](RELEASE_READINESS.md#geo-stories-candidate) for the review steps and the link to the current tracker.
+
 The roadmap lives in GitHub: [milestones](https://github.com/mohitkale/reel-studio/milestones)
 with the [v3 roadmap](https://github.com/mohitkale/reel-studio/issues/305) and the [earlier roadmap](https://github.com/mohitkale/reel-studio/issues/140). See the [v3 release evidence and limitations](RELEASE_READINESS.md#v3-source-release-decision).
 

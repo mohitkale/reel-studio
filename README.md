@@ -61,7 +61,7 @@ commands, the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 To keep your script, paste it once, select **Use my words**, then **Save and preview**.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
-The [v1.0 validation record](docs/RELEASE_READINESS.md) covers npm availability, MCP client
+The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client
 setup, and Windows testing.
 
 ## Organize and deliver client work
@@ -70,9 +70,13 @@ In **Library**, create [clients and campaigns](docs/GETTING_STARTED.md#clients-a
 select a brand kit and preview moves before assigning work. Review a specific MP4,
 add notes at a timestamp and record a decision for that cut. The
 [Post planner](docs/GETTING_STARTED.md#plan-and-deliver-a-post) checks the version
-and campaign before preparing a local posting package. Posting stays manual.
+and campaign before preparing a local posting package. Geo deliveries include
+source editions, media credits, captions and checksums for the approved cut.
+Posting stays manual.
 
 ## Series episodes
+
+[Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,
 pick a sample and replace its words. Choose an illustrated, still or classic
@@ -104,6 +108,8 @@ Start a historical, biographical or geographic story from one of the nine [docum
 [Check offline render readiness](docs/GETTING_STARTED.md#check-offline-series-production) for a saved episode or JSON fixture.
 
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
+
+[Watch six original map shorts](docs/SERIES.md#watch-a-geo-story) in Series, Templates or Examples. [Remix a script or change the subject](docs/SERIES.md#remix-a-story) and draft two more episodes. Open **Geo Stories** in Create or Series to find a place and play a captioned preview without a key. [Edit stops, timing and layers](docs/SERIES.md#direct-a-saved-map) in Scenes and [continue a Geo channel](docs/SERIES.md#keep-a-geo-channel). [Compare a map plan across Studio, CLI and MCP](docs/SERIES.md#compare-a-map-plan) or [check the frames against a draft MP4](docs/SERIES.md#check-geo-stories-frames). Build an [offline map story](docs/SERIES.md#offline-vector-geography) with named stops, coordinates and region highlights. [Align a local PNG](docs/SERIES.md#align-local-imagery) with the map or try the synthetic sample. [Import a dated CSV or JSON table](docs/SERIES.md#import-a-dated-map-table) to keep observations with a scene. [Play three days of fictional weather and trade](examples/series/geo/weather-flow.json) across the date line. [Trace a fictional archive](examples/series/geo/ink-channel.json) with dated boundaries, disputed legs and gaps. [Compare urban growth on a fixed map](docs/SERIES.md#compare-the-same-ground) and [review sources](docs/SERIES.md#review-and-repair-geographical-sources).
 
 For sourced episodes, attach [frozen claims and source cards](docs/SERIES.md#frozen-claims-and-source-cards) to the storyboard and export an ordered bibliography.
 
@@ -277,4 +283,4 @@ The [Series production review](docs/SERIES.md#production-review) checks pacing, 
 
 A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
 
-Browse [96 reproducible stories across 32 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.
+Browse [102 reproducible stories across 34 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.

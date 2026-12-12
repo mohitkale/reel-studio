@@ -1217,11 +1217,11 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 
 ## Format packs
 
-A format pack is a kind of short video made from one recipe of its own (and,
-mostly, one element of its own that fills a box). Each pack is a format on
-**New → From a format** with its own form, a bundled example to start from, the
-MCP prompt `series-<pack>`, and recipes that lay out for 16:9, 9:16 and 1:1
-alike. A pack's element files (`chat.js`, ...) load only in episodes that use
+A format pack gives you a recipe and an editable example. Open
+**New → From a format** and check the table below for supported frames
+and forms. For Geo Stories over MCP, pass the pack ID to
+[`series-recipes`](MCP.md#geo-stories-over-stdio).
+A pack's element files (`chat.js`, ...) load only in episodes that use
 them, so other projects build exactly as before. When the example has a cast,
 the planner writes every line for a cast member (`who`) and keeps the cast, the
 frame, the captions and the backdrops of the example.
@@ -1265,6 +1265,8 @@ Each format opens an editable example. The table lists supported frames and the 
 | case-files          | 9:16, 1:1, 16:9 | Edit an example         |
 | history-archive     | 9:16, 1:1, 16:9 | Edit an example         |
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
+| geo-stories         | 9:16, 1:1, 16:9 | Edit an example         |
+| geo-change          | 9:16, 1:1, 16:9 | Edit an example         |
 | geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
 | question-led-essay  | 9:16, 1:1, 16:9 | Edit an example         |
 | count-and-find      | 9:16, 1:1, 16:9 | Edit an example         |
@@ -1871,6 +1873,25 @@ pixels.
 - When a visual change is intended, review the diffs, run the Series visual
   workflow with `update`, and commit the refreshed sheets from its artifact.
 
+#### Check Geo Stories frames
+
+Run `npm run series:visual -- --geo --only flight` for a quick check of the globe arrival. Other cases are `seam`, `still`, `density`, `weather`, `survey`, `legacy`, `crowded`, `flow`, `labels` and `benchmark`. Use comma-separated names or omit `--only` to run all Geo checks. Set `REEL_VERIFY_CHROME` to the installed Chrome executable if needed.
+
+The runner opens local pages in software mode, checks forward and backward seeks against the exported composition and compares credits, route marks, caption phrases and camera positions. Find the sampled project folders and `preview.jpg` in `.artifacts/series-visual/geo/`. Read across each row for portrait, square and landscape. These are draft preview images.
+
+The benchmark prints medians across three loads and 24 seeks per load for the older atlas, the flight and a non-map control at the same viewport. Map setup measures the markup and setup callbacks. Heap means retained JavaScript memory after collection. The frame interval includes the wait for the next screen refresh. It cannot predict native memory use or MP4 throughput.
+
+To compare a real export, run these steps after the flight check. The supplied timeline keeps this test silent and deterministic. Use a fresh output folder.
+
+```bash
+npm run series:render -- examples/series/geo-fold.json --timeline .artifacts/series-visual/geo/timeline.json --quality draft --project .artifacts/flight-project -o .artifacts/flight.mp4
+npm run series:visual -- --geo --geo-video .artifacts/flight.mp4
+```
+
+Open `decoded.jpg` and `matched.jpg` in the Geo check folder. Inspect the globe horizon, the date-line seam, the route ends and the caption breaks. The check samples eight 30 fps frames at matching times and compares at 360 × 640. Each pair allows a mean absolute channel error of 5 on a 255 scale, with at most 2% of pixels differing by more than 48 in any channel.
+
+Compare [eight decoded frames](assets/geo-decoded.jpg) with the [preview and video pairs](assets/geo-matched.jpg) from **Eastbound to the West**. The left image of each pair comes from Studio's preview and the right from the silent portrait export. At 6.3 seconds, look for the highlighted second stop on the 180° meridian. A separate [preview sheet](assets/geo-preview.jpg) shows the globe, crowded stops and trade flows in all three frames. Those square and landscape examples come from the browser.
+
 ### Reviewing an episode
 
 The review adds what a viewer notices to the text check: **Motion and captions** in
@@ -2177,6 +2198,81 @@ The bundled Series phonemizer speaks English. For non-English practice, supply y
 
 ### Offline vector geography
 
+Open **Geo Stories** in Create or Series. Choose **Load example** for the paper boat crossing from Helsinki to Tallinn, or type a name in **Search places**. Check the region and coordinates before choosing a match. Use the arrow keys and Enter, or select **Enter coordinates** to name a place outside the atlas. Add up to eight stops, edit the title and narration, and choose the map style and frame.
+
+**Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
+
+#### Compare a map plan
+
+Paste the compact [paper-plane flight](../examples/series/storyboards/geo-fold.json) into **Storyboard or cut JSON** and choose **Preview compilation**. Expand each **Map plan**. The same plan appears in the `geography` array from `create_series_episode` with `storyboard` and `dryRun: true`. For a local file, run the first command below. The second starts an isolated Studio, checks the CLI, HTTP and MCP responses, corrects an ambiguous stop and reopens one disposable draft.
+
+```bash
+node --import tsx scripts/series-compile.ts examples/series/storyboards/geo-fold.json --geo
+node scripts/series-fixture-studio.mjs verify-geo-plans.mjs
+```
+
+Each record identifies a scene and element. Compare longitude before latitude, the dates or years, the scene’s draft start in the episode and cue times within that scene. Actual narration can change those times. The CLI prints an empty array for a story without maps. Studio and MCP omit the field. Use only trusted local inputs. Keep private information out of labels, claims and scripts. A full compile returns your editable source.
+
+If a place has two matches, supply the offered ID or a three-letter `region` alongside `place`. For Vancouver, use `CAN` or `USA`. Restore a missing frozen source with its original revision, or replace the layer and citation together. Fix the first reported fields and repeat the preview. Feedback is capped at twenty items.
+
+#### Watch a Geo story
+
+On **Series**, **Templates** or **Examples**, move along the Geo Stories row with Tab or the arrow buttons. Open **Eastbound to the West** and select **Play story** to fly with the paper plane. Focus the playhead and use the arrow keys to scrub across the date line. Home and End jump to the first and last frame. Timing is a silent draft estimate. Reduced motion follows your device preference for playback.
+
+Read the source summary and requirements. **Create editable copy** saves a separate, editable episode. You can still open it if the poster or player fails. On the website, the **Geo Stories** section in the gallery also offers the original Storyboard v1 JSON. Save it locally and open the JSON in Studio. Both paths work without a writer.
+
+#### Remix a story
+
+1. Watch a short and choose **Remix story**. Read the opening question, each scene’s map cues and the original source obligations. Edit the narration. Keep any highlighted trigger words to preserve their timing. **Save remix** creates an independent draft of the same subject. Recheck new claims in **Geo sources**.
+2. The optional **Storyboard v1 prompt** uses the installed example only. Copy it to a writer only if you want new wording. It excludes your script edits and client details. Review any output before using it.
+3. For another subject, choose **Change subject**. The old locations, dates, observations and citations appear as a replacement checklist. Start with a fresh illustrated map. Choose new places, a title, narration and a channel name. The new route rebuilds its motion from those stops. A data or history example supplies the look. Add new observations, outlines and citations in the editor before making claims.
+4. Choose **Save and preview**. Reopen the episode to compare it with **Source example**. **Next episode** starts empty with the channel’s defaults. **Draft a season** prepares two more place stories. Choose a place for each, edit the scripts and choose **Check season**, then **Save drafts**. Open either episode to add its evidence. A retry keeps completed drafts.
+
+#### Keep a Geo channel
+
+Choose **Start a channel** in Geo Stories. Give it a name, handle and accent, then choose the frame, label treatment, map style, motion preference and local voice. Save the first episode. Its channel ID and profile revision travel with the episode. Shows with identical names have separate IDs.
+
+In **Series**, check the handle on the channel card and select **Next episode**. Enter a new subject. The new draft starts without stops, photographs, tables, rights claims or approvals. Choose any files again and check the source credits. Leave **Update channel defaults** clear for a one-off change. Select it to start future episodes from the revised defaults. Earlier episodes keep their recorded profile.
+
+For a batch, use a distinct season key per campaign, pin the same channel ID and set each later episode’s `sequelOf` to the previous entry key. Check the season before running. If a file is missing, restore the permitted original to the affected episode, verify the digest and retry.
+
+#### Direct a saved map
+
+1. In **Scenes**, select a map by its headline. Edit **On-screen headline** or a spoken line independently. The headline updates the map inside the selected scene. Move stops with the arrow buttons. Existing focus and flight cues follow their stops. Remove a linked cue before deleting its stop.
+2. Choose auto framing, route framing or a manual center and zoom. Pick the projection, style and labels. Use **Add camera cue** to choose a stop, line, optional spoken word and duration. Use the map playhead to scrub, or choose **Reduced motion**. The isolated map preview uses draft timing. Use the episode preview to see manual placements, local imagery, branding and multi-line narration together.
+3. Expand the layer controls to highlight regions or review a local CSV or JSON before applying it. Choose a date or step through a range. Check the source digest and review any changed reference in **Geo sources**. Advanced overlays retain their own editable fields. In dated panels, change the year within the record’s validity interval and select **Apply dates**.
+4. Use **Undo edit** and **Redo edit** before saving. Reopen from Recent and check the map and narration. The expanded visual JSON remains editable, including custom element placement.
+
+Use `scenes[].staging.map` in Storyboard v1. Try [The folding ocean](../examples/series/storyboards/geo-story.json) or paste this one-scene example in **Compact storyboard JSON**.
+
+```json
+{
+  "version": 1,
+  "title": "A postcard",
+  "pack": { "id": "recipe-explainer", "version": 1 },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Postcard",
+      "narration": "Find Suva on the map.",
+      "staging": {
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "Suva",
+          "projection": "mercator",
+          "center": [178, -18],
+          "zoom": 24,
+          "regions": ["FJI"],
+          "stops": [{ "place": "Suva" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+A center of `[178, 98]` reports `/scenes/0/staging/map/center/1` and asks for latitude from −90 to 90. Use either the typed map or a manual composition in a scene.
+
 Open `examples/series/storyboards/vector-atlas.json` in the compiler or submit
 the same JSON to scoped MCP. The `vector-map` recipe accepts longitude/latitude,
 a center, zoom 1–48, equirectangular or Mercator projection, and up to eight
@@ -2186,12 +2282,99 @@ use the bundled three-character Natural Earth codes. Every stop appears in the
 key even when labels crowd together. Reduced motion shows the complete route.
 Existing `atlas` elements retain their original appearance.
 
+Search runs locally. Select a unique ID or pair a name with a region, for example `{"place":"Vancouver","region":"CAN"}`. If two places share a region, such as Suzhou in China, select the ID. For an unlisted place use `{"point":[180,-16],"label":"Crossing"}`. The atlas covers selected settlements and simplified regional outlines, with no street detail or address lookup. Mercator stops at ±85.05113°.
+
+Set `fit` to `auto` to include highlighted regions and stops or `route` for stops alone. The map fits the shortest longitude span, including across the date line. Switch to `manual` or omit `fit` to restore the saved center and zoom.
+
 The pinned dataset contains 242 regions and 1,251 places. Atlas scenes load
 362,242 bytes of geometry. On a local x64 macOS run with Node 24.18.1, the median
 of 25 warm VM evaluations was 0.45 ms for the geometry and 13.60 ms to construct
 a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
 and voice synthesis. Attribution and rebuild instructions are in
 [Licensing](LICENSING.md#local-vector-atlas).
+
+Choose a per-scene `style` of `political` for country colors, `physical` for illustrative coastal relief, `vintage` for a paper chart or `dark` for a night crossing. Leave it out for the original atlas. Style changes keep all geographic and spoken cues in place.
+
+Styled and auto-fit maps reserve a numbered key below the geography. With `labels: "full"` names also appear beside unobstructed pins. With `labels: "compact"` the key carries the names. Overlapping pins favor the current stop, marked with a diamond in the key. Reduced motion holds the route and lists every stop at once.
+
+#### Move with the narration
+
+Use `staging.map.camera` for geographic moves. Each cue takes `dur` in seconds and `at` as a scene time or a spoken line. For example, on the last scene of **The folding ocean** try this sequence.
+
+```json
+[
+  { "kind": "focus", "stop": 0, "zoom": 36, "at": 0, "dur": 0.7 },
+  { "kind": "hold", "at": 0.7, "dur": 0.5 },
+  {
+    "kind": "pan",
+    "center": [-172, -14],
+    "at": { "line": 0, "word": "Moving" },
+    "dur": 1.2
+  },
+  { "kind": "zoom", "zoom": 24, "at": 3.5, "dur": 0.5 },
+  { "kind": "fit-route", "at": { "end": -1.2 }, "dur": 1 }
+]
+```
+
+Line and stop indices start at zero. Match the exact phrase. Word cues use measured timing when available and a text-position estimate in a silent draft. Leave the camera empty for a static frame. Reduced motion keeps the initial framing. A timed journey with a fit-route cue holds the whole route instead. The camera changes geography inside the map, leaving captions and the screen layout in place.
+
+For a globe opening, set `flight` to `{"stop":0,"at":0.5,"dur":2,"returnAt":{"end":-2.5}}`. Give the scene enough narration or hold time for both moves. Omit `returnAt` to end on the regional map. The globe faces the selected stop and hands off to that point at the saved zoom. Geographic cues start no earlier than arrival. Reduced motion cuts between held views. The sphere uses the same pinned coastlines, including on the Pacific side.
+
+To draw a route, add `journey` to a map with at least two stops. This example leaves the first island at two seconds and traces Samoa on arrival.
+
+```json
+{
+  "kind": "illustrative",
+  "arrows": true,
+  "legs": [{ "at": 2, "dur": 1.8, "hold": 0.6 }],
+  "borders": [{ "region": "WSM", "at": 3.8, "dur": 0.8 }]
+}
+```
+
+Supply one leg per consecutive pair. A hold delays the next departure. Allow enough time for all legs and pauses. To trace only a border, use an empty leg list with at most one stop. A recorded track requires a measured route source. Straight segments connect the supplied points and do not imply a navigable route.
+
+#### Align local imagery
+
+Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folder. Use a maximum of 4096 × 4096 pixels and 20 MiB. Export without embedded profiles, compressed metadata or animation. Set `map.raster` with `file`, `sha256`, `credit`, `rights`, `kind` (`satellite`, `relief` or `synthetic`), the same `projection` as the map and `extent` in west, south, east, north order. A west value greater than east wraps across 180°. Use an extent covering every stop and the manual center. Vector geography remains outside the image.
+
+To test without real imagery, run `node scripts/geo-sample.mjs` from the repository root. It writes a new `media/pacific-grid.png` without overwriting a file. Copy it into the saved episode's media folder and paste the printed object into the last map in **The folding ocean**. Its vertical stripe marks 180°. Try a pan or zoom. A missing, changed or misaligned source stops rendering. Restore the exact file, review a replacement and update its digest, or add `"fallback":"vector"` within `raster`. The latter displays a labeled vector view until the original comes back. The draft retains the selection.
+
+#### Import a dated map table
+
+Preview [fictional weather readings](../examples/series/geo/fictional-weather.csv) offline with this command.
+
+```sh
+node --import tsx scripts/series-table-import.ts --geo examples/series/geo/fictional-weather.csv
+```
+
+Use CSV or a JSON array of flat records. Each row needs `date` (YYYY-MM-DD), `sourceId`, `unit`, `value` and either `region` or `lon`, `lat`, `label`. Use one unit and source per table. Explicitly mark missing values with `NA` in CSV or `null` in JSON. A blank is an error. Supply at most 240 observations in 128,000 bytes. The report lists one-based data rows, excluding the header. Correct all errors before replacing the old table.
+
+The command prints a sorted snapshot to standard output and the match report to standard error. Save a successful result to a **new** file. Pass the previous snapshot as the last argument to check whether the original bytes changed. Paste the snapshot under `staging.map.data` and copy its `sourceId` and `sha256` to the data layer reference and corresponding frozen evidence. The project reads the snapshot offline. A digest compares source bytes, without verifying the measurements.
+
+Set `measure` to `total`, `density`, `rate`, `anomaly` or `value`. Try [the synthetic population density table](../examples/series/geo/fictional-density.json) with `measure: "density"`. Each region is shaded by its supplied value. Labeled coordinates use bounded circles. Use `fit: "auto"` to include the observation locations. Select `date` from the table or omit it for the earliest observation.
+
+Open [Weather and trade](../examples/series/geo/weather-flow.json) for two illustrative scenes. Replace the single date with `playback` and choose the first and last dates, `at` (seconds or a spoken cue) and `secondsPerDate`. The map steps through supplied dates only, holds each frame and marks gaps. Include a null row for a day without readings. Reduced motion holds the last date and compares the first and last values.
+
+For trade, migration or transport choose `flow` instead of `journey`. Set the common `unit`, `at` and drawing duration `dur` in seconds. Each of up to four links has zero-based stop indices `from` and `to` and a positive `amount`. Wider arrows mean larger quantities within this map. Opposite directions take separate arcs. Routes and drawing time are illustrative. Reduced motion displays the complete comparison.
+
+The legend stays fixed across dates and zooms. Nonnegative series start at zero. Signed readings and anomalies use equal limits on either side of zero. Missing readings have their own symbol. No neighboring values are interpolated, summed or converted into rates. Supply values rounded to the precision of the source.
+
+#### Credit a map layer
+
+The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.
+
+For `measured` and `reconstructed` layers link the original excerpt through a reviewed scene claim. Mark fictional material `illustrative` and gaps `unknown`. Strict review blocks missing or changed evidence, uncertain coverage and unsupported claims. Drafts report the field to repair. A source card keeps the map in view. Find full records under `mapCredits` in the project's local `bibliography.json`.
+
+#### Review and repair geographical sources
+
+Open **Geo sources** on an expanded episode. Look over each date, unit, status, source edition and rights statement. Review checks the supplied references. A person still needs to check the claims and permissions.
+
+1. Open a flagged field. Restore the original `evidence.sources` record or replace it with a reviewed edition. Match the layer’s ID, revision and file digest. For a new table, update the frozen rows and data source together.
+2. Keep claims linked to the original excerpts. Record a reviewed claim only after checking it. The scene’s narration, stops and camera remain separate from the source.
+3. Check warnings again, enable strict review when ready, save and reopen. A broken historical reference always blocks saving. A missing citation on a map is a warning in a draft and blocks strict review. Disputed and reconstructed records stay labeled even when the references resolve.
+4. Inspect the short on-screen credit, then open `bibliography.json` and the media credits for the full citation. Geo projects omit private source passages from the exported bibliography. In a shared creator copy, restore withheld research from the original project and review it before reuse.
+
+For [client handoff](GETTING_STARTED.md#plan-and-deliver-a-post), save a delivery package from the approved render. The creator bundle contains editable scenes and can include the original observations. The smaller client package carries public references, revisions, dates and checksums. Studio checks the stored map and kit identity alongside the video checksum. New footage, a changed map credit or a changed brand needs another review. Missing records or explicitly restricted client rights block delivery.
 
 ### Dated documentary panels
 
@@ -2204,6 +2387,18 @@ outline. Mark a gap `unavailable` to show the missing outline explicitly.
 Family records name their parents by ID. Journeys show illustrative lines
 between dated stops. Exported `bibliography.json` includes the dated credits
 and uncertainty for every cue. This example uses a fictional archive.
+
+Try [The Ink Channel](../examples/series/geo/ink-channel.json) to see the difference between a disputed leg (red dashes), a reconstruction (blue dots) and an unknown interval. On journeys, give both `from` and `to` to date an interval or just `year` for a single observation. For missing years omit `point` or `outline`, set `status` to `unavailable` and cite the record that identifies the gap. The next leg starts fresh. Outlines accept 3–128 points, with no crossings or repeated vertices apart from closing the ring. The map uses the supplied record alone, including at the date line.
+
+#### Compare the same ground
+
+In [Lantern City](../examples/series/geo/lantern-city.json) open the first scene’s `dated-history` element. Its `history.comparison` fixes the west, south, east and north edges for every date. Give a west edge greater than the east edge to cross the date line. Each supplied outline or route point must fall inside the same window. This keeps a bigger shape from shrinking to fit on the next cue.
+
+- Use `split` to compare the opening record with each later cue.
+- Set `mode` to `expansion` for a sequence of dated steps or `highlight` to draw attention to the change. Add a short `annotation` to a later observation. Each frame keeps its own status and citation.
+- Set `reducedMotion` inside `comparison` to `true` to hold the first and last records together.
+
+The dated panel takes supplied outlines or route observations. For aligned local images use [map imagery](#align-local-imagery) in separate scenes with matching extent, projection, center and zoom. Keep each image’s rights and digest with its scene.
 
 ### History, biography and geography presets
 
@@ -2320,7 +2515,7 @@ The manifest lists creator media or artwork that needs replacement. Supply those
 
 ### Reproducible pack gallery
 
-The 32 installed formats each have three synthetic productions. Each contact sheet follows the story order from top to bottom and the listed aspect order from left to right. Open **New → From a format → Reproducible stories** to inspect them in Studio. The [machine-readable catalog](../examples/series/gallery/catalog.json) records all source, episode and frame paths.
+The 34 installed formats each have three synthetic productions. Each contact sheet follows the story order from top to bottom and the listed aspect order from left to right. Open **New → From a format → Reproducible stories** to inspect them in Studio. The [machine-readable catalog](../examples/series/gallery/catalog.json) records all source, episode and frame paths.
 
 | Pack and frames                                                                  | Supported aspects | Story 1                                                                                                                                                                                   | Story 2                                                                                                                                                                           | Story 3                                                                                                                                                                        | Optional inputs      |
 | -------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
@@ -2356,11 +2551,15 @@ The 32 installed formats each have three synthetic productions. Each contact she
 | [everyday-comic](../examples/series/gallery/everyday-comic/frames.jpg)           | 9:16, 1:1, 16:9   | [The pencil test](../examples/series/storyboards/comic-pencil.json) · [expanded](../examples/series/gallery/everyday-comic/comic-pencil.episode.json)                                     | [The last seat](../examples/series/storyboards/comic-seat.json) · [expanded](../examples/series/gallery/everyday-comic/comic-seat.episode.json)                                   | [The meeting about meetings](../examples/series/storyboards/comic-meeting.json) · [expanded](../examples/series/gallery/everyday-comic/comic-meeting.episode.json)             | image                |
 | [concept-notebook](../examples/series/gallery/concept-notebook/frames.jpg)       | 9:16, 1:1, 16:9   | [A month of studio memberships](../examples/series/storyboards/notebook-subscriptions.json) · [expanded](../examples/series/gallery/concept-notebook/notebook-subscriptions.episode.json) | [The empty shelf](../examples/series/storyboards/notebook-buffer.json) · [expanded](../examples/series/gallery/concept-notebook/notebook-buffer.episode.json)                     | [Try the sign for a day](../examples/series/storyboards/notebook-reversal.json) · [expanded](../examples/series/gallery/concept-notebook/notebook-reversal.episode.json)       | image                |
 | [scale-lab](../examples/series/gallery/scale-lab/frames.jpg)                     | 9:16, 1:1, 16:9   | [Earth and Mars](../examples/series/storyboards/scale-planets.json) · [expanded](../examples/series/gallery/scale-lab/scale-planets.episode.json)                                         | [Zoom through the workshop](../examples/series/storyboards/scale-workshop.json) · [expanded](../examples/series/gallery/scale-lab/scale-workshop.episode.json)                    | [Points in a box](../examples/series/storyboards/scale-particles.json) · [expanded](../examples/series/gallery/scale-lab/scale-particles.episode.json)                         | image                |
+| [geo-stories](../examples/series/gallery/geo-stories/frames.jpg)                 | 9:16, 1:1, 16:9   | [Eastbound to the West](../examples/series/storyboards/geo-fold.json) · [expanded](../examples/series/geo-fold.json)                                                                      | [Night Mail to the Moon](../examples/series/storyboards/geo-night-mail.json) · [expanded](../examples/series/geo-night-mail.json)                                                 | [Room for 95](../examples/series/storyboards/geo-crowd.json) · [expanded](../examples/series/geo-crowd.json)                                                                   | table, image         |
+| [geo-change](../examples/series/gallery/geo-change/frames.jpg)                   | 9:16, 1:1, 16:9   | [The day Fiji turned striped](../examples/series/storyboards/geo-weather.json) · [expanded](../examples/series/geo-weather.json)                                                          | [The wharf in red ink](../examples/series/storyboards/geo-dispute.json) · [expanded](../examples/series/geo-dispute.json)                                                         | [A bridge the width of a pen](../examples/series/storyboards/geo-bridge.json) · [expanded](../examples/series/geo-bridge.json)                                                 | table, image         |
 
 Each title links to compact Storyboard v1 JSON. The adjacent expanded file is the editable Series episode. The older formats accept a manual composition under each scene’s `staging.compose`. Their original examples, forms and outline planners remain available. Every row renders with bundled resources. Optional creator media uses a pinned slot fallback unless strict input is requested.
 
 ```sh
 node --import tsx scripts/series-gallery.ts quiz
+node --import tsx scripts/series-gallery.ts geo-stories
+node --import tsx scripts/series-gallery.ts geo-change
 node --import tsx scripts/series-compile.ts examples/series/gallery/quiz/seed-swap.json
 node --import tsx scripts/series-gallery.ts quiz --frames
 node --import tsx scripts/series-gallery.ts

@@ -320,19 +320,26 @@ export async function seriesPreviewPage(
 ): Promise<string> {
   const slots = resolveSeriesSlots(await readDraft(id), seriesEpisodeDir(id)),
     episode = slots.episode;
-  const mediaUrls = Object.fromEntries(
-    slots.credits.map((c) => [
-      c.file,
-      c.fallback
-        ? episode.artwork?.assets.some((a) => a.id === c.source)
-          ? "data:image/png;base64," +
-            slots.files.get(c.file)!.toString("base64")
-          : "/series-art/" + c.source + ".png"
-        : seriesMediaUrl(id, c.source),
-    ]),
-  );
   const scene = episode.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new ProviderError(`No scene ${sceneId}`, 404);
+  const mediaUrls = Object.fromEntries(
+    slots.credits
+      .filter((c) => c.source !== "local-raster")
+      .map((c) => [
+        c.file,
+        c.fallback
+          ? episode.artwork?.assets.some((a) => a.id === c.source)
+            ? "data:image/png;base64," +
+              slots.files.get(c.file)!.toString("base64")
+            : "/series-art/" + c.source + ".png"
+          : seriesMediaUrl(id, c.source),
+      ]),
+  );
+  for (const c of slots.credits) {
+    if (c.source === "local-raster" && c.scene === scene.slug)
+      mediaUrls[c.file] =
+        "data:image/png;base64," + slots.files.get(c.file)!.toString("base64");
+  }
   const timing =
     (await readyTiming(id, sceneAudioKey(episode, scene))) ??
     draftSceneTiming(scene);

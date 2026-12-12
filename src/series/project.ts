@@ -1,4 +1,5 @@
-import { seriesBibliography } from "./evidence";
+import { publicCitations, seriesBibliography } from "./evidence";
+import { readVerifiedAtlas } from "./atlas-integrity";
 import { displayCast } from "./rig-runtime";
 /**
  * Write a renderable HyperFrames project for a series episode: index.html with
@@ -49,6 +50,10 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "illustrated-title.js": { elements: ["illustrated-title"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
+  "geo-flow.js": { elements: ["geo-flow"] },
+  "geo-data.js": { elements: ["geo-data"] },
+  "geo-route.js": { elements: ["geo-journey"] },
+  "geo-globe.js": { elements: ["geo-flight"] },
   "geo-map.js": { elements: ["geo-map"] },
   "lesson-board.js": { elements: ["lesson-board"] },
   "editorial.js": { elements: ["editorial"] },
@@ -124,18 +129,22 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
     })
   )
     out.push("transitions.js");
-  const types = new Set<string>(expandedElementsOf(episode).map((e) => e.type));
+  const elements = expandedElementsOf(episode);
+  const types = new Set<string>(elements.map((e) => e.type));
+  for (const e of elements) {
+    if (e.type !== "geo-map") continue;
+    if (e.map.flow) types.add("geo-flow");
+    if (e.map.data) types.add("geo-data");
+    if (e.map.flight) types.add("geo-flight");
+    if (e.map.journey) types.add("geo-journey");
+  }
   const sets = new Set<string>(
     episode.scenes.flatMap((s) => {
       const set = s.compose?.set;
       return set ? [set.type, ...(set.then ?? []).map((o) => o.type)] : [];
     }),
   );
-  if (
-    expandedElementsOf(episode).some(
-      (e) => e.type === "data-board" && e.chart.view === "map",
-    )
-  )
+  if (elements.some((e) => e.type === "data-board" && e.chart.view === "map"))
     types.add("geo-map");
   for (const [file, use] of Object.entries(PACK_ADDONS))
     if (
@@ -569,10 +578,16 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   if (aspect !== "16:9")
     copyFileSync(ASPECT_FILE, path.join(dir, "_kit", "aspect.js"));
   const addons = seriesAddons(episode);
-  for (const a of addons)
-    copyFileSync(ADDON_FILES[a]!, path.join(dir, "_kit", a));
+  for (const a of addons) {
+    const target = path.join(dir, "_kit", a);
+    if (a === "atlas-geometry.js") writeFileSync(target, readVerifiedAtlas());
+    else copyFileSync(ADDON_FILES[a]!, target);
+  }
   // the files media elements show, copied in under assets/media/<their path>
-  for (const src of seriesMediaFiles(episode)) {
+  for (const src of new Set([
+    ...seriesMediaFiles(episode),
+    ...slots.files.keys(),
+  ])) {
     const from = path.resolve(input.episodeDir, src);
     const slotFile = slots.files.get(src);
     if (!slotFile && !existsSync(from))
@@ -593,10 +608,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       JSON.stringify(slots.credits, null, 2),
     );
   }
-  if (episode.evidence)
+  const bibliography = seriesBibliography(episode);
+  if (episode.evidence || bibliography.mapCredits?.length)
     writeFileSync(
       path.join(dir, "bibliography.json"),
-      JSON.stringify(seriesBibliography(episode), null, 2),
+      JSON.stringify(publicCitations(bibliography), null, 2),
     );
   const chapters = episode.scenes.flatMap((s, i) =>
     s.chapter

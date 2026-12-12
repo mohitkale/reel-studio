@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { beforeEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -20,7 +21,11 @@ vi.mock("../../mcp/src/client.js", () => ({
   encode: encodeURIComponent,
 }));
 import { SERIES_FORMATS } from "@/series/catalog";
+import { compileSeries } from "@/series/compile";
+import { geographyPlan } from "@/series/geo-plan";
+import { registerStoryboardResources } from "../../mcp/src/storyboard-resources";
 import {
+  SERIES_INSTRUCTIONS,
   registerSeriesPrompts,
   registerSeriesResources,
   registerSeriesTools,
@@ -349,14 +354,15 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
     string,
     () => Promise<{ contents: Array<{ text: string }> }>
   >();
-  registerSeriesResources({
+  const server = {
     registerResource: (
       _name: string,
       uri: string,
       _meta: unknown,
       read: (url: URL) => Promise<{ contents: Array<{ text: string }> }>,
     ) => resources.set(uri, () => read(new URL(uri))),
-  } as unknown as McpServer);
+  } as unknown as McpServer;
+  registerSeriesResources(server);
   expect([...resources.keys()]).toEqual([
     "reel://series/guide",
     "reel://series/schema",
@@ -383,6 +389,27 @@ it("serves the guide, the JSON Schema and an example as resources", async () => 
   ) as Array<{ id: string; prompt: string; examples: Array<{ id: string }> }>;
   expect(formats.map((f) => f.id)).toContain("stickman-skit");
   expect(formats.every((f) => f.examples.length && f.prompt)).toBe(true);
+  registerStoryboardResources(server);
+  const options = JSON.parse(
+    (await resources.get("reel://options")!()).contents[0]!.text,
+  );
+  const geo = [
+    {
+      format: "geo-stories",
+      examples: ["geo-fold", "geo-night-mail", "geo-crowd"],
+    },
+    {
+      format: "geo-change",
+      examples: ["geo-weather", "geo-dispute", "geo-bridge"],
+    },
+  ];
+  expect(options.geoStories).toEqual(geo);
+  for (const { format, examples } of geo) {
+    expect(
+      formats.find((f) => f.id === format)?.examples.map((e) => e.id),
+    ).toEqual(examples);
+    for (const id of examples) expect(SERIES_INSTRUCTIONS).toContain(id);
+  }
   const guide = (await resources.get("reel://series/guide")!()).contents[0]!
     .text;
   expect(guide).toContain("save_series_episode");
@@ -427,13 +454,13 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
       prompts.set(name, cb),
   } as unknown as McpServer);
   expect([...prompts.keys()]).toEqual([
-    "series-explainer",
-    "series-recipes",
-    "series-stickman",
-    // one per format pack, from the catalog
-    ...SERIES_FORMATS.filter((f) => f.guide)
-      .map((f) => f.prompt)
-      .filter((n, i, a) => a.indexOf(n) === i),
+    ...new Set([
+      "series-explainer",
+      "series-recipes",
+      "series-stickman",
+      // Several packs can share a registered prompt.
+      ...SERIES_FORMATS.filter((f) => f.guide).map((f) => f.prompt),
+    ]),
   ]);
   // M10.1: every format names a prompt that is served
   for (const f of SERIES_FORMATS)
@@ -449,6 +476,14 @@ it("starts a stickman plan with a cast and serves a prompt per series type", asy
     .messages[0]!.content.text;
   expect(recipes).toContain("- how-it-works: title, boxes[]");
   expect(recipes).toContain("recipes-demo");
+  const geo = prompts.get("series-recipes")!({
+    topic: "Rainfall",
+    pack: "geo-change",
+  }).messages[0]!.content.text;
+  expect(geo).toContain("Storyboard v1");
+  expect(geo).toContain("geo-weather");
+  expect(geo).toContain("dryRun:true");
+  expect(geo).not.toContain("plan_series_episode");
   const skit = prompts.get("series-stickman")!({ topic: "passwords" })
     .messages[0]!.content.text;
   expect(skit).toContain("plan_series_episode");
@@ -703,6 +738,10 @@ it.each([
   { form: "quiz", fields: { title: "Q" }, dryRun: true, render: "check" },
   { topic: "A counting story", requestKey: "retry" },
   { channel: { action: "save" }, dryRun: true },
+  { cut: { action: "save" }, dryRun: true },
+  { character: { action: "import", source: {} }, dryRun: true },
+  { validateArtPack: {}, dryRun: true },
+  { direction: { action: "undo", scene: "hook" }, dryRun: true },
   { direction: { action: "undo", scene: "hook" }, requestKey: "retry" },
 ])(
   "rejects unsupported create_series_episode guards before dispatch: %j",
@@ -716,6 +755,46 @@ it.each([
   },
 );
 
+it("compiles the documented Geo dry run and retains only the plan in brief output", async () => {
+  const section = readFileSync("docs/MCP.md", "utf8").split(
+    "## Geo Stories over stdio",
+  )[1]!;
+  const input = asSchema(
+    tools().get("create_series_episode")!.config.inputSchema,
+  ).parse(JSON.parse(section.split("```json")[1]!.split("```")[0]!));
+  const { episode, warnings } = compileSeries(input.storyboard);
+  const geography = geographyPlan(episode);
+  expect(geography).toMatchObject([
+    {
+      scene: "s01",
+      start: 0,
+      stops: [
+        { point: [178.441707, -18.133016] },
+        { point: [-170.706645, -14.276611] },
+      ],
+    },
+  ]);
+  mocks.post.mockResolvedValue({
+    episode,
+    warnings,
+    geography,
+    duration: geography[0]!.duration,
+    diff: [],
+  });
+  const reply = await call("create_series_episode", input);
+  expect(reply.data).toEqual({
+    geography,
+    duration: geography[0]!.duration,
+    scenes: 1,
+    changed: 0,
+    warnings: [],
+  });
+  expect(mocks.post).toHaveBeenCalledExactlyOnceWith(
+    "/api/series-episodes/start",
+    { storyboard: input.storyboard, dryRun: true },
+  );
+});
+
 it("preserves storyboard guards and strips only the MCP response option", async () => {
   mocks.post.mockResolvedValue({
     episode: episode.json,
@@ -724,7 +803,11 @@ it("preserves storyboard guards and strips only the MCP response option", async 
     duration: 3,
   });
   const preview = { storyboard: { version: 1 }, dryRun: true };
-  await call("create_series_episode", { ...preview, brief: true });
+  const reply = await call("create_series_episode", {
+    ...preview,
+    brief: true,
+  });
+  expect(reply.data).not.toHaveProperty("geography");
   expect(mocks.post).toHaveBeenLastCalledWith(
     "/api/series-episodes/start",
     preview,

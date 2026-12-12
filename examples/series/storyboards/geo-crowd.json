@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "title": "Room for 95",
+  "format": "1:1",
+  "seed": 4323,
+  "pack": {
+    "id": "geo-stories",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "id": "studio-density",
+          "title": "Fictional population densities for Portugal, Spain and France",
+          "author": "Reel Studio",
+          "publishedAt": "2026-02-01",
+          "revision": "demo-1",
+          "attribution": "Fictional census",
+          "rights": "Original synthetic observations by Reel Studio. Reuse, adaptation and redistribution permitted.",
+          "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054",
+          "excerpts": []
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Which side of the border feels busier?",
+      "narration": "Which side of the border feels busier? Imagine a square kilometre on each side. In this fictional census, Spain averages forty people per square. Portugal, the narrow strip in deep red, averages 95. Same square, more than twice the crowd.",
+      "staging": {
+        "key": "geo-crowd",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "projection": "equirectangular",
+          "fit": "manual",
+          "stops": [],
+          "title": "Portugal and Spain · Fictional density",
+          "style": "vintage",
+          "regions": ["PRT", "ESP", "FRA"],
+          "center": [-3.5, 41.5],
+          "zoom": 14,
+          "camera": [
+            {
+              "kind": "zoom",
+              "at": {
+                "line": 0,
+                "word": "Spain"
+              },
+              "dur": 1.3,
+              "zoom": 18
+            },
+            {
+              "kind": "pan",
+              "at": {
+                "line": 0,
+                "word": "Portugal"
+              },
+              "dur": 1.1,
+              "center": [-5.3, 40.8]
+            }
+          ],
+          "measure": "density",
+          "date": "2026-02-01",
+          "data": {
+            "sourceId": "studio-density",
+            "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054",
+            "unit": "people/km²",
+            "rows": [
+              {
+                "date": "2026-02-01",
+                "region": "ESP",
+                "value": 40
+              },
+              {
+                "date": "2026-02-01",
+                "region": "FRA",
+                "value": null
+              },
+              {
+                "date": "2026-02-01",
+                "region": "PRT",
+                "value": 95
+              }
+            ]
+          },
+          "sources": [
+            {
+              "layer": "data",
+              "sourceId": "studio-density",
+              "revision": "demo-1",
+              "kind": "illustrative",
+              "sha256": "7e2e2840196814637cadb53826a6fdafc025dfe57ff6391164d61307ec8bd054"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

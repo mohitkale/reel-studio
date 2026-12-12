@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "title": "A bridge the width of a pen",
+  "format": "1:1",
+  "seed": 4328,
+  "pack": {
+    "id": "geo-change",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "id": "Plan",
+          "title": "Lantern City · fictional survey atlas, 1860–1900",
+          "publishedAt": "1900-12-11",
+          "attribution": "Fictional Lantern City atlas · Reel Studio",
+          "excerpts": [
+            {
+              "id": "Quay",
+              "kind": "source_text",
+              "text": "In the 1860 sketch, the town fits around one quay on the west bank of the river."
+            },
+            {
+              "id": "Ferry",
+              "kind": "source_text",
+              "text": "The 1880 plan follows the west bank north to the ferry landing. The opposite bank lies outside the city line."
+            },
+            {
+              "id": "Arch",
+              "kind": "source_text",
+              "text": "The 1900 survey includes a district of lamp makers on the east bank. Lantern Bridge crosses from the former ferry landing to their workshops."
+            }
+          ],
+          "author": "Reel Studio",
+          "revision": "atlas-1",
+          "rights": "Original synthetic text and geometry supplied for reuse and remix."
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "What joined the two banks?",
+      "narration": "What joined the two banks? Lantern City began at one quay. The town crept north to the ferry. Now follow that thin line across the river. Lantern Bridge brought a whole district of lamp makers into the city.",
+      "staging": {
+        "key": "lantern",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "territory",
+                "title": "Fiction · Lantern City",
+                "style": "editorial",
+                "comparison": {
+                  "mode": "highlight",
+                  "extent": [-146.595, 14.311, -146.505, 14.387]
+                },
+                "frames": [
+                  {
+                    "year": 1860,
+                    "from": 1855,
+                    "to": 1865,
+                    "at": 0,
+                    "sourceId": "Plan",
+                    "excerptId": "Quay",
+                    "status": "reconstruction",
+                    "label": "The first quay",
+                    "annotation": "One quay on the west bank",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.557, 14.333],
+                      [-146.561, 14.336],
+                      [-146.555, 14.342],
+                      [-146.551, 14.343],
+                      [-146.556, 14.347],
+                      [-146.57, 14.353],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  },
+                  {
+                    "year": 1880,
+                    "from": 1875,
+                    "to": 1885,
+                    "at": 0.32,
+                    "sourceId": "Plan",
+                    "excerptId": "Ferry",
+                    "status": "reconstruction",
+                    "label": "The ferry landing",
+                    "annotation": "New streets reach the ferry",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.557, 14.333],
+                      [-146.561, 14.336],
+                      [-146.555, 14.342],
+                      [-146.551, 14.343],
+                      [-146.556, 14.347],
+                      [-146.557, 14.354],
+                      [-146.554, 14.358],
+                      [-146.554, 14.362],
+                      [-146.551, 14.37],
+                      [-146.558, 14.378],
+                      [-146.568, 14.382],
+                      [-146.58, 14.375],
+                      [-146.578, 14.364],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  },
+                  {
+                    "year": 1900,
+                    "from": 1895,
+                    "to": 1900,
+                    "at": 0.57,
+                    "sourceId": "Plan",
+                    "excerptId": "Arch",
+                    "status": "reconstruction",
+                    "label": "Lantern Bridge",
+                    "annotation": "A bridge to the lamp makers",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.557, 14.333],
+                      [-146.561, 14.336],
+                      [-146.555, 14.342],
+                      [-146.551, 14.343],
+                      [-146.556, 14.347],
+                      [-146.557, 14.354],
+                      [-146.554, 14.358],
+                      [-146.539, 14.358],
+                      [-146.536, 14.352],
+                      [-146.541, 14.344],
+                      [-146.538, 14.333],
+                      [-146.529, 14.322],
+                      [-146.518, 14.325],
+                      [-146.511, 14.335],
+                      [-146.516, 14.346],
+                      [-146.509, 14.357],
+                      [-146.513, 14.369],
+                      [-146.522, 14.382],
+                      [-146.534, 14.379],
+                      [-146.539, 14.372],
+                      [-146.537, 14.366],
+                      [-146.539, 14.362],
+                      [-146.554, 14.362],
+                      [-146.551, 14.37],
+                      [-146.558, 14.378],
+                      [-146.568, 14.382],
+                      [-146.58, 14.375],
+                      [-146.578, 14.364],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

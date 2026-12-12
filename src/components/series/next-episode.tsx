@@ -1,6 +1,13 @@
 "use client";
 import { starterContinuation } from "@/series/continue-channels";
+import { geoContinuation } from "@/series/geo-channel";
 import { ChannelStarters } from "./channel-starters";
+import { geoExamples } from "@/series/geo-examples";
+import { GeoSeasonDialog } from "./geo-season";
+import { StoryDialog } from "./geo-gallery";
+import { StoryPlayer } from "./story-player";
+import { Button } from "@/components/ui/button";
+import { GeoStart } from "./geo-start";
 import { useState } from "react";
 import { continuationFor, sequelBoard } from "@/series/skit-show";
 import { GuidedStart } from "./guided-start";
@@ -16,6 +23,31 @@ export function NextEpisode({
   const [script, setScript] = useState(""),
     [ask, setAsk] = useState(""),
     [resolve, setResolve] = useState<string[]>([]);
+  const geo = geoContinuation(saved);
+  if (geo) {
+    const origin = geoExamples.find(
+      (s) => s.id === geo.profile.geo.sourceStory,
+    );
+    return (
+      <>
+        {origin && (
+          <StoryDialog
+            example={origin}
+            player={<StoryPlayer example={origin} />}
+          >
+            <Button variant="outline">Source example</Button>
+          </StoryDialog>
+        )}
+        <GeoSeasonDialog next={geo} />
+        <GeoStart
+          key={geo.profile.id + "-" + geo.continuation.number}
+          label="Next episode"
+          next={geo}
+          defaultOpen={defaultOpen}
+        />
+      </>
+    );
+  }
   const next = starterContinuation(saved);
   if (next) return <ChannelStarters next={next} defaultOpen={defaultOpen} />;
   const pin = continuationFor(saved);
