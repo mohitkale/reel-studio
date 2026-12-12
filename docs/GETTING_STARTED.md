@@ -339,3 +339,14 @@ reviewer’s decision with **Record approval**. A new render, changed
 file, client assignment or kit requires a matching review. History
 stays local. A recorded name is an acknowledgement, without identity
 verification.
+
+## Plan and deliver a post
+
+Open **Library → Post planner** and choose a saved video or episode.
+Select a draft or rendered version, enter the channel, choose the destination,
+and enter a local date, time and timezone such as `Asia/Kolkata`. Check the
+campaign before choosing **Plan post**. If a time falls in a skipped or
+repeated hour, pick a different minute. Switch between the list and
+**Calendar view**, filter campaigns or reschedule. Check missing or
+revised drafts, unreviewed work and duplicate slots. Planning never posts.
+Use **Mark as posted** only after posting manually.
