@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -60,7 +61,13 @@ async function mount() {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root.render(<OnePromptCreate />));
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={new QueryClient()}>
+        <OnePromptCreate />
+      </QueryClientProvider>,
+    ),
+  );
 }
 const button = (label: string) =>
   [...container.querySelectorAll("button")].find((b) =>
@@ -108,6 +115,75 @@ it("fills the box from an example idea", async () => {
   expect(container.querySelector("textarea")!.value).toContain(
     "Five Excel shortcuts",
   );
+});
+
+it.each([57, 150, 151])(
+  "preserves a %i-word script and frame across paths without a writer",
+  async (count) => {
+    mocks.providers.data = [];
+    mocks.post.mockResolvedValueOnce({ id: "ep_1234567890" });
+    await mount();
+    const words = Array.from({ length: count }, (_, i) => "w" + i);
+    const n = Math.floor(count / 3);
+    const parts = [
+      words.slice(0, n).join(" ").replace(" ", "\n"),
+      words.slice(n, n * 2).join(" "),
+      words.slice(n * 2).join(" "),
+    ];
+    const text = parts.join("\n\n");
+    await type(text);
+    await act(async () => button("Video").click());
+    await act(async () => button("Use my words").click());
+    expect(button("Video").getAttribute("aria-pressed")).toBe("true");
+    await act(async () => button("Square").click());
+    await act(async () => button("Use a writer").click());
+    expect(button("Create").disabled).toBe(true);
+    expect(button("Square").getAttribute("aria-pressed")).toBe("true");
+    await act(async () => button("Use my words").click());
+    expect(container.querySelector("textarea")!.value).toBe(text);
+    expect(container.textContent).toContain("3 scenes");
+    expect(container.textContent).toContain("Series defaults");
+    await act(async () => button("Save and preview").click());
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+    expect(mocks.post).toHaveBeenCalledWith("/api/series-episodes/start", {
+      requestKey: expect.any(String),
+      storyboard: expect.objectContaining({
+        format: "1:1",
+        scenes: parts.map((narration) =>
+          expect.objectContaining({ narration }),
+        ),
+      }),
+    });
+    expect(mocks.push).toHaveBeenCalledWith("/series/ep_1234567890?preview=1");
+  },
+);
+
+it("offers a local split for one paragraph and keeps every word", async () => {
+  await mount();
+  const text = "One idea. A second idea.";
+  await type(text);
+  await act(async () => button("Use my words").click());
+  expect(button("Save and preview").disabled).toBe(true);
+  await act(async () => button("Split into scenes").click());
+  expect(container.querySelector("textarea")!.value).toBe(
+    "One idea.\n\nA second idea.",
+  );
+  expect(button("Save and preview").disabled).toBe(false);
+  expect(mocks.post).not.toHaveBeenCalled();
+});
+
+it("keeps links for the writer and explains the next step without one", async () => {
+  mocks.providers.data = [];
+  await mount();
+  const url = "https://example.org/read";
+  await type(url);
+  expect(container.textContent).toContain("set up a writer below");
+  await act(async () => button("Use my words").click());
+  expect(button("Save and preview").disabled).toBe(true);
+  expect(container.textContent).toContain("Paste the words");
+  await act(async () => button("Use a writer").click());
+  expect(container.querySelector("textarea")!.value).toBe(url);
+  expect(mocks.post).not.toHaveBeenCalled();
 });
 
 it("shows the writer's problem instead of failing silently", async () => {

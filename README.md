@@ -50,6 +50,7 @@ npm run dev
    **Create trailer** picks whole scenes from across this render to fit a target duration. Choose **Exact time range** for a manual cut. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
+To keep your script, paste it once, select **Use my words**, then **Save and preview**.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md) covers npm availability, MCP client
 setup, and Windows testing.

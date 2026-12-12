@@ -40,6 +40,12 @@ active render can interrupt that job; retry after the reload.
 
 ## Make a first video
 
+Already have a script? Paste it into **Create**, choose **Use my words**,
+and separate scenes with blank lines or choose **Split into scenes** for
+one paragraph. Set the frame and choose **Save and preview**. This uses
+local Series defaults. No writer, research or paid provider is needed.
+Choose **Use a writer** to work from an idea or link instead.
+
 1. On **Projects**, choose **Create production**, paste a few sentences and select
    **Build draft**. No AI key is needed; the local planner arranges your content.
 2. Preview the scenes in the editor, optionally add narration, then select

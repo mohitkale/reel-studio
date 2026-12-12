@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Loader2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ScriptPreview } from "@/components/series/script-start";
+import { useSaveStoryboard } from "@/components/series/guided-start";
 import { MusicPicker } from "@/components/studio/music-picker";
 import { PasteStoryboard } from "@/components/studio/paste-storyboard";
 import { LocalWriterSetup } from "@/components/ai/local-writer-setup";
@@ -57,15 +59,16 @@ function Chip({
 }
 
 /**
- * One box, one button: describe the video and press Create. Everything else is
- * behind More options. The existing creation hub stays below for the other ways
- * to make things (podcast, voiceover, repurpose, manual production).
+ * Both creation paths share the original text and video frame. Writer settings
+ * and any pasted assistant reply stay mounted while the author checks a script.
  */
 export function OnePromptCreate() {
   const router = useRouter();
   const review = useReviewFields();
   const providers = useAIProviders();
   const [text, setText] = React.useState("");
+  const [ownWords, setOwnWords] = React.useState(false);
+  const preview = useSaveStoryboard();
   const [format, setFormat] = React.useState<FormatId>("9:16");
   const [podcast, setPodcast] = React.useState(false);
   const [seconds, setSeconds] = React.useState<LengthSeconds>(30);
@@ -171,24 +174,51 @@ export function OnePromptCreate() {
       >
         What do you want to make?
       </h1>
-      <div className="bg-card space-y-4 rounded-xl border p-4 sm:p-5">
+      <fieldset
+        className="bg-card min-w-0 space-y-4 rounded-xl border p-4 sm:p-5"
+        disabled={Boolean(busy) || preview.busy}
+      >
+        <div role="group" aria-label="Script" className="flex flex-wrap gap-2">
+          <Chip active={!ownWords} onClick={() => setOwnWords(false)}>
+            Use a writer
+          </Chip>
+          <Chip active={ownWords} onClick={() => setOwnWords(true)}>
+            Use my words
+          </Chip>
+        </div>
         <label htmlFor="one-prompt-input" className="sr-only">
-          Describe your video: a topic, your own text or a link
+          {ownWords
+            ? "Your script"
+            : "Describe your video: a topic, your own text or a link"}
         </label>
         <textarea
           id="one-prompt-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={4}
-          placeholder="A topic, your own text, or a link to a page"
+          placeholder={
+            ownWords
+              ? "Paste your script. Leave a blank line between scenes."
+              : "A topic, your own text, or a link to a page"
+          }
           className="bg-background focus-visible:outline-ring w-full resize-y rounded-lg border p-3 text-base focus-visible:outline-2"
         />
-        {kind === "own-text" && (
+        {ownWords ? (
           <p className="text-muted-foreground text-xs">
-            Using your text as the script source; nothing will be looked up.
+            Keep your wording. No AI writer, web research or paid service.
           </p>
-        )}
-        {kind === "empty" && (
+        ) : kind === "own-text" ? (
+          <p className="text-muted-foreground text-xs">
+            The writer can rewrite your text without looking anything up. Choose
+            Use my words to keep it as written.
+          </p>
+        ) : !providers.isLoading && !writer ? (
+          <p className="text-sm">
+            No writer configured. Choose Use my words to preview a script
+            locally, or set up a writer below for a topic or link.
+          </p>
+        ) : null}
+        {!ownWords && kind === "empty" && (
           <div className="flex flex-wrap gap-2" aria-label="Example ideas">
             {EXAMPLE_PROMPTS.map((example) => (
               <button
@@ -206,9 +236,9 @@ export function OnePromptCreate() {
           {FORMATS.map((f) => (
             <Chip
               key={f.id}
-              active={!podcast && format === f.id}
+              active={(ownWords || !podcast) && format === f.id}
               onClick={() => {
-                setPodcast(false);
+                if (!ownWords) setPodcast(false);
                 setFormat(f.id);
               }}
               label={`${f.label} ${f.hint}`}
@@ -216,193 +246,218 @@ export function OnePromptCreate() {
               {f.label} <span className="text-muted-foreground">{f.hint}</span>
             </Chip>
           ))}
-          <Chip
-            active={podcast}
-            onClick={() => setPodcast(true)}
-            label="Podcast, audio only"
-          >
-            Podcast
-          </Chip>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Length">
-          {LENGTHS.map((s) => (
-            <Chip key={s} active={seconds === s} onClick={() => setSeconds(s)}>
-              {lengthLabel(s)}
-            </Chip>
-          ))}
-        </div>
-        <div
-          className="flex gap-2 overflow-x-auto pb-1"
-          role="group"
-          aria-label="Look"
-        >
-          <Chip active={theme === "auto"} onClick={() => setTheme("auto")}>
-            Auto
-          </Chip>
-          {THEMES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={theme === t.id}
-              aria-label={`${t.name} look`}
-              title={t.name}
-              onClick={() => setTheme(t.id)}
-              className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm focus-visible:outline-2 ${theme === t.id ? "border-primary bg-primary/10 font-medium" : "bg-card hover:bg-muted"}`}
+          {!ownWords && (
+            <Chip
+              active={podcast}
+              onClick={() => setPodcast(true)}
+              label="Podcast, audio only"
             >
-              <span
-                aria-hidden
-                className="size-7 rounded-full border"
-                style={{
-                  background: `linear-gradient(135deg, ${t.palette.background}, ${t.palette.accent})`,
-                }}
-              />
-              {t.name}
-            </button>
-          ))}
-        </div>
-        <details className="text-sm">
-          <summary className="cursor-pointer font-medium">More options</summary>
-          <label className="mt-3 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={narration}
-              onChange={(e) =>
-                setOverrides((o) => ({ ...o, voice: e.target.checked }))
-              }
-            />
-            Narrate it with the local voice (turn off for a silent video with
-            captions)
-          </label>
-          <label className="mt-2 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={music}
-              onChange={(e) =>
-                setOverrides((o) => ({ ...o, music: e.target.checked }))
-              }
-            />
-            Add background music
-          </label>
-          {music && <MusicPicker value={musicTrack} onChange={setMusicTrack} />}
-          <label className="mt-2 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={captions}
-              onChange={(e) =>
-                setOverrides((o) => ({ ...o, captions: e.target.checked }))
-              }
-            />
-            Show captions
-          </label>
-          <label className="mt-2 flex items-center gap-2">
-            <input
-              id="quick-draft"
-              type="checkbox"
-              checked={draft}
-              onChange={(e) => setDraft(e.target.checked)}
-            />
-            Quick draft (lower quality, made faster)
-          </label>
-        </details>
-        <p className="text-sm">
-          <Link href="/examples" className="underline">
-            Or start from an example
-          </Link>{" "}
-          <span className="text-muted-foreground">
-            (change the text, no AI needed)
-          </span>
-        </p>
-        <details className="text-sm" open={!providers.isLoading && !writer}>
-          <summary className="cursor-pointer font-medium">
-            Use my own chat assistant (ChatGPT, Claude, Gemini, a local model)
-          </summary>
-          <div className="mt-3">
-            <PasteStoryboard
-              topic={text}
-              format={format}
-              seconds={seconds}
-              theme={theme}
-              narration={narration}
-              music={music}
-              musicTrack={musicTrack}
-              captions={captions}
-              draft={draft}
-            />
-          </div>
-        </details>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            size="lg"
-            onClick={() => void create()}
-            disabled={Boolean(busy) || kind === "empty" || !writer}
-          >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <Sparkles className="size-4" aria-hidden />
-            )}
-            Create
-          </Button>
-          {busy && (
-            <span role="status" className="text-muted-foreground text-sm">
-              {busy}
-            </span>
+              Podcast
+            </Chip>
           )}
         </div>
-        {writer && (
-          <p className="text-muted-foreground text-xs">
-            {writerPrivacyNote(writer)}
-          </p>
+        {ownWords && (
+          <ScriptPreview
+            text={text}
+            onChange={setText}
+            format={format}
+            isLink={kind === "url"}
+            saveState={preview}
+          />
         )}
-        {!providers.isLoading && !writer && (
+        <div hidden={ownWords} className="space-y-4">
           <div
-            role="note"
-            className="bg-muted/50 space-y-3 rounded-lg border p-3 text-sm"
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Length"
           >
-            <p>
-              Nothing is set up to write the storyboard yet. Set up a free
-              writer on this computer below, add a Gemini or OpenAI key in{" "}
-              <Link href="/settings" className="underline">
-                Settings
-              </Link>
-              , or paste a reply from your own chat assistant (above). You can
-              still see a video right now:
-            </p>
-            <Button
-              variant="outline"
-              onClick={() => void sample()}
-              disabled={Boolean(busy)}
-            >
-              Make a sample video
-            </Button>
-            <LocalWriterSetup />
+            {LENGTHS.map((s) => (
+              <Chip
+                key={s}
+                active={seconds === s}
+                onClick={() => setSeconds(s)}
+              >
+                {lengthLabel(s)}
+              </Chip>
+            ))}
           </div>
-        )}
-        {error && (
-          <p role="alert" className="text-destructive text-sm">
-            {error}
-          </p>
-        )}
-        {offerFallback && fallback && (
           <div
-            role="note"
-            className="flex flex-wrap items-center gap-2 text-sm"
+            className="flex gap-2 overflow-x-auto pb-1"
+            role="group"
+            aria-label="Look"
           >
-            <span>
-              The writer on this computer did not answer. {fallback.label} can
-              write it instead, but your topic would be sent to {fallback.label}
-              .
+            <Chip active={theme === "auto"} onClick={() => setTheme("auto")}>
+              Auto
+            </Chip>
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={theme === t.id}
+                aria-label={`${t.name} look`}
+                title={t.name}
+                onClick={() => setTheme(t.id)}
+                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm focus-visible:outline-2 ${theme === t.id ? "border-primary bg-primary/10 font-medium" : "bg-card hover:bg-muted"}`}
+              >
+                <span
+                  aria-hidden
+                  className="size-7 rounded-full border"
+                  style={{
+                    background: `linear-gradient(135deg, ${t.palette.background}, ${t.palette.accent})`,
+                  }}
+                />
+                {t.name}
+              </button>
+            ))}
+          </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium">
+              More options
+            </summary>
+            <label className="mt-3 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={narration}
+                onChange={(e) =>
+                  setOverrides((o) => ({ ...o, voice: e.target.checked }))
+                }
+              />
+              Narrate it with the local voice (turn off for a silent video with
+              captions)
+            </label>
+            <label className="mt-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={music}
+                onChange={(e) =>
+                  setOverrides((o) => ({ ...o, music: e.target.checked }))
+                }
+              />
+              Add background music
+            </label>
+            {music && (
+              <MusicPicker value={musicTrack} onChange={setMusicTrack} />
+            )}
+            <label className="mt-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={captions}
+                onChange={(e) =>
+                  setOverrides((o) => ({ ...o, captions: e.target.checked }))
+                }
+              />
+              Show captions
+            </label>
+            <label className="mt-2 flex items-center gap-2">
+              <input
+                id="quick-draft"
+                type="checkbox"
+                checked={draft}
+                onChange={(e) => setDraft(e.target.checked)}
+              />
+              Quick draft (lower quality, made faster)
+            </label>
+          </details>
+          <p className="text-sm">
+            <Link href="/examples" className="underline">
+              Or start from an example
+            </Link>{" "}
+            <span className="text-muted-foreground">
+              (change the text, no AI needed)
             </span>
+          </p>
+          <details className="text-sm" open={!providers.isLoading && !writer}>
+            <summary className="cursor-pointer font-medium">
+              Use my own chat assistant (ChatGPT, Claude, Gemini, a local model)
+            </summary>
+            <div className="mt-3">
+              <PasteStoryboard
+                topic={text}
+                format={format}
+                seconds={seconds}
+                theme={theme}
+                narration={narration}
+                music={music}
+                musicTrack={musicTrack}
+                captions={captions}
+                draft={draft}
+              />
+            </div>
+          </details>
+          <div className="flex flex-wrap items-center gap-3">
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void create(fallback.id)}
+              size="lg"
+              onClick={() => void create()}
+              disabled={Boolean(busy) || kind === "empty" || !writer}
             >
-              Write with {fallback.label}
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Sparkles className="size-4" aria-hidden />
+              )}
+              Create
             </Button>
+            {busy && (
+              <span role="status" className="text-muted-foreground text-sm">
+                {busy}
+              </span>
+            )}
           </div>
-        )}
-      </div>
+          {writer && (
+            <p className="text-muted-foreground text-xs">
+              {writerPrivacyNote(writer)}
+            </p>
+          )}
+          {!providers.isLoading && !writer && (
+            <div
+              role="note"
+              className="bg-muted/50 space-y-3 rounded-lg border p-3 text-sm"
+            >
+              <p>
+                Nothing is set up to write the storyboard yet. Set up a free
+                writer on this computer below, add a Gemini or OpenAI key in{" "}
+                <Link href="/settings" className="underline">
+                  Settings
+                </Link>
+                , or paste a reply from your own chat assistant (above). You can
+                still see a video right now:
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => void sample()}
+                disabled={Boolean(busy)}
+              >
+                Make a sample video
+              </Button>
+              <LocalWriterSetup />
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="text-destructive text-sm">
+              {error}
+            </p>
+          )}
+          {offerFallback && fallback && (
+            <div
+              role="note"
+              className="flex flex-wrap items-center gap-2 text-sm"
+            >
+              <span>
+                The writer on this computer did not answer. {fallback.label} can
+                write it instead, but your topic would be sent to{" "}
+                {fallback.label}.
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void create(fallback.id)}
+              >
+                Write with {fallback.label}
+              </Button>
+            </div>
+          )}
+        </div>
+      </fieldset>
     </section>
   );
 }
