@@ -191,3 +191,34 @@ describe("skit-with-diagram", () => {
     expect(formatComposition(scene)).toContain('"type":"skit"');
   });
 });
+
+it.each(["9:16", "1:1"] as const)(
+  "keeps full timeline labels on %s cards",
+  (aspect) => {
+    const cards = expandRecipe(
+      {
+        type: "recipe",
+        recipe: "timeline",
+        layout: 2,
+        events: [
+          { when: "Morning", title: "Walk the pier" },
+          { when: "Afternoon", title: "Visit the market" },
+          { when: "2035", title: "A later trip" },
+        ],
+      },
+      { id: "s02", lines: 3 },
+      0,
+      aspect,
+    );
+    expect(cards).toMatchObject([
+      {
+        type: "cards",
+        items: [
+          { title: "Morning · Walk the pier" },
+          { title: "Afternoon · Visit the market" },
+          { title: "2035 · A later trip" },
+        ],
+      },
+    ]);
+  },
+);
