@@ -192,6 +192,37 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "cinematic": {
+              "description": "For cinematic-edits only. Tempo in BPM, colour palette and camera intensity from locked (0) to full (1).",
+              "type": "object",
+              "properties": {
+                "palette": {
+                  "default": "solar",
+                  "description": "Choose gold and teal, green and violet, or monochrome with red accents.",
+                  "type": "string",
+                  "enum": [
+                    "solar",
+                    "aurora",
+                    "noir"
+                  ]
+                },
+                "motion": {
+                  "default": 1,
+                  "description": "Camera travel from 0 for fixed framing to 1 for the full dive.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "bpm": {
+                  "default": 98,
+                  "description": "Local score tempo in beats per minute. The cut lasts sixteen beats.",
+                  "type": "number",
+                  "minimum": 60,
+                  "maximum": 180
+                }
+              },
+              "additionalProperties": false
+            },
             "channel": {
               "description": "Immutable public channel revision, predecessor state and episode overrides.",
               "type": "object",

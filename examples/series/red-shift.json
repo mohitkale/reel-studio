@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Red Shift",
+    "noCaps": [
+      "s01"
+    ],
+    "hud": [],
+    "letterbox": false,
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 144,
+    "musicVolume": 0.75,
+    "sfxVolume": 0.36,
+    "moments": [
+      {
+        "type": "groove",
+        "scene": "s01",
+        "from": "start",
+        "offset": 0,
+        "length": 3.3333333333333335,
+        "toOffset": 0,
+        "level": 2,
+        "gain": 0.72
+      },
+      {
+        "type": "riser",
+        "scene": "s01",
+        "from": "start",
+        "offset": 1.6666666666666667,
+        "length": 1.6666666666666667,
+        "toOffset": 0,
+        "gain": 0.8
+      },
+      {
+        "type": "groove",
+        "scene": "s01",
+        "from": "start",
+        "offset": 3.3333333333333335,
+        "toOffset": 0,
+        "level": 3,
+        "gain": 0.95
+      },
+      {
+        "type": "braam",
+        "scene": "s01",
+        "from": "start",
+        "offset": 3.3333333333333335,
+        "length": 1.25,
+        "toOffset": 0,
+        "gain": 0.7,
+        "notes": [
+          36,
+          43
+        ]
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "red-shift",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "dark"
+        },
+        "camera": [],
+        "steadyCamera": true,
+        "elements": [
+          {
+            "in": {
+              "t": 0,
+              "offset": -1
+            },
+            "type": "cinematic",
+            "palette": "noir",
+            "motion": 0.85,
+            "seed": 594
+          }
+        ],
+        "fadeIn": 0,
+        "fadeOut": 0
+      },
+      "data": {},
+      "lead": 0,
+      "tail": 0,
+      "hold": 6.666666666666667,
+      "lines": [],
+      "sfx": [
+        [
+          1.4166666666666667,
+          "whoosh",
+          1,
+          0.4
+        ],
+        [
+          5.533333333333334,
+          "swoosh-down",
+          0.8,
+          0.5
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "Red Shift",
+  "format": "9:16",
+  "seed": 594,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 144,
+      "motion": 0.85,
+      "palette": "noir"
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Red Shift",
+      "narration": "A red label flickers past and the monochrome planet turns on the drop.",
+      "staging": {
+        "key": "red-shift"
+      }
+    }
+  ]
+}

@@ -1217,6 +1217,8 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 
 ### Cinematic Edits
 
+Start with the [compact Storyboard v1 example](../examples/series/storyboards/vinyl-to-saturn.json) or one of its colour variations in the gallery. Use one 9:16 scene with voice disabled. The required narration field describes the action for the editor. It stays silent. Set `pack.cinematic.bpm` to 60–180 to retime the cut, riser, bass and effects together. Try 120 BPM for an eight-second version. Set `music` to `none` and `sfx` to `off` independently. See [MCP steps](MCP.md#cinematic-edits-over-stdio).
+
 [Vinyl to Saturn](../examples/series/vinyl-to-saturn.json) is a 16-beat portrait loop. A record spins, the camera dives into its centre, the rings of Saturn appear on beat nine and the label returns on beat fifteen. The drawing uses a local seeded star field. The generated soundtrack fades at the end.
 
 ![Twelve exported frames from the opening record through the tunnel to Saturn and back](assets/cinematic-edits.jpg)
@@ -1281,6 +1283,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
 | geo-stories         | 9:16, 1:1, 16:9 | Edit an example         |
 | geo-change          | 9:16, 1:1, 16:9 | Edit an example         |
+| cinematic-edits     | 9:16            | Edit an example         |
 | geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
 | question-led-essay  | 9:16, 1:1, 16:9 | Edit an example         |
 | count-and-find      | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2567,6 +2570,7 @@ The 34 installed formats each have three synthetic productions. Each contact she
 | [scale-lab](../examples/series/gallery/scale-lab/frames.jpg)                     | 9:16, 1:1, 16:9   | [Earth and Mars](../examples/series/storyboards/scale-planets.json) · [expanded](../examples/series/gallery/scale-lab/scale-planets.episode.json)                                         | [Zoom through the workshop](../examples/series/storyboards/scale-workshop.json) · [expanded](../examples/series/gallery/scale-lab/scale-workshop.episode.json)                    | [Points in a box](../examples/series/storyboards/scale-particles.json) · [expanded](../examples/series/gallery/scale-lab/scale-particles.episode.json)                         | image                |
 | [geo-stories](../examples/series/gallery/geo-stories/frames.jpg)                 | 9:16, 1:1, 16:9   | [Eastbound to the West](../examples/series/storyboards/geo-fold.json) · [expanded](../examples/series/geo-fold.json)                                                                      | [Night Mail to the Moon](../examples/series/storyboards/geo-night-mail.json) · [expanded](../examples/series/geo-night-mail.json)                                                 | [Room for 95](../examples/series/storyboards/geo-crowd.json) · [expanded](../examples/series/geo-crowd.json)                                                                   | table, image         |
 | [geo-change](../examples/series/gallery/geo-change/frames.jpg)                   | 9:16, 1:1, 16:9   | [The day Fiji turned striped](../examples/series/storyboards/geo-weather.json) · [expanded](../examples/series/geo-weather.json)                                                          | [The wharf in red ink](../examples/series/storyboards/geo-dispute.json) · [expanded](../examples/series/geo-dispute.json)                                                         | [A bridge the width of a pen](../examples/series/storyboards/geo-bridge.json) · [expanded](../examples/series/geo-bridge.json)                                                 | table, image         |
+| [cinematic-edits](../examples/series/gallery/cinematic-edits/frames.jpg)         | 9:16              | [Vinyl to Saturn](../examples/series/storyboards/vinyl-to-saturn.json) · [expanded](../examples/series/vinyl-to-saturn.json)                                                              | [Aurora Pressing](../examples/series/storyboards/aurora-pressing.json) · [expanded](../examples/series/aurora-pressing.json)                                                      | [Red Shift](../examples/series/storyboards/red-shift.json) · [expanded](../examples/series/red-shift.json)                                                                     | None                 |
 
 Each title links to compact Storyboard v1 JSON. The adjacent expanded file is the editable Series episode. The older formats accept a manual composition under each scene’s `staging.compose`. Their original examples, forms and outline planners remain available. Every row renders with bundled resources. Optional creator media uses a pinned slot fallback unless strict input is requested.
 

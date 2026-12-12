@@ -223,6 +223,13 @@ Each asks the agent to research time-sensitive topics itself and put the sources
 `storyboard.sources`. The server `instructions` give the workflow. The older
 `reel://authoring/*` resources stay.
 
+## Cinematic Edits over stdio
+
+1. Ask for the `series-cinematic-edits` prompt or call `list_series_formats` with `{"format":"cinematic-edits","gallery":0}`. Indices 1 and 2 select Aurora Pressing and Red Shift.
+2. Pass the returned `storyboard` to `create_series_episode` with `dryRun: true`. Check that there is one scene, no spoken lines and a duration of about 9.8 seconds for Vinyl to Saturn.
+3. Set `storyboard.pack.cinematic` to `{"bpm":120,"palette":"aurora","motion":0.5}` and repeat the dry run. Expect eight seconds. Set motion to zero to compare fixed framing.
+4. Save with `create_series_episode` using the revised storyboard, a fresh `requestKey` and `dryRun: false`. Use the returned ID with `preview_series_episode` for scene `s01` and `render_series_episode` at draft quality. Check [the sequence](SERIES.md#cinematic-edits) against the exported frames.
+
 ## Geo Stories over stdio
 
 For an automated check, run this command from a prepared checkout with

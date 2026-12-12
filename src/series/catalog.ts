@@ -36,7 +36,7 @@ export interface SeriesFormat {
   optionalAssets?: Array<"cast" | "image" | "video" | "table">;
   compiler?: {
     version: 1;
-    kind: "dialogue" | "facts";
+    kind: "dialogue" | "facts" | "cinematic";
     sample: string;
     activity?: "count" | "shapes" | "choice";
     performance?: "dialogue" | "ensemble" | "silent";
@@ -439,6 +439,31 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   ...documentaryPacks,
   ...storyPacks,
   ...geoPacks,
+  {
+    id: "cinematic-edits",
+    name: "Cinematic Edits",
+    description:
+      "Dive through a vinyl record into the rings of Saturn. Cut a 16-beat loop with original music, a moving camera and no narration.",
+    family: "showcase",
+    aspects: ["9:16"],
+    minutes: 16 / 98,
+    fields: [],
+    compiler: {
+      version: 1,
+      kind: "cinematic",
+      sample: "vinyl-to-saturn",
+      look: {},
+    },
+    prompt: "series-cinematic-edits",
+    guide:
+      "Use one 9:16 scene and disable voice. The narration field describes the action and is never spoken. The pilot always follows the record through a tunnel to Saturn and back. Set pack.cinematic.bpm from 60 to 180, motion from 0 to 1, and palette to solar, aurora or noir. The reveal lands on beat nine. Use music auto or none.",
+    uses: ["cinematic", "beat sync", "match cut", "camera roll"],
+    examples: [
+      { id: "vinyl-to-saturn", thumb: { scene: "s01", at: 6.2 } },
+      { id: "aurora-pressing", thumb: { scene: "s01", at: 0.1 } },
+      { id: "red-shift", thumb: { scene: "s01", at: 2.45 } },
+    ],
+  },
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

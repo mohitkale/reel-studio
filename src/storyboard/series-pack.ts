@@ -1,4 +1,5 @@
 import { atlasMapSchema } from "@/series/atlas";
+import { cinematicSettings } from "@/series/cinematic-schema";
 import { channelPinSchema, recurringCastSettings } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
@@ -137,6 +138,11 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  cinematic: cinematicSettings
+    .optional()
+    .describe(
+      "For cinematic-edits only. Tempo in BPM, colour palette and camera intensity from locked (0) to full (1).",
+    ),
   channel: channelPinSchema
     .optional()
     .describe(
