@@ -43,3 +43,24 @@ it("rejects untrusted origins, unknown inputs and invalid camera settings", asyn
   ])
     expect((await preview(payload)).status).toBe(400);
 });
+
+it("previews multiple directed shots with a bounded input and escaped labels", async () => {
+  const shot = {
+    subject: "bloom",
+    environment: "forest",
+    label: "</script><script>broken()",
+    beats: 2,
+  };
+  const result = await preview({
+    bpm: 120,
+    seed: 38,
+    shots: [shot, { ...shot, subject: "planet", beats: 8 }],
+  });
+  expect(result.status).toBe(200);
+  const { pages } = await result.json();
+  expect(pages.map((p: { duration: number }) => p.duration)).toEqual([1, 4]);
+  expect(pages[0].html).not.toContain("</script><script>broken()");
+  expect((await preview({ seed: 1, shots: Array(31).fill(shot) })).status).toBe(
+    400,
+  );
+});

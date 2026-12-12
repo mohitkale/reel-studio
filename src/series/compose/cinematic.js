@@ -19,7 +19,11 @@
       const k = frame?.screen?.k ?? 1;
       canvas.style.width = w / k + "px";
       canvas.style.height = h / k + "px";
-      const g = canvas.getContext("2d", { alpha: false });
+      const g = canvas.getContext("2d", {
+        alpha: false,
+        willReadFrequently: false,
+      });
+      if (e.direction) return window.cinematicShotPlayer(g, e, DUR, w, h);
       const scale = Math.min(w, h) / 540,
         extentX = w / (2 * scale),
         extentY = h / (2 * scale);

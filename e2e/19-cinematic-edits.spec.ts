@@ -128,3 +128,127 @@ test("Vinyl to Saturn draws the same pixels after backward seeks and at the seam
     colour: true,
   });
 });
+
+test("a directed edit changes subjects on the beat and saves its camera path", async ({
+  page,
+}) => {
+  const setup = await page.request.post("/api/ui-mode", {
+    data: { mode: "simple", onboarded: true },
+  });
+  expect(setup.ok()).toBe(true);
+  await Promise.all([
+    page.waitForResponse("**/api/series-episodes"),
+    page.goto("/series"),
+  ]);
+  await page
+    .getByRole("button", { name: "Cinematic Edits", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("Starting cut")
+    .selectOption({ label: "From Dew to Orbit · 120 BPM" });
+  await expect(dialog.locator("iframe")).toHaveCount(3);
+  await expect(dialog.getByRole("button", { name: "Play edit" })).toBeEnabled();
+  const bar = dialog.getByLabel("Edit playhead");
+  const artwork = dialog
+    .frameLocator("iframe:visible")
+    .locator("[data-aspect-screen] canvas")
+    .first();
+  await expect(artwork).toHaveAttribute("aria-label", /droplet/);
+  await bar.press("End");
+  await expect(artwork).toHaveAttribute("aria-label", /planet/);
+  await dialog.getByRole("button", { name: "Create editable copy" }).click();
+  await page.waitForURL(/\/series\/ep_.*preview=1/);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const editor = page.getByRole("region", { name: "Shot direction" });
+  const subject = editor.getByLabel("Subject");
+  await expect(subject).toHaveValue("droplet");
+  await subject.selectOption("bloom");
+  await editor.getByLabel("Camera move").selectOption("crane");
+  await editor.getByLabel("Beats", { exact: true }).press("ArrowRight");
+  await editor.getByText("Camera path and speed").click();
+  await editor.getByLabel("Roll", { exact: true }).press("ArrowRight");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Unsaved changes", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.reload();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await expect(subject).toHaveValue("bloom");
+  await expect(editor.getByLabel("Camera move")).toHaveValue("crane");
+  await expect(editor.getByLabel("Beats", { exact: true })).toHaveValue("5");
+  await expect(editor.getByLabel("Roll", { exact: true })).toHaveValue("1");
+});
+
+test("directed keyframes, reduced motion and the loop can be sampled out of order", async ({
+  page,
+}) => {
+  for (const path of [
+    "glimpse/kit/js/kit.js",
+    "compose/cinematic-world.js",
+    "compose/cinematic-shot.js",
+  ])
+    await page.addScriptTag({ path: "src/series/" + path });
+  const result = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 180;
+    canvas.height = 320;
+    const play = (
+      window as unknown as {
+        cinematicShotPlayer: (
+          ctx: CanvasRenderingContext2D,
+          element: object,
+          duration: number,
+          w: number,
+          h: number,
+        ) => (t: number) => void;
+      }
+    ).cinematicShotPlayer;
+    const shot = {
+      subject: "atom",
+      environment: "cosmos",
+      light: "studio",
+      beats: 4,
+      effects: ["glow"],
+      transition: "match",
+      camera: {
+        movement: "custom",
+        speedRamp: [1, 3, 0.5],
+        easing: "smooth",
+        path: [
+          { at: 0, zoom: 1, focus: [0, 0], pitch: 0, yaw: 0, roll: 0 },
+          { at: 1, zoom: 1.3, focus: [0.1, 0], pitch: 10, yaw: 90, roll: 36 },
+        ],
+      },
+    };
+    function frame(motion: number) {
+      const seek = play(
+        canvas.getContext("2d")!,
+        {
+          motion,
+          seed: 73,
+          palette: "aurora",
+          direction: { shot, bpm: 120, startBeat: 0, returnTo: shot },
+        },
+        2,
+        180,
+        320,
+      );
+      return (t: number) => {
+        seek(t);
+        return canvas.toDataURL();
+      };
+    }
+    const moving = frame(1),
+      start = moving(0),
+      middle = moving(0.9);
+    const locked = frame(0);
+    return [
+      moving(2) === start,
+      moving(0.9) === middle,
+      middle !== start,
+      locked(0) === locked(1),
+    ];
+  });
+  expect(result).toEqual([true, true, true, true]);
+});

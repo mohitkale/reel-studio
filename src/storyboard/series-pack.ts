@@ -1,5 +1,5 @@
 import { atlasMapSchema } from "@/series/atlas";
-import { cinematicSettings } from "@/series/cinematic-schema";
+import { cinematicSettings, cinematicShot } from "@/series/cinematic-schema";
 import { channelPinSchema, recurringCastSettings } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
@@ -50,6 +50,11 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  shot: cinematicShot
+    .optional()
+    .describe(
+      "Cinematic Edits only. Supply one directed shot per scene. Omit in the original one-scene vinyl pilot.",
+    ),
   map: atlasMapSchema
     .optional()
     .describe(

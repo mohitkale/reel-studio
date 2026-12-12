@@ -23,11 +23,18 @@ import {
   cinematicSettings,
   type CinematicSettings,
 } from "@/series/cinematic-schema";
+import { cinematicTemplates } from "@/series/cinematic-templates";
+import { cinematicShot, type CinematicShot } from "@/series/cinematic-schema";
 import { CaptionPlayer } from "./caption-player";
 import { CinematicControls } from "./cinematic-editor";
 import { useSaveStoryboard } from "./guided-start";
 
-const examples = [vinyl, aurora, noir];
+const examples = [
+  vinyl,
+  aurora,
+  noir,
+  ...cinematicTemplates.map((t) => t.board),
+];
 const previewSchema = z.object({
   html: z.string(),
   duration: z.number().positive(),
@@ -35,18 +42,29 @@ const previewSchema = z.object({
 
 function EditPreview({
   settings,
+  shots,
   seed,
 }: {
   settings: CinematicSettings;
+  shots?: CinematicShot[];
   seed: number;
 }) {
   const cinematic = useDebouncedValue(settings, 220);
   const preview = useQuery({
-    queryKey: ["cinematic-preview", seed, cinematic],
+    queryKey: ["cinematic-preview", seed, cinematic, shots],
     queryFn: async () =>
-      previewSchema.parse(
-        await apiPost("/api/series-preview/cinematic", { ...cinematic, seed }),
-      ),
+      z
+        .union([
+          previewSchema.transform((page) => [page]),
+          z.object({ pages: z.array(previewSchema) }).transform((r) => r.pages),
+        ])
+        .parse(
+          await apiPost("/api/series-preview/cinematic", {
+            ...cinematic,
+            seed,
+            shots,
+          }),
+        ),
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -63,7 +81,7 @@ function EditPreview({
   return preview.data ? (
     <CaptionPlayer
       key={JSON.stringify([cinematic, seed])}
-      scenes={[preview.data]}
+      scenes={preview.data}
       kind="edit"
       aspect="9:16"
       title="Cinematic Edits preview"
@@ -87,13 +105,19 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const settingsFor = (preset: typeof vinyl) =>
+  const settingsFor = (preset: (typeof examples)[number]) =>
     cinematicSettings.parse({
       ...preset.pack.cinematic,
       ...(reduced ? { motion: 0 } : {}),
     });
   const [settings, setSettings] = useState(() => settingsFor(vinyl));
   const example = examples[index]!;
+  const shots =
+    index < 3
+      ? undefined
+      : example.scenes.map((s) =>
+          cinematicShot.parse("shot" in s.staging ? s.staging.shot : null),
+        );
   function choose(i: number) {
     const next = examples[i]!;
     if (title === example.title) setTitle(next.title);
@@ -105,7 +129,9 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
       ...example,
       title: title.trim(),
       pack: { ...example.pack, cinematic: settings },
-      scenes: example.scenes.map((s) => ({ ...s, headline: title.trim() })),
+      scenes: shots
+        ? example.scenes
+        : example.scenes.map((s) => ({ ...s, headline: title.trim() })),
     }));
   }
   return (
@@ -118,12 +144,13 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
       </div>
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 md:grid-cols-[248px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-[215px] min-w-0 md:max-w-[248px]">
-          <EditPreview settings={settings} seed={example.seed} />
+          <EditPreview settings={settings} seed={example.seed} shots={shots} />
         </div>
         <div className="grid min-w-0 gap-4">
           <p className="text-muted-foreground text-sm">
-            Dive through the record on beat five. Meet Saturn on the drop and
-            land back on the label.
+            {shots
+              ? shots.map((s) => s.subject + " · " + s.environment).join(" → ")
+              : "Dive through the record on beat five. Meet Saturn on the drop and land back on the label."}
           </p>
           <label className="grid gap-1 text-sm">
             Starting cut
@@ -146,7 +173,11 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
               onChange={(e) => setTitle(e.target.value)}
             />
           </label>
-          <CinematicControls value={settings} onChange={setSettings} />
+          <CinematicControls
+            timeline={shots}
+            value={settings}
+            onChange={setSettings}
+          />
           {reduced && (
             <p className="text-muted-foreground text-xs">
               Your motion preference starts each cut with a locked camera.

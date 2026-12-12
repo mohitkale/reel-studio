@@ -152,7 +152,7 @@ export const sceneSchema = z
      * The scene lasts at least this many seconds from its start (calm mode: minutes of
      * gentle motion with music only, or a few soft lines and a long rest after them).
      */
-    hold: z.number().min(1).max(3600).optional(),
+    hold: z.number().min(0.333).max(3600).optional(),
     lines: z.array(lineSchema).max(40).default([]),
     /** Music for this scene: groove level 0 to 3, chord progression and pad level. */
     mood: z
@@ -165,6 +165,18 @@ export const sceneSchema = z
     sfx: z.array(sfxCueSchema).max(60).default([]),
   })
   .superRefine((scene, ctx) => {
+    if (
+      scene.hold !== undefined &&
+      scene.hold < 1 &&
+      !scene.compose?.elements.some(
+        (e) => e.type === "cinematic" && e.direction,
+      )
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["hold"],
+        message: "Hold must be at least one second outside directed edits.",
+      });
     scene.compose?.elements.forEach((el, index) => {
       if (
         el.type !== "geo-map" &&

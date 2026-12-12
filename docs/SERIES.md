@@ -1217,10 +1217,32 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 
 ### Cinematic Edits
 
+Start with [From Dew to Orbit](../examples/series/storyboards/from-dew-to-orbit.json) in **Create → Cinematic Edits**. Preview the forest, underwater reef and orbital reveal, then choose **Create editable copy**. In **Scenes**, change the droplet to a flower with **Subject → bloom**, select a crane move, add a beat and save. Open **Camera path and speed** to set focus, travel, zoom, roll, easing and three speed controls. Check that the next two shots have moved one beat later. Use **Add shot after** to start another shot from the current one. Reorder or delete shots in the strip.
+
+For a directed cut, supply 1–30 Storyboard v1 scenes with `staging.shot` on every scene. Each subject is procedural geometry in an independently selected environment. Headline and narration are production notes. Set `shot.label` for visible text. Use `voice.enabled: false`, a 9:16 frame and `pack.cinematic` for BPM, palette, motion and optional `loop`. A shot lasts `beats × 60 / bpm` seconds. A loop blends the final procedural image into the opening pose. The generated score fades at the end.
+
+| Shot field        | Choices                                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `subject`         | atom, bloom, city, crystal, droplet, planet, portal, temple, turbine                                                               |
+| `environment`     | cosmos, desert, forest, foundry, neon, ocean                                                                                       |
+| `camera.movement` | locked, orbit, dolly, crane, tracking, fpv-flight, macro-push, pullback, custom                                                    |
+| `camera`          | Start and end zoom from 0.6 to 12, signed degrees and roll, normalized focus from −1 to 1, easing and three positive speed weights |
+| `transition`      | cut, match, dissolve, whip, wipe, dive-through, zoom-through, infinite-zoom                                                        |
+| `effects`         | particles, haze, glow, streaks, vignette, pulse                                                                                    |
+| `light`           | dawn, studio, midnight                                                                                                             |
+| `cue`             | groove, rise, drop, chime, quiet                                                                                                   |
+| `beats`           | 1–32 whole beats                                                                                                                   |
+
+For custom motion, supply 2–12 poses in `camera.path`. Each pose has `at`, `zoom`, `focus`, `yaw`, `pitch` and `roll`. Use strictly increasing fractions from 0 to 1 and degrees for angles. The editor accepts timed poses through JSON. The renderer samples an absolute clock for deterministic scrubbing. Each shot uses the same seed, and match cuts start at the previous camera pose. Reduced motion holds the camera and removes moving transitions.
+
+![Eight exported frames from a droplet through a crystal reef and a ringed planet back to the droplet](assets/cinematic-direction.jpg)
+
+**Original vinyl pilot**
+
 1. Open **Cinematic Edits** in Create or Series. Choose **Vinyl to Saturn**, **Aurora Pressing** or **Red Shift**. These are three cuts of the same artwork.
 2. Select **Play edit** or drag the playhead. The first preview is silent. Check the tunnel, the planet and the matched return. Change **Camera intensity**, **Tempo** or **Palette**. Reduced motion starts the camera locked.
 3. Enter an edit title and choose **Create editable copy**. When **Score ready** appears, press **Play** to hear the locally produced music and effects.
-4. Open **Scenes**. Try 120 BPM with the Aurora palette. Save and reload. Confirm the duration is eight seconds and the planet arrives around four seconds. The controls apply to a single cinematic scene without narration. The regular JSON, audio and layer controls remain available.
+4. Open **Scenes**. Try 120 BPM with the Aurora palette. Save and reload. Confirm the duration is eight seconds and the planet arrives around four seconds. The vinyl controls apply to a single cinematic scene without narration. The regular JSON, audio and layer controls remain available.
 5. In **Render**, choose **Draft**, keep the 9:16 frame and select **Render video**. Review the MP4 at the beginning, reveal and return before choosing your final quality.
 
 Start with the [compact Storyboard v1 example](../examples/series/storyboards/vinyl-to-saturn.json) or one of its colour variations in the gallery. Use one 9:16 scene with voice disabled. The required narration field describes the action for the editor. It stays silent. Set `pack.cinematic.bpm` to 60–180 to retime the cut, riser, bass and effects together. Try 120 BPM for an eight-second version. Set `music` to `none` and `sfx` to `off` independently. See [MCP steps](MCP.md#cinematic-edits-over-stdio).

@@ -76,7 +76,7 @@ Posting stays manual.
 
 ## Series episodes
 
-Open **Series → Cinematic Edits** to try [Vinyl to Saturn](docs/SERIES.md#cinematic-edits). Choose a starting cut, move the camera and retime the score together, then save an editable copy. The vertical loop runs without speech, a model download or an API key.
+Open **Series → Cinematic Edits** to direct [From Dew to Orbit](docs/SERIES.md#cinematic-edits) or try Vinyl to Saturn. Choose a starting cut, move the camera and retime the score together, then save an editable copy. The vertical loop runs without speech, a model download or an API key.
 
 [Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
 

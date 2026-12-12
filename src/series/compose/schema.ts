@@ -1,5 +1,5 @@
 import { scienceSchema } from "../science";
-import { cinematicLook } from "../cinematic-schema";
+import { cinematicDirection, cinematicLook } from "../cinematic-schema";
 import { dataStorySchema } from "../data-story";
 import { experimentSchema } from "../experiment";
 import { historySchema } from "../history";
@@ -973,6 +973,7 @@ export const elementSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("cinematic"),
     ...cinematicLook.shape,
+    direction: cinematicDirection.optional(),
     seed: z.number().int().min(0).max(0xffffffff).default(216),
   }),
   z.object({

@@ -44,6 +44,8 @@ const ASPECT_FILE = path.resolve("src/series/compose/aspect.js");
  * load it. An episode loads a pack file only when it uses one of them.
  */
 const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
+  "cinematic-world.js": { elements: ["cinematic-shot"] },
+  "cinematic-shot.js": { elements: ["cinematic-shot"] },
   "cinematic.js": { elements: ["cinematic"] },
   "atlas-geometry.js": { elements: ["geo-map"] },
   "science.js": { elements: ["science-board"] },
@@ -133,6 +135,7 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
   const elements = expandedElementsOf(episode);
   const types = new Set<string>(elements.map((e) => e.type));
   for (const e of elements) {
+    if (e.type === "cinematic" && e.direction) types.add("cinematic-shot");
     if (e.type !== "geo-map") continue;
     if (e.map.flow) types.add("geo-flow");
     if (e.map.data) types.add("geo-data");
@@ -568,8 +571,14 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   // The usual post-roll exposes the empty stage between a loop's last and
   // first frames. End both the HTML composition and its GSAP clock on the cut.
   const loop =
-    episode.scenes.length === 1 &&
-    episode.scenes[0]?.compose?.elements.some((e) => e.type === "cinematic");
+    episode.scenes.length > 0 &&
+    episode.scenes.every((s) =>
+      s.compose?.elements.some(
+        (e) =>
+          e.type === "cinematic" &&
+          (episode.scenes.length === 1 || e.direction),
+      ),
+    );
   const total = loop ? timeline.total : +(timeline.total + 0.05).toFixed(3);
 
   for (const sub of ["fonts", "js"]) {

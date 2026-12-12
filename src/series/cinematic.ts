@@ -54,3 +54,69 @@ export function cinematicTiming(
     ],
   };
 }
+
+import type { CinematicSettings, CinematicShot } from "./cinematic-schema";
+
+/** A single source of timing for initial compilation, reordering and live edits. */
+export function directShots(
+  entries: { id: string; shot: CinematicShot }[],
+  settings: CinematicSettings,
+  seed: number,
+) {
+  const { bpm, motion, palette, loop } = settings;
+  let startBeat = 0;
+  const moments: SeriesEpisode["score"]["moments"] = [];
+  const scenes = entries.map(({ id, shot }, index) => {
+    // Round boundaries once. Three one-beat cuts at 180 BPM must occupy
+    // 333, 334 and 333 milliseconds in both preview and export.
+    const boundary = (n: number) => Math.round((n * 60000) / bpm);
+    const hold =
+      (boundary(startBeat + shot.beats) - boundary(startBeat)) / 1000;
+    const base = { scene: id, from: "start" as const, offset: 0, toOffset: 0 };
+    const sfx: SeriesScene["sfx"] = [];
+    if (shot.cue !== "quiet") {
+      moments.push({
+        ...base,
+        type: "groove",
+        length: hold,
+        level: shot.cue === "drop" ? 3 : shot.cue === "rise" ? 2 : 1,
+        gain: 0.74,
+      });
+      if (shot.cue === "rise")
+        moments.push({ ...base, type: "riser", length: hold, gain: 0.65 });
+      if (shot.cue === "drop")
+        moments.push({
+          ...base,
+          type: "braam",
+          notes: [33, 45],
+          length: Math.min(hold, 2),
+          gain: 0.72,
+        });
+      if (shot.cue === "chime") sfx.push([0, "chime", 0.75, 0.6]);
+      else if (shot.cue === "drop") sfx.push([0, "impact", 0.64, 0.4]);
+      else if (index && shot.transition !== "cut")
+        sfx.push([0, "whoosh", 0.48, 0.4]);
+    }
+    const previous = entries[index - 1]?.shot;
+    const direction = {
+      shot,
+      bpm,
+      startBeat,
+      ...(previous && shot.transition !== "cut" ? { previous } : {}),
+      ...(loop && index === entries.length - 1
+        ? { returnTo: entries[0]!.shot }
+        : {}),
+    };
+    startBeat += shot.beats;
+    const element = {
+      type: "cinematic" as const,
+      motion,
+      palette,
+      seed,
+      direction,
+      in: { t: 0, offset: -1 },
+    };
+    return { id, hold, sfx, element };
+  });
+  return { scenes, moments, beats: startBeat };
+}

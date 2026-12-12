@@ -6,6 +6,7 @@ import { cinematicTiming } from "@/series/cinematic";
 import {
   cinematicLook,
   type CinematicSettings,
+  type CinematicShot,
 } from "@/series/cinematic-schema";
 
 const palettes = [
@@ -22,13 +23,24 @@ const shots = [
 
 export function CinematicControls({
   value,
+  timeline,
   onChange,
 }: {
   value: CinematicSettings;
+  timeline?: CinematicShot[];
   onChange: (next: CinematicSettings) => void;
 }) {
   const group = useId();
   const { bpm, motion, palette } = value;
+  const length = timeline?.reduce((n, s) => n + s.beats, 0) ?? 16;
+  const marks =
+    timeline?.map(
+      (shot, i) =>
+        [
+          timeline.slice(0, i).reduce((n, s) => n + s.beats, 0),
+          shot.subject,
+        ] as const,
+    ) ?? shots;
   const camera =
     motion === 0
       ? "Locked"
@@ -41,7 +53,7 @@ export function CinematicControls({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold">Cinematic Edits</h3>
         <span className="text-muted-foreground text-xs tabular-nums">
-          16 beats · {time(16)}
+          {length} beats · {time(length)}
         </span>
       </div>
       <div className="grid min-w-0 gap-x-5 gap-y-2 @sm:grid-cols-2">
@@ -111,9 +123,9 @@ export function CinematicControls({
         aria-label="Shot timing"
         className="grid grid-cols-2 gap-2 text-xs tabular-nums @sm:grid-cols-4"
       >
-        {shots.map(([beat, name]) => (
+        {marks.map(([beat, name]) => (
           <li
-            key={name}
+            key={beat}
             className="border-primary/60 grid gap-1 border-l-2 pl-2"
           >
             <span>
@@ -167,7 +179,7 @@ export function CinematicEditor<
 >({ draft, onChange }: { draft: T; onChange: (next: T) => void }) {
   if (draft.scenes.length !== 1) return null;
   const data = pilot.safeParse(draft).data;
-  if (!data) return null;
+  if (!data || data.scenes[0].compose.elements[0].direction) return null;
   const {
     scenes: [scene],
     score,

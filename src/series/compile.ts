@@ -1,5 +1,5 @@
 import { channelOpening } from "./channel";
-import { cinematicTiming } from "./cinematic";
+import { cinematicTiming, directShots } from "./cinematic";
 import { cinematicSettings } from "./cinematic-schema";
 import { scienceModel } from "./science";
 import { subscriptionStory } from "./subscription";
@@ -194,6 +194,12 @@ export function compileSeries(input: unknown): CompiledSeries {
   if (definition.version !== pack.version)
     fail("/pack/version", "Unsupported pack version.");
   if (definition.kind === "cinematic") return compileCinematic(board);
+  const shotIndex = board.scenes.findIndex((s) => s.staging?.shot);
+  if (shotIndex !== -1)
+    fail(
+      "/scenes/" + shotIndex + "/staging/shot",
+      "Choose the cinematic-edits pack.",
+    );
   if (pack.cinematic)
     fail("/pack/cinematic", "Choose the cinematic-edits pack.");
   if (board.scenes.length > 90)
@@ -990,29 +996,90 @@ function compileCinematic(board: VideoStoryboard): CompiledSeries {
     fail("/voice/enabled", "Disable narration for this music-only edit.");
   if (board.music !== "auto" && board.music !== "none")
     fail("/music", "Choose auto for the local score or none for no music.");
-  if (board.scenes.length !== 1)
-    fail("/scenes", "Use one continuous scene for all 16 beats.");
-  const staging = board.scenes[0]!.staging;
-  const extra = Object.keys(staging ?? {}).find(
-    (k) => k !== "key" && k !== "locked",
-  );
-  if (extra)
+  const directed = board.scenes.some((s) => s.staging?.shot);
+  if (!directed && board.scenes.length !== 1)
+    fail("/scenes", "Supply staging.shot on every scene for a directed edit.");
+  if (board.scenes.length > 30)
+    fail("/scenes", "Use at most 30 directed shots.");
+  if (!directed && board.pack?.cinematic?.loop !== undefined)
     fail(
-      "/scenes/0/staging/" + extra,
-      "Use pack.cinematic for this edit. Add custom layers to the expanded episode.",
+      "/pack/cinematic/loop",
+      "The vinyl pilot always loops. Use staging.shot to control looping.",
     );
+  board.scenes.forEach(({ staging }, i) => {
+    if (directed && !staging?.shot)
+      fail(
+        "/scenes/" + i + "/staging/shot",
+        "Supply a subject and environment for every shot.",
+      );
+    const extra = Object.keys(staging ?? {}).find(
+      (k) => !["locked", "key", "shot"].includes(k),
+    );
+    if (extra)
+      fail(
+        "/scenes/" + i + "/staging/" + extra,
+        "Use staging.shot for direction. Add custom layers to the expanded episode.",
+      );
+  });
+  const staging = board.scenes[0]!.staging;
   const packField = Object.keys(board.pack!).find(
     (k) => !["id", "version", "cinematic"].includes(k),
   );
   if (packField)
-    fail(
-      "/pack/" + packField,
-      "This pilot supports only the cinematic settings.",
-    );
-  const { bpm, palette, motion } = cinematicSettings.parse(
-    board.pack?.cinematic ?? {},
-  );
+    fail("/pack/" + packField, "Only cinematic settings apply to this pack.");
+  const settings = cinematicSettings.parse(board.pack?.cinematic ?? {});
   const seed = board.seed ?? board.title;
+  const { bpm, palette, motion } = settings;
+  if (directed) {
+    const plan = directShots(
+      board.scenes.map((s, i) => ({
+        id: "s" + String(i + 1).padStart(2, "0"),
+        shot: s.staging!.shot!,
+      })),
+      { ...settings, motion: board.reduceMotion ? 0 : motion },
+      typeof seed === "number" ? seed : hashSeed(seed),
+    );
+    const episode = validated(episodeSchema, {
+      version: 1,
+      kind: "series-episode",
+      series: "glimpse",
+      episode: {
+        mark: board.title,
+        noCaps: plan.scenes.map((s) => s.id),
+        letterbox: false,
+        aspect: board.format,
+      },
+      score: {
+        bpm,
+        musicVolume: board.music === "none" ? 0 : 0.75,
+        sfxVolume: board.sfx === "off" ? 0 : 0.36,
+        moments: plan.moments,
+      },
+      scenes: plan.scenes.map(({ id, hold, sfx, element }, i) => ({
+        id,
+        slug: board.scenes[i]!.staging?.key ?? id,
+        format: "compose",
+        hold,
+        sfx,
+        lead: 0,
+        tail: 0,
+        lines: [],
+        compose: {
+          steadyCamera: true,
+          fadeIn: 0,
+          fadeOut: 0,
+          elements: [element],
+        },
+      })),
+    });
+    return {
+      episode,
+      seed,
+      defaults:
+        board.seed === undefined ? ["Seed derived from the title."] : [],
+      warnings: [],
+    };
+  }
   const id = "s01";
   const { hold, score, sfx } = cinematicTiming(bpm, id);
   if (board.music === "none") score.musicVolume = 0;

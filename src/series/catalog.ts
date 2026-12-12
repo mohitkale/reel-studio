@@ -443,7 +443,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     id: "cinematic-edits",
     name: "Cinematic Edits",
     description:
-      "Dive through a vinyl record into the rings of Saturn. Cut a 16-beat loop with original music, a moving camera and no narration.",
+      "Direct original worlds shot by shot. Choose the camera path, beat grid, light, transitions and score, or start with Vinyl to Saturn.",
     family: "showcase",
     aspects: ["9:16"],
     minutes: 16 / 98,
@@ -456,7 +456,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     },
     prompt: "series-cinematic-edits",
     guide:
-      "Use one 9:16 scene and disable voice. The narration field describes the action and is never spoken. The pilot always follows the record through a tunnel to Saturn and back. Set pack.cinematic.bpm from 60 to 180, motion from 0 to 1, and palette to solar, aurora or noir. The reveal lands on beat nine. Use music auto or none.",
+      "Use 9:16 and disable voice. Set pack.cinematic bpm (60–180), motion (0–1), palette (solar, aurora, noir) and optional loop. For original edits use 1–30 scenes, each with staging.shot including subject, environment, beats (1–32), camera, light, effects, cue and transition. Headline and narration describe action silently. Use shot.label for visible text. Omit shot only for the one-scene 16-beat Vinyl to Saturn pilot. Choose music auto or none.",
     uses: ["cinematic", "beat sync", "match cut", "camera roll"],
     examples: [
       { id: "vinyl-to-saturn", thumb: { scene: "s01", at: 6.2 } },
