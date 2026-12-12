@@ -68,6 +68,12 @@
     return { xy, lon, lat, zoom: map.zoom, scale, w, h };
   }
   function firstView(map, w, h) {
+    if (
+      map.reducedMotion &&
+      map.journey &&
+      map.camera?.some((c) => c.kind === "fit-route")
+    )
+      return mapFrame({ ...map, fit: "route" }, w, h, window.ATLAS_REGIONS);
     if (map.flight)
       return {
         projection: map.projection,
@@ -498,6 +504,7 @@
       const id = `${p}-geo-${e.__i ?? 0}`;
       const keyed = Boolean(
         theme ||
+        m.journey ||
         m.flight ||
         m.camera?.length ||
         m.labels ||
@@ -689,7 +696,13 @@
         (keyed
           ? mapKey(m, h, size, w, e.h, imageCredit + (m.citation ?? ""))
           : m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ")) +
-        (m.style === "physical" ? " · Illustrative relief" : "") +
+        (m.journey?.legs.length
+          ? (m.journey.kind === "recorded"
+              ? "Recorded track"
+              : "Illustrative route") +
+            (imageCredit || m.style === "physical" ? " · " : "")
+          : "") +
+        (m.style === "physical" ? "Illustrative relief" : "") +
         (imageCredit
           ? (keyed && m.style !== "physical" ? "" : "<br>") + h.esc(imageCredit)
           : "") +
@@ -709,6 +722,9 @@
         Number(n.getAttribute("cy")),
         Number(n.getAttribute("r")),
       ]);
+      const route = e.map.journey
+        ? window.seriesGeoRoute(node, e.map, c)
+        : null;
       const fly = e.map.flight ? globeSetup(node, e.map, c) : null;
       const project =
         e.map.camera?.length || fly
@@ -730,12 +746,14 @@
       const duration = Math.max(0.1, end - c.tIn);
       return (t) => {
         const elapsed = Math.max(0, t - c.tIn);
-        const active = e.map.reducedMotion
-          ? stops.length - 1
-          : Math.min(
-              stops.length - 1,
-              Math.floor((elapsed * stops.length) / duration),
-            );
+        const active = route
+          ? route.active(t)
+          : e.map.reducedMotion
+            ? stops.length - 1
+            : Math.min(
+                stops.length - 1,
+                Math.floor((elapsed * stops.length) / duration),
+              );
         if (project) project(t, active);
         if (fly) fly(t);
         if (now) {
@@ -770,11 +788,13 @@
             i <= active ? (palettes[e.map.style]?.pin ?? "#ad482d") : "#677c7a",
           );
         });
-        legs.forEach(
-          (n) =>
-            (n.style.visibility =
-              Number(n.dataset.leg) <= active ? "visible" : "hidden"),
-        );
+        if (route) route.draw(t);
+        else
+          legs.forEach(
+            (n) =>
+              (n.style.visibility =
+                Number(n.dataset.leg) <= active ? "visible" : "hidden"),
+          );
       };
     },
   };

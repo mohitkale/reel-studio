@@ -50,6 +50,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "illustrated-title.js": { elements: ["illustrated-title"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
+  "geo-route.js": { elements: ["geo-journey"] },
   "geo-globe.js": { elements: ["geo-flight"] },
   "geo-map.js": { elements: ["geo-map"] },
   "lesson-board.js": { elements: ["lesson-board"] },
@@ -126,25 +127,20 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
     })
   )
     out.push("transitions.js");
-  const types = new Set<string>(expandedElementsOf(episode).map((e) => e.type));
-  if (
-    types.has("geo-map") &&
-    expandedElementsOf(episode).some(
-      (e) => e.type === "geo-map" && e.map.flight,
-    )
-  )
-    types.add("geo-flight");
+  const elements = expandedElementsOf(episode);
+  const types = new Set<string>(elements.map((e) => e.type));
+  for (const e of elements) {
+    if (e.type !== "geo-map") continue;
+    if (e.map.flight) types.add("geo-flight");
+    if (e.map.journey) types.add("geo-journey");
+  }
   const sets = new Set<string>(
     episode.scenes.flatMap((s) => {
       const set = s.compose?.set;
       return set ? [set.type, ...(set.then ?? []).map((o) => o.type)] : [];
     }),
   );
-  if (
-    expandedElementsOf(episode).some(
-      (e) => e.type === "data-board" && e.chart.view === "map",
-    )
-  )
+  if (elements.some((e) => e.type === "data-board" && e.chart.view === "map"))
     types.add("geo-map");
   for (const [file, use] of Object.entries(PACK_ADDONS))
     if (

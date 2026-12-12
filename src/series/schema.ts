@@ -193,6 +193,10 @@ export const sceneSchema = z
           });
       }
       el.map.camera?.forEach(({ at }, i) => checkAnchor(at, "camera", i, "at"));
+      for (const field of ["legs", "borders"] as const)
+        el.map.journey?.[field]?.forEach(({ at }, i) =>
+          checkAnchor(at, "journey", field, i, "at"),
+        );
       const flight = el.map.flight;
       if (flight) checkAnchor(flight.at, "flight", "at");
       if (flight?.returnAt !== undefined)

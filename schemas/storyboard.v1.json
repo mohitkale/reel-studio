@@ -1655,6 +1655,434 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "journey": {
+                        "description": "Trace a path and regional outlines on cue.",
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "illustrative",
+                              "recorded"
+                            ],
+                            "description": "Treat the line as schematic unless a measured track is supplied."
+                          },
+                          "arrows": {
+                            "description": "Mark travel direction.",
+                            "type": "boolean"
+                          },
+                          "legs": {
+                            "maxItems": 7,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "line": {
+                                          "description": "Index of the spoken line, starting at zero.",
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 39
+                                        },
+                                        "word": {
+                                          "description": "Word or phrase to follow within that line.",
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 80
+                                        },
+                                        "at": {
+                                          "description": "Use the beginning or end of the line.",
+                                          "type": "string",
+                                          "enum": [
+                                            "start",
+                                            "end"
+                                          ]
+                                        },
+                                        "offset": {
+                                          "description": "Shift the cue by this many seconds.",
+                                          "type": "number",
+                                          "minimum": -10,
+                                          "maximum": 10
+                                        },
+                                        "t": {
+                                          "description": "Seconds from scene start.",
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 3600
+                                        },
+                                        "end": {
+                                          "description": "Seconds relative to the scene end.",
+                                          "type": "number",
+                                          "minimum": -3600,
+                                          "maximum": 0
+                                        }
+                                      },
+                                      "additionalProperties": false
+                                    }
+                                  ],
+                                  "description": "Scene seconds or a narration anchor."
+                                },
+                                "dur": {
+                                  "type": "number",
+                                  "minimum": 0.05,
+                                  "maximum": 60,
+                                  "description": "Seconds to draw this segment."
+                                },
+                                "hold": {
+                                  "description": "Minimum pause in seconds after arriving.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 60
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "dur"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "One timed leg between each pair of consecutive stops."
+                          },
+                          "borders": {
+                            "description": "Timed region outlines.",
+                            "maxItems": 16,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "line": {
+                                          "description": "Index of the spoken line, starting at zero.",
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 39
+                                        },
+                                        "word": {
+                                          "description": "Word or phrase to follow within that line.",
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 80
+                                        },
+                                        "at": {
+                                          "description": "Use the beginning or end of the line.",
+                                          "type": "string",
+                                          "enum": [
+                                            "start",
+                                            "end"
+                                          ]
+                                        },
+                                        "offset": {
+                                          "description": "Shift the cue by this many seconds.",
+                                          "type": "number",
+                                          "minimum": -10,
+                                          "maximum": 10
+                                        },
+                                        "t": {
+                                          "description": "Seconds from scene start.",
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 3600
+                                        },
+                                        "end": {
+                                          "description": "Seconds relative to the scene end.",
+                                          "type": "number",
+                                          "minimum": -3600,
+                                          "maximum": 0
+                                        }
+                                      },
+                                      "additionalProperties": false
+                                    }
+                                  ],
+                                  "description": "Scene seconds or a narration anchor."
+                                },
+                                "dur": {
+                                  "type": "number",
+                                  "minimum": 0.05,
+                                  "maximum": 60,
+                                  "description": "Seconds to draw this segment."
+                                },
+                                "region": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ABW",
+                                    "AFG",
+                                    "AGO",
+                                    "AIA",
+                                    "ALB",
+                                    "ALD",
+                                    "AND",
+                                    "ARE",
+                                    "ARG",
+                                    "ARM",
+                                    "ASM",
+                                    "ATA",
+                                    "ATC",
+                                    "ATF",
+                                    "ATG",
+                                    "AUS",
+                                    "AUT",
+                                    "AZE",
+                                    "BDI",
+                                    "BEL",
+                                    "BEN",
+                                    "BFA",
+                                    "BGD",
+                                    "BGR",
+                                    "BHR",
+                                    "BHS",
+                                    "BIH",
+                                    "BLM",
+                                    "BLR",
+                                    "BLZ",
+                                    "BMU",
+                                    "BOL",
+                                    "BRA",
+                                    "BRB",
+                                    "BRN",
+                                    "BTN",
+                                    "BWA",
+                                    "CAF",
+                                    "CAN",
+                                    "CHE",
+                                    "CHL",
+                                    "CHN",
+                                    "CIV",
+                                    "CMR",
+                                    "COD",
+                                    "COG",
+                                    "COK",
+                                    "COL",
+                                    "COM",
+                                    "CPV",
+                                    "CRI",
+                                    "CUB",
+                                    "CUW",
+                                    "CYM",
+                                    "CYN",
+                                    "CYP",
+                                    "CZE",
+                                    "DEU",
+                                    "DJI",
+                                    "DMA",
+                                    "DNK",
+                                    "DOM",
+                                    "DZA",
+                                    "ECU",
+                                    "EGY",
+                                    "ERI",
+                                    "ESP",
+                                    "EST",
+                                    "ETH",
+                                    "FIN",
+                                    "FJI",
+                                    "FLK",
+                                    "FRA",
+                                    "FRO",
+                                    "FSM",
+                                    "GAB",
+                                    "GBR",
+                                    "GEO",
+                                    "GGY",
+                                    "GHA",
+                                    "GIN",
+                                    "GMB",
+                                    "GNB",
+                                    "GNQ",
+                                    "GRC",
+                                    "GRD",
+                                    "GRL",
+                                    "GTM",
+                                    "GUM",
+                                    "GUY",
+                                    "HKG",
+                                    "HMD",
+                                    "HND",
+                                    "HRV",
+                                    "HTI",
+                                    "HUN",
+                                    "IDN",
+                                    "IMN",
+                                    "IND",
+                                    "IOA",
+                                    "IOT",
+                                    "IRL",
+                                    "IRN",
+                                    "IRQ",
+                                    "ISL",
+                                    "ISR",
+                                    "ITA",
+                                    "JAM",
+                                    "JEY",
+                                    "JOR",
+                                    "JPN",
+                                    "KAS",
+                                    "KAZ",
+                                    "KEN",
+                                    "KGZ",
+                                    "KHM",
+                                    "KIR",
+                                    "KNA",
+                                    "KOR",
+                                    "KOS",
+                                    "KWT",
+                                    "LAO",
+                                    "LBN",
+                                    "LBR",
+                                    "LBY",
+                                    "LCA",
+                                    "LIE",
+                                    "LKA",
+                                    "LSO",
+                                    "LTU",
+                                    "LUX",
+                                    "LVA",
+                                    "MAC",
+                                    "MAF",
+                                    "MAR",
+                                    "MCO",
+                                    "MDA",
+                                    "MDG",
+                                    "MDV",
+                                    "MEX",
+                                    "MHL",
+                                    "MKD",
+                                    "MLI",
+                                    "MLT",
+                                    "MMR",
+                                    "MNE",
+                                    "MNG",
+                                    "MNP",
+                                    "MOZ",
+                                    "MRT",
+                                    "MSR",
+                                    "MUS",
+                                    "MWI",
+                                    "MYS",
+                                    "NAM",
+                                    "NCL",
+                                    "NER",
+                                    "NFK",
+                                    "NGA",
+                                    "NIC",
+                                    "NIU",
+                                    "NLD",
+                                    "NOR",
+                                    "NPL",
+                                    "NRU",
+                                    "NZL",
+                                    "OMN",
+                                    "PAK",
+                                    "PAN",
+                                    "PCN",
+                                    "PER",
+                                    "PHL",
+                                    "PLW",
+                                    "PNG",
+                                    "POL",
+                                    "PRI",
+                                    "PRK",
+                                    "PRT",
+                                    "PRY",
+                                    "PSX",
+                                    "PYF",
+                                    "QAT",
+                                    "ROU",
+                                    "RUS",
+                                    "RWA",
+                                    "SAH",
+                                    "SAU",
+                                    "SDN",
+                                    "SDS",
+                                    "SEN",
+                                    "SGP",
+                                    "SGS",
+                                    "SHN",
+                                    "SLB",
+                                    "SLE",
+                                    "SLV",
+                                    "SMR",
+                                    "SOL",
+                                    "SOM",
+                                    "SPM",
+                                    "SRB",
+                                    "STP",
+                                    "SUR",
+                                    "SVK",
+                                    "SVN",
+                                    "SWE",
+                                    "SWZ",
+                                    "SXM",
+                                    "SYC",
+                                    "SYR",
+                                    "TCA",
+                                    "TCD",
+                                    "TGO",
+                                    "THA",
+                                    "TJK",
+                                    "TKM",
+                                    "TLS",
+                                    "TON",
+                                    "TTO",
+                                    "TUN",
+                                    "TUR",
+                                    "TUV",
+                                    "TWN",
+                                    "TZA",
+                                    "UGA",
+                                    "UKR",
+                                    "URY",
+                                    "USA",
+                                    "UZB",
+                                    "VAT",
+                                    "VCT",
+                                    "VEN",
+                                    "VGB",
+                                    "VIR",
+                                    "VNM",
+                                    "VUT",
+                                    "WLF",
+                                    "WSM",
+                                    "YEM",
+                                    "ZAF",
+                                    "ZMB",
+                                    "ZWE"
+                                  ],
+                                  "description": "Outline this atlas region."
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "dur",
+                                "region"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "legs"
+                        ],
+                        "additionalProperties": false
+                      },
                       "flight": {
                         "description": "Open on a globe centered on one route stop.",
                         "type": "object",

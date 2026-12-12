@@ -233,6 +233,40 @@ const rasterSchema = z
           "Use a nonempty west/south/east/north rectangle within the projection limits.",
       });
   });
+const trace = z.strictObject({
+  at: geoAnchor,
+  dur: z.number().min(0.05).max(60).describe("Seconds to draw this segment."),
+});
+const journey = z.strictObject({
+  kind: z
+    .enum(["illustrative", "recorded"])
+    .describe(
+      "Treat the line as schematic unless a measured track is supplied.",
+    ),
+  arrows: z.boolean().optional().describe("Mark travel direction."),
+  legs: z
+    .array(
+      trace.extend({
+        hold: z
+          .number()
+          .min(0)
+          .max(60)
+          .optional()
+          .describe("Minimum pause in seconds after arriving."),
+      }),
+    )
+    .max(7)
+    .describe("One timed leg between each pair of consecutive stops."),
+  borders: z
+    .array(
+      trace.extend({
+        region: regionCode.describe("Outline this atlas region."),
+      }),
+    )
+    .max(16)
+    .optional()
+    .describe("Timed region outlines."),
+});
 export const atlasMapSchema = z
   .strictObject({
     dataset: z
@@ -240,6 +274,9 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    journey: journey
+      .optional()
+      .describe("Trace a path and regional outlines on cue."),
     flight: z
       .strictObject({
         stop: z
@@ -309,6 +346,41 @@ export const atlasMapSchema = z
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    if (map.journey) {
+      const { legs, borders, kind } = map.journey;
+      if (
+        legs.length !== Math.max(0, map.stops.length - 1) ||
+        (!legs.length && !borders?.length)
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["journey", "legs"],
+          message:
+            "Give each consecutive pair of stops one leg, or add a border to trace.",
+        });
+      if (
+        kind === "recorded" &&
+        (!legs.length ||
+          !map.sources?.some(
+            (s) => s.kind === "measured" && s.layer === "route",
+          ))
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["journey", "kind"],
+          message:
+            "Supply a measured route source for recorded tracks or choose illustrative.",
+        });
+      if (
+        borders &&
+        new Set(borders.map((b) => b.region)).size !== borders.length
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["journey", "borders"],
+          message: "Trace each region once.",
+        });
+    }
     if (map.flight) {
       const { stop, at, dur, returnAt } = map.flight;
       if (stop >= map.stops.length)

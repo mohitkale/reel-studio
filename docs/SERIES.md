@@ -2250,9 +2250,22 @@ Use `staging.map.camera` for geographic moves. Each cue takes `dur` in seconds a
 ]
 ```
 
-Line and stop indices start at zero. Match the exact phrase. Word cues use measured timing when available and a text-position estimate in a silent draft. Leave the camera empty for a static frame. Reduced motion keeps the initial framing. The camera changes geography inside the map, leaving captions and the screen layout in place.
+Line and stop indices start at zero. Match the exact phrase. Word cues use measured timing when available and a text-position estimate in a silent draft. Leave the camera empty for a static frame. Reduced motion keeps the initial framing. A timed journey with a fit-route cue holds the whole route instead. The camera changes geography inside the map, leaving captions and the screen layout in place.
 
 For a globe opening, set `flight` to `{"stop":0,"at":0.5,"dur":2,"returnAt":{"end":-2.5}}`. Give the scene enough narration or hold time for both moves. Omit `returnAt` to end on the regional map. The globe faces the selected stop and hands off to that point at the saved zoom. Geographic cues start no earlier than arrival. Reduced motion cuts between held views. The sphere uses the same pinned coastlines, including on the Pacific side.
+
+To draw a route, add `journey` to a map with at least two stops. This example leaves the first island at two seconds and traces Samoa on arrival.
+
+```json
+{
+  "kind": "illustrative",
+  "arrows": true,
+  "legs": [{ "at": 2, "dur": 1.8, "hold": 0.6 }],
+  "borders": [{ "region": "WSM", "at": 3.8, "dur": 0.8 }]
+}
+```
+
+Supply one leg per consecutive pair. A hold delays the next departure. Allow enough time for all legs and pauses. To trace only a border, use an empty leg list with at most one stop. A recorded track requires a measured route source. Straight segments connect the supplied points and do not imply a navigable route.
 
 #### Align local imagery
 
