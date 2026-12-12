@@ -311,6 +311,12 @@ export function ProjectsLibrary() {
   const [status, setStatus] = React.useState("active");
   const [group, setGroup] = React.useState("");
   const filtered = filterLibrary(items, search, status, group);
+  // A link from a rendered episode can arrive before the list has loaded.
+  React.useEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (target.startsWith("episode-"))
+      document.getElementById(target)?.scrollIntoView({ block: "center" });
+  }, [items]);
   const groups = new Map<string, string>();
   for (const item of items) {
     if (item.group) groups.set(item.group.value, item.group.label);
@@ -386,7 +392,8 @@ export function ProjectsLibrary() {
             return (
               <Card
                 key={item.key}
-                className="flex min-w-0 flex-col overflow-hidden"
+                id={p ? undefined : item.key.replace("episode:", "episode-")}
+                className="target:ring-primary flex min-w-0 flex-col overflow-hidden target:ring-2"
               >
                 <CardContent
                   className={cn(

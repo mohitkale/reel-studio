@@ -76,6 +76,7 @@ import { HelpDialog } from "@/components/series/help-dialog";
 import { ReviseDialog } from "@/components/series/revise-dialog";
 import {
   PlatformPicker,
+  ExportSummary,
   RenderExports,
 } from "@/components/series/platform-export";
 import {
@@ -1654,9 +1655,13 @@ function RenderRow({
   version,
   onCancel,
   canceling,
+  retryDisabled,
+  onRetry,
 }: {
   episodeId: string;
   render: SeriesRenderView;
+  retryDisabled: boolean;
+  onRetry: () => void;
   /** 1 for the episode's first render. */
   version: number;
   onCancel: () => void;
@@ -1712,12 +1717,16 @@ function RenderRow({
                   : "outline"
             }
           >
-            {render.state}
+            {render.state === "missing"
+              ? "Interrupted"
+              : render.state === "awaiting_approval"
+                ? "Waiting for approval"
+                : render.state}
           </Badge>
           <span className="text-sm font-medium">{label}</span>
           <span className="text-muted-foreground text-xs">
-            {QUALITY_LABEL[render.quality] ?? render.quality} ·{" "}
-            {render.aspect !== "16:9" ? `${render.aspect} · ` : ""}
+            {QUALITY_LABEL[render.quality] ?? render.quality} · {render.aspect}{" "}
+            ·{" "}
             {render.platform
               ? `for ${SERIES_PLATFORM_PRESETS[render.platform].name} · `
               : ""}
@@ -1738,7 +1747,7 @@ function RenderRow({
               onClick={onCancel}
             >
               <Square className="size-3.5" />
-              Cancel
+              {canceling ? "Canceling…" : "Cancel"}
             </Button>
           )}
         </div>
@@ -1746,6 +1755,23 @@ function RenderRow({
         {render.error && (
           <p className="text-destructive text-xs break-words">{render.error}</p>
         )}
+        {!render.videoUrl &&
+          ["failed", "missing", "canceled"].includes(render.state) && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={retryDisabled}
+                onClick={onRetry}
+              >
+                Retry version {version}
+              </Button>
+              <span className="text-muted-foreground text-xs">
+                Creates a new version with these settings and the current
+                episode.
+              </span>
+            </div>
+          )}
         {render.videoUrl && (
           <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
             <figure className="grid min-w-0 content-start gap-1.5">
@@ -1770,7 +1796,7 @@ function RenderRow({
                   className="inline-flex min-w-0 items-center gap-1 text-left underline-offset-2 hover:underline"
                 >
                   <FolderOpen className="size-3.5 shrink-0" />
-                  <span className="break-all">{fileName}</span>
+                  <span className="break-all">Open folder · {fileName}</span>
                   {bytes != null && (
                     <span className="shrink-0">
                       · {formatRenderSize(bytes)}
@@ -1840,6 +1866,11 @@ function RenderRow({
                   </Button>
                 )}
               </div>
+              <Button asChild variant="outline" size="sm">
+                <Link href={"/library#episode-" + episodeId}>
+                  Find in Library
+                </Link>
+              </Button>
               <BundleButton id={episodeId} job={render.jobId} />
               <TrailerDialog
                 episodeId={episodeId}
@@ -1883,10 +1914,12 @@ function RenderRow({
 function RendersTab({
   episode,
   dirty,
+  checking,
   saveFirst,
 }: {
   episode: SeriesEpisodeDetail;
   dirty: boolean;
+  checking: boolean;
   saveFirst: () => Promise<boolean>;
 }) {
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
@@ -1903,12 +1936,52 @@ function RendersTab({
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
-    ["queued", "running"].includes(r.state),
+    ["queued", "running", "awaiting_approval"].includes(r.state),
   );
+  const original = isSeriesAspect(own?.aspect) ? own.aspect : "16:9";
+  const seconds = episode.stats?.estimatedSeconds;
+  const conflicts = (target: SeriesPlatform | "" | null) =>
+    Boolean(
+      target &&
+      seconds !== undefined &&
+      seconds > SERIES_PLATFORM_PRESETS[target].maxSeconds,
+    );
+  const blocked =
+    render.isPending ||
+    checking ||
+    busy ||
+    !episode.ok ||
+    readiness.isPending ||
+    readiness.data?.ready === false;
+  const queue = async (retry?: SeriesRenderView) => {
+    const destination = retry ? retry.platform : platform;
+    const aspect = retry?.aspect ?? cut;
+    if (blocked || conflicts(destination)) return;
+    if (dirty && !(await saveFirst())) return;
+    render.mutate(
+      {
+        quality: retry?.quality ?? quality,
+        ...(destination ? { platform: destination } : aspect ? { aspect } : {}),
+      },
+      { onSuccess: () => toast.success("Render started") },
+    );
+  };
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          <ExportSummary
+            original={original}
+            cut={cut}
+            platform={platform}
+            quality={quality}
+            seconds={seconds}
+            onRecommend={(target) => {
+              setPlatform(target);
+              setCut("");
+              setQuality("standard");
+            }}
+          />
           <div className="grid gap-1.5">
             <Label htmlFor="render-quality">Quality</Label>
             <div className="w-56">
@@ -1930,7 +2003,9 @@ function RendersTab({
             <div className="w-56">
               <NativeSelect
                 id="render-aspect"
-                value={platform ? "" : cut}
+                value={
+                  platform ? SERIES_PLATFORM_PRESETS[platform].aspect : cut
+                }
                 disabled={Boolean(platform)}
                 onChange={(e) => setCut(e.target.value as SeriesAspect | "")}
               >
@@ -1946,7 +2021,7 @@ function RendersTab({
           <PlatformPicker
             value={platform}
             onChange={setPlatform}
-            aspect={own?.aspect ?? "16:9"}
+            aspect={original}
             {...(episode.stats
               ? { estimatedSeconds: episode.stats.estimatedSeconds }
               : {})}
@@ -1954,7 +2029,7 @@ function RendersTab({
           />
           <Button
             variant="outline"
-            disabled={!episode.ok || readiness.isPending}
+            disabled={checking || !episode.ok || readiness.isPending}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
               readiness.mutate();
@@ -1963,28 +2038,15 @@ function RendersTab({
             {readiness.isPending ? "Checking…" : "Check offline readiness"}
           </Button>
           <Button
-            disabled={render.isPending || busy || !episode.ok}
-            onClick={async () => {
-              if (dirty && !(await saveFirst())) return;
-              render.mutate(
-                {
-                  quality,
-                  ...(platform ? { platform } : cut ? { aspect: cut } : {}),
-                },
-                {
-                  onSuccess: () => toast.success("Render started"),
-                  onError: (e) =>
-                    toast.error("Could not start the render", {
-                      description: (e as Error).message,
-                    }),
-                },
-              );
-            }}
+            disabled={blocked || conflicts(platform)}
+            onClick={() => queue()}
           >
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
             {dirty ? "Save and render" : "Render video"}
           </Button>
-          <div role="status">
+          <div role="status" className="text-sm">
+            {readiness.isIdle &&
+              "Offline readiness is verified before queuing."}
             {readiness.error?.message}
             {readiness.data?.ready && "Ready for local export."}
             {readiness.data && !readiness.data.ready && (
@@ -1999,12 +2061,20 @@ function RendersTab({
               </ul>
             )}
           </div>
-          <p className="text-muted-foreground min-w-64 flex-1 text-xs">
-            Runs on this computer: Kokoro voice, music and sound effects, every
-            scene, captions, MP4 and thumbnail. Uses the graphics card when
-            there is one. A 360p check is the fastest way to verify the JSON,
-            and a 720p preview is a smaller file for checking. You can leave
-            this page.
+          {render.error && (
+            <p role="alert" className="text-destructive w-full text-sm">
+              {render.error.message}
+            </p>
+          )}
+          {cancel.error && (
+            <p role="alert" className="text-destructive w-full text-sm">
+              {cancel.error.message}
+            </p>
+          )}
+          <p className="text-muted-foreground w-full text-xs">
+            Studio saves the MP4 and thumbnail on this computer. Keep Studio
+            running. You can close this tab and return to Render from the
+            episode in Library.
           </p>
         </CardContent>
       </Card>
@@ -2021,6 +2091,8 @@ function RendersTab({
           version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
+          retryDisabled={blocked || dirty || conflicts(r.platform)}
+          onRetry={() => queue(r)}
         />
       ))}
       {!episode.renders.length && (
@@ -2045,7 +2117,16 @@ export function EpisodeWorkspace({
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
   const latestVideo = episode.renders.find((render) => render.videoUrl);
-  const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
+  const activeRender = episode.renders.find((r) =>
+    ["queued", "running", "awaiting_approval"].includes(r.state),
+  );
+  const [tab, setTab] = React.useState(
+    activeRender && !startPreview
+      ? "renders"
+      : episode.planned
+        ? "plan"
+        : "scenes",
+  );
   const [selected, setSelected] = React.useState("");
   const [previewing, setPreviewing] = React.useState(startPreview);
   const [fixing, setFixing] = React.useState(false);
@@ -2405,7 +2486,20 @@ export function EpisodeWorkspace({
           )}
         </TabsContent>
         <TabsContent value="renders" className="mt-4">
-          <RendersTab episode={episode} dirty={dirty} saveFirst={saveNow} />
+          <RendersTab
+            episode={{
+              ...episode,
+              json: draft,
+              ok: result.ok,
+              stats: result.stats ?? episode.stats,
+            }}
+            dirty={dirty}
+            checking={
+              save.isPending ||
+              (dirty && (check.isPending || draft !== debounced))
+            }
+            saveFirst={saveNow}
+          />
         </TabsContent>
       </Tabs>
     </div>

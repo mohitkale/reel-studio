@@ -327,7 +327,10 @@ episode from JSON"):
      sound is mixed scene by scene, so its levels can differ slightly from the
      render, which mixes the whole episode. A `custom` scene shows only in the
      render.
-5. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
+5. **Save**, then **Render**. Review the recommended destination, frame size,
+   quality, estimated duration and offline readiness. Check how a platform
+   change crops the scene before queuing. A failed or interrupted render
+   can be retried from the same tab. The video, its thumbnail and a
    contact sheet (one frame per scene) appear on the Render tab. You can leave
    the page while it renders. Voice is cached per line, so lines heard in the
    preview are not voiced again. Keep the Studio terminal open while the worker
