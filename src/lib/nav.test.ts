@@ -52,6 +52,18 @@ describe("navigation", () => {
     expect(active(proNavItems)).toEqual(["Assets"]);
   });
 
+  it("keeps episodes under Library in Simple and Series in Pro", () => {
+    for (const url of ["/series", "/series/ep_0123456789"]) {
+      for (const items of [simpleNavItems, proNavItems]) {
+        expect(
+          items
+            .filter((item) => isNavActive(url, item, items))
+            .map((i) => i.title),
+        ).toEqual([items === simpleNavItems ? "Library" : "Series"]);
+      }
+    }
+  });
+
   it("has no duplicate destinations", () => {
     const hrefs = proNavItems.map((i) => i.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);

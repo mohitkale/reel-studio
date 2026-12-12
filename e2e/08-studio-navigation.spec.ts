@@ -135,3 +135,53 @@ test("Pro opens the manual workspaces and a voiceover waveform", async ({
   await simple.click();
   await expect(simple).toHaveAttribute("aria-checked", "true");
 });
+
+test("a saved episode has a keyboard route home in Simple mode", async ({
+  page,
+  request,
+}) => {
+  await request.post("/api/ui-mode", {
+    data: { mode: "simple", onboarded: true },
+  });
+  const id = "ep_abcde12345";
+  const draft = {
+    id,
+    name: "Balcony garden tips",
+    createdAt: "2026-12-10T09:00:00Z",
+    updatedAt: "2099-12-11T09:00:00Z",
+    valid: true,
+    scenes: 3,
+    estimatedSeconds: 21,
+    coverUrl: null,
+    latestVideoUrl: null,
+    latestThumbnailUrl: null,
+  };
+  await page.route("**/api/series-episodes", (r) =>
+    r.fulfill({ json: { episodes: [draft], examples: [] } }),
+  );
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(
+    page
+      .getByRole("region", { name: "Recent videos" })
+      .locator('a[href="/series/' + id + '"]'),
+  ).toBeVisible();
+  const resume = page.getByRole("link", {
+    name: "Continue working",
+    exact: true,
+  });
+  await resume.press("Enter");
+  await page.waitForURL("**/library");
+  await page.reload();
+  await page.getByLabel("Search videos").fill(draft.name);
+  await page.getByLabel("Video status").selectOption("draft");
+  await expect(page.locator('a[href="/series/' + id + '"]')).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Browse Series & channels" }),
+  ).toHaveAttribute("href", "/series");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBeLessThanOrEqual(1);
+});

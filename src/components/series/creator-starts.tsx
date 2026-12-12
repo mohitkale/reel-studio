@@ -12,11 +12,11 @@ import { LessonStart } from "./lesson-start";
 import { QuickForms } from "./start-box";
 import { SeasonDialog } from "./season-panel";
 
-export function CreatorStarts() {
+export function CreatorStarts({ showScript = true }: { showScript?: boolean }) {
   return (
     <>
       <ChannelStarters />
-      <ScriptStart />
+      {showScript && <ScriptStart />}
       <SkitStart />
       <LessonStart />
       <QuickForms />
@@ -70,11 +70,26 @@ export function Channels({ episodes }: { episodes: SeriesEpisodeSummary[] }) {
     <section className="grid gap-2" aria-label="Continue a channel">
       <h2 className="font-semibold">Continue a channel</h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
-        {shows.map(({ id, show }) => (
+        {shows.map(({ id, show, coverUrl, latestThumbnailUrl, name }) => (
           <div
+            id={"channel-" + show.id}
             key={show.id}
             className="bg-card grid w-72 max-w-full shrink-0 gap-2 rounded-xl border p-3"
           >
+            <div className="bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-lg">
+              {coverUrl || latestThumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverUrl || latestThumbnailUrl || undefined}
+                  className="size-full object-contain"
+                  alt=""
+                />
+              ) : (
+                <span className="text-muted-foreground px-3 text-center text-sm">
+                  {name}
+                </span>
+              )}
+            </div>
             <h3 className="truncate text-sm font-medium">{show.name}</h3>
             <p className="text-muted-foreground text-xs">
               {show.kind} · Episode {show.number}
