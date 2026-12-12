@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Vinyl to Saturn",
+    "noCaps": [
+      "s01"
+    ],
+    "hud": [],
+    "letterbox": false,
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1.04
+  },
+  "score": {
+    "bpm": 98,
+    "musicVolume": 0.75,
+    "sfxVolume": 0.36,
+    "moments": [
+      {
+        "type": "groove",
+        "scene": "s01",
+        "from": "start",
+        "offset": 0,
+        "length": 4.8979591836734695,
+        "toOffset": 0,
+        "level": 2,
+        "gain": 0.72
+      },
+      {
+        "type": "riser",
+        "scene": "s01",
+        "from": "start",
+        "offset": 2.4489795918367347,
+        "length": 2.4489795918367347,
+        "toOffset": 0,
+        "gain": 0.8
+      },
+      {
+        "type": "groove",
+        "scene": "s01",
+        "from": "start",
+        "offset": 4.8979591836734695,
+        "toOffset": 0,
+        "level": 3,
+        "gain": 0.95
+      },
+      {
+        "type": "braam",
+        "scene": "s01",
+        "from": "start",
+        "offset": 4.8979591836734695,
+        "length": 1.836734693877551,
+        "toOffset": 0,
+        "gain": 0.7,
+        "notes": [
+          36,
+          43
+        ]
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "vinyl-to-saturn",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "dark"
+        },
+        "camera": [],
+        "steadyCamera": true,
+        "elements": [
+          {
+            "in": {
+              "t": 0,
+              "offset": -1
+            },
+            "type": "cinematic",
+            "palette": "solar",
+            "motion": 1,
+            "seed": 216
+          }
+        ],
+        "fadeIn": 0,
+        "fadeOut": 0
+      },
+      "data": {},
+      "lead": 0,
+      "tail": 0,
+      "hold": 9.795918367346939,
+      "lines": [],
+      "sfx": [
+        [
+          2.1989795918367347,
+          "whoosh",
+          1,
+          0.4
+        ],
+        [
+          8.27142857142857,
+          "swoosh-down",
+          0.8,
+          0.5
+        ]
+      ]
+    }
+  ]
+}

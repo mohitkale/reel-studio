@@ -1,4 +1,6 @@
 import { channelOpening } from "./channel";
+import { cinematicTiming, directShots } from "./cinematic";
+import { cinematicSettings } from "./cinematic-schema";
 import { scienceModel } from "./science";
 import { subscriptionStory } from "./subscription";
 import { redactCaseSource, caseLesson } from "./case-files";
@@ -191,6 +193,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
   if (definition.version !== pack.version)
     fail("/pack/version", "Unsupported pack version.");
+  if (definition.kind === "cinematic") return compileCinematic(board);
+  const shotIndex = board.scenes.findIndex((s) => s.staging?.shot);
+  if (shotIndex !== -1)
+    fail(
+      "/scenes/" + shotIndex + "/staging/shot",
+      "Choose the cinematic-edits pack.",
+    );
+  if (pack.cinematic)
+    fail("/pack/cinematic", "Choose the cinematic-edits pack.");
   if (board.scenes.length > 90)
     fail("/scenes", "A Series episode supports up to 90 scenes.");
   let essay: ReturnType<typeof essaySelection> | undefined;
@@ -973,5 +984,165 @@ export function compileSeries(input: unknown): CompiledSeries {
     warnings: seriesBibliography(episode).issues.map(
       (i) => i.path + " " + i.message,
     ),
+  };
+}
+
+/** Music owns the timeline. Keep all four shots in one scene so a seek or
+ * preview never restarts the groove or adds a spoken pause between shots. */
+function compileCinematic(board: VideoStoryboard): CompiledSeries {
+  if (board.format !== "9:16")
+    fail("/format", "Cinematic Edits use a 9:16 frame.");
+  if (board.voice?.enabled)
+    fail("/voice/enabled", "Disable narration for this music-only edit.");
+  if (board.music !== "auto" && board.music !== "none")
+    fail("/music", "Choose auto for the local score or none for no music.");
+  const directed = board.scenes.some((s) => s.staging?.shot);
+  if (!directed && board.scenes.length !== 1)
+    fail("/scenes", "Supply staging.shot on every scene for a directed edit.");
+  if (board.scenes.length > 30)
+    fail("/scenes", "Use at most 30 directed shots.");
+  if (!directed && board.pack?.cinematic?.loop !== undefined)
+    fail(
+      "/pack/cinematic/loop",
+      "The vinyl pilot always loops. Use staging.shot to control looping.",
+    );
+  if (!directed && board.pack?.cinematic?.soundtrack)
+    fail(
+      "/pack/cinematic/soundtrack",
+      "Use directed shots to sync a local soundtrack.",
+    );
+  board.scenes.forEach(({ staging }, i) => {
+    const box = staging?.mediaSlot?.box;
+    if (box && (box[0] + box[2] > 720 || box[1] + box[3] > 1280))
+      fail(
+        "/scenes/" + i + "/staging/mediaSlot/box",
+        "Keep the inset within the 720 × 1280 portrait stage.",
+      );
+    if (directed && !staging?.shot)
+      fail(
+        "/scenes/" + i + "/staging/shot",
+        "Supply a subject and environment for every shot.",
+      );
+    const extra = Object.keys(staging ?? {}).find(
+      (k) =>
+        !["locked", "key", "shot"].includes(k) &&
+        !(directed && k === "mediaSlot"),
+    );
+    if (extra)
+      fail(
+        "/scenes/" + i + "/staging/" + extra,
+        "Use staging.shot for direction. Add custom layers to the expanded episode.",
+      );
+  });
+  const staging = board.scenes[0]!.staging;
+  const packField = Object.keys(board.pack!).find(
+    (k) => !["id", "version", "cinematic"].includes(k),
+  );
+  if (packField)
+    fail("/pack/" + packField, "Only cinematic settings apply to this pack.");
+  const settings = cinematicSettings.parse(board.pack?.cinematic ?? {});
+  const seed = board.seed ?? board.title;
+  const { bpm, palette, motion } = settings;
+  if (directed) {
+    const plan = directShots(
+      board.scenes.map((s, i) => ({
+        id: "s" + String(i + 1).padStart(2, "0"),
+        shot: s.staging!.shot!,
+      })),
+      { ...settings, motion: board.reduceMotion ? 0 : motion },
+      typeof seed === "number" ? seed : hashSeed(seed),
+    );
+    const episode = validated(episodeSchema, {
+      version: 1,
+      kind: "series-episode",
+      series: "glimpse",
+      episode: {
+        mark: board.title,
+        noCaps: plan.scenes.map((s) => s.id),
+        letterbox: false,
+        aspect: board.format,
+      },
+      score: {
+        bpm,
+        musicVolume: board.music === "none" ? 0 : 0.75,
+        sfxVolume: board.sfx === "off" ? 0 : 0.36,
+        moments: plan.moments,
+        ...(settings.soundtrack && { soundtrack: settings.soundtrack }),
+      },
+      scenes: plan.scenes.map(({ id, hold, sfx, element }, i) => ({
+        id,
+        slug: board.scenes[i]!.staging?.key ?? id,
+        ...(board.scenes[i]!.staging?.mediaSlot && {
+          mediaSlot: board.scenes[i]!.staging!.mediaSlot,
+        }),
+        format: "compose",
+        hold,
+        sfx,
+        lead: 0,
+        tail: 0,
+        lines: [],
+        compose: {
+          steadyCamera: true,
+          fadeIn: 0,
+          fadeOut: 0,
+          elements: [element],
+        },
+      })),
+    });
+    return {
+      episode,
+      seed,
+      defaults:
+        board.seed === undefined ? ["Seed derived from the title."] : [],
+      warnings: [],
+    };
+  }
+  const id = "s01";
+  const { hold, score, sfx } = cinematicTiming(bpm, id);
+  if (board.music === "none") score.musicVolume = 0;
+  if (board.sfx === "off") score.sfxVolume = 0;
+  const episode = validated(episodeSchema, {
+    version: 1,
+    kind: "series-episode",
+    series: "glimpse",
+    episode: {
+      mark: board.title,
+      noCaps: [id],
+      letterbox: false,
+      aspect: board.format,
+    },
+    score,
+    scenes: [
+      {
+        id,
+        slug: staging?.key ?? id,
+        format: "compose",
+        hold,
+        lead: 0,
+        tail: 0,
+        lines: [],
+        sfx,
+        compose: {
+          steadyCamera: true,
+          fadeIn: 0,
+          fadeOut: 0,
+          elements: [
+            {
+              type: "cinematic",
+              palette,
+              motion: board.reduceMotion ? 0 : motion,
+              seed: typeof seed === "number" ? seed : hashSeed(seed),
+              in: { t: 0, offset: -1 },
+            },
+          ],
+        },
+      },
+    ],
+  });
+  return {
+    episode,
+    seed,
+    defaults: board.seed === undefined ? ["Seed derived from the title."] : [],
+    warnings: [],
   };
 }

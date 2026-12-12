@@ -36,7 +36,7 @@ export interface SeriesFormat {
   optionalAssets?: Array<"cast" | "image" | "video" | "table">;
   compiler?: {
     version: 1;
-    kind: "dialogue" | "facts";
+    kind: "dialogue" | "facts" | "cinematic";
     sample: string;
     activity?: "count" | "shapes" | "choice";
     performance?: "dialogue" | "ensemble" | "silent";
@@ -439,6 +439,31 @@ export const SERIES_FORMATS: SeriesFormat[] = [
   ...documentaryPacks,
   ...storyPacks,
   ...geoPacks,
+  {
+    id: "cinematic-edits",
+    name: "Cinematic Edits",
+    description:
+      "Direct original worlds shot by shot. Choose the camera path, beat grid, light, transitions and score, or start with Vinyl to Saturn.",
+    family: "showcase",
+    aspects: ["9:16"],
+    minutes: 16 / 98,
+    fields: [],
+    compiler: {
+      version: 1,
+      kind: "cinematic",
+      sample: "vinyl-to-saturn",
+      look: {},
+    },
+    prompt: "series-cinematic-edits",
+    guide:
+      "Use 9:16 and disable voice. Set pack.cinematic bpm (60–180), motion (0–1), palette (solar, aurora, noir) and optional loop. For original edits use 1–30 scenes, each with staging.shot including subject, environment, beats (1–32), camera, light, effects, cue and transition. Headline and narration describe action silently. Use shot.label for visible text. Omit shot only for the one-scene 16-beat Vinyl to Saturn pilot. Choose music auto or none.",
+    uses: ["cinematic", "beat sync", "match cut", "camera roll"],
+    examples: [
+      { id: "vinyl-to-saturn", thumb: { scene: "s01", at: 6.2 } },
+      { id: "aurora-pressing", thumb: { scene: "s01", at: 0.1 } },
+      { id: "red-shift", thumb: { scene: "s01", at: 2.45 } },
+    ],
+  },
 ];
 
 export function findSeriesFormat(id: string): SeriesFormat | undefined {

@@ -964,5 +964,30 @@
         "episode": "geo-bridge.json"
       }
     ]
+  },
+  {
+    "id": "cinematic-edits",
+    "aspects": [
+      "9:16"
+    ],
+    "optionalAssets": [],
+    "sheet": "gallery/cinematic-edits/frames.jpg",
+    "stories": [
+      {
+        "title": "Vinyl to Saturn",
+        "source": "storyboards/vinyl-to-saturn.json",
+        "episode": "vinyl-to-saturn.json"
+      },
+      {
+        "title": "Aurora Pressing",
+        "source": "storyboards/aurora-pressing.json",
+        "episode": "aurora-pressing.json"
+      },
+      {
+        "title": "Red Shift",
+        "source": "storyboards/red-shift.json",
+        "episode": "red-shift.json"
+      }
+    ]
   }
 ]

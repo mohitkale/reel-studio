@@ -449,6 +449,7 @@
               K,
               r,
               DUR,
+              frame: spec.frame,
               tIn,
               tOut,
               p,
@@ -654,9 +655,12 @@
       });
     };
 
+    const hideAt = els.some(({ e }) => e.type === "cinematic")
+      ? DUR
+      : DUR - 0.01;
     const draw = (t) => {
       fitText();
-      root.style.visibility = t >= DUR - 0.01 ? "hidden" : "visible";
+      root.style.visibility = t >= hideAt ? "hidden" : "visible";
       // camera: ease between keyframes, a slow breathing drift, and a shake on each stamp
       let zoom = 1,
         fx = camAnchor[0],

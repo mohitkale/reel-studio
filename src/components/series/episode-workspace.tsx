@@ -43,6 +43,9 @@ import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
 import { useEpisodeHistory } from "./use-episode-history";
 import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
+import { ShotEditor } from "./shot-editor";
+import { editDirection, readDirection } from "@/series/cinematic-edit";
+import { CinematicEditor } from "./cinematic-editor";
 import { syncGeoScene } from "@/series/geo-edit";
 import { GeoSceneMaps } from "./geo-scene-maps";
 import { GeoSourceReview } from "./geo-source-review";
@@ -924,8 +927,10 @@ function ScenesTab({
     scenes.findIndex((scene) => scene.id === selectedId),
   );
   const scene = scenes[index];
+  const directedEdit = readDirection(draft);
   const setScenes = (next: Scene[], select?: number) => {
-    setDraft({ ...draft, scenes: next });
+    const directed = editDirection(draft, { scenes: next });
+    setDraft(directed === draft ? { ...draft, scenes: next } : directed);
     if (select !== undefined) {
       onSelect(next[select]?.id ?? next[0]?.id ?? "");
       requestAnimationFrame(() => {
@@ -959,24 +964,33 @@ function ScenesTab({
         <Button
           size="sm"
           variant="outline"
-          disabled={scenes.length >= 90}
+          disabled={scenes.length >= (directedEdit ? 30 : 90)}
           onClick={() =>
             setScenes(
               [
                 ...scenes.slice(0, index + 1),
                 {
-                  id: nextSceneId(scenes),
-                  slug: "new-scene",
-                  format: "compose",
-                  lines: [{ text: "A new line." }],
-                  mood: { level: 1, progression: "Am", pad: 0.55 },
-                  sfx: [],
-                  compose: {
-                    set: { type: "dark" },
-                    elements: [
-                      { type: "title", text: "NEW SCENE", x: 160, y: 420 },
-                    ],
-                  },
+                  ...(directedEdit && scene
+                    ? { ...clone(scene), id: nextSceneId(scenes) }
+                    : {
+                        id: nextSceneId(scenes),
+                        slug: "new-scene",
+                        format: "compose",
+                        lines: [{ text: "A new line." }],
+                        mood: { level: 1, progression: "Am", pad: 0.55 },
+                        sfx: [],
+                        compose: {
+                          set: { type: "dark" },
+                          elements: [
+                            {
+                              type: "title",
+                              text: "NEW SCENE",
+                              x: 160,
+                              y: 420,
+                            },
+                          ],
+                        },
+                      }),
                 },
                 ...scenes.slice(index + 1),
               ],
@@ -985,7 +999,7 @@ function ScenesTab({
           }
         >
           <Plus className="size-3.5" />
-          Add scene after
+          {directedEdit ? "Add shot after" : "Add scene after"}
         </Button>
       </div>
       {scene ? (
@@ -1016,7 +1030,7 @@ function ScenesTab({
               <Button
                 size="sm"
                 variant="ghost"
-                disabled={scenes.length >= 90}
+                disabled={scenes.length >= (directedEdit ? 30 : 90)}
                 onClick={() =>
                   setScenes(
                     [
@@ -1046,6 +1060,13 @@ function ScenesTab({
                 Delete
               </Button>
             </div>
+            <ShotEditor
+              episodeId={episodeId}
+              draft={draft}
+              index={index}
+              onChange={setDraft}
+            />
+            <CinematicEditor draft={draft} onChange={setDraft} />
             <GeoSceneMaps
               scene={scene}
               aspect={aspectOf(draft)}
@@ -2303,6 +2324,10 @@ export function EpisodeWorkspace({
       {previewing && (
         <SeriesPreviewPlayer
           episodeId={episode.id}
+          musicOnly={
+            !!readDirection(d) ||
+            (d?.scenes.length === 1 && d.scenes[0]?.lines?.length === 0)
+          }
           draft={draft}
           selectedId={selectedId}
           onSelect={setSelected}

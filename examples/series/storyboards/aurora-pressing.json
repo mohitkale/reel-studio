@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "Aurora Pressing",
+  "format": "9:16",
+  "seed": 892,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 76,
+      "motion": 0.4,
+      "palette": "aurora"
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Aurora Pressing",
+      "narration": "A green label turns into a slow flight through violet rings under a cool sky.",
+      "staging": {
+        "key": "aurora-pressing"
+      }
+    }
+  ]
+}

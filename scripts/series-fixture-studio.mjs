@@ -13,13 +13,15 @@ const proofs = new Set([
   "verify-series-benchmark.mjs",
   "verify-series-gallery.mjs",
   "verify-geo-plans.mjs",
+  "verify-mcp-storyboards.mjs",
 ]);
 const [script, ...args] = process.argv.slice(2);
 if (!proofs.has(script))
   throw Error("Choose a supported Series verification script.");
 const root = mkdtempSync(path.join(os.tmpdir(), "reel-sdk-")),
   port = process.env.E2E_PORT ?? "3191";
-const sandbox = script === "verify-geo-plans.mjs";
+const sandbox =
+  script === "verify-geo-plans.mjs" || script === "verify-mcp-storyboards.mjs";
 const cwd = sandbox
   ? stageFixtureApp(path.join(root, "studio"), !!process.env.E2E_REUSE_BUILD)
   : process.cwd();

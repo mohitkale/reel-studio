@@ -9,6 +9,7 @@ import { compileSeries, SeriesCompileError } from "@/series/compile";
 import type { CompileRequest } from "@/series/compile-request";
 import { starterStyleSchema } from "@/series/channel-starters";
 import { resolveSeriesSlots } from "./series-media-slots";
+import { resolveSeriesTrack } from "./series-soundtrack";
 import { shotTimeline } from "@/series/direction";
 import { geographyPlan } from "@/series/geo-plan";
 import { draftTimeline } from "@/series/draft";
@@ -125,6 +126,14 @@ export async function runSeriesCompile(
     },
   };
   const timeline = draftTimeline(episode);
+  if (episode.score.soundtrack && episode.score.musicVolume) {
+    if (!input.id)
+      problem(
+        "/pack/cinematic/soundtrack",
+        "Save the draft first. Import a track into that episode and supply its id.",
+      );
+    resolveSeriesTrack(episode, seriesEpisodeDir(input.id));
+  }
   const slots = resolveSeriesSlots(
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,

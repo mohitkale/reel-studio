@@ -21,6 +21,7 @@ import { writeSeriesProject } from "@/series/project";
 import { monoWav } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
 import { requireSeriesReadiness } from "./series-readiness";
+import { seriesTrackMix } from "./series-soundtrack";
 import { voiceSeries } from "@/library/series-speech";
 import { renderHyperframesProjectDir } from "@/library/hyperframes-render";
 
@@ -159,6 +160,7 @@ export async function buildSeriesEpisode(
         episode,
         timeline,
         path.join(dir, "audio"),
+        seriesTrackMix(episode, input.episodeDir, timeline.total),
       );
       audioPath = path.join(dir, "mix.wav");
       mixEpisode({

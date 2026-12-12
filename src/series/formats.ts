@@ -513,7 +513,9 @@ function composeIn(
   );
   const spec = full!;
   const skit = spec.elements.some((e) => e.type === "skit");
-  const native = hasRecipes(scene) && !skit;
+  const native =
+    (hasRecipes(scene) || spec.elements.some((e) => e.type === "cinematic")) &&
+    !skit;
   const skitEl = spec.elements.find((e) => e.type === "skit");
   const canvas = SERIES_FRAMES[aspect].canvas;
   const place = skitEl

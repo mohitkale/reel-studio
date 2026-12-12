@@ -16,11 +16,11 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 
 const MAX = 200 * 1024 * 1024;
-/** JSON uploads (MCP) are for screenshots and logos; clips go by form or asset. */
+/** JSON and form uploads accept local audio. Large clips go by form or asset. */
 const MAX_BASE64 = Math.ceil(((25 * 1024 * 1024) / 3) * 4) + 8;
 
 /**
- * POST /api/series-episodes/[id]/media: add an image or clip to the episode's
+ * POST /api/series-episodes/[id]/media: add a still, clip or soundtrack to the episode's
  * media/ folder and return the `src` a `media` element shows it with. A form
  * upload with `file`, JSON { base64, name } (MCP), or JSON { assetId } to copy
  * one from the assets library.

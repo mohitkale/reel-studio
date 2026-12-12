@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "title": "Future Shock",
+  "format": "9:16",
+  "seed": 450,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 156,
+      "palette": "aurora",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Skim a sleeping skyline",
+      "narration": "Skim a sleeping skyline.",
+      "staging": {
+        "key": "future-shock-1",
+        "shot": {
+          "subject": "city",
+          "environment": "neon",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "cut",
+          "cue": "groove",
+          "camera": {
+            "movement": "tracking",
+            "focus": [0, -0.14]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Find the frequency",
+      "narration": "Find the frequency.",
+      "staging": {
+        "key": "future-shock-2",
+        "shot": {
+          "subject": "turbine",
+          "environment": "neon",
+          "beats": 4,
+          "light": "studio",
+          "transition": "whip",
+          "cue": "rise",
+          "camera": {
+            "movement": "dolly",
+            "roll": 75
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Split the signal",
+      "narration": "Split the signal.",
+      "staging": {
+        "key": "future-shock-3",
+        "shot": {
+          "subject": "crystal",
+          "environment": "neon",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "zoom-through",
+          "cue": "drop",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 170
+          },
+          "effects": ["pulse", "glow", "streaks"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Race the light back home",
+      "narration": "Race the light back home.",
+      "staging": {
+        "key": "future-shock-4",
+        "shot": {
+          "subject": "portal",
+          "environment": "neon",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "dive-through",
+          "cue": "chime",
+          "camera": {
+            "movement": "fpv-flight",
+            "speedRamp": [0.8, 1, 4]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

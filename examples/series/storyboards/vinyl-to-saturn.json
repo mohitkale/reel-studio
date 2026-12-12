@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "Vinyl to Saturn",
+  "format": "9:16",
+  "seed": 216,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 98,
+      "motion": 1,
+      "palette": "solar"
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Vinyl to Saturn",
+      "narration": "Dive through the spindle, fly along the grooves and come back through the rings of Saturn.",
+      "staging": {
+        "key": "vinyl-to-saturn"
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "title": "Impossible Transitions",
+  "format": "9:16",
+  "seed": 173,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 120,
+      "palette": "solar",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Catch a world inside a drop",
+      "narration": "Catch a world inside a drop.",
+      "staging": {
+        "key": "impossible-transitions-1",
+        "shot": {
+          "subject": "droplet",
+          "environment": "ocean",
+          "beats": 4,
+          "light": "studio",
+          "transition": "cut",
+          "cue": "chime",
+          "camera": {
+            "movement": "macro-push",
+            "zoom": [0.8, 1.55]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Refraction turns into an orbit",
+      "narration": "Refraction turns into an orbit.",
+      "staging": {
+        "key": "impossible-transitions-2",
+        "shot": {
+          "subject": "planet",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "studio",
+          "transition": "match",
+          "cue": "groove",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 108,
+            "zoom": [1.55, 0.9]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "An orbit turns into a rotor",
+      "narration": "An orbit turns into a rotor.",
+      "staging": {
+        "key": "impossible-transitions-3",
+        "shot": {
+          "subject": "turbine",
+          "environment": "foundry",
+          "beats": 4,
+          "light": "studio",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 38,
+            "roll": 72
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A rotor becomes a flower",
+      "narration": "A rotor becomes a flower.",
+      "staging": {
+        "key": "impossible-transitions-4",
+        "shot": {
+          "subject": "bloom",
+          "environment": "forest",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "match",
+          "cue": "drop",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [1.4, 0.8]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

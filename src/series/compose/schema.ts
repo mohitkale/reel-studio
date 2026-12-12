@@ -1,4 +1,5 @@
 import { scienceSchema } from "../science";
+import { cinematicDirection, cinematicLook } from "../cinematic-schema";
 import { dataStorySchema } from "../data-story";
 import { experimentSchema } from "../experiment";
 import { historySchema } from "../history";
@@ -968,6 +969,13 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("cinematic"),
+    ...cinematicLook.shape,
+    direction: cinematicDirection.optional(),
+    seed: z.number().int().min(0).max(0xffffffff).default(216),
+  }),
   z.object({
     ...base,
     type: z.literal("illustrated-title"),

@@ -1,3 +1,4 @@
+import { cinematicTrack } from "./cinematic-track";
 import { cutProvenanceSchema } from "./cut-request";
 import { channelRecordSchema } from "./channel";
 import { practiceGlyphs, practiceVoice } from "./practice";
@@ -152,7 +153,7 @@ export const sceneSchema = z
      * The scene lasts at least this many seconds from its start (calm mode: minutes of
      * gentle motion with music only, or a few soft lines and a long rest after them).
      */
-    hold: z.number().min(1).max(3600).optional(),
+    hold: z.number().min(0.333).max(3600).optional(),
     lines: z.array(lineSchema).max(40).default([]),
     /** Music for this scene: groove level 0 to 3, chord progression and pad level. */
     mood: z
@@ -165,6 +166,18 @@ export const sceneSchema = z
     sfx: z.array(sfxCueSchema).max(60).default([]),
   })
   .superRefine((scene, ctx) => {
+    if (
+      scene.hold !== undefined &&
+      scene.hold < 1 &&
+      !scene.compose?.elements.some(
+        (e) => e.type === "cinematic" && e.direction,
+      )
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["hold"],
+        message: "Hold must be at least one second outside directed edits.",
+      });
     scene.compose?.elements.forEach((el, index) => {
       if (
         el.type !== "geo-map" &&
@@ -364,6 +377,7 @@ export const episodeSchema = z
     score: z
       .object({
         bpm: z.number().min(60).max(180).default(100),
+        soundtrack: cinematicTrack.optional(),
         musicVolume: z.number().min(0).max(2).default(0.42),
         sfxVolume: z.number().min(0).max(2).default(0.62),
         moments: z
@@ -417,6 +431,15 @@ export const episodeSchema = z
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    if (
+      ep.score.soundtrack &&
+      ep.scenes.some((s) => s.lines.length || s.hold == null)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["score", "soundtrack"],
+        message: "A local beat grid needs timed shots without spoken lines.",
+      });
     ep.scenes.forEach((scene, i) =>
       scene.lines.forEach((line, j) => {
         const voice =

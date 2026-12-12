@@ -76,6 +76,8 @@ Posting stays manual.
 
 ## Series episodes
 
+Open **Series → Cinematic Edits** to direct [From Dew to Orbit](docs/SERIES.md#cinematic-edits) or try [nine directed storyboards](docs/SERIES.md#directed-templates) and three Vinyl to Saturn cuts. Choose a starting cut, direct each shot and review the beat grid of an imported soundtrack, then save an editable copy. The vertical loop runs without speech, a model download or an API key.
+
 [Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,
@@ -201,6 +203,10 @@ starts the studio itself and needs no token on your own computer.
 ```
 
 ![An agent makes a video through the MCP server](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/mcp-terminal.gif)
+
+Ask a connected assistant to [write and check a Storyboard v1](docs/MCP.md#choose-a-storyboard-and-check-it) with the `write-storyboard` prompt. It can retrieve editable JSON for any Series format, individual camera and scene schemas, standalone videos and podcasts. A storyboard dry run shows the plan before anything is saved or rendered.
+
+From a source checkout, run `node scripts/series-fixture-studio.mjs verify-mcp-storyboards.mjs` to check the catalog through a real MCP client in a temporary Studio.
 
 The default tools include core production and Series. Additional editing tools are opt-in. See [MCP](docs/MCP.md). No agent? Use the
 [command line](docs/CLI.md): `node bin/reel-studio.mjs render story.json -o story.mp4`.

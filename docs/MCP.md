@@ -5,11 +5,10 @@ external AI tools build and edit **video storyboards**, **audio**, **podcasts**,
 **audiograms** in a running Reel Studio app.
 
 It talks to the app **only over its REST API** with a bearer token — it never
-touches the database directly. By design it can do everything an editor can
-**except**:
+touches the database directly. Check the [tool inventory](#choose-a-storyboard-and-check-it) for the active mode and controls that belong in Studio. The following limits apply.
 
-- ❌ delete anything (projects, scenes, takes, renders, podcasts, dialogue turns)
-- ❌ change configuration or secrets (API keys, defaults — website only)
+- Project, take, render and podcast deletion stay in Studio. Scene revisions and cast edits can change content.
+- Change configuration and secrets such as API keys in Studio.
 - ⏸️ legacy tokens keep video rendering behind web approval
 - ✅ named scoped tokens can opt into bounded unattended rendering, with provider,
   duration, batch, and finite paid-request limits
@@ -153,7 +152,12 @@ local installation secret are rejected. Keep the dashboard private. This
 endpoint does not provide OAuth, public hosting or a tunnel.
 
 - Grant `studio:read` for pack samples, dry runs and saved production review.
-  Try `list_series_formats` with `format` set to `stickman-skit`.
+  Request `list_series_formats` with `{"format":"quiz","gallery":0}` to get
+  editable `sampleJson`. Every format has gallery indices 0, 1 and 2.
+  For directed shots use `{"format":"cinematic-edits","example":"all"}` to
+  retrieve registered names and the shot and settings schemas. Replace
+  `all` with `from-dew-to-orbit` for a three-shot `sampleJson`.
+  Pass only that object as `storyboard` for the dry run.
 - Send a compact Storyboard v1 to `create_series_episode`. A dry run is the
   default. To save a new episode, grant `studio:write` too, pass `dryRun: false`
   and reuse the same `requestKey` when retrying the same request.
@@ -212,16 +216,62 @@ These are the default. Set `REEL_STUDIO_MCP_TOOLS=all` in the server's environme
 expose every other tool as well (research, editorial, podcasts, factory, voice takes and the rest;
 nothing is removed). Still to come in this set: re-rendering only the scenes a revision changed.
 
+## Choose a storyboard and check it
+
+Use these steps in a **stdio** client. The optional HTTP endpoint has a smaller tool set. Call `list_options` without filters to see the available authoring workflows, examples, packs, voices and supported frame shapes. For the complete inventory call `list_options` with `{"workflow":"features"}`. The report separates registered tools, tools requiring `REEL_STUDIO_MCP_TOOLS=all`, resources and Studio controls. A registered tool still needs the permissions of its connected token.
+
+Clients that support prompts can request `write-storyboard` with `topic`, `workflow` and optionally `format` and `example`. Try `{"topic":"A garden on another planet","workflow":"series","format":"cinematic-edits","example":"from-dew-to-orbit"}`. It supplies editable source and instructions for the assistant. Fetching the prompt creates nothing.
+
+Clients with tools alone can use `list_options` directly. Each example returns a compact `storyboard`. Edit that object and send it to the creation tool with `dryRun:true`.
+
+| Request to `list_options`                                                        | Creation tool           | Check after submission                                                                            |
+| -------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `{"workflow":"video","example":"data-story"}`                                    | `create_video`          | Poll `get_job` with `jobId`, then use `review_video` and `revise_video` with `projectId`.         |
+| `{"workflow":"podcast"}`                                                         | `create_podcast`        | Poll `get_job` with both `podcastId` and `jobId` for the episode and package links.               |
+| `{"workflow":"series","format":"quiz","example":"lantern-walk"}`                 | `create_series_episode` | Preview a saved scene, review the edit and render a draft.                                        |
+| `{"workflow":"series","format":"cinematic-edits","example":"from-dew-to-orbit"}` | `create_series_episode` | Inspect shot timing with `brief:true` and use the full response for expanded composition details. |
+
+1. Choose a pack with `{"workflow":"series"}`. For each pack, `format` is its catalog ID. Read the returned `examples` and select by name. This path supplies Storyboard v1 even when the legacy `list_series_formats` call with `sampleOnly:true` returns an expanded episode. Preserve `staging.compose` or `staging.map` on every scene of those packs.
+2. Call `list_options` separately with `{"field":"index"}`. Request individual JSON Schemas with `{"field":"scene.chart"}`, `{"field":"recipe.quiz"}`, `{"field":"staging.map"}`, `{"field":"staging.shot"}`, `{"field":"pack.cinematic"}` or any listed field. Look at `reel://storyboard/schema` for the full document. The dry run checks cross-field constraints that JSON Schema cannot express.
+3. Review validation paths, fixes, warnings and estimated timing. Correct problems and repeat the dry run. For standalone video and podcast checks the existing storyboard endpoint needs `studio:write` even for a dry run. Series storyboard checks need `studio:read`. A dry run never submits a render. Recording imports, form and topic actions are separate workflows that start immediately.
+4. Submit approved work with `dryRun:false`. Use `wait:false` to get job IDs for standalone video or podcast. For a new Series episode supply a unique `requestKey`. Reuse it only to reconnect to the identical creation request.
+5. To revise an existing Series episode, call `get_series_episode` with `id`. Edit `episode.authoring.source`, preserve scene keys and respect locks. Call `create_series_episode` with `id`, `storyboard` and `dryRun:true`. Inspect the diff, then send the same `id`, `storyboard` and returned `revision` with `dryRun:false`. Omit `requestKey` on revisions. Refresh after a conflict.
+6. Use `preview_series_episode` with `id`, `sceneId` and optional `at` times in seconds. Call `review_series_episode` before `render_series_episode` with `id` and `quality:"draft"`. Poll the same job by `jobId` and respect any Studio approval request.
+
+### Verify the catalog locally
+
+From a source checkout with dependencies installed, run
+`node scripts/series-fixture-studio.mjs verify-mcp-storyboards.mjs`.
+The command starts a temporary Studio on loopback with a separate library and scoped test credentials. It uses ports 3191 and 3192 by default. To choose another pair, set `E2E_PORT` to the first port.
+
+The SDK reads the available tools and field schemas and checks every Series example, channel starter, standalone video and podcast example. It retimes a shot, checks that an unsupported camera move returns an error, and compares the twelve-shot episode with the CLI compilation. Look for `Storyboard dry runs passed` and the counts. This check does not submit a render. Follow the [directed sequence walkthrough](#direct-a-sequence-from-json) to try a saved edit and draft export.
+
 ## Storyboard resources and prompts
 
 Resources `reel://storyboard/schema`, `reel://storyboard/guide` (the writer guide),
 `reel://storyboard/examples` (an explainer, a list and a myth check) and `reel://options`
-(themes, scene types, voices, music and Geo Stories gallery IDs) give the agent what the built-in writer gets. Prompts
+(themes, scene types, voices, music, authoring workflows, Series formats and examples) give the agent what the built-in writer gets. Prompts
 `make-short`, `make-explainer`, `make-podcast`, `repurpose` and `series` appear as slash
 commands in clients that support MCP prompts (in Claude Code: `/mcp__reel-studio__make-short`).
 Each asks the agent to research time-sensitive topics itself and put the sources in
 `storyboard.sources`. The server `instructions` give the workflow. The older
 `reel://authoring/*` resources stay.
+
+## Cinematic Edits over stdio
+
+### Direct a sequence from JSON
+
+1. Request `list_options` with `{"workflow":"series","format":"cinematic-edits","example":"from-dew-to-orbit"}`. Inspect the returned `examples` for other templates. Keep `format:"9:16"`, `voice.enabled:false` and `pack.version:1`.
+2. Send the source to `create_series_episode` with `dryRun:true` and `brief:true`. Check three shot starts at 0, 2 and 4 seconds and eight seconds total. Change the first `staging.shot.beats` to six. The next two shots now start at 3 and 5 seconds at 120 BPM. Restore four beats or keep this new cut.
+3. Change `staging.shot.subject`, `environment`, `camera`, `light`, `effects`, `transition` and `cue` using the `staging.shot` schema. Put visible text in `shot.label`. Headline and narration are production notes. With custom camera movement, supply increasing keyframes from 0 through 1. Inspect the result with the [Series workflow](#choose-a-storyboard-and-check-it).
+4. For authorized local media, request `list_options` with `{"workflow":"assets","assetType":"audio"}`. Image and video filters also work. This library read requires `studio:write` on the existing assets endpoint. It returns up to 20 IDs, names and media types. Pass `nextOffset` as `offset` for more. With approval use `add_series_media` on a saved episode with `assetId` or an explicit local path. For images and clips use `bind` with the stable scene key, media slot ID and current revision. For audio, review tempo, confidence and first beat before setting `pack.cinematic.bpm` and `pack.cinematic.soundtrack` from the returned `src` and confirmed `downbeat` in seconds. Dry run and revise the same episode.
+
+### Compare the original pilot
+
+1. Ask for the `series-cinematic-edits` prompt or call `list_series_formats` with `{"format":"cinematic-edits","gallery":0}`. Indices 1 and 2 select Aurora Pressing and Red Shift.
+2. Pass the returned `storyboard` to `create_series_episode` with `dryRun: true`. Check that there is one scene, no spoken lines and a duration of about 9.8 seconds for Vinyl to Saturn.
+3. Set `storyboard.pack.cinematic` to `{"bpm":120,"palette":"aurora","motion":0.5}` and repeat the dry run. Expect eight seconds. Set motion to zero to compare fixed framing.
+4. Save with `create_series_episode` using the revised storyboard, a fresh `requestKey` and `dryRun: false`. Use the returned ID with `preview_series_episode` for scene `s01` and `render_series_episode` at draft quality. Check [the sequence](SERIES.md#cinematic-edits) against the exported frames.
 
 ## Geo Stories over stdio
 

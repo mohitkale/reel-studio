@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "title": "Scale of Everything",
+  "format": "9:16",
+  "seed": 904,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 104,
+      "palette": "solar",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Smaller than a grain of dust",
+      "narration": "Smaller than a grain of dust.",
+      "staging": {
+        "key": "scale-of-everything-1",
+        "shot": {
+          "subject": "atom",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "cut",
+          "cue": "groove",
+          "camera": {
+            "movement": "pullback"
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A single drop",
+      "narration": "A single drop.",
+      "staging": {
+        "key": "scale-of-everything-2",
+        "shot": {
+          "subject": "droplet",
+          "environment": "forest",
+          "beats": 3,
+          "light": "dawn",
+          "transition": "infinite-zoom",
+          "cue": "chime",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [2, 0.88]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A garden",
+      "narration": "A garden.",
+      "staging": {
+        "key": "scale-of-everything-3",
+        "shot": {
+          "subject": "bloom",
+          "environment": "forest",
+          "beats": 3,
+          "light": "studio",
+          "transition": "infinite-zoom",
+          "cue": "groove",
+          "camera": {
+            "movement": "pullback"
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A city",
+      "narration": "A city.",
+      "staging": {
+        "key": "scale-of-everything-4",
+        "shot": {
+          "subject": "city",
+          "environment": "neon",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "infinite-zoom",
+          "cue": "rise",
+          "camera": {
+            "movement": "pullback",
+            "degrees": 52
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Our place among the stars",
+      "narration": "Our place among the stars.",
+      "staging": {
+        "key": "scale-of-everything-5",
+        "shot": {
+          "subject": "planet",
+          "environment": "cosmos",
+          "beats": 6,
+          "light": "studio",
+          "transition": "infinite-zoom",
+          "cue": "drop",
+          "camera": {
+            "movement": "pullback",
+            "degrees": 92,
+            "zoom": [2, 0.7]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

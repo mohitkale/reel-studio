@@ -24,7 +24,7 @@ import {
   seriesEpisodeDir,
   updateSeriesEpisode,
 } from "./series-episodes";
-import { resolveSeriesSlots } from "./series-media-slots";
+import { resolveSeriesSlots, slotBox } from "./series-media-slots";
 
 async function reviewFrames(
   episode: SeriesEpisode,
@@ -140,7 +140,7 @@ export async function inspectProduction(
             .min(1),
         })
         .parse(JSON.parse(stdout));
-      const [, , w, h] = s.mediaSlot!.box ?? [640, 240, 640, 390];
+      const [, , w, h] = slotBox(s);
       resolution[s.id] = Math.min(
         dimensions!.width / w,
         dimensions!.height / h,

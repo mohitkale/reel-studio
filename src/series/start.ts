@@ -16,6 +16,11 @@ export function isGeoTopic(topic: string) {
 }
 
 const RULES: Array<{ format: string; words: RegExp }> = [
+  {
+    format: "cinematic-edits",
+    words:
+      /\b(cinematic edits?|vinyl to saturn|beat[- ]sync(?:ed)? (?:edits?|montage))\b/i,
+  },
   { format: "geography-fieldbook", words: /\bgeography fieldbook\b/i },
   { format: "history-archive", words: /\bhistory archive\b/i },
   { format: "data-race", words: /\bchart\b/i },

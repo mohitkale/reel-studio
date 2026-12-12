@@ -17,6 +17,8 @@ import {
 import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import type { cinematicUpload } from "@/series/cinematic-track";
+import { importSeriesTrack } from "./series-soundtrack";
 
 import { linkCreated, readClientWork } from "@/library/client-work";
 import { canonicalEpisode } from "@/series/episode-revision";
@@ -994,20 +996,15 @@ export async function setSeriesCover(
   return getSeriesEpisode(id);
 }
 
-export interface SeriesMediaAdded {
-  /** The path a `media` element's `src` takes (relative to the episode file). */
-  src: string;
-  /** Where the studio serves it. */
-  url: string;
-  kind: "image" | "video";
-}
+export type SeriesMediaAdded = { url: string } & (
+  { src: string; kind: "image" | "video" } | z.infer<typeof cinematicUpload>
+);
 
 const MEDIA_MAX = 200 * 1024 * 1024;
 
 /**
- * Add an image or a short clip to the episode's media/ folder, from bytes or an
- * asset in the library, for `media` elements to show (as `src`). The file name
- * is cleaned and made unique.
+ * Import a creator file into this episode. Visuals get unique filenames.
+ * Audio is pinned by content hash until the creator applies a reviewed grid.
  */
 export async function addSeriesMedia(
   id: string,
@@ -1032,6 +1029,8 @@ export async function addSeriesMedia(
     name = input.name;
   }
   const ext = path.extname(name).toLowerCase();
+  const audio = await importSeriesTrack(dir, bytes, ext);
+  if (audio) return { ...audio, url: seriesMediaUrl(id, audio.src) };
   const kind = MEDIA_VIDEO_EXT.includes(ext)
     ? "video"
     : MEDIA_IMAGE_EXT.includes(ext)
@@ -1039,7 +1038,7 @@ export async function addSeriesMedia(
       : null;
   if (!kind)
     throw new ProviderError(
-      "Media must be a .jpg, .png, .webp or .gif image, or an .mp4 or .webm clip",
+      "Choose a JPG, PNG, WebP or GIF image, MP4 or WebM clip, or WAV, MP3, FLAC or OGG track.",
       400,
     );
   if (bytes.length > MEDIA_MAX)

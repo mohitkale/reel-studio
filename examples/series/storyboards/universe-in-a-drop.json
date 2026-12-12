@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "title": "A Universe in a Drop",
+  "format": "9:16",
+  "seed": 713,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 120,
+      "motion": 1,
+      "palette": "solar",
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Electrons set a tiny universe in motion",
+      "narration": "Electrons set a tiny universe in motion.",
+      "staging": {
+        "key": "spark",
+        "shot": {
+          "subject": "atom",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "cut",
+          "cue": "groove",
+          "camera": {
+            "movement": "orbit",
+            "zoom": [0.94, 1.17],
+            "degrees": 96,
+            "roll": -16,
+            "speedRamp": [0.8, 1.5, 0.72]
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "An orbit opens into a passage",
+      "narration": "An orbit opens into a passage.",
+      "staging": {
+        "key": "threshold",
+        "shot": {
+          "subject": "portal",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "macro-push",
+            "zoom": [0.84, 3.2],
+            "roll": 42,
+            "easing": "exponential",
+            "speedRamp": [0.72, 0.8, 1.75]
+          },
+          "effects": ["particles", "glow", "streaks", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "On the far side a ringed planet rises",
+      "narration": "On the far side a ringed planet rises.",
+      "staging": {
+        "key": "dawn",
+        "shot": {
+          "subject": "planet",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "infinite-zoom",
+          "cue": "drop",
+          "camera": {
+            "movement": "custom",
+            "speedRamp": [2, 0.7, 1],
+            "path": [
+              {
+                "at": 0,
+                "zoom": 1.55,
+                "yaw": -52,
+                "pitch": -17,
+                "roll": 12,
+                "focus": [0, 0]
+              },
+              {
+                "at": 0.46,
+                "zoom": 0.92,
+                "yaw": 5,
+                "pitch": 7,
+                "roll": 10,
+                "focus": [0, 0.045]
+              },
+              {
+                "at": 1,
+                "zoom": 1.1,
+                "yaw": 102,
+                "pitch": 17,
+                "roll": -12,
+                "focus": [0, 0]
+              }
+            ]
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The whole sky fits inside a droplet",
+      "narration": "The whole sky fits inside a droplet.",
+      "staging": {
+        "key": "dew",
+        "shot": {
+          "subject": "droplet",
+          "environment": "ocean",
+          "beats": 2,
+          "light": "studio",
+          "transition": "match",
+          "cue": "chime",
+          "camera": {
+            "movement": "dolly",
+            "zoom": [0.84, 1.24],
+            "roll": 4
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A single drop opens a flower",
+      "narration": "A single drop opens a flower.",
+      "staging": {
+        "key": "garden",
+        "shot": {
+          "subject": "bloom",
+          "environment": "forest",
+          "beats": 2,
+          "light": "dawn",
+          "transition": "match",
+          "cue": "groove",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [1.22, 0.84],
+            "degrees": -23,
+            "roll": -16,
+            "easing": "ease-out"
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A sanctuary rises above the garden",
+      "narration": "A sanctuary rises above the garden.",
+      "staging": {
+        "key": "columns",
+        "shot": {
+          "subject": "temple",
+          "environment": "desert",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "wipe",
+          "cue": "groove",
+          "camera": {
+            "movement": "custom",
+            "speedRamp": [1, 1, 1],
+            "path": [
+              {
+                "at": 0,
+                "zoom": 0.86,
+                "yaw": -35,
+                "pitch": -13,
+                "roll": 0,
+                "focus": [0, 0.04]
+              },
+              {
+                "at": 0.48,
+                "zoom": 0.95,
+                "yaw": -1,
+                "pitch": 5,
+                "roll": 0,
+                "focus": [0, 0.07]
+              },
+              {
+                "at": 1,
+                "zoom": 0.87,
+                "yaw": 63,
+                "pitch": 24,
+                "roll": 2,
+                "focus": [0, 0.12]
+              }
+            ]
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The same ground holds a city of light",
+      "narration": "The same ground holds a city of light.",
+      "staging": {
+        "key": "tomorrow",
+        "shot": {
+          "subject": "city",
+          "environment": "neon",
+          "beats": 4,
+          "light": "studio",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "crane",
+            "zoom": [1.18, 0.91],
+            "degrees": 68,
+            "speedRamp": [1.5, 0.8, 1.25]
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Power comes alive in the heart of the city",
+      "narration": "Power comes alive in the heart of the city.",
+      "staging": {
+        "key": "rotor",
+        "shot": {
+          "subject": "turbine",
+          "environment": "foundry",
+          "beats": 2,
+          "light": "studio",
+          "transition": "whip",
+          "cue": "drop",
+          "camera": {
+            "movement": "dolly",
+            "zoom": [0.83, 1.07],
+            "degrees": 26,
+            "roll": 52
+          },
+          "effects": ["particles", "glow", "pulse", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A crystal catches the last ray",
+      "narration": "A crystal catches the last ray.",
+      "staging": {
+        "key": "prism",
+        "shot": {
+          "subject": "crystal",
+          "environment": "neon",
+          "beats": 2,
+          "light": "midnight",
+          "transition": "zoom-through",
+          "cue": "chime",
+          "camera": {
+            "movement": "orbit",
+            "zoom": [1.04, 0.94],
+            "degrees": 102,
+            "roll": -18
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The prism projects a second passage",
+      "narration": "The prism projects a second passage.",
+      "staging": {
+        "key": "signal",
+        "shot": {
+          "subject": "portal",
+          "environment": "foundry",
+          "beats": 2,
+          "light": "studio",
+          "transition": "dive-through",
+          "cue": "groove",
+          "camera": {
+            "movement": "fpv-flight",
+            "zoom": [0.78, 1.45],
+            "degrees": 32,
+            "speedRamp": [1.75, 0.48, 1.8]
+          },
+          "effects": ["particles", "glow", "streaks", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One last turn around the far side",
+      "narration": "One last turn around the far side.",
+      "staging": {
+        "key": "night",
+        "shot": {
+          "subject": "planet",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "infinite-zoom",
+          "cue": "groove",
+          "camera": {
+            "movement": "custom",
+            "speedRamp": [1.44, 1, 0.68],
+            "path": [
+              {
+                "at": 0,
+                "zoom": 1.72,
+                "yaw": 97,
+                "pitch": 12,
+                "roll": 36,
+                "focus": [0, 0]
+              },
+              {
+                "at": 0.54,
+                "zoom": 0.97,
+                "yaw": 36,
+                "pitch": -10,
+                "roll": 9,
+                "focus": [0, 0]
+              },
+              {
+                "at": 1,
+                "zoom": 0.76,
+                "yaw": -51,
+                "pitch": -12,
+                "roll": -18,
+                "focus": [0, 0]
+              }
+            ]
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "An entire cosmos shrinks to a spark",
+      "narration": "An entire cosmos shrinks to a spark.",
+      "staging": {
+        "key": "echo",
+        "shot": {
+          "subject": "atom",
+          "environment": "cosmos",
+          "beats": 2,
+          "light": "midnight",
+          "transition": "match",
+          "cue": "quiet",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [1.05, 0.94],
+            "degrees": -22,
+            "roll": 0
+          },
+          "effects": ["particles", "glow", "haze", "vignette"]
+        }
+      }
+    }
+  ]
+}

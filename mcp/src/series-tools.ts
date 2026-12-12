@@ -18,6 +18,8 @@ import { artQuerySchema } from "@/series/art";
 import { starterQuery } from "@/series/channel-starters";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
+import { cinematicDirection } from "@/series/cinematic-schema";
+import { cinematicGuide } from "./authoring.js";
 import { geoPacks } from "@/series/geo-packs";
 import type { geographyPlan } from "@/series/geo-plan";
 import { seriesFormsFor } from "@/series/forms";
@@ -237,7 +239,7 @@ const GEO_INSTRUCTIONS =
   " Adapt only the returned storyboard. Use staging.map with bundled places or [longitude, latitude], or keep dated-history in staging.compose for historical comparisons. Resolve ambiguity with an offered place ID. Keep pack.evidence and dated references current, label illustrations and never invent missing data. Check geography with create_series_episode using storyboard, dryRun:true and brief:true.";
 
 export const SERIES_INSTRUCTIONS =
-  "Write only compact Storyboard v1 JSON. Call list_series_formats with starter set to all, then a category id for sampleJson. For a specific pack use format and sampleOnly. Adapt the sample and call create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
+  "Write only compact Storyboard v1 JSON. Call list_series_formats with starter set to all, then a category id for sampleJson. For any pack use list_options with workflow series and format to get compact JSON. Use list_options with field staging.shot for cinematic direction. Adapt the sample and call create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
   GEO_INSTRUCTIONS +
   " " +
   "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (many at once from a sheet: batch_series_episodes) (list_series_formats shows each form's columns); with a topic it plans any format. " +
@@ -249,6 +251,42 @@ export const SERIES_INSTRUCTIONS =
   `A compose element { type: "recipe", recipe: ... } lays out a whole scene from fields. The series-recipes prompt lists all ${RECIPE_NAMES.length} recipes. ` +
   'For Shorts or Reels, set episode.aspect to "9:16" (or "1:1"): recipes lay out for that frame, other scenes are reframed; render_series_episode with aspect makes a vertical cut of a 16:9 episode, and with platform (youtube, shorts, reels, tiktok, linkedin) renders and encodes it for that platform with its thumbnails. ' +
   "To put a brand kit on an episode (colours, font, logo, handle, stings), use brand_series_episode; for a translated copy, translate_series_episode; to change some scenes in place, revise_series_episode.";
+
+/** Keep the verified beat plan small even when an episode carries its source,
+ * reference frames and neighboring camera paths. */
+function cinematicSummary(scenes: unknown[]) {
+  const rendered = z.object({
+    id: z.string(),
+    compose: z.object({ elements: z.array(z.unknown()) }),
+  });
+  const directed = z.object({
+    type: z.literal("cinematic"),
+    direction: cinematicDirection,
+  });
+  const shots = scenes.flatMap((scene) => {
+    const parsed = rendered.safeParse(scene).data;
+    if (!parsed) return [];
+    return parsed.compose.elements.flatMap((element) => {
+      const d = directed.safeParse(element).data?.direction;
+      if (!d) return [];
+      const { shot, startBeat, bpm } = d;
+      return [
+        {
+          sceneId: parsed.id,
+          subject: shot.subject,
+          environment: shot.environment,
+          movement: shot.camera.movement,
+          transition: shot.transition,
+          cue: shot.cue,
+          beats: shot.beats,
+          startBeat,
+          startSeconds: +((startBeat * 60) / bpm).toFixed(3),
+        },
+      ];
+    });
+  });
+  return shots.length ? { cinematic: shots } : {};
+}
 
 const renderPath = (id: string, jobId?: string) =>
   `/api/series-episodes/${encode(id)}/renders${jobId ? `/${encode(jobId)}` : ""}`;
@@ -313,7 +351,7 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        'Use starter alone with "all" or a category id. Page packs with limit and offset. Select format with schema, sampleOnly or gallery 0–2 (including Geo). Use graphics for local art.',
+        'Use starter alone ("all" or id). Page packs with limit and offset. Choose format with schema, sampleOnly or gallery 0–2. Use graphics for art.',
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
         starter: starterQuery.optional(),
@@ -395,7 +433,7 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Storyboard v1 supports dryRun, requestKey and revision. brief keeps geography. Topics and forms save immediately. Send other actions separately.",
+        "Storyboard v1 accepts dryRun, requestKey and revision. brief keeps maps and shots. Topics and forms save immediately. Send other actions separately.",
       inputSchema: {
         // A temporary override belongs to the starter form, outside Storyboard v1.
         ...compileRequestSchema.omit({ starterDefaults: true }).partial().shape,
@@ -450,6 +488,7 @@ export function registerSeriesTools(server: McpServer): void {
                 changed: result.diff.length,
                 warnings: result.warnings.slice(0, 5),
                 ...(result.geography ? { geography: result.geography } : {}),
+                ...cinematicSummary(result.episode.scenes),
               }
             : result,
         );
@@ -1020,7 +1059,7 @@ export function registerSeriesTools(server: McpServer): void {
     "add_series_media",
     {
       description:
-        "Add local image or video from path or library assetId. Returns the relative src for compose media. Optionally bind it to a compact storyboard slot using scene, slot and the saved revision.",
+        "Import image, muted video or audio by path or assetId. Bind visuals with scene, slot and revision. Omit bind for WAV, MP3, OGG or FLAC. Review proposal before setting pack.cinematic.bpm and soundtrack {file:src,downbeat:seconds}.",
       inputSchema: {
         id: episodeId,
         path: z.string().min(1).max(4096).optional(),
@@ -1086,6 +1125,8 @@ export function registerSeriesTools(server: McpServer): void {
         });
         slot = scene.staging.mediaSlot;
       }
+      if (bind && file && /\.(wav|mp3|ogg|flac)$/i.test(file))
+        throw new Error("Import the track without bind, then review the grid.");
       let upload;
       if (assetId) upload = { assetId };
       else {
@@ -1102,6 +1143,12 @@ export function registerSeriesTools(server: McpServer): void {
       const { media } = await apiPost<{
         media: { src: string; url: string; kind: string };
       }>(base + "/media", upload);
+      if (bind && media.kind === "audio")
+        return json({
+          ...media,
+          warning:
+            "Track imported. No visual slot changed. Review the grid before applying the soundtrack.",
+        });
       if (bind && slot && source) {
         slot.file = media.src;
         const result = await apiPost<{ revision: string; mediaSlots: unknown }>(
@@ -1721,7 +1768,7 @@ ${skitVocabulary()}`),
       ({ topic, minutes, aspect, cast }) =>
         f.compiler
           ? promptText(
-              `Write a Storyboard v1 JSON for ${f.name} about ${topic}. Use pack.id "${f.id}", pack.version 1 and frame ${aspect ?? f.aspects[0]}. Read reel://storyboard/schema and reel://series/formats. Start with examples/series/storyboards/${example}.json. ${f.guide} Submit storyboard to create_series_episode with dryRun=true and inspect warnings; keep the source editable. Preview and export through the local Series tools.`,
+              `Write a Storyboard v1 JSON for ${f.name} about ${topic}. Use pack.id "${f.id}", pack.version 1 and frame ${aspect ?? f.aspects[0]}. Call list_options with workflow series and format "${f.id}" for a compact sample. ${f.id === "cinematic-edits" ? cinematicGuide : f.guide} Submit only the adapted storyboard to create_series_episode with dryRun:true and inspect warnings. Keep the source editable. Save approved work with a unique requestKey, preview_series_episode with id and sceneId and render_series_episode with id and quality draft.`,
             )
           : promptText(`Make a ${f.name.toLowerCase()} of about ${minutes ?? f.minutes} minute${(minutes ?? String(f.minutes)) === "1" ? "" : "s"} about: ${topic}
 Frame: ${aspect ?? f.aspects[0]} (set "episode": { "aspect": ... } in the JSON when it is not 16:9; the pack's recipes lay out for any of ${f.aspects.join(", ")}).

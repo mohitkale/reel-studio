@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "title": "Rise of Empires",
+  "format": "9:16",
+  "seed": 246,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 84,
+      "palette": "solar",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Stone out of sand",
+      "narration": "Stone out of sand.",
+      "staging": {
+        "key": "rise-of-empires-1",
+        "shot": {
+          "subject": "temple",
+          "environment": "desert",
+          "beats": 6,
+          "light": "dawn",
+          "transition": "cut",
+          "cue": "groove",
+          "camera": {
+            "movement": "crane",
+            "zoom": [0.8, 1.21]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Watch the light leave the columns",
+      "narration": "Watch the light leave the columns.",
+      "staging": {
+        "key": "rise-of-empires-2",
+        "shot": {
+          "subject": "temple",
+          "environment": "desert",
+          "beats": 6,
+          "light": "midnight",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "orbit",
+            "degrees": -96
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A city rises in its place",
+      "narration": "A city rises in its place.",
+      "staging": {
+        "key": "rise-of-empires-3",
+        "shot": {
+          "subject": "city",
+          "environment": "desert",
+          "beats": 4,
+          "light": "studio",
+          "transition": "wipe",
+          "cue": "drop",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [1.65, 0.8]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Vines reclaim the old capital",
+      "narration": "Vines reclaim the old capital.",
+      "staging": {
+        "key": "rise-of-empires-4",
+        "shot": {
+          "subject": "temple",
+          "environment": "forest",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "dissolve",
+          "cue": "chime",
+          "camera": {
+            "movement": "tracking",
+            "zoom": [1, 1.05]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

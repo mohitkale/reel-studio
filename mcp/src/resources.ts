@@ -1,5 +1,6 @@
 import {
   registerStoryboardPrompts,
+  registerAuthoringPrompt,
   registerStoryboardResources,
 } from "./storyboard-resources.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -17,6 +18,8 @@ import {
  */
 
 const AUTHORING_RULES = `# Reel Studio — scene authoring rules
+
+For default Storyboard v1 authoring call \`list_options\` with workflow video, podcast or series. The project editing tools below require \`REEL_STUDIO_MCP_TOOLS=all\`. Check workflow features for the available tools.
 
 A reel is a vertical (or square/landscape) short video made of ordered **scenes**.
 Each scene has on-screen **text**, optional **spokenText** for voiceover, a
@@ -77,7 +80,7 @@ optional photo **background**.
 - \`reorder_scenes\` re-sequences; nothing is ever deleted via MCP.
 
 ## Audio podcasts (separate from video projects)
-- Tools: \`list_podcasts\`, \`get_podcast\`, \`create_podcast\`, \`update_podcast\`,
+- Tools: \`list_podcasts\`, \`get_podcast\`, \`create_podcast_draft\`, \`update_podcast\`,
   \`replace_podcast_characters\` (clears turns), \`update_podcast_characters\` (voices),
   \`ai_generate_podcast_script\`, \`import_podcast_script\`, \`insert_podcast_turn\`,
   \`update_podcast_turn\`, \`create_podcast_take\` → \`get_podcast_take_job\`,
@@ -102,7 +105,11 @@ optional photo **background**.
 
 const PODCAST_AUTHORING = `# Reel Studio — podcast authoring rules
 
-Audio-first solo or multi-speaker episodes (separate from video projects).
+For Storyboard v1, call \`list_options\` with workflow podcast to get a complete example. Use one to three speakers, each with id, name and optional voiceId. Each turn has speaker and text. Use \`create_podcast\` with dryRun:true before submitting. For a running job call \`get_job\` with podcastId and jobId.
+
+## Manual podcast editor
+
+The character tools below require \`REEL_STUDIO_MCP_TOOLS=all\`. Start with \`create_podcast_draft\` for this workflow.
 
 ## Cast
 - 1–4 characters with stable \`key\` (JSON id), display \`name\`, \`gender\`, optional \`definition\`.
@@ -206,6 +213,7 @@ const PODCAST_SCHEMA = {
 export function registerResources(server: McpServer): void {
   registerStoryboardResources(server);
   registerStoryboardPrompts(server);
+  registerAuthoringPrompt(server);
   registerSeriesResources(server);
   registerSeriesPrompts(server);
   server.registerResource(

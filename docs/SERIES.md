@@ -1215,6 +1215,75 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 **Remove brand** (or `kitId: null`) takes the field off. An episode without
 `brand` builds byte for byte as before.
 
+### Cinematic Edits
+
+Start with [From Dew to Orbit](../examples/series/storyboards/from-dew-to-orbit.json) in **Create → Cinematic Edits**. Preview the forest, underwater reef and orbital reveal, then choose **Create editable copy**. In **Scenes**, change the droplet to a flower with **Subject → bloom**, select a crane move, add a beat and save. Open **Camera path and speed** to set focus, travel, zoom, roll, easing and three speed controls. Check that the next two shots have moved one beat later. Use **Add shot after** to start another shot from the current one. Reorder or delete shots in the strip.
+
+For a directed cut, supply 1–30 Storyboard v1 scenes with `staging.shot` on every scene. Each subject is procedural geometry in an independently selected environment. Headline and narration are production notes. Set `shot.label` for visible text. Use `voice.enabled: false`, a 9:16 frame and `pack.cinematic` for BPM, palette, motion and optional `loop`. A shot lasts `beats × 60 / bpm` seconds. A loop blends the final procedural image into the opening pose. The generated score fades at the end.
+
+| Shot field        | Choices                                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `subject`         | atom, bloom, city, crystal, droplet, planet, portal, temple, turbine                                                               |
+| `environment`     | cosmos, desert, forest, foundry, neon, ocean                                                                                       |
+| `camera.movement` | locked, orbit, dolly, crane, tracking, fpv-flight, macro-push, pullback, custom                                                    |
+| `camera`          | Start and end zoom from 0.6 to 12, signed degrees and roll, normalized focus from −1 to 1, easing and three positive speed weights |
+| `transition`      | cut, match, dissolve, whip, wipe, dive-through, zoom-through, infinite-zoom                                                        |
+| `effects`         | particles, haze, glow, streaks, vignette, pulse                                                                                    |
+| `light`           | dawn, studio, midnight                                                                                                             |
+| `cue`             | groove, rise, drop, chime, quiet                                                                                                   |
+| `beats`           | 1–32 whole beats                                                                                                                   |
+
+For custom motion, supply 2–12 poses in `camera.path`. Each pose has `at`, `zoom`, `focus`, `yaw`, `pitch` and `roll`. Use strictly increasing fractions from 0 to 1 and degrees for angles. The editor accepts timed poses through JSON. The renderer samples an absolute clock for deterministic scrubbing. Each shot uses the same seed, and match cuts start at the previous camera pose. Reduced motion holds the camera and removes moving transitions.
+
+![Eight exported frames from a droplet through a crystal reef and a ringed planet back to the droplet](assets/cinematic-direction.jpg)
+
+#### Directed templates
+
+![Twelve exported shots from A Universe in a Drop](assets/cinematic-worlds.jpg)
+
+Select a starting cut in **Cinematic Edits**. **Vary details** changes the repeatable art seed while keeping the timing and motion. **Reset seed** restores the original detail. Change individual subjects and camera moves in **Scenes**. These are editable Storyboard v1 sources.
+
+| Storyboard                                                                           | Camera and cut to try                                                     |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [From Dew to Orbit](../examples/series/storyboards/from-dew-to-orbit.json)           | Dive from a forest droplet to an underwater crystal and orbit a planet.   |
+| [Cosmic Odyssey](../examples/series/storyboards/cosmic-odyssey.json)                 | Follow three timed poses with a changing speed on the last shot.          |
+| [Rise of Empires](../examples/series/storyboards/rise-of-empires.json)               | Crane over a temple and match the columns from daylight into night.       |
+| [Machine Symphony](../examples/series/storyboards/machine-symphony.json)             | Follow a rotor into a two-beat portal at 144 BPM.                         |
+| [Nature Unleashed](../examples/series/storyboards/nature-unleashed.json)             | Match a drop to a bloom and change the light.                             |
+| [Future Shock](../examples/series/storyboards/future-shock.json)                     | Track a neon skyline and accelerate through a portal.                     |
+| [Impossible Transitions](../examples/series/storyboards/impossible-transitions.json) | Match a sphere, a planet, a turbine and a flower using the previous lens. |
+| [Scale of Everything](../examples/series/storyboards/scale-of-everything.json)       | Use successive pullbacks from an atom to a planet.                        |
+| [A Universe in a Drop](../examples/series/storyboards/universe-in-a-drop.json)       | Inspect all nine subjects across 12 shots in 18 seconds.                  |
+
+**Local music and media**
+
+1. Save a directed edit, open **Scenes → Soundtrack** and import a WAV, MP3, OGG or FLAC recording (1–180 seconds, up to 25 MiB). Review the proposed BPM and first downbeat in seconds. If detection is uncertain, enter them by ear. **Apply beat grid** and save.
+2. The local recording replaces the generated music, including risers. Effects have their own mute. Studio starts at the reviewed beat and repeats whole beats if needed. It adjusts shot lengths without stretching the recording. Reimport a missing or changed file before playback.
+3. Under **Shot media**, import a still or muted clip, confirm the file and choose its position and fit. In JSON the optional `staging.mediaSlot` uses the 720 × 1280 stage. Non-strict missing media uses the specified bundled fallback. Strict slots require the file.
+4. Over MCP, save first, then call `add_series_media` on that episode. Use the returned WAV `src` and reviewed offset in `pack.cinematic.soundtrack` as `file` and `downbeat`. Set `pack.cinematic.bpm` and call `create_series_episode` with the same id and revision for a dry run before saving. Do not put an absolute path in a storyboard.
+
+**Original vinyl pilot**
+
+1. Open **Cinematic Edits** in Create or Series. Choose **Vinyl to Saturn**, **Aurora Pressing** or **Red Shift**. These are three cuts of the same artwork.
+2. Select **Play edit** or drag the playhead. The first preview is silent. Check the tunnel, the planet and the matched return. Change **Camera intensity**, **Tempo** or **Palette**. Reduced motion starts the camera locked.
+3. Enter an edit title and choose **Create editable copy**. When **Score ready** appears, press **Play** to hear the locally produced music and effects.
+4. Open **Scenes**. Try 120 BPM with the Aurora palette. Save and reload. Confirm the duration is eight seconds and the planet arrives around four seconds. The vinyl controls apply to a single cinematic scene without narration. The regular JSON, audio and layer controls remain available.
+5. In **Render**, choose **Draft**, keep the 9:16 frame and select **Render video**. Review the MP4 at the beginning, reveal and return before choosing your final quality.
+
+Start with the [compact Storyboard v1 example](../examples/series/storyboards/vinyl-to-saturn.json) or one of its colour variations in the gallery. Use one 9:16 scene with voice disabled. The required narration field describes the action for the editor. It stays silent. Set `pack.cinematic.bpm` to 60–180 to retime the cut, riser, bass and effects together. Try 120 BPM for an eight-second version. Set `music` to `none` and `sfx` to `off` independently. See [MCP steps](MCP.md#cinematic-edits-over-stdio).
+
+[Vinyl to Saturn](../examples/series/vinyl-to-saturn.json) is a 16-beat portrait loop. A record spins, the camera dives into its centre, the rings of Saturn appear on beat nine and the label returns on beat fifteen. The drawing uses a local seeded star field. The generated soundtrack fades at the end.
+
+![Twelve exported frames from the opening record through the tunnel to Saturn and back](assets/cinematic-edits.jpg)
+
+To check the full cut with music and effects, run the following from the repository root.
+
+```sh
+npm run series:render -- examples/series/vinyl-to-saturn.json --quality draft -o vinyl-to-saturn.mp4
+```
+
+In the expanded episode the `cinematic` element has a `palette` of `solar`, `aurora` or `noir`. Set `motion` from 0 (locked camera) to 1 (full travel). The record itself still rotates with the camera locked. Keep the scene's zero fades, no speech and early entrance so the artwork fills the first frame.
+
 ## Format packs
 
 A format pack gives you a recipe and an editable example. Open
@@ -1267,6 +1336,7 @@ Each format opens an editable example. The table lists supported frames and the 
 | biography-portrait  | 9:16, 1:1, 16:9 | Edit an example         |
 | geo-stories         | 9:16, 1:1, 16:9 | Edit an example         |
 | geo-change          | 9:16, 1:1, 16:9 | Edit an example         |
+| cinematic-edits     | 9:16            | Edit an example         |
 | geography-fieldbook | 9:16, 1:1, 16:9 | Edit an example         |
 | question-led-essay  | 9:16, 1:1, 16:9 | Edit an example         |
 | count-and-find      | 9:16, 1:1, 16:9 | Edit an example         |
@@ -2553,6 +2623,7 @@ The 34 installed formats each have three synthetic productions. Each contact she
 | [scale-lab](../examples/series/gallery/scale-lab/frames.jpg)                     | 9:16, 1:1, 16:9   | [Earth and Mars](../examples/series/storyboards/scale-planets.json) · [expanded](../examples/series/gallery/scale-lab/scale-planets.episode.json)                                         | [Zoom through the workshop](../examples/series/storyboards/scale-workshop.json) · [expanded](../examples/series/gallery/scale-lab/scale-workshop.episode.json)                    | [Points in a box](../examples/series/storyboards/scale-particles.json) · [expanded](../examples/series/gallery/scale-lab/scale-particles.episode.json)                         | image                |
 | [geo-stories](../examples/series/gallery/geo-stories/frames.jpg)                 | 9:16, 1:1, 16:9   | [Eastbound to the West](../examples/series/storyboards/geo-fold.json) · [expanded](../examples/series/geo-fold.json)                                                                      | [Night Mail to the Moon](../examples/series/storyboards/geo-night-mail.json) · [expanded](../examples/series/geo-night-mail.json)                                                 | [Room for 95](../examples/series/storyboards/geo-crowd.json) · [expanded](../examples/series/geo-crowd.json)                                                                   | table, image         |
 | [geo-change](../examples/series/gallery/geo-change/frames.jpg)                   | 9:16, 1:1, 16:9   | [The day Fiji turned striped](../examples/series/storyboards/geo-weather.json) · [expanded](../examples/series/geo-weather.json)                                                          | [The wharf in red ink](../examples/series/storyboards/geo-dispute.json) · [expanded](../examples/series/geo-dispute.json)                                                         | [A bridge the width of a pen](../examples/series/storyboards/geo-bridge.json) · [expanded](../examples/series/geo-bridge.json)                                                 | table, image         |
+| [cinematic-edits](../examples/series/gallery/cinematic-edits/frames.jpg)         | 9:16              | [Vinyl to Saturn](../examples/series/storyboards/vinyl-to-saturn.json) · [expanded](../examples/series/vinyl-to-saturn.json)                                                              | [Aurora Pressing](../examples/series/storyboards/aurora-pressing.json) · [expanded](../examples/series/aurora-pressing.json)                                                      | [Red Shift](../examples/series/storyboards/red-shift.json) · [expanded](../examples/series/red-shift.json)                                                                     | None                 |
 
 Each title links to compact Storyboard v1 JSON. The adjacent expanded file is the editable Series episode. The older formats accept a manual composition under each scene’s `staging.compose`. Their original examples, forms and outline planners remain available. Every row renders with bundled resources. Optional creator media uses a pinned slot fallback unless strict input is requested.
 

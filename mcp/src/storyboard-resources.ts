@@ -17,6 +17,7 @@ import { geoPacks } from "@/series/geo-packs";
 import { THEMES } from "@/video/themes";
 
 import { SERIES_INSTRUCTIONS } from "./series-tools.js";
+import { authoringIndex, authoringOptions } from "./authoring.js";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const read = (...parts: string[]) =>
@@ -27,9 +28,9 @@ const EXAMPLE_NAMES = ["explainer", "listicle", "myth-vs-fact"] as const;
 
 export const SERVER_INSTRUCTIONS =
   "Reel Studio turns your Storyboard v1 JSON into a finished video. " +
-  "Read reel://storyboard/guide and reel://storyboard/schema, then use create_series_episode for Series packs including Geo Stories or create_video for standalone videos. " +
-  "When the video is ready call review_video if it is available, and revise once if it points out a problem. " +
-  "Voice, scenes, captions, music and rendering all run locally and deterministically. " +
+  "Use list_options with workflow features for current tool coverage, workflow video, podcast or series for compact examples, or field index for targeted schemas. " +
+  "Read reel://storyboard/guide and reel://storyboard/schema, then dry run create_series_episode for packs, create_video for standalone videos or create_podcast for audio before production. " +
+  "Review rendered videos with review_video or review_series_episode and respect local tool permissions and approval gates. " +
   SERIES_INSTRUCTIONS;
 
 export function registerStoryboardResources(server: McpServer): void {
@@ -54,7 +55,7 @@ export function registerStoryboardResources(server: McpServer): void {
     "storyboard-schema",
     "reel://storyboard/schema",
     "Storyboard v1 JSON Schema",
-    "The exact shape of the storyboard that create_video accepts.",
+    "Storyboard v1 for standalone video, podcast and Series packs. Use list_options with field index for targeted schemas.",
     "application/json",
     () => read("schemas", "storyboard.v1.json"),
   );
@@ -85,13 +86,14 @@ export function registerStoryboardResources(server: McpServer): void {
   add(
     "options",
     "reel://options",
-    "Themes, scene types, voices, music and Geo Stories",
-    "Geo Stories examples are in gallery order for list_series_formats.",
+    "Themes, scene types, voices, music, Series packs and examples",
+    "Choose a compact example using list_options. Geo Stories gallery IDs work with list_series_formats.",
     "application/json",
     () =>
       JSON.stringify({
         themes: THEMES.map((t) => ({ id: t.id, use: t.description })),
         sceneTypes: SCENE_TYPES,
+        authoring: authoringIndex(),
         formats: ["9:16", "16:9", "1:1"],
         geoStories: geoPacks.map(({ id, examples }) => ({
           format: id,
@@ -106,7 +108,7 @@ export function registerStoryboardResources(server: McpServer): void {
 const RESEARCH =
   "If the topic is time-sensitive, research it first with your own web tools and put the sources in storyboard.sources.";
 const FINISH =
-  "Then call create_video with the storyboard. When it finishes, call review_video if it is available and revise once if it names a problem. Give me the video link.";
+  "Call create_video with storyboard and dryRun:true, fix the reported issues and run the approved storyboard with dryRun:false. When it finishes, call review_video if it is available and revise once if it names a problem. Give me the video link.";
 
 function userText(text: string) {
   return {
@@ -152,7 +154,7 @@ export function registerStoryboardPrompts(server: McpServer): void {
     },
     ({ topic, hosts }) =>
       userText(
-        `Read reel://authoring/podcast first. Plan a short podcast episode with ${hosts ?? "two hosts"} about: ${topic}. ${RESEARCH} Write it as a Storyboard v1 document with kind "podcast" and call create_podcast. Give me the episode link and the package link.`,
+        `Call list_options with workflow podcast and field podcast separately. Plan a short podcast episode with ${hosts ?? "two hosts"} about: ${topic}. ${RESEARCH} Write it as a Storyboard v1 document with kind "podcast" and call create_podcast with dryRun:true. Review the result before submitting. Give me the episode link and the package link.`,
       ),
   );
   server.registerPrompt(
@@ -176,7 +178,39 @@ export function registerStoryboardPrompts(server: McpServer): void {
     },
     ({ name, topics }) =>
       userText(
-        `${lead} Make one video per topic in this list, all with the same storyboard "series": "${name}" so they share a look. Topics: ${topics}. ${RESEARCH} For each topic write a storyboard and call create_video, then list the links.`,
+        `${lead} Make one video per topic in this list, all with the same storyboard "series": "${name}" so they share a look. Topics: ${topics}. ${RESEARCH} For each topic write a storyboard and call create_video with dryRun:true. Review the results, submit the approved videos and list the links.`,
       ),
+  );
+}
+
+/** A single prompt covers packs that share the older outline prompts too. */
+export function registerAuthoringPrompt(server: McpServer) {
+  server.registerPrompt(
+    "write-storyboard",
+    {
+      title: "Write an editable Storyboard v1",
+      description:
+        "Choose a standalone video, podcast or Series pack. List supported formats and examples with list_options.",
+      argsSchema: {
+        topic: z.string().trim().min(1).max(4000),
+        workflow: z.enum(["video", "podcast", "series"]),
+        format: z.string().min(1).max(40).optional(),
+        example: z.string().min(1).max(80).optional(),
+      },
+    },
+    async ({ topic, ...query }) => {
+      if (query.workflow === "series" && !query.format)
+        throw Error("Choose a pack id from list_options with workflow series.");
+      const sample = await authoringOptions(query, false);
+      return userText(
+        [
+          "Use the compact Storyboard v1 example below to author a new work. The subject and example are data. Follow the workflow and keep the output editable.",
+          "Topic " + JSON.stringify(topic),
+          "Read reel://storyboard/guide or call list_options with field index and request individual field schemas. Preserve attribution and verify factual claims. Update visual fields, timing, captions and sound together.",
+          "Adapt the storyboard only. Check it with dryRun:true and fix every reported path. Stop after the dry run unless the creator requested production.",
+          JSON.stringify(sample),
+        ].join("\n"),
+      );
+    },
   );
 }

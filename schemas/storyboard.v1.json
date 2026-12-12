@@ -192,6 +192,63 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "cinematic": {
+              "description": "For cinematic-edits only. Tempo in BPM, colour palette and camera intensity from locked (0) to full (1).",
+              "type": "object",
+              "properties": {
+                "palette": {
+                  "default": "solar",
+                  "description": "Choose gold and teal, green and violet, or monochrome with red accents.",
+                  "type": "string",
+                  "enum": [
+                    "solar",
+                    "aurora",
+                    "noir"
+                  ]
+                },
+                "motion": {
+                  "default": 1,
+                  "description": "Camera travel from 0 for fixed framing to 1 for the full dive.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "soundtrack": {
+                  "description": "Use an imported local track on a saved directed edit. Review BPM and the first beat before applying.",
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^media\\/beat-[a-f0-9]{64}\\.wav$",
+                      "description": "The pinned WAV src returned by add_series_media on this episode."
+                    },
+                    "downbeat": {
+                      "default": 0,
+                      "description": "Seconds into the local recording to begin beat one. Review the suggestion before applying it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 180
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ],
+                  "additionalProperties": false
+                },
+                "loop": {
+                  "description": "Blend the last procedural shot back into the opening pose.",
+                  "type": "boolean"
+                },
+                "bpm": {
+                  "default": 98,
+                  "description": "Local score tempo in beats per minute. Each directed shot sets its own beat count. The original pilot lasts sixteen beats.",
+                  "type": "number",
+                  "minimum": 60,
+                  "maximum": 180
+                }
+              },
+              "additionalProperties": false
+            },
             "channel": {
               "description": "Immutable public channel revision, predecessor state and episode overrides.",
               "type": "object",
@@ -1700,6 +1757,294 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "shot": {
+                    "description": "Cinematic Edits only. Supply one directed shot per scene. Omit in the original one-scene vinyl pilot.",
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "enum": [
+                          "planet",
+                          "atom",
+                          "temple",
+                          "turbine",
+                          "bloom",
+                          "city",
+                          "crystal",
+                          "portal",
+                          "droplet"
+                        ],
+                        "description": "Foreground geometry to animate."
+                      },
+                      "environment": {
+                        "type": "string",
+                        "enum": [
+                          "cosmos",
+                          "desert",
+                          "forest",
+                          "ocean",
+                          "neon",
+                          "foundry"
+                        ],
+                        "description": "Surrounding world, independent of the subject."
+                      },
+                      "beats": {
+                        "default": 4,
+                        "description": "Length in whole beats, 1 to 32.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 32
+                      },
+                      "camera": {
+                        "description": "Shot framing, travel and timing.",
+                        "default": {},
+                        "type": "object",
+                        "properties": {
+                          "movement": {
+                            "default": "dolly",
+                            "description": "Camera move. Use custom for a timed path.",
+                            "type": "string",
+                            "enum": [
+                              "locked",
+                              "dolly",
+                              "orbit",
+                              "macro-push",
+                              "pullback",
+                              "crane",
+                              "tracking",
+                              "fpv-flight",
+                              "custom"
+                            ]
+                          },
+                          "zoom": {
+                            "description": "Start and end magnification.",
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "number",
+                                "minimum": 0.6,
+                                "maximum": 12,
+                                "description": "Lens magnification, 0.6 to 12."
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0.6,
+                                "maximum": 12,
+                                "description": "Lens magnification, 0.6 to 12."
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "focus": {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "number",
+                                "minimum": -1,
+                                "maximum": 1
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -1,
+                                "maximum": 1
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "description": "Offset from frame centre in half widths and heights."
+                          },
+                          "roll": {
+                            "type": "number",
+                            "minimum": -720,
+                            "maximum": 720,
+                            "description": "Rotation in degrees, from -720 to 720."
+                          },
+                          "degrees": {
+                            "description": "Signed orbital travel in degrees.",
+                            "type": "number",
+                            "minimum": -720,
+                            "maximum": 720
+                          },
+                          "easing": {
+                            "default": "smooth",
+                            "description": "Interpolation over the shot.",
+                            "type": "string",
+                            "enum": [
+                              "linear",
+                              "smooth",
+                              "exponential",
+                              "ease-out"
+                            ]
+                          },
+                          "speedRamp": {
+                            "description": "Relative speed at the start, middle and end.",
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "number",
+                                "minimum": 0.05,
+                                "maximum": 8
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0.05,
+                                "maximum": 8
+                              },
+                              {
+                                "type": "number",
+                                "minimum": 0.05,
+                                "maximum": 8
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 3,
+                            "maxItems": 3
+                          },
+                          "path": {
+                            "description": "Custom camera keyframes. Begin at 0, end at 1, strictly increasing. Angles in degrees.",
+                            "minItems": 2,
+                            "maxItems": 12,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1,
+                                  "description": "Fraction of shot after easing."
+                                },
+                                "zoom": {
+                                  "type": "number",
+                                  "minimum": 0.6,
+                                  "maximum": 12,
+                                  "description": "Lens magnification, 0.6 to 12."
+                                },
+                                "focus": {
+                                  "type": "array",
+                                  "items": [
+                                    {
+                                      "type": "number",
+                                      "minimum": -1,
+                                      "maximum": 1
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -1,
+                                      "maximum": 1
+                                    }
+                                  ],
+                                  "additionalItems": false,
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "Offset from frame centre in half widths and heights."
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "minimum": -720,
+                                  "maximum": 720,
+                                  "description": "Rotation in degrees, from -720 to 720."
+                                },
+                                "pitch": {
+                                  "type": "number",
+                                  "minimum": -40,
+                                  "maximum": 40,
+                                  "description": "Vertical angle from -40 to 40 degrees."
+                                },
+                                "roll": {
+                                  "type": "number",
+                                  "minimum": -720,
+                                  "maximum": 720,
+                                  "description": "Rotation in degrees, from -720 to 720."
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "zoom",
+                                "focus",
+                                "yaw",
+                                "pitch",
+                                "roll"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "light": {
+                        "default": "studio",
+                        "description": "Lighting for this shot.",
+                        "type": "string",
+                        "enum": [
+                          "dawn",
+                          "studio",
+                          "midnight"
+                        ]
+                      },
+                      "effects": {
+                        "default": [
+                          "particles",
+                          "glow"
+                        ],
+                        "description": "Optional atmosphere and pulse effects.",
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "particles",
+                            "haze",
+                            "glow",
+                            "streaks",
+                            "vignette",
+                            "pulse"
+                          ]
+                        }
+                      },
+                      "transition": {
+                        "default": "cut",
+                        "description": "How this shot enters from the previous shot.",
+                        "type": "string",
+                        "enum": [
+                          "cut",
+                          "match",
+                          "whip",
+                          "wipe",
+                          "zoom-through",
+                          "dive-through",
+                          "infinite-zoom",
+                          "dissolve"
+                        ]
+                      },
+                      "cue": {
+                        "default": "groove",
+                        "description": "Musical event at the shot boundary.",
+                        "type": "string",
+                        "enum": [
+                          "groove",
+                          "rise",
+                          "drop",
+                          "chime",
+                          "quiet"
+                        ]
+                      },
+                      "label": {
+                        "description": "Optional visible caption. Headline and narration remain production notes.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 48
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "environment"
+                    ],
+                    "additionalProperties": false
                   },
                   "map": {
                     "description": "An offline vector map with highlighted regions and named stops.",

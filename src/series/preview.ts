@@ -102,6 +102,17 @@ export function sceneEpisode(
   };
 }
 
+/** The mix follows the accumulated holds, without rounding each shot separately. */
+export function trackOffset(episode: SeriesEpisode, scene: SeriesScene) {
+  if (!episode.score.soundtrack) return 0;
+  let t = 0;
+  for (const s of episode.scenes) {
+    if (s.id === scene.id) break;
+    t += Math.max(s.hold ?? 0, s.tail);
+  }
+  return r3(t);
+}
+
 /**
  * What a scene sounds like, as a key: its lines and speakers, their voices, the
  * pauses, its mood, its sound cues, its music moments and the mix levels. Its
@@ -149,6 +160,12 @@ export function sceneAudioKey(
     score: {
       bpm: episode.score.bpm,
       musicVolume: episode.score.musicVolume,
+      ...(episode.score.soundtrack && episode.score.musicVolume
+        ? {
+            track: episode.score.soundtrack,
+            offset: trackOffset(episode, scene),
+          }
+        : {}),
       sfxVolume: episode.score.sfxVolume,
       moments: episode.score.moments.filter((m) => m.scene === scene.id),
     },

@@ -4,6 +4,7 @@ import { inCampaign } from "@/lib/client-work";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { cinematicUpload } from "@/series/cinematic-track";
 
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api-client";
 import type {
@@ -165,7 +166,23 @@ export function useAddSeriesMedia(id: string) {
   });
 }
 
-export async function uploadSeriesMedia(id: string, file: File) {
+export function uploadSeriesMedia(id: string, file: File) {
+  return upload(
+    id,
+    file,
+    z.object({
+      src: z.string(),
+      url: z.string(),
+      kind: z.enum(["image", "video"]),
+    }),
+  );
+}
+
+export function uploadSeriesTrack(id: string, file: File) {
+  return upload(id, file, cinematicUpload);
+}
+
+async function upload<T>(id: string, file: File, schema: z.ZodType<T>) {
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(`/api/series-episodes/${id}/media`, {
@@ -175,13 +192,7 @@ export async function uploadSeriesMedia(id: string, file: File) {
   const json = z
     .object({
       error: z.string().optional(),
-      media: z
-        .object({
-          src: z.string(),
-          url: z.string(),
-          kind: z.enum(["image", "video"]),
-        })
-        .optional(),
+      media: schema.optional(),
     })
     .parse(await res.json().catch(() => ({})));
   if (!res.ok || !json.media)

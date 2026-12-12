@@ -104,7 +104,7 @@ export function registerTools(
   server: McpServer,
   toolset: string | undefined = process.env.REEL_STUDIO_MCP_TOOLS,
 ): void {
-  registerCoreTools(server);
+  registerCoreTools(server, toolset);
   registerSeriesTools(server);
   if (toolset !== "all") return;
   registerResearchTools(server);

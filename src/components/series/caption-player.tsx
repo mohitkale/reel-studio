@@ -8,7 +8,7 @@ type SceneWindow = Window & {
   PREVIEW?: { seek: (t: number) => void };
   COMPOSE_ERRORS?: unknown[];
 };
-/** A continuous clock for locally compiled, caption-only preview pages. */
+/** A continuous clock for locally compiled silent preview pages. */
 export function CaptionPlayer({
   scenes,
   title,
@@ -17,7 +17,7 @@ export function CaptionPlayer({
 }: {
   scenes: { html: string; duration: number }[];
   title: string;
-  kind: "map" | "story";
+  kind: "map" | "story" | "edit";
   aspect: string;
 }) {
   const frames = useRef<(HTMLIFrameElement | null)[]>([]);
@@ -34,7 +34,7 @@ export function CaptionPlayer({
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
   const ready = !failed && loaded.size === scenes.length;
   const [position, setPosition] = useState(
-    kind === "story" ? 0 : Math.min(duration * 0.45, 2.5),
+    kind === "map" ? Math.min(duration * 0.45, 2.5) : 0,
   );
   useEffect(() => {
     if (ready || failed) return;
@@ -52,11 +52,13 @@ export function CaptionPlayer({
     if (!win?.PREVIEW?.seek) return fail();
     // At either end, hold a readable frame instead of the entry or exit fade.
     const visibleTime =
-      t >= duration - 0.01
-        ? Math.max(starts[index]!, duration - 0.45)
-        : t === 0
-          ? 0.2
-          : t;
+      kind === "edit"
+        ? t
+        : t >= duration - 0.01
+          ? Math.max(starts[index]!, duration - 0.45)
+          : t === 0
+            ? 0.2
+            : t;
     try {
       win.PREVIEW.seek(visibleTime - starts[index]!);
     } catch {
@@ -87,7 +89,7 @@ export function CaptionPlayer({
     return () => cancelAnimationFrame(token);
   }, [playing, duration]);
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 grid-cols-1 gap-2">
       <div
         className="relative overflow-hidden rounded-lg bg-black"
         style={{
@@ -130,7 +132,9 @@ export function CaptionPlayer({
                     !win?.PREVIEW?.seek ||
                     win.COMPOSE_ERRORS?.length ||
                     !win.document.querySelector(
-                      'svg[aria-label="Offline atlas"], [data-history-frame]',
+                      kind === "edit"
+                        ? "[data-aspect-screen] canvas"
+                        : 'svg[aria-label="Offline atlas"], [data-history-frame]',
                     )
                   ) {
                     fail();
@@ -146,7 +150,7 @@ export function CaptionPlayer({
           })
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -170,7 +174,13 @@ export function CaptionPlayer({
           <input
             className="accent-primary min-w-0 flex-1"
             type="range"
-            aria-label={kind === "map" ? "Map playhead" : "Story playhead"}
+            aria-label={
+              kind === "edit"
+                ? "Edit playhead"
+                : kind === "map"
+                  ? "Map playhead"
+                  : "Story playhead"
+            }
             min={0}
             max={duration}
             step={0.01}
@@ -191,6 +201,8 @@ export function CaptionPlayer({
       <p className="text-muted-foreground text-xs">
         {!failed && !ready ? (
           <span role="status">Loading local preview…</span>
+        ) : kind === "edit" ? (
+          "Silent preview · Open the editor to hear the score."
         ) : (
           "Caption preview · Draft timing · No voice needed"
         )}
