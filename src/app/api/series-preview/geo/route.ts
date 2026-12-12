@@ -82,7 +82,9 @@ const requestSchema = z.strictObject({
           motion: true,
           profile: true,
         })
-        .extend({ id: z.literal("recipe-explainer") }),
+        .extend({
+          id: z.enum(["recipe-explainer", "geo-stories", "geo-change"]),
+        }),
       scenes: z.tuple([scene]),
     }),
 });

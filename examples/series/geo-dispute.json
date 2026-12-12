@@ -1,0 +1,381 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "The wharf in red ink",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "16:9"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [],
+    "sources": [
+      {
+        "id": "Ink",
+        "revision": "atlas-1",
+        "attribution": "Fictional Ink Channel archive · Reel Studio",
+        "rights": "Original synthetic text and geometry supplied for reuse and remix.",
+        "title": "Ink Channel · fictional harbor register, 1810–1830",
+        "author": "Reel Studio",
+        "publishedAt": "1830-10-02",
+        "excerpts": [
+          {
+            "id": "Seal",
+            "text": "The 1810 harbor seal shows the district ending at Reed Pier. Its western edge was traced from the wax impression.",
+            "kind": "source_text"
+          },
+          {
+            "id": "Gap",
+            "text": "The register records a missing sheet for 1815–1824. No outline survives for that interval.",
+            "kind": "source_text"
+          },
+          {
+            "id": "Red",
+            "text": "In 1830 the clerk at Reed Pier drew all three arms of the eastern wharf inside the district. A second clerk crossed out that addition in red. The register records no ruling.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "wharf",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "archive"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "dated-history",
+            "history": {
+              "title": "Fiction · Ink Channel",
+              "style": "vintage",
+              "kind": "territory",
+              "comparison": {
+                "mode": "split",
+                "extent": [
+                  -148,
+                  14.06,
+                  -146.24,
+                  15.41
+                ]
+              },
+              "frames": [
+                {
+                  "year": 1810,
+                  "at": 0,
+                  "label": "The wax seal",
+                  "status": "reconstruction",
+                  "sourceId": "Ink",
+                  "excerptId": "Seal",
+                  "annotation": "The line ends at Reed Pier",
+                  "from": 1805,
+                  "to": 1814,
+                  "outline": [
+                    [
+                      -147.93,
+                      14.65
+                    ],
+                    [
+                      -147.82,
+                      14.54
+                    ],
+                    [
+                      -147.84,
+                      14.36
+                    ],
+                    [
+                      -147.68,
+                      14.19
+                    ],
+                    [
+                      -147.53,
+                      14.24
+                    ],
+                    [
+                      -147.39,
+                      14.14
+                    ],
+                    [
+                      -147.16,
+                      14.19
+                    ],
+                    [
+                      -147.19,
+                      14.32
+                    ],
+                    [
+                      -147.07,
+                      14.38
+                    ],
+                    [
+                      -147.13,
+                      14.48
+                    ],
+                    [
+                      -147.3,
+                      14.53
+                    ],
+                    [
+                      -147.25,
+                      14.69
+                    ],
+                    [
+                      -147.05,
+                      14.71
+                    ],
+                    [
+                      -147.05,
+                      14.84
+                    ],
+                    [
+                      -147.21,
+                      14.86
+                    ],
+                    [
+                      -147.26,
+                      15.04
+                    ],
+                    [
+                      -147.18,
+                      15.15
+                    ],
+                    [
+                      -147.36,
+                      15.33
+                    ],
+                    [
+                      -147.57,
+                      15.29
+                    ],
+                    [
+                      -147.72,
+                      15.12
+                    ],
+                    [
+                      -147.68,
+                      14.96
+                    ],
+                    [
+                      -147.8,
+                      14.87
+                    ],
+                    [
+                      -147.78,
+                      14.74
+                    ]
+                  ]
+                },
+                {
+                  "year": 1820,
+                  "at": 0.35,
+                  "label": "A missing sheet",
+                  "status": "unavailable",
+                  "sourceId": "Ink",
+                  "excerptId": "Gap",
+                  "annotation": "Ten years missing from the register",
+                  "from": 1815,
+                  "to": 1824
+                },
+                {
+                  "year": 1830,
+                  "at": 0.51,
+                  "label": "Three contested docks",
+                  "status": "disputed",
+                  "sourceId": "Ink",
+                  "excerptId": "Red",
+                  "annotation": "Three docks, two rival claims",
+                  "from": 1825,
+                  "to": 1830,
+                  "outline": [
+                    [
+                      -147.93,
+                      14.65
+                    ],
+                    [
+                      -147.82,
+                      14.54
+                    ],
+                    [
+                      -147.84,
+                      14.36
+                    ],
+                    [
+                      -147.68,
+                      14.19
+                    ],
+                    [
+                      -147.53,
+                      14.24
+                    ],
+                    [
+                      -147.39,
+                      14.14
+                    ],
+                    [
+                      -147.16,
+                      14.19
+                    ],
+                    [
+                      -147.19,
+                      14.32
+                    ],
+                    [
+                      -147.07,
+                      14.38
+                    ],
+                    [
+                      -147.13,
+                      14.48
+                    ],
+                    [
+                      -147.3,
+                      14.53
+                    ],
+                    [
+                      -147.25,
+                      14.69
+                    ],
+                    [
+                      -147.05,
+                      14.71
+                    ],
+                    [
+                      -146.85,
+                      14.69
+                    ],
+                    [
+                      -146.85,
+                      14.54
+                    ],
+                    [
+                      -146.44,
+                      14.54
+                    ],
+                    [
+                      -146.44,
+                      14.61
+                    ],
+                    [
+                      -146.74,
+                      14.62
+                    ],
+                    [
+                      -146.74,
+                      14.72
+                    ],
+                    [
+                      -146.31,
+                      14.71
+                    ],
+                    [
+                      -146.31,
+                      14.82
+                    ],
+                    [
+                      -146.74,
+                      14.81
+                    ],
+                    [
+                      -146.74,
+                      14.91
+                    ],
+                    [
+                      -146.47,
+                      14.92
+                    ],
+                    [
+                      -146.47,
+                      15.01
+                    ],
+                    [
+                      -146.85,
+                      15.01
+                    ],
+                    [
+                      -146.85,
+                      14.85
+                    ],
+                    [
+                      -147.05,
+                      14.84
+                    ],
+                    [
+                      -147.21,
+                      14.86
+                    ],
+                    [
+                      -147.26,
+                      15.04
+                    ],
+                    [
+                      -147.18,
+                      15.15
+                    ],
+                    [
+                      -147.36,
+                      15.33
+                    ],
+                    [
+                      -147.57,
+                      15.29
+                    ],
+                    [
+                      -147.72,
+                      15.12
+                    ],
+                    [
+                      -147.68,
+                      14.96
+                    ],
+                    [
+                      -147.8,
+                      14.87
+                    ],
+                    [
+                      -147.78,
+                      14.74
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Did the harbor gain a wharf? The old seal puts the boundary at Reed Pier. A page is missing. Then one clerk draws three docks inside the line. Another strikes them out in red. The claim is still open."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Eastbound to the West",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [],
+    "sources": [
+      {
+        "id": "paper-plane",
+        "revision": "1",
+        "attribution": "Paper plane",
+        "rights": "Original fictional flight and narration licensed for reuse, remix and commercial export. City positions use the public domain Natural Earth atlas.",
+        "title": "Paper plane from Suva to Pago Pago",
+        "author": "Reel Studio",
+        "publishedAt": "2026-12-12",
+        "excerpts": [
+          {
+            "id": "crossing",
+            "text": "An imaginary paper plane crosses 180 degrees longitude between Suva and Pago Pago. The point on the meridian marks its illustrated path.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "launch",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "journey": {
+                "kind": "illustrative",
+                "arrows": true,
+                "legs": [
+                  {
+                    "at": 1.38,
+                    "dur": 2.12
+                  }
+                ]
+              },
+              "flight": {
+                "stop": 0,
+                "at": 0.26,
+                "dur": 1.05
+              },
+              "camera": [
+                {
+                  "kind": "fit-route",
+                  "at": 1.31,
+                  "dur": 0.96
+                }
+              ],
+              "labels": "full",
+              "style": "physical",
+              "title": "Eastbound to the West?",
+              "projection": "equirectangular",
+              "fit": "route",
+              "center": [
+                178.44,
+                -18.13
+              ],
+              "zoom": 39,
+              "regions": [
+                "FJI",
+                "ASM"
+              ],
+              "stops": [
+                {
+                  "place": "Suva",
+                  "region": "FJI",
+                  "label": "Suva, Fiji · 178° E"
+                },
+                {
+                  "place": "Pago Pago",
+                  "region": "ASM",
+                  "label": "Pago Pago, American Samoa · 171° W"
+                }
+              ],
+              "sources": [
+                {
+                  "layer": "route",
+                  "sourceId": "paper-plane",
+                  "revision": "1",
+                  "kind": "illustrative"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Can a paper plane fly east and land in the west?"
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "seam",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "journey": {
+                "kind": "illustrative",
+                "arrows": true,
+                "legs": [
+                  {
+                    "at": 0.22,
+                    "dur": 0.72,
+                    "hold": 0.32
+                  },
+                  {
+                    "at": 1.26,
+                    "dur": 1.48
+                  }
+                ]
+              },
+              "camera": [
+                {
+                  "kind": "fit-route",
+                  "at": {
+                    "line": 0,
+                    "word": "longitude"
+                  },
+                  "dur": 1.2
+                }
+              ],
+              "labels": "full",
+              "style": "physical",
+              "title": "The arrow keeps going",
+              "projection": "equirectangular",
+              "fit": "manual",
+              "center": [
+                180,
+                -17.58
+              ],
+              "zoom": 46,
+              "regions": [
+                "FJI",
+                "ASM"
+              ],
+              "stops": [
+                {
+                  "place": "Suva",
+                  "region": "FJI",
+                  "label": "178° E"
+                },
+                {
+                  "point": [
+                    180,
+                    -17.57924
+                  ],
+                  "label": "180°"
+                },
+                {
+                  "place": "Pago Pago",
+                  "region": "ASM",
+                  "label": "171° W"
+                }
+              ],
+              "sources": [
+                {
+                  "layer": "route",
+                  "sourceId": "paper-plane",
+                  "revision": "1",
+                  "kind": "illustrative"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "At the seam, longitude flips from east to west. The plane never turns."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

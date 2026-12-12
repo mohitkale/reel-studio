@@ -85,7 +85,10 @@ export function suggestSeriesFormat(topic: string): string {
 }
 
 export function matchedTopicFormat(topic: string) {
-  if (isGeoTopic(topic)) return "recipe-explainer";
+  if (isGeoTopic(topic))
+    return /weather|change over time|growth|historic/i.test(topic)
+      ? "geo-change"
+      : "geo-stories";
   const words = topic.replace(/\s+/g, " ");
   return RULES.find((r) => r.words.test(words))?.format;
 }

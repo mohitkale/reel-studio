@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "Night Mail to the Moon",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "16:9"
+  },
+  "voice": {
+    "voiceId": "af_heart",
+    "speed": 1
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "evidence": {
+    "version": 1,
+    "strict": true,
+    "reviewedClaims": [],
+    "sources": [
+      {
+        "id": "night-mail",
+        "revision": "1",
+        "attribution": "Moonlight Post",
+        "rights": "Original fictional route, timetable and narration licensed for reuse, remix and commercial export. City positions use the public domain Natural Earth atlas.",
+        "title": "The moonlight post office, a fictional timetable",
+        "author": "Reel Studio",
+        "publishedAt": "2026-12-12",
+        "excerpts": [
+          {
+            "id": "dispatch",
+            "text": "The imaginary night mail leaves Barcelona, changes hands in Madrid and reaches Lisbon. The final delivery point is a patch of moonlight on the Atlantic.",
+            "kind": "source_text"
+          }
+        ]
+      }
+    ],
+    "claims": [],
+    "conflicts": []
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "dispatch",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "journey": {
+                "kind": "illustrative",
+                "arrows": true,
+                "legs": [
+                  {
+                    "at": 1.15,
+                    "dur": 2.55,
+                    "hold": 0.35
+                  },
+                  {
+                    "at": 4.05,
+                    "dur": 2.7
+                  }
+                ]
+              },
+              "labels": "full",
+              "style": "dark",
+              "title": "One stamp for the Moon",
+              "projection": "equirectangular",
+              "fit": "route",
+              "center": [
+                -3.48,
+                40.25
+              ],
+              "zoom": 22,
+              "regions": [
+                "PRT"
+              ],
+              "stops": [
+                {
+                  "place": "Barcelona",
+                  "region": "ESP"
+                },
+                {
+                  "place": "Madrid",
+                  "region": "ESP"
+                },
+                {
+                  "place": "Lisbon",
+                  "region": "PRT"
+                }
+              ],
+              "sources": [
+                {
+                  "layer": "route",
+                  "sourceId": "night-mail",
+                  "revision": "1",
+                  "kind": "illustrative"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "How do you mail a letter to the moon? In Barcelona, a child buys one stamp. The night train takes it west."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "moonlight",
+      "format": "compose",
+      "compose": {
+        "set": {
+          "type": "blueprint"
+        },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "recipe": "vector-map",
+            "map": {
+              "dataset": "natural-earth-5.1.2",
+              "journey": {
+                "kind": "illustrative",
+                "arrows": true,
+                "legs": [
+                  {
+                    "at": 2.4,
+                    "dur": 3.2
+                  }
+                ]
+              },
+              "camera": [
+                {
+                  "kind": "pan",
+                  "at": {
+                    "line": 0,
+                    "word": "floating"
+                  },
+                  "dur": 1.6,
+                  "center": [
+                    -11.42,
+                    39.13
+                  ]
+                },
+                {
+                  "kind": "zoom",
+                  "at": 4.4,
+                  "dur": 1.4,
+                  "zoom": 45
+                }
+              ],
+              "labels": "full",
+              "style": "dark",
+              "title": "Delivery at low tide",
+              "projection": "equirectangular",
+              "fit": "manual",
+              "center": [
+                -9.15,
+                38.72
+              ],
+              "zoom": 31,
+              "regions": [
+                "PRT"
+              ],
+              "stops": [
+                {
+                  "place": "Lisbon",
+                  "region": "PRT"
+                },
+                {
+                  "point": [
+                    -13.7,
+                    39.55
+                  ],
+                  "label": "Moonlight"
+                }
+              ],
+              "sources": [
+                {
+                  "layer": "route",
+                  "sourceId": "night-mail",
+                  "revision": "1",
+                  "kind": "illustrative"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "evidence": {
+        "kind": "illustration",
+        "claims": []
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "In Lisbon, the postman finds the moon floating on the Atlantic. He folds the letter into a boat."
+        }
+      ],
+      "sfx": []
+    }
+  ]
+}

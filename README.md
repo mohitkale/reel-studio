@@ -279,4 +279,4 @@ The [Series production review](docs/SERIES.md#production-review) checks pacing, 
 
 A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
 
-Browse [96 reproducible stories across 32 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.
+Browse [102 reproducible stories across 34 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.

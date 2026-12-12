@@ -63,7 +63,7 @@ export function geoChannelBoard(
     name,
     revision: prior?.revision ?? 1,
     audience: "general",
-    preferredPack: "recipe-explainer",
+    preferredPack: prior?.preferredPack ?? "geo-stories",
     set: "blueprint",
     accent,
     ...(handle.trim() ? { handle: handle.trim() } : {}),

@@ -24,7 +24,7 @@ export function geoBoard(
     version: 1,
     title: map.title,
     format,
-    pack: { id: "recipe-explainer", version: 1 },
+    pack: { id: "geo-stories", version: 1 },
     scenes: [
       {
         type: "statement",
