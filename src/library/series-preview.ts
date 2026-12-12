@@ -71,7 +71,8 @@ export interface SeriesPreviewView {
 interface Run {
   episode: SeriesEpisode;
   queue: string[];
-  voicing?: string;
+  // A scene can keep its ID while its audio changes during synthesis.
+  voicingKey?: string;
   running: boolean;
   errors: Map<string, string>;
 }
@@ -124,9 +125,9 @@ async function view(
       const timing = await readyTiming(id, key);
       const state: ScenePreviewState = timing
         ? "ready"
-        : run?.errors.has(scene.id)
+        : run?.errors.has(key)
           ? "error"
-          : run?.voicing === scene.id
+          : run?.voicingKey === key
             ? "voicing"
             : run?.queue.includes(scene.id)
               ? "queued"
@@ -148,7 +149,7 @@ async function view(
         // reloads only when what the scene shows (or its timing) changes
         page: `/api/series-episodes/${id}/preview/${scene.id}?v=${timing ? key : "draft"}-${looksKey(episode, scene)}`,
         ...(timing ? { audio: mediaUrl(id, key, "mix.wav") } : {}),
-        ...(state === "error" ? { error: run?.errors.get(scene.id) } : {}),
+        ...(state === "error" ? { error: run?.errors.get(key) } : {}),
       };
     }),
   );
@@ -165,8 +166,8 @@ async function voiceScene(
   id: string,
   episode: SeriesEpisode,
   scene: SeriesScene,
+  key: string,
 ): Promise<void> {
-  const key = sceneAudioKey(episode, scene);
   const dir = path.join(previewDir(id), key);
   if (existsSync(path.join(dir, "scene.json"))) return;
   const tmp = `${dir}.tmp-${process.pid}-${Date.now()}`;
@@ -211,21 +212,22 @@ async function work(id: string): Promise<void> {
     for (let next = run.queue.shift(); next; next = run.queue.shift()) {
       const scene = run.episode.scenes.find((s) => s.id === next);
       if (!scene) continue;
-      run.voicing = next;
+      const key = sceneAudioKey(run.episode, scene);
+      run.voicingKey = key;
       try {
-        await voiceScene(id, run.episode, scene);
-        run.errors.delete(next);
+        await voiceScene(id, run.episode, scene, key);
+        run.errors.delete(key);
       } catch (error) {
         run.errors.set(
-          next,
+          key,
           error instanceof Error ? error.message : "Voicing failed",
         );
       }
-      run.voicing = undefined;
+      run.voicingKey = undefined;
     }
   } finally {
     run.running = false;
-    run.voicing = undefined;
+    run.voicingKey = undefined;
   }
 }
 
@@ -264,15 +266,16 @@ export async function startSeriesPreview(
   await fs.mkdir(previewDir(id), { recursive: true });
   await fs.writeFile(draftFile(id), JSON.stringify(episode));
   void prune(id, episode);
-  const ids = episode.scenes.map((s) => s.id);
-  const at = Math.max(0, focus ? ids.indexOf(focus) : 0);
+  const at = Math.max(
+    0,
+    episode.scenes.findIndex((s) => s.id === focus),
+  );
   // the watched scene first, then what follows it, then what came before
-  const order = [...ids.slice(at), ...ids.slice(0, at)];
-  const pending: string[] = [];
-  for (const sceneId of order) {
-    const scene = episode.scenes.find((s) => s.id === sceneId)!;
-    if (!(await readyTiming(id, sceneAudioKey(episode, scene))))
-      pending.push(sceneId);
+  const order = [...episode.scenes.slice(at), ...episode.scenes.slice(0, at)];
+  const pending: Array<{ id: string; key: string }> = [];
+  for (const scene of order) {
+    const key = sceneAudioKey(episode, scene);
+    if (!(await readyTiming(id, key))) pending.push({ id: scene.id, key });
   }
   const run: Run = runs.get(id) ?? {
     episode,
@@ -281,9 +284,11 @@ export async function startSeriesPreview(
     errors: new Map(),
   };
   run.episode = episode;
-  run.queue = pending.filter((s) => s !== run.voicing);
+  run.queue = pending
+    .filter(({ key }) => key !== run.voicingKey)
+    .map(({ id }) => id);
   // a new preview tries failed scenes again
-  for (const sceneId of pending) run.errors.delete(sceneId);
+  run.errors.clear();
   runs.set(id, run);
   void work(id);
   return view(id, episode, run);

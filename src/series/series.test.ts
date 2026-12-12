@@ -597,6 +597,7 @@ describe("compose element library", () => {
       "examples/series/checkout-experiment.json",
       "examples/series/vector-atlas.json",
       "examples/series/river-archive.json",
+      "examples/series/harbour-notes.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(

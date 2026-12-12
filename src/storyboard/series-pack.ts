@@ -1,4 +1,4 @@
-import { channelPinSchema } from "@/series/channel";
+import { channelPinSchema, recurringCastSettings } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
 import { caseSchema } from "@/series/case-files";
@@ -165,6 +165,10 @@ export const seriesPackSchema = z.strictObject({
     .describe("Supplied local evidence with ordered source excerpts."),
   childPacing: z
     .strictObject({
+      largeObjects: z
+        .boolean()
+        .optional()
+        .describe("Enlarge counting and shape objects in the activity card."),
       readingHold: z
         .number()
         .min(0.3)
@@ -213,6 +217,7 @@ export const seriesPackSchema = z.strictObject({
     .array(
       z.strictObject({
         id: castId,
+        ...recurringCastSettings,
         rig: rigSchema
           .optional()
           .describe("Portable character selection and joint map."),

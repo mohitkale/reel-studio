@@ -37,6 +37,13 @@ import {
   useSeriesCover,
   type SeriesQuality,
 } from "@/hooks/series-episodes";
+import { editorRevision } from "@/series/episode-revision";
+import { editLineOrder, missingCueWords } from "@/series/line-edits";
+import { SceneAssets } from "./scene-assets";
+import { AutoBroll, mediaTypes } from "./auto-b-roll";
+import { SpeechDirection } from "./speech-direction";
+import { NextEpisode } from "./next-episode";
+import { MakeCut, BundleButton } from "./creator-output";
 import { TrailerDialog } from "./trailer-dialog";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -386,7 +393,9 @@ const transitionOf = (compose: Json): string => {
 };
 
 function SceneForm({
+  reorder,
   scene,
+  scenes,
   onChange,
   cast,
   aspect,
@@ -394,7 +403,9 @@ function SceneForm({
 }: {
   /** The saved episode: media uploads go to its folder. */
   episodeId: string;
+  reorder: (from: number, to: number | null) => void;
   scene: Scene;
+  scenes: Scene[];
   onChange: (scene: Scene) => void;
   /** The episode's characters: each line can name its speaker. */
   cast: CastDraft[];
@@ -402,14 +413,9 @@ function SceneForm({
   aspect: SeriesAspect;
 }) {
   const lines = scene.lines ?? [];
-  const setLine = (i: number, line: Line | null) =>
-    onChange({
-      ...scene,
-      lines:
-        line === null
-          ? lines.filter((_, j) => j !== i)
-          : lines.map((l, j) => (j === i ? line : l)),
-    });
+  const missing = missingCueWords(scene);
+  const setLine = (i: number, line: Line) =>
+    onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
   const mood = scene.mood ?? {};
   return (
     <div className="grid gap-5">
@@ -593,9 +599,37 @@ function SceneForm({
                 variant="ghost"
                 className="size-8 shrink-0"
                 aria-label={`Remove line ${i}`}
-                onClick={() => setLine(i, null)}
+                onClick={() => reorder(i, null)}
               >
                 <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+            {missing.has(i) && (
+              <p role="alert" className="text-destructive text-sm">
+                Check the timing for {Array.from(missing.get(i)!).join(", ")}.
+                The cue words are missing from this line.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 pl-8">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!i}
+                aria-label={`Move line ${i} up`}
+                onClick={() => reorder(i, i - 1)}
+              >
+                <ArrowUp />
+                Move up
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={i === lines.length - 1}
+                aria-label={`Move line ${i} down`}
+                onClick={() => reorder(i, i + 1)}
+              >
+                <ArrowDown />
+                Move down
               </Button>
             </div>
             <div className="flex items-center gap-2 pl-8">
@@ -634,9 +668,8 @@ function SceneForm({
         ))}
         {scene.format === "compose" && lines.length > 0 && (
           <p className="text-muted-foreground text-xs">
-            Visual cues point at lines by number ({"{"} &quot;line&quot;: 1,
-            &quot;word&quot;: &quot;…&quot; {"}"}): keep the order when you
-            edit, and keep cue words in their line.
+            Timed cues follow a line when you move it here. Keep cue words in
+            the line and preview the result.
           </p>
         )}
       </div>
@@ -706,6 +739,11 @@ function SceneForm({
 
       {scene.format === "compose" ? (
         <div className="grid gap-1.5">
+          <SceneAssets
+            scenes={scenes}
+            compose={scene.compose}
+            onEdit={(compose) => onChange({ ...scene, compose })}
+          />
           <JsonField
             label="Visuals (compose: backdrop, camera and elements)"
             hint="Element types and fields: see the episode guide"
@@ -917,8 +955,16 @@ function ScenesTab({
               </Button>
             </div>
             <SceneForm
+              reorder={(from, to) => {
+                try {
+                  setDraft(editLineOrder(draft, index, from, to));
+                } catch (e) {
+                  toast.error((e as Error).message);
+                }
+              }}
               key={`${scene.id}-${index}`}
               scene={scene}
+              scenes={scenes}
               cast={castOf(draft)}
               aspect={aspectOf(draft)}
               episodeId={episodeId}
@@ -970,7 +1016,7 @@ function AddMediaButton({
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+        accept={mediaTypes}
         className="hidden"
         data-testid="add-media-input"
         onChange={(e) => {
@@ -1102,6 +1148,18 @@ function EpisodeTab({
   return (
     <div className="grid gap-5">
       <CoverPanel episode={episode} />
+      <SpeechDirection
+        scenes={draft.scenes}
+        onMix={setScore}
+        show={
+          isObject(draft.channel) &&
+          isObject(draft.channel.profile) &&
+          typeof draft.channel.profile.id === "string"
+            ? draft.channel.profile.id
+            : "default"
+        }
+        onApply={(scenes) => setDraft({ ...draft, scenes })}
+      />
       <SeriesSpeechPanel episode={draft} />
       <BrandPanel episodeId={episode.id} draft={draft} onApplied={onReplaced} />
       <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px_170px_170px_210px]">
@@ -1694,6 +1752,7 @@ function RenderRow({
                   </Button>
                 )}
               </div>
+              <BundleButton id={episodeId} job={render.jobId} />
               <TrailerDialog
                 episodeId={episodeId}
                 jobId={render.jobId}
@@ -1885,7 +1944,11 @@ function RendersTab({
 
 export function EpisodeWorkspace({
   episode,
+  startPreview = false,
+  startNext = false,
 }: {
+  startPreview?: boolean;
+  startNext?: boolean;
   episode: SeriesEpisodeDetail;
 }) {
   const [draft, setDraftRaw] = React.useState<unknown>(() =>
@@ -1895,7 +1958,7 @@ export function EpisodeWorkspace({
   const [name, setName] = React.useState(episode.name);
   const latestVideo = episode.renders.find((render) => render.videoUrl);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
-  const [previewing, setPreviewing] = React.useState(false);
+  const [previewing, setPreviewing] = React.useState(startPreview);
   const [fixing, setFixing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
   const castLibrary = useSeriesCast();
@@ -1927,7 +1990,8 @@ export function EpisodeWorkspace({
 
   const saveNow = React.useCallback(async () => {
     try {
-      const next = await save.mutateAsync({ episode: draft, name });
+      const revision = await editorRevision(saved);
+      const next = await save.mutateAsync({ episode: draft, name, revision });
       setSaved(JSON.stringify(next.json));
       toast.success(
         next.ok ? "Saved" : `Saved, with ${next.issues.length} issue(s) to fix`,
@@ -1937,7 +2001,7 @@ export function EpisodeWorkspace({
       toast.error("Could not save", { description: (e as Error).message });
       return false;
     }
-  }, [draft, name, save]);
+  }, [draft, name, save, saved]);
 
   const d = asDraft(draft);
   return (
@@ -1959,6 +2023,21 @@ export function EpisodeWorkspace({
             <span className="text-muted-foreground text-xs">
               Unsaved changes
             </span>
+          )}
+          {!dirty && d && Array.isArray(d.scenes) && result.ok && (
+            <MakeCut id={episode.id} name={name} scenes={d.scenes} />
+          )}
+          {!dirty && <NextEpisode saved={draft} defaultOpen={startNext} />}
+          {d && (
+            <AutoBroll
+              draft={d}
+              episodeId={episode.id}
+              onApply={(next) =>
+                setDraftRaw((current: unknown) =>
+                  current === d ? next : current,
+                )
+              }
+            />
           )}
           {latestVideo?.videoUrl && (
             <Dialog>
@@ -2029,6 +2108,20 @@ export function EpisodeWorkspace({
 
       {fixing && (
         <LayoutPanel
+          dirty={dirty}
+          onTimingSaved={(lead) => {
+            // Keep edits typed while the review request was in flight.
+            const next = asDraft(draft);
+            if (!next?.scenes.length) return;
+            const updated = {
+              ...next,
+              scenes: next.scenes.map((s, i) => (i === 0 ? { ...s, lead } : s)),
+            };
+            setSaved(JSON.stringify(updated));
+            setDraftRaw((current: unknown) =>
+              current === draft ? updated : current,
+            );
+          }}
           episodeId={episode.id}
           draft={draft}
           onUse={(json) => {

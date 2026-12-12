@@ -1,0 +1,322 @@
+// Original drawings for channel title cards. All geometry is in a 400 × 360
+// viewBox. The player drives the separate moving parts from scene time.
+(function () {
+  const ext = (window.COMPOSE_ELEMENTS = window.COMPOSE_ELEMENTS || {});
+  const ink = "#111b2f",
+    paper = "#fff6de",
+    sun = "#ffbc45",
+    coral = "#ff695f",
+    mint = "#66e1c5",
+    blue = "#7685ff",
+    accent = "var(--accent)";
+  const path = (d, fill = "none", sw = 7, stroke = ink) =>
+    `<path stroke="${stroke}" d="${d}" fill="${fill}" stroke-width="${sw}"/>`;
+  const rect = (x, y, w, h, r, fill) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+  const dot = (x, y, r, fill, sw = 7, stroke = ink) =>
+    `<circle stroke="${stroke}" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${sw}"/>`;
+  const group = (key, parts) => `<g data-part="${key}">${parts}</g>`;
+  const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+  const glint = (x, y, r = 28) =>
+    `<g transform="translate(${x} ${y}) scale(${r / 30})">${path("M0 -32 Q3 -4 28 0 Q4 3 0 32 Q-3 3 -28 0 Q-3 -4 0 -32Z", paper, 4)}</g>`;
+  const subjects = {
+    tech: () =>
+      repeat(5, (i) => {
+        const a = 106 + i * 37;
+        return path(`M${a + 20} 48v260 M64 ${a}h272`, "none", 14);
+      }) +
+      rect(92, 73, 216, 209, 30, accent) +
+      rect(110, 90, 181, 173, 21, ink) +
+      group(
+        "cursor",
+        path(
+          "M170 141l-38 36 38 35M230 141l38 36-38 35M212 124l-25 106",
+          "none",
+          13,
+          mint,
+        ),
+      ) +
+      group("spark", glint(306, 79, 38)),
+    food: () =>
+      group(
+        "steam",
+        path(
+          "M141 121c33-20-25-40 4-66M199 116c31-21-22-48 5-75M254 120c31-22-22-36 4-65",
+          "none",
+          10,
+          paper,
+        ),
+      ) +
+      path(
+        "M83 173c-29-26-68 7-42 33l53 10M318 173c29-26 68 7 42 33l-53 10",
+        sun,
+      ) +
+      path("M68 161h265q-4 117-91 138h-86Q74 279 68 161Z", coral) +
+      path("M89 212Q200 242 312 212M121 277h158", "none", 8) +
+      group(
+        "lid",
+        rect(164, 87, 73, 45, 19, sun) +
+          path("M76 155Q107 105 200 105Q295 105 325 155Z", accent) +
+          rect(57, 148, 287, 27, 12, paper) +
+          path("M123 135l27-9"),
+      ),
+    travel: () =>
+      group("sun", dot(257, 113, 71, sun)) +
+      path("M40 252L155 73l77 104 45-54 90 130Z", mint) +
+      path("M115 133l40-60 42 56-30-8-18 17-13-15Z", paper) +
+      path("M55 250Q160 207 213 234T349 243L311 290H102Z", blue) +
+      group(
+        "boat",
+        path("M91 232h188l-35 38H117Z", coral) +
+          path("M175 231V112l-71 100h71", paper) +
+          path("M189 136l60 76h-60Z", sun),
+      ) +
+      path("M88 291h175m12-12h40m-192 26h80", "none", 6),
+    review: () =>
+      path("M147 136V89c0-64 106-64 106 0v47", "none", 18) +
+      path("M89 108h212l27 187H65Z", accent) +
+      path("M89 108l23 40-8 147H65Z", blue) +
+      group(
+        "check",
+        dot(215, 199, 62, paper) + path("M184 199l23 22 40-47", "none", 15),
+      ) +
+      group("spark", glint(312, 102, 34)),
+    mystery: () =>
+      rect(80, 71, 206, 220, 10, sun) +
+      rect(96, 56, 206, 216, 10, paper) +
+      path("M123 87h98m-98 26h145m-145 25h122m-122 98h130") +
+      group(
+        "search",
+        path("M248 219l79 77", "none", 34) +
+          path("M248 219l79 77", "none", 17, coral) +
+          dot(200, 173, 87, accent) +
+          dot(200, 173, 72, paper) +
+          path("M145 177q55-67 110 0-55 65-110 0Z", mint) +
+          dot(200, 176, 22, ink) +
+          dot(194, 170, 6, paper, 0),
+      ),
+    business: () =>
+      rect(73, 210, 49, 76, 7, mint) +
+      rect(138, 164, 49, 122, 7, blue) +
+      rect(203, 112, 49, 174, 7, accent) +
+      group(
+        "rise",
+        path("M55 151l100-73 42 12 79-53M241 39l35-2-9 36", "none", 12),
+      ) +
+      group(
+        "coin",
+        dot(277, 214, 85, sun) +
+          dot(277, 214, 65, "none", 5) +
+          path(
+            "M302 188q-4-10-26-9c-31 1-34 34 2 35 34 1 33 35-2 35q-19 1-26-10m27-73v95",
+            "none",
+            11,
+          ),
+      ),
+    science: () =>
+      dot(198, 178, 112, coral) +
+      path("M96 143q102-10 153-64q35 17 48 57Q203 211 86 184Z", sun) +
+      path(
+        "M86 173c-143 96-14 124 150 55 145-61 190-151 48-120l14 25c86-19 3 50-81 78-148 49-190 27-132-12Z",
+        accent,
+      ) +
+      group("orbit", dot(303, 73, 24, paper) + dot(79, 265, 15, mint)) +
+      group("spark", glint(303, 266)),
+    language: () =>
+      path("M46 100h308v189H46Z", blue) +
+      path(
+        "M200 108Q111 72 61 76v190q66-3 139 28 73-31 139-28V76q-65-5-139 32Z",
+        paper,
+      ) +
+      path(
+        "M200 108v180M87 132l80 16M87 165l80 16M87 198l56 11M238 209l77-14M238 239l64-12",
+      ) +
+      group(
+        "bubble",
+        path(
+          "M228 46h89q31 0 31 31v47q0 26-31 26h-51l-46 32 9-32q-31 0-31-26V77q0-31 30-31Z",
+          accent,
+        ) +
+          dot(235, 99, 7, ink) +
+          dot(272, 99, 7, ink) +
+          dot(309, 99, 7, ink),
+      ),
+    sports: () =>
+      path("M72 292h257m-177 17h103", "none", 8) +
+      group(
+        "ball",
+        dot(199, 183, 103, paper) +
+          path("M198 144l40 28-16 46h-47l-15-46Z", ink) +
+          path(
+            "M198 144v-39m40 67 39-15m-56 61 27 35m-73-35-27 35m12-81-39-15",
+          ) +
+          repeat(
+            5,
+            (i) =>
+              `<g transform="rotate(${i * 72} 199 183)">${path("M170 88Q199 78 228 88l-9 18h-40Z", ink, 4)}</g>`,
+          ),
+      ),
+    gaming: () =>
+      path("M201 135V83q0-37 36-37h42", "none", 12) +
+      path(
+        "M110 96h180q32 0 47 61l24 94c11 55-43 69-74 28l-32-41H145l-32 41c-31 41-85 27-74-28l24-94q15-61 47-61Z",
+        accent,
+      ) +
+      path("M101 135h28v25h25v28h-25v25h-28v-25H76v-28h25Z", ink) +
+      rect(178, 195, 44, 12, 6, paper) +
+      group("press", dot(261, 191, 21, coral) + dot(306, 156, 21, sun)) +
+      group("spark", glint(306, 82)),
+    culture: () =>
+      rect(67, 54, 269, 255, 29, accent) +
+      rect(80, 63, 244, 219, 19, coral) +
+      group(
+        "disc",
+        dot(191, 170, 102, ink) +
+          dot(191, 170, 81, "none", 3, blue) +
+          dot(191, 170, 43, sun) +
+          dot(191, 170, 10, paper) +
+          path("M120 170q0-40 36-61", "none", 10, paper),
+      ) +
+      path("M302 90v90l-43 31", "none", 12) +
+      dot(302, 91, 15, paper) +
+      rect(239, 201, 32, 21, 6, paper),
+    motivation: () =>
+      group(
+        "leaves",
+        path(
+          "M201 225v-95Q202 74 112 63q-7 78 89 94m0-26q15-81 111-85-1 104-111 104M200 200q-15-57-107-42 23 68 107 42",
+          mint,
+        ) + path("M201 156l-59-63m61 51 74-65m-77 121-71-22"),
+      ) +
+      path("M121 216h158l-30 95H151Z", coral) +
+      rect(105, 203, 190, 34, 10, sun) +
+      group("spark", glint(296, 165)),
+    news: () =>
+      path(
+        "M271 100h78v154q0 41-41 41H89q-35 0-35-41V67h219v178q0 50 35 50",
+        paper,
+      ) +
+      rect(81, 95, 159, 34, 3, ink) +
+      rect(81, 154, 76, 68, 3, coral) +
+      path("M179 161h60m-60 26h60m-60 26h60M81 254h157m73-121v102") +
+      group(
+        "bubble",
+        dot(299, 92, 55, accent) + path("M271 92h56m-28-28v56", "none", 12),
+      ),
+    craft: () =>
+      path("M51 98h207l50 50v149H51Z", paper) +
+      path("M258 98v50h50", accent) +
+      path("M91 254l17-74 46 38 14-55 32 43", "none", 9) +
+      group(
+        "pencil",
+        path(
+          "M145 266l25-72L309 45q17-16 34 0l17 17q14 13-2 29L219 239Z",
+          sun,
+        ) +
+          path("M170 194l49 45-74 27Z", paper) +
+          path("M145 266l12-31 17 18Z", ink) +
+          path("M281 75l47 48 30-32q16-15 2-29l-17-17q-16-16-34 0Z", coral) +
+          path("M201 206l102-107"),
+      ),
+  };
+
+  const motion = {
+    cursor: (t) => `translate(${Math.sin(t * 4) * 8} 0)`,
+    spark: (t) => `translate(0 ${6 * Math.sin(t * 4)})`,
+    steam: (t) => `translate(${Math.sin(t * 7) * 6} ${-10 * Math.sin(t * 4)})`,
+    lid: (t) => `rotate(${-4 * (1 + Math.sin(t * 6))} 80 154)`,
+    sun: (t) => `translate(0 ${16 * Math.exp(-2 * t)})`,
+    boat: (t) =>
+      `translate(${10 * Math.sin(2 * t)} 0) rotate(${3 * Math.sin(t * 4)} 180 231)`,
+    check: (t) => `rotate(${-20 * Math.exp(-4 * t) * Math.cos(8 * t)} 215 199)`,
+    search: (t) => `translate(${Math.sin(3 * t) * 28} ${Math.cos(3 * t) * 17})`,
+    rise: (t) => `translate(0 ${9 * Math.sin(4 * t)})`,
+    coin: (t) => `rotate(${12 * Math.cos(t * 4)} 277 214)`,
+    orbit: (t) => `rotate(${t * 38} 198 178)`,
+    bubble: (t) => `translate(0 ${8 * Math.cos(t * 4)})`,
+    ball: (t) => {
+      const u = (t % 1.15) / 1.15;
+      return `translate(0 ${-56 * 4 * u * (1 - u)}) rotate(${t * 75} 199 183)`;
+    },
+    press: (t) => `translate(0 ${8 * Math.max(0, Math.sin(t * 6))})`,
+    disc: (t) => `rotate(${t * 105} 191 170)`,
+    leaves: (t) => `rotate(${Math.sin(t * 3) * 5} 201 220)`,
+    pencil: (t) =>
+      `translate(${20 * Math.sin(4 * t)} ${-12 * Math.abs(Math.sin(8 * t))})`,
+  };
+  ext["illustrated-title"] = {
+    css: (p) => `
+ .${p}-opener {display:grid;align-items:center;box-sizing:border-box;font:700 1em "DM Sans",sans-serif;color:#fff9ef;text-shadow:0 .07em .35em #050819;isolation:isolate;}
+ .${p}-opener figure {position:relative; margin:0;display:grid;align-items:center;justify-items:center;height:100%;width:100%;min-height:0}
+ .${p}-opener svg {position:absolute;width:100%;height:100%;filter:drop-shadow(0 .13em 0 #0a1328aa)}
+ .${p}-opener article {min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.54em}
+ .${p}-opener header {font-size:.73em;letter-spacing:.06em;overflow-wrap:anywhere;line-height:1.18;text-transform:uppercase;max-width:100%}
+ .${p}-opener header span {border-radius:100px;margin-inline-end:.55em;background:var(--accent);color:var(--ink);padding:.16em .52em;font-weight:800;display:inline-block;text-shadow:none;letter-spacing:0}
+ .${p}-opener h1 {max-width:100%;margin:0;font:400 var(--headline)/.99 "Bebas Neue",sans-serif;overflow-wrap:anywhere;text-wrap:balance;white-space:pre-line;letter-spacing:.005em;text-transform:uppercase}
+ .${p}-opener i {display:block;height:.18em;width:3.5em;background:var(--accent);border-radius:.12em;transform-origin:left}
+ .${p}-opener.wide {grid-template-columns:55% 45%}
+ .${p}-opener.wide figure {grid-area:1/2}
+ .${p}-opener.tall {grid-template-rows:50% 50%;text-align:center}
+ .${p}-opener.tall article {align-items:center}
+ .${p}-opener.tall i {transform-origin:center}
+ `,
+    markup: (e, p, h) => {
+      const { subject, episode } = e.illustration;
+      const wide = e.w > e.h * 1.4;
+      const unit = Math.round(
+        Math.min(e.w / (wide ? 30 : 18), e.h / (wide ? 14 : 22)),
+      );
+      const tone = h.color(e.accent, sun);
+      const rgb = parseInt(tone.slice(1), 16);
+      const luma =
+        ((rgb >> 16) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114) /
+        1000;
+      const art = subjects[subject]();
+      const badge = episode
+        ? `<span>EP ${String(episode).padStart(2, "0")}</span>`
+        : "";
+      return `<div class="${p}-opener ${wide ? "wide" : "tall"}" data-opener="${subject}" style="width:${e.w}px;height:${e.h}px;--ink:${luma > 150 ? ink : paper};--accent:${tone};font-size:${unit}px;--headline:${Math.round(unit * (wide ? 3.45 : 2.75))}px">
+ <figure><svg aria-hidden="true" viewBox="0 0 400 360" stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+ <circle cx="200" cy="180" r="154" fill="${accent}" stroke="none" opacity=".16"/>
+ <circle cx="200" cy="180" r="167" fill="none" stroke="${accent}" opacity=".75" stroke-width="2" stroke-dasharray="1 13"/>
+ ${glint(67, 74, 16)}${glint(346, 249, 17)}${art}
+ </svg></figure>
+ <article>${e.kicker || episode ? `<header>${badge}${h.esc(e.kicker)}</header>` : ""}<h1>${h.esc(e.title)}</h1><i></i></article>
+ </div>`;
+    },
+    setup: (node, e, c) => {
+      const figure = node.querySelector("figure"),
+        copy = node.querySelector("article"),
+        rule = node.querySelector("i"),
+        heading = node.querySelector("h1");
+      const parts = Array.from(node.querySelectorAll("[data-part]"));
+      const limit = e.h * (e.w > e.h * 1.4 ? 0.94 : 0.49);
+      // Refit when fonts are ready so the first frame and a seek use the same metrics.
+      const fit = () => {
+        heading.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(heading).fontSize);
+        while (
+          (copy.scrollHeight > limit ||
+            copy.scrollWidth > copy.clientWidth + 1) &&
+          size > 16
+        ) {
+          size = Math.max(16, Math.floor(size * 0.92));
+          heading.style.fontSize = size + "px";
+        }
+      };
+      fit();
+      document.fonts.ready.then(fit);
+      return (seconds) => {
+        const t = e.illustration.still ? 0 : Math.max(0, seconds - c.tIn);
+        const entry = e.illustration.still
+          ? 1
+          : 1 - Math.pow(1 - Math.min(t / 0.46, 1), 3);
+        figure.style.transform = `translateY(${(1 - entry) * e.h * 0.09}px) scale(${0.83 + 0.17 * entry})`;
+        rule.style.transform = `scaleX(${entry})`;
+        copy.style.transform = `translateY(${(1 - entry) * e.h * 0.035}px)`;
+        for (const part of parts)
+          part.setAttribute("transform", motion[part.dataset.part](t));
+      };
+    },
+  };
+})();

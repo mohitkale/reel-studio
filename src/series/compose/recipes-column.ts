@@ -527,6 +527,7 @@ function rows(
   items: Array<{ title: string; text?: string; at?: Anchor }>,
   tag: (i: number) => string,
   order: number[],
+  inlineLabel = c.ctx.layout === 1,
 ): PlacedElement[] {
   const n = items.length;
   const bs = beats(n + (head ? 1 : 0), c.ctx);
@@ -603,10 +604,10 @@ function rows(
           gap,
           letterSize: 48,
           items: items.map((it, i) => ({
-            // layout 1 names the place in the title, layout 2 in a letter badge
-            title: c.ctx.layout === 1 ? `${tag(i)} · ${it.title}` : it.title,
+            // Keep dates and times intact. Only ranks and steps use two-character badges.
+            title: inlineLabel ? `${tag(i)} · ${it.title}` : it.title,
             ...(it.text ? { sub: it.text } : {}),
-            ...(c.ctx.layout === 1
+            ...(inlineLabel
               ? {}
               : {
                   letter: tag(i)
@@ -656,6 +657,7 @@ function timeline(r: Of<"timeline">, c: Col): PlacedElement[] {
     })),
     (i) => r.events[i]!.when,
     r.events.map((_, i) => i),
+    true,
   );
 }
 

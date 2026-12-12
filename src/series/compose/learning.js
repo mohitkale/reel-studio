@@ -32,7 +32,7 @@
           : objects
               .map(
                 (o, i) =>
-                  `<svg data-learning-object="${i}" role="img" aria-label="${h.esc(o.color + " " + o.shape)}" viewBox="0 0 64 64" fill="${colors[o.color]}">${shapes[o.shape]}</svg>`,
+                  `<svg ${e.largeObjects ? 'style="height:210px;width:210px;min-width:0"' : ""} data-learning-object="${i}" role="img" aria-label="${h.esc(o.color + " " + o.shape)}" viewBox="0 0 64 64" fill="${colors[o.color]}">${shapes[o.shape]}</svg>`,
               )
               .join("");
       const label =

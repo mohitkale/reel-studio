@@ -1,4 +1,9 @@
 "use client";
+import {
+  CreatorStarts,
+  Channels,
+  manualSuggestion,
+} from "@/components/series/creator-starts";
 
 import * as React from "react";
 import Link from "next/link";
@@ -258,16 +263,20 @@ export default function SeriesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Series"
-        description="Whole episodes from JSON alone: voice, scenes, captions, music, sound effects and thumbnail, made on this computer"
+        description="Write your script or remix a format. Voices, scenes, captions and music are produced on this computer."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <FormatGalleryDialog />
             <BatchDialog />
             <NewEpisodeDialog />
           </div>
         }
       />
-      <StartBox />
+      <div className="flex flex-wrap gap-2">
+        <CreatorStarts />
+      </div>
+      <Channels episodes={episodes ?? []} />
+      <StartBox suggestion={manualSuggestion} />
       {isError && (
         <QueryError
           title="Could not load series episodes"

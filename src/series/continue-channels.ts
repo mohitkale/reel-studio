@@ -1,0 +1,148 @@
+import { z } from "zod";
+import { channelRecordSchema } from "./channel";
+import {
+  channelLooks,
+  starterStyleSchema,
+  starters,
+  type Starter,
+  type StarterStyle,
+} from "./channel-starters";
+import { continuationFor } from "./skit-show";
+
+type Channel = z.infer<typeof channelRecordSchema>;
+export type ShowSummary = {
+  id: string;
+  name: string;
+  number: number;
+  kind: string;
+};
+
+const savedStarter = z.object({
+  cut: z.undefined().optional(),
+  channel: channelRecordSchema,
+  episode: z.object({
+    aspect: starterStyleSchema.shape.format.default("16:9"),
+    captions: z
+      .object({ style: starterStyleSchema.shape.captionStyle.optional() })
+      .optional(),
+  }),
+  voice: starterStyleSchema.pick({ voiceId: true, speed: true }),
+  score: z.object({ musicVolume: z.number().optional() }).optional(),
+  brand: z
+    .object({
+      handle: starterStyleSchema.shape.handle,
+      colors: z.object({ accent: starterStyleSchema.shape.accent }).optional(),
+    })
+    .optional(),
+  scenes: z.array(
+    z.object({
+      slug: z.string().optional(),
+      compose: z
+        .object({
+          elements: z
+            .array(
+              z.object({
+                illustration: z
+                  .object({ still: z.boolean().optional() })
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+    }),
+  ),
+});
+
+function canContinue({ profile, continuation, effective }: Channel) {
+  return (
+    continuation.channel === profile.id &&
+    continuation.number === effective.number &&
+    continuation.number < 9999
+  );
+}
+
+/** Recover the starter and the saved episode's own settings, independent of UI defaults. */
+export function starterContinuation(raw: unknown):
+  | {
+      starter: Starter;
+      style: StarterStyle;
+      previous: Channel;
+    }
+  | undefined {
+  const saved = savedStarter.safeParse(raw);
+  if (!saved.success) return;
+  const { channel: previous, scenes, voice, score, episode } = saved.data;
+  const { effective, profile } = previous;
+  if (
+    !canContinue(previous) ||
+    effective.pack !== "recipe-explainer" ||
+    profile.name.length > 40
+  )
+    return;
+  const slug = scenes.find((s) => s.slug?.startsWith("starter-"))?.slug;
+  const starter = starters.find((s) => "starter-" + s.id === slug);
+  if (!starter) return;
+  const look = Object.entries(channelLooks).find(
+    ([, l]) => l.set === effective.set,
+  );
+  if (!look) return;
+  const art = scenes
+    .find((s) => s.slug === slug)
+    ?.compose?.elements?.find((e) => e.illustration)?.illustration;
+  const accent = saved.data.brand?.colors?.accent ?? effective.accent;
+  const handle = saved.data.brand?.handle ?? profile.handle;
+  const style = starterStyleSchema.safeParse({
+    ...voice,
+    look: look[0],
+    ...(art ? (art.still ? { motion: "still" } : {}) : { motion: "classic" }),
+    ...(accent.toLowerCase() !== look[1].accent ? { accent } : {}),
+    ...(handle ? { handle } : {}),
+    format: episode.aspect,
+    captionStyle: episode.captions?.style ?? effective.captionStyle,
+    music: score?.musicVolume !== 0,
+  });
+  if (style.success) return { starter, style: style.data, previous };
+}
+
+/** Keep scripts, cast and outstanding questions out of the library listing. */
+export function showSummary(raw: unknown): ShowSummary | undefined {
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    !("channel" in raw) ||
+    !raw.channel ||
+    ("cut" in raw && raw.cut !== undefined)
+  )
+    return;
+  const starter = starterContinuation(raw);
+  const channel = starter?.previous ?? continuationFor(raw)?.channel;
+  if (!channel || !canContinue(channel)) return;
+  return {
+    id: channel.profile.id,
+    name: channel.profile.name,
+    number: channel.continuation.number,
+    kind: starter?.starter.name ?? "Stickman skit",
+  };
+}
+
+/** Editing a pilot shouldn't make it the next episode's predecessor. */
+export function latestShows<
+  T extends { id: string; updatedAt: string; show?: ShowSummary },
+>(rows: readonly T[]): (T & { show: ShowSummary })[] {
+  const latest = new Map<string, T & { show: ShowSummary }>();
+  for (const row of rows) {
+    const { show } = row;
+    if (!show) continue;
+    const prior = latest.get(show.id);
+    if (
+      !prior ||
+      show.number > prior.show.number ||
+      (show.number === prior.show.number && row.updatedAt > prior.updatedAt)
+    )
+      latest.set(show.id, { ...row, show });
+  }
+  return [...latest.values()].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
+}

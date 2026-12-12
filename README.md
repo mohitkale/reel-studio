@@ -56,6 +56,24 @@ setup, and Windows testing.
 
 ## Series episodes
 
+**Start a channel.** In **Create → Channel starters**, search 14 categories,
+pick a sample and replace its words. Choose an illustrated, still or classic
+title, name the channel and optionally copy a local brand kit’s accent and
+handle. **Save and preview** opens the editor. Use
+[Auto B-roll](docs/SERIES.md#auto-b-roll) to match local photos and clips
+to scenes and check the proposed placements before applying them.
+Next time, open **Series → Continue a channel** to reuse
+its look and voice. Already have several scripts? **Create a season** checks
+up to 50 episodes together and saves editable drafts. See the
+[channel and season guide](docs/SERIES.md#channel-starters).
+
+**Try a skit without an AI writer.** From **Create**, choose **Stickman skit**,
+choose a [character pair](docs/SERIES.md#character-pairs) or your own speakers,
+name the show and select **Save and preview**. Replace the sample with
+your own dialogue, then use **Next episode** to keep the same cast and voices.
+[Guided creation](docs/SERIES.md#guided-creation) also works with a script,
+a preschool activity, a source excerpt or a maths problem.
+
 Plan an episode from an outline, or start with a format for quizzes, chat stories,
 countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
@@ -139,6 +157,11 @@ The full format is in [STORYBOARD.md](docs/STORYBOARD.md); there is a JSON Schem
 
 ## Use it from your agent
 
+**Create → Connect my assistant** prepares a local configuration for Claude
+Desktop, Codex or Antigravity. Test discovery first, then ask for a dry run of
+your storyboard. See [MCP setup](docs/MCP.md#setup) for permissions and the
+optional [HTTP interface](docs/MCP.md#optional-http-interface).
+
 Add the server to Claude Code, Cursor, Codex or any MCP client and ask for a video. It finds or
 starts the studio itself and needs no token on your own computer.
 
@@ -155,7 +178,7 @@ starts the studio itself and needs no token on your own computer.
 
 ![An agent makes a video through the MCP server](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/mcp-terminal.gif)
 
-Eight core tools by default; the rest are opt-in. See [MCP](docs/MCP.md). No agent? Use the
+The default tools include core production and Series. Additional editing tools are opt-in. See [MCP](docs/MCP.md). No agent? Use the
 [command line](docs/CLI.md): `node bin/reel-studio.mjs render story.json -o story.mp4`.
 An agent can review exported frames and revise a headline using the existing narration.
 

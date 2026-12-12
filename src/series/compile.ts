@@ -246,7 +246,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   const exercises = board.scenes.flatMap((s) =>
     s.staging?.practice ? [s.staging.practice] : [],
   );
-  function localVoice(id: string) {
+  function localVoice(id: string, speed = board.voice?.speed ?? 1) {
     let voiceId = id;
     for (const ex of exercises) {
       try {
@@ -257,7 +257,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     }
     return {
       voiceId,
-      speed: board.voice?.speed ?? 1,
+      speed,
       ...(exercises.length ? { language: "en" as const } : {}),
     };
   }
@@ -273,9 +273,10 @@ export function compileSeries(input: unknown): CompiledSeries {
           id: c.id,
           name: c.name,
           color: c.color,
+          style: "style" in c ? c.style : undefined,
           appearance: c.appearance,
           rig: c.rig,
-          voice: localVoice(c.voiceId),
+          voice: localVoice(c.voiceId, "speed" in c ? c.speed : undefined),
         }))
       : undefined;
   if (dialogue && !pack.cast)
@@ -627,7 +628,10 @@ export function compileSeries(input: unknown): CompiledSeries {
                     {
                       type: "learning",
                       x: 240,
-                      y: 120,
+                      y: pack.childPacing?.largeObjects ? 64 : 120,
+                      ...(pack.childPacing?.largeObjects
+                        ? { largeObjects: true }
+                        : {}),
                       w: 1440,
                       layer: "screen",
                       activity,
@@ -880,7 +884,11 @@ export function compileSeries(input: unknown): CompiledSeries {
           }
         : undefined,
     brand: profile
-      ? { name: profile.name, colors: { accent: pack.profile!.accent } }
+      ? {
+          name: profile.name,
+          ...(profile.handle ? { handle: profile.handle } : {}),
+          colors: { accent: pack.profile!.accent },
+        }
       : undefined,
     audience: child ? "preschool" : undefined,
     evidence: pack.evidence,

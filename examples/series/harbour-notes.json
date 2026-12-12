@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "series-episode",
+  "series": "glimpse",
+  "episode": {
+    "mark": "A day by the harbour",
+    "noCaps": [],
+    "hud": [],
+    "aspect": "9:16",
+    "captions": { "style": "line", "speakers": false }
+  },
+  "voice": { "voiceId": "af_heart", "speed": 1 },
+  "brand": {
+    "name": "Harbour Notes",
+    "colors": { "accent": "#ffe08d" },
+    "handle": "@harbournotes"
+  },
+  "score": {
+    "bpm": 100,
+    "musicVolume": 0.42,
+    "sfxVolume": 0.62,
+    "moments": []
+  },
+  "channel": {
+    "profile": {
+      "version": 1,
+      "id": "guide-b5nnrb",
+      "revision": 1,
+      "name": "Harbour Notes",
+      "handle": "@harbournotes",
+      "audience": "general",
+      "preferredPack": "recipe-explainer",
+      "set": "night",
+      "accent": "#ffe08d",
+      "captionStyle": "line",
+      "cast": [
+        {
+          "id": "host",
+          "name": "Host",
+          "voiceId": "af_heart",
+          "color": "#ffe08d"
+        }
+      ],
+      "opening": { "props": [], "relationships": [] },
+      "questions": []
+    },
+    "continuation": {
+      "channel": "guide-b5nnrb",
+      "number": 1,
+      "state": { "props": [], "relationships": [] },
+      "questions": []
+    },
+    "effective": {
+      "pack": "recipe-explainer",
+      "set": "night",
+      "accent": "#ffe08d",
+      "captionStyle": "line",
+      "audience": "general",
+      "cast": [],
+      "number": 1
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "slug": "starter-travel",
+      "format": "compose",
+      "compose": {
+        "set": { "type": "night" },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "accent": "#ffe08d",
+            "recipe": "title-card",
+            "illustration": { "subject": "travel", "episode": 1 },
+            "kicker": "Harbour Notes",
+            "title": "A day by the harbour"
+          }
+        ],
+        "transition": "cut"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [{ "text": "A day by the harbour." }],
+      "sfx": []
+    },
+    {
+      "id": "s02",
+      "slug": "body",
+      "format": "compose",
+      "compose": {
+        "set": { "type": "night" },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "accent": "#ffe08d",
+            "recipe": "timeline",
+            "title": "A day by the harbour",
+            "events": [
+              {
+                "when": "Morning",
+                "title": "Walk the pier",
+                "at": { "line": 0, "word": "Walk the pier." }
+              },
+              {
+                "when": "Afternoon",
+                "title": "Visit the market",
+                "at": { "line": 0, "word": "Visit the market." }
+              },
+              {
+                "when": "Sunset",
+                "title": "Ride the ferry",
+                "at": { "line": 0, "word": "Ride the ferry." }
+              }
+            ]
+          }
+        ],
+        "transition": "cut"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [
+        {
+          "text": "Morning. Walk the pier. Afternoon. Visit the market. Sunset. Ride the ferry."
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "s03",
+      "slug": "close",
+      "format": "compose",
+      "compose": {
+        "set": { "type": "night" },
+        "camera": [],
+        "elements": [
+          {
+            "type": "recipe",
+            "accent": "#ffe08d",
+            "recipe": "quote",
+            "text": "Leave time for the last crossing back.",
+            "by": "@harbournotes"
+          }
+        ],
+        "transition": "fade"
+      },
+      "data": {},
+      "lead": 0.5,
+      "tail": 0.7,
+      "lines": [{ "text": "Leave time for the last crossing back." }],
+      "sfx": []
+    }
+  ]
+}

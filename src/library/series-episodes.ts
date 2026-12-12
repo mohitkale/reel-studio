@@ -18,6 +18,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
 
+import { canonicalEpisode } from "@/series/episode-revision";
+import { showSummary, type ShowSummary } from "@/series/continue-channels";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import {
   SERIES_PLATFORMS,
@@ -300,6 +302,7 @@ function nameOf(input: unknown, fallback: string): string {
 export interface SeriesEpisodeSummary {
   id: string;
   name: string;
+  show?: ShowSummary;
   createdAt: string;
   updatedAt: string;
   coverUrl: string | null;
@@ -743,6 +746,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
           await fs.readFile(path.join(dirOf(id), "episode.json"), "utf8"),
         );
         const check = checkSeriesEpisode(raw);
+        const show = check.ok ? showSummary(check.episode) : undefined;
         let latest: SeriesRenderView | undefined;
         for (const r of [...visibleRenders(meta)].reverse()) {
           const view = await renderView(id, r, meta.cover);
@@ -754,6 +758,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
         return {
           id,
           name: meta.name,
+          ...(show ? { show } : {}),
           createdAt: meta.createdAt,
           updatedAt: meta.updatedAt,
           coverUrl: meta.cover ? seriesMediaUrl(id, meta.cover) : null,
@@ -837,15 +842,7 @@ export function rejectEpisodeCredentials(raw: unknown): void {
  * lost), but the response lists its issues and it cannot be rendered.
  */
 export function episodeRevision(input: unknown) {
-  const canonical = JSON.stringify(input, (_key, value: unknown) =>
-    value && typeof value === "object" && !Array.isArray(value)
-      ? Object.fromEntries(
-          Object.entries(value).sort(([a], [b]) =>
-            a < b ? -1 : a > b ? 1 : 0,
-          ),
-        )
-      : value,
-  );
+  const canonical = canonicalEpisode(input);
   return createHash("sha256").update(canonical).digest("hex");
 }
 
@@ -853,6 +850,7 @@ export async function createSeriesEpisode(input: {
   episode: unknown;
   name?: string;
   requestKey?: string;
+  copyMediaFrom?: string;
 }): Promise<SeriesEpisodeDetail> {
   rejectEpisodeCredentials(input.episode);
   const keyHash = input.requestKey
@@ -884,6 +882,22 @@ export async function createSeriesEpisode(input: {
       path.join(stage, "meta.json"),
       JSON.stringify(meta, null, 2),
     );
+    if (input.copyMediaFrom) {
+      const source = path.join(dirOf(input.copyMediaFrom), "media");
+      if (existsSync(source))
+        await fs.cp(source, path.join(stage, "media"), {
+          recursive: true,
+          filter: async (file) => {
+            const stat = await fs.lstat(file);
+            if (!stat.isFile() && !stat.isDirectory())
+              throw new ProviderError(
+                "Only regular episode media can be copied.",
+                400,
+              );
+            return true;
+          },
+        });
+    }
     try {
       await fs.rename(stage, dir);
     } catch (error) {

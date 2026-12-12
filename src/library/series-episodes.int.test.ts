@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { editorRevision } from "@/series/episode-revision";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -88,6 +89,26 @@ describe("series episode store", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("keeps an assistant revision when an older browser draft tries to save", async () => {
+    const first = await createSeriesEpisode({
+      episode: { title: "Open draft", scenes: [] },
+    });
+    const revision = await editorRevision(JSON.stringify(first.json));
+    await updateSeriesEpisode(first.id, {
+      episode: { title: "New words" },
+      revision,
+    });
+    await expect(
+      updateSeriesEpisode(first.id, {
+        episode: { title: "Stale words" },
+        revision,
+      }),
+    ).rejects.toThrow(/episode changed/);
+    expect((await getSeriesEpisode(first.id)).json).toEqual({
+      title: "New words",
+    });
   });
 
   it("creates, lists, edits and deletes an episode from an example", async () => {

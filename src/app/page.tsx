@@ -1,4 +1,5 @@
 "use client";
+import { CreatorStarts } from "@/components/series/creator-starts";
 
 import Link from "next/link";
 
@@ -19,6 +20,48 @@ export default function CreatePage() {
   return (
     <div className="space-y-8">
       <Onboarding />
+      <section className="space-y-2" aria-label="Create without a writer">
+        <h2 className="text-lg font-semibold">Start with your own content</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <CreatorStarts />
+          <Link
+            href="/settings#connect-assistant"
+            className="text-sm underline"
+          >
+            Connect my assistant
+          </Link>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[
+            [
+              "/series",
+              "Make a series",
+              "Skits, lessons and recurring characters",
+            ],
+            [
+              "/examples",
+              "Remix a video",
+              "Change the words in a working example",
+            ],
+            [
+              "/recordings",
+              "Use a recording",
+              "Turn your own footage into clips",
+            ],
+          ].map(([href, label, detail]) => (
+            <Link
+              key={href}
+              href={href}
+              className="bg-card hover:border-primary rounded-xl border p-4 focus-visible:ring-2"
+            >
+              <strong>{label}</strong>
+              <span className="text-muted-foreground block text-sm">
+                {detail}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <OnePromptCreate />
       <p className="text-muted-foreground text-sm">
         <Link href="/scenes" className="text-foreground underline">
@@ -34,7 +77,7 @@ export default function CreatePage() {
         </Link>
         , or{" "}
         <Link href="/series" className="text-foreground underline">
-          make a series episode from JSON
+          make a series episode
         </Link>
         .
       </p>

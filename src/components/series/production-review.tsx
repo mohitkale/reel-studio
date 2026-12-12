@@ -1,4 +1,6 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSeriesEpisodes } from "@/hooks/series-episodes";
 import { useId, useState } from "react";
 import type { Finding } from "@/series/production-review";
 import { Button } from "@/components/ui/button";
@@ -10,7 +12,18 @@ type Report = {
   findings: (Finding & { frame?: { jpeg: string } })[];
   patch: { path: string; from: number; value: number }[];
 };
-export function ProductionReview({ id }: { id: string }) {
+export function ProductionReview({
+  id,
+  dirty,
+  onTimingSaved,
+}: {
+  id: string;
+  dirty?: boolean;
+  onTimingSaved?: (lead: number) => void;
+}) {
+  const cache = useQueryClient();
+  const { data } = useSeriesEpisodes();
+  const [prior, setPrior] = useState<string[]>([]);
   const optionsHelp = useId();
   const [report, setReport] = useState<Report>(),
     [error, setError] = useState(""),
@@ -25,6 +38,7 @@ export function ProductionReview({ id }: { id: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           production: {
+            priorEpisodes: prior,
             ...JSON.parse(options),
             offset,
             revision: report?.revision,
@@ -35,6 +49,11 @@ export function ProductionReview({ id }: { id: string }) {
       const data = await res.json();
       if (!res.ok)
         throw Error(data.error?.message ?? data.error ?? "Review failed.");
+      if (data.applied) {
+        const lead = data.appliedPatch?.[0]?.value;
+        if (typeof lead === "number") onTimingSaved?.(lead);
+        void cache.invalidateQueries({ queryKey: ["series-episode", id] });
+      }
       setReport(data);
     } catch (e) {
       setError((e as Error).message);
@@ -45,9 +64,41 @@ export function ProductionReview({ id }: { id: string }) {
   return (
     <details>
       <summary>Production review of the saved episode</summary>
+      <p className="text-muted-foreground">
+        Review saved scenes with estimated timing. Save your changes first. Play
+        the final video with sound before sharing.
+      </p>
+      <details>
+        <summary>Compare with earlier episodes ({prior.length}/12)</summary>
+        <div className="max-h-48 overflow-auto">
+          {data?.episodes
+            .filter((e) => e.valid && e.id !== id)
+            .map((e) => (
+              <label key={e.id} className="flex gap-2">
+                <input
+                  type="checkbox"
+                  disabled={
+                    busy || (!prior.includes(e.id) && prior.length >= 12)
+                  }
+                  checked={prior.includes(e.id)}
+                  onChange={(event) => {
+                    setPrior(
+                      event.target.checked
+                        ? [...prior, e.id]
+                        : prior.filter((i) => i !== e.id),
+                    );
+                    setReport(undefined);
+                  }}
+                />
+                {e.name}
+              </label>
+            ))}
+        </div>
+      </details>
       <label className="grid gap-1 py-2">
         Review options (JSON)
         <textarea
+          disabled={busy}
           value={options}
           onChange={(e) => {
             setOptions(e.target.value);
@@ -57,8 +108,8 @@ export function ProductionReview({ id }: { id: string }) {
         />
       </label>
       <p id={optionsHelp} className="text-sm">
-        Use priorEpisodes for season comparisons. Each override needs a scene,
-        rule and reason.
+        An explicit priorEpisodes list overrides the selection. Each override
+        needs a scene, rule and reason.
       </p>
       <Button disabled={busy} onClick={() => void check()}>
         Check saved episode
@@ -78,6 +129,28 @@ export function ProductionReview({ id }: { id: string }) {
               ({f.start.toFixed(2)}–{f.end.toFixed(2)} s) {f.observed} {f.unit},
               threshold {f.threshold}. {f.reason ?? f.severity}{" "}
               <code>{f.path}</code>
+              <p>
+                {
+                  {
+                    "stage-order":
+                      "Characters exchanged sides. Check the preceding shot or mark a deliberate reverse.",
+                    "opening-delay": "Shorten the pause before the first line.",
+                    "episode-framing":
+                      "Compare a different shot for this scene.",
+                    "season-framing": "Vary the shot order across episodes.",
+                    "face-size":
+                      "Try a closer shot and check the phone preview.",
+                    "reading-speed": "Split the line or slow down the speaker.",
+                    "visual-coverage": "Add a visual or a media slot.",
+                    "asset-resolution":
+                      "Supply a larger image or reduce its displayed size.",
+                    continuity:
+                      "Check prop ownership and relationships against the previous scene.",
+                    "source-gap":
+                      "Check the claim and attach its supporting source.",
+                  }[f.rule]
+                }
+              </p>
               {f.frame && (
                 // eslint-disable-next-line @next/next/no-img-element -- frame evidence is an in-memory JPEG
                 <img
@@ -102,7 +175,10 @@ export function ProductionReview({ id }: { id: string }) {
             </p>
           ))}
           {report.patch.length > 0 && (
-            <Button disabled={busy} onClick={() => void check(0, true)}>
+            <Button
+              disabled={busy || dirty}
+              onClick={() => void check(0, true)}
+            >
               Apply timing change and review again
             </Button>
           )}

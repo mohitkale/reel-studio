@@ -46,6 +46,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "atlas-geometry.js": { elements: ["geo-map"] },
   "science.js": { elements: ["science-board"] },
   "data-story.js": { elements: ["data-board"] },
+  "illustrated-title.js": { elements: ["illustrated-title"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
   "geo-map.js": { elements: ["geo-map"] },

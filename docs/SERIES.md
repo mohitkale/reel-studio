@@ -12,11 +12,169 @@ The bundled examples are in `examples/series/`:
   every element type.
 - `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
   Glimpse episodes.
+- [Harbour Notes](../examples/series/harbour-notes.json), a three-scene
+  travel short with a numbered cover, timeline and signature. Add a photo
+  called `ferry.jpg` with Auto B-roll to try the [draft shown here](assets/series-travel-draft.jpg).
 - `recipes-demo.json`: a two-minute explainer written only in scene recipes
   (see [Scene recipes](#scene-recipes)).
 - `stickman-pilot.json` and `stickman-demo.json`: a two-minute stickman skit and
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
+
+## Guided creation
+
+Open **Create** or **Series**, choose a starting point and edit the example. Select the frame
+and **Save and preview**. The local compiler checks the storyboard and opens an
+editable episode. These forms need no writing provider. Voice playback still
+needs local speech files. Export is a separate action.
+
+- **Channel starters** offers [14 editable templates](#channel-starters).
+- **Create a season** turns [several scripts into drafts](#create-a-season-from-text).
+- **Quiz, countdown, fact or chat** opens the four short forms. Pick a format
+  and choose **Use sample**, or fill the fields yourself. Switching format
+  keeps each draft in memory on the current page.
+- **Paste my script** takes two or more paragraphs separated by a blank line.
+  Put a headline above the narration or use the first words as the headline.
+  **Edit scenes** lets you move, edit and remove scenes and undo changes.
+- **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
+  and separate scenes with a blank line. Choose the two voices, location, prop,
+  holder, last shot and pause. Set a show name to enable **Next episode** in
+  the saved editor. Use the same two names in the new dialogue. The saved
+  profile and continuity carry forward. You can resolve questions or leave a
+  new one for later. Each episode is saved separately.
+- **Kids activity** supports counting, identifying a shape and colour, or
+  choosing between two endings. Pick the response time. In counting mode
+  an optional second round adds one object and updates the answer. Watch the
+  reveal with sound and check the language, pace and answer before sharing.
+- **Teach or explain** can compare two measurements, present a historical
+  record or work through a linear equation. Verify the excerpt, claim, unit and
+  figures yourself. The sample record is fictional.
+
+Compare the same scene in three frames using the [skit](assets/series-guided-skit.jpg),
+[counting lesson](assets/series-guided-lesson.jpg) and
+[measurement comparison](assets/series-guided-evidence.jpg) draft contact sheets.
+
+### Channel starters
+
+1. Search **Channel starters** for a subject like _cooking_, _cricket_ or
+   _coding_. The [sample frames](assets/series-channel-starters.jpg) show
+   the local scene layouts in landscape, portrait and square. A topic entered
+   in **Series** can also suggest a matching form without calling a writer.
+2. Pick a starter. Replace the sample or choose **Start blank**. The title
+   opens the short, two or three points drive the main scene, and a closing
+   line ends it. **Read script** shows the narration and a rough duration.
+   Verify names, dates, figures and other claims before publishing. These
+   templates use supplied words and local graphics. They fetch no news,
+   scores, footage or other source material.
+3. For repeat episodes enter a **Channel name**. Under **Style & voice**
+   choose the look, frame, local voice, speed, music and sound effects.
+   **Title style** starts with an [illustrated opener](assets/series-illustrated-titles.jpg).
+   **Still illustration** holds the drawing steady while keeping the scene
+   transition. **Classic** uses text only. You can change the accent and
+   sign the closing card with a public handle. Choose a local brand kit to
+   copy its available accent and handle. You can still edit both.
+   Named channels also have a caption style. **Save and preview** creates
+   a new editable episode. **MCP prompt** copies a starter request without
+   including your draft. See [assistant setup](MCP.md#setup).
+4. Open **Series → Continue a channel**. **Open latest** opens the highest
+   episode number. Ties use the most recently updated episode. **Next episode**
+   gives you empty fields with the saved settings. You can also continue from
+   a specific episode in its editor. Each starter groups shows by channel
+   name, so start a sequel with **Next episode** to advance the number.
+   Named two-person Stickman shows also appear here. Alternate cuts stay out
+   of the channel list.
+
+The categories cover tech and AI, food, travel, product reviews, mystery,
+business and money, science, vocabulary, sports, gaming, entertainment
+(film, music and books), habits and motivation, news and history, and DIY.
+
+### Character pairs
+
+Under **Stickman skit → Character pair**, try [Office hours or Human and robot](assets/series-cast-pairs.jpg).
+Switching pairs changes the speaker names while keeping the dialogue. To
+make a pair of your own, save two characters from the editor’s **Cast** tab
+to the cast library. Open **Pair characters from the cast library**, choose
+their sides, name the pair and select **Save and use pair**.
+
+The browser stores the pair name and character IDs. A new skit uses their
+latest library settings. **Next episode** keeps the saved show's own cast,
+positions and local voices. A cloud voice gets a local replacement in the
+guided form. Characters with custom artwork need the full editor.
+
+### Auto B-roll
+
+1. In a saved episode, select **Auto B-roll → Choose photos and clips**.
+   Select JPG, PNG, WebP, GIF, MP4 or WebM files up to 200 MB each.
+2. Check each thumbnail and suggested scene. The matcher tries scene IDs
+   like `s02`, then words in filenames and scene text, then file order.
+   You can choose **File order only**, change a destination or skip a file.
+   Choosing an occupied destination swaps the two placements.
+3. Choose **Apply to draft** to copy matched files to the local episode
+   folder and place them as muted backgrounds. Review the crop and legibility.
+   Use **B-roll opacity** in the scene editor to adjust the strength or
+   **Remove from scene** to drop one placement.
+4. Select **Undo B-roll** before another edit to restore the previous draft,
+   or **Save** to keep the placements. Undo leaves the copied files on disk.
+   If copying stops partway through, the draft stays unchanged and files
+   already copied stay in the episode folder.
+
+Locked scenes, preschool episodes, worked lessons and scenes with existing
+media or reserved media slots stay untouched.
+
+### Create a season from text
+
+Enter a season name, choose **Explainers** or **Stickman skits**, and replace
+the sample. A line containing only `---` separates episodes. Each optional
+`# Title` stays out of the narration. For example, paste this into **Explainers**.
+
+```text
+# See the sky
+Find a clear patch of sky.
+
+Look for the first star.
+---
+# Sketch the sky
+Draw three stars you can see.
+
+Join them into your own constellation.
+```
+
+Each explainer needs at least two scenes separated by a blank line. In a
+multiline scene the first line is a headline. For skits, keep the same two
+speakers throughout and write each turn as `Name: dialogue`. The first
+episode sets the cast order and voices. Either speaker can open later episodes.
+
+**Check season** validates up to 50 episodes with a combined estimate of at
+most one hour. Check the titles, timings and row errors. Editing any field
+requires another check. **Save drafts** stores the checked episodes without
+starting speech or rendering. **Retry unfinished drafts** resumes partial
+saves. Repeating an identical batch reuses its saved episodes.
+
+### Edit and reuse a saved episode
+
+In **Scenes**, use **Move up** or **Move down** on a line. Its numbered visual,
+camera, sound and music cues follow the move. Adjust any cues attached to a
+line before removing it. The editor protects question and answer order in
+learning scenes. Check missing cue words beside the caption. You can
+reuse another scene's backdrop or an uploaded image or clip already placed in
+the episode. Check the placement, fit and frame in preview.
+
+In the episode settings choose a mix, or enter one pronunciation per line
+such as `SQL = sequel`. Substitutions are case sensitive. Check the proposed
+spoken lines and apply them to the draft. Captions and explicit pronunciation
+overrides are preserved. **Save list locally** stores the list in this browser
+for the named show, or in the default list for other episodes.
+
+Save before running **Production review** in the layout panel. Select up to
+12 earlier episodes to compare framing. A side swap can be deliberate, so check
+the neighboring shots. If another editor or an assistant changed the episode,
+keep a copy of your draft JSON before reopening the newer version.
+
+**Make a cut** copies the selected scenes and episode media into a separate
+episode. Keep the opening, conclusion and sourced scenes. **Check cut** shows
+estimated time and warnings. Review again if the master changes. After rendering,
+**Export creator bundle** verifies the local files and lists any assets that
+need to be supplied separately.
 
 ## Six ways to make one
 
