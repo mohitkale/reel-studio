@@ -222,6 +222,13 @@
                       "pattern": "^[^/\\\\\\r\\n]+$",
                       "description": "Public channel name."
                     },
+                    "handle": {
+                      "description": "Public signature for this show.",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "pattern": "^[^\\r\\n]+$"
+                    },
                     "audience": {
                       "type": "string",
                       "enum": [
@@ -293,6 +300,23 @@
                             "type": "string",
                             "pattern": "^#[a-f0-9]{6}$",
                             "description": "Public speaker color."
+                          },
+                          "style": {
+                            "description": "Stickman drawing style.",
+                            "type": "string",
+                            "enum": [
+                              "classic",
+                              "round",
+                              "thick",
+                              "chibi",
+                              "robot"
+                            ]
+                          },
+                          "speed": {
+                            "description": "Local voice speed for this speaker, overriding episode speed.",
+                            "type": "number",
+                            "minimum": 0.7,
+                            "maximum": 1.3
                           },
                           "appearance": {
                             "description": "Selected portable character appearance.",
@@ -1265,6 +1289,23 @@
                     "type": "string",
                     "pattern": "^[a-z][a-z0-9-]{0,23}$",
                     "description": "Short stable cast id, such as ana."
+                  },
+                  "style": {
+                    "description": "Stickman drawing style.",
+                    "type": "string",
+                    "enum": [
+                      "classic",
+                      "round",
+                      "thick",
+                      "chibi",
+                      "robot"
+                    ]
+                  },
+                  "speed": {
+                    "description": "Local voice speed for this speaker, overriding episode speed.",
+                    "type": "number",
+                    "minimum": 0.7,
+                    "maximum": 1.3
                   },
                   "rig": {
                     "description": "Portable character selection and joint map.",

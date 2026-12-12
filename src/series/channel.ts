@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STICK_STYLE_NAMES } from "./compose/schema";
 import {
   continuitySchema,
   initialContinuity,
@@ -16,12 +17,32 @@ const prose = (n: number) =>
     .regex(/^[^/\\\r\n]+$/, "Use a portable display label.");
 const questions = z.array(prose(100)).max(5);
 const captions = z.enum(["line", "comic", "pop", "karaoke"]);
+export const recurringCastSettings = {
+  style: z
+    .enum(STICK_STYLE_NAMES)
+    .optional()
+    .describe("Stickman drawing style."),
+  speed: z
+    .number()
+    .min(0.7)
+    .max(1.3)
+    .optional()
+    .describe("Local voice speed for this speaker, overriding episode speed."),
+};
 export const channelProfileSchema = z
   .strictObject({
     version: z.literal(1).describe("Portable profile schema version."),
     id: slug.describe("Stable channel ID."),
     revision: revision.describe("Immutable sequential profile revision."),
     name: prose(48).describe("Public channel name."),
+    handle: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/^[^\r\n]+$/)
+      .optional()
+      .describe("Public signature for this show."),
     audience: z.enum(["general", "preschool"]).describe("Intended audience."),
     preferredPack: slug.describe(
       "Default Series pack when starting an episode.",
@@ -51,6 +72,7 @@ export const channelProfileSchema = z
             .regex(/^[a-z][fm]_[a-z0-9_]+$/)
             .describe("Local Kokoro voice ID."),
           color: ink.describe("Public speaker color."),
+          ...recurringCastSettings,
           appearance: appearanceSchema
             .optional()
             .describe("Selected portable character appearance."),

@@ -1,4 +1,4 @@
-import { channelPinSchema } from "@/series/channel";
+import { channelPinSchema, recurringCastSettings } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
 import { caseSchema } from "@/series/case-files";
@@ -217,6 +217,7 @@ export const seriesPackSchema = z.strictObject({
     .array(
       z.strictObject({
         id: castId,
+        ...recurringCastSettings,
         rig: rigSchema
           .optional()
           .describe("Portable character selection and joint map."),
