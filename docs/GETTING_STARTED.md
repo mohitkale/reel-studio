@@ -58,6 +58,21 @@ active render can interrupt that job; retry after the reload.
 
 ## Make a first video
 
+In Simple mode, **Your first video** offers two built-in examples. Choose
+**Local example**, change **Opening line** and press **Play preview**. This
+plays the storyboard with text and timing. For the rendered version choose
+**Export sample MP4**. Keep Studio open, play the result, then download it.
+Search **Library** for your opening line. You can also reopen the draft
+under **Recent videos** on Create.
+
+Choose **Continue** to configure optional voice and writer settings, or
+**Skip setup** to go straight to Create. Return via **Settings → Run setup
+again**. The sample and manual storyboard paths work offline after setup.
+A local voice needs a one-time model download. Writing from a topic needs a
+configured writer, which can be local. Fetching online links needs a network
+connection. [CLI](CLI.md), [MCP](MCP.md) and [Series](SERIES.md) are available
+independently of setup.
+
 Already have a script? Paste it into **Create**, choose **Use my words**,
 and separate scenes with blank lines or choose **Split into scenes** for
 one paragraph. Set the frame and choose **Save and preview**. This uses

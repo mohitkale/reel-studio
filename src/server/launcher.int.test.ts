@@ -100,7 +100,7 @@ function launch(env: Record<string, string> = {}) {
     done,
     async stop() {
       child.stdin.end("q\n");
-      expect(await done, output()).toBe(0);
+      expect(await done, output).toBe(0);
     },
   };
 }

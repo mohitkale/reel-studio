@@ -31,16 +31,25 @@ Click a poster to play the GIF. Open its episode JSON in **Series** to remix the
 
 ## Try it
 
-Use **Node 24 LTS** (24.15 or newer), **FFmpeg** and **Chrome**. The bundled examples
-run locally with no account or API key.
+Use **Node 24 LTS** (24.15 or newer), **FFmpeg**, **FFprobe** and **Chrome**.
+Download the repository or clone it with
+`git clone https://github.com/mohitkale/reel-studio.git`.
 
-```bash
-git clone https://github.com/mohitkale/reel-studio.git
-cd reel-studio
-npm ci
-npm run setup -- --voice
-npm run dev
-```
+1. In the repository, double-click **Start Reel Studio.command** (macOS) or
+   **Start Reel Studio.cmd** (Windows). On Linux run `node scripts/launcher.mjs`.
+   Review the setup prompts and keep the window open. Installation may
+   require a download. The browser opens when the local app is ready.
+2. In **Your first video**, pick a **Local example**, replace **Opening line**
+   and choose **Play preview**. The captioned storyboard works offline after
+   setup without a voice model, account or API key.
+3. Choose **Export sample MP4**. Download the draft on the result page. In
+   **Library**, search for your opening line to return to the video.
+   **Settings → Run setup again** brings back the sample.
+
+See [developer setup](docs/GETTING_STARTED.md#developer-setup) for manual
+commands, the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
+
+### Try an editable Series episode
 
 1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.
 2. Under **Start from**, choose the **Myth or fact** example and click **Create**.

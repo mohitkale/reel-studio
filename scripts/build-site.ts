@@ -20,6 +20,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import { quickstart } from "../src/site/quickstart";
 import { escapeHtml, renderMarkdown } from "../src/site/markdown";
 
 const argv = process.argv.slice(2);
@@ -92,6 +93,7 @@ const GALLERY: Array<{ name: string; blurb: string }> = [
 const DOCS: Array<{ file: string; title: string; group: string }> = [
   { file: "GETTING_STARTED", title: "Getting started", group: "Use it" },
   { file: "CREATING_VIDEOS", title: "Creating videos", group: "Use it" },
+  { file: "SERIES", title: "Series", group: "Use it" },
   { file: "PODCASTS", title: "Podcasts and audio", group: "Use it" },
   { file: "LOCAL_AI", title: "Local AI", group: "Use it" },
   { file: "VOICE_PROVIDERS", title: "Voice providers", group: "Use it" },
@@ -228,12 +230,7 @@ function landing(): string {
   <p><a href="gallery.html">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
 </section>
 
-<section class="band" id="try-it">
-  <h2>Try it</h2>
-  <p>Needs Node 24 LTS, FFmpeg and Chrome. No account and no API key.</p>
-  ${codeBlock("git clone https://github.com/mohitkale/reel-studio.git\ncd reel-studio\nnpm ci && npm run setup && npm run dev")}
-  <p>Open <code>localhost:3000</code>, type what you want to make, press <strong>Create</strong>. An <code>npx reel-studio</code> one-liner is planned; it is not published yet. <a href="docs/GETTING_STARTED.html">Getting started</a>.</p>
-</section>
+${quickstart(codeBlock)}
 
 <section class="band">
   <h2>Use it from your agent</h2>
