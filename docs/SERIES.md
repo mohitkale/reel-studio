@@ -313,6 +313,12 @@ episode from JSON"):
    **Undo edit** or **Redo edit** to compare. If preview fails, use **Retry
    preview**. The draft stays in the editor. Save before leaving the page.
 
+   In **Scene direction**, choose **Compare three shots**. Inspect the local
+   previews, then pick a framing and optionally lock it for recompilation.
+   Use **Unlock scene** or **Undo direction change** to revisit the choice.
+   Production review points out repeated framing across episodes and suggests
+   a specific scene to vary.
+
    The Kokoro picker lists local voices by language. **View all**
    next to it opens every voice as a table per language: play a sample, then
    **Use**. A sample is made on this computer the first time it is played

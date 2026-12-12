@@ -98,6 +98,7 @@ export async function inspectProduction(
   root: string,
   request: z.infer<typeof reviewOptions>,
   previous: SeriesEpisode[] = [],
+  lockedScenes: string[] = [],
 ) {
   const work = await mkdtemp(path.join(os.tmpdir(), "series-review-"));
   try {
@@ -146,6 +147,7 @@ export async function inspectProduction(
     const findings = productionFindings(input, {
       overrides: request.overrides,
       previous,
+      lockedScenes,
       resolution,
     });
     const rows = findings.slice(request.offset, request.offset + 4);
@@ -191,7 +193,16 @@ export async function savedProductionReview(
       .map(async (p) => episodeSchema.parse((await getSeriesEpisode(p)).json)),
   );
   const root = seriesEpisodeDir(id);
-  const before = await inspectProduction(checked.episode, root, opts, previous);
+  const lockedScenes = z
+    .object({ authoring: z.object({ lockedScenes: z.array(z.string()) }) })
+    .safeParse(raw).data?.authoring.lockedScenes;
+  const before = await inspectProduction(
+    checked.episode,
+    root,
+    opts,
+    previous,
+    lockedScenes,
+  );
   if (!apply || !before.patch.length)
     return { ...before, revision, applied: false };
   const json = z
@@ -204,6 +215,7 @@ export async function savedProductionReview(
     root,
     opts,
     previous,
+    lockedScenes,
   );
   await updateSeriesEpisode(id, { episode: json, revision });
   return {

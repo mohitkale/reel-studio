@@ -34,9 +34,14 @@ export const directionActionSchema = z.strictObject({
       action: z.literal("apply"),
       scene: z.string().min(1).max(40),
       variant: z.number().int().min(0).max(2),
+      lock: z.boolean().optional(),
     }),
     z.strictObject({
       action: z.literal("undo"),
+      scene: z.string().min(1).max(40),
+    }),
+    z.strictObject({
+      action: z.literal("unlock"),
       scene: z.string().min(1).max(40),
     }),
   ]),

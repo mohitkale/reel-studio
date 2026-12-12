@@ -54,3 +54,87 @@ it("applies a single seeded scene, compares revisions, and restores its exact or
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+it.each(["9:16", "1:1", "16:9"])(
+  "replays a locked shot offline in %s, retaining every other choice",
+  async (format) => {
+    const dir = await mkdtemp(path.join(tmpdir(), "shot-lock-"));
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(Error("offline"));
+    try {
+      const saved = await runSeriesCompile({
+        storyboard: { ...fixture, format },
+      });
+      if (!("id" in saved)) throw Error("missing episode");
+      const { id, revision } = saved;
+      const scene = "setup";
+      const direction = {
+        action: "apply" as const,
+        scene,
+        variant: 1,
+        lock: true,
+      };
+      const applied = await editDirection({ id, revision, direction });
+      const reopened = (await getSeriesEpisode(id)).json as {
+        authoring: { source: Record<string, unknown>; lockedScenes: string[] };
+      };
+      expect(reopened.authoring.lockedScenes).toEqual([scene]);
+      const before = episodeSchema.parse(saved.episode);
+      const after = episodeSchema.parse(reopened);
+      const replay = await runSeriesCompile({
+        storyboard: reopened.authoring.source,
+        dryRun: true,
+      });
+      expect(episodeSchema.parse(replay.episode)).toEqual(after);
+      expect(after.scenes[1].lines).toEqual(before.scenes[1].lines);
+      expect({
+        ...after,
+        scenes: after.scenes.filter((s) => s.slug !== scene),
+      }).toEqual({
+        ...before,
+        scenes: before.scenes.filter((s) => s.slug !== scene),
+      });
+      const check = await editDirection({
+        id,
+        direction: { action: "compare", scene },
+      });
+      expect(check).toMatchObject({
+        locked: true,
+        canUndo: true,
+        revision: applied.revision,
+      });
+      await expect(
+        editDirection({ id, revision: check.revision, direction }),
+      ).rejects.toThrow(/Unlock/);
+      const undo = { action: "undo" as const, scene };
+      expect(
+        (await editDirection({ id, revision: check.revision, direction: undo }))
+          .episode,
+      ).toEqual(saved.episode);
+      const again = await editDirection({ id, revision, direction });
+      const unlocked = await editDirection({
+        id,
+        revision: again.revision,
+        direction: { action: "unlock", scene },
+      });
+      expect(unlocked).toMatchObject({ locked: false, canUndo: true });
+      expect(episodeSchema.parse(unlocked.episode)).toEqual(after);
+      expect(
+        (
+          await editDirection({
+            id,
+            revision: unlocked.revision,
+            direction: undo,
+          })
+        ).episode,
+      ).toEqual(saved.episode);
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      cwd.mockRestore();
+      fetch.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
+  },
+);

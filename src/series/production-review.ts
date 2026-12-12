@@ -52,11 +52,13 @@ export type Finding = {
   severity: "warning" | "overridden";
   path: string;
   reason?: string;
+  suggestion?: string;
 };
 type Context = {
   overrides?: Overrides;
   previous?: SeriesEpisode[];
   resolution?: Record<string, number>;
+  lockedScenes?: string[];
 };
 function framing(scene: SeriesScene) {
   return (
@@ -74,11 +76,25 @@ function brand(scene: SeriesScene) {
   return (
     scene.format === "sting" ||
     scene.format === "end" ||
-    scene.format === "thumb"
+    scene.format === "thumb" ||
+    scene.slug.startsWith("starter-") ||
+    /^(opener|opening|intro|close|closing|outro|closing-mark)$/.test(scene.slug)
   );
 }
 function signature(episode: SeriesEpisode) {
-  return JSON.stringify(episode.scenes.filter((s) => !brand(s)).map(framing));
+  return JSON.stringify(
+    episode.scenes.filter((s) => !brand(s) && !s.direction?.held).map(framing),
+  );
+}
+function alternative(scene: SeriesScene) {
+  const zoom = scene.direction?.zoom ?? scene.compose?.camera.at(-1)?.zoom ?? 1;
+  const change =
+    zoom > 1.06
+      ? "choose the widest shot to show more of the setting"
+      : "choose the tightest shot to emphasize the subject";
+  return (
+    "In Storyboard, compare shots for “" + scene.slug + "” and " + change + "."
+  );
 }
 function stateKey(s: NonNullable<SeriesScene["continuity"]>["before"]) {
   return JSON.stringify([
@@ -110,6 +126,12 @@ export function productionFindings(
   const sources = seriesBibliography(episode).issues;
   const aspect = episode.episode.aspect ?? "16:9";
   const findings: Finding[] = [];
+  const canVary = (scene: SeriesScene, i: number) =>
+    !brand(scene) &&
+    !scene.direction?.held &&
+    !episode.scenes[i + 1]?.direction?.held &&
+    !context.lockedScenes?.includes(scene.slug);
+  const firstBody = episode.scenes.findIndex(canVary);
   let last = "",
     repeats = 0;
   for (const [i, s] of episode.scenes.entries()) {
@@ -136,6 +158,9 @@ export function productionFindings(
         unit,
         severity: reason ? "overridden" : "warning",
         path: "/scenes/" + i + field,
+        ...(rule === "episode-framing" || rule === "season-framing"
+          ? { suggestion: alternative(s) }
+          : {}),
         ...(reason ? { reason } : {}),
       });
     };
@@ -152,7 +177,7 @@ export function productionFindings(
     const key = framing(s);
     repeats = !brand(s) && key === last ? repeats + 1 : 1;
     last = brand(s) ? "" : key;
-    if (repeats > 2 && !s.direction?.held)
+    if (repeats > 2 && canVary(s, i))
       add(
         "episode-framing",
         2,
@@ -160,10 +185,10 @@ export function productionFindings(
         "consecutive shots",
         s.direction ? "/direction/shot" : "/format",
       );
-    if (i === 0 && episode.scenes.some((scene) => !brand(scene))) {
+    if (i === firstBody) {
+      const layout = signature(episode);
       const n =
-        context.previous?.filter((p) => signature(p) === signature(episode))
-          .length ?? 0;
+        context.previous?.filter((p) => signature(p) === layout).length ?? 0;
       if (n >= 2)
         add("season-framing", 1, n, "matching prior episodes", "/format");
     }
