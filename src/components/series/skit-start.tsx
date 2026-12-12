@@ -1,7 +1,14 @@
 "use client";
 import { useState, useId } from "react";
 import { startShow } from "@/series/skit-show";
-import { defaultSkit, parseDialogue, skitBoard } from "@/series/skit";
+import {
+  defaultSkit,
+  parseDialogue,
+  skitBoard,
+  withPair,
+  type SkitOptions,
+} from "@/series/skit";
+import { SkitPairPicker } from "./skit-pair-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -12,11 +19,13 @@ export function SkitStart({
   initialTitle = "Just checking",
 }: { label?: string; initialTitle?: string } = {}) {
   const [show, setShow] = useState("");
-  const [options, set] = useState(defaultSkit),
+  const [options, set] = useState<SkitOptions>(defaultSkit),
     id = useId();
   let names: string[] = [];
   try {
-    names = parseDialogue(options.script).names;
+    names =
+      options.pair?.cast.map((c) => c.name) ??
+      parseDialogue(options.script).names;
   } catch {
     /* Full validation on submit. */
   }
@@ -47,6 +56,14 @@ export function SkitStart({
         startShow(skitBoard(title, format, options), show)
       }
     >
+      <SkitPairPicker
+        pair={options.pair}
+        onPick={(pair) => {
+          if (!show.trim() || show === options.pair?.name)
+            setShow(pair?.name ?? "");
+          set(withPair(options, pair));
+        }}
+      />
       <label>
         Show name (optional, enables Next episode)
         <Input

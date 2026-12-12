@@ -49,15 +49,7 @@ export function sequelBoard(
   resolve: string[],
 ) {
   const { profile, continuation: previous, effective } = channel;
-  const { names, groups } = parseDialogue(script);
-  const ids = names.map(
-    (n) =>
-      profile.cast.find((c) => c.name.toLowerCase() === n.toLowerCase())?.id,
-  );
-  if (ids.some((id) => !id) || ids[0] === ids[1])
-    throw Error(
-      "Use the saved cast names: " + profile.cast.map((c) => c.name).join(", "),
-    );
+  const { groups } = parseDialogue(script, profile.cast);
   const pack = {
     id: "stickman-skit",
     version: 1,
@@ -77,11 +69,7 @@ export function sequelBoard(
     title,
     format,
     pack,
-    scenes: groups.map((turns, i) => {
-      const lines = turns.map((l) => ({
-        ...l,
-        speaker: ids[l.speaker === "a" ? 0 : 1]!,
-      }));
+    scenes: groups.map((lines, i) => {
       const [first, ...additionalLines] = lines;
       return {
         type: i ? "statement" : "hook",

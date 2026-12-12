@@ -1,4 +1,5 @@
 import type { SeriesAspect } from "./aspect";
+import type { SkitPair } from "./skit-pairs";
 
 export const sampleDialogue =
   "Bob: I built an app to keep me off my phone.\nAna: Is it working?\n\nBob: I opened it forty times today.\n\nAna: Forty times?\nBob: I keep checking if it's working.";
@@ -13,7 +14,12 @@ export const defaultSkit = {
   shot: "reaction",
   pose: "auto",
 };
-export function parseDialogue(text: string) {
+export type SkitOptions = typeof defaultSkit & { pair?: SkitPair };
+
+export function parseDialogue(
+  text: string,
+  cast?: { id: string; name: string }[],
+) {
   const names: string[] = [];
   const groups = text
     .trim()
@@ -56,7 +62,56 @@ export function parseDialogue(text: string) {
       return lines;
     });
   if (names.length !== 2) throw Error("Give both characters a line.");
-  return { names, groups };
+  if (!cast) return { names, groups };
+  const ids = names.map(
+    (n) => cast.find((c) => c.name.toLowerCase() === n.toLowerCase())?.id,
+  );
+  if (ids.some((id) => !id) || ids[0] === ids[1])
+    throw Error(
+      "Use the saved cast names: " + cast.map((c) => c.name).join(", "),
+    );
+  return {
+    names,
+    groups: groups.map((lines) =>
+      lines.map((l) => ({
+        ...l,
+        speaker: ids[l.speaker === "a" ? 0 : 1]!,
+      })),
+    ),
+  };
+}
+
+/** Change speaker labels only. Keep the creator's words, whitespace and scene breaks. */
+export function withPair(options: SkitOptions, pair?: SkitPair): SkitOptions {
+  if (!pair) return { ...options, pair };
+  let script = options.script;
+  try {
+    const { names } = parseDialogue(script);
+    const original = options.pair?.cast.map((c) => c.name) ?? names;
+    if (
+      !names.every((n) =>
+        pair.cast.some((c) => c.name.toLowerCase() === n.toLowerCase()),
+      )
+    )
+      script = script.replace(
+        /^([ \t]*)([^:\r\n]{1,24})(?=:)/gm,
+        (label, indent: string, name: string) => {
+          const index = original.findIndex(
+            (n) => n.toLowerCase() === name.trim().toLowerCase(),
+          );
+          return index < 0 ? label : indent + pair.cast[index].name;
+        },
+      );
+  } catch {
+    // A work in progress may have only one speaker. Never overwrite it with a sample.
+  }
+  return {
+    ...options,
+    pair,
+    script,
+    left: pair.cast[0].voiceId,
+    right: pair.cast[1].voiceId,
+  };
 }
 // The director orders a two-speaker shot by first appearance and a solo by cast order.
 export function keepSides(speakers: string[], left: string) {
@@ -67,24 +122,29 @@ export function keepSides(speakers: string[], left: string) {
 export function skitBoard(
   title: string,
   format: SeriesAspect,
-  options: typeof defaultSkit,
+  options: SkitOptions,
 ) {
-  const { names, groups } = parseDialogue(options.script);
+  const { names, groups } = parseDialogue(options.script, options.pair?.cast);
+  const cast =
+    options.pair?.cast.map((actor, i) => ({
+      ...actor,
+      voiceId: i ? options.right : options.left,
+    })) ??
+    names.map((name, i) => ({
+      id: i ? "b" : "a",
+      name,
+      voiceId: i ? options.right : options.left,
+      color: i ? "#ffb34d" : "#22d3ee",
+    }));
+  const owner = cast[options.holder === "a" ? 0 : 1].id;
   const pack = {
     id: "stickman-skit",
     version: 1,
     acting: "directed",
     profile: { set: options.set },
-    cast: names.map((name, i) => ({
-      id: i ? "b" : "a",
-      name,
-      voiceId: i ? options.right : options.left,
-      color: i ? "#ffb34d" : "#22d3ee",
-    })),
+    cast,
     continuity: {
-      props: options.item
-        ? [{ owner: options.holder, item: options.item }]
-        : [],
+      props: options.item ? [{ owner, item: options.item }] : [],
       relationships: [],
     },
   };
@@ -101,7 +161,7 @@ export function skitBoard(
         additionalLines,
         ...keepSides(
           lines.map((l) => l.speaker),
-          "a",
+          cast[0].id,
         ),
         ...(last
           ? {
