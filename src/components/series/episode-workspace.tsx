@@ -39,7 +39,9 @@ import {
 } from "@/hooks/series-episodes";
 import { editorRevision } from "@/series/episode-revision";
 import { editLineOrder, missingCueWords } from "@/series/line-edits";
-import { SceneStrip, sceneLabel } from "./scene-strip";
+import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
+import { useEpisodeHistory } from "./use-episode-history";
+import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
@@ -414,12 +416,80 @@ function SceneForm({
   aspect: SeriesAspect;
 }) {
   const lines = scene.lines ?? [];
+  const headline = sceneHeadline(scene);
   const missing = missingCueWords(scene);
   const setLine = (i: number, line: Line) =>
     onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
   const mood = scene.mood ?? {};
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5 [&_div]:min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0">
+      <div className="grid gap-3">
+        {headline && (
+          <div className="grid gap-1.5">
+            <Label htmlFor="scene-headline">On-screen headline</Label>
+            <Textarea
+              id="scene-headline"
+              rows={2}
+              value={headline.text}
+              onChange={(event) => {
+                const patch = { [headline.field]: event.target.value };
+                if (headline.index < 0) {
+                  onChange({ ...scene, data: { ...scene.data, ...patch } });
+                  return;
+                }
+                const compose = scene.compose;
+                if (!isObject(compose) || !Array.isArray(compose.elements))
+                  return;
+                const elements = compose.elements.map((el, i) =>
+                  i === headline.index ? { ...el, ...patch } : el,
+                );
+                onChange({ ...scene, compose: { ...compose, elements } });
+              }}
+            />
+            <p className="text-muted-foreground text-xs">
+              Changing the headline keeps your narration.
+            </p>
+          </div>
+        )}
+        {lines.map((line, i) => (
+          <div key={i} className="grid gap-1.5">
+            <Label htmlFor={"spoken-line-" + i}>
+              Spoken line {i + 1}
+              {line.who ? " · " + line.who : ""}
+            </Label>
+            <Textarea
+              id={"spoken-line-" + i}
+              rows={2}
+              value={line.say ?? line.text}
+              onChange={(event) =>
+                setLine(i, {
+                  ...line,
+                  [line.say === undefined ? "text" : "say"]: event.target.value,
+                })
+              }
+            />
+            <p className="text-muted-foreground text-xs">
+              {line.say === undefined
+                ? "Also updates this line’s caption."
+                : "Uses a separate voice script. The caption stays as written."}
+            </p>
+          </div>
+        ))}
+        {sceneAssets(scene.compose).map(({ file, index }) => (
+          <AddMediaButton
+            key={index + file.src}
+            episodeId={episodeId}
+            replace={file.src}
+            onAdded={({ src }) =>
+              onChange({
+                ...scene,
+                compose: reviseFile(scene.compose, index, { src }),
+              })
+            }
+          />
+        ))}
+      </div>
+      <h4 className="border-t pt-3 text-sm font-semibold">Manual controls</h4>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <div className="grid gap-1.5">
           <Label>Id</Label>
@@ -997,11 +1067,18 @@ function ScenesTab({
 function AddMediaButton({
   episodeId,
   onAdded,
+  replace,
 }: {
   episodeId: string;
+  replace?: string;
   onAdded: (element: Record<string, unknown>) => void;
 }) {
   const add = useAddSeriesMedia(episodeId);
+  // Apply to the latest scene so typing during an upload is preserved.
+  const latest = React.useRef(onAdded);
+  React.useLayoutEffect(() => {
+    latest.current = onAdded;
+  }, [onAdded]);
   const fileRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className="flex items-center gap-2">
@@ -1016,24 +1093,25 @@ function AddMediaButton({
         ) : (
           <ImagePlus className="size-3.5" />
         )}
-        Add media
+        {replace ? "Replace visual" : "Add media"}
       </Button>
-      <span className="text-muted-foreground text-xs">
-        An image, screenshot, logo or short clip (muted under the voice).
+      <span className="text-muted-foreground text-xs wrap-anywhere">
+        {replace ??
+          "An image, screenshot, logo or short clip (muted under the voice)."}
       </span>
       <input
         ref={fileRef}
         type="file"
         accept={mediaTypes}
         className="hidden"
-        data-testid="add-media-input"
+        data-testid={replace ? "replace-visual-input" : "add-media-input"}
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file)
             add.mutate(file, {
               onSuccess: (m) => {
-                onAdded({
+                latest.current({
                   type: "media",
                   src: m.src,
                   x: 360,
@@ -1043,7 +1121,9 @@ function AddMediaButton({
                   in: { line: 0 },
                 });
                 toast.success(`Added ${m.src}`, {
-                  description: "Move or style it in the visuals above.",
+                  description: replace
+                    ? "Placement and timing preserved."
+                    : "Move or style it in the visuals above.",
                 });
               },
               onError: (err) =>
@@ -1959,8 +2039,8 @@ export function EpisodeWorkspace({
   startNext?: boolean;
   episode: SeriesEpisodeDetail;
 }) {
-  const [draft, setDraftRaw] = React.useState<unknown>(() =>
-    clone(episode.json),
+  const { draft, setDraft, undo, redo, canUndo, canRedo } = useEpisodeHistory(
+    episode.json,
   );
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
@@ -1974,7 +2054,6 @@ export function EpisodeWorkspace({
   const saveCastMember = useSaveSeriesCastMember();
   const check = useCheckSeriesEpisode();
   const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
-  const setDraft = React.useCallback((d: unknown) => setDraftRaw(d), []);
 
   // Check the draft as it changes, the same way a render reads it.
   const debounced = useDebouncedValue(draft, 600);
@@ -2030,11 +2109,25 @@ export function EpisodeWorkspace({
           aria-label="Episode name"
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {dirty && (
-            <span className="text-muted-foreground text-xs">
-              Unsaved changes
-            </span>
-          )}
+          <span role="status" className="text-muted-foreground text-xs">
+            {save.isPending ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={undo}
+            disabled={!canUndo}
+          >
+            Undo edit
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={redo}
+            disabled={!canRedo}
+          >
+            Redo edit
+          </Button>
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
@@ -2044,9 +2137,7 @@ export function EpisodeWorkspace({
               draft={d}
               episodeId={episode.id}
               onApply={(next) =>
-                setDraftRaw((current: unknown) =>
-                  current === d ? next : current,
-                )
+                setDraft((current: unknown) => (current === d ? next : current))
               }
             />
           )}
@@ -2089,7 +2180,7 @@ export function EpisodeWorkspace({
             episodeId={episode.id}
             draft={draft}
             onRevised={(json) => {
-              setDraftRaw(clone(json));
+              setDraft(clone(json));
               setSaved(JSON.stringify(json));
             }}
           />
@@ -2132,14 +2223,14 @@ export function EpisodeWorkspace({
               scenes: next.scenes.map((s, i) => (i === 0 ? { ...s, lead } : s)),
             };
             setSaved(JSON.stringify(updated));
-            setDraftRaw((current: unknown) =>
+            setDraft((current: unknown) =>
               current === draft ? updated : current,
             );
           }}
           episodeId={episode.id}
           draft={draft}
           onUse={(json) => {
-            setDraftRaw(clone(json));
+            setDraft(clone(json));
             toast.success(
               "Layout changes are in the draft: preview, then save",
             );
@@ -2229,7 +2320,7 @@ export function EpisodeWorkspace({
                 source={d.authoring.source}
                 id={episode.id}
                 onSaved={(json) => {
-                  setDraftRaw(clone(json));
+                  setDraft(clone(json));
                   setSaved(JSON.stringify(json));
                 }}
               />
@@ -2242,7 +2333,7 @@ export function EpisodeWorkspace({
               episodeId={episode.id}
               dirty={dirty}
               onApplied={(json) => {
-                setDraftRaw(clone(json));
+                setDraft(clone(json));
                 setSaved(JSON.stringify(json));
               }}
             />
@@ -2272,7 +2363,7 @@ export function EpisodeWorkspace({
               setDraft={setDraft}
               episode={episode}
               onReplaced={(json) => {
-                setDraftRaw(clone(json));
+                setDraft(clone(json));
                 setSaved(JSON.stringify(json));
               }}
             />

@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { cachedSynth } from "@/series/voice";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("@/library/repositories/production-jobs", () => ({
@@ -20,16 +21,22 @@ const calls: string[] = [];
 const beforeSynth = vi.fn<() => Promise<void>>();
 vi.mock("@/library/series-voice", () => ({
   seriesPhonemes: async () => "",
-  seriesSynth: async (voiceId: string) => async (text: string) => {
-    calls.push(`${voiceId}:${text}`);
-    await beforeSynth();
-    const n = Math.round(text.split(/\s+/).length * 0.06 * 24000);
-    let seed = 7;
-    return Float32Array.from({ length: n }, () => {
-      seed = (seed * 1103515245 + 12345) >>> 0;
-      return ((seed / 2 ** 32) * 2 - 1) * 0.3;
-    });
-  },
+  seriesSynth: async (voiceId: string, speed: number) =>
+    cachedSynth(
+      async (text: string) => {
+        calls.push(`${voiceId}:${text}`);
+        await beforeSynth();
+        const n = Math.round(text.split(/\s+/).length * 0.06 * 24000);
+        let seed = 7;
+        return Float32Array.from({ length: n }, () => {
+          seed = (seed * 1103515245 + 12345) >>> 0;
+          return ((seed / 2 ** 32) * 2 - 1) * 0.3;
+        });
+      },
+      voiceId + "|" + speed,
+      path.join(dir, "takes"),
+      (text) => [text],
+    ),
 }));
 
 const preview = await import("@/library/series-preview");
@@ -152,6 +159,7 @@ it("plays a draft at once, voices it scene by scene, and re-voices only what is 
   expect(calls.some((c) => c.startsWith("am_michael:"))).toBe(true);
 
   // a visual edit keeps the voiced scene; a reworded line voices that scene again
+  const count = calls.length;
   const moved = structuredClone(pilot);
   const compose = moved.scenes[1]!.compose as {
     elements: Array<Record<string, unknown>>;
@@ -161,6 +169,7 @@ it("plays a draft at once, voices it scene by scene, and re-voices only what is 
   expect(visual.scenes[1]!.state).toBe("ready");
   expect(visual.scenes[1]!.page).not.toBe(s01.page);
   expect(visual.busy).toBe(false);
+  expect(calls).toHaveLength(count);
 
   const reworded = structuredClone(moved);
   (reworded.scenes[1]!.lines as Array<{ text: string }>)[0]!.text =
@@ -169,6 +178,10 @@ it("plays a draft at once, voices it scene by scene, and re-voices only what is 
   expect(again.scenes[1]!.state).not.toBe("ready");
   expect(again.scenes[0]!.state).toBe("ready");
   expect((await until(id)).scenes[1]!.state).toBe("ready");
+
+  expect(calls.slice(count)).toEqual([
+    expect.stringContaining("Ana! The website is down."),
+  ]);
 
   // a broken draft comes back with its issues and is not previewed
   const broken = await preview.startSeriesPreview(id, { scenes: [] }, "s01");

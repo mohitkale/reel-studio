@@ -299,6 +299,11 @@ episode from JSON"):
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
 
+   Change **On-screen headline** independently of **Spoken line** where the
+   layout supports it. Replace the visual, play the updated scene and use
+   **Undo edit** or **Redo edit** to compare. If preview fails, use **Retry
+   preview**. The draft stays in the editor. Save before leaving the page.
+
    The Kokoro picker lists local voices by language. **View all**
    next to it opens every voice as a table per language: play a sample, then
    **Use**. A sample is made on this computer the first time it is played

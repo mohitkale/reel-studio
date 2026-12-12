@@ -72,6 +72,8 @@ export function SeriesPreviewPlayer({
   const [playing, setPlaying] = React.useState(false);
   const [shown, setShown] = React.useState(0);
   const [error, setError] = React.useState<string>();
+  const [applied, setApplied] = React.useState<unknown>();
+  const [retry, setRetry] = React.useState(0);
   const local = React.useRef(0);
   const frames = React.useRef(new Map<string, HTMLIFrameElement>());
   const audios = React.useRef(new Map<string, HTMLAudioElement>());
@@ -141,13 +143,13 @@ export function SeriesPreviewPlayer({
 
   // A fresh view updates every scene's pin, except the one playing right now.
   const take = React.useCallback(
-    (next: PreviewView) => {
+    (next: PreviewView, edited = false) => {
       setView(next);
       setPins((prev) => {
         const out: Record<string, Pin> = {};
         for (const s of next.scenes)
           out[s.id] =
-            playing && s.id === scene?.id && prev[s.id]
+            !edited && playing && s.id === scene?.id && prev[s.id]
               ? prev[s.id]!
               : {
                   page: s.page,
@@ -179,7 +181,10 @@ export function SeriesPreviewPlayer({
         setError(undefined);
         if (!v.ok)
           setView((prev) => (prev ? { ...prev, issues: v.issues } : v));
-        else take(v);
+        else {
+          setApplied(debounced);
+          take(v, true);
+        }
       })
       .catch((e: Error) => live && setError(e.message));
     return () => {
@@ -187,18 +192,27 @@ export function SeriesPreviewPlayer({
     };
     // `take` changes with playback; only a new draft should send it again
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced, episodeId]);
+  }, [debounced, episodeId, retry]);
 
   // Follow the background voicing until every scene is ready.
   React.useEffect(() => {
-    if (!view?.busy) return;
+    if (!view?.busy || draft !== applied) return;
+    let live = true;
     const timer = setInterval(() => {
       apiGet<PreviewView>(`/api/series-episodes/${episodeId}/preview`)
-        .then(take)
-        .catch(() => {});
+        .then((v) => {
+          if (live) {
+            take(v);
+            setError(undefined);
+          }
+        })
+        .catch((e: Error) => live && setError(e.message));
     }, 1500);
-    return () => clearInterval(timer);
-  }, [view?.busy, episodeId, take]);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [view?.busy, episodeId, take, draft, applied]);
 
   // where each scene starts in the episode
   const offsets = React.useMemo(
@@ -328,6 +342,22 @@ export function SeriesPreviewPlayer({
       <CardContent className="grid min-w-0 grid-cols-1 gap-3 p-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-semibold">Preview</span>
+          <span className="text-muted-foreground text-xs" role="status">
+            {error || view?.issues.length
+              ? "Preview out of date"
+              : draft === applied
+                ? "Preview current"
+                : "Updating preview…"}
+          </span>
+          {error && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setRetry((n) => n + 1)}
+            >
+              Retry preview
+            </Button>
+          )}
           <span className="text-muted-foreground text-xs">
             {scenes.length
               ? `${ready} of ${scenes.length} scenes voiced`
