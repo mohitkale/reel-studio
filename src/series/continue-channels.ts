@@ -15,6 +15,8 @@ export type ShowSummary = {
   name: string;
   number: number;
   kind: string;
+  brand?: string;
+  ambiguous?: boolean;
 };
 
 const savedStarter = z.object({
@@ -122,6 +124,9 @@ export function showSummary(raw: unknown): ShowSummary | undefined {
     id: channel.profile.id,
     name: channel.profile.name,
     number: channel.continuation.number,
+    ...(starter && (starter.style.handle || starter.style.accent)
+      ? { brand: starter.style.handle || starter.style.accent }
+      : {}),
     kind: starter?.starter.name ?? "Stickman skit",
   };
 }
@@ -131,9 +136,26 @@ export function latestShows<
   T extends { id: string; updatedAt: string; show?: ShowSummary },
 >(rows: readonly T[]): (T & { show: ShowSummary })[] {
   const latest = new Map<string, T & { show: ShowSummary }>();
+  // Older starters derived their identity from a title. Multiple saved copies
+  // at the same position may belong to different creators. Never guess which.
+  const positions = new Set<string>();
+  const ambiguous = new Set<string>();
+  for (const { show } of rows) {
+    if (!show?.id.startsWith("guide-")) continue;
+    const key = show.id + ":" + show.number;
+    if (positions.has(key)) ambiguous.add(show.id);
+    positions.add(key);
+  }
   for (const row of rows) {
     const { show } = row;
     if (!show) continue;
+    if (ambiguous.has(show.id)) {
+      latest.set(show.id + ":" + row.id, {
+        ...row,
+        show: { ...show, ambiguous: true },
+      });
+      continue;
+    }
     const prior = latest.get(show.id);
     if (
       !prior ||

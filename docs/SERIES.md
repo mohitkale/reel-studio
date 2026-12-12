@@ -85,8 +85,11 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
 4. Open **Series → Continue a channel**. **Open latest** opens the highest
    episode number. Ties use the most recently updated episode. **Next episode**
    gives you empty fields with the saved settings. You can also continue from
-   a specific episode in its editor. Each starter groups shows by channel
-   name, so start a sequel with **Next episode** to advance the number.
+   a specific episode in its editor. New channels have separate identities even
+   when names match. Use a handle or accent to tell them apart. If two older
+   episodes share a channel ID and number, check the episode title and
+   choose **Start a separate channel** under **Next episode** to copy the
+   settings into a new sequence. This leaves both originals intact.
    Named two-person Stickman shows also appear here. Alternate cuts stay out
    of the channel list.
 

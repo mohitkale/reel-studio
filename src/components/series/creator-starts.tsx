@@ -72,8 +72,8 @@ export function Channels({ episodes }: { episodes: SeriesEpisodeSummary[] }) {
       <div className="flex gap-3 overflow-x-auto pb-1">
         {shows.map(({ id, show, coverUrl, latestThumbnailUrl, name }) => (
           <div
-            id={"channel-" + show.id}
-            key={show.id}
+            id={"channel-" + (show.ambiguous ? id : show.id)}
+            key={id}
             className="bg-card grid w-72 max-w-full shrink-0 gap-2 rounded-xl border p-3"
           >
             <div className="bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-lg">
@@ -92,14 +92,23 @@ export function Channels({ episodes }: { episodes: SeriesEpisodeSummary[] }) {
             </div>
             <h3 className="truncate text-sm font-medium">{show.name}</h3>
             <p className="text-muted-foreground text-xs">
+              {show.brand ? show.brand + " · " : ""}
               {show.kind} · Episode {show.number}
             </p>
+            {show.ambiguous && (
+              <p className="text-xs">
+                Shared older channel ID · {name}. Choose Next episode to start a
+                separate channel.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" asChild>
                 <Link href={"/series/" + id + "?next=1"}>Next episode</Link>
               </Button>
               <Button size="sm" variant="outline" asChild>
-                <Link href={"/series/" + id}>Open latest</Link>
+                <Link href={"/series/" + id}>
+                  {show.ambiguous ? "Open episode" : "Open latest"}
+                </Link>
               </Button>
             </div>
           </div>

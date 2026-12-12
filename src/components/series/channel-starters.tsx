@@ -19,6 +19,7 @@ import {
   channelLooks,
   defaultStyle,
   exampleCopy,
+  newStarterId,
   pointLimit,
   searchStarters,
   starterBoard,
@@ -367,6 +368,8 @@ export function ChannelStarters({
   topic?: string;
   defaultOpen?: boolean;
 }) {
+  const [draftId] = useState(newStarterId);
+  const [fork, setFork] = useState(false);
   const [picked, select] = useState<Starter>();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const spokenPanel = useRef<HTMLDetailsElement>(null);
@@ -394,9 +397,9 @@ export function ChannelStarters({
         </DialogContent>
       </Dialog>
     );
-  const previous = next?.previous;
+  const previous = fork ? undefined : next?.previous;
   const draft = drafts[starter.id] ?? {
-    name: previous?.profile.name ?? "",
+    name: next?.previous.profile.name ?? "",
     style: next?.style ?? defaultStyle(starter),
     copy:
       next || suggested ? blank(starter, topic?.trim()) : exampleCopy(starter),
@@ -408,7 +411,8 @@ export function ChannelStarters({
   function edit(change: Partial<StarterCopy>) {
     update({ copy: { ...copy, ...change } });
   }
-  const build = () => starterBoard(starter, copy, style, name, previous);
+  const build = () =>
+    starterBoard(starter, copy, style, name, previous, draftId);
   let script: string[] = [];
   let issue = "";
   try {
@@ -464,6 +468,18 @@ export function ChannelStarters({
           disabled={busy}
           className="grid min-w-0 grid-cols-1 gap-3 text-sm"
         >
+          {next?.previous.profile.id.startsWith("guide-") && (
+            <label className="rounded-md border p-2">
+              <input
+                type="checkbox"
+                checked={fork}
+                onChange={(e) => setFork(e.target.checked)}
+              />{" "}
+              Start a separate channel from these settings. Older channels may
+              share an ID. This starts at episode 1 and keeps every original
+              episode.
+            </label>
+          )}
           {!previous && (
             <StarterField
               label="Channel name (optional)"

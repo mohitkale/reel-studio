@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { hashSeed } from "@/video/variety";
 import { SERIES_ASPECTS } from "./aspect";
 import { channelRecordSchema, type ChannelProfile } from "./channel";
 
@@ -363,12 +362,17 @@ function narration(s: Starter, points: string[]) {
   return (s.recipe === "ranked-list" ? phrases.reverse() : phrases).join(" ");
 }
 type Pin = z.infer<typeof channelRecordSchema>;
+/** Allocate once per new draft. Retries and saved boards reuse this identity. */
+export function newStarterId() {
+  return "series-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+}
 export function starterBoard(
   s: Starter,
   copy: StarterCopy,
   style: StarterStyle,
   show = "",
   previous?: Pin,
+  draftId?: string,
 ) {
   const title = required(copy.title, starterLimits.title, "Title");
   if (copy.points.length !== s.points.length)
@@ -421,8 +425,7 @@ export function starterBoard(
         " characters without slashes.",
     );
   const id =
-    previous?.profile.id ??
-    "guide-" + hashSeed(s.id + "|" + name.toLowerCase()).toString(36);
+    previous?.profile.id ?? draftId ?? (name ? newStarterId() : "one-off");
   const prior = previous?.profile;
   const changed =
     prior &&

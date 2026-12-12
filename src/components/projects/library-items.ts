@@ -57,7 +57,12 @@ export function libraryItems(
       thumbnailUrl: ep.coverUrl ?? ep.latestThumbnailUrl,
       thumbnailFallbackUrl: ep.coverUrl ? ep.latestThumbnailUrl : undefined,
       group: ep.show
-        ? { value: "channel:" + ep.show.id, label: "Channel · " + ep.show.name }
+        ? {
+            value: "channel:" + ep.show.id,
+            label: ["Channel", ep.show.name, ep.show.brand]
+              .filter(Boolean)
+              .join(" · "),
+          }
         : undefined,
       episodeNumber: ep.show?.number,
       project: null,

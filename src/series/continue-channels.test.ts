@@ -167,3 +167,66 @@ it.each(["still", "classic"] as const)(
     expect(episode.channel?.profile.handle).toBe(style.handle);
   },
 );
+
+it("separates identically named channels, replays a draft and advances just one", () => {
+  const create = (handle: string, id?: string) =>
+    starterBoard(
+      food,
+      exampleCopy(food),
+      { ...defaultStyle(food), handle },
+      "Weekly Tips",
+      undefined,
+      id,
+    );
+  const a = create("@north"),
+    b = create("@south");
+  expect(create("@north", a.pack.channel!.profile.id)).toEqual(a);
+  const first = compileSeries(a).episode,
+    other = compileSeries(b).episode;
+  expect(compileSeries(JSON.parse(JSON.stringify(a))).episode).toEqual(first);
+  const next = starterContinuation(first)!;
+  const sequel = compileSeries(
+    starterBoard(food, exampleCopy(food), next.style, "", next.previous),
+  ).episode;
+  const rows = [first, other, sequel].map((ep, i) => ({
+    id: String(i),
+    updatedAt: String(i),
+    show: showSummary(ep),
+  }));
+  expect(
+    latestShows(rows).map(({ show }) => [show.brand, show.number]),
+  ).toEqual([
+    ["@north", 2],
+    ["@south", 1],
+  ]);
+});
+it("keeps ambiguous older pilots selectable and forks without mutating either", () => {
+  const rows = ["@north", "@south"].map((handle, id) => {
+    const episode = compileSeries(
+      starterBoard(
+        food,
+        exampleCopy(food),
+        { ...defaultStyle(food), handle },
+        "Weekly Tips",
+        undefined,
+        "guide-abc",
+      ),
+    ).episode;
+    return {
+      id: String(id),
+      updatedAt: String(id),
+      show: showSummary(episode),
+      episode,
+    };
+  });
+  const latest = latestShows(rows);
+  expect(latest.map((x) => x.show.ambiguous)).toEqual([true, true]);
+  const next = starterContinuation(latest[0].episode)!;
+  expect(
+    starterBoard(food, exampleCopy(food), next.style, "Weekly Tips").pack
+      .channel!.profile.id,
+  ).not.toBe("guide-abc");
+  expect(rows.every((r) => r.episode.channel?.profile.id === "guide-abc")).toBe(
+    true,
+  );
+});
