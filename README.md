@@ -56,6 +56,13 @@ setup, and Windows testing.
 
 ## Series episodes
 
+**Start a channel.** In **Create → Channel starters**, search 14 categories,
+pick a sample and replace its words. Give the channel a name, then choose
+**Save and preview**. Next time, open **Series → Continue a channel** to reuse
+its look and voice. Already have several scripts? **Create a season** checks
+up to 50 episodes together and saves editable drafts. See the
+[channel and season guide](docs/SERIES.md#channel-starters).
+
 **Try a skit without an AI writer.** From **Create**, choose **Stickman skit**,
 give the show a name and select **Save and preview**. Replace the sample with
 your own dialogue, then use **Next episode** to keep the same cast and voices.

@@ -29,6 +29,22 @@ transfer API credits, import subscription credentials or connect web chat apps
 to your computer. An assistant can receive the text, pictures and sound returned
 by its tools. Use a trusted client and inspect the storyboard before saving.
 
+To use a [channel starter](SERIES.md#channel-starters), choose one in Studio
+and click **MCP prompt**, or ask a connected client to follow these steps.
+
+1. Call `list_series_formats` with `{"starter":"all"}` to see category IDs.
+   Send `{"starter":"food"}` to the same tool for one example. Send the
+   starter argument alone. Both stdio and HTTP support this flow.
+2. Adapt `sampleJson` to your own material. Keep the scene keys and update
+   the narration, on-screen words and reveal cues together.
+3. Call `create_series_episode` with the compact `storyboard` and
+   `dryRun: true`. Review the result. After approval, use write access,
+   `dryRun: false` and a fresh `requestKey`. Reuse that key only when retrying
+   the same save. Rendering is separate.
+
+A form or topic request cannot use storyboard-only dry runs or request keys.
+For a read-only check of form rows, use `batch_series_episodes` with `check: true`.
+
 Add the server to your AI tool and ask for a video. Nothing else is needed: the first time
 it runs, `reel-studio mcp` finds a studio engine on this computer or starts one in the
 background, and authenticates with a per-install secret kept in `.data/local-secret`

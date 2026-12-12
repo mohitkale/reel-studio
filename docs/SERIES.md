@@ -20,11 +20,16 @@ The bundled examples are in `examples/series/`:
 
 ## Guided creation
 
-Open **Series**, choose a starting point and edit the example. Select the frame
+Open **Create** or **Series**, choose a starting point and edit the example. Select the frame
 and **Save and preview**. The local compiler checks the storyboard and opens an
 editable episode. These forms need no writing provider. Voice playback still
 needs local speech files. Export is a separate action.
 
+- **Channel starters** offers [14 editable templates](#channel-starters).
+- **Create a season** turns [several scripts into drafts](#create-a-season-from-text).
+- **Quiz, countdown, fact or chat** opens the four short forms. Pick a format
+  and choose **Use sample**, or fill the fields yourself. Switching format
+  keeps each draft in memory on the current page.
 - **Paste my script** takes two or more paragraphs separated by a blank line.
   Put a headline above the narration or use the first words as the headline.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
@@ -46,11 +51,70 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
 [counting lesson](assets/series-guided-lesson.jpg) and
 [measurement comparison](assets/series-guided-evidence.jpg) draft contact sheets.
 
+### Channel starters
+
+1. Search **Channel starters** for a subject like _cooking_, _cricket_ or
+   _coding_. The [sample frames](assets/series-channel-starters.jpg) show
+   the local scene layouts in landscape, portrait and square. A topic entered
+   in **Series** can also suggest a matching form without calling a writer.
+2. Pick a starter. Replace the sample or choose **Start blank**. The title
+   opens the short, two or three points drive the main scene, and a closing
+   line ends it. **Read script** shows the narration and a rough duration.
+   Verify names, dates, figures and other claims before publishing. These
+   templates use supplied words and local graphics. They fetch no news,
+   scores, footage or other source material.
+3. For repeat episodes enter a **Channel name**. Under **Style & voice**
+   choose the look, frame, local voice, speed, music and sound effects.
+   Named channels also have a caption style. **Save and preview** creates
+   a new editable episode. **MCP prompt** copies a starter request without
+   including your draft. See [assistant setup](MCP.md#setup).
+4. Open **Series → Continue a channel**. **Open latest** opens the highest
+   episode number. Ties use the most recently updated episode. **Next episode**
+   gives you empty fields with the saved settings. You can also continue from
+   a specific episode in its editor. Each starter groups shows by channel
+   name, so start a sequel with **Next episode** to advance the number.
+   Named two-person Stickman shows also appear here. Alternate cuts stay out
+   of the channel list.
+
+The categories cover tech and AI, food, travel, product reviews, mystery,
+business and money, science, vocabulary, sports, gaming, entertainment
+(film, music and books), habits and motivation, news and history, and DIY.
+
+### Create a season from text
+
+Enter a season name, choose **Explainers** or **Stickman skits**, and replace
+the sample. A line containing only `---` separates episodes. Each optional
+`# Title` stays out of the narration. For example, paste this into **Explainers**.
+
+```text
+# See the sky
+Find a clear patch of sky.
+
+Look for the first star.
+---
+# Sketch the sky
+Draw three stars you can see.
+
+Join them into your own constellation.
+```
+
+Each explainer needs at least two scenes separated by a blank line. In a
+multiline scene the first line is a headline. For skits, keep the same two
+speakers throughout and write each turn as `Name: dialogue`. The first
+episode sets the cast order and voices. Either speaker can open later episodes.
+
+**Check season** validates up to 50 episodes with a combined estimate of at
+most one hour. Check the titles, timings and row errors. Editing any field
+requires another check. **Save drafts** stores the checked episodes without
+starting speech or rendering. **Retry unfinished drafts** resumes partial
+saves. Repeating an identical batch reuses its saved episodes.
+
 ### Edit and reuse a saved episode
 
 In **Scenes**, use **Move up** or **Move down** on a line. Its numbered visual,
 camera, sound and music cues follow the move. Adjust any cues attached to a
-line before removing it. Check missing cue words beside the caption. You can
+line before removing it. The editor protects question and answer order in
+learning scenes. Check missing cue words beside the caption. You can
 reuse another scene's backdrop or an uploaded image or clip already placed in
 the episode. Check the placement, fit and frame in preview.
 
