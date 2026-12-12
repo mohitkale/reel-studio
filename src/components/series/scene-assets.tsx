@@ -9,6 +9,7 @@ import {
   reviseFile,
 } from "@/series/scene-assets";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
 export function SceneAssets({
   scenes,
   compose,
@@ -26,6 +27,7 @@ export function SceneAssets({
     !Array.isArray(compose.elements)
   )
     return null;
+  const elements: unknown[] = compose.elements;
   return (
     <div className="grid gap-3 rounded-lg border p-3 text-sm">
       <label>
@@ -67,6 +69,14 @@ export function SceneAssets({
       {sceneAssets(compose).map(({ file, index }) => {
         const set = (patch: Record<string, unknown>) =>
           onEdit(reviseFile(compose, index, patch));
+        const fade =
+          file.layer === "world" &&
+          Array.isArray(file.moves) &&
+          file.moves.length === 1 &&
+          file.moves[0]?.at === 0 &&
+          typeof file.moves[0]?.opacity === "number"
+            ? file.moves[0]
+            : undefined;
         return (
           <fieldset key={index} className="grid min-w-0 gap-2 sm:grid-cols-3">
             <legend className="font-medium break-all">{file.src}</legend>
@@ -107,6 +117,38 @@ export function SceneAssets({
                 ))}
               </NativeSelect>
             </label>
+            {fade && (
+              <label>
+                B-roll opacity
+                <input
+                  className="block w-full"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(fade.opacity * 100)}
+                  onChange={(e) =>
+                    set({
+                      moves: [
+                        { ...fade, opacity: Number(e.target.value) / 100 },
+                      ],
+                    })
+                  }
+                />
+              </label>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-end sm:col-span-2"
+              onClick={() =>
+                onEdit({
+                  ...compose,
+                  elements: elements.filter((_, i) => i !== index),
+                })
+              }
+            >
+              Remove from scene
+            </Button>
           </fieldset>
         );
       })}

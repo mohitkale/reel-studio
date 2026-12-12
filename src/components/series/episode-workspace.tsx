@@ -40,6 +40,7 @@ import {
 import { editorRevision } from "@/series/episode-revision";
 import { editLineOrder, missingCueWords } from "@/series/line-edits";
 import { SceneAssets } from "./scene-assets";
+import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
 import { MakeCut, BundleButton } from "./creator-output";
@@ -1015,7 +1016,7 @@ function AddMediaButton({
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+        accept={mediaTypes}
         className="hidden"
         data-testid="add-media-input"
         onChange={(e) => {
@@ -2027,6 +2028,17 @@ export function EpisodeWorkspace({
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
           {!dirty && <NextEpisode saved={draft} defaultOpen={startNext} />}
+          {d && (
+            <AutoBroll
+              draft={d}
+              episodeId={episode.id}
+              onApply={(next) =>
+                setDraftRaw((current: unknown) =>
+                  current === d ? next : current,
+                )
+              }
+            />
+          )}
           {latestVideo?.videoUrl && (
             <Dialog>
               <DialogTrigger asChild>
