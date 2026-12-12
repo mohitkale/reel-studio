@@ -35,9 +35,17 @@ import type { starterContinuation } from "@/series/continue-channels";
 import { KokoroVoiceField } from "./voice-picker";
 import { useSaveStoryboard } from "./guided-start";
 import { formatSeconds } from "./format";
+import { RollPicker } from "./auto-b-roll";
+import { starterDraft } from "@/series/starter-roll";
+import { rollTargets } from "@/series/b-roll";
 
 type Next = NonNullable<ReturnType<typeof starterContinuation>>;
-type Draft = { copy: StarterCopy; name: string; style: StarterStyle };
+type Draft = {
+  copy: StarterCopy;
+  name: string;
+  style: StarterStyle;
+  media?: Map<number, File>;
+};
 function blank(s: Starter, title = ""): StarterCopy {
   return { title, points: s.points.map(() => ""), ending: "" };
 }
@@ -444,7 +452,7 @@ export function ChannelStarters({
       </Dialog>
     );
   const previous = fork ? undefined : next?.previous;
-  const draft = drafts[starter.id] ?? {
+  const draft: Draft = drafts[starter.id] ?? {
     name: next?.previous.profile.name ?? "",
     style: next?.style ?? defaultStyle(starter),
     copy:
@@ -464,9 +472,12 @@ export function ChannelStarters({
   const build = () =>
     starterBoard(starter, copy, style, name, previous, draftId);
   let script: string[] = [];
+  let mediaDraft: ReturnType<typeof starterDraft> | undefined;
   let issue = "";
   try {
-    script = build().scenes.map((scene) => scene.narration);
+    const board = build();
+    script = board.scenes.map((scene) => scene.narration);
+    mediaDraft = starterDraft(board);
   } catch (e) {
     issue = (e as Error).message;
   }
@@ -553,7 +564,9 @@ export function ChannelStarters({
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() => update({ copy: blank(starter) })}
+                  onClick={() =>
+                    update({ copy: blank(starter), media: undefined })
+                  }
                 >
                   Start blank
                 </Button>
@@ -563,7 +576,7 @@ export function ChannelStarters({
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => update({ copy: example })}
+                    onClick={() => update({ copy: example, media: undefined })}
                   >
                     Use sample
                   </Button>
@@ -682,6 +695,68 @@ export function ChannelStarters({
               ))}
             </div>
           </details>
+          <details className="rounded-lg border p-3">
+            <summary className="cursor-pointer">
+              Photos and clips{" "}
+              {draft.media
+                ? "· " + draft.media.size + " matched"
+                : "(optional)"}
+            </summary>
+            <div className="mt-3 grid gap-2">
+              {(starter.recipe === "steps" ||
+                starter.recipe === "how-it-works") && (
+                <label>
+                  Step layout
+                  <NativeSelect
+                    value={copy.separateSteps ? "steps" : "compact"}
+                    onChange={(e) =>
+                      update({
+                        copy: {
+                          ...copy,
+                          separateSteps: e.target.value === "steps",
+                        },
+                        media: undefined,
+                      })
+                    }
+                  >
+                    <option value="compact">All steps in one scene</option>
+                    <option value="steps">One scene per step</option>
+                  </NativeSelect>
+                </label>
+              )}
+              {mediaDraft ? (
+                <RollPicker
+                  draft={mediaDraft}
+                  onQueue={(media) => update({ media })}
+                />
+              ) : (
+                <p>Complete your script to match local media.</p>
+              )}
+              {draft.media && mediaDraft && (
+                <>
+                  <ol className="grid gap-1 text-xs break-words">
+                    {rollTargets(mediaDraft).map((target) => (
+                      <li key={target.id}>
+                        {target.label} ·{" "}
+                        {draft.media!.get(target.index)?.name ??
+                          "Local graphics"}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="text-muted-foreground text-xs">
+                    Save and preview copies matched files locally. Changing the
+                    layout clears matches.
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => update({ media: undefined })}
+                  >
+                    Undo matches
+                  </Button>
+                </>
+              )}
+            </div>
+          </details>
           {issue ? (
             <p className="text-muted-foreground text-xs">{issue}</p>
           ) : (
@@ -732,6 +807,7 @@ export function ChannelStarters({
                 priorStyle && !updateDefaults
                   ? { starterDefaults: priorStyle }
                   : undefined,
+                draft.media,
               )
             }
           >

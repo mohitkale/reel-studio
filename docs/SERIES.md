@@ -70,7 +70,13 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    too long, **Move to spoken line** keeps the text while you shorten its
    label. **Read script** shows the narration and a rough duration.
    Verify names, dates, figures and other claims before publishing. These
-   templates use supplied words and local graphics. They fetch no news,
+   templates use supplied words and local graphics. On step-based starters,
+   choose **One scene per step** for separate visuals. In **Auto B-roll**,
+   pick local files or a folder. Review, replace or skip each match and
+   choose **Confirm matches**. Missing clips keep their local graphics.
+   Files stay in place until **Save and preview** copies the chosen media.
+   Use **Undo starter B-roll** to remove the choices from the draft.
+   These templates do not need online data. They fetch no news,
    scores, footage or other source material.
 3. For repeat episodes enter a **Channel name**. Under **Style & voice**
    choose the look, frame, local voice, speed, music and sound effects.

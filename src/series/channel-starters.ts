@@ -314,6 +314,7 @@ export type StarterCopy = {
   points: string[];
   /** Blank entries use the on-screen point. Only the compiled narration is saved. */
   spoken?: string[];
+  separateSteps?: boolean;
   ending: string;
 };
 export function exampleCopy(s: Starter): StarterCopy {
@@ -535,7 +536,16 @@ export function starterBoard(
               },
             }),
       }),
-      scene("body", "statement", body, middle(s, points, title, spoken)),
+      ...(copy.separateSteps &&
+      (s.recipe === "steps" || s.recipe === "how-it-works")
+        ? points.map((point, i) =>
+            scene("step-" + (i + 1), "statement", sentence(spoken[i]), {
+              recipe: "title-card",
+              kicker: s.points[i][0],
+              title: point,
+            }),
+          )
+        : [scene("body", "statement", body, middle(s, points, title, spoken))]),
       scene("close", "statement", ending, {
         recipe: "quote",
         text: ending,

@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { NativeSelect } from "@/components/ui/native-select";
+import { hasStarterRoll, undoStarterRoll } from "@/series/starter-roll";
 import {
   applyRoll,
   matchRoll,
@@ -62,6 +63,22 @@ export function AutoBroll<T extends RollDraft>({
   onApply: (next: T) => void;
 }) {
   const upload = useAddSeriesMedia(episodeId);
+  return (
+    <RollPicker draft={draft} onApply={onApply} upload={upload.mutateAsync} />
+  );
+}
+
+export function RollPicker<T extends RollDraft>(
+  props:
+    | {
+        draft: T;
+        onApply: (next: T) => void;
+        upload: (file: File) => Promise<{ src: string }>;
+      }
+    | { draft: T; onQueue: (files: Map<number, File>) => void },
+) {
+  const { draft } = props;
+  const pending = "onQueue" in props;
   const [open, setOpen] = React.useState(false);
   const [progress, setProgress] = React.useState("");
   const [error, setError] = React.useState("");
@@ -77,6 +94,7 @@ export function AutoBroll<T extends RollDraft>({
     [open, draft],
   );
   const picker = React.useRef<HTMLInputElement>(null);
+  const folder = React.useRef<HTMLInputElement>(null);
   // On retry, reuse files that were copied before an upload failed.
   const copies = React.useRef(new WeakMap<File, string>());
   const active = React.useRef<T | null>(draft);
@@ -104,6 +122,16 @@ export function AutoBroll<T extends RollDraft>({
   async function apply() {
     if (!selection || !selected || progress || changed) return;
     setError("");
+    if (pending) {
+      const files = new Map<number, File>();
+      selection.rows.forEach((row, i) => {
+        if (row.scene !== null) files.set(row.scene, selection.files[i]);
+      });
+      props.onQueue(files);
+      setSelection(undefined);
+      setOpen(false);
+      return;
+    }
     const placed = new Map<number, string>();
     let name = "";
     try {
@@ -112,15 +140,14 @@ export function AutoBroll<T extends RollDraft>({
         const file = selection.files[i];
         name = file.name;
         setProgress("Copying " + (placed.size + 1) + " of " + selected + "…");
-        const src =
-          copies.current.get(file) ?? (await upload.mutateAsync(file)).src;
+        const src = copies.current.get(file) ?? (await props.upload(file)).src;
         copies.current.set(file, src);
         if (active.current !== draft)
           throw Error("The draft changed. Review matches again.");
         placed.set(row.scene, src);
       }
       const after = applyRoll(draft, placed);
-      onApply(after);
+      props.onApply(after);
       setUndo({ before: draft, after });
       setSelection(undefined);
       setOpen(false);
@@ -137,6 +164,24 @@ export function AutoBroll<T extends RollDraft>({
     } finally {
       setProgress("");
     }
+  }
+  function choose(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!files.length) return;
+    const valid = files.filter(
+      (f) =>
+        /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(f.name) &&
+        f.size &&
+        f.size <= 200 * 1024 * 1024,
+    );
+    propose(valid, true);
+    if (valid.length !== files.length)
+      setError(
+        "Skipped " +
+          (files.length - valid.length) +
+          " empty, unsupported or oversized files. Use JPG, PNG, WebP, GIF, MP4 or WebM up to 200 MB each.",
+      );
   }
   return (
     <>
@@ -165,8 +210,10 @@ export function AutoBroll<T extends RollDraft>({
             order.
           </DialogDescription>
           <p className="text-sm">
-            {targets.length} of {draft.scenes.length} scenes available. Lessons,
-            locked scenes and scenes with media stay untouched.
+            {targets.length} of {draft.scenes.length} scenes available.{" "}
+            {pending
+              ? "Unmatched scenes use local graphics. Nothing is copied until Save and preview."
+              : "Lessons, locked scenes and scenes with media stay untouched."}
           </p>
           <fieldset
             disabled={!!progress || !targets.length}
@@ -183,24 +230,21 @@ export function AutoBroll<T extends RollDraft>({
                 accept={mediaTypes}
                 className="hidden"
                 aria-label="B-roll files"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  e.target.value = "";
-                  if (!files.length) return;
-                  const valid = files.filter(
-                    (f) =>
-                      /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(f.name) &&
-                      f.size &&
-                      f.size <= 200 * 1024 * 1024,
-                  );
-                  propose(valid, true);
-                  if (valid.length !== files.length)
-                    setError(
-                      "Skipped " +
-                        (files.length - valid.length) +
-                        " empty, unsupported or oversized files. Use JPG, PNG, WebP, GIF, MP4 or WebM up to 200 MB each.",
-                    );
+                onChange={choose}
+              />
+              <Button variant="outline" onClick={() => folder.current?.click()}>
+                Choose folder
+              </Button>
+              <input
+                type="file"
+                multiple
+                className="hidden"
+                aria-label="B-roll folder"
+                ref={(el) => {
+                  folder.current = el;
+                  if (el) el.webkitdirectory = true;
                 }}
+                onChange={choose}
               />
               {selection && selection.files.length > 0 && (
                 <NativeSelect
@@ -283,21 +327,30 @@ export function AutoBroll<T extends RollDraft>({
               disabled={!selected || changed || !!progress}
               onClick={apply}
             >
-              {progress || "Apply to draft"}
+              {progress || (pending ? "Confirm matches" : "Apply to draft")}
             </Button>
           </fieldset>
         </DialogContent>
       </Dialog>
-      {undo?.after === draft && (
+      {!pending && undo?.after === draft && (
         <Button
           variant="outline"
           onClick={() => {
-            onApply(undo.before);
+            props.onApply(undo.before);
             setUndo(undefined);
           }}
         >
           <Undo2 />
           Undo B-roll
+        </Button>
+      )}
+      {!pending && hasStarterRoll(draft) && (
+        <Button
+          variant="outline"
+          onClick={() => props.onApply(undoStarterRoll(draft))}
+        >
+          <Undo2 />
+          Undo starter B-roll
         </Button>
       )}
     </>

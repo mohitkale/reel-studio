@@ -2,7 +2,7 @@
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { AutoBroll } from "./auto-b-roll";
+import { AutoBroll, RollPicker } from "./auto-b-roll";
 import type { RollDraft } from "@/series/b-roll";
 
 const upload = vi.hoisted(() => vi.fn());
@@ -55,6 +55,32 @@ const choose = () => {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
 };
+it("previews, reassigns and skips selected starter files without copying before save", () => {
+  const queue = vi.fn();
+  act(() => root.render(<RollPicker draft={draft} onQueue={queue} />));
+  choose();
+  expect(
+    document.querySelector<HTMLInputElement>('[aria-label="B-roll folder"]')!
+      .webkitdirectory,
+  ).toBe(true);
+  expect(queue).not.toHaveBeenCalled();
+  const pick = (file: string, value: string) => {
+    const el = document.querySelector<HTMLSelectElement>(
+      '[aria-label="Scene for ' + file + '"]',
+    )!;
+    act(() => {
+      el.value = value;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  };
+  pick("sky.png", "");
+  pick("extra.webp", "1");
+  act(() => button("Confirm matches").click());
+  expect(queue).toHaveBeenCalledOnce();
+  expect(queue.mock.calls[0][0].get(0).name).toBe("sea.mp4");
+  expect(queue.mock.calls[0][0].get(1).name).toBe("extra.webp");
+  expect(upload).not.toHaveBeenCalled();
+});
 it("previews without copying, retries only the failed copy, and undoes all placements together", async () => {
   const applied = vi.fn();
   function Editor() {
