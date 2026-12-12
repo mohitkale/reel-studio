@@ -20,9 +20,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { matchesJob, QueueIdentity, useQueue } from "./queue-context";
 
 export function ProductionJobList() {
   const query = useProductionJobs();
+  const queue = useQueue();
   const approve = useApproveProductionJob();
   const cancel = useCancelProductionJob();
   const retry = useRetryProductionJob();
@@ -37,6 +39,7 @@ export function ProductionJobList() {
       />
     );
   if (!query.data?.jobs.length) return null;
+  const jobs = query.data.jobs.filter((job) => matchesJob(queue, job));
 
   return (
     <section className="space-y-3">
@@ -54,19 +57,15 @@ export function ProductionJobList() {
           studio or MCP.
         </p>
       </div>
+      {!jobs.length && (
+        <p className="text-sm">No recent jobs match these filters.</p>
+      )}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {query.data.jobs.map((job) => (
+        {jobs.map((job) => (
           <Card key={job.id}>
             <CardContent className="space-y-3 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium capitalize">
-                    {job.kind} production
-                  </p>
-                  <p className="text-muted-foreground font-mono text-[11px]">
-                    {job.id.slice(-10)}
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <QueueIdentity job={job} />
                 <Badge
                   variant={job.state === "failed" ? "destructive" : "outline"}
                 >

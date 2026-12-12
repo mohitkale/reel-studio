@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost, apiDelete } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { matchesBatch, QueueIdentity, useQueue } from "./queue-context";
+import { campaignLabel } from "@/lib/client-work";
 import {
   factoryProfileDocumentSchema,
   type FactoryVariant,
@@ -26,6 +28,7 @@ type Data = {
   packs: Array<{ digest: string; key: string; version: string }>;
   revisions: Array<{
     id: string;
+    projectId: string;
     scriptId: string;
     source: string;
     script: { name: string };
@@ -40,6 +43,7 @@ export function FactoryPanel({
   voiceTakeId?: string;
 }) {
   const router = useRouter();
+  const queue = useQueue();
   const qc = useQueryClient(),
     query = useQuery({
       queryKey: ["factory"],
@@ -137,6 +141,7 @@ export function FactoryPanel({
     });
   }
   const busy = action.isPending;
+  const runs = query.data?.runs.filter((run) => matchesBatch(queue, run.batch));
   return (
     <section
       aria-label="Content factory"
@@ -170,6 +175,11 @@ export function FactoryPanel({
           <option value="">Choose a frozen revision</option>
           {query.data?.revisions.map((revision) => (
             <option key={revision.id} value={revision.id}>
+              {queue.work.campaigns.length > 0 &&
+                campaignLabel(
+                  queue.work,
+                  queue.work.links["video:" + revision.projectId],
+                ) + " · "}
               {revision.script.name} · {revision.source} ·{" "}
               {revision.id.slice(-6)}
             </option>
@@ -466,8 +476,17 @@ export function FactoryPanel({
         ))}
       </details>
       <div className="space-y-3">
-        {query.data?.runs.map((run) => (
+        {runs?.map((run) => (
           <article key={run.id} className="space-y-2 rounded border p-3">
+            {run.batch?.items[0]?.job && (
+              <QueueIdentity
+                job={run.batch.items[0].job}
+                format={run.batch.items
+                  .map((i) => i.orientation)
+                  .filter(Boolean)
+                  .join(", ")}
+              />
+            )}
             <p className="text-sm font-medium">
               Factory run ·{" "}
               {run.batch?.state.replaceAll("_", " ") ?? "submission incomplete"}{" "}
@@ -532,7 +551,9 @@ export function FactoryPanel({
                   }
                   onClick={() =>
                     action.mutate(() =>
-                      apiPost(`/api/factory/runs/${run.id}`, { action: value }),
+                      apiPost(`/api/factory/runs/${run.id}`, {
+                        action: value,
+                      }),
                     )
                   }
                 >

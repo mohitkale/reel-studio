@@ -20,9 +20,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { matchesBatch, QueueIdentity, useQueue } from "./queue-context";
 
 export function ProductionBatchList() {
   const query = useProductionBatches();
+  const queue = useQueue();
   const approve = useApproveProductionBatch();
   const cancel = useCancelProductionBatch();
   const retry = useRetryProductionBatch();
@@ -37,6 +39,9 @@ export function ProductionBatchList() {
       />
     );
   if (!query.data?.batches.length) return null;
+  const batches = query.data.batches.filter((batch) =>
+    matchesBatch(queue, batch),
+  );
 
   return (
     <section className="space-y-3">
@@ -56,7 +61,7 @@ export function ProductionBatchList() {
         </p>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        {query.data.batches.map((batch) => (
+        {batches.map((batch) => (
           <Card key={batch.id}>
             <CardContent className="space-y-3 p-4">
               <div className="flex items-start justify-between gap-3">
@@ -92,13 +97,25 @@ export function ProductionBatchList() {
                 />
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <details className="text-muted-foreground text-xs break-all">
+                <summary className="cursor-pointer">Batch details</summary>
+                {batch.id}
+              </details>
+              <div className="space-y-2">
                 {batch.items.map((item) => (
-                  <Badge key={item.id} variant="secondary">
-                    {item.label ?? `Row ${item.rowIndex + 1}`}
-                    {item.orientation ? ` · ${item.orientation}` : ""}
-                    {` · ${item.state.replaceAll("_", " ")}`}
-                  </Badge>
+                  <div key={item.id} className="space-y-1 border-t pt-2">
+                    <Badge variant="secondary">
+                      {item.label ?? `Row ${item.rowIndex + 1}`}
+                      {item.orientation ? ` · ${item.orientation}` : ""}
+                      {` · ${item.state.replaceAll("_", " ")}`}
+                    </Badge>
+                    {item.job && (
+                      <QueueIdentity job={item.job} format={item.orientation} />
+                    )}
+                    {item.error && (
+                      <p className="text-destructive text-xs">{item.error}</p>
+                    )}
+                  </div>
                 ))}
               </div>
 

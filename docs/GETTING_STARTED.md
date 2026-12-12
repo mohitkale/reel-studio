@@ -324,3 +324,8 @@ counts before replacing the index. Back up the full Studio data directory,
 database and media separately. Assignment backups contain links only.
 The optional index is created on first use in `client-work.sqlite` under
 `REEL_STUDIO_HOME` (default `.data`). Older libraries need no conversion.
+
+In **Factory**, filter by client, campaign and status to find pending render
+decisions, failed jobs and finished exports. Check the title, revision,
+destination and due date before retrying a failed item. Use the job ID
+when two exports look alike. Successful files remain available.

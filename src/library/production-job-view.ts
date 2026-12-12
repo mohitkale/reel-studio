@@ -1,4 +1,5 @@
 import path from "node:path";
+import { z } from "zod";
 
 import { getAssetStore } from "@/library/storage";
 import {
@@ -22,6 +23,94 @@ function assetKey(value: string): string {
   const relative = path.relative(mediaRoot, value);
   if (relative.startsWith("..") || path.isAbsolute(relative)) return value;
   return relative;
+}
+
+// Select only short labels from the submitted cut. Legacy jobs and lightweight
+// factory queries may have only a revision reference, or no snapshot at all.
+const queueFields = z.object({
+  label: z.string().optional(),
+  storyboard: z.object({ title: z.string().optional() }).optional(),
+  snapshot: z
+    .object({
+      script: z.object({
+        name: z.string(),
+        projectId: z.string(),
+        width: z.number(),
+        height: z.number(),
+      }),
+    })
+    .optional(),
+  orientation: z.string().optional(),
+  episodeId: z
+    .string()
+    .regex(/^ep_[a-z0-9]{10}$/)
+    .optional(),
+  episode: z
+    .object({
+      episode: z
+        .object({ mark: z.string().optional(), aspect: z.string().optional() })
+        .optional(),
+    })
+    .optional(),
+  platform: z.string().optional(),
+  aspect: z.string().optional(),
+  renderId: z
+    .string()
+    .regex(/^[\w-]+$/)
+    .optional(),
+});
+
+function queueSummary(
+  snapshot: unknown,
+  finished: boolean,
+  exportStep?: string | null,
+) {
+  const data = queueFields.safeParse(snapshot).data;
+  if (!data) return;
+  const script = data.snapshot?.script;
+  const episode = data.episode?.episode;
+  const dimensions =
+    script &&
+    (script.width === script.height
+      ? "square"
+      : script.width > script.height
+        ? "landscape"
+        : "portrait");
+  const still =
+    exportStep &&
+    z
+      .object({ thumbnail: z.string() })
+      .safeParse(parse(exportStep))
+      .data?.thumbnail.replaceAll("\\", "/");
+  const thumbnail = data.renderId
+    ? "/api/renders/" + data.renderId + "/poster"
+    : data.episodeId &&
+        still &&
+        /^renders\/[\w.-]+\.(?:jpg|png|webp)$/i.test(still)
+      ? "/media/series/" + data.episodeId + "/" + still
+      : undefined;
+  return {
+    title: (
+      data.storyboard?.title ||
+      episode?.mark ||
+      script?.name ||
+      data.label
+    )
+      ?.trim()
+      .slice(0, 200),
+    key: data.episodeId
+      ? "episode:" + data.episodeId
+      : script && "video:" + script.projectId,
+    format: [
+      data.platform,
+      data.orientation ||
+        data.aspect ||
+        (episode ? (episode.aspect ?? "16:9") : dimensions),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    thumbnail: finished ? thumbnail : undefined,
+  };
 }
 
 export function productionJobView(
@@ -109,6 +198,11 @@ export function productionJobView(
   });
   return {
     id: job.id,
+    queue: queueSummary(
+      snapshot,
+      job.state === "succeeded",
+      job.steps.find((step) => step.key === "render_export")?.detailJson,
+    ),
     kind: job.kind,
     quality,
     ...(storyboardWarnings
@@ -159,7 +253,7 @@ export function productionJobView(
         downloadUrl: getAssetStore().url(assetKey(output.path)),
         createdAt: output.createdAt.toISOString(),
       })),
-  };
+  } as const;
 }
 
 export async function productionJobViewWithRevision(

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FactoryPanel } from "@/components/production/factory-panel";
 import { ProductionBatchList } from "@/components/production/production-batch-list";
 import { ProductionJobList } from "@/components/production/production-job-list";
+import { ProductionQueue } from "@/components/production/queue-context";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 export default function FactoryPage() {
@@ -31,12 +32,14 @@ export default function FactoryPage() {
           </li>
         ))}
       </ol>
-      <FactoryPanel />
-      <section className="space-y-4" aria-label="Production queue">
-        <h2 className="text-lg font-semibold">Queue and review</h2>
-        <ProductionBatchList />
-        <ProductionJobList />
-      </section>
+      <ProductionQueue>
+        <FactoryPanel />
+        <section className="space-y-4" aria-label="Production queue">
+          <h2 className="text-lg font-semibold">Queue and review</h2>
+          <ProductionBatchList />
+          <ProductionJobList />
+        </section>
+      </ProductionQueue>
     </div>
   );
 }
