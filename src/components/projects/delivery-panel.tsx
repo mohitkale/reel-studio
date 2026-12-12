@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -101,6 +102,24 @@ export function DeliveryPanel({ post }: { post: PlannedPost }) {
             ))}
           </ul>
           <p className="text-xs">{checked.files.join(" · ")}</p>
+          <details>
+            <summary className="cursor-pointer">Posting copy</summary>
+            <p className="whitespace-pre-wrap">{checked.copy}</p>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(checked.copy);
+                  toast.success("Posting copy copied");
+                } catch {
+                  toast.error("Select the text above and copy it manually.");
+                }
+              }}
+            >
+              Copy text
+            </Button>
+          </details>
           {!checked.notices.some((n) => n.blocking) && (
             <>
               <label className="block">
@@ -118,9 +137,37 @@ export function DeliveryPanel({ post }: { post: PlannedPost }) {
               >
                 Save local package
               </Button>
+              {!post.posted && destination === post.platform && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || !rights}
+                  onClick={() => request.mutate("handoff")}
+                >
+                  Save scheduler copy
+                </Button>
+              )}
+              <p className="text-xs">
+                Includes a CSV schedule and a versioned JSON file. The scheduler
+                copy stays in the local outbox. No service is contacted.
+              </p>
               {checked.folder && (
                 <p role="status">
                   Saved to <code className="break-all">{checked.folder}</code>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(checked.folder!);
+                        toast.success("Folder path copied");
+                      } catch {
+                        toast.error("Select the path and copy it manually.");
+                      }
+                    }}
+                  >
+                    Copy folder path
+                  </Button>
                 </p>
               )}
             </>

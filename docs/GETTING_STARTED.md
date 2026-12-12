@@ -360,3 +360,18 @@ matching video, thumbnails, posting text, available captions and a checksum
 manifest under `media/deliveries`. A draft has no delivery files. Choose
 the finished version when planning delivery. Older renders without a
 saved revision or timing data may need a new export.
+
+**Save scheduler copy** writes the selected assets, `schedule.csv`,
+`post.v1.json` and `manifest.json` to a versioned folder under
+`media/scheduler-outbox`. Match the scheduled platform first. Use
+**Copy text** or **Copy folder path** for a manual handoff. Retrying
+the same handoff verifies and reuses the same folder. A failed handoff
+leaves the post unposted. A new schedule produces a different folder.
+Discard obsolete schedules in your downstream tool before using a new one.
+
+The adapter receives a stable key and returns a receipt after a local
+write. The JSON records the cut, UTC instant, original timezone and a
+manual action. No service reads this folder automatically. A future live
+integration would need a separate choice of provider, account and access
+scope, explicit approval of the destination, cut, copy and time, and a
+verified publishing receipt. This version makes no such requests.

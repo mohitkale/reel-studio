@@ -1,3 +1,4 @@
+import { handoff, schedulerFiles } from "./scheduler";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -285,6 +286,8 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
     .map((n) => files.get(n)?.toString().trim())
     .filter(Boolean)
     .join("\n\n");
+  for (const [key, value] of schedulerFiles(post, action.destination, copy))
+    files.set(key, value);
   const hashes: Record<string, string> = { "video.mp4": cut.fingerprint };
   for (const [name, data] of files) hashes[name] = sha(data);
   const manifest = {
@@ -312,14 +315,25 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
       "Check the cut again, resolve blockers and confirm media rights.",
     );
   files.set("manifest.json", Buffer.from(contents));
-  const relative = "media/deliveries";
-  await saveDelivery(path.resolve(relative), evidence, cut.video, files, {
-    ...hashes,
-    "manifest.json": sha(contents),
-  });
-  return {
-    ...result,
-    folder: relative + "/" + evidence,
-    files: [...names, "manifest.json"],
+  const outbox = action.action === "handoff";
+  if (outbox && post.posted)
+    return fail("Already marked as posted. No scheduler copy was created.");
+  if (outbox && post.platform !== action.destination)
+    return fail(
+      "Reschedule for this destination before preparing a scheduler copy.",
+    );
+  const relative = outbox ? "media/scheduler-outbox" : "media/deliveries";
+  const adapter = {
+    save: async (key: string) => {
+      await saveDelivery(path.resolve(relative), key, cut.video, files, {
+        ...hashes,
+        "manifest.json": sha(contents),
+      });
+      return relative + "/" + key;
+    },
   };
+  const saved = outbox
+    ? await handoff(adapter, evidence)
+    : { folder: await adapter.save(evidence) };
+  return { ...result, ...saved, files: ["video.mp4", ...files.keys()] };
 }

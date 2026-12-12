@@ -109,6 +109,13 @@ it("checks rights, client and render bytes, preserves the solo export, and rejec
     await expect(deliver(save)).rejects.toThrow(/rights/);
     const a = await deliver({ ...save, rights: true });
     expect(a.folder).toBe((await deliver({ ...save, rights: true })).folder);
+    const handoff = { ...save, rights: true, action: "handoff" as const };
+    const receipt = await deliver(handoff);
+    expect(receipt.receipt).toBe(solo.evidence);
+    expect((await deliver(handoff)).folder).toBe(receipt.folder);
+    expect(
+      await readFile(path.join(root, receipt.folder!, "post.v1.json"), "utf8"),
+    ).toContain("video:job");
     fixture.campaign = "client";
     expect((await deliver(check)).notices.some((n) => n.blocking)).toBe(true);
     fixture.approved = true;

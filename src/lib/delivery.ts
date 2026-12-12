@@ -4,7 +4,7 @@ import {
   SERIES_PLATFORMS,
 } from "@/series/platforms";
 export const deliveryAction = z.strictObject({
-  action: z.enum(["check", "package"]),
+  action: z.enum(["check", "package", "handoff"]),
   id: z.uuid(),
   revision: z.number().int().positive(),
   destination: z.enum(SERIES_PLATFORMS),
@@ -22,6 +22,7 @@ export type DeliveryReport = {
   files: string[];
   copy: string;
   folder?: string;
+  receipt?: string;
   approved: boolean;
 };
 export type DeliverySource = {
