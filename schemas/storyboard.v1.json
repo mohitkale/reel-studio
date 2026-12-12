@@ -1647,6 +1647,15 @@
                         ],
                         "description": "Flat map projection."
                       },
+                      "fit": {
+                        "description": "Frame stops and highlights automatically, just the route, or keep the saved center and zoom.",
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "auto",
+                          "route"
+                        ]
+                      },
                       "center": {
                         "type": "array",
                         "items": [
@@ -1972,6 +1981,11 @@
                                   "minLength": 1,
                                   "maxLength": 45,
                                   "description": "Bundled place name or unique numeric ID as text."
+                                },
+                                "region": {
+                                  "description": "Three-letter region to distinguish names, such as CAN.",
+                                  "type": "string",
+                                  "pattern": "^[a-zA-Z]{3}$"
                                 },
                                 "label": {
                                   "description": "Override the place name.",

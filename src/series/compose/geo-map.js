@@ -8,6 +8,55 @@
     const rad = (Math.max(-85.05113, Math.min(85.05113, lat)) * Math.PI) / 180;
     return (Math.log(Math.tan(Math.PI / 4 + rad / 2)) * 180) / Math.PI;
   };
+  function mapFrame(map, w, h, regions) {
+    if (map.fit !== "route" && map.fit !== "auto") return map;
+    const xs = [];
+    let south = Infinity,
+      north = -Infinity;
+    function include(lon, lat) {
+      xs.push(lon);
+      const y = ordinate(lat, map.projection);
+      south = Math.min(south, y);
+      north = Math.max(north, y);
+    }
+    for (const { point } of map.stops) include(...point);
+    if (map.fit === "auto")
+      for (const id of new Set(map.regions))
+        for (const ring of regions[id][1])
+          for (let i = 0; i < ring.length; i += 2)
+            include(ring[i] / 1000, ring[i + 1] / 1000);
+    if (!xs.length) return map;
+
+    // Cutting at the largest empty arc keeps Pacific islands together.
+    xs.sort((a, b) => a - b);
+    let west = xs[0],
+      gap = 360 - (xs[xs.length - 1] - west);
+    for (let i = 1; i < xs.length; i++) {
+      const distance = xs[i] - xs[i - 1];
+      if (distance > gap) {
+        gap = distance;
+        west = xs[i];
+      }
+    }
+    const span = 360 - gap,
+      mid = (south + north) / 2;
+    const lat =
+      map.projection === "equirectangular"
+        ? mid
+        : (Math.atan(Math.sinh((mid * Math.PI) / 180)) * 180) / Math.PI;
+    // Reserve 10% on each edge. Only this computed view may fit below
+    // world width, e.g. to show both Mercator limits on a wide screen.
+    const zoom = Math.min(
+      48,
+      span ? (360 * 0.8) / span : Infinity,
+      north > south ? (360 * 0.8 * h) / (w * (north - south)) : Infinity,
+    );
+    return {
+      center: [near(west + span / 2, 0), lat],
+      zoom,
+      projection: map.projection,
+    };
+  }
   function canvas(map, w, h) {
     const [lon, lat] = map.center,
       scale = (w * map.zoom) / 360,
@@ -105,8 +154,9 @@
           180,
           e.h - size * (3.1 + Math.ceil(m.stops.length / 4) * 0.8),
         ),
-        v = canvas(m, w, ht);
-      const land = landPaths(v, m.zoom, (id) =>
+        frame = mapFrame(m, w, ht, window.ATLAS_REGIONS),
+        v = canvas(frame, w, ht);
+      const land = landPaths(v, frame.zoom, (id) =>
         m.regions.includes(id) ? "#dbab60" : "#f2edd4",
       );
       const boxes = [],

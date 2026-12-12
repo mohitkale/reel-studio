@@ -2216,6 +2216,10 @@ use the bundled three-character Natural Earth codes. Every stop appears in the
 key even when labels crowd together. Reduced motion shows the complete route.
 Existing `atlas` elements retain their original appearance.
 
+Search runs locally. Select a unique ID or pair a name with a region, for example `{"place":"Vancouver","region":"CAN"}`. If two places share a region, such as Suzhou in China, select the ID. For an unlisted place use `{"point":[180,-16],"label":"Crossing"}`. The atlas covers selected settlements and simplified regional outlines, with no street detail or address lookup. Mercator stops at ±85.05113°.
+
+Set `fit` to `auto` to include highlighted regions and stops or `route` for stops alone. The map fits the shortest longitude span, including across the date line. Switch to `manual` or omit `fit` to restore the saved center and zoom.
+
 The pinned dataset contains 242 regions and 1,251 places. Atlas scenes load
 362,242 bytes of geometry. On a local x64 macOS run with Node 24.18.1, the median
 of 25 warm VM evaluations was 0.45 ms for the geometry and 13.60 ms to construct

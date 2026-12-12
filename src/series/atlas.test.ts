@@ -1,8 +1,13 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
-import { atlasMapSchema, resolveStop } from "./atlas";
+import { describe, expect, it, vi } from "vitest";
+import pacific from "../../examples/series/storyboards/vector-atlas.json";
+import { SERIES_ASPECTS } from "./aspect";
+import { atlasMapSchema, resolveStop, searchPlaces } from "./atlas";
+import { compileSeries } from "./compile";
+import { frameBox } from "./compose/recipes-packs";
+import { formatComposition } from "./formats";
 
 const seed = {
   dataset: "natural-earth-5.1.2",
@@ -13,7 +18,7 @@ const seed = {
   regions: ["MLT"],
   stops: [],
 };
-function draw(input: object) {
+function draw(input: object, { w, h } = { w: 1006, h: 600 }) {
   const map = atlasMapSchema.parse({ ...seed, ...input });
   const ctx = { window: {} } as {
     window: {
@@ -29,12 +34,129 @@ function draw(input: object) {
       ctx,
     );
   return ctx.window.COMPOSE_ELEMENTS!["geo-map"]!.markup(
-    { map: { ...map, stops: map.stops.map(resolveStop) }, w: 1006, h: 600 },
+    { map: { ...map, stops: map.stops.map(resolveStop) }, w, h },
     "a",
     { esc: (s: string) => s },
   );
 }
+function visiblePins(frame: string, count: number) {
+  const [, w, h] = frame.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)!;
+  const pins = [
+    ...frame.matchAll(/data-stop="\d+" cx="([^"]+)" cy="([^"]+)"/g),
+  ];
+  expect(pins).toHaveLength(count);
+  return pins.map(([, x, y]) => {
+    expect(Number(x)).toBeGreaterThan(9);
+    expect(Number(x)).toBeLessThan(Number(w) - 9);
+    expect(Number(y)).toBeGreaterThan(9);
+    expect(Number(y)).toBeLessThan(Number(h) - 9);
+    return Number(x) / Number(w);
+  });
+}
 describe("Natural Earth local atlas", () => {
+  it("narrows city names by region and still requires an ID within the same region", () => {
+    expect(searchPlaces("vancouver", "CAN").map((p) => p.id)).toEqual([
+      "1159151555",
+    ]);
+    const hit = searchPlaces("vancou", "CAN")[0]!;
+    hit.point[0] = 0;
+    expect(() => resolveStop({ place: "vancou", region: "CAN" })).toThrow();
+    expect(resolveStop({ place: "Vancouver", region: "CAN" }).point).toEqual([
+      -123.12359, 49.275362,
+    ]);
+    expect(
+      searchPlaces("Suzhou", "CHN")
+        .map((p) => p.id)
+        .sort(),
+    ).toEqual(["1159149145", "1159149795"]);
+    expect(() => resolveStop({ place: "Suzhou", region: "CHN" })).toThrow(
+      /Ambiguous/,
+    );
+    expect(() => resolveStop({ place: "1159151555", region: "USA" })).toThrow();
+    expect(searchPlaces("Made up city")).toEqual([]);
+  });
+
+  it("reopens the Pacific example offline with two disambiguated cities and a named coordinate", () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+      throw new Error("Offline");
+    });
+    try {
+      const board = structuredClone(pacific);
+      const maps = board.scenes.map((s) => s.staging.compose.elements[0]!.map);
+      const stops = [
+        { place: "Suva" },
+        { point: [180, -16], label: "Notebook" },
+        { place: "Apia" },
+      ];
+      const cities = [
+        { place: "Vancouver", region: "CAN" },
+        { place: "1159149795" },
+      ];
+      Object.assign(maps[0]!, { fit: "auto", stops });
+      Object.assign(maps[2]!, { fit: "route", stops: cities });
+      const { episode } = compileSeries(board);
+      const reopened = compileSeries(
+        JSON.parse(JSON.stringify(episode)),
+      ).episode;
+      expect(reopened).toEqual(episode);
+      const plans = reopened.scenes.map((s) =>
+        formatComposition(s, reopened.episode.aspect),
+      );
+      expect(plans[0]).toContain('"point":[180,-16]');
+      expect(plans[2]).toContain('"point":[-123.12359,49.275362]');
+      expect(plans[2]).toContain('"point":[116.976943,33.638057]');
+      for (const plan of plans)
+        expect(plan).toContain('"dataset":"natural-earth-5.1.2"');
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it.each(SERIES_ASPECTS)(
+    "fits the short Pacific span and keeps eight crowded stops in the key at %s",
+    (aspect) => {
+      const box = frameBox(aspect);
+      const stops = [{ place: "Suva" }, { place: "Apia" }];
+      const [a, b] = visiblePins(draw({ fit: "route", stops }, box), 2);
+      expect(a).toBeLessThan(0.5);
+      expect(b).toBeGreaterThan(0.5);
+      const crowded = Array.from({ length: 8 }, (_, i) => ({
+        place: "Valletta",
+        label: "Visit " + (i + 1),
+      }));
+      const frame = draw({ fit: "auto", stops: crowded }, box);
+      visiblePins(frame, 8);
+      for (const [i, s] of crowded.entries())
+        expect(frame).toContain(`${i + 1}. ${s.label}`);
+      expect(() =>
+        draw({ fit: "auto", stops: [...crowded, stops[0]] }, box),
+      ).toThrow();
+    },
+  );
+
+  it("includes an island highlight away from a stop and clamps a polar point", () => {
+    const island = draw({
+      fit: "auto",
+      stops: [{ point: [24, 36], label: "Offshore" }],
+    });
+    expect(island).toMatch(/data-region="MLT" d="M/);
+    visiblePins(island, 1);
+    const pole = draw({
+      fit: "route",
+      projection: "mercator",
+      stops: [{ point: [0, 90], label: "North" }],
+    });
+    expect(visiblePins(pole, 1)[0]).toBeCloseTo(0.5);
+    expect(pole).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("keeps the original manual frame by default and lists offscreen stops", () => {
+    const manual = { center: [0, 0], zoom: 48, stops: [{ place: "Suva" }] };
+    const frame = draw({ ...manual, fit: "manual" });
+    expect(frame).toEqual(draw(manual));
+    expect(frame).toContain("1. Suva");
+  });
   it("resolves stable IDs and coordinates, requires a selection for ambiguous names", () => {
     expect(resolveStop({ place: "Valletta" }).point).toEqual([
       14.514711, 35.899732,

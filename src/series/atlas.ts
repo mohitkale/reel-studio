@@ -26,18 +26,50 @@ const places = Object.entries(gazetteer.places).map(([id, row]) => ({
   region: String(row[1]),
   point: [Number(row[2]), Number(row[3])] as [number, number],
 }));
+function normalized(value: string) {
+  return value
+    .trim()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/** Stable dataset order for keyboard search. Never resolve a partial match. */
+export function searchPlaces(query: string, region?: string) {
+  const term = normalized(query);
+  if (!term) return [];
+  const matches = places.filter(
+    (p) =>
+      (!region || p.region === region.trim().toUpperCase()) &&
+      (p.id === term || normalized(p.name).includes(term)),
+  );
+  return matches
+    .sort(
+      (a, b) =>
+        Number(normalized(b.name) === term) -
+        Number(normalized(a.name) === term),
+    )
+    .map((p) => ({ ...p, point: [...p.point] as [number, number] }));
+}
+
 const stop = z.union([
   z.strictObject({ point: coordinates, label }),
   z.strictObject({
     place: label.describe("Bundled place name or unique numeric ID as text."),
+    region: z
+      .string()
+      .trim()
+      .regex(/^[a-zA-Z]{3}$/)
+      .optional()
+      .describe("Three-letter region to distinguish names, such as CAN."),
     label: label.optional().describe("Override the place name."),
   }),
 ]);
 export function resolveStop(s: z.infer<typeof stop>) {
-  if ("point" in s) return s;
-  const query = s.place.toLowerCase();
-  const hits = places.filter(
-    (p) => p.id === query || p.name.toLowerCase() === query,
+  if ("point" in s) return stop.options[0].parse(s);
+  const query = normalized(s.place);
+  const hits = searchPlaces(query, s.region).filter(
+    (p) => p.id === query || normalized(p.name) === query,
   );
   if (hits.length !== 1)
     throw new Error(
@@ -63,6 +95,12 @@ export const atlasMapSchema = z
     projection: z
       .enum(["equirectangular", "mercator"])
       .describe("Flat map projection."),
+    fit: z
+      .enum(["manual", "auto", "route"])
+      .optional()
+      .describe(
+        "Frame stops and highlights automatically, just the route, or keep the saved center and zoom.",
+      ),
     center: coordinates,
     zoom: z
       .number({ error: "Enter a finite zoom from 1 to 48." })
@@ -86,7 +124,7 @@ export const atlasMapSchema = z
       } catch (err) {
         ctx.addIssue({
           code: "custom",
-          path: ["stops", i],
+          path: ["stops", i, "place"],
           message: String(err instanceof Error ? err.message : err),
         });
       }
