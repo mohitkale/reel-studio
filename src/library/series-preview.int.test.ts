@@ -17,10 +17,12 @@ vi.mock("@/library/repositories/production-jobs", () => ({
 }));
 // A stand-in voice: speech-like noise, 0.06 s a word, so no model is needed.
 const calls: string[] = [];
+const beforeSynth = vi.fn<() => Promise<void>>();
 vi.mock("@/library/series-voice", () => ({
   seriesPhonemes: async () => "",
   seriesSynth: async (voiceId: string) => async (text: string) => {
     calls.push(`${voiceId}:${text}`);
+    await beforeSynth();
     const n = Math.round(text.split(/\s+/).length * 0.06 * 24000);
     let seed = 7;
     return Float32Array.from({ length: n }, () => {
@@ -40,6 +42,7 @@ beforeEach(() => {
   mkdirSync(path.join(dir, "examples", "series"), { recursive: true });
   vi.spyOn(process, "cwd").mockReturnValue(dir);
   calls.length = 0;
+  beforeSynth.mockReset();
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -54,6 +57,59 @@ async function until(id: string) {
   }
   throw new Error("the preview never finished voicing");
 }
+
+it.each(["finishes", "fails"])(
+  "voices only the latest edit when the previous take %s after the edit",
+  async (outcome) => {
+    const draft = (text: string, mark = "Pilot") => ({
+      version: 1,
+      kind: "series-episode",
+      series: "glimpse",
+      episode: { mark },
+      scenes: [
+        {
+          id: "s01",
+          slug: "intro",
+          format: "sting",
+          data: { flow: false }, // one synthesis per line
+          lines: [{ text }],
+        },
+      ],
+    });
+    const original = draft("Original line.");
+    const { id } = await store.createSeriesEpisode({ episode: original });
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    let latestState: string | undefined;
+    beforeSynth
+      .mockImplementationOnce(async () => {
+        started.resolve();
+        await release.promise;
+        if (outcome === "fails") throw new Error("Failed old take");
+      })
+      .mockImplementationOnce(async () => {
+        latestState = (await preview.getSeriesPreview(id)).scenes[0]?.state;
+      });
+
+    expect((await preview.startSeriesPreview(id, original)).ok).toBe(true);
+    await started.promise;
+    const visual = await preview.startSeriesPreview(
+      id,
+      draft("Original line.", "Updated"),
+    );
+    await preview.startSeriesPreview(id, draft("Intermediate line."));
+    const edited = await preview.startSeriesPreview(id, draft("Final line."));
+    release.resolve();
+    const finished = await until(id);
+
+    expect(visual.scenes[0]?.state).toBe("voicing");
+    expect(edited.scenes[0]?.state).toBe("queued");
+    expect(calls).toEqual(["af_heart:Original line.", "af_heart:Final line."]);
+    expect(latestState).toBe("voicing");
+    expect(finished.scenes[0]?.state).toBe("ready");
+    expect(finished.scenes[0]?.audio).toMatch(/\/mix\.wav$/);
+  },
+);
 
 it("plays a draft at once, voices it scene by scene, and re-voices only what is heard", async () => {
   const pilot = JSON.parse(
