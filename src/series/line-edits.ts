@@ -36,6 +36,30 @@ export function missingCueWords(scene: Scene) {
   return missing;
 }
 
+function checkLessonOrder(scene: Scene, order: number[]) {
+  if (!object(scene.compose) || !Array.isArray(scene.compose.elements)) return;
+  for (const element of scene.compose.elements) {
+    if (!object(element)) continue;
+    // The preschool player and review use the first two lines as a question and answer.
+    if (element.type === "learning" && (order[0] !== 0 || order[1] !== 1))
+      throw Error(
+        "Keep the question and answer together, with the question first.",
+      );
+    if (element.type !== "lesson-board" && element.recipe !== "worked-board")
+      continue;
+    const lesson = element.lesson;
+    if (!object(lesson) || !Array.isArray(lesson.steps)) continue;
+    // The player shows the last active step, so a reversed pair hides an entire step.
+    let previous = 0;
+    for (const step of lesson.steps) {
+      if (!object(step) || typeof step.line !== "number") continue;
+      if (step.line <= previous)
+        throw Error("Keep the question first and the lesson steps in order.");
+      previous = step.line;
+    }
+  }
+}
+
 /** Moving a line follows its identity. Removing the target of a cue needs an explicit retime. */
 export function editLineOrder<T extends Draft>(
   draft: T,
@@ -63,15 +87,13 @@ export function editLineOrder<T extends Draft>(
             i +
             " has a timed cue. Move or remove that cue before deleting the line.",
         );
-      if (
-        next === 0 &&
-        (key === "answerLine" || ("title" in cue && "text" in cue))
-      )
+      if (next === 0 && key === "answerLine")
         throw Error("Keep the question before the steps in a worked example.");
       cue[key] = next;
     }
   }
   cues(scene, remap);
+  checkLessonOrder(scene, order);
   const result = {
     ...draft,
     scenes: draft.scenes.map((s, i) => (i === index ? scene : s)),

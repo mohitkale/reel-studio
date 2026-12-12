@@ -1,4 +1,7 @@
 import { it, expect } from "vitest";
+import { compileSeries } from "./compile";
+import { fieldBoard, fieldDefaults } from "./field-note";
+import { lessonBoard, lessonDefaults } from "./lesson-start";
 import { editLineOrder, missingCueWords } from "./line-edits";
 const scene = {
   id: "s01",
@@ -58,4 +61,29 @@ it("calls out missing cue words at the changed line", () => {
       lines: [{ text: "one" }, { text: "new" }],
     }).get(1)!,
   ]).toEqual(["two"]);
+});
+
+it.each(["count", "shapes", "choice"])(
+  "keeps the %s answer after the question and response pause",
+  (kind) => {
+    const { episode } = compileSeries(
+      lessonBoard("Play together", "9:16", { ...lessonDefaults, kind }),
+    );
+    const before = structuredClone(episode.scenes[1]);
+    expect(() => editLineOrder(episode, 1, 1, 0)).toThrow(/question first/);
+    expect(() => editLineOrder(episode, 1, 0, 1)).toThrow(/question first/);
+    expect(episode.scenes[1]).toEqual(before);
+  },
+);
+
+it("preserves the order of a worked example and allows unrelated narration to move", () => {
+  const { episode } = compileSeries(
+    fieldBoard("Solve for x", "16:9", { ...fieldDefaults, mode: "math" }),
+  );
+  expect(() => editLineOrder(episode, 0, 2, 1)).toThrow(/steps in order/);
+  expect(() => editLineOrder(episode, 0, 1, 0)).toThrow(/question first/);
+  const lines = episode.scenes[0].lines;
+  lines.push({ text: "Another example." });
+  const moved = editLineOrder(episode, 0, lines.length - 1, 2);
+  expect(moved.scenes[0].lines[2].text).toBe("Another example.");
 });
