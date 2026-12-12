@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { coordinates } from "./atlas";
+import { coordinates, longitude, latitude } from "./geo-location";
 const year = z.number().int().min(-10000).max(9999);
 const id = z.string().regex(/^[a-zA-Z0-9_.:-]{1,100}$/);
 const name = z.string().trim().min(1).max(50);
@@ -17,6 +17,16 @@ const frame = z.strictObject({
   sourceId: id,
   excerptId: id,
 });
+const geographicFrame = frame.extend({
+  annotation: z.string().trim().min(1).max(36).optional(),
+});
+const comparison = z
+  .strictObject({
+    mode: z.enum(["split", "expansion", "highlight"]),
+    extent: z.tuple([longitude, latitude, longitude, latitude]),
+    reducedMotion: z.boolean().optional(),
+  })
+  .optional();
 const common = {
   title: name,
   style: z.enum(["vintage", "editorial"]).optional(),
@@ -72,9 +82,10 @@ export const historySchema = z
     z.strictObject({
       ...common,
       kind: z.literal("territory"),
+      comparison,
       frames: z
         .array(
-          frame.extend({
+          geographicFrame.extend({
             from: year,
             to: year,
             outline: z.array(coordinates).min(3).max(128).optional(),
@@ -86,9 +97,10 @@ export const historySchema = z
     z.strictObject({
       ...common,
       kind: z.literal("journey"),
+      comparison,
       frames: z
         .array(
-          frame.extend({
+          geographicFrame.extend({
             point: coordinates.optional(),
             from: year.optional(),
             to: year.optional(),
@@ -118,6 +130,48 @@ export const historySchema = z
           ["frames", i],
           "Begin at zero and keep cues and years in chronological order.",
         );
+    }
+    if (h.kind !== "family" && h.comparison) {
+      const {
+        mode,
+        extent: [west, south, east, north],
+      } = h.comparison;
+      const width = east >= west ? east - west : east + 360 - west;
+      if (width <= 0 || north <= south)
+        error(
+          ["comparison", "extent"],
+          "Provide a nonempty west, south, east and north extent.",
+        );
+      if (h.frames.length < 2 || h.frames[0]!.year === h.frames.at(-1)!.year)
+        error(["comparison"], "Choose two or more distinct years.");
+      if (
+        mode === "highlight" &&
+        !h.frames.some(
+          (f, i) => i > 0 && f.status !== "unavailable" && f.annotation,
+        )
+      )
+        error(
+          ["frames"],
+          "Annotate the change on a later supplied observation.",
+        );
+      for (const [i, f] of h.frames.entries()) {
+        const points =
+          "outline" in f ? f.outline : "point" in f && f.point ? [f.point] : [];
+        if (
+          points?.some(
+            ([lon, lat]) =>
+              lat < south ||
+              lat > north ||
+              (west <= east
+                ? lon < west || lon > east
+                : lon < west && lon > east),
+          )
+        )
+          error(
+            ["frames", i, h.kind === "journey" ? "point" : "outline"],
+            "Location outside shared coverage. Enlarge the comparison extent for every date.",
+          );
+      }
     }
     if (h.kind === "journey") {
       for (const [i, f] of h.frames.entries()) {

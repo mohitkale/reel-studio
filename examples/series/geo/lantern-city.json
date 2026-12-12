@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "title": "How Lantern City crossed the river",
+  "format": "1:1",
+  "seed": 427,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "id": "Plan",
+          "title": "Lantern City · three fictional town plans",
+          "author": "Reel Studio",
+          "revision": "workshop-1",
+          "attribution": "Fictional Lantern City atlas",
+          "rights": "Original synthetic text and outlines supplied for reuse and remix.",
+          "excerpts": [
+            {
+              "id": "Quay",
+              "kind": "source_text",
+              "text": "The 1860 sketch shows a small harbor town clustered on the west bank."
+            },
+            {
+              "id": "Ferry",
+              "kind": "source_text",
+              "text": "By 1880 the town reaches north along the river to the ferry landing."
+            },
+            {
+              "id": "Arch",
+              "kind": "source_text",
+              "text": "A narrow bridge joins the ferry ward to the new neighborhood across the river in 1900."
+            }
+          ]
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "How did Lantern City cross the river?",
+      "narration": "How did Lantern City cross the river? The old harbor grew north to the ferry. Then a bridge opened, and a whole neighborhood appeared on the opposite bank.",
+      "staging": {
+        "key": "lantern",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "territory",
+                "title": "Fiction · Lantern City",
+                "style": "editorial",
+                "comparison": {
+                  "mode": "highlight",
+                  "extent": [-146.6, 14.3, -146.5, 14.4]
+                },
+                "frames": [
+                  {
+                    "year": 1860,
+                    "at": 0,
+                    "from": 1855,
+                    "to": 1865,
+                    "sourceId": "Plan",
+                    "excerptId": "Quay",
+                    "status": "reconstruction",
+                    "label": "Old harbor",
+                    "annotation": "A single quay on the west bank",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.556, 14.336],
+                      [-146.559, 14.339],
+                      [-146.553, 14.341],
+                      [-146.553, 14.344],
+                      [-146.56, 14.343],
+                      [-146.567, 14.35],
+                      [-146.573, 14.347],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  },
+                  {
+                    "year": 1880,
+                    "at": 0.33,
+                    "from": 1875,
+                    "to": 1885,
+                    "sourceId": "Plan",
+                    "excerptId": "Ferry",
+                    "status": "reconstruction",
+                    "label": "Ferry ward",
+                    "annotation": "New blocks follow the river north",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.556, 14.336],
+                      [-146.559, 14.339],
+                      [-146.553, 14.341],
+                      [-146.553, 14.344],
+                      [-146.56, 14.343],
+                      [-146.56, 14.354],
+                      [-146.554, 14.36],
+                      [-146.554, 14.366],
+                      [-146.558, 14.367],
+                      [-146.557, 14.375],
+                      [-146.565, 14.381],
+                      [-146.574, 14.378],
+                      [-146.578, 14.37],
+                      [-146.583, 14.366],
+                      [-146.582, 14.354],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  },
+                  {
+                    "year": 1900,
+                    "at": 0.64,
+                    "from": 1895,
+                    "to": 1905,
+                    "sourceId": "Plan",
+                    "excerptId": "Arch",
+                    "status": "reconstruction",
+                    "label": "The bridge",
+                    "annotation": "A neighborhood on the east bank",
+                    "outline": [
+                      [-146.589, 14.327],
+                      [-146.581, 14.318],
+                      [-146.566, 14.316],
+                      [-146.563, 14.324],
+                      [-146.559, 14.323],
+                      [-146.556, 14.336],
+                      [-146.559, 14.339],
+                      [-146.553, 14.341],
+                      [-146.553, 14.344],
+                      [-146.56, 14.343],
+                      [-146.56, 14.354],
+                      [-146.554, 14.36],
+                      [-146.54, 14.36],
+                      [-146.536, 14.351],
+                      [-146.541, 14.343],
+                      [-146.538, 14.333],
+                      [-146.526, 14.326],
+                      [-146.516, 14.328],
+                      [-146.511, 14.337],
+                      [-146.514, 14.352],
+                      [-146.509, 14.36],
+                      [-146.517, 14.375],
+                      [-146.532, 14.382],
+                      [-146.54, 14.378],
+                      [-146.543, 14.368],
+                      [-146.54, 14.364],
+                      [-146.554, 14.364],
+                      [-146.554, 14.366],
+                      [-146.558, 14.367],
+                      [-146.557, 14.375],
+                      [-146.565, 14.381],
+                      [-146.574, 14.378],
+                      [-146.578, 14.37],
+                      [-146.583, 14.366],
+                      [-146.582, 14.354],
+                      [-146.582, 14.349],
+                      [-146.585, 14.341],
+                      [-146.591, 14.336]
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

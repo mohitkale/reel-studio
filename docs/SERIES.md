@@ -2313,6 +2313,16 @@ and uncertainty for every cue. This example uses a fictional archive.
 
 Try [The Ink Channel](../examples/series/geo/ink-channel.json) to see the difference between a disputed leg (red dashes), a reconstruction (blue dots) and an unknown interval. On journeys, give both `from` and `to` to date an interval or just `year` for a single observation. For missing years omit `point` or `outline`, set `status` to `unavailable` and cite the record that identifies the gap. The next leg starts fresh. Outlines accept 3–128 points, with no crossings or repeated vertices apart from closing the ring. The map uses the supplied record alone, including at the date line.
 
+#### Compare the same ground
+
+In [Lantern City](../examples/series/geo/lantern-city.json) open the first scene’s `dated-history` element. Its `history.comparison` fixes the west, south, east and north edges for every date. Give a west edge greater than the east edge to cross the date line. Each supplied outline or route point must fall inside the same window. This keeps a bigger shape from shrinking to fit on the next cue.
+
+- Use `split` to compare the opening record with each later cue.
+- Set `mode` to `expansion` for a sequence of dated steps or `highlight` to draw attention to the change. Add a short `annotation` to a later observation. Each frame keeps its own status and citation.
+- Set `reducedMotion` inside `comparison` to `true` to hold the first and last records together.
+
+The dated panel takes supplied outlines or route observations. For aligned local images use [map imagery](#align-local-imagery) in separate scenes with matching extent, projection, center and zoom. Keep each image’s rights and digest with its scene.
+
 ### History, biography and geography presets
 
 The gallery includes three stories for each documentary format. Open **Paper

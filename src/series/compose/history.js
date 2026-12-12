@@ -1,7 +1,16 @@
 // The source provides every historical shape. A missing geometry frame has an empty map.
 (function () {
   const ext = (window.COMPOSE_ELEMENTS = window.COMPOSE_ELEMENTS || {});
-  function project(series, w, h) {
+  function project(series, w, h, extent) {
+    if (extent) {
+      const [west, south, east, north] = extent;
+      const span = east - west + (east < west ? 360 : 0);
+      const scale = Math.min((0.88 * w) / span, (0.84 * h) / (north - south));
+      return ([lon, lat]) => [
+        w / 2 + (lon + (lon < west ? 360 : 0) - west - span / 2) * scale,
+        h / 2 + ((north + south) / 2 - lat) * scale,
+      ];
+    }
     const points = series.flat();
     if (!points.length) return () => [w / 2, h / 2];
     const origin = points[0][0],
@@ -115,11 +124,11 @@
           : "")
     );
   }
-  function journey(frames, index, w, h) {
+  function journey(frames, index, w, h, extent) {
     const points = frames.map((f) =>
       f.status === "unavailable" ? undefined : f.point,
     );
-    const xy = project([points.filter(Boolean)], w, h);
+    const xy = project([points.filter(Boolean)], w, h, extent);
     let segments = "",
       marks = "";
     let last;
@@ -151,16 +160,86 @@
     const territory = data.kind === "territory";
     if (f.status === "unavailable" || !(territory ? f.outline : f.point)) {
       const subject = territory ? "outline" : "location";
-      return `<text data-history-gap="" x="50%" y="50%" text-anchor="middle" font-size="${Math.min(w / 19, h / 8)}">Historical ${subject} unavailable</text>`;
+      return `<text data-history-gap="" x="${w / 2}" y="${h / 2}" text-anchor="middle" font-size="${Math.min(w / 19, h / 8)}">Historical ${subject} unavailable</text>`;
     }
-    if (!territory) return journey(data.frames, index, w, h);
+    if (!territory)
+      return journey(data.frames, index, w, h, data.comparison?.extent);
     const xy = project(
       data.frames.map((frame) => frame.outline ?? []),
       w,
       h,
+      data.comparison?.extent,
     );
-    const d = f.outline.map((p) => xy(p).join(" ")).join("L");
-    return `<path data-boundary d="M${d}Z" fill="var(--land)" ${lineStyle(f.status, false)}/>`;
+    return `<path data-boundary d="${boundary(f, xy)}" fill="var(--land)" ${lineStyle(f.status, false)}/>`;
+  }
+  const boundary = (f, xy) =>
+    "M" + f.outline.map((p) => xy(p).join(" ")).join("L") + "Z";
+  function comparison(d, i, w, h, esc) {
+    const { extent, reducedMotion } = d.comparison;
+    const mode = reducedMotion ? "split" : d.comparison.mode;
+    const split = mode === "split",
+      stack = split && w < h;
+    const first = d.frames[0],
+      current = d.frames[i];
+    const gap = Math.min(w, h) * 0.035;
+    const width = split && !stack ? (w - gap) / 2 : w;
+    const height = stack ? (h - gap) / 2 : h;
+    const size = Math.min(width / 10, height / 5, 42);
+    const top = size * 1.25;
+    function pane(index, role) {
+      const year = d.frames[index].year;
+      const paper = role === "before" ? "#ffffff70" : "#ffffff36";
+      const origin = role === "before";
+      const dx = origin ? 0 : w - width,
+        dy = origin ? 0 : h - height;
+      const title = split
+        ? year
+        : i === 0
+          ? "Baseline · " + year
+          : first.year + "  →  " + current.year;
+      const header =
+        split || !origin
+          ? `<rect width="${width}" height="${height}" rx="12" fill="${paper}"/><text x="${width / 2}" y="${size}" font-size="${size}" text-anchor="middle" font-weight="800">${title}</text>`
+          : "";
+      const render =
+        origin &&
+        !split &&
+        (current.status === "unavailable" || first.status === "unavailable")
+          ? ""
+          : scene(d, index, width, height - top, esc);
+      const opacity = !split && origin ? 0.48 : 1;
+      return `<g data-${role}="" transform="translate(${dx} ${dy})">${header}<g transform="translate(0 ${top})" opacity="${opacity}">${render}</g></g>`;
+    }
+    let difference = "";
+    if (mode === "highlight" && current.outline && first.outline) {
+      const xy = project([], width, height - top, extent);
+      difference = `<path data-change="" transform="translate(0 ${top})" d="${boundary(first, xy)}${boundary(current, xy)}" fill-rule="evenodd" fill="#f18436" opacity=".76"/>`;
+    }
+    const source = (f) =>
+      esc(
+        [
+          f.year,
+          f.status.toUpperCase(),
+          f.from === undefined ? "" : f.from + "–" + f.to,
+          f.sourceId + " / " + f.excerptId,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    const note = current.annotation ?? current.label;
+    const badge =
+      d.kind === "journey"
+        ? "Illustrative route"
+        : mode === "highlight"
+          ? "Change"
+          : "";
+    return `<article data-history-frame="${i}" data-comparison="${mode}" data-extent="${extent.join(",")}" hidden>
+      <h3 data-annotation="" style="font-size:.64em">${badge ? badge + " · " : ""}${esc(note)}</h3>
+      <svg role="img" aria-label="${esc(current.label).replace(/"/g, "&quot;")}" viewBox="0 0 ${w} ${h}">
+        ${pane(0, "before")}${pane(i, "current")}${difference}
+      </svg>
+      <footer style="font-size:.48em;line-height:1.24"><div data-origin="">${i === 0 ? "Opening record" : source(first)}</div><div data-source="">${source(current)}</div></footer>
+    </article>`;
   }
   ext["historical-panel"] = {
     css: (p) =>
@@ -185,35 +264,36 @@
         h.esc(d.title) +
         "</h2>" +
         d.frames
-          .map(
-            (f, i) =>
-              '<article data-history-frame="' +
-              i +
-              '" hidden><h3>' +
-              f.year +
-              " · " +
-              h.esc(f.label) +
-              '</h3><svg role="img" aria-label="' +
-              h.esc(f.label).replace(/"/g, "&quot;") +
-              '" viewBox="0 0 ' +
-              w +
-              " " +
-              ht +
-              '">' +
-              scene(d, i, w, ht, h.esc) +
-              "</svg><footer>" +
-              h.esc(
-                f.status.toUpperCase() +
-                  (d.kind === "journey" && f.status !== "unavailable"
-                    ? " · illustrative route"
-                    : "") +
-                  (f.from !== undefined && f.to !== undefined
-                    ? " · " + f.from + "–" + f.to
-                    : ""),
-              ) +
-              "<br>Source · " +
-              h.esc(f.sourceId + " / " + f.excerptId) +
-              "</footer></article>",
+          .map((f, i) =>
+            d.comparison
+              ? comparison(d, i, w, ht, h.esc)
+              : '<article data-history-frame="' +
+                i +
+                '" hidden><h3>' +
+                f.year +
+                " · " +
+                h.esc(f.label) +
+                '</h3><svg role="img" aria-label="' +
+                h.esc(f.label).replace(/"/g, "&quot;") +
+                '" viewBox="0 0 ' +
+                w +
+                " " +
+                ht +
+                '">' +
+                scene(d, i, w, ht, h.esc) +
+                "</svg><footer>" +
+                h.esc(
+                  f.status.toUpperCase() +
+                    (d.kind === "journey" && f.status !== "unavailable"
+                      ? " · illustrative route"
+                      : "") +
+                    (f.from !== undefined && f.to !== undefined
+                      ? " · " + f.from + "–" + f.to
+                      : ""),
+                ) +
+                "<br>Source · " +
+                h.esc(f.sourceId + " / " + f.excerptId) +
+                "</footer></article>",
           )
           .join("") +
         "</section>"
@@ -227,6 +307,7 @@
         times.forEach((v, i) => {
           if (t >= v) index = i;
         });
+        if (e.history.comparison?.reducedMotion) index = els.length - 1;
         els.forEach((el, i) => (el.hidden = i !== index));
       };
     },
