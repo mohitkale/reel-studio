@@ -368,6 +368,7 @@ export function ChannelStarters({
   topic?: string;
   defaultOpen?: boolean;
 }) {
+  const [confirmedVoice, confirmVoice] = useState("");
   const [draftId] = useState(newStarterId);
   const [fork, setFork] = useState(false);
   const [picked, select] = useState<Starter>();
@@ -420,6 +421,12 @@ export function ChannelStarters({
   } catch (e) {
     issue = (e as Error).message;
   }
+  if (
+    /^h[fm]_/.test(style.voiceId) ||
+    /\p{Script=Devanagari}/u.test(script.join(" "))
+  )
+    issue =
+      "Local Hindi speech is unavailable in Series. Choose a supported voice and script under Style & voice before saving.";
   const words = script.join(" ").split(/\s+/).filter(Boolean).length;
   const example = exampleCopy(starter);
   const spoken = copy.points.map((_, i) => copy.spoken?.[i] ?? "");
@@ -630,7 +637,32 @@ export function ChannelStarters({
               {error}
             </p>
           )}
-          <Button disabled={!!issue || busy} onClick={() => void save(build)}>
+          {next?.replacementFor && (
+            <label className="rounded-md border p-3 text-sm">
+              The last episode used {next.replacementFor.provider ?? "Kokoro"} (
+              {next.replacementFor.voiceId}). This starter supports local speech
+              only. Adjust Style & voice or select a provider later in the
+              editor. No provider request will be made here.
+              <span className="mt-2 block">
+                <input
+                  type="checkbox"
+                  checked={confirmedVoice === style.voiceId}
+                  onChange={(e) =>
+                    confirmVoice(e.target.checked ? style.voiceId : "")
+                  }
+                />{" "}
+                Use local {style.voiceId} for this episode
+              </span>
+            </label>
+          )}
+          <Button
+            disabled={
+              !!issue ||
+              busy ||
+              (!!next?.replacementFor && confirmedVoice !== style.voiceId)
+            }
+            onClick={() => void save(build)}
+          >
             {busy ? "Building…" : "Save and preview"}
           </Button>
         </fieldset>

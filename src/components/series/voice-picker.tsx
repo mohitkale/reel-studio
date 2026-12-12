@@ -43,7 +43,9 @@ export function KokoroVoiceField({
     const list: ComboboxOption[] = GALLERY_VOICES.map((v) => ({
       value: v.id,
       label: `${v.name} · ${v.gender} · ${v.id}`,
-      group: v.languageLabel,
+      group: /^h[fm]_/.test(v.id)
+        ? "Hindi · unavailable in Series"
+        : v.languageLabel,
     }));
     if (value && !list.some((o) => o.value === value))
       list.unshift({ value, label: value });
@@ -75,6 +77,12 @@ export function KokoroVoiceField({
         searchPlaceholder="Search voices"
         onChange={(v) => onChange(v === EPISODE || !v ? undefined : v)}
       />
+      {/^h[fm]_/.test(value ?? episodeVoice ?? "") && (
+        <p role="alert" className="text-xs">
+          Local Hindi speech is unavailable in Series. Choose a supported voice
+          before saving.
+        </p>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>

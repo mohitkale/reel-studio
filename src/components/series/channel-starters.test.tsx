@@ -2,7 +2,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { channelLooks } from "@/series/channel-starters";
+import { compileSeries } from "@/series/compile";
+import { starterContinuation } from "@/series/continue-channels";
+import {
+  channelLooks,
+  defaultStyle,
+  starterBoard,
+  starters,
+  exampleCopy,
+} from "@/series/channel-starters";
 import { ChannelStarters } from "./channel-starters";
 
 const { kits, save } = vi.hoisted(() => ({ kits: vi.fn(), save: vi.fn() }));
@@ -239,4 +247,36 @@ it("copies only available branding and preserves the creator's draft", () => {
   });
   expect(board.scenes.at(-1).staging.compose.elements[0].by).toBe("@chef");
   expect(JSON.stringify(board)).not.toMatch(/private-logo|Private font/);
+});
+
+it("requires explicit local replacement for a provider voice even without keys", () => {
+  kits.mockReturnValue({ data: [] });
+  const starter = starters[0];
+  const { episode } = compileSeries(
+    starterBoard(
+      starter,
+      exampleCopy(starter),
+      defaultStyle(starter),
+      "Weekly",
+    ),
+  );
+  const next = starterContinuation({
+    ...episode,
+    voice: {
+      provider: "elevenlabs",
+      language: "en",
+      voiceId: "A".repeat(20),
+      speed: 1,
+    },
+  })!;
+  act(() => root.render(<ChannelStarters next={next} defaultOpen />));
+  click("Use sample");
+  click("Save and preview");
+  expect(save).not.toHaveBeenCalled();
+  const label = [...document.querySelectorAll("label")].find((el) =>
+    el.textContent?.includes("Use local af_heart"),
+  )!;
+  act(() => label.querySelector("input")!.click());
+  click("Save and preview");
+  expect(save).toHaveBeenCalledOnce();
 });

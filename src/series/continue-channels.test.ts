@@ -230,3 +230,28 @@ it("keeps ambiguous older pilots selectable and forks without mutating either", 
     true,
   );
 });
+
+it.each([
+  { provider: "elevenlabs", language: "en", voiceId: "a".repeat(20), speed: 1 },
+  {
+    provider: "cartesia",
+    language: "hi",
+    voiceId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    speed: 1,
+  },
+  { provider: "kokoro", voiceId: "hf_alpha", speed: 1 },
+])(
+  "keeps a $provider episode discoverable and asks before replacing the voice",
+  (voice) => {
+    const saved = { ...pilot, voice };
+    const next = starterContinuation(saved)!;
+    expect(next.replacementFor).toMatchObject(voice);
+    expect(showSummary(saved)).toEqual(showSummary(pilot));
+    const sequel = compileSeries(
+      starterBoard(food, exampleCopy(food), next.style, "", next.previous),
+    ).episode;
+    expect(sequel.voice.voiceId).toBe("af_heart");
+    expect(sequel.channel?.continuation.number).toBe(2);
+    expect(saved.voice).toEqual(voice);
+  },
+);

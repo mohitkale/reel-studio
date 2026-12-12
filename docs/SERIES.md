@@ -90,6 +90,9 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    episodes share a channel ID and number, check the episode title and
    choose **Start a separate channel** under **Next episode** to copy the
    settings into a new sequence. This leaves both originals intact.
+   For an episode with a cloud voice or unsupported local Hindi voice, review
+   and confirm the local replacement before saving. You can choose a provider
+   in the editor later. The earlier episode keeps its original voice.
    Named two-person Stickman shows also appear here. Alternate cuts stay out
    of the channel list.
 

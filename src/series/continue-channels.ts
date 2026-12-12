@@ -7,6 +7,12 @@ import {
   type Starter,
   type StarterStyle,
 } from "./channel-starters";
+import {
+  seriesVoiceSchema,
+  isCloudVoice,
+  localHindiSpeech,
+  type SeriesVoice,
+} from "./voice-selection";
 import { continuationFor } from "./skit-show";
 
 type Channel = z.infer<typeof channelRecordSchema>;
@@ -28,7 +34,7 @@ const savedStarter = z.object({
       .object({ style: starterStyleSchema.shape.captionStyle.optional() })
       .optional(),
   }),
-  voice: starterStyleSchema.pick({ voiceId: true, speed: true }),
+  voice: seriesVoiceSchema,
   score: z.object({ musicVolume: z.number().optional() }).optional(),
   brand: z
     .object({
@@ -70,6 +76,7 @@ export function starterContinuation(raw: unknown):
       starter: Starter;
       style: StarterStyle;
       previous: Channel;
+      replacementFor?: SeriesVoice;
     }
   | undefined {
   const saved = savedStarter.safeParse(raw);
@@ -94,8 +101,17 @@ export function starterContinuation(raw: unknown):
     ?.compose?.elements?.find((e) => e.illustration)?.illustration;
   const accent = saved.data.brand?.colors?.accent ?? effective.accent;
   const handle = saved.data.brand?.handle ?? profile.handle;
+  // The guided recipe compiler uses Kokoro. Keep cloud and unavailable
+  // local voices discoverable without implicitly submitting a paid request.
+  const replace = isCloudVoice(voice) || localHindiSpeech(voice, undefined, "");
+  const local = profile.cast[0]?.voiceId;
   const style = starterStyleSchema.safeParse({
-    ...voice,
+    voiceId: replace
+      ? local && !/^h[fm]_/.test(local)
+        ? local
+        : "af_heart"
+      : voice.voiceId,
+    speed: voice.speed,
     look: look[0],
     ...(art ? (art.still ? { motion: "still" } : {}) : { motion: "classic" }),
     ...(accent.toLowerCase() !== look[1].accent ? { accent } : {}),
@@ -104,7 +120,13 @@ export function starterContinuation(raw: unknown):
     captionStyle: episode.captions?.style ?? effective.captionStyle,
     music: score?.musicVolume !== 0,
   });
-  if (style.success) return { starter, style: style.data, previous };
+  if (style.success)
+    return {
+      starter,
+      style: style.data,
+      previous,
+      ...(replace ? { replacementFor: voice } : {}),
+    };
 }
 
 /** Keep scripts, cast and outstanding questions out of the library listing. */
