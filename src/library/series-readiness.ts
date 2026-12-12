@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
+import { resolveSeriesTrack } from "./series-soundtrack";
 import { hasSeriesRasters, resolveSeriesSlots } from "./series-media-slots";
 import { ProviderError } from "@/providers/voice/types";
 import {
@@ -211,6 +212,18 @@ export async function seriesReadiness(
     ])),
     ...(!recordedTimeline ? await speechChecks(episode) : []),
   ];
+  if (episode.score.soundtrack && episode.score.musicVolume) {
+    try {
+      resolveSeriesTrack(episode, dir);
+      checks.push({ component: "soundtrack", ready: true });
+    } catch (e) {
+      checks.push({
+        component: "soundtrack",
+        ready: false,
+        remedy: (e as Error).message,
+      });
+    }
+  }
   let mediaSlots;
   if (episode.scenes.some((s) => s.mediaSlot) || hasSeriesRasters(episode)) {
     try {

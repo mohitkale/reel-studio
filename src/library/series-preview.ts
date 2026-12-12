@@ -11,6 +11,7 @@
  * preview/<sceneAudioKey>/{scene.json, mix.wav}.
  */
 import { resolveSeriesSlots } from "./series-media-slots";
+import { resolveSeriesTrack, seriesTrackMix } from "./series-soundtrack";
 import { createHash } from "node:crypto";
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
@@ -21,6 +22,7 @@ import {
   previewFrameTimes,
   sceneAudioKey,
   sceneEpisode,
+  trackOffset,
   scenePreviewPage,
   type PreviewAnchor,
 } from "@/series/preview";
@@ -177,7 +179,13 @@ async function voiceScene(
     const voiced = await voiceSeries(one);
     const voicePath = path.join(tmp, "voice.wav");
     await fs.writeFile(voicePath, monoWav(voiced.voice));
-    await scoreEpisode(one, voiced.timeline, path.join(tmp, "audio"));
+    const track = seriesTrackMix(
+      episode,
+      seriesEpisodeDir(id),
+      voiced.timeline.total,
+      trackOffset(episode, scene),
+    );
+    await scoreEpisode(one, voiced.timeline, path.join(tmp, "audio"), track);
     mixEpisode({
       voice: voicePath,
       music: path.join(tmp, "audio", "music.wav"),
@@ -263,6 +271,8 @@ export async function startSeriesPreview(
       busy: false,
     };
   const episode = parsed.data;
+  // A cached mix cannot stand in for a missing or modified local file.
+  resolveSeriesTrack(episode, seriesEpisodeDir(id));
   await fs.mkdir(previewDir(id), { recursive: true });
   await fs.writeFile(draftFile(id), JSON.stringify(episode));
   void prune(id, episode);

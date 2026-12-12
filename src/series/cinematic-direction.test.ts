@@ -177,3 +177,47 @@ it("shares consecutive frame boundaries between draft and export at fractional t
   expect(timeline.scenes.map((s) => s.dur)).toEqual([0.333, 0.334, 0.333]);
   expect(timeline.total).toBe(1);
 });
+
+it("mirrors a reviewed soundtrack and local inset into editable source and removes them cleanly", async () => {
+  const { editDirection, readDirection } = await import("./cinematic-edit");
+  const draft = {
+    ...compileSeries(board).episode,
+    authoring: { source: board, lockedScenes: [] },
+  };
+  const { settings } = readDirection(draft)!;
+  const soundtrack = {
+    file: "media/beat-" + "b".repeat(64) + ".wav",
+    downbeat: 0.12,
+  };
+  const slot = {
+    id: "cover",
+    file: "media/cover.png",
+    fallback: "prop-camera",
+  };
+  const saved = editDirection(draft, {
+    settings: { ...settings, bpm: 102.5, soundtrack },
+    media: { index: 1, slot },
+  });
+  const compiled = compileSeries(saved.authoring.source).episode;
+  expect(compiled.score.soundtrack).toEqual(soundtrack);
+  expect(compiled.scenes[1]?.mediaSlot).toEqual(slot);
+  expect(compiled.score.bpm).toBe(102.5);
+  const removed = editDirection(saved, { settings, media: { index: 1 } });
+  const clean = compileSeries(removed.authoring.source).episode;
+  expect(clean.score.soundtrack).toBeUndefined();
+  expect(clean.scenes[1]?.mediaSlot).toBeUndefined();
+  expect(() =>
+    compileSeries({
+      ...board,
+      scenes: [
+        {
+          ...board.scenes[0],
+          staging: {
+            ...board.scenes[0]!.staging,
+            mediaSlot: { ...slot, box: [300, 400, 600, 400] },
+          },
+        },
+      ],
+    }),
+  ).toThrow("/scenes/0/staging/mediaSlot/box");
+});

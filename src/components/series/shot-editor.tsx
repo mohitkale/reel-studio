@@ -1,4 +1,6 @@
 "use client";
+import { CinematicMediaSlot } from "./cinematic-media-slot";
+import { CinematicSoundtrack } from "./cinematic-soundtrack";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import {
@@ -78,10 +80,12 @@ function Range({
   );
 }
 export function ShotEditor<T>({
+  episodeId,
   draft,
   index,
   onChange,
 }: {
+  episodeId: string;
   draft: T;
   index: number;
   onChange: (d: T) => void;
@@ -115,6 +119,26 @@ export function ShotEditor<T>({
         value={settings}
         onChange={(value) =>
           onChange(editDirection(draft, { settings: value }))
+        }
+      />
+      <CinematicSoundtrack
+        episodeId={episodeId}
+        bpm={settings.bpm}
+        soundtrack={settings.soundtrack}
+        onChange={(bpm, soundtrack) =>
+          onChange(
+            editDirection(draft, {
+              settings: { ...settings, bpm, soundtrack },
+            }),
+          )
+        }
+      />
+      <CinematicMediaSlot
+        episodeId={episodeId}
+        key={edit.draft.scenes[index]!.id}
+        slot={edit.draft.scenes[index]!.mediaSlot}
+        onChange={(slot) =>
+          onChange(editDirection(draft, { media: { index, slot } }))
         }
       />
       <label className="flex items-center gap-2 text-sm">

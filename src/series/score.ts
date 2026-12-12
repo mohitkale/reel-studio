@@ -3,7 +3,7 @@
  * plays a bed that follows each scene's mood, the story moments the episode
  * asks for, the series sting and end card, and the scenes' sound effects. The
  * mix puts the voice on top and ducks only the music under it, as the series
- * does. Everything is synthesised, deterministic and local.
+ * does. Creator audio can replace the generated bed. All mixing stays local.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -255,6 +255,7 @@ export async function scoreEpisode(
   episode: SeriesEpisode,
   timeline: SeriesTimeline,
   dir: string,
+  localMusic?: Buffer,
 ): Promise<{ cues: number; kept: number }> {
   mkdirSync(dir, { recursive: true });
   // a runtime import the bundler leaves alone, so the studio server can score too
@@ -269,6 +270,7 @@ export async function scoreEpisode(
   const end = (id: string) => scene(id).start + scene(id).dur;
 
   A.music(() => {
+    if (localMusic) return;
     episode.scenes.forEach((s, i) => {
       const sc = timeline.scenes[i]!;
       if (s.format === "sting") {
@@ -362,7 +364,9 @@ export async function scoreEpisode(
   } finally {
     console.log = log;
   }
-  silenceWav(path.join(dir, "music.wav"), musicMutes(episode, timeline));
+  const music = path.join(dir, "music.wav");
+  if (localMusic) writeFileSync(music, localMusic);
+  silenceWav(music, musicMutes(episode, timeline));
   return {
     cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
     kept: cues.length,

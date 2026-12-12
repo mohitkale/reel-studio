@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 
 // A player receives this page as srcdoc. Only validated shot settings and a
 // numeric seed cross the boundary. No arbitrary markup, URLs or file paths.
-const input = cinematicSettings.extend({
+const input = cinematicSettings.omit({ soundtrack: true }).extend({
   shots: z.array(cinematicShot).min(1).max(30).optional(),
   seed: z.number().int().min(0).max(999999999),
 });

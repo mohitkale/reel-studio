@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { crc32, inflateSync } from "node:zlib";
+import { cinematicTrack } from "@/series/cinematic-track";
 import { rasterCovers } from "@/series/atlas";
 import { withSourceCards } from "@/series/evidence";
 import { resolveArtPack } from "./series-art-pack";
@@ -20,6 +21,10 @@ import { ProviderError } from "@/providers/voice/types";
 const artRoot = () => path.resolve("public/series-art");
 const digest = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 const signatures: Record<string, (b: Buffer) => boolean> = {
+  ".wav": (b) =>
+    b.length >= 44 &&
+    b.toString("ascii", 0, 4) === "RIFF" &&
+    b.toString("ascii", 8, 12) === "WAVE",
   ".png": (b) =>
     b.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")),
   ".jpg": (b) => b[0] === 255 && b[1] === 216 && b[2] === 255,
@@ -60,7 +65,12 @@ function safeBytes(root: string, file: string, at: string): Buffer | undefined {
   try {
     const stat = fstatSync(fd),
       ext = path.extname(file).toLowerCase();
-    const max = ([".mp4", ".webm"].includes(ext) ? 100 : 20) * 1024 * 1024;
+    const limit = [".mp4", ".webm"].includes(ext)
+      ? 100
+      : ext === ".wav"
+        ? 32
+        : 20;
+    const max = limit * 1024 * 1024;
     if (!stat.isFile() || stat.size <= 0 || stat.size > max)
       throw new ProviderError(at + ": invalid file size or type.", 400);
     const bytes = Buffer.allocUnsafe(stat.size);
@@ -80,6 +90,13 @@ function safeBytes(root: string, file: string, at: string): Buffer | undefined {
   } finally {
     closeSync(fd);
   }
+}
+
+/** Share the same file, size, link and containment checks with local music. */
+export function readTrackBytes(root: string, file: string) {
+  if (!cinematicTrack.shape.file.safeParse(file).success)
+    throw new ProviderError("Choose an imported local track.", 400);
+  return safeBytes(root, file, "/score/soundtrack/file");
 }
 
 // safeBytes checks the file signature and encoded length. Bound the decoded
@@ -160,6 +177,13 @@ export function hasSeriesRasters(episode: SeriesEpisode) {
         e.map.raster,
     ),
   );
+}
+
+export function slotBox(scene: SeriesScene): [number, number, number, number] {
+  if (scene.mediaSlot?.box) return scene.mediaSlot.box;
+  return scene.compose?.elements.some((e) => e.type === "cinematic")
+    ? [60, 630, 600, 300]
+    : [640, 240, 640, 390];
 }
 
 export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
@@ -309,7 +333,7 @@ export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
     const source = loaded ? slot.file! : asset.file;
     const file = "slots/" + sha256 + path.extname(source).toLowerCase();
     files.set(file, bytes);
-    const [x, y, w, h] = slot.box ?? [640, 240, 640, 390];
+    const [x, y, w, h] = slotBox(s);
     const focus = slot.focus ?? [0.5, 0.5],
       fit = slot.fit ?? "contain",
       start = slot.start ?? 0;

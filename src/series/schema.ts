@@ -1,3 +1,4 @@
+import { cinematicTrack } from "./cinematic-track";
 import { cutProvenanceSchema } from "./cut-request";
 import { channelRecordSchema } from "./channel";
 import { practiceGlyphs, practiceVoice } from "./practice";
@@ -376,6 +377,7 @@ export const episodeSchema = z
     score: z
       .object({
         bpm: z.number().min(60).max(180).default(100),
+        soundtrack: cinematicTrack.optional(),
         musicVolume: z.number().min(0).max(2).default(0.42),
         sfxVolume: z.number().min(0).max(2).default(0.62),
         moments: z
@@ -429,6 +431,15 @@ export const episodeSchema = z
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    if (
+      ep.score.soundtrack &&
+      ep.scenes.some((s) => s.lines.length || s.hold == null)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["score", "soundtrack"],
+        message: "A local beat grid needs timed shots without spoken lines.",
+      });
     ep.scenes.forEach((scene, i) =>
       scene.lines.forEach((line, j) => {
         const voice =

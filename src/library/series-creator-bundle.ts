@@ -401,6 +401,7 @@ export async function writeCreatorBundle(
     if (data.cover) replacements.add("Supply the original Studio cover.");
     for (const f of [
       ...seriesMediaFiles(episode),
+      episode.score.soundtrack?.file,
       episode.brand?.intro,
       episode.brand?.outro,
     ])

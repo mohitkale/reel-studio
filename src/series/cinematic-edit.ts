@@ -1,3 +1,5 @@
+import { cinematicTrack } from "./cinematic-track";
+import { slotSchema } from "./media-slot";
 import { z } from "zod";
 import { directShots } from "./cinematic";
 import {
@@ -10,6 +12,7 @@ import {
 const directedScene = z.looseObject({
   id: z.string(),
   slug: z.string(),
+  mediaSlot: slotSchema.optional(),
   format: z.literal("compose"),
   lines: z.array(z.unknown()).length(0),
   sfx: z.array(z.unknown()),
@@ -30,6 +33,7 @@ const directedScene = z.looseObject({
 const directedEpisode = z.looseObject({
   scenes: z.array(directedScene).min(1).max(30),
   score: z.looseObject({
+    soundtrack: cinematicTrack.optional(),
     bpm: z.number().min(60).max(180),
     moments: z.array(z.looseObject({ scene: z.string(), type: z.string() })),
   }),
@@ -49,6 +53,7 @@ export function readDirection(input: unknown) {
   const film = draft.scenes[0]!.compose.elements[0];
   const settings: CinematicSettings = {
     bpm: draft.score.bpm,
+    ...(draft.score.soundtrack && { soundtrack: draft.score.soundtrack }),
     palette: film.palette,
     motion: film.motion,
     loop: draft.scenes.some((s) => !!s.compose.elements[0].direction.returnTo),
@@ -59,6 +64,7 @@ export function readDirection(input: unknown) {
 
 type Edit = {
   settings?: CinematicSettings;
+  media?: { index: number; slot?: z.infer<typeof slotSchema> };
   change?: { index: number; shot: CinematicShot };
   scenes?: unknown[];
 };
@@ -103,6 +109,7 @@ export function editDirection<T>(input: T, edit: Edit): T {
     seen.add(slug);
     return {
       ...scene,
+      ...(edit.media?.index === i ? { mediaSlot: edit.media.slot } : {}),
       slug,
       hold,
       sfx: [...generated.sfx, ...extra],
@@ -128,6 +135,7 @@ export function editDirection<T>(input: T, edit: Edit): T {
         staging: {
           ...("staging" in previous ? previous.staging : {}),
           key: scenes[i]!.slug,
+          mediaSlot: scenes[i]!.mediaSlot,
           shot,
         },
       };
@@ -151,6 +159,7 @@ export function editDirection<T>(input: T, edit: Edit): T {
     score: {
       ...draft.score,
       bpm: next.bpm,
+      soundtrack: next.soundtrack,
       moments: [...plan.moments, ...extra],
     },
     ...(metadata ? { authoring: metadata } : {}),

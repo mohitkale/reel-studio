@@ -1237,6 +1237,13 @@ For custom motion, supply 2–12 poses in `camera.path`. Each pose has `at`, `zo
 
 ![Eight exported frames from a droplet through a crystal reef and a ringed planet back to the droplet](assets/cinematic-direction.jpg)
 
+**Local music and media**
+
+1. Save a directed edit, open **Scenes → Soundtrack** and import a WAV, MP3, OGG or FLAC recording (1–180 seconds, up to 25 MiB). Review the proposed BPM and first downbeat in seconds. If detection is uncertain, enter them by ear. **Apply beat grid** and save.
+2. The local recording replaces the generated music, including risers. Effects have their own mute. Studio starts at the reviewed beat and repeats whole beats if needed. It adjusts shot lengths without stretching the recording. Reimport a missing or changed file before playback.
+3. Under **Shot media**, import a still or muted clip, confirm the file and choose its position and fit. In JSON the optional `staging.mediaSlot` uses the 720 × 1280 stage. Non-strict missing media uses the specified bundled fallback. Strict slots require the file.
+4. Over MCP, save first, then call `add_series_media` on that episode. Use the returned WAV `src` and reviewed offset in `pack.cinematic.soundtrack` as `file` and `downbeat`. Set `pack.cinematic.bpm` and call `create_series_episode` with the same id and revision for a dry run before saving. Do not put an absolute path in a storyboard.
+
 **Original vinyl pilot**
 
 1. Open **Cinematic Edits** in Create or Series. Choose **Vinyl to Saturn**, **Aurora Pressing** or **Red Shift**. These are three cuts of the same artwork.

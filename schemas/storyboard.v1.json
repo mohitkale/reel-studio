@@ -213,6 +213,28 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+                "soundtrack": {
+                  "description": "Use an imported local track on a saved directed edit. Review BPM and the first beat before applying.",
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^media\\/beat-[a-f0-9]{64}\\.wav$",
+                      "description": "The pinned WAV src returned by add_series_media on this episode."
+                    },
+                    "downbeat": {
+                      "default": 0,
+                      "description": "Seconds into the local recording to begin beat one. Review the suggestion before applying it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 180
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ],
+                  "additionalProperties": false
+                },
                 "loop": {
                   "description": "Blend the last procedural shot back into the opening pose.",
                   "type": "boolean"

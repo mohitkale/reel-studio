@@ -1006,14 +1006,27 @@ function compileCinematic(board: VideoStoryboard): CompiledSeries {
       "/pack/cinematic/loop",
       "The vinyl pilot always loops. Use staging.shot to control looping.",
     );
+  if (!directed && board.pack?.cinematic?.soundtrack)
+    fail(
+      "/pack/cinematic/soundtrack",
+      "Use directed shots to sync a local soundtrack.",
+    );
   board.scenes.forEach(({ staging }, i) => {
+    const box = staging?.mediaSlot?.box;
+    if (box && (box[0] + box[2] > 720 || box[1] + box[3] > 1280))
+      fail(
+        "/scenes/" + i + "/staging/mediaSlot/box",
+        "Keep the inset within the 720 × 1280 portrait stage.",
+      );
     if (directed && !staging?.shot)
       fail(
         "/scenes/" + i + "/staging/shot",
         "Supply a subject and environment for every shot.",
       );
     const extra = Object.keys(staging ?? {}).find(
-      (k) => !["locked", "key", "shot"].includes(k),
+      (k) =>
+        !["locked", "key", "shot"].includes(k) &&
+        !(directed && k === "mediaSlot"),
     );
     if (extra)
       fail(
@@ -1054,10 +1067,14 @@ function compileCinematic(board: VideoStoryboard): CompiledSeries {
         musicVolume: board.music === "none" ? 0 : 0.75,
         sfxVolume: board.sfx === "off" ? 0 : 0.36,
         moments: plan.moments,
+        ...(settings.soundtrack && { soundtrack: settings.soundtrack }),
       },
       scenes: plan.scenes.map(({ id, hold, sfx, element }, i) => ({
         id,
         slug: board.scenes[i]!.staging?.key ?? id,
+        ...(board.scenes[i]!.staging?.mediaSlot && {
+          mediaSlot: board.scenes[i]!.staging!.mediaSlot,
+        }),
         format: "compose",
         hold,
         sfx,

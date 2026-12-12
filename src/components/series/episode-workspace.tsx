@@ -1060,7 +1060,12 @@ function ScenesTab({
                 Delete
               </Button>
             </div>
-            <ShotEditor draft={draft} index={index} onChange={setDraft} />
+            <ShotEditor
+              episodeId={episodeId}
+              draft={draft}
+              index={index}
+              onChange={setDraft}
+            />
             <CinematicEditor draft={draft} onChange={setDraft} />
             <GeoSceneMaps
               scene={scene}

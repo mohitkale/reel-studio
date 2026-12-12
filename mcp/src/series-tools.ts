@@ -1020,7 +1020,7 @@ export function registerSeriesTools(server: McpServer): void {
     "add_series_media",
     {
       description:
-        "Add local image or video from path or library assetId. Returns the relative src for compose media. Optionally bind it to a compact storyboard slot using scene, slot and the saved revision.",
+        "Import image, muted video or audio by path or assetId. Bind visuals with scene, slot and revision. Omit bind for WAV, MP3, OGG or FLAC. Review proposal before setting pack.cinematic.bpm and soundtrack {file:src,downbeat:seconds}.",
       inputSchema: {
         id: episodeId,
         path: z.string().min(1).max(4096).optional(),
@@ -1086,6 +1086,8 @@ export function registerSeriesTools(server: McpServer): void {
         });
         slot = scene.staging.mediaSlot;
       }
+      if (bind && file && /\.(wav|mp3|ogg|flac)$/i.test(file))
+        throw new Error("Import the track without bind, then review the grid.");
       let upload;
       if (assetId) upload = { assetId };
       else {
@@ -1102,6 +1104,12 @@ export function registerSeriesTools(server: McpServer): void {
       const { media } = await apiPost<{
         media: { src: string; url: string; kind: string };
       }>(base + "/media", upload);
+      if (bind && media.kind === "audio")
+        return json({
+          ...media,
+          warning:
+            "Track imported. No visual slot changed. Review the grid before applying the soundtrack.",
+        });
       if (bind && slot && source) {
         slot.file = media.src;
         const result = await apiPost<{ revision: string; mediaSlots: unknown }>(

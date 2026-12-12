@@ -1,3 +1,4 @@
+import { cinematicTrack } from "./cinematic-track";
 import { z } from "zod";
 
 /** Shared by the authoring controls and the local, silent composition. */
@@ -17,6 +18,11 @@ export const cinematicLook = z.strictObject({
 });
 
 export const cinematicSettings = cinematicLook.extend({
+  soundtrack: cinematicTrack
+    .optional()
+    .describe(
+      "Use an imported local track on a saved directed edit. Review BPM and the first beat before applying.",
+    ),
   loop: z
     .boolean()
     .optional()
