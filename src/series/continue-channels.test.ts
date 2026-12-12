@@ -1,0 +1,114 @@
+import { expect, it } from "vitest";
+import {
+  defaultStyle,
+  exampleCopy,
+  starterBoard,
+  starters,
+  type StarterStyle,
+} from "./channel-starters";
+import { compileSeries } from "./compile";
+import {
+  latestShows,
+  showSummary,
+  starterContinuation,
+} from "./continue-channels";
+import { defaultSkit, skitBoard } from "./skit";
+import { startShow } from "./skit-show";
+
+const food = starters.find((s) => s.id === "food")!;
+const pilot = compileSeries(
+  starterBoard(food, exampleCopy(food), defaultStyle(food), "Weekend kitchen"),
+).episode;
+const skit = compileSeries(
+  startShow(skitBoard("Skit", "9:16", defaultSkit), "Weekend kitchen"),
+).episode;
+
+it("recovers the actual style, starter and continuation from compiled episodes", () => {
+  const style: StarterStyle = {
+    look: "Spotlight",
+    voiceId: "am_michael",
+    speed: 1.12,
+    format: "1:1",
+    captionStyle: "karaoke",
+    music: false,
+  };
+  const saved = compileSeries(
+    starterBoard(food, exampleCopy(food), style, "Weekend kitchen"),
+  ).episode;
+  const next = starterContinuation(saved)!;
+  expect(next).toEqual({ starter: food, style, previous: saved.channel });
+  const sequel = compileSeries(
+    starterBoard(
+      next.starter,
+      exampleCopy(next.starter),
+      next.style,
+      next.previous.profile.name,
+      next.previous,
+    ),
+  ).episode;
+  expect(showSummary(sequel)).toEqual({
+    id: saved.channel!.profile.id,
+    name: "Weekend kitchen",
+    number: 2,
+    kind: food.name,
+  });
+  expect(starterContinuation(pilot)?.style).toEqual(defaultStyle(food));
+});
+
+it("exposes only the show label and position for eligible two-speaker skits", () => {
+  expect(starterContinuation(skit)).toBeUndefined();
+  expect(showSummary(skit)).toEqual({
+    id: skit.channel!.profile.id,
+    name: "Weekend kitchen",
+    number: 1,
+    kind: "Stickman skit",
+  });
+  expect(showSummary({ ...skit, cut: {} })).toBeUndefined();
+});
+
+it("ignores ordinary shorts, cuts, unknown starters and broken continuation records", () => {
+  const channel = pilot.channel!;
+  for (const raw of [
+    undefined,
+    {},
+    { ...pilot, channel: undefined },
+    { ...pilot, cut: {} },
+    { ...pilot, scenes: [{ slug: "starter-unknown" }] },
+    {
+      ...pilot,
+      channel: {
+        ...channel,
+        continuation: { ...channel.continuation, channel: "other" },
+      },
+    },
+    {
+      ...pilot,
+      channel: {
+        ...channel,
+        continuation: { ...channel.continuation, number: 2 },
+      },
+    },
+    { ...pilot, voice: { voiceId: "remote", speed: 2 } },
+  ]) {
+    expect(starterContinuation(raw)).toBeUndefined();
+    expect(showSummary(raw)).toBeUndefined();
+  }
+});
+
+it("chooses the furthest episode and newest tie by channel ID without reordering the library", () => {
+  const show = showSummary(pilot)!;
+  const rows = [
+    { id: "edited-pilot", updatedAt: "2026-01-06", show },
+    { id: "unrelated", updatedAt: "2026-01-05" },
+    { id: "same-name", updatedAt: "2026-01-04", show: showSummary(skit) },
+    { id: "alternate", updatedAt: "2026-01-02", show: { ...show, number: 2 } },
+    { id: "second", updatedAt: "2026-01-03", show: { ...show, number: 2 } },
+  ];
+  const latest = latestShows(rows);
+  expect(latest.map((row) => [row.id, row.show.number])).toEqual([
+    ["same-name", 1],
+    ["second", 2],
+  ]);
+  expect(rows[0].id).toBe("edited-pilot");
+  expect(latestShows([...rows].reverse())).toEqual(latest);
+});
