@@ -14,6 +14,7 @@ import {
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import sharp from "sharp";
 import { z } from "zod";
 import { buildCaptions } from "@/lib/captions";
 import { productionFindings } from "@/series/production-review";
@@ -23,7 +24,11 @@ import {
   seriesEvidenceSchema,
 } from "@/series/evidence";
 import { seriesMediaFiles } from "@/series/project";
-import { episodeSchema, timelineSchema } from "@/series/schema";
+import {
+  episodeSchema,
+  timelineSchema,
+  type SeriesEpisode,
+} from "@/series/schema";
 import { SERIES_PLATFORM_PRESETS, platformThumbArgs } from "@/series/platforms";
 import { ProviderError } from "@/providers/voice/types";
 import {
@@ -33,6 +38,7 @@ import {
   seriesRenderFilePath,
   episodeRevision,
   rejectEpisodeCredentials,
+  type SeriesRenderView,
 } from "./series-episodes";
 
 const snapshotSchema = z.object({
@@ -65,6 +71,10 @@ const manifestSchema = z.strictObject({
     .string()
     .regex(/^[a-f0-9]{64}$/)
     .optional(),
+  snapshotHash: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   files: z.record(fileName, z.string().regex(/^[a-f0-9]{64}$/)),
   replacements: z.array(z.string()),
 });
@@ -77,6 +87,49 @@ async function checksum(file: string) {
 }
 const digest = (text: string) =>
   createHash("sha256").update(text).digest("hex");
+
+function bundleCitations(episode: SeriesEpisode, geo: boolean) {
+  const book = publicCitations(seriesBibliography(episode));
+  if (!geo) return book;
+  const sources = new Map(episode.evidence?.sources.map((s) => [s.id, s]));
+  const datasets = episode.scenes.flatMap((scene) =>
+    (scene.compose?.elements ?? []).flatMap((element) => {
+      if (
+        element.type !== "geo-map" &&
+        !(element.type === "recipe" && element.recipe === "vector-map")
+      )
+        return [];
+      const data = element.map.data;
+      if (!data) return [];
+      return [
+        {
+          scene: scene.slug,
+          sourceId: data.sourceId,
+          revision: element.map.sources?.find(
+            (s) => s.layer === "data" && s.sourceId === data.sourceId,
+          )?.revision,
+          sha256: data.sha256,
+          unit: data.unit,
+          dates: [...new Set(data.rows.map((row) => row.date))].sort(),
+        },
+      ];
+    }),
+  );
+  return {
+    ...book,
+    bibliography: book.bibliography.map((item) => {
+      const source = sources.get(item.sourceId);
+      return {
+        ...item,
+        revision: source?.revision,
+        sha256: source?.sha256,
+        rights: source?.rights,
+        attribution: source?.attribution,
+      };
+    }),
+    ...(datasets.length ? { datasets } : {}),
+  };
+}
 
 // Retain the excerpt IDs needed to reopen historical panels, but never
 // transfer editorial sign-off to a remix that lacks the original text.
@@ -177,9 +230,13 @@ function portable(
   }
   if (
     typeof value === "string" &&
-    /(?:file:\/\/|(?:^|\s)(?:\/(?:Users|home|private|tmp|Volumes)\/|[A-Za-z]:[\\/]|\\\\|~\/))/i.test(
+    (/(?:file:\/\/|(?:^|\s)(?:\/(?:Users|home|private|tmp|Volumes)\/|[A-Za-z]:[\\/]|\\\\|~\/))/i.test(
       value,
-    )
+    ) ||
+      (geo &&
+        /(?:^|[\s(])(?:\.{1,2}|media|slots|\/mnt|\/var|\/storage)[\\/]/i.test(
+          value,
+        )))
   )
     throw new ProviderError(
       "Remove personal file paths from authored text before exporting.",
@@ -218,34 +275,114 @@ export async function writeCreatorBundle(
   video: string,
   raw: unknown,
   signal?: AbortSignal,
+  render?: Pick<SeriesRenderView, "quality" | "platform" | "aspect">,
 ) {
   const data = snapshotSchema.parse(raw),
     target = path.join(root, fileName.parse(name));
   signal?.throwIfAborted();
   const replacements = new Set<string>();
   rejectEpisodeCredentials([data.input, data.episode, data.credits]);
-  const citations = publicCitations(seriesBibliography(data.episode));
-  const geo = Boolean(
+  const geo = data.episode.scenes.some((scene) =>
+    scene.compose?.elements.some(
+      (el) =>
+        el.type === "geo-map" ||
+        (el.type === "recipe" && el.recipe === "vector-map") ||
+        ((el.type === "historical-panel" ||
+          (el.type === "recipe" && el.recipe === "dated-history")) &&
+          el.history.kind !== "family"),
+    ),
+  );
+  if (
+    geo &&
+    render &&
+    (render.platform !== data.platform ||
+      render.quality !== data.quality ||
+      render.aspect !== (data.episode.episode.aspect ?? "16:9"))
+  )
+    throw new ProviderError(
+      "The platform, frame or quality differs from the saved render.",
+      409,
+    );
+  const citations = bundleCitations(data.episode, geo);
+  const protectSources = Boolean(
     citations.mapCredits?.length || citations.historyCredits?.length,
   );
   const episode = episodeSchema.parse(
-    portable(data.episode, replacements, geo),
+    portable(data.episode, replacements, protectSources),
   );
-  const source = portable(data.input, replacements, geo);
+  const source = portable(data.input, replacements, protectSources);
   const hash = episodeRevision(episode);
-  const originalEpisodeHash = geo ? episodeRevision(data.episode) : undefined;
+  const originalEpisodeHash = protectSources
+    ? episodeRevision(data.episode)
+    : undefined;
+  const snapshotHash = geo ? episodeRevision(raw) : undefined;
+  // Derive all shared text from the saved cut, even on retry. A self-consistent
+  // manifest alone cannot detect a rewritten credit, caption or platform.
+  const { files, basename, options } = materials();
   async function result() {
     const checked = await verifyCreatorBundle(target);
     if (
       checked.manifest.episodeHash !== hash ||
+      (geo && !checked.manifest.originalEpisodeHash) ||
       (checked.manifest.originalEpisodeHash ?? hash) !==
         (originalEpisodeHash ?? hash)
     )
       throw new ProviderError("This folder belongs to another episode.", 409);
+    if (geo) {
+      const { manifest } = checked;
+      if (manifest.snapshotHash !== snapshotHash)
+        throw new ProviderError(
+          "This folder belongs to another render snapshot.",
+          409,
+        );
+      const images = options.map((t) => basename + "." + t.name + ".jpg");
+      const expected = [
+        ...Object.keys(files),
+        basename + ".mp4",
+        ...images,
+      ].sort();
+      if (
+        JSON.stringify(expected) !==
+          JSON.stringify(Object.keys(manifest.files).sort()) ||
+        JSON.stringify(manifest.replacements) !==
+          JSON.stringify([...replacements].sort())
+      )
+        throw new ProviderError(
+          "The saved Geo bundle has missing or unexpected materials.",
+          409,
+        );
+      for (const [key, text] of Object.entries(files))
+        if (manifest.files[key] !== digest(text))
+          throw new ProviderError(
+            "The saved Geo bundle differs from the render snapshot in " + key,
+            409,
+          );
+      if (manifest.files[basename + ".mp4"] !== (await checksum(video)))
+        throw new ProviderError(
+          "The saved Geo bundle MP4 differs from the original cut.",
+          409,
+        );
+      for (const [i, thumbnail] of options.entries()) {
+        const image = await sharp(path.join(target, images[i]!)).metadata();
+        if (
+          image.format !== "jpeg" ||
+          image.width !== thumbnail.w ||
+          image.height !== thumbnail.h
+        )
+          throw new ProviderError("Restore the original Geo thumbnails.", 409);
+      }
+    }
     return {
       folder: name,
       files: checked.files,
       episodeHash: hash,
+      ...(geo
+        ? {
+            snapshotHash,
+            originalEpisodeHash,
+            manifestHash: episodeRevision(checked.manifest),
+          }
+        : {}),
       replacements: checked.manifest.replacements,
     };
   }
@@ -260,8 +397,7 @@ export async function writeCreatorBundle(
     )
   )
     return result();
-  const temp = await mkdtemp(path.join(root, ".creator-"));
-  try {
+  function materials() {
     if (data.cover) replacements.add("Supply the original Studio cover.");
     for (const f of [
       ...seriesMediaFiles(episode),
@@ -285,6 +421,15 @@ export async function writeCreatorBundle(
     const platform = data.platform
       ? SERIES_PLATFORM_PRESETS[data.platform]
       : undefined;
+    if (
+      geo &&
+      platform &&
+      platform.aspect !== (episode.episode.aspect ?? "16:9")
+    )
+      throw new ProviderError(
+        "The selected platform differs from the rendered aspect.",
+        409,
+      );
     const basename = data.platform ?? "episode";
     const settings = {
       quality: data.quality,
@@ -312,15 +457,20 @@ export async function writeCreatorBundle(
         "\n",
       "captions.srt": buildCaptions(cues, 1000, "srt"),
       "captions.vtt": buildCaptions(cues, 1000, "vtt"),
+      ...(geo ? { "bibliography.json": pretty(citations) } : {}),
       "credits.json": pretty(
         portable(
           {
             media: data.credits.map((c) =>
-              geo && !c.fallback
+              (protectSources && !c.fallback) ||
+              (geo && !/^[a-z0-9_-]+$/i.test(c.source))
                 ? {
                     ...c,
-                    source:
-                      c.slot === "geo-raster" ? "local-raster" : "local-media",
+                    source: c.fallback
+                      ? "bundled-media"
+                      : c.slot === "geo-raster"
+                        ? "local-raster"
+                        : "local-media",
                   }
                 : c,
             ),
@@ -333,6 +483,7 @@ export async function writeCreatorBundle(
             art: episode.artwork?.attribution,
           },
           replacements,
+          geo,
         ),
       ),
       "review.json": pretty({
@@ -340,10 +491,6 @@ export async function writeCreatorBundle(
         findings: productionFindings(data.episode),
       }),
     };
-    for (const [f, v] of Object.entries(files))
-      await writeFile(path.join(temp, f), v, { signal });
-    await copyFile(video, path.join(temp, basename + ".mp4"));
-    signal?.throwIfAborted();
     const thumbs = platform?.thumbs ?? [
       { name: "wide", w: 1280, h: 720, label: "Wide" },
       { name: "portrait", w: 720, h: 1280, label: "Portrait" },
@@ -357,6 +504,14 @@ export async function writeCreatorBundle(
         label: "Alternative",
       },
     ];
+    return { files, basename, options };
+  }
+  const temp = await mkdtemp(path.join(root, ".creator-"));
+  try {
+    for (const [f, v] of Object.entries(files))
+      await writeFile(path.join(temp, f), v, { signal });
+    await copyFile(video, path.join(temp, basename + ".mp4"));
+    signal?.throwIfAborted();
     for (const [i, t] of options.entries()) {
       const at = Math.min(
         data.timeline.total - 0.05,
@@ -382,6 +537,7 @@ export async function writeCreatorBundle(
         version: 1,
         episodeHash: hash,
         originalEpisodeHash,
+        snapshotHash,
         files: sums,
         replacements: [...replacements].sort(),
       }),
@@ -428,6 +584,7 @@ export async function exportSavedCreatorBundle(
     video,
     JSON.parse(raw),
     signal,
+    render,
   );
   return {
     ...result,

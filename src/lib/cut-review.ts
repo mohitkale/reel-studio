@@ -7,11 +7,14 @@ const id = z
   .string()
   .regex(/^[\w-]{1,128}$/)
   .nullable();
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
 export const reviewIdentity = z.object({
   cut: cutId,
-  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  fingerprint: digest,
   campaignId: id,
   brandKitId: id,
+  snapshotHash: digest.optional(),
+  brandHash: digest.optional(),
 });
 const author = z.string().trim().min(1).max(100);
 const note = z.strictObject({
@@ -55,7 +58,9 @@ export function sameCut(a: Identity, b: Identity) {
     a.cut === b.cut &&
     a.fingerprint === b.fingerprint &&
     a.campaignId === b.campaignId &&
-    a.brandKitId === b.brandKitId
+    a.brandKitId === b.brandKitId &&
+    a.snapshotHash === b.snapshotHash &&
+    a.brandHash === b.brandHash
   );
 }
 export type ReviewState = Identity & {

@@ -2372,6 +2372,8 @@ Open **Geo sources** on an expanded episode. Look over each date, unit, status, 
 3. Check warnings again, enable strict review when ready, save and reopen. A broken historical reference always blocks saving. A missing citation on a map is a warning in a draft and blocks strict review. Disputed and reconstructed records stay labeled even when the references resolve.
 4. Inspect the short on-screen credit, then open `bibliography.json` and the media credits for the full citation. Geo projects omit private source passages from the exported bibliography. In a shared creator copy, restore withheld research from the original project and review it before reuse.
 
+For [client handoff](GETTING_STARTED.md#plan-and-deliver-a-post), save a delivery package from the approved render. The creator bundle contains editable scenes and can include the original observations. The smaller client package carries public references, revisions, dates and checksums. Studio checks the stored map and kit identity alongside the video checksum. New footage, a changed map credit or a changed brand needs another review. Missing records or explicitly restricted client rights block delivery.
+
 ### Dated documentary panels
 
 The `dated-history` recipe in `examples/series/storyboards/river-archive.json`

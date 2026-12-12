@@ -360,6 +360,10 @@ manifest under `media/deliveries`. A draft has no delivery files. Choose
 the finished cut under **Reschedule → Version** to update a planned draft. Older renders without a
 saved revision or timing data may need a new export.
 
+For a Geo Story, open `bibliography.json` and `credits.json` in the package. Check the source editions, dataset dates, permissions, map imagery and both subtitle files against the intended use. The delivery omits the editable episode, imported tables and private source passages. Keep the creator bundle and the original render’s `.remix.json` locally. A recorded rights statement still needs your review.
+
+If two campaigns have the same name, verify the client and the campaign ID in the manifest. An approval covers the selected cut, campaign, kit and frozen map sources. After editing, render a new version and review it separately. To recover version A after editing B, restore the original campaign and kit, choose A in **Reschedule → Version**, then check delivery again. Keep the original video, snapshot and bundle together. If verification fails, restore the matching files from backup. Do not edit the manifest to match a changed file.
+
 **Save scheduler copy** writes the selected assets, `schedule.csv`,
 `post.v1.json` and `manifest.json` to a versioned folder under
 `media/scheduler-outbox`. Match the scheduled platform first. Use

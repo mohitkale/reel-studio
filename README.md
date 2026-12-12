@@ -70,7 +70,9 @@ In **Library**, create [clients and campaigns](docs/GETTING_STARTED.md#clients-a
 select a brand kit and preview moves before assigning work. Review a specific MP4,
 add notes at a timestamp and record a decision for that cut. The
 [Post planner](docs/GETTING_STARTED.md#plan-and-deliver-a-post) checks the version
-and campaign before preparing a local posting package. Posting stays manual.
+and campaign before preparing a local posting package. Geo deliveries include
+source editions, media credits, captions and checksums for the approved cut.
+Posting stays manual.
 
 ## Series episodes
 

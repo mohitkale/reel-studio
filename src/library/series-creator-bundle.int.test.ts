@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   mkdtemp,
   rm,
   mkdir,
   readdir,
   readFile,
+  rename,
   writeFile,
 } from "node:fs/promises";
 import os from "node:os";
@@ -13,6 +15,8 @@ import path from "node:path";
 import fixture from "../../examples/series/voices/local-english.json";
 import ink from "../../examples/series/geo/ink-channel.json";
 import geo from "../../examples/series/storyboards/geo-story.json";
+import weather from "../../examples/series/storyboards/geo-weather.json";
+import portrait from "../../examples/series/storyboards/portrait-star-index.json";
 import { compileSeries } from "@/series/compile";
 import { episodeRevision } from "./series-episodes";
 import { episodeSchema } from "@/series/schema";
@@ -62,6 +66,8 @@ it("freezes captions to the spoken time, verifies imports, and reuses the commit
   const result = await writeCreatorBundle(root, "approved", video, snapshot);
   const dir = path.join(root, "approved");
   expect((await verifyCreatorBundle(dir)).episode).toEqual(ep);
+  expect(result).not.toHaveProperty("snapshotHash");
+  expect(result.files).not.toContain("bibliography.json");
   expect(await writeCreatorBundle(root, "approved", video, snapshot)).toEqual(
     result,
   );
@@ -175,6 +181,8 @@ it("carries dated citations and portable map references without exporting privat
   const folder = path.join(root, "map");
   const checked = await verifyCreatorBundle(folder);
   expect(checked.manifest.originalEpisodeHash).toBe(episodeRevision(episode));
+  expect(checked.manifest.snapshotHash).toBe(episodeRevision(raw));
+  expect(result.manifestHash).toBe(episodeRevision(checked.manifest));
   expect(checked.manifest.episodeHash).not.toBe(
     checked.manifest.originalEpisodeHash,
   );
@@ -201,6 +209,17 @@ it("carries dated citations and portable map references without exporting privat
     await readFile(path.join(folder, "credits.json"), "utf8"),
   );
   expect(credits.media[0].source).toBe("local-raster");
+  await expect(
+    writeCreatorBundle(root, "private-credit", video, {
+      ...raw,
+      credits: [
+        { ...raw.credits[0], credit: "Workshop (media/client-sketch.png)" },
+      ],
+    }),
+  ).rejects.toThrow(/personal file path/);
+  expect(
+    JSON.parse(await readFile(path.join(folder, "bibliography.json"), "utf8")),
+  ).toEqual(credits.sources);
   expect(credits.sources.issues).toEqual([]);
   const review = JSON.parse(
     await readFile(path.join(folder, "review.json"), "utf8"),
@@ -241,6 +260,125 @@ it("carries dated citations and portable map references without exporting privat
   );
   await expect(writeCreatorBundle(root, "map", video, raw)).rejects.toThrow(
     /another episode/,
+  );
+});
+it("pins a platform cut and rejects rehashed substitutions without overwriting the saved files", async () => {
+  const { episode } = compileSeries(weather);
+  const raw = {
+    ...snapshot,
+    episode,
+    input: weather,
+    platform: "shorts",
+    timeline: draftTimeline(episode),
+    extraPin: "render-time detail",
+  };
+  const video = fixtureVideo(raw.timeline.total);
+  const dir = path.join(root, "weather");
+  const manifestFile = path.join(dir, "manifest.json");
+  const save = () => writeCreatorBundle(root, "weather", video, raw);
+  const result = await save();
+  expect(result.snapshotHash).toBe(episodeRevision(raw));
+  const { manifest } = await verifyCreatorBundle(dir);
+  const source = weather.pack.evidence.sources[0]!;
+  const text = await readFile(path.join(dir, "bibliography.json"), "utf8");
+  expect(text).not.toMatch(/"rows"|"value"|"excerpts"|"file"/);
+  expect(JSON.parse(text)).toMatchObject({
+    datasets: [
+      {
+        scene: "geo-weather",
+        sourceId: source.id,
+        revision: source.revision,
+        sha256: source.sha256,
+        unit: weather.scenes[0]!.staging.map.data.unit,
+        dates: ["2026-01-01", "2026-01-02", "2026-01-03"],
+      },
+    ],
+    mapCredits: expect.arrayContaining([
+      expect.objectContaining({
+        layer: "basemap",
+        revision: "5.1.2",
+        sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+        placesSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+      }),
+      expect.objectContaining({
+        layer: "data",
+        sourceId: source.id,
+        attribution: source.attribution,
+        rights: source.rights,
+        sha256: source.sha256,
+      }),
+    ]),
+  });
+  await expect(
+    writeCreatorBundle(root, "weather", video, { ...raw, extraPin: "new" }),
+  ).rejects.toThrow(/another render snapshot/);
+  await expect(
+    writeCreatorBundle(root, "weather", video, { ...raw, platform: "youtube" }),
+  ).rejects.toThrow(/rendered aspect/);
+  await expect(
+    writeCreatorBundle(root, "weather", video, raw, undefined, {
+      quality: "check",
+      platform: "reels",
+      aspect: "9:16",
+    }),
+  ).rejects.toThrow(/saved render/);
+  for (const key of [
+    "credits.json",
+    "bibliography.json",
+    "captions.srt",
+    "captions.vtt",
+    "settings.json",
+    "shorts.mp4",
+  ]) {
+    const file = path.join(dir, key);
+    const original = await readFile(file);
+    const substitute = Buffer.from("forged");
+    await writeFile(file, substitute);
+    await writeFile(
+      manifestFile,
+      JSON.stringify({
+        ...manifest,
+        files: {
+          ...manifest.files,
+          [key]: createHash("sha256").update(substitute).digest("hex"),
+        },
+      }),
+    );
+    await expect(save()).rejects.toThrow(/render snapshot|original cut/);
+    expect(await readFile(file)).toEqual(substitute);
+    await writeFile(file, original);
+  }
+  const thumb = "shorts.cover.jpg";
+  await rename(path.join(dir, thumb), path.join(root, thumb));
+  const files = { ...manifest.files };
+  delete files[thumb];
+  await writeFile(manifestFile, JSON.stringify({ ...manifest, files }));
+  await expect(save()).rejects.toThrow(/missing or unexpected/);
+  await rename(path.join(root, thumb), path.join(dir, thumb));
+  await writeFile(manifestFile, JSON.stringify(manifest));
+  expect(await save()).toEqual(result);
+});
+it("keeps a family-only source private without requiring Geo approval", async () => {
+  const { episode } = compileSeries(portrait);
+  const raw = {
+    ...snapshot,
+    episode,
+    input: portrait,
+    timeline: draftTimeline(episode),
+  };
+  const result = await writeCreatorBundle(
+    root,
+    "portrait",
+    fixtureVideo(raw.timeline.total),
+    raw,
+  );
+  expect(result).not.toHaveProperty("snapshotHash");
+  expect(result.files).not.toContain("bibliography.json");
+  const { episode: copy } = await verifyCreatorBundle(
+    path.join(root, "portrait"),
+  );
+  expect(copy.evidence?.sources[0]?.excerpts[0]?.text).toContain(
+    "Original excerpt withheld",
   );
 });
 it("retains unrelated folders, rolls back partial and canceled writes, and rejects private input", async () => {
