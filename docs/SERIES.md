@@ -65,7 +65,10 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    in **Series** can also suggest a matching form without calling a writer.
 2. Pick a starter. Replace the sample or choose **Start blank**. The title
    opens the short, two or three points drive the main scene, and a closing
-   line ends it. **Read script** shows the narration and a rough duration.
+   line ends it. Keep the short labels on screen and expand each under
+   **Spoken lines (optional)**. A blank line uses its label. If a point is
+   too long, **Move to spoken line** keeps the text while you shorten its
+   label. **Read script** shows the narration and a rough duration.
    Verify names, dates, figures and other claims before publishing. These
    templates use supplied words and local graphics. They fetch no news,
    scores, footage or other source material.

@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, LayoutGrid, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function StarterField({
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
-  hint?: string;
+  hint?: ReactNode;
 }) {
   const id = useId();
   const count = value.trim().length;
@@ -369,6 +369,7 @@ export function ChannelStarters({
 }) {
   const [picked, select] = useState<Starter>();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const spokenPanel = useRef<HTMLDetailsElement>(null);
   const { save, error, busy } = useSaveStoryboard();
   const starter = next?.starter ?? suggested ?? picked;
   const label = next
@@ -417,7 +418,13 @@ export function ChannelStarters({
   }
   const words = script.join(" ").split(/\s+/).filter(Boolean).length;
   const example = exampleCopy(starter);
-  const sample = JSON.stringify(example) === JSON.stringify(copy);
+  const spoken = copy.points.map((_, i) => copy.spoken?.[i] ?? "");
+  const custom = spoken.filter((line) => line.trim()).length;
+  const sample =
+    !custom &&
+    copy.title === example.title &&
+    copy.ending === example.ending &&
+    copy.points.every((point, i) => point === example.points[i]);
   return (
     <Dialog defaultOpen={defaultOpen}>
       {trigger}
@@ -479,6 +486,7 @@ export function ChannelStarters({
                   Start blank
                 </Button>
               ) : (
+                !custom &&
                 ![copy.title, ...copy.points, copy.ending].some(Boolean) && (
                   <Button
                     size="sm"
@@ -506,20 +514,48 @@ export function ChannelStarters({
             placeholder={starter.title}
             onChange={(title) => edit({ title })}
           />
-          {starter.points.map(([label, example], i) => (
-            <StarterField
-              key={label}
-              label={label}
-              limit={pointLimit(starter.recipe, i)}
-              placeholder={example}
-              value={copy.points[i]}
-              onChange={(point) =>
-                edit({
-                  points: copy.points.map((p, n) => (n === i ? point : p)),
-                })
-              }
-            />
-          ))}
+          {starter.points.map(([label, example], i) => {
+            const limit = pointLimit(starter.recipe, i);
+            const point = copy.points[i];
+            const canMove =
+              point.trim().length > limit &&
+              point.trim().length <= starterLimits.spoken &&
+              !spoken[i].trim();
+            return (
+              <StarterField
+                key={label}
+                label={label}
+                limit={limit}
+                placeholder={example}
+                value={point}
+                hint={
+                  canMove && (
+                    <button
+                      type="button"
+                      className="text-primary underline"
+                      onClick={() => {
+                        edit({
+                          points: copy.points.map((p, n) => (n === i ? "" : p)),
+                          spoken: spoken.map((line, n) =>
+                            n === i ? point : line,
+                          ),
+                        });
+                        if (spokenPanel.current)
+                          spokenPanel.current.open = true;
+                      }}
+                    >
+                      Move to spoken line
+                    </button>
+                  )
+                }
+                onChange={(point) =>
+                  edit({
+                    points: copy.points.map((p, n) => (n === i ? point : p)),
+                  })
+                }
+              />
+            );
+          })}
           <StarterField
             label="Closing line"
             value={copy.ending}
@@ -532,6 +568,32 @@ export function ChannelStarters({
             named={!!name.trim()}
             change={(delta) => update({ style: { ...style, ...delta } })}
           />
+          <details ref={spokenPanel} className="rounded-lg border p-3">
+            <summary className="cursor-pointer">
+              Spoken lines {custom ? `· ${custom} custom` : "(optional)"}
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <p className="text-muted-foreground text-xs">
+                Keep short labels on screen and write longer lines for the voice
+                and captions. Leave a line blank to read the label. Check the
+                result in Read script.
+              </p>
+              {starter.points.map(([label], i) => (
+                <StarterField
+                  key={label}
+                  label={"Spoken line for " + label}
+                  limit={starterLimits.spoken}
+                  placeholder={copy.points[i]}
+                  value={spoken[i]}
+                  onChange={(value) =>
+                    edit({
+                      spoken: spoken.map((line, n) => (n === i ? value : line)),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </details>
           {issue ? (
             <p className="text-muted-foreground text-xs">{issue}</p>
           ) : (

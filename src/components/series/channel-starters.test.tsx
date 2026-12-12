@@ -99,6 +99,38 @@ it("keeps an overlong paste through validation and switching starters", () => {
   expect(field("Title").value).toBe("New breakfast");
 });
 
+it("moves long words into voice and captions while preserving the new short label", () => {
+  openTech();
+  const line = "Record a voiceover for this step.";
+  fill("Process", line, "insertFromPaste");
+  click("Move to spoken line");
+  expect(field("Spoken line for Process").value).toBe(line);
+  expect(field("Spoken line for Process").closest("details")!.open).toBe(true);
+  expect(field("Process").value).toBe("");
+  fill("Process", "Record");
+  const read = [...document.querySelectorAll("summary")].find((s) =>
+    s.textContent?.includes("Read script"),
+  )!;
+  act(() => read.click());
+  const expected = "Collect notes. " + line + " Record a take.";
+  expect(read.closest("details")!.textContent).toContain(expected);
+  fill("Spoken line for Process", "x".repeat(111));
+  expect(description("Spoken line for Process")).toContain("1 character over");
+  click("Save and preview");
+  expect(save).not.toHaveBeenCalled();
+  fill("Spoken line for Process", line);
+  click("All starters");
+  click("Tech & AI");
+  expect(field("Spoken line for Process").value).toBe(line);
+  click("Save and preview");
+  const body = save.mock.calls[0][0].scenes[1];
+  expect(body.narration).toBe(expected);
+  expect(body.staging.compose.elements[0].boxes[1]).toEqual({
+    text: "Record",
+    at: { line: 0, word: line },
+  });
+});
+
 it.each(["🎙", "e\u0301"])(
   "keeps %s intact at and beyond layout limits",
   (ending) => {

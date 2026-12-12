@@ -227,6 +227,8 @@ export const starterLimits = {
   handle: 40,
   title: 50,
   ending: 110,
+  // Three spoken points plus the longest starter prefixes fit one 400-character scene.
+  spoken: 110,
 } as const;
 export const starterStyleSchema = z.object({
   look: z.enum(["Studio", "Blueprint", "Spotlight", "Daybook"]),
@@ -278,7 +280,13 @@ export function pointLimit(recipe: Recipe, index: number) {
       return 80;
   }
 }
-export type StarterCopy = { title: string; points: string[]; ending: string };
+export type StarterCopy = {
+  title: string;
+  points: string[];
+  /** Blank entries use the on-screen point. Only the compiled narration is saved. */
+  spoken?: string[];
+  ending: string;
+};
 export function exampleCopy(s: Starter): StarterCopy {
   return {
     title: s.title,
@@ -292,36 +300,36 @@ function required(v: string, max: number, label: string) {
     throw Error(label + " needs 1–" + max + " characters.");
   return value;
 }
-function middle(s: Starter, points: string[], title: string) {
+function middle(s: Starter, points: string[], title: string, spoken: string[]) {
   const { recipe } = s;
   const [a, b] = points;
   // Anchor each reveal to the words the creator actually wrote.
-  const at = (word: string) => ({ line: 0, word: sentence(word) });
+  const at = (index: number) => ({ line: 0, word: sentence(spoken[index]) });
   switch (recipe) {
     case "definition":
-      return { recipe, term: a, meaning: b, meaningAt: at(b) };
+      return { recipe, term: a, meaning: b, meaningAt: at(1) };
     case "myth-fact":
-      return { recipe, myth: a, fact: b, factAt: at(b) };
+      return { recipe, myth: a, fact: b, factAt: at(1) };
     case "before-after":
       return {
         recipe,
         before: { title: "Before", sub: a },
-        after: { title: "After", sub: b, at: at(b) },
+        after: { title: "After", sub: b, at: at(1) },
       };
     case "versus":
-      return { recipe, left: { title: a }, right: { title: b, at: at(b) } };
+      return { recipe, left: { title: a }, right: { title: b, at: at(1) } };
     case "steps":
       return {
         recipe,
         title,
-        steps: points.map((text) => ({ title: text, at: at(text) })),
+        steps: points.map((text, i) => ({ title: text, at: at(i) })),
       };
     case "ranked-list":
       return {
         recipe,
         title,
         countdown: true,
-        items: points.map((text) => ({ title: text, at: at(text) })),
+        items: points.map((text, i) => ({ title: text, at: at(i) })),
       };
     case "timeline":
       return {
@@ -330,14 +338,14 @@ function middle(s: Starter, points: string[], title: string) {
         events: points.map((text, i) => ({
           title: text,
           when: s.points[i][0],
-          at: at(text),
+          at: at(i),
         })),
       };
     case "how-it-works":
       return {
         recipe,
         title,
-        boxes: points.map((text) => ({ text, at: at(text) })),
+        boxes: points.map((text, i) => ({ text, at: at(i) })),
       };
     case "story":
       return { recipe, title, theme: "dark", body: points.join(" ") };
@@ -371,6 +379,29 @@ export function starterBoard(
   const ending = required(copy.ending, starterLimits.ending, "Closing line");
   if (new Set(points.map((p) => p.toLowerCase())).size !== points.length)
     throw Error("Give each part different words.");
+  const spoken = points.map((point, i) => {
+    const line = copy.spoken?.[i]?.trim();
+    return line
+      ? required(
+          line,
+          starterLimits.spoken,
+          "Spoken line for " + s.points[i][0],
+        )
+      : point;
+  });
+  const body = narration(s, spoken);
+  // The player finds the first occurrence of each cue in the body narration.
+  if (s.recipe !== "story" && copy.spoken?.some((line) => line.trim())) {
+    for (const [i, phrase] of spoken.entries()) {
+      const cue = sentence(phrase);
+      if (body.indexOf(cue) !== body.lastIndexOf(cue))
+        throw Error(
+          "Give " +
+            s.points[i][0] +
+            " a distinct spoken line so its visual appears on time.",
+        );
+    }
+  }
   const { set, accent: defaultAccent } = channelLooks[style.look];
   const accent = style.accent ?? defaultAccent;
   const parsed = starterStyleSchema.shape.handle.safeParse(style.handle);
@@ -471,12 +502,7 @@ export function starterBoard(
               },
             }),
       }),
-      scene(
-        "body",
-        "statement",
-        narration(s, points),
-        middle(s, points, title),
-      ),
+      scene("body", "statement", body, middle(s, points, title, spoken)),
       scene("close", "statement", ending, {
         recipe: "quote",
         text: ending,
