@@ -7,9 +7,10 @@
 **Make short videos, series episodes, and podcasts on your own computer.**
 
 Start with a bundled example, write your own JSON, or draft it with an AI assistant. Reel Studio
-turns that JSON into voiced scenes with captions, music, and an MP4 you can download.
+turns that JSON into an editable production. Narrate a lesson, animate a map or cut a silent
+sequence to music, then export an MP4. Podcasts can also be exported as audio.
 
-[Quickstart](#try-it) · [Stickman shorts](#stickman-shorts) · [Series episodes](#series-episodes) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
+[Quickstart](#try-it) · [Stickman shorts](#stickman-shorts) · [Series episodes](#series-episodes) · [Cinematic Edits](#cinematic-edits) · [Geo Stories](#geo-stories) · [MCP](#use-it-from-your-agent) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 
 [![Glimpse Season 1 trailer excerpt showing a glowing iceberg, a city at 2:14 a.m., and the Glimpse title](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4)
 
@@ -76,9 +77,32 @@ Posting stays manual.
 
 ## Series episodes
 
-Open **Series → Cinematic Edits** to direct [From Dew to Orbit](docs/SERIES.md#cinematic-edits) or try [nine directed storyboards](docs/SERIES.md#directed-templates) and three Vinyl to Saturn cuts. Choose a starting cut, direct each shot and review the beat grid of an imported soundtrack, then save an editable copy. The vertical loop runs without speech, a model download or an API key.
+Browse [105 gallery stories across 35 formats](docs/SERIES.md#reproducible-pack-gallery). Each has a compact storyboard, an editable episode and a sheet of real frames. [Nine additional cinematic storyboards](docs/SERIES.md#directed-templates) bring the total available through MCP to 114. These features are available from the [source checkout](#try-it).
+
+### Cinematic Edits
+
+[![Twelve frames from A Universe in a Drop, from an atom to a ringed planet and back](docs/assets/cinematic-worlds.jpg)](examples/series/storyboards/universe-in-a-drop.json)
+
+**A Universe in a Drop** takes 12 shots in 18 seconds. [Open its JSON](examples/series/storyboards/universe-in-a-drop.json) to see how the camera, cuts and music fit together. For a smaller first edit, try this exercise.
+
+1. Open **Series → Cinematic Edits**, choose **From Dew to Orbit** and select **Create editable copy**.
+2. In **Scenes**, change the first subject from a droplet to a bloom. Choose **Crane** and change the first shot from four to six beats. At 120 BPM the next shot starts at three seconds and the edit grows from eight to nine seconds.
+3. Save and preview. Try **Soundtrack** to import your own music and correct the suggested tempo and downbeat. Under **Render**, check offline readiness and choose **Render video**.
+
+[Direct 1–30 shots](docs/SERIES.md#cinematic-edits) with nine procedural subjects, six environments and eight transitions. Choose a camera move or supply 2–12 keyframes per custom path. Adjust focus, roll and speed, add a still or muted clip, or try the three **Vinyl to Saturn** variations. The local score works without speech or a model download.
+
+### Geo Stories
 
 [Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
+
+- [Watch six original map shorts](docs/SERIES.md#watch-a-geo-story) in Series, Templates or Examples. [Remix a script or change the subject](docs/SERIES.md#remix-a-story) and draft two more episodes.
+- Open **Geo Stories** in Create or Series to find a place and play a captioned preview without a key. [Edit stops, timing and layers](docs/SERIES.md#direct-a-saved-map) in Scenes and [continue a Geo channel](docs/SERIES.md#keep-a-geo-channel).
+- [Compare a map plan across Studio, CLI and MCP](docs/SERIES.md#compare-a-map-plan) or [check the frames against a draft MP4](docs/SERIES.md#check-geo-stories-frames).
+- Build an [offline map story](docs/SERIES.md#offline-vector-geography) with named stops, coordinates and region highlights. [Align a local PNG](docs/SERIES.md#align-local-imagery) with the map or try the synthetic sample.
+- [Import a dated CSV or JSON table](docs/SERIES.md#import-a-dated-map-table) to keep observations with a scene.
+- [Play three days of fictional weather and trade](examples/series/geo/weather-flow.json) across the date line. [Trace a fictional archive](examples/series/geo/ink-channel.json) with dated boundaries, disputed legs and gaps. [Compare urban growth on a fixed map](docs/SERIES.md#compare-the-same-ground) and [review sources](docs/SERIES.md#review-and-repair-geographical-sources).
+
+### Channels, seasons and skits
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,
 pick a sample and replace its words. Choose an illustrated, still or classic
@@ -105,19 +129,33 @@ The episode is a single JSON file you can reuse for the next cut.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
-Start a historical, biographical or geographic story from one of the nine [documentary presets](docs/SERIES.md#history-biography-and-geography-presets). Each includes editable dates, source notes and a local artwork fallback.
-
-[Check offline render readiness](docs/GETTING_STARTED.md#check-offline-series-production) for a saved episode or JSON fixture.
-
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
 
-[Watch six original map shorts](docs/SERIES.md#watch-a-geo-story) in Series, Templates or Examples. [Remix a script or change the subject](docs/SERIES.md#remix-a-story) and draft two more episodes. Open **Geo Stories** in Create or Series to find a place and play a captioned preview without a key. [Edit stops, timing and layers](docs/SERIES.md#direct-a-saved-map) in Scenes and [continue a Geo channel](docs/SERIES.md#keep-a-geo-channel). [Compare a map plan across Studio, CLI and MCP](docs/SERIES.md#compare-a-map-plan) or [check the frames against a draft MP4](docs/SERIES.md#check-geo-stories-frames). Build an [offline map story](docs/SERIES.md#offline-vector-geography) with named stops, coordinates and region highlights. [Align a local PNG](docs/SERIES.md#align-local-imagery) with the map or try the synthetic sample. [Import a dated CSV or JSON table](docs/SERIES.md#import-a-dated-map-table) to keep observations with a scene. [Play three days of fictional weather and trade](examples/series/geo/weather-flow.json) across the date line. [Trace a fictional archive](examples/series/geo/ink-channel.json) with dated boundaries, disputed legs and gaps. [Compare urban growth on a fixed map](docs/SERIES.md#compare-the-same-ground) and [review sources](docs/SERIES.md#review-and-repair-geographical-sources).
+### Lessons, documentaries and simulations
+
+- Build a [question-led essay](docs/SERIES.md#question-led-essay) or a lesson with [worked maths](docs/SERIES.md#worked-maths), [algorithm traces](docs/SERIES.md#algorithm-memory-and-cache-traces) and [knowledge checks](docs/SERIES.md#language-practice-and-knowledge-checks).
+- Run [repeatable experiments](docs/SERIES.md#fixed-step-experiments) or animate [data stories](docs/SERIES.md#data-stories).
+- Try a [case file](docs/SERIES.md#investigation-and-puzzle-pack), [comic](docs/SERIES.md#everyday-comic-stories), [business notebook](docs/SERIES.md#business-and-concept-notebook) or [scale lab](docs/SERIES.md#science-and-scale-lab).
+
+Start a historical, biographical or geographic story from one of the nine [documentary presets](docs/SERIES.md#history-biography-and-geography-presets). Each includes editable dates, source notes and a local artwork fallback.
 
 For sourced episodes, attach [frozen claims and source cards](docs/SERIES.md#frozen-claims-and-source-cards) to the storyboard and export an ordered bibliography.
 
 Build local Stickman and preschool stories with bundled cast or original SVG and PNG characters. Preview the [preschool packs and audience checks](docs/SERIES.md#preschool-stories-with-original-characters).
 
 Direct individual shots, compare camera alternatives, and replace artwork from the [local catalog or a community manifest](docs/SERIES.md#browse-and-contribute-local-artwork).
+
+### Review and export
+
+[Check offline render readiness](docs/GETTING_STARTED.md#check-offline-series-production) for a saved episode or JSON fixture.
+
+After rendering, download the selected MP4 or use **Create trailer → Automatic · whole scenes** to assemble a shorter cut from complete scenes and their audio.
+
+Series creators can compile [versioned channels and multi-pack seasons](docs/SERIES.md#channel-profiles-and-sequels), or make [short, square and localized cuts](docs/SERIES.md#make-editorial-cuts-from-one-master) from the same JSON through Studio, CLI and scoped MCP.
+
+The [Series production review](docs/SERIES.md#production-review) checks pacing, framing, continuity and sources from saved JSON and returns frame evidence in Studio and MCP.
+
+A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
 
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
@@ -162,9 +200,9 @@ The twenty bundled CC0 music tracks work offline.
 
 ![An idea becomes a storyboard (the only AI step), then voice, scenes, captions and music are made on your machine and rendered to an MP4](docs/assets/how-it-works.svg)
 
-An AI model, or you, writes one small JSON file, the **storyboard**. Everything after that is
-ordinary software: the same storyboard gives the same video, with no cloud render and no
-per-video fee. A scene in the file and the frame it becomes:
+You or your assistant write a **storyboard** in JSON. With local voices and bundled media,
+the studio can produce the video offline. Optional cloud voice providers may charge for speech.
+Here is a scene alongside its rendered frame.
 
 <table><tr><td>
 
@@ -206,9 +244,15 @@ starts the studio itself and needs no token on your own computer.
 
 Ask a connected assistant to [write and check a Storyboard v1](docs/MCP.md#choose-a-storyboard-and-check-it) with the `write-storyboard` prompt. It can retrieve editable JSON for any Series format, individual camera and scene schemas, standalone videos and podcasts. A storyboard dry run shows the plan before anything is saved or rendered.
 
+Try this prompt in a connected stdio client.
+
+> Use list_options to find the cinematic-edits format and the from-dew-to-orbit storyboard. Change the first shot to six beats and give it a crane move. Run create_series_episode with dryRun and brief both true. Show the new shot timings before saving anything.
+
+Use `list_options` with `{"workflow":"features"}` to see which tools are available or `{"field":"index"}` to find individual schemas. [Preview, revise and render a saved sequence](docs/MCP.md#direct-a-sequence-from-json). The default stdio connection exposes 24 tools. Set `REEL_STUDIO_MCP_TOOLS=all` and reconnect for all 111. Token scopes and approval settings still apply.
+
 From a source checkout, run `node scripts/series-fixture-studio.mjs verify-mcp-storyboards.mjs` to check the catalog through a real MCP client in a temporary Studio.
 
-The default tools include core production and Series. Additional editing tools are opt-in. See [MCP](docs/MCP.md). No agent? Use the
+Prefer a terminal? Use the
 [command line](docs/CLI.md): `node bin/reel-studio.mjs render story.json -o story.mp4`.
 An agent can review exported frames and revise a headline using the existing narration.
 
@@ -255,12 +299,12 @@ monospaced headings. Explore the frame-checked examples and learn how to add you
 
 Projects and outputs stay on your machine; a provider sees data only if you turn it on.
 
-## What it is and is not
+## Visual styles
 
-It makes **motion-graphics videos**: text, charts, quotes, lists and code on animated scenes,
-with a voice, captions and music. It is free, local and repeatable. It does **not** make talking
-avatars of real people or generated footage of invented scenes. If you want those, use a tool
-built for them; you can still bring your own clips.
+Reel Studio animates text, charts, maps, illustrated characters and procedural scenes.
+You can also bring your own clips and artwork. Camera moves follow the geometry and
+layers supported by each format. A prompt alone cannot generate arbitrary live-action
+footage or a talking replica of a real person.
 
 ## Contribute
 
@@ -282,11 +326,3 @@ Built by **[Mohit Kale](https://github.com/mohitkale)** with Cursor Agent, OpenA
 [Claude Code](https://claude.com/claude-code). App code is **MIT**; HyperFrames is
 **Apache-2.0**; the speech phonemizer is **GPL-3.0-or-later**; models, fonts and providers keep
 their own terms ([licensing](docs/LICENSING.md)).
-
-Series creators can compile [versioned channels and multi-pack seasons](docs/SERIES.md#channel-profiles-and-sequels), or make [short, square and localized cuts](docs/SERIES.md#make-editorial-cuts-from-one-master) from the same JSON through Studio, CLI and scoped MCP.
-
-The [Series production review](docs/SERIES.md#production-review) checks pacing, framing, continuity and sources from saved JSON and returns frame evidence in Studio and MCP.
-
-A finished Series render can be [exported as a local creator bundle](docs/SERIES.md#portable-creator-bundles) with verified remix JSON, alternate thumbnails and voiced subtitles.
-
-Browse [102 reproducible stories across 34 Series packs](docs/SERIES.md#reproducible-pack-gallery), with compact JSON, editable episodes and real frame sheets.
