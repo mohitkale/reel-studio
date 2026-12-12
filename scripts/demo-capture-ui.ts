@@ -89,7 +89,7 @@ async function skipSetup(page: Page): Promise<void> {
   if (await skip.isVisible().catch(() => false)) {
     await skip.click();
     await page
-      .getByText("Set up in under a minute")
+      .getByText("Set up Reel Studio")
       .waitFor({ state: "hidden", timeout: 15_000 });
     await page.waitForTimeout(400);
   }

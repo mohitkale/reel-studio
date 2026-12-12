@@ -4,12 +4,30 @@ import { downloadMp4, expectPlayableVideo } from "./helpers";
 
 // Journey 1: a clean install, first-run setup, and a playable first video with no AI.
 test("onboarding ends on a playable video with no key", async ({ page }) => {
+  const started = Date.now();
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: /Set up in under a minute.*step 1 of 3/,
+      name: /Set up Reel Studio.*step 1 of 3/,
     }),
   ).toBeVisible();
+  await page.getByLabel("Local example").selectOption("0");
+  await page
+    .getByLabel("Opening line", { exact: true })
+    .fill("How do headphones quiet a noisy train?");
+  await page.getByRole("button", { name: "Play preview", exact: true }).click();
+  const player = page.getByRole("region", {
+    name: "Captioned storyboard preview",
+  });
+  await expect(player).toContainText("How do headphones quiet a noisy train?");
+  await expect(
+    player.getByRole("button", { name: "Pause preview" }),
+  ).toBeVisible();
+  console.log(
+    "Local opening to personalized storyboard preview (ms)",
+    Date.now() - started,
+  );
+  await expect(player).toContainText("Microphones listen first");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
 
   await expect(
@@ -36,7 +54,7 @@ test("onboarding ends on a playable video with no key", async ({ page }) => {
   // Setup shows once.
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Set up in under a minute/ }),
+    page.getByRole("heading", { name: /Set up Reel Studio/ }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "What do you want to make?" }),
