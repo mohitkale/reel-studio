@@ -112,6 +112,7 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
     });
   const [settings, setSettings] = useState(() => settingsFor(vinyl));
   const example = examples[index]!;
+  const [seed, setSeed] = useState(vinyl.seed);
   const shots =
     index < 3
       ? undefined
@@ -122,11 +123,13 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
     const next = examples[i]!;
     if (title === example.title) setTitle(next.title);
     pick(i);
+    setSeed(next.seed);
     setSettings(settingsFor(next));
   }
   function create() {
     void save(() => ({
       ...example,
+      seed,
       title: title.trim(),
       pack: { ...example.pack, cinematic: settings },
       scenes: shots
@@ -139,17 +142,23 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
       <div className="grid gap-1 pr-7">
         <DialogTitle>Cinematic Edits</DialogTitle>
         <DialogDescription>
-          One Shape, Many Worlds · 9:16 · Local music
+          {shots ? shots.length + " directed shots" : "One Shape, Many Worlds"}{" "}
+          · 9:16 · Local music
         </DialogDescription>
       </div>
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 md:grid-cols-[248px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-[215px] min-w-0 md:max-w-[248px]">
-          <EditPreview settings={settings} seed={example.seed} shots={shots} />
+          <EditPreview settings={settings} seed={seed} shots={shots} />
         </div>
         <div className="grid min-w-0 gap-4">
           <p className="text-muted-foreground text-sm">
             {shots
-              ? shots.map((s) => s.subject + " · " + s.environment).join(" → ")
+              ? shots.length > 5
+                ? example.scenes[0]!.narration +
+                  " Follow the sequence on the beat grid."
+                : shots
+                    .map((s) => s.subject + " · " + s.environment)
+                    .join(" → ")
               : "Dive through the record on beat five. Meet Saturn on the drop and land back on the label."}
           </p>
           <label className="grid gap-1 text-sm">
@@ -178,6 +187,34 @@ function NewEdit({ initialTitle }: { initialTitle?: string }) {
             value={settings}
             onChange={setSettings}
           />
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+            <span className="text-muted-foreground tabular-nums">
+              Art seed {seed}
+            </span>
+            <div className="flex gap-1">
+              {seed !== example.seed && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSeed(example.seed)}
+                >
+                  Reset seed
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setSeed(
+                    ((Math.imul(seed, 1664525) + 1013904223) >>> 0) %
+                      1000000000,
+                  )
+                }
+              >
+                Vary details
+              </Button>
+            </div>
+          </div>
           {reduced && (
             <p className="text-muted-foreground text-xs">
               Your motion preference starts each cut with a locked camera.

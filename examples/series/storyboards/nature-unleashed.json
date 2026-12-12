@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "title": "Nature Unleashed",
+  "format": "9:16",
+  "seed": 307,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 96,
+      "palette": "aurora",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A bead of morning light",
+      "narration": "A bead of morning light.",
+      "staging": {
+        "key": "nature-unleashed-1",
+        "shot": {
+          "subject": "droplet",
+          "environment": "forest",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "cut",
+          "cue": "chime",
+          "camera": {
+            "movement": "dolly",
+            "zoom": [0.78, 1.15]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Petals unfurl around it",
+      "narration": "Petals unfurl around it.",
+      "staging": {
+        "key": "nature-unleashed-2",
+        "shot": {
+          "subject": "bloom",
+          "environment": "forest",
+          "beats": 8,
+          "light": "studio",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 124,
+            "roll": 18,
+            "zoom": [1.1, 0.87]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Rain becomes a tide",
+      "narration": "Rain becomes a tide.",
+      "staging": {
+        "key": "nature-unleashed-3",
+        "shot": {
+          "subject": "droplet",
+          "environment": "ocean",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "dissolve",
+          "cue": "drop",
+          "camera": {
+            "movement": "pullback",
+            "zoom": [1.8, 0.8]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Light returns to the canopy",
+      "narration": "Light returns to the canopy.",
+      "staging": {
+        "key": "nature-unleashed-4",
+        "shot": {
+          "subject": "bloom",
+          "environment": "forest",
+          "beats": 4,
+          "light": "dawn",
+          "transition": "wipe",
+          "cue": "quiet",
+          "camera": {
+            "movement": "crane",
+            "zoom": [0.7, 0.89]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

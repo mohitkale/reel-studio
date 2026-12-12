@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "title": "Cosmic Odyssey",
+  "format": "9:16",
+  "seed": 130,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 112,
+      "palette": "solar",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Spin an atom into a sun",
+      "narration": "Spin an atom into a sun.",
+      "staging": {
+        "key": "cosmic-odyssey-1",
+        "shot": {
+          "subject": "atom",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "cut",
+          "cue": "rise",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 142,
+            "zoom": [0.87, 1.76]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Slip through the event horizon",
+      "narration": "Slip through the event horizon.",
+      "staging": {
+        "key": "cosmic-odyssey-2",
+        "shot": {
+          "subject": "portal",
+          "environment": "cosmos",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "match",
+          "cue": "groove",
+          "camera": {
+            "movement": "macro-push",
+            "roll": 80,
+            "easing": "exponential"
+          },
+          "effects": ["streaks", "glow", "particles"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Find dawn on the far side",
+      "narration": "Find dawn on the far side.",
+      "staging": {
+        "key": "cosmic-odyssey-3",
+        "shot": {
+          "subject": "planet",
+          "environment": "cosmos",
+          "beats": 8,
+          "light": "dawn",
+          "transition": "infinite-zoom",
+          "cue": "drop",
+          "camera": {
+            "movement": "custom",
+            "speedRamp": [2, 0.7, 1],
+            "path": [
+              {
+                "at": 0,
+                "zoom": 1,
+                "focus": [0, 0],
+                "yaw": -40,
+                "pitch": -14,
+                "roll": 0
+              },
+              {
+                "at": 0.45,
+                "zoom": 1.22,
+                "focus": [0.1, -0.1],
+                "yaw": 8,
+                "pitch": 6,
+                "roll": 18
+              },
+              {
+                "at": 1,
+                "zoom": 0.77,
+                "focus": [0, 0],
+                "yaw": 95,
+                "pitch": 15,
+                "roll": -7
+              }
+            ]
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}

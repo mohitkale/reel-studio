@@ -1237,6 +1237,24 @@ For custom motion, supply 2–12 poses in `camera.path`. Each pose has `at`, `zo
 
 ![Eight exported frames from a droplet through a crystal reef and a ringed planet back to the droplet](assets/cinematic-direction.jpg)
 
+#### Directed templates
+
+![Twelve exported shots from A Universe in a Drop](assets/cinematic-worlds.jpg)
+
+Select a starting cut in **Cinematic Edits**. **Vary details** changes the repeatable art seed while keeping the timing and motion. **Reset seed** restores the original detail. Change individual subjects and camera moves in **Scenes**. These are editable Storyboard v1 sources.
+
+| Storyboard                                                                           | Camera and cut to try                                                     |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [From Dew to Orbit](../examples/series/storyboards/from-dew-to-orbit.json)           | Dive from a forest droplet to an underwater crystal and orbit a planet.   |
+| [Cosmic Odyssey](../examples/series/storyboards/cosmic-odyssey.json)                 | Follow three timed poses with a changing speed on the last shot.          |
+| [Rise of Empires](../examples/series/storyboards/rise-of-empires.json)               | Crane over a temple and match the columns from daylight into night.       |
+| [Machine Symphony](../examples/series/storyboards/machine-symphony.json)             | Follow a rotor into a two-beat portal at 144 BPM.                         |
+| [Nature Unleashed](../examples/series/storyboards/nature-unleashed.json)             | Match a drop to a bloom and change the light.                             |
+| [Future Shock](../examples/series/storyboards/future-shock.json)                     | Track a neon skyline and accelerate through a portal.                     |
+| [Impossible Transitions](../examples/series/storyboards/impossible-transitions.json) | Match a sphere, a planet, a turbine and a flower using the previous lens. |
+| [Scale of Everything](../examples/series/storyboards/scale-of-everything.json)       | Use successive pullbacks from an atom to a planet.                        |
+| [A Universe in a Drop](../examples/series/storyboards/universe-in-a-drop.json)       | Inspect all nine subjects across 12 shots in 18 seconds.                  |
+
 **Local music and media**
 
 1. Save a directed edit, open **Scenes → Soundtrack** and import a WAV, MP3, OGG or FLAC recording (1–180 seconds, up to 25 MiB). Review the proposed BPM and first downbeat in seconds. If detection is uncertain, enter them by ear. **Apply beat grid** and save.

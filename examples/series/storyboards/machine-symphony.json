@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "title": "Machine Symphony",
+  "format": "9:16",
+  "seed": 629,
+  "pack": {
+    "id": "cinematic-edits",
+    "version": 1,
+    "cinematic": {
+      "bpm": 144,
+      "palette": "noir",
+      "motion": 1,
+      "loop": true
+    }
+  },
+  "voice": {
+    "enabled": false
+  },
+  "captions": "off",
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "An atom twitches awake",
+      "narration": "An atom twitches awake.",
+      "staging": {
+        "key": "machine-symphony-1",
+        "shot": {
+          "subject": "atom",
+          "environment": "foundry",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "cut",
+          "cue": "groove",
+          "camera": {
+            "movement": "tracking"
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The first rotor turns",
+      "narration": "The first rotor turns.",
+      "staging": {
+        "key": "machine-symphony-2",
+        "shot": {
+          "subject": "turbine",
+          "environment": "foundry",
+          "beats": 4,
+          "light": "studio",
+          "transition": "match",
+          "cue": "rise",
+          "camera": {
+            "movement": "orbit",
+            "degrees": 44,
+            "roll": -62
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Acceleration",
+      "narration": "Acceleration.",
+      "staging": {
+        "key": "machine-symphony-3",
+        "shot": {
+          "subject": "turbine",
+          "environment": "neon",
+          "beats": 2,
+          "light": "midnight",
+          "transition": "whip",
+          "cue": "drop",
+          "camera": {
+            "movement": "macro-push",
+            "zoom": [0.82, 1.65],
+            "speedRamp": [1, 4, 0.5]
+          },
+          "effects": ["pulse", "streaks", "glow"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Through the axle",
+      "narration": "Through the axle.",
+      "staging": {
+        "key": "machine-symphony-4",
+        "shot": {
+          "subject": "portal",
+          "environment": "foundry",
+          "beats": 2,
+          "light": "studio",
+          "transition": "dive-through",
+          "cue": "groove",
+          "camera": {
+            "movement": "fpv-flight",
+            "degrees": 38
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A million windows switch on",
+      "narration": "A million windows switch on.",
+      "staging": {
+        "key": "machine-symphony-5",
+        "shot": {
+          "subject": "city",
+          "environment": "neon",
+          "beats": 4,
+          "light": "midnight",
+          "transition": "zoom-through",
+          "cue": "chime",
+          "camera": {
+            "movement": "crane"
+          },
+          "effects": ["glow", "particles", "haze"]
+        }
+      }
+    }
+  ]
+}
