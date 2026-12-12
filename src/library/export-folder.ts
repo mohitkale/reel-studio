@@ -7,8 +7,11 @@ import { getProductionJob } from "@/library/repositories/production-jobs";
 import {
   projectToStoryboard,
   publishingStoryboard,
+  scriptToStoryboard,
 } from "@/library/project-storyboard";
-import { getScript } from "@/library/repositories/scripts";
+import { getCompletedVideoReview } from "@/library/completed-video-review";
+import { LocalDiskStore } from "@/library/storage/local-disk";
+import { assertPathInsideRoot } from "@/server/url-safety";
 import { renderThumbnailPngs } from "@/library/thumbnail";
 import { ProviderError } from "@/providers/voice/types";
 import type { Storyboard } from "@/storyboard";
@@ -31,7 +34,10 @@ type PublishingScript = Parameters<typeof publishingStoryboard>[0] & {
   id: string;
 };
 
-const THUMBNAILS = ["thumbnail-1280x720.png", "thumbnail-1080x1920.png"];
+export const THUMBNAILS = [
+  "thumbnail-1280x720.png",
+  "thumbnail-1080x1920.png",
+] as const;
 const FILES = [
   "title.txt",
   "description.txt",
@@ -60,7 +66,7 @@ async function hasCompletePackage(folder: string): Promise<boolean> {
 async function writePackage(input: {
   folder: string;
   storyboard: Storyboard;
-  source?: string;
+  source: string;
   media: PublishingMedia;
   sceneIds: string[];
   themeId?: string;
@@ -115,21 +121,12 @@ async function writePackage(input: {
   await write("captions.srt", buildCaptions(cues, fps, "srt"));
   await write("captions.vtt", buildCaptions(cues, fps, "vtt"));
 
-  if (source) {
-    const target = path.join(folder, "video.mp4");
-    const same =
-      input.legacy &&
-      (await Promise.all([
-        fs.stat(source),
-        fs.stat(target).catch(() => null),
-      ]).then(([a, b]) => b?.size === a.size));
-    if (!same) await fs.copyFile(source, target, constants.COPYFILE_FICLONE);
-    files.push("video.mp4");
-  } else {
-    notes.push(
-      "The video file is not under the media folder, so it was not copied.",
-    );
-  }
+  await fs.copyFile(
+    source,
+    path.join(folder, "video.mp4"),
+    constants.COPYFILE_FICLONE,
+  );
+  files.push("video.mp4");
 
   const theme = getTheme(
     input.themeId ??
@@ -154,29 +151,16 @@ async function writePackage(input: {
   return { folder, files, notes };
 }
 
-/** Publish a complete package alongside each newly rendered video. */
-export async function writeRenderExportFolder(
-  source: string,
-  script: PublishingScript,
-  media: PublishingMedia,
-  themeId?: string,
-): Promise<ExportFolder> {
-  const folder = automaticFolder(source);
-  if (await hasCompletePackage(folder))
-    return { folder, files: FILES, notes: [] };
+/** Publish atomically, including when two requests recover the same legacy export. */
+async function publishFolder(
+  folder: string,
+  input: Omit<Parameters<typeof writePackage>[0], "folder">,
+) {
   const root = path.dirname(folder);
   await fs.mkdir(root, { recursive: true });
   const staging = await fs.mkdtemp(path.join(root, ".publishing-"));
   try {
-    const result = await projectToStoryboard(script.id, script);
-    const output = await writePackage({
-      folder: staging,
-      storyboard: publishingStoryboard(script, result),
-      source,
-      media,
-      sceneIds: script.scenes.map((scene) => scene.id),
-      themeId,
-    });
+    const output = await writePackage({ ...input, folder: staging });
     try {
       await fs.rename(staging, folder);
     } catch (error) {
@@ -188,53 +172,136 @@ export async function writeRenderExportFolder(
   }
 }
 
-/** Return the render's package, or reconstruct it on demand for an older job. */
-export async function writeExportFolder(jobId: string): Promise<ExportFolder> {
+/** Publish a complete package alongside each newly rendered video. */
+export async function writeRenderExportFolder(
+  source: string,
+  script: PublishingScript,
+  media: PublishingMedia,
+  themeId?: string,
+): Promise<ExportFolder> {
+  const folder = automaticFolder(source);
+  if (await hasCompletePackage(folder))
+    return { folder, files: FILES, notes: [] };
+  const result = await projectToStoryboard(script.id, script);
+  return publishFolder(folder, {
+    storyboard: publishingStoryboard(script, result),
+    source,
+    media,
+    sceneIds: script.scenes.map((scene) => scene.id),
+    themeId,
+  });
+}
+
+const recoveredNote =
+  "Rebuilt from the saved render. Original posting copy, chapter marks and thumbnail text could not be recovered. Check these files before sharing.";
+
+async function savedFolder(
+  folder: string,
+  recovered = false,
+): Promise<ExportFolder | null> {
+  const directory = await fs
+    .lstat(folder)
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+  if (!directory) return null;
+  if (!directory.isDirectory())
+    throw new ProviderError("The saved publishing folder is unavailable.", 409);
+  const entries = await fs.readdir(folder, { withFileTypes: true });
+  const files = FILES.filter((name) =>
+    entries.some((entry) => entry.name === name && entry.isFile()),
+  );
+  const missing = FILES.filter((name) => !files.includes(name));
+  const notes = recovered ? [recoveredNote] : [];
+  if (missing.length)
+    notes.push("Missing from this render: " + missing.join(", ") + ".");
+  return { folder, files, notes };
+}
+
+/** Resolve the kit by the finished MP4, never by a mutable project or its latest take. */
+async function exportForJob(
+  jobId: string,
+  recover: boolean,
+): Promise<ExportFolder> {
   const job = await getProductionJob(jobId);
   if (!job) throw new ProviderError("Production job not found", 404);
   if (job.state !== "succeeded")
     throw new ProviderError("The video is not finished yet.", 409);
 
   const mediaRoot = path.resolve(process.cwd(), "media");
-  const mp4 = job.outputs.find((output) => output.format === "mp4");
-  const candidate = mp4 && path.resolve(mediaRoot, mp4.path);
-  const source =
-    candidate && !path.relative(mediaRoot, candidate).startsWith("..")
-      ? candidate
-      : undefined;
-  if (source) {
-    const folder = automaticFolder(source);
-    if (await hasCompletePackage(folder))
-      return { folder, files: FILES, notes: [] };
-  }
-
-  const scriptId = job.productionRevision?.scriptId;
-  const script = scriptId ? await getScript(scriptId) : null;
-  if (!script) throw new ProviderError("This video has no storyboard", 404);
-  const storyboard = publishingStoryboard(
-    script,
-    await projectToStoryboard(script.id, script),
+  const mp4 = job.outputs.find(
+    (output) => output.kind === "video" && output.format === "mp4",
   );
-  const slug =
-    storyboard.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "video";
-  const folder = path.join(mediaRoot, "exports", `${slug}-${jobId.slice(-8)}`);
-  await fs.mkdir(folder, { recursive: true });
-  const take = script.takes[0];
-  return writePackage({
-    folder,
-    storyboard,
-    source,
+  if (!mp4) throw new ProviderError("This job has no finished MP4.", 404);
+  const source = path.resolve(mediaRoot, mp4.path);
+  const relative = path.relative(mediaRoot, source);
+  if (
+    relative.startsWith("..") ||
+    path.isAbsolute(relative) ||
+    !/^render-[\w-]+\.mp4$/.test(path.basename(source))
+  )
+    throw new ProviderError("This job has no matching render folder.", 409);
+  const folder = automaticFolder(source);
+  const root = path.dirname(folder);
+  if ((await fs.lstat(root).catch(() => null))?.isSymbolicLink())
+    throw new ProviderError("The saved publishing folder is unavailable.", 409);
+  const original = await savedFolder(folder);
+  if (original) return original;
+  const recovery = path.join(root, "recovered-" + path.basename(folder));
+  const previous = await savedFolder(recovery, true);
+  if (previous) return previous;
+  if (!recover)
+    throw new ProviderError(
+      "This render has no saved publishing kit. Original copy, captions, chapters and thumbnails are unavailable.",
+      409,
+    );
+
+  // Only an explicit POST may reconstruct legacy files. A submitted script alone
+  // cannot supply the actual render timing or captions.
+  const review = await getCompletedVideoReview(jobId).catch(() => null);
+  if (!review)
+    throw new ProviderError(
+      "No saved composition for this render. Its storyboard, copy, chapters, captions and thumbnails cannot be recovered.",
+      409,
+    );
+  const media = review.composition.props;
+  const script = {
+    ...review.snapshot.script,
+    width: media.width,
+    height: media.height,
+  };
+  const video = await fs.realpath(source).catch(() => null);
+  if (!video)
+    throw new ProviderError(
+      "The original MP4 is unavailable. The publishing kit cannot be rebuilt.",
+      409,
+    );
+  const output = await publishFolder(recovery, {
+    storyboard: publishingStoryboard(script, scriptToStoryboard(script)),
+    source: assertPathInsideRoot(await fs.realpath(mediaRoot), video),
     legacy: true,
     sceneIds: script.scenes.map((scene) => scene.id),
-    media: {
-      fps: take?.fps ?? script.fps,
-      timeline: take?.timeline ?? [],
-      coverUrl: script.coverUrl ?? undefined,
-      captions: script.captionTracks?.find((track) => track.enabled),
-    },
+    media,
+    themeId: media.tokens.themeId,
   });
+  output.notes.unshift(recoveredNote);
+  return output;
+}
+
+export async function writeExportFolder(jobId: string) {
+  return exportForJob(jobId, true);
+}
+
+/** Only the named sidecars may be read into memory. The MP4 streams separately. */
+export async function readPublishingKit(jobId: string) {
+  const { folder, files, notes } = await exportForJob(jobId, false);
+  const store = new LocalDiskStore(folder);
+  const sidecars = files.filter((name) => name !== "video.mp4");
+  const read = (name: string) => {
+    if (!sidecars.includes(name))
+      throw new ProviderError("Missing from this render: " + name + ".", 404);
+    return store.get(name);
+  };
+  return { files: sidecars, notes, read };
 }

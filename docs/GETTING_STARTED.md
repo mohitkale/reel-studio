@@ -114,7 +114,11 @@ ear.
 
 On a finished video, **Publishing kit** gives a title, description and hashtags with
 copy buttons, whether each fits YouTube, Shorts, Reels, TikTok and LinkedIn, and one zip
-with the text, storyboard and captions. It is built from the storyboard's own words.
+with the text, storyboard and captions. Reopen an older render to download
+that cut's saved kit and thumbnails, even after editing the project. If an
+older kit is missing, **Try to recover from this render** uses only its render
+files. Check warnings for unavailable text, chapters, captions or images.
+Download the matching MP4 separately.
 Every video export also saves a posting folder in `media/exports/render-<id>/`
 with the MP4, storyboard, title, description, hashtags, SRT and WebVTT captions,
 and landscape and vertical PNG thumbnails. When there are no captions, the

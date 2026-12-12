@@ -68,31 +68,6 @@ function ShuffleLook({ jobId, scriptId }: { jobId: string; scriptId: string }) {
   );
 }
 
-/** The publishing kit, with captions in the zip when the video has them. */
-function KitSection({ scriptId, jobId }: { scriptId: string; jobId: string }) {
-  const script = useScript(scriptId);
-  const take = script.data?.takes[0];
-  // Where each scene starts in the finished video, for chapter timestamps.
-  const sceneStarts = React.useMemo(() => {
-    if (!take || !script.data) return undefined;
-    const startOf = new Map(
-      take.timeline.map((beat) => [beat.sceneId, beat.startFrame / take.fps]),
-    );
-    return [...script.data.scenes]
-      .sort((a, b) => a.order - b.order)
-      .map((scene) => startOf.get(scene.id) ?? 0);
-  }, [take, script.data]);
-  if (!script.data) return null;
-  return (
-    <PublishingKit
-      sceneStarts={sceneStarts}
-      scriptId={scriptId}
-      jobId={jobId}
-      hasCaptions={(script.data.captionTracks ?? []).some((t) => t.enabled)}
-    />
-  );
-}
-
 function Remix({ scriptId }: { scriptId: string }) {
   const script = useScript(scriptId);
   if (!script.data) return null;
@@ -147,6 +122,21 @@ export function ProductionResult({
         Opening your saved video job. The local worker keeps running while this
         page connects.
       </p>
+    );
+  if (
+    query.data?.state === "succeeded" &&
+    !query.data.revision &&
+    query.data.outputs.some((output) => output.format === "mp4")
+  )
+    return (
+      <div className="mx-auto max-w-3xl space-y-5">
+        <QuickProduceStatus jobId={jobId} scriptId="" onResultPage />
+        <p>
+          This older video has no saved editor revision. You can still download
+          its available files.
+        </p>
+        <PublishingKit key={jobId} jobId={jobId} />
+      </div>
     );
   if (query.isError || !query.data?.revision)
     return (
@@ -204,11 +194,12 @@ export function ProductionResult({
           </div>
           <div className="min-w-0 space-y-5">
             <ResultActions
+              key={jobId}
               jobId={jobId}
               scriptId={scriptId}
               quality={query.data.quality}
             />
-            <KitSection scriptId={scriptId} jobId={jobId} />
+            <PublishingKit key={jobId} jobId={jobId} />
           </div>
         </div>
       ) : (

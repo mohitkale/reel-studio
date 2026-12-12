@@ -87,7 +87,14 @@ it("separates the diagram, caption and spoken cue without changing compact Story
   const style = defaultStyle(tech);
   const original = starterBoard(tech, copy, style, "Daily");
   expect(
-    starterBoard(tech, { ...copy, spoken: ["", "  ", ""] }, style, "Daily"),
+    starterBoard(
+      tech,
+      { ...copy, spoken: ["", "  ", ""] },
+      style,
+      "Daily",
+      undefined,
+      original.pack.channel!.profile.id,
+    ),
   ).toEqual(original);
   const legacy = compileSeries(original).episode;
   expect(legacy.scenes[1].lines[0].text).toBe("Select. Record. Publish.");
