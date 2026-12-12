@@ -12,11 +12,11 @@ import { LessonStart } from "./lesson-start";
 import { QuickForms } from "./start-box";
 import { SeasonDialog } from "./season-panel";
 
-export function CreatorStarts() {
+export function CreatorStarts({ showScript = true }: { showScript?: boolean }) {
   return (
     <>
       <ChannelStarters />
-      <ScriptStart />
+      {showScript && <ScriptStart />}
       <SkitStart />
       <LessonStart />
       <QuickForms />
@@ -70,21 +70,45 @@ export function Channels({ episodes }: { episodes: SeriesEpisodeSummary[] }) {
     <section className="grid gap-2" aria-label="Continue a channel">
       <h2 className="font-semibold">Continue a channel</h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
-        {shows.map(({ id, show }) => (
+        {shows.map(({ id, show, coverUrl, latestThumbnailUrl, name }) => (
           <div
-            key={show.id}
+            id={"channel-" + (show.ambiguous ? id : show.id)}
+            key={id}
             className="bg-card grid w-72 max-w-full shrink-0 gap-2 rounded-xl border p-3"
           >
+            <div className="bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-lg">
+              {coverUrl || latestThumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverUrl || latestThumbnailUrl || undefined}
+                  className="size-full object-contain"
+                  alt=""
+                />
+              ) : (
+                <span className="text-muted-foreground px-3 text-center text-sm">
+                  {name}
+                </span>
+              )}
+            </div>
             <h3 className="truncate text-sm font-medium">{show.name}</h3>
             <p className="text-muted-foreground text-xs">
+              {show.brand ? show.brand + " · " : ""}
               {show.kind} · Episode {show.number}
             </p>
+            {show.ambiguous && (
+              <p className="text-xs">
+                Shared older channel ID · {name}. Choose Next episode to start a
+                separate channel.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" asChild>
                 <Link href={"/series/" + id + "?next=1"}>Next episode</Link>
               </Button>
               <Button size="sm" variant="outline" asChild>
-                <Link href={"/series/" + id}>Open latest</Link>
+                <Link href={"/series/" + id}>
+                  {show.ambiguous ? "Open episode" : "Open latest"}
+                </Link>
               </Button>
             </div>
           </div>

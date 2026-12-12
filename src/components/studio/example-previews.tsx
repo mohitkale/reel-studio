@@ -57,9 +57,9 @@ export function ExamplePreview({
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="text-muted-foreground px-3 text-center text-xs">
-          {failed ? "Preview unavailable" : "Video preview"}
-        </span>
+        <div className="from-primary/25 to-muted flex size-full items-center justify-center bg-gradient-to-br p-4 text-center font-semibold">
+          {title}
+        </div>
       )}
     </div>
   );

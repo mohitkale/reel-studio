@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FactoryPanel } from "@/components/production/factory-panel";
 import { ProductionBatchList } from "@/components/production/production-batch-list";
 import { ProductionJobList } from "@/components/production/production-job-list";
+import { ProductionQueue } from "@/components/production/queue-context";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 export default function FactoryPage() {
@@ -23,20 +24,26 @@ export default function FactoryPage() {
         {[
           "1. Save a master in the editor",
           "2. Choose formats and cutdowns",
-          "3. Review and approve",
-          "4. Download the package",
+          "3. Start rendering",
+          "4. Review and download",
         ].map((step) => (
           <li key={step} className="bg-card rounded-lg border p-3">
             {step}
           </li>
         ))}
       </ol>
-      <FactoryPanel />
-      <section className="space-y-4" aria-label="Production queue">
-        <h2 className="text-lg font-semibold">Queue and review</h2>
-        <ProductionBatchList />
-        <ProductionJobList />
-      </section>
+      <ProductionQueue>
+        <FactoryPanel />
+        <section className="space-y-4" aria-label="Production queue">
+          <h2 className="text-lg font-semibold">Queue and review</h2>
+          <p className="text-muted-foreground text-sm">
+            Starting a render creates the file. Open a finished export to record
+            client feedback and sign-off for that specific cut.
+          </p>
+          <ProductionBatchList />
+          <ProductionJobList />
+        </section>
+      </ProductionQueue>
     </div>
   );
 }

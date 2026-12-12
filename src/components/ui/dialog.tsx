@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
+import { ActiveClient } from "@/hooks/client-work";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -25,6 +26,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
+      <ActiveClient />
       {children}
       <DialogPrimitive.Close className="text-muted-foreground focus-visible:ring-ring absolute top-2 right-2 flex size-9 items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">
         <X className="size-4" />

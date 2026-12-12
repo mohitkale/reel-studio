@@ -245,7 +245,12 @@ test("a local topic suggestion opens the matching template with the creator's ti
   await expect(dialog.getByLabel("Title", { exact: true })).toHaveValue(
     "Three cricket highlights",
   );
-  await expect(dialog.getByLabel("First half")).toHaveValue("");
+  await expect(dialog.getByLabel("First half", { exact: true })).toHaveValue(
+    "",
+  );
+  await expect(
+    dialog.getByLabel("Spoken line for First half", { exact: true }),
+  ).toHaveValue("");
   await expect(
     dialog.getByRole("button", { name: "Save and preview" }),
   ).toBeDisabled();

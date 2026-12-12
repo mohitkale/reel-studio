@@ -130,7 +130,7 @@ export function ProductionReview({
               threshold {f.threshold}. {f.reason ?? f.severity}{" "}
               <code>{f.path}</code>
               <p>
-                {
+                {f.suggestion ??
                   {
                     "stage-order":
                       "Characters exchanged sides. Check the preceding shot or mark a deliberate reverse.",
@@ -148,8 +148,7 @@ export function ProductionReview({
                       "Check prop ownership and relationships against the previous scene.",
                     "source-gap":
                       "Check the claim and attach its supporting source.",
-                  }[f.rule]
-                }
+                  }[f.rule]}
               </p>
               {f.frame && (
                 // eslint-disable-next-line @next/next/no-img-element -- frame evidence is an in-memory JPEG

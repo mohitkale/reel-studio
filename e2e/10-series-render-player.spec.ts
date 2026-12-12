@@ -282,3 +282,140 @@ test("a finished draft keeps its uploaded thumbnail and exports a trailer from t
     await request.delete(url);
   }
 });
+
+for (const [aspect, platform, title, size, duration] of [
+  ["9:16", "shorts", "YouTube Shorts", "1080×1920", 40],
+  ["16:9", "youtube", "YouTube", "1920×1080", 450],
+] as const) {
+  test(`guided export to ${title} survives interruption and retry`, async ({
+    page,
+  }) => {
+    const id = "ep_0123456789";
+    const endpoint = "**/api/series-episodes/" + id;
+    const stats = {
+      scenes: 1,
+      elements: 1,
+      lines: 1,
+      words: 2,
+      estimatedSeconds: duration,
+    };
+    const renders: Array<Record<string, unknown>> = [];
+    const requests: unknown[] = [];
+    let ready = false;
+    await page.route(endpoint, (route) =>
+      route.fulfill({
+        json: {
+          episode: {
+            id,
+            name: "Morning",
+            json: { ...example, episode: { ...example.episode, aspect } },
+            ok: true,
+            warnings: [],
+            issues: [],
+            stats,
+            renders,
+          },
+        },
+      }),
+    );
+    await page.route("**/api/series-episodes/check", (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          warnings: [],
+          issues: [],
+          stats,
+        },
+      }),
+    );
+    await page.route(endpoint + "/renders?readiness=true", (route) =>
+      route.fulfill({
+        json: {
+          ready,
+          checks: [
+            { component: "voice", ready, remedy: "Choose a local voice." },
+          ],
+        },
+      }),
+    );
+    await page.route(endpoint + "/renders", (route) => {
+      requests.push(route.request().postDataJSON());
+      const version = requests.length;
+      const render = {
+        version,
+        aspect,
+        quality: "standard",
+        platform,
+        jobId: "mock" + version,
+        createdAt: new Date().toISOString(),
+        state: "running",
+        stage: "render",
+        percent: 43,
+        etaSeconds: null,
+        exports: [],
+      };
+      renders.unshift(render);
+      return route.fulfill({ json: { render } });
+    });
+    await page.route("**/api/production-jobs/mock1/cancel", (route) => {
+      renders[0].state = "canceled";
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("/series/" + id);
+    const tab = page.getByRole("tab", { name: "Render", exact: true });
+    await tab.click();
+    const submit = page.getByRole("button", { name: "Render video" });
+    if (aspect === "16:9") {
+      await page
+        .getByLabel("Render for", { exact: true })
+        .selectOption("shorts");
+      await expect(page.getByText(/reframes your 16:9/)).toBeVisible();
+      await expect(page.getByText(/Shorten this episode/)).toBeVisible();
+      await expect(submit).toBeDisabled();
+    }
+    await page.getByRole("button", { name: title + " · Standard" }).click();
+    const summary = page.getByRole("status").filter({ hasText: size });
+    await expect(summary).toContainText(aspect);
+    await expect(summary).toContainText(duration === 40 ? "0:40" : "7:30");
+    const check = page.getByRole("button", { name: "Check offline readiness" });
+    await check.click();
+    await expect(page.getByText(/Choose a local voice\./)).toBeVisible();
+    await expect(submit).toBeDisabled();
+    ready = true;
+    await check.click();
+    await expect(page.getByText("Ready for local export.")).toBeVisible();
+    await submit.click();
+    const progress = page.getByRole("progressbar", { name: "Render progress" });
+    await expect(progress).toHaveAttribute("aria-valuenow", "43");
+    await page.reload();
+    await expect(progress).toBeVisible();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByRole("button", { name: "Retry version 1" }).click();
+    await expect(progress).toBeVisible();
+    renders[0].state = "missing";
+    await expect(page.getByText("Interrupted", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Retry version 2" }).click();
+    await expect(progress).toBeVisible();
+    Object.assign(renders[0], {
+      state: "failed",
+      error: "Free up disk space.",
+    });
+    await expect(page.getByText("Free up disk space.")).toBeVisible();
+    await page.getByRole("button", { name: "Retry version 3" }).click();
+    await expect(progress).toBeVisible();
+    expect(requests).toEqual(Array(4).fill({ platform, quality: "standard" }));
+    Object.assign(renders[0], {
+      state: "succeeded",
+      videoUrl: "/media/finished.mp4",
+    });
+    await expect(
+      page.getByRole("link", { name: "Download MP4" }),
+    ).toHaveAttribute("href", "/media/finished.mp4");
+    await expect(
+      page.getByRole("link", { name: "Find in Library" }),
+    ).toHaveAttribute("href", "/library#episode-" + id);
+    await expect(
+      page.getByRole("button", { name: /Open folder · finished/ }),
+    ).toBeVisible();
+  });
+}

@@ -1,3 +1,5 @@
+import { linkCreated, readClientWork } from "@/library/client-work";
+import { campaignFor } from "@/lib/client-work";
 import type { Prisma } from "@prisma/client";
 import {
   parseJsonColumn,
@@ -79,6 +81,14 @@ export async function listProjects(): Promise<ProjectDTO[]> {
     },
   });
 
+  // Editing a scene does not update its parent script or video.
+  const sceneEdits = await prisma.scene.groupBy({
+    by: ["scriptId"],
+    _max: { updatedAt: true },
+  });
+  const lastEdit = new Map(
+    sceneEdits.map((row) => [row.scriptId, row._max.updatedAt?.getTime() ?? 0]),
+  );
   return projects.map((p) => {
     const latest = p.scripts
       .flatMap((script) => script.renders)
@@ -105,6 +115,14 @@ export async function listProjects(): Promise<ProjectDTO[]> {
       ...(latest ? { thumbnailFallbackUrl: cover } : {}),
       openingText: p.scripts[0]?.scenes[0]?.text.slice(0, 160) ?? "",
       status: p.scripts.some((s) => s._count.takes > 0) ? "ready" : "draft",
+      hasExport: Boolean(latest),
+      updatedAt: new Date(
+        p.scripts.reduce(
+          (time, s) =>
+            Math.max(time, s.updatedAt.getTime(), lastEdit.get(s.id) ?? 0),
+          p.updatedAt.getTime(),
+        ),
+      ).toISOString(),
       createdAt: p.createdAt.toISOString(),
       scriptCount: p.scripts.length,
       sceneCount: p.scripts.reduce((sum, s) => sum + s._count.scenes, 0),
@@ -123,16 +141,18 @@ export async function createProject(
 ): Promise<{ projectId: string; scriptId: string }> {
   const { width, height } = dimsFor(orientation);
   const engine = resolveEngine(videoEngine);
-  const defaultKit = await getDefaultBrandKit();
+  const campaign = campaignFor(readClientWork());
+  const defaultKit = campaign ? null : await getDefaultBrandKit();
   const project = await prisma.project.create({
     data: {
       name,
       videoEngine: engine,
-      brandKitId: defaultKit?.id ?? null,
+      brandKitId: campaign?.brandKitId ?? defaultKit?.id ?? null,
       scripts: { create: { name: "Untitled script", width, height } },
     },
     include: { scripts: true },
   });
+  linkCreated(campaign?.id ?? null, "video:" + project.id);
   return { projectId: project.id, scriptId: project.scripts[0].id };
 }
 
@@ -247,7 +267,8 @@ export async function createProjectFromPlan(
         production.chapterTargetSeconds,
       )
     : undefined;
-  const defaultKit = await getDefaultBrandKit();
+  const campaign = campaignFor(readClientWork());
+  const defaultKit = campaign ? null : await getDefaultBrandKit();
   // Automatic themes replace only the untouched starter palette. A selected
   // or customized brand remains authoritative, including on later kit changes.
   const starterKit =
@@ -261,8 +282,9 @@ export async function createProjectFromPlan(
             key as keyof typeof CORAL_HARBOR_PALETTE
           ] === value,
       ));
-  const brandKitId =
-    production?.brandKitId === undefined
+  const brandKitId = campaign
+    ? campaign.brandKitId
+    : production?.brandKitId === undefined
       ? starterKit &&
         (production?.visualTheme ||
           getTheme(production?.savedOverrides?.themeId))
@@ -380,6 +402,7 @@ export async function createProjectFromPlan(
     },
     include: { scripts: true },
   });
+  linkCreated(campaign?.id ?? null, "video:" + project.id);
   return { projectId: project.id, scriptId: project.scripts[0].id };
 }
 

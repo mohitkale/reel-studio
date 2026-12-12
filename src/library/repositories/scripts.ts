@@ -23,6 +23,7 @@ import {
   type VideoEngineId,
 } from "@/engines/types";
 import { prisma } from "@/library/db";
+import { readClientWork } from "@/library/client-work";
 import {
   brandOverridesSchema,
   parseJsonColumn,
@@ -88,7 +89,10 @@ export async function getScripts(
       project: { include: { brandKit: true } },
     },
   });
-  const defaultKit = scripts.some((s) => !s.project.brandKit)
+  const work = readClientWork();
+  const defaultKit = scripts.some(
+    (s) => !s.project.brandKit && !work.links["video:" + s.projectId],
+  )
     ? await getDefaultBrandKit()
     : null;
   const sceneDTOs = new Map(
@@ -105,7 +109,9 @@ export async function getScripts(
   );
   return new Map(
     scripts.map((script) => {
-      const brandKit = script.project.brandKit ?? defaultKit;
+      const brandKit =
+        script.project.brandKit ??
+        (work.links["video:" + script.projectId] ? null : defaultKit);
       const captionTracks = script.captionTracks.map(toCaptionTrackDTO);
       const overrides = parseJsonColumn(
         script.brandOverrides,

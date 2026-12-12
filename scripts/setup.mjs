@@ -48,13 +48,19 @@ if (!existsSync(envLocal)) {
 
 run("npx", ["prisma", "generate"], "Generate Prisma client");
 run("node", ["scripts/migrate-database.mjs"], "Migrate SQLite database safely");
-run(
-  "npx",
-  ["tsx", "scripts/seed-demo-brandkit.ts"],
-  "Seed Coral Harbor brand kit",
-);
-run("npx", ["tsx", "scripts/seed-demo-project.ts"], "Seed demo video project");
-run("npx", ["tsx", "scripts/seed-demo-podcast.ts"], "Seed demo podcast");
+if (!process.argv.includes("--no-demos")) {
+  run(
+    "npx",
+    ["tsx", "scripts/seed-demo-brandkit.ts"],
+    "Seed Coral Harbor brand kit",
+  );
+  run(
+    "npx",
+    ["tsx", "scripts/seed-demo-project.ts"],
+    "Seed demo video project",
+  );
+  run("npx", ["tsx", "scripts/seed-demo-podcast.ts"], "Seed demo podcast");
+}
 run(
   "node",
   ["scripts/seed-gallery-assets.mjs"],

@@ -29,12 +29,17 @@ editable episode. These forms need no writing provider. Voice playback still
 needs local speech files. Export is a separate action.
 
 - **Channel starters** offers [14 editable templates](#channel-starters).
+  Compare the [title, caption and shot previews](assets/creator-previews.jpg)
+  from synthetic examples in portrait, landscape and square.
 - **Create a season** turns [several scripts into drafts](#create-a-season-from-text).
 - **Quiz, countdown, fact or chat** opens the four short forms. Pick a format
   and choose **Use sample**, or fill the fields yourself. Switching format
   keeps each draft in memory on the current page.
 - **Paste my script** takes two or more paragraphs separated by a blank line.
-  Put a headline above the narration or use the first words as the headline.
+  Put a headline above the narration or use a complete opening sentence.
+  Long sentences get a neutral scene number. Choose **Edit scenes** to
+  customize titles. In **Create → Use my words**, single line breaks stay
+  in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,
@@ -62,9 +67,18 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    in **Series** can also suggest a matching form without calling a writer.
 2. Pick a starter. Replace the sample or choose **Start blank**. The title
    opens the short, two or three points drive the main scene, and a closing
-   line ends it. **Read script** shows the narration and a rough duration.
+   line ends it. Keep the short labels on screen and expand each under
+   **Spoken lines (optional)**. A blank line uses its label. If a point is
+   too long, **Move to spoken line** keeps the text while you shorten its
+   label. **Read script** shows the narration and a rough duration.
    Verify names, dates, figures and other claims before publishing. These
-   templates use supplied words and local graphics. They fetch no news,
+   templates use supplied words and local graphics. On step-based starters,
+   choose **One scene per step** for separate visuals. In **Auto B-roll**,
+   pick local files or a folder. Review, replace or skip each match and
+   choose **Confirm matches**. Missing clips keep their local graphics.
+   Files stay in place until **Save and preview** copies the chosen media.
+   Use **Undo starter B-roll** to remove the choices from the draft.
+   These templates do not need online data. They fetch no news,
    scores, footage or other source material.
 3. For repeat episodes enter a **Channel name**. Under **Style & voice**
    choose the look, frame, local voice, speed, music and sound effects.
@@ -73,14 +87,23 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    transition. **Classic** uses text only. You can change the accent and
    sign the closing card with a public handle. Choose a local brand kit to
    copy its available accent and handle. You can still edit both.
+   Compare the illustrated and classic examples before saving. Changes on
+   a sequel apply to that episode. Check **Update channel defaults** to use
+   them for future episodes. Earlier episodes keep their saved look.
    Named channels also have a caption style. **Save and preview** creates
    a new editable episode. **MCP prompt** copies a starter request without
    including your draft. See [assistant setup](MCP.md#setup).
 4. Open **Series → Continue a channel**. **Open latest** opens the highest
    episode number. Ties use the most recently updated episode. **Next episode**
    gives you empty fields with the saved settings. You can also continue from
-   a specific episode in its editor. Each starter groups shows by channel
-   name, so start a sequel with **Next episode** to advance the number.
+   a specific episode in its editor. New channels have separate identities even
+   when names match. Use a handle or accent to tell them apart. If two older
+   episodes share a channel ID and number, check the episode title and
+   choose **Start a separate channel** under **Next episode** to copy the
+   settings into a new sequence. This leaves both originals intact.
+   For an episode with a cloud voice or unsupported local Hindi voice, review
+   and confirm the local replacement before saving. You can choose a provider
+   in the editor later. The earlier episode keeps its original voice.
    Named two-person Stickman shows also appear here. Alternate cuts stay out
    of the channel list.
 
@@ -277,12 +300,26 @@ episode from JSON"):
 1. **New episode**: paste or upload your JSON, or start from an example.
 2. Edit it:
    - **Scenes**: narration lines, pauses, music mood, sound effects and each
-     scene's visuals.
+     scene's visuals. Pick a thumbnail in the scene strip or use the arrow
+     keys to move the edit selection and preview together. Check the length
+     and voice status, duplicate or reorder a scene, then return to the strip
+     without losing the selected scene.
    - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
      counters, music moments and an optional cover image.
    - **Cast** (stickman skits): each character's name, style, colour, voice and
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
+
+   Change **On-screen headline** independently of **Spoken line** where the
+   layout supports it. Replace the visual, play the updated scene and use
+   **Undo edit** or **Redo edit** to compare. If preview fails, use **Retry
+   preview**. The draft stays in the editor. Save before leaving the page.
+
+   In **Scene direction**, choose **Compare three shots**. Inspect the local
+   previews, then pick a framing and optionally lock it for recompilation.
+   Use **Unlock scene** or **Undo direction change** to revisit the choice.
+   Production review points out repeated framing across episodes and suggests
+   a specific scene to vary.
 
    The Kokoro picker lists local voices by language. **View all**
    next to it opens every voice as a table per language: play a sample, then
@@ -307,7 +344,10 @@ episode from JSON"):
      sound is mixed scene by scene, so its levels can differ slightly from the
      render, which mixes the whole episode. A `custom` scene shows only in the
      render.
-5. **Save**, then **Render** and pick a quality. The video, its thumbnail and a
+5. **Save**, then **Render**. Review the recommended destination, frame size,
+   quality, estimated duration and offline readiness. Check how a platform
+   change crops the scene before queuing. A failed or interrupted render
+   can be retried from the same tab. The video, its thumbnail and a
    contact sheet (one frame per scene) appear on the Render tab. You can leave
    the page while it renders. Voice is cached per line, so lines heard in the
    preview are not voiced again. Keep the Studio terminal open while the worker

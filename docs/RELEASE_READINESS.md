@@ -21,6 +21,35 @@ The [v3 roadmap and ticket states](https://github.com/mohitkale/reel-studio/issu
 | M13 · Production review and MCP         | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](assets/series-production-review.jpg)                      | Nine measured rules support manual overrides. Private media stays with its creator.       |
 | M14 · Gallery and release verification  | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](../examples/series/gallery/question-led-essay/frames.jpg) | 32 packs have three stories each. Three legacy formats support landscape only.            |
 
+### Creator experience candidate
+
+[Release tracker #370](https://github.com/mohitkale/reel-studio/issues/370)
+extends the source roadmap with eight creator milestones. Follow the
+[quickstart](GETTING_STARTED.md#install-and-run), [guided editor](SERIES.md#guided-creation)
+and [delivery guide](GETTING_STARTED.md#plan-and-deliver-a-post). The
+[preview sheet](assets/creator-previews.jpg) shows synthetic scripts,
+three channel styles and three framing choices. The [draft contact
+sheet](assets/creator-export.jpg) contains frames decoded from the local
+MP4. See [#403](https://github.com/mohitkale/reel-studio/issues/403) for
+the checks on the actual candidate and the final main revision.
+
+- On a configured macOS machine with Node 24.18.1, a fresh profile at
+  375 × 810 reached the personalized, playing storyboard in 7.1 seconds
+  from navigation on the development server. It took two clicks and a
+  text edit. The production browser test reached it in 1.97 seconds.
+  These automated timings exclude setup, server startup, human typing,
+  model downloads and rendering. The development run isolated hot reload
+  and Series speech. The production test uses the local export path.
+- A new local assignment index starts empty. Back up the Studio home
+  directory alongside the database and media before upgrading. Rehearse
+  recovery with `node scripts/verify-series-v2-upgrade.mjs <v2-checkout>`
+  from the candidate. The paired v2 database, project JSON and media
+  checksums must survive restoration. Opening v2 does not display the new
+  client, review or posting records.
+- A manual scheduler handoff creates local files. Reviewers must check
+  media rights and destination requirements before sharing. No platform
+  credentials are needed for the rehearsal.
+
 ### Verification and limits
 
 - Replay a single story from the [pack gallery](SERIES.md#reproducible-pack-gallery). The gallery contains 96 compact inputs, their expanded editable episodes and 270 real frames. Its generated coverage table counts unique registry entries and records the remaining gaps against the longer-term catalog targets.

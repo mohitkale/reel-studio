@@ -6,7 +6,9 @@ import { toast } from "sonner";
 
 import { useExportSeriesRender } from "@/hooks/series-episodes";
 import type { SeriesRenderView } from "@/library/series-episodes";
-import type { SeriesAspect } from "@/series/aspect";
+import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
+import type { SeriesQuality } from "@/hooks/series-episodes";
+import { formatSeconds } from "./format";
 import {
   SERIES_PLATFORMS,
   SERIES_PLATFORM_PRESETS,
@@ -17,6 +19,74 @@ import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+
+/** Prefer the first destination that needs no reframing or shortening. */
+export function ExportSummary({
+  original,
+  cut,
+  platform,
+  quality,
+  seconds,
+  onRecommend,
+}: {
+  original: SeriesAspect;
+  cut: SeriesAspect | "";
+  platform: SeriesPlatform | "";
+  quality: SeriesQuality;
+  seconds?: number;
+  onRecommend: (destination: SeriesPlatform | "") => void;
+}) {
+  const recommended = SERIES_PLATFORMS.find(
+    (p) =>
+      SERIES_PLATFORM_PRESETS[p].aspect === original &&
+      seriesPlatformFit(p, { aspect: original, seconds }).ok,
+  );
+  const preset = platform ? SERIES_PLATFORM_PRESETS[platform] : null;
+  const aspect = preset?.aspect ?? (cut || original);
+  const frame = SERIES_FRAMES[aspect];
+  const scale = quality === "check" ? 1 / 3 : quality === "preview" ? 2 / 3 : 1;
+  return (
+    <div className="grid w-full min-w-0 gap-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">Recommended</span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-auto whitespace-normal"
+          onClick={() => onRecommend(recommended ?? "")}
+        >
+          {recommended
+            ? SERIES_PLATFORM_PRESETS[recommended].name
+            : "Just the video"}{" "}
+          · Standard
+        </Button>
+      </div>
+      <p className="text-sm" role="status">
+        {preset?.name ?? "Local MP4"} · {quality} · {aspect} ·{" "}
+        {Math.round(frame.w * scale)}×{Math.round(frame.h * scale)}
+        {seconds !== undefined && " · about " + formatSeconds(seconds)}
+      </p>
+      {original !== aspect && (
+        <p className="text-sm">
+          This export reframes your {original} scenes to {aspect}. Check the
+          framing in a preview export. Your original stays unchanged.
+        </p>
+      )}
+      {preset && (quality === "check" || quality === "preview") && (
+        <p className="text-sm">
+          This smaller review copy skips the platform encode. Choose Standard
+          for the full-size file.
+        </p>
+      )}
+      {preset && seconds !== undefined && seconds > preset.maxSeconds && (
+        <p role="alert" className="text-destructive text-sm">
+          {preset.name} allows up to {formatSeconds(preset.maxSeconds)}. Shorten
+          this episode or choose another destination.
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** "Render for" (M9.4): a platform sets the frame, the caption style and the encode. */
 export function PlatformPicker({

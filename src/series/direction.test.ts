@@ -5,6 +5,8 @@ import lantern from "../../examples/series/storyboards/six-beat-lantern.json";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
 import { shotTimeline } from "./direction";
+import { SERIES_FRAMES, SERIES_ASPECTS } from "./aspect";
+import { framingPlacement } from "./shot-framing";
 
 it("covers six beats with seeded shots, a word cue, and an intentional hold", () => {
   const { episode } = compileSeries(lantern);
@@ -84,3 +86,25 @@ it("fits the cast and prop in every aspect, retains locked focus and a fixed red
   bad.scenes[0]!.staging.direction.focus = [0, 0];
   expect(() => compileSeries(bad)).toThrow(/focus/);
 });
+
+it.each(SERIES_ASPECTS)(
+  "keeps three distinct setup shots and name tags above captions in %s",
+  (format) => {
+    const zooms = [0, 1, 2].map((variant) => {
+      const scenes = structuredClone(lantern.scenes);
+      Object.assign(scenes[1].staging.direction, { variant });
+      const { episode } = compileSeries({ ...lantern, format, scenes });
+      const scene = framedScene(episode.scenes[1], format);
+      const skit = scene.compose!.elements.find((e) => e.type === "skit")!;
+      const place = framingPlacement(scene, skit, format);
+      const zoom = scene.compose!.camera.at(-1)!.zoom;
+      const y = scene.compose!.cameraAnchor![1];
+      const tag = (skit.floor ?? scene.compose!.set.floor ?? 820) + 22 + 40;
+      expect(place.y + place.k * (y + zoom * (tag - y))).toBeLessThanOrEqual(
+        SERIES_FRAMES[format].safe.b,
+      );
+      return zoom;
+    });
+    expect(new Set(zooms).size).toBe(3);
+  },
+);

@@ -1,3 +1,5 @@
+import { scriptHeadline } from "@/series/script";
+
 /**
  * The one-prompt home screen's logic (roadmap U1): what a typed entry means and
  * what is sent to the storyboard writer. Pure, so it is tested without a page.
@@ -17,7 +19,7 @@ export function lengthLabel(seconds: number): string {
 }
 export type LengthSeconds = (typeof LENGTHS)[number];
 
-/** Pasted text longer than this is the user's own script, not a topic. */
+/** Only the writer uses this threshold to decide whether to research. */
 export const OWN_TEXT_WORDS = 150;
 
 export const EXAMPLE_PROMPTS = [
@@ -34,6 +36,54 @@ export function classifyEntry(text: string): EntryKind {
   if (/^https?:\/\/\S+$/i.test(trimmed)) return "url";
   const words = trimmed.split(/\s+/).length;
   return words > OWN_TEXT_WORDS ? "own-text" : "topic";
+}
+
+/** Plain prose has no headline syntax. Keep every line in the narration. */
+export function scriptParagraphs(text: string) {
+  return text
+    .trim()
+    .split(/\r?\n\s*\n/)
+    .filter(Boolean)
+    .map((part, i) => {
+      const narration = part.trim();
+      return {
+        key: "scene-" + (i + 1),
+        headline: scriptHeadline(narration, i),
+        narration,
+      };
+    });
+}
+
+/** Make the proposed breaks editable. Prefer sentences, then whole words. */
+export function splitForPreview(text: string): string {
+  const parts = scriptParagraphs(text);
+  return parts
+    .flatMap(({ narration }) => {
+      if (parts.length > 1 && narration.length <= 400) return [narration];
+      const scenes: string[] = [];
+      let start = 0;
+      for (const word of narration.matchAll(/\S+/gu)) {
+        const end = word.index + word[0].length;
+        if (word.index > start && end - start > 400) {
+          scenes.push(narration.slice(start, word.index).trim());
+          start = word.index;
+        }
+        if (/[.!?।]$/u.test(word[0]) || end - start >= 180) {
+          scenes.push(narration.slice(start, end).trim());
+          start = end;
+        }
+      }
+      if (narration.slice(start).trim())
+        scenes.push(narration.slice(start).trim());
+      if (parts.length === 1 && scenes.length === 1) {
+        const words = [...narration.matchAll(/\S+/gu)];
+        const middle = words[Math.floor(words.length / 2)]?.index;
+        if (middle)
+          return [narration.slice(0, middle).trim(), narration.slice(middle)];
+      }
+      return scenes;
+    })
+    .join("\n\n");
 }
 
 export interface WriteRequest {

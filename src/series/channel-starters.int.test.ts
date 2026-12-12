@@ -13,8 +13,66 @@ import {
   starterBoard,
   defaultStyle,
   exampleCopy,
+  starterLooks,
 } from "./channel-starters";
 import { latestShows, starterContinuation } from "./continue-channels";
+
+it("replays both local choices and restores channel settings after a one-off episode", async () => {
+  for (const starter of starters.filter((s) =>
+    ["craft", "food", "tech"].includes(s.id),
+  )) {
+    const prior = {
+      ...defaultStyle(starter),
+      voiceId: "am_michael",
+      handle: "@weekly",
+      captionStyle: "pop" as const,
+      accent: "#f0bc71",
+    };
+    const first = await runSeriesCompile({
+      storyboard: starterBoard(
+        starter,
+        exampleCopy(starter),
+        prior,
+        "Weekly",
+        undefined,
+        "test-weekly",
+      ),
+      dryRun: true,
+    });
+    const pin = starterContinuation(first.episode)!;
+    for (const { look, motion } of starterLooks(starter)) {
+      const style = {
+        ...prior,
+        look,
+        motion,
+        format: "1:1" as const,
+        voiceId: "af_heart",
+        captionStyle: "karaoke" as const,
+        handle: "@guest",
+      };
+      const storyboard = starterBoard(
+        starter,
+        exampleCopy(starter),
+        style,
+        "",
+        pin.previous,
+      );
+      const once = { storyboard, dryRun: true, starterDefaults: pin.style };
+      const preview = await runSeriesCompile(once);
+      expect((await runSeriesCompile(once)).episode).toEqual(preview.episode);
+      expect(starterContinuation(preview.episode)?.style).toEqual(prior);
+      const approved = await runSeriesCompile({ storyboard, dryRun: true });
+      expect(starterContinuation(approved.episode)?.style).toMatchObject({
+        look,
+        format: "1:1",
+        voiceId: "af_heart",
+        captionStyle: "karaoke",
+        handle: "@guest",
+      });
+      expect(starterContinuation(first.episode)?.style).toEqual(prior);
+    }
+  }
+});
 
 it("stores a channel and a sequel separately and resumes from the latest saved settings", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "studio-starter-"));

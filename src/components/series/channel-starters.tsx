@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, LayoutGrid, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,15 +13,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useBrandKits } from "@/hooks/brandkits";
+import { useClientWork } from "@/hooks/client-work";
+import { campaignFor } from "@/lib/client-work";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { brandFromKit } from "@/series/brand";
 import {
   channelLooks,
   defaultStyle,
   exampleCopy,
+  newStarterId,
   pointLimit,
   searchStarters,
   starterBoard,
+  starterLimits,
+  starterLooks,
+  hasStyleChanges,
   starterStyleSchema,
   type Starter,
   type StarterCopy,
@@ -31,11 +37,73 @@ import type { starterContinuation } from "@/series/continue-channels";
 import { KokoroVoiceField } from "./voice-picker";
 import { useSaveStoryboard } from "./guided-start";
 import { formatSeconds } from "./format";
+import { RollPicker } from "./auto-b-roll";
+import { starterDraft } from "@/series/starter-roll";
+import { rollTargets } from "@/series/b-roll";
 
 type Next = NonNullable<ReturnType<typeof starterContinuation>>;
-type Draft = { copy: StarterCopy; name: string; style: StarterStyle };
+type Draft = {
+  copy: StarterCopy;
+  name: string;
+  style: StarterStyle;
+  media?: Map<number, File>;
+};
 function blank(s: Starter, title = ""): StarterCopy {
   return { title, points: s.points.map(() => ""), ending: "" };
+}
+
+/** Match the trimmed UTF-16 length checked by the recipe schemas. Never
+ * truncate the input, including when an emoji straddles the layout limit. */
+function StarterField({
+  label,
+  limit,
+  value,
+  placeholder,
+  onChange,
+  hint,
+}: {
+  label: string;
+  limit: number;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  hint?: ReactNode;
+}) {
+  const id = useId();
+  const count = value.trim().length;
+  const over = count - limit;
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id}>{label}</label>
+        <span
+          id={id + "-count"}
+          className="text-muted-foreground shrink-0 text-xs tabular-nums"
+        >
+          {count} / {limit}
+          <span className="sr-only"> characters</span>
+        </span>
+      </div>
+      <Input
+        id={id}
+        aria-describedby={id + "-count " + id + "-hint"}
+        aria-invalid={over > 0}
+        className="aria-invalid:border-destructive"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <div id={id + "-hint"} className="text-muted-foreground text-xs">
+        <span aria-live="polite" className="text-destructive">
+          {over > 0 &&
+            `${over} character${over === 1 ? "" : "s"} over. Shorten the text to fit. `}
+        </span>
+        {/[\u{10000}-\u{10ffff}]|\p{M}/u.test(value) &&
+          "Emoji and combining marks can take more than one space. "}
+        {hint}
+      </div>
+    </div>
+  );
 }
 
 function Gallery({ select }: { select: (s: Starter) => void }) {
@@ -94,10 +162,12 @@ function StyleFields({
   style,
   named,
   change,
+  starter,
 }: {
   style: StarterStyle;
   named: boolean;
   change: (delta: Partial<StarterStyle>) => void;
+  starter: Starter;
 }) {
   const id = useId();
   const accent = style.accent ?? channelLooks[style.look].accent;
@@ -122,6 +192,46 @@ function StyleFields({
         Style & voice · {style.look} · {style.format}
       </summary>
       <div className="mt-3 grid grid-cols-2 gap-3">
+        <div
+          className="col-span-2 grid grid-cols-2 gap-2"
+          role="group"
+          aria-label="Title samples"
+        >
+          {starterLooks(starter).map(({ look, motion, src }) => {
+            const selected =
+              style.look === look && (style.motion ?? "illustrated") === motion;
+            return (
+              <button
+                type="button"
+                key={src}
+                aria-pressed={selected}
+                onClick={() => change({ look, motion })}
+                className="aria-pressed:border-primary overflow-hidden rounded-lg border text-left"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- bundled local preview frame */}
+                <img
+                  width={480}
+                  height={270}
+                  alt=""
+                  src={src}
+                  className="w-full"
+                />
+                <span className="block px-2 py-1 text-xs">
+                  {look} · {motion}
+                </span>
+              </button>
+            );
+          })}
+          <p className="text-muted-foreground col-span-2 text-xs">
+            16:9 samples with default colors. Your title uses Bebas Neue,{" "}
+            {style.look} · {style.motion ?? "illustrated"} ·{" "}
+            <span
+              className="inline-block size-2.5 rounded-full border"
+              style={{ backgroundColor: accent }}
+            />{" "}
+            {accent}.
+          </p>
+        </div>
         <label>
           Look
           <NativeSelect
@@ -216,15 +326,13 @@ function StyleFields({
           Music and sound effects
         </label>
         <div className="col-span-2 grid min-w-0 gap-3 border-t pt-3 sm:grid-cols-2">
-          <label className="min-w-0">
-            Handle on closing card (optional)
-            <Input
-              maxLength={40}
-              placeholder="@yourchannel"
-              value={style.handle ?? ""}
-              onChange={(e) => change({ handle: e.target.value || undefined })}
-            />
-          </label>
+          <StarterField
+            label="Handle on closing card (optional)"
+            limit={starterLimits.handle}
+            placeholder="@yourchannel"
+            value={style.handle ?? ""}
+            onChange={(handle) => change({ handle: handle || undefined })}
+          />
           <div>
             <label htmlFor={id + "-accent"}>Accent color</label>
             <div className="flex items-center gap-2">
@@ -303,19 +411,56 @@ async function copyPrompt(s: Starter) {
   }
 }
 
-export function ChannelStarters({
-  next,
-  suggested,
-  topic,
-  defaultOpen,
-}: {
+type StarterProps = {
   next?: Next;
   suggested?: Starter;
   topic?: string;
   defaultOpen?: boolean;
-}) {
+};
+
+export function ChannelStarters(props: StarterProps) {
+  const campaign = campaignFor(useClientWork());
+  if (campaign?.brandKitId && !props.next)
+    return (
+      <CampaignStarter key={campaign.id + campaign.brandKitId} {...props} />
+    );
+  return <StarterForm key={campaign?.id ?? "solo"} {...props} />;
+}
+
+function CampaignStarter(props: StarterProps) {
+  const { data: kits, isLoading } = useBrandKits();
+  if (isLoading) return <p>Loading campaign style…</p>;
+  const kit = kits?.[0];
+  const brand =
+    kit &&
+    brandFromKit({
+      handle: kit.handle,
+      palette: { accent: kit.tokens.accent },
+    });
+  const handle = starterStyleSchema.shape.handle.safeParse(brand?.handle).data;
+  const accent = brand?.colors?.accent;
+  return (
+    <StarterForm
+      {...props}
+      defaults={{ ...(handle && { handle }), ...(accent && { accent }) }}
+    />
+  );
+}
+
+function StarterForm({
+  next,
+  suggested,
+  topic,
+  defaultOpen,
+  defaults,
+}: StarterProps & { defaults?: Partial<StarterStyle> }) {
+  const [confirmedVoice, confirmVoice] = useState("");
+  const [updateDefaults, setUpdateDefaults] = useState(false);
+  const [draftId] = useState(newStarterId);
+  const [fork, setFork] = useState(false);
   const [picked, select] = useState<Starter>();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const spokenPanel = useRef<HTMLDetailsElement>(null);
   const { save, error, busy } = useSaveStoryboard();
   const starter = next?.starter ?? suggested ?? picked;
   const label = next
@@ -340,38 +485,51 @@ export function ChannelStarters({
         </DialogContent>
       </Dialog>
     );
-  const previous = next?.previous;
-  const draft = drafts[starter.id] ?? {
-    name: previous?.profile.name ?? "",
-    style: next?.style ?? defaultStyle(starter),
+  const previous = fork ? undefined : next?.previous;
+  const draft: Draft = drafts[starter.id] ?? {
+    name: next?.previous.profile.name ?? "",
+    style: next?.style ?? { ...defaultStyle(starter), ...defaults },
     copy:
-      next || suggested
-        ? blank(
-            starter,
-            topic?.trim().length && topic.trim().length <= 50
-              ? topic.trim()
-              : "",
-          )
-        : exampleCopy(starter),
+      next || suggested ? blank(starter, topic?.trim()) : exampleCopy(starter),
   };
   const { name, style, copy } = draft;
+  const priorStyle =
+    previous && next && hasStyleChanges(next.style, style)
+      ? next.style
+      : undefined;
   function update(change: Partial<Draft>) {
     setDrafts({ ...drafts, [starter!.id]: { ...draft, ...change } });
   }
   function edit(change: Partial<StarterCopy>) {
     update({ copy: { ...copy, ...change } });
   }
-  const build = () => starterBoard(starter, copy, style, name, previous);
+  const build = () =>
+    starterBoard(starter, copy, style, name, previous, draftId);
   let script: string[] = [];
+  let mediaDraft: ReturnType<typeof starterDraft> | undefined;
   let issue = "";
   try {
-    script = build().scenes.map((scene) => scene.narration);
+    const board = build();
+    script = board.scenes.map((scene) => scene.narration);
+    mediaDraft = starterDraft(board);
   } catch (e) {
     issue = (e as Error).message;
   }
+  if (
+    /^h[fm]_/.test(style.voiceId) ||
+    /\p{Script=Devanagari}/u.test(script.join(" "))
+  )
+    issue =
+      "Local Hindi speech is unavailable in Series. Choose a supported voice and script under Style & voice before saving.";
   const words = script.join(" ").split(/\s+/).filter(Boolean).length;
   const example = exampleCopy(starter);
-  const sample = JSON.stringify(example) === JSON.stringify(copy);
+  const spoken = copy.points.map((_, i) => copy.spoken?.[i] ?? "");
+  const custom = spoken.filter((line) => line.trim()).length;
+  const sample =
+    !custom &&
+    copy.title === example.title &&
+    copy.ending === example.ending &&
+    copy.points.every((point, i) => point === example.points[i]);
   return (
     <Dialog defaultOpen={defaultOpen}>
       {trigger}
@@ -411,19 +569,27 @@ export function ChannelStarters({
           disabled={busy}
           className="grid min-w-0 grid-cols-1 gap-3 text-sm"
         >
-          {!previous && (
-            <label>
-              Channel name{" "}
-              <span className="text-muted-foreground text-xs">
-                (optional, enables Next episode and caption styles)
-              </span>
-              <Input
-                value={name}
-                maxLength={40}
-                onChange={(e) => update({ name: e.target.value })}
-                placeholder="One-off episode"
-              />
+          {next?.previous.profile.id.startsWith("guide-") && (
+            <label className="rounded-md border p-2">
+              <input
+                type="checkbox"
+                checked={fork}
+                onChange={(e) => setFork(e.target.checked)}
+              />{" "}
+              Start a separate channel from these settings. Older channels may
+              share an ID. This starts at episode 1 and keeps every original
+              episode.
             </label>
+          )}
+          {!previous && (
+            <StarterField
+              label="Channel name (optional)"
+              limit={starterLimits.name}
+              value={name}
+              onChange={(name) => update({ name })}
+              placeholder="One-off episode"
+              hint="Name your channel to enable Next episode and caption styles."
+            />
           )}
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium">Script</span>
@@ -432,16 +598,19 @@ export function ChannelStarters({
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() => update({ copy: blank(starter) })}
+                  onClick={() =>
+                    update({ copy: blank(starter), media: undefined })
+                  }
                 >
                   Start blank
                 </Button>
               ) : (
+                !custom &&
                 ![copy.title, ...copy.points, copy.ending].some(Boolean) && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => update({ copy: example })}
+                    onClick={() => update({ copy: example, media: undefined })}
                   >
                     Use sample
                   </Button>
@@ -457,46 +626,171 @@ export function ChannelStarters({
               </Button>
             </div>
           </div>
-          <label>
-            Title
-            <Input
-              maxLength={50}
-              value={copy.title}
-              placeholder={starter.title}
-              onChange={(e) => edit({ title: e.target.value })}
-            />
-          </label>
-          {starter.points.map(([label, example], i) => (
-            <label key={label}>
-              {label}
-              <Input
-                maxLength={pointLimit(starter.recipe, i)}
+          <StarterField
+            label="Title"
+            limit={starterLimits.title}
+            value={copy.title}
+            placeholder={starter.title}
+            onChange={(title) => edit({ title })}
+          />
+          {starter.points.map(([label, example], i) => {
+            const limit = pointLimit(starter.recipe, i);
+            const point = copy.points[i];
+            const canMove =
+              point.trim().length > limit &&
+              point.trim().length <= starterLimits.spoken &&
+              !spoken[i].trim();
+            return (
+              <StarterField
+                key={label}
+                label={label}
+                limit={limit}
                 placeholder={example}
-                value={copy.points[i]}
-                onChange={(e) =>
+                value={point}
+                hint={
+                  canMove && (
+                    <button
+                      type="button"
+                      className="text-primary underline"
+                      onClick={() => {
+                        edit({
+                          points: copy.points.map((p, n) => (n === i ? "" : p)),
+                          spoken: spoken.map((line, n) =>
+                            n === i ? point : line,
+                          ),
+                        });
+                        if (spokenPanel.current)
+                          spokenPanel.current.open = true;
+                      }}
+                    >
+                      Move to spoken line
+                    </button>
+                  )
+                }
+                onChange={(point) =>
                   edit({
-                    points: copy.points.map((p, n) =>
-                      n === i ? e.target.value : p,
-                    ),
+                    points: copy.points.map((p, n) => (n === i ? point : p)),
                   })
                 }
               />
-            </label>
-          ))}
-          <label>
-            Closing line
-            <Input
-              value={copy.ending}
-              maxLength={110}
-              placeholder={starter.ending}
-              onChange={(e) => edit({ ending: e.target.value })}
-            />
-          </label>
+            );
+          })}
+          <StarterField
+            label="Closing line"
+            value={copy.ending}
+            limit={starterLimits.ending}
+            placeholder={starter.ending}
+            onChange={(ending) => edit({ ending })}
+          />
           <StyleFields
+            starter={starter}
             style={style}
             named={!!name.trim()}
             change={(delta) => update({ style: { ...style, ...delta } })}
           />
+          {priorStyle && (
+            <label className="rounded-lg border p-3">
+              <input
+                type="checkbox"
+                checked={updateDefaults}
+                onChange={(e) => setUpdateDefaults(e.target.checked)}
+              />{" "}
+              Update channel defaults
+              <span className="text-muted-foreground block text-xs">
+                {updateDefaults
+                  ? "Future episodes will use these settings. Earlier episodes stay unchanged."
+                  : "Change the style, voice and frame for this episode only."}
+              </span>
+            </label>
+          )}
+          <details ref={spokenPanel} className="rounded-lg border p-3">
+            <summary className="cursor-pointer">
+              Spoken lines {custom ? `· ${custom} custom` : "(optional)"}
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <p className="text-muted-foreground text-xs">
+                Keep short labels on screen and write longer lines for the voice
+                and captions. Leave a line blank to read the label. Check the
+                result in Read script.
+              </p>
+              {starter.points.map(([label], i) => (
+                <StarterField
+                  key={label}
+                  label={"Spoken line for " + label}
+                  limit={starterLimits.spoken}
+                  placeholder={copy.points[i]}
+                  value={spoken[i]}
+                  onChange={(value) =>
+                    edit({
+                      spoken: spoken.map((line, n) => (n === i ? value : line)),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </details>
+          <details className="rounded-lg border p-3">
+            <summary className="cursor-pointer">
+              Photos and clips{" "}
+              {draft.media
+                ? "· " + draft.media.size + " matched"
+                : "(optional)"}
+            </summary>
+            <div className="mt-3 grid gap-2">
+              {(starter.recipe === "steps" ||
+                starter.recipe === "how-it-works") && (
+                <label>
+                  Step layout
+                  <NativeSelect
+                    value={copy.separateSteps ? "steps" : "compact"}
+                    onChange={(e) =>
+                      update({
+                        copy: {
+                          ...copy,
+                          separateSteps: e.target.value === "steps",
+                        },
+                        media: undefined,
+                      })
+                    }
+                  >
+                    <option value="compact">All steps in one scene</option>
+                    <option value="steps">One scene per step</option>
+                  </NativeSelect>
+                </label>
+              )}
+              {mediaDraft ? (
+                <RollPicker
+                  draft={mediaDraft}
+                  onQueue={(media) => update({ media })}
+                />
+              ) : (
+                <p>Complete your script to match local media.</p>
+              )}
+              {draft.media && mediaDraft && (
+                <>
+                  <ol className="grid gap-1 text-xs break-words">
+                    {rollTargets(mediaDraft).map((target) => (
+                      <li key={target.id}>
+                        {target.label} ·{" "}
+                        {draft.media!.get(target.index)?.name ??
+                          "Local graphics"}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="text-muted-foreground text-xs">
+                    Save and preview copies matched files locally. Changing the
+                    layout clears matches.
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => update({ media: undefined })}
+                  >
+                    Undo matches
+                  </Button>
+                </>
+              )}
+            </div>
+          </details>
           {issue ? (
             <p className="text-muted-foreground text-xs">{issue}</p>
           ) : (
@@ -517,7 +811,40 @@ export function ChannelStarters({
               {error}
             </p>
           )}
-          <Button disabled={!!issue || busy} onClick={() => void save(build)}>
+          {next?.replacementFor && (
+            <label className="rounded-md border p-3 text-sm">
+              The last episode used {next.replacementFor.provider ?? "Kokoro"} (
+              {next.replacementFor.voiceId}). This starter supports local speech
+              only. Adjust Style & voice or select a provider later in the
+              editor. No provider request will be made here.
+              <span className="mt-2 block">
+                <input
+                  type="checkbox"
+                  checked={confirmedVoice === style.voiceId}
+                  onChange={(e) =>
+                    confirmVoice(e.target.checked ? style.voiceId : "")
+                  }
+                />{" "}
+                Use local {style.voiceId} for this episode
+              </span>
+            </label>
+          )}
+          <Button
+            disabled={
+              !!issue ||
+              busy ||
+              (!!next?.replacementFor && confirmedVoice !== style.voiceId)
+            }
+            onClick={() =>
+              void save(
+                build,
+                priorStyle && !updateDefaults
+                  ? { starterDefaults: priorStyle }
+                  : undefined,
+                draft.media,
+              )
+            }
+          >
             {busy ? "Building…" : "Save and preview"}
           </Button>
         </fieldset>

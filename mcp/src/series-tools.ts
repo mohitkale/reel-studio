@@ -383,9 +383,10 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Only storyboard supports dryRun for a diff, requestKey for a new save and revision to recompile. Forms and topics save immediately. Preview cuts, manage channels or compare/apply/undo direction separately.",
+        "Storyboard only: dryRun, requestKey, revision. Topics and forms save immediately. Use separate calls for cuts, channels or direction.",
       inputSchema: {
-        ...compileRequestSchema.partial().shape,
+        // A temporary override belongs to the starter form, outside Storyboard v1.
+        ...compileRequestSchema.omit({ starterDefaults: true }).partial().shape,
         brief: z.boolean().optional(),
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
@@ -596,7 +597,7 @@ export function registerSeriesTools(server: McpServer): void {
     "brand_series_episode",
     {
       description:
-        "Put a brand kit on a series episode: its colours (accent gradient, page, text), font, logo (in the series mark), handle (signs the end card) and start and end stings (in the mix) go into the episode's brand and are saved. Without kitId: the brand kits to pick from and the episode's current brand. kitId null takes the brand off. An episode without a brand keeps the series look.",
+        "Apply kitId to an episode for colours, font, logo, handle and audio stings. Omit kitId to list kits and current branding. Pass null to restore the series look.",
       inputSchema: {
         id: episodeId,
         kitId: z.string().min(1).max(60).nullable().optional(),

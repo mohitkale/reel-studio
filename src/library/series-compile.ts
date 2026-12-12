@@ -7,6 +7,7 @@ import { inspectCharacter } from "./series-character";
 import { z } from "zod";
 import { compileSeries, SeriesCompileError } from "@/series/compile";
 import type { CompileRequest } from "@/series/compile-request";
+import { starterStyleSchema } from "@/series/channel-starters";
 import { resolveSeriesSlots } from "./series-media-slots";
 import { shotTimeline } from "@/series/direction";
 import { draftTimeline } from "@/series/draft";
@@ -24,6 +25,7 @@ import {
 const authoringSchema = z.object({
   source: z.record(z.string(), z.unknown()),
   lockedScenes: z.array(z.string()),
+  starterDefaults: starterStyleSchema.optional(),
 });
 function problem(path: string, message: string): never {
   throw new SeriesCompileError([{ path, message }]);
@@ -112,9 +114,14 @@ export async function runSeriesCompile(
       .filter((k) => !nextKeys.has(k))
       .map((scene) => ({ scene, change: "removed" })),
   ];
+  const starterDefaults = input.starterDefaults ?? metadata?.starterDefaults;
   const expanded = {
     ...episode,
-    authoring: { source: redactCaseSource(input.storyboard), lockedScenes },
+    authoring: {
+      source: redactCaseSource(input.storyboard),
+      lockedScenes,
+      ...(episode.channel && starterDefaults ? { starterDefaults } : {}),
+    },
   };
   const timeline = draftTimeline(episode);
   const slots = resolveSeriesSlots(

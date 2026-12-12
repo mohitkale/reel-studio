@@ -1,7 +1,10 @@
 "use client";
-import { CreatorStarts } from "@/components/series/creator-starts";
+import { Channels, CreatorStarts } from "@/components/series/creator-starts";
 
 import Link from "next/link";
+import { FileText, Film, Sparkles } from "lucide-react";
+import { useSeriesEpisodes } from "@/hooks/series-episodes";
+import { ScriptStart } from "@/components/series/script-start";
 
 import { useUiMode } from "@/hooks/ui-mode";
 import { CreationHub } from "@/components/studio/creation-hub";
@@ -17,13 +20,63 @@ import { ExamplesStrip } from "@/components/studio/example-previews";
 export default function CreatePage() {
   const { mode, ready } = useUiMode();
 
+  const { data } = useSeriesEpisodes();
   return (
     <div className="space-y-8">
       <Onboarding />
-      <section className="space-y-2" aria-label="Create without a writer">
-        <h2 className="text-lg font-semibold">Start with your own content</h2>
+      <section className="space-y-4" aria-label="Create without a writer">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold">Start a video</h2>
+          <Link
+            href="/library"
+            className="text-sm underline underline-offset-4"
+          >
+            Continue working
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <a
+            href="#one-prompt-input"
+            className="bg-card hover:border-primary flex items-center gap-3 rounded-xl border p-4 focus-visible:ring-2"
+          >
+            <Sparkles className="text-primary size-5 shrink-0" aria-hidden />
+            <span>
+              <strong>Write from an idea</strong>
+              <span className="text-muted-foreground block text-sm">
+                With a storyboard writer
+              </span>
+            </span>
+          </a>
+          <div className="bg-card hover:border-primary relative flex items-center gap-3 rounded-xl border p-4 focus-within:ring-2 [&_button]:h-auto [&_button]:border-0 [&_button]:bg-transparent [&_button]:p-0 [&_button]:text-base [&_button]:font-bold [&_button]:shadow-none [&_button]:after:absolute [&_button]:after:inset-0">
+            <FileText className="text-primary size-5 shrink-0" aria-hidden />
+            <div>
+              <ScriptStart />
+              <span className="text-muted-foreground block text-sm">
+                Keep my words · No AI
+              </span>
+            </div>
+          </div>
+          <Link
+            href="/examples"
+            className="bg-card hover:border-primary flex items-center gap-3 rounded-xl border p-4 focus-visible:ring-2"
+          >
+            <Film className="text-primary size-5 shrink-0" aria-hidden />
+            <span>
+              <strong>Remix a video</strong>
+              <span className="text-muted-foreground block text-sm">
+                Choose a visual example
+              </span>
+            </span>
+          </Link>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          <CreatorStarts />
+          <CreatorStarts showScript={false} />
+          <Link href="/series" className="text-sm underline">
+            Series &amp; channels
+          </Link>
+          <Link href="/recordings" className="text-sm underline">
+            Use a recording
+          </Link>
           <Link
             href="/settings#connect-assistant"
             className="text-sm underline"
@@ -31,37 +84,9 @@ export default function CreatePage() {
             Connect my assistant
           </Link>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {[
-            [
-              "/series",
-              "Make a series",
-              "Skits, lessons and recurring characters",
-            ],
-            [
-              "/examples",
-              "Remix a video",
-              "Change the words in a working example",
-            ],
-            [
-              "/recordings",
-              "Use a recording",
-              "Turn your own footage into clips",
-            ],
-          ].map(([href, label, detail]) => (
-            <Link
-              key={href}
-              href={href}
-              className="bg-card hover:border-primary rounded-xl border p-4 focus-visible:ring-2"
-            >
-              <strong>{label}</strong>
-              <span className="text-muted-foreground block text-sm">
-                {detail}
-              </span>
-            </Link>
-          ))}
-        </div>
       </section>
+      {ready && mode === "simple" && <RecentVideos />}
+      <Channels episodes={data?.episodes ?? []} />
       <OnePromptCreate />
       <p className="text-muted-foreground text-sm">
         <Link href="/scenes" className="text-foreground underline">
@@ -84,7 +109,6 @@ export default function CreatePage() {
       <ExamplesStrip />
       {ready && mode === "simple" ? (
         <>
-          <RecentVideos />
           <p className="text-muted-foreground text-sm">
             Your finished videos are in the{" "}
             <Link href="/library" className="text-foreground underline">

@@ -1,10 +1,120 @@
 "use client";
 import { useState } from "react";
 import { scriptBoard, splitScript, type ScriptCard } from "@/series/script";
+import type { SeriesAspect } from "@/series/aspect";
+import { scriptParagraphs, splitForPreview } from "@/lib/one-prompt";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { GuidedStart } from "./guided-start";
+import { GuidedStart, useSaveStoryboard } from "./guided-start";
+
+/** Use the main Create box directly so switching paths never needs a second paste. */
+export function ScriptPreview({
+  text,
+  onChange,
+  format,
+  isLink,
+  saveState,
+}: {
+  text: string;
+  onChange: (text: string) => void;
+  format: SeriesAspect;
+  isLink: boolean;
+  saveState: ReturnType<typeof useSaveStoryboard>;
+}) {
+  const { save, busy, error } = saveState;
+  const [titles, setTitles] = useState<
+    Record<string, { source: string; title: string }>
+  >({});
+  const cards = scriptParagraphs(text).map((card) => {
+    const edit = titles[card.key];
+    return edit?.source === card.narration
+      ? { ...card, headline: edit.title }
+      : card;
+  });
+  const tooLong = cards.some((card) => card.narration.length > 400);
+  const needsSplit = cards.length < 2 || tooLong;
+  const canSplit =
+    !isLink &&
+    needsSplit &&
+    cards.some(
+      (card) =>
+        (cards.length === 1 || card.narration.length > 400) &&
+        /\s/.test(card.narration),
+    );
+  return (
+    <div className="space-y-3 text-sm">
+      <p aria-live="polite">
+        {isLink
+          ? "Paste the words you want to narrate, or choose Use a writer to work from a link."
+          : needsSplit
+            ? tooLong
+              ? "Each scene can hold up to 400 characters. Add blank lines to divide longer passages."
+              : "Separate at least two scenes with a blank line."
+            : `${cards.length} scenes · Edit each scene in the local preview.`}
+      </p>
+      {!needsSplit && (
+        <details className="space-y-2">
+          <summary className="cursor-pointer">
+            Review scene headlines{" "}
+            {cards.some((c, i) => c.headline === "Scene " + (i + 1)) &&
+              "· Add a title for longer sentences"}
+          </summary>
+          {cards.map((c, i) => (
+            <label className="block" key={c.key}>
+              Scene {i + 1} headline
+              <Input
+                value={c.headline}
+                onChange={(e) =>
+                  setTitles({
+                    ...titles,
+                    [c.key]: { source: c.narration, title: e.target.value },
+                  })
+                }
+              />
+              {!c.headline.trim() || c.headline.length > 60 ? (
+                <span role="alert">Use 1–60 characters.</span>
+              ) : null}
+            </label>
+          ))}
+        </details>
+      )}
+      {canSplit && (
+        <Button
+          variant="outline"
+          onClick={() => onChange(splitForPreview(text))}
+        >
+          Split into scenes
+        </Button>
+      )}
+      <p className="text-muted-foreground text-xs">
+        Your words and frame carry over. This video uses Series defaults for
+        look, voice, music and captions. Your script sets the length. Podcast
+        and quick draft settings stay with the writer.
+      </p>
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+      <Button
+        size="lg"
+        disabled={
+          busy ||
+          needsSplit ||
+          isLink ||
+          cards.some((c) => !c.headline.trim() || c.headline.length > 60)
+        }
+        onClick={() =>
+          void save(() => scriptBoard(cards[0].headline, format, cards))
+        }
+      >
+        {busy ? "Building…" : "Save and preview"}
+      </Button>
+    </div>
+  );
+}
+
 export function ScriptStart() {
   const [text, setText] = useState(
     "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
@@ -27,7 +137,8 @@ export function ScriptStart() {
         <>
           <label>
             Use a blank line between scenes. Put a headline above the narration
-            or let us use the first words.
+            or use a complete opening sentence. Edit scenes to customize longer
+            titles.
             <Textarea
               rows={8}
               value={text}

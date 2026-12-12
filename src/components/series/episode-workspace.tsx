@@ -39,6 +39,9 @@ import {
 } from "@/hooks/series-episodes";
 import { editorRevision } from "@/series/episode-revision";
 import { editLineOrder, missingCueWords } from "@/series/line-edits";
+import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
+import { useEpisodeHistory } from "./use-episode-history";
+import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
@@ -73,6 +76,7 @@ import { HelpDialog } from "@/components/series/help-dialog";
 import { ReviseDialog } from "@/components/series/revise-dialog";
 import {
   PlatformPicker,
+  ExportSummary,
   RenderExports,
 } from "@/components/series/platform-export";
 import {
@@ -413,12 +417,80 @@ function SceneForm({
   aspect: SeriesAspect;
 }) {
   const lines = scene.lines ?? [];
+  const headline = sceneHeadline(scene);
   const missing = missingCueWords(scene);
   const setLine = (i: number, line: Line) =>
     onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
   const mood = scene.mood ?? {};
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5 [&_div]:min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0">
+      <div className="grid gap-3">
+        {headline && (
+          <div className="grid gap-1.5">
+            <Label htmlFor="scene-headline">On-screen headline</Label>
+            <Textarea
+              id="scene-headline"
+              rows={2}
+              value={headline.text}
+              onChange={(event) => {
+                const patch = { [headline.field]: event.target.value };
+                if (headline.index < 0) {
+                  onChange({ ...scene, data: { ...scene.data, ...patch } });
+                  return;
+                }
+                const compose = scene.compose;
+                if (!isObject(compose) || !Array.isArray(compose.elements))
+                  return;
+                const elements = compose.elements.map((el, i) =>
+                  i === headline.index ? { ...el, ...patch } : el,
+                );
+                onChange({ ...scene, compose: { ...compose, elements } });
+              }}
+            />
+            <p className="text-muted-foreground text-xs">
+              Changing the headline keeps your narration.
+            </p>
+          </div>
+        )}
+        {lines.map((line, i) => (
+          <div key={i} className="grid gap-1.5">
+            <Label htmlFor={"spoken-line-" + i}>
+              Spoken line {i + 1}
+              {line.who ? " · " + line.who : ""}
+            </Label>
+            <Textarea
+              id={"spoken-line-" + i}
+              rows={2}
+              value={line.say ?? line.text}
+              onChange={(event) =>
+                setLine(i, {
+                  ...line,
+                  [line.say === undefined ? "text" : "say"]: event.target.value,
+                })
+              }
+            />
+            <p className="text-muted-foreground text-xs">
+              {line.say === undefined
+                ? "Also updates this line’s caption."
+                : "Uses a separate voice script. The caption stays as written."}
+            </p>
+          </div>
+        ))}
+        {sceneAssets(scene.compose).map(({ file, index }) => (
+          <AddMediaButton
+            key={index + file.src}
+            episodeId={episodeId}
+            replace={file.src}
+            onAdded={({ src }) =>
+              onChange({
+                ...scene,
+                compose: reviseFile(scene.compose, index, { src }),
+              })
+            }
+          />
+        ))}
+      </div>
+      <h4 className="border-t pt-3 text-sm font-semibold">Manual controls</h4>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <div className="grid gap-1.5">
           <Label>Id</Label>
@@ -675,7 +747,7 @@ function SceneForm({
       </div>
 
       {scene.lines?.length ? (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor="mood-level">Music groove (0–3)</Label>
             <NativeSelect
@@ -819,18 +891,38 @@ function ScenesTab({
   draft,
   setDraft,
   episodeId,
+  selectedId,
+  onSelect,
+  issues,
+  checking,
 }: {
   episodeId: string;
   draft: Draft;
   setDraft: (d: Draft) => void;
+  selectedId: string;
+  onSelect: (id: string) => void;
+  issues: { path: string }[];
+  checking: boolean;
 }) {
-  const [selected, setSelected] = React.useState(0);
+  const strip = React.useRef<HTMLDivElement>(null);
   const scenes = draft.scenes;
-  const index = Math.min(selected, Math.max(0, scenes.length - 1));
+  const index = Math.max(
+    0,
+    scenes.findIndex((scene) => scene.id === selectedId),
+  );
   const scene = scenes[index];
   const setScenes = (next: Scene[], select?: number) => {
     setDraft({ ...draft, scenes: next });
-    if (select !== undefined) setSelected(select);
+    if (select !== undefined) {
+      onSelect(next[select]?.id ?? next[0]?.id ?? "");
+      requestAnimationFrame(() => {
+        const container = strip.current;
+        (
+          container?.querySelector<HTMLButtonElement>("[aria-current]") ??
+          container?.querySelector("button")
+        )?.focus();
+      });
+    }
   };
   const move = (from: number, to: number) => {
     if (to < 0 || to >= scenes.length) return;
@@ -840,35 +932,21 @@ function ScenesTab({
     setScenes(next, to);
   };
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-      <div className="grid content-start gap-1.5">
-        {scenes.map((s, i) => (
-          <button
-            key={`${s.id}-${i}`}
-            type="button"
-            onClick={() => setSelected(i)}
-            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-              i === index
-                ? "border-primary bg-primary/5"
-                : "border-border hover:bg-muted/40"
-            }`}
-          >
-            <span className="font-mono text-xs">{s.id}</span>{" "}
-            <span className="font-medium">{s.slug}</span>
-            <span className="text-muted-foreground block text-xs">
-              {s.format}
-              {s.lines?.length ? ` · ${s.lines.length} lines` : ""}
-              {s.format === "compose" &&
-              isObject(s.compose) &&
-              Array.isArray(s.compose.elements)
-                ? ` · ${s.compose.elements.length} elements`
-                : ""}
-            </span>
-          </button>
-        ))}
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div ref={strip} className="grid min-w-0 content-start gap-1.5">
+        <SceneStrip
+          episodeId={episodeId}
+          scenes={scenes}
+          index={index}
+          issues={issues}
+          speed={draft.voice?.speed}
+          checking={checking}
+          onSelect={onSelect}
+        />
         <Button
           size="sm"
           variant="outline"
+          disabled={scenes.length >= 90}
           onClick={() =>
             setScenes(
               [
@@ -898,11 +976,11 @@ function ScenesTab({
         </Button>
       </div>
       {scene ? (
-        <Card>
-          <CardContent className="grid gap-4 p-4">
+        <Card className="min-w-0">
+          <CardContent className="grid grid-cols-1 gap-4 p-3 sm:p-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="mr-auto text-sm font-semibold">
-                Scene {scene.id} · {scene.slug}
+              <h3 className="mr-auto text-sm font-semibold wrap-anywhere">
+                Scene {index + 1} · {sceneLabel(scene)}
               </h3>
               <Button
                 size="sm"
@@ -925,6 +1003,7 @@ function ScenesTab({
               <Button
                 size="sm"
                 variant="ghost"
+                disabled={scenes.length >= 90}
                 onClick={() =>
                   setScenes(
                     [
@@ -989,11 +1068,18 @@ function ScenesTab({
 function AddMediaButton({
   episodeId,
   onAdded,
+  replace,
 }: {
   episodeId: string;
+  replace?: string;
   onAdded: (element: Record<string, unknown>) => void;
 }) {
   const add = useAddSeriesMedia(episodeId);
+  // Apply to the latest scene so typing during an upload is preserved.
+  const latest = React.useRef(onAdded);
+  React.useLayoutEffect(() => {
+    latest.current = onAdded;
+  }, [onAdded]);
   const fileRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className="flex items-center gap-2">
@@ -1008,24 +1094,25 @@ function AddMediaButton({
         ) : (
           <ImagePlus className="size-3.5" />
         )}
-        Add media
+        {replace ? "Replace visual" : "Add media"}
       </Button>
-      <span className="text-muted-foreground text-xs">
-        An image, screenshot, logo or short clip (muted under the voice).
+      <span className="text-muted-foreground text-xs wrap-anywhere">
+        {replace ??
+          "An image, screenshot, logo or short clip (muted under the voice)."}
       </span>
       <input
         ref={fileRef}
         type="file"
         accept={mediaTypes}
         className="hidden"
-        data-testid="add-media-input"
+        data-testid={replace ? "replace-visual-input" : "add-media-input"}
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file)
             add.mutate(file, {
               onSuccess: (m) => {
-                onAdded({
+                latest.current({
                   type: "media",
                   src: m.src,
                   x: 360,
@@ -1035,7 +1122,9 @@ function AddMediaButton({
                   in: { line: 0 },
                 });
                 toast.success(`Added ${m.src}`, {
-                  description: "Move or style it in the visuals above.",
+                  description: replace
+                    ? "Placement and timing preserved."
+                    : "Move or style it in the visuals above.",
                 });
               },
               onError: (err) =>
@@ -1566,9 +1655,13 @@ function RenderRow({
   version,
   onCancel,
   canceling,
+  retryDisabled,
+  onRetry,
 }: {
   episodeId: string;
   render: SeriesRenderView;
+  retryDisabled: boolean;
+  onRetry: () => void;
   /** 1 for the episode's first render. */
   version: number;
   onCancel: () => void;
@@ -1624,12 +1717,16 @@ function RenderRow({
                   : "outline"
             }
           >
-            {render.state}
+            {render.state === "missing"
+              ? "Interrupted"
+              : render.state === "awaiting_approval"
+                ? "Waiting for approval"
+                : render.state}
           </Badge>
           <span className="text-sm font-medium">{label}</span>
           <span className="text-muted-foreground text-xs">
-            {QUALITY_LABEL[render.quality] ?? render.quality} ·{" "}
-            {render.aspect !== "16:9" ? `${render.aspect} · ` : ""}
+            {QUALITY_LABEL[render.quality] ?? render.quality} · {render.aspect}{" "}
+            ·{" "}
             {render.platform
               ? `for ${SERIES_PLATFORM_PRESETS[render.platform].name} · `
               : ""}
@@ -1650,7 +1747,7 @@ function RenderRow({
               onClick={onCancel}
             >
               <Square className="size-3.5" />
-              Cancel
+              {canceling ? "Canceling…" : "Cancel"}
             </Button>
           )}
         </div>
@@ -1658,6 +1755,23 @@ function RenderRow({
         {render.error && (
           <p className="text-destructive text-xs break-words">{render.error}</p>
         )}
+        {!render.videoUrl &&
+          ["failed", "missing", "canceled"].includes(render.state) && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={retryDisabled}
+                onClick={onRetry}
+              >
+                Retry version {version}
+              </Button>
+              <span className="text-muted-foreground text-xs">
+                Creates a new version with these settings and the current
+                episode.
+              </span>
+            </div>
+          )}
         {render.videoUrl && (
           <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
             <figure className="grid min-w-0 content-start gap-1.5">
@@ -1682,7 +1796,7 @@ function RenderRow({
                   className="inline-flex min-w-0 items-center gap-1 text-left underline-offset-2 hover:underline"
                 >
                   <FolderOpen className="size-3.5 shrink-0" />
-                  <span className="break-all">{fileName}</span>
+                  <span className="break-all">Open folder · {fileName}</span>
                   {bytes != null && (
                     <span className="shrink-0">
                       · {formatRenderSize(bytes)}
@@ -1752,6 +1866,11 @@ function RenderRow({
                   </Button>
                 )}
               </div>
+              <Button asChild variant="outline" size="sm">
+                <Link href={"/library#episode-" + episodeId}>
+                  Find in Library
+                </Link>
+              </Button>
               <BundleButton id={episodeId} job={render.jobId} />
               <TrailerDialog
                 episodeId={episodeId}
@@ -1795,10 +1914,12 @@ function RenderRow({
 function RendersTab({
   episode,
   dirty,
+  checking,
   saveFirst,
 }: {
   episode: SeriesEpisodeDetail;
   dirty: boolean;
+  checking: boolean;
   saveFirst: () => Promise<boolean>;
 }) {
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
@@ -1815,12 +1936,52 @@ function RendersTab({
   const render = useRenderSeriesEpisode(episode.id);
   const cancel = useCancelSeriesRender(episode.id);
   const busy = episode.renders.some((r) =>
-    ["queued", "running"].includes(r.state),
+    ["queued", "running", "awaiting_approval"].includes(r.state),
   );
+  const original = isSeriesAspect(own?.aspect) ? own.aspect : "16:9";
+  const seconds = episode.stats?.estimatedSeconds;
+  const conflicts = (target: SeriesPlatform | "" | null) =>
+    Boolean(
+      target &&
+      seconds !== undefined &&
+      seconds > SERIES_PLATFORM_PRESETS[target].maxSeconds,
+    );
+  const blocked =
+    render.isPending ||
+    checking ||
+    busy ||
+    !episode.ok ||
+    readiness.isPending ||
+    readiness.data?.ready === false;
+  const queue = async (retry?: SeriesRenderView) => {
+    const destination = retry ? retry.platform : platform;
+    const aspect = retry?.aspect ?? cut;
+    if (blocked || conflicts(destination)) return;
+    if (dirty && !(await saveFirst())) return;
+    render.mutate(
+      {
+        quality: retry?.quality ?? quality,
+        ...(destination ? { platform: destination } : aspect ? { aspect } : {}),
+      },
+      { onSuccess: () => toast.success("Render started") },
+    );
+  };
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          <ExportSummary
+            original={original}
+            cut={cut}
+            platform={platform}
+            quality={quality}
+            seconds={seconds}
+            onRecommend={(target) => {
+              setPlatform(target);
+              setCut("");
+              setQuality("standard");
+            }}
+          />
           <div className="grid gap-1.5">
             <Label htmlFor="render-quality">Quality</Label>
             <div className="w-56">
@@ -1842,7 +2003,9 @@ function RendersTab({
             <div className="w-56">
               <NativeSelect
                 id="render-aspect"
-                value={platform ? "" : cut}
+                value={
+                  platform ? SERIES_PLATFORM_PRESETS[platform].aspect : cut
+                }
                 disabled={Boolean(platform)}
                 onChange={(e) => setCut(e.target.value as SeriesAspect | "")}
               >
@@ -1858,7 +2021,7 @@ function RendersTab({
           <PlatformPicker
             value={platform}
             onChange={setPlatform}
-            aspect={own?.aspect ?? "16:9"}
+            aspect={original}
             {...(episode.stats
               ? { estimatedSeconds: episode.stats.estimatedSeconds }
               : {})}
@@ -1866,7 +2029,7 @@ function RendersTab({
           />
           <Button
             variant="outline"
-            disabled={!episode.ok || readiness.isPending}
+            disabled={checking || !episode.ok || readiness.isPending}
             onClick={async () => {
               if (dirty && !(await saveFirst())) return;
               readiness.mutate();
@@ -1875,28 +2038,15 @@ function RendersTab({
             {readiness.isPending ? "Checking…" : "Check offline readiness"}
           </Button>
           <Button
-            disabled={render.isPending || busy || !episode.ok}
-            onClick={async () => {
-              if (dirty && !(await saveFirst())) return;
-              render.mutate(
-                {
-                  quality,
-                  ...(platform ? { platform } : cut ? { aspect: cut } : {}),
-                },
-                {
-                  onSuccess: () => toast.success("Render started"),
-                  onError: (e) =>
-                    toast.error("Could not start the render", {
-                      description: (e as Error).message,
-                    }),
-                },
-              );
-            }}
+            disabled={blocked || conflicts(platform)}
+            onClick={() => queue()}
           >
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
             {dirty ? "Save and render" : "Render video"}
           </Button>
-          <div role="status">
+          <div role="status" className="text-sm">
+            {readiness.isIdle &&
+              "Offline readiness is verified before queuing."}
             {readiness.error?.message}
             {readiness.data?.ready && "Ready for local export."}
             {readiness.data && !readiness.data.ready && (
@@ -1911,12 +2061,20 @@ function RendersTab({
               </ul>
             )}
           </div>
-          <p className="text-muted-foreground min-w-64 flex-1 text-xs">
-            Runs on this computer: Kokoro voice, music and sound effects, every
-            scene, captions, MP4 and thumbnail. Uses the graphics card when
-            there is one. A 360p check is the fastest way to verify the JSON,
-            and a 720p preview is a smaller file for checking. You can leave
-            this page.
+          {render.error && (
+            <p role="alert" className="text-destructive w-full text-sm">
+              {render.error.message}
+            </p>
+          )}
+          {cancel.error && (
+            <p role="alert" className="text-destructive w-full text-sm">
+              {cancel.error.message}
+            </p>
+          )}
+          <p className="text-muted-foreground w-full text-xs">
+            Studio saves the MP4 and thumbnail on this computer. Keep Studio
+            running. You can close this tab and return to Render from the
+            episode in Library.
           </p>
         </CardContent>
       </Card>
@@ -1933,6 +2091,8 @@ function RendersTab({
           version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
+          retryDisabled={blocked || dirty || conflicts(r.platform)}
+          onRetry={() => queue(r)}
         />
       ))}
       {!episode.renders.length && (
@@ -1951,13 +2111,23 @@ export function EpisodeWorkspace({
   startNext?: boolean;
   episode: SeriesEpisodeDetail;
 }) {
-  const [draft, setDraftRaw] = React.useState<unknown>(() =>
-    clone(episode.json),
+  const { draft, setDraft, undo, redo, canUndo, canRedo } = useEpisodeHistory(
+    episode.json,
   );
   const [saved, setSaved] = React.useState(() => JSON.stringify(episode.json));
   const [name, setName] = React.useState(episode.name);
   const latestVideo = episode.renders.find((render) => render.videoUrl);
-  const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
+  const activeRender = episode.renders.find((r) =>
+    ["queued", "running", "awaiting_approval"].includes(r.state),
+  );
+  const [tab, setTab] = React.useState(
+    activeRender && !startPreview
+      ? "renders"
+      : episode.planned
+        ? "plan"
+        : "scenes",
+  );
+  const [selected, setSelected] = React.useState("");
   const [previewing, setPreviewing] = React.useState(startPreview);
   const [fixing, setFixing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
@@ -1965,7 +2135,6 @@ export function EpisodeWorkspace({
   const saveCastMember = useSaveSeriesCastMember();
   const check = useCheckSeriesEpisode();
   const dirty = JSON.stringify(draft) !== saved || name !== episode.name;
-  const setDraft = React.useCallback((d: unknown) => setDraftRaw(d), []);
 
   // Check the draft as it changes, the same way a render reads it.
   const debounced = useDebouncedValue(draft, 600);
@@ -2004,6 +2173,8 @@ export function EpisodeWorkspace({
   }, [draft, name, save, saved]);
 
   const d = asDraft(draft);
+  const selectedId =
+    d?.scenes.find((s) => s.id === selected)?.id ?? d?.scenes[0]?.id ?? "";
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -2019,11 +2190,25 @@ export function EpisodeWorkspace({
           aria-label="Episode name"
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {dirty && (
-            <span className="text-muted-foreground text-xs">
-              Unsaved changes
-            </span>
-          )}
+          <span role="status" className="text-muted-foreground text-xs">
+            {save.isPending ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={undo}
+            disabled={!canUndo}
+          >
+            Undo edit
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={redo}
+            disabled={!canRedo}
+          >
+            Redo edit
+          </Button>
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
@@ -2033,9 +2218,7 @@ export function EpisodeWorkspace({
               draft={d}
               episodeId={episode.id}
               onApply={(next) =>
-                setDraftRaw((current: unknown) =>
-                  current === d ? next : current,
-                )
+                setDraft((current: unknown) => (current === d ? next : current))
               }
             />
           )}
@@ -2078,7 +2261,7 @@ export function EpisodeWorkspace({
             episodeId={episode.id}
             draft={draft}
             onRevised={(json) => {
-              setDraftRaw(clone(json));
+              setDraft(clone(json));
               setSaved(JSON.stringify(json));
             }}
           />
@@ -2102,6 +2285,9 @@ export function EpisodeWorkspace({
         <SeriesPreviewPlayer
           episodeId={episode.id}
           draft={draft}
+          selectedId={selectedId}
+          onSelect={setSelected}
+          aspect={d ? aspectOf(d) : "16:9"}
           onClose={() => setPreviewing(false)}
         />
       )}
@@ -2118,14 +2304,14 @@ export function EpisodeWorkspace({
               scenes: next.scenes.map((s, i) => (i === 0 ? { ...s, lead } : s)),
             };
             setSaved(JSON.stringify(updated));
-            setDraftRaw((current: unknown) =>
+            setDraft((current: unknown) =>
               current === draft ? updated : current,
             );
           }}
           episodeId={episode.id}
           draft={draft}
           onUse={(json) => {
-            setDraftRaw(clone(json));
+            setDraft(clone(json));
             toast.success(
               "Layout changes are in the draft: preview, then save",
             );
@@ -2215,7 +2401,7 @@ export function EpisodeWorkspace({
                 source={d.authoring.source}
                 id={episode.id}
                 onSaved={(json) => {
-                  setDraftRaw(clone(json));
+                  setDraft(clone(json));
                   setSaved(JSON.stringify(json));
                 }}
               />
@@ -2228,7 +2414,7 @@ export function EpisodeWorkspace({
               episodeId={episode.id}
               dirty={dirty}
               onApplied={(json) => {
-                setDraftRaw(clone(json));
+                setDraft(clone(json));
                 setSaved(JSON.stringify(json));
               }}
             />
@@ -2236,7 +2422,15 @@ export function EpisodeWorkspace({
         )}
         <TabsContent value="scenes" className="mt-4">
           {d ? (
-            <ScenesTab draft={d} setDraft={setDraft} episodeId={episode.id} />
+            <ScenesTab
+              draft={d}
+              setDraft={setDraft}
+              episodeId={episode.id}
+              selectedId={selectedId}
+              onSelect={setSelected}
+              issues={[...result.issues, ...result.warnings]}
+              checking={draft !== debounced || check.isPending}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">
               This JSON has no scenes list. Fix it in the JSON tab.
@@ -2250,7 +2444,7 @@ export function EpisodeWorkspace({
               setDraft={setDraft}
               episode={episode}
               onReplaced={(json) => {
-                setDraftRaw(clone(json));
+                setDraft(clone(json));
                 setSaved(JSON.stringify(json));
               }}
             />
@@ -2292,7 +2486,20 @@ export function EpisodeWorkspace({
           )}
         </TabsContent>
         <TabsContent value="renders" className="mt-4">
-          <RendersTab episode={episode} dirty={dirty} saveFirst={saveNow} />
+          <RendersTab
+            episode={{
+              ...episode,
+              json: draft,
+              ok: result.ok,
+              stats: result.stats ?? episode.stats,
+            }}
+            dirty={dirty}
+            checking={
+              save.isPending ||
+              (dirty && (check.isPending || draft !== debounced))
+            }
+            saveFirst={saveNow}
+          />
         </TabsContent>
       </Tabs>
     </div>

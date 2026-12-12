@@ -3,8 +3,11 @@ import { useState, useRef, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { apiPost } from "@/lib/api-client";
+import { apiPost, apiPut } from "@/lib/api-client";
+import { uploadSeriesMedia } from "@/hooks/series-episodes";
+import { addStarterRoll } from "@/series/starter-roll";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
+import type { StarterStyle } from "@/series/channel-starters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -22,22 +25,56 @@ export function useSaveStoryboard() {
   const router = useRouter(),
     cache = useQueryClient();
   const request = useRef<{ payload: string; key: string } | null>(null);
-  async function save(build: () => unknown) {
+  const copies = useRef(new WeakMap<File, { id: string; src: string }>());
+  async function save(
+    build: () => unknown,
+    options?: { starterDefaults?: StarterStyle },
+    media?: ReadonlyMap<number, File>,
+  ) {
     setBusy(true);
     setError("");
     try {
       const storyboard = build();
-      const payload = JSON.stringify(storyboard);
+      const payload = JSON.stringify({ storyboard, ...options });
       if (request.current?.payload !== payload)
         request.current = { payload, key: crypto.randomUUID() };
-      const { id } = z
-        .object({ id: z.string().regex(/^ep_[a-z0-9]{10}$/) })
+      const { id, episode, revision } = z
+        .object({
+          id: z.string().regex(/^ep_[a-z0-9]{10}$/),
+          episode: z.unknown().optional(),
+          revision: z.string().optional(),
+        })
         .parse(
           await apiPost("/api/series-episodes/start", {
             storyboard,
+            ...options,
             requestKey: request.current.key,
           }),
         );
+      if (media?.size) {
+        if (!revision) throw Error("Reopen the draft to add media.");
+        const placed = new Map<number, string>();
+        try {
+          for (const [index, file] of media) {
+            const cached = copies.current.get(file);
+            const src =
+              cached?.id === id
+                ? cached.src
+                : (await uploadSeriesMedia(id, file)).src;
+            copies.current.set(file, { id, src });
+            placed.set(index, src);
+          }
+          await apiPut("/api/series-episodes/" + id, {
+            episode: addStarterRoll(episode, placed),
+            revision,
+          });
+        } catch (e) {
+          throw Error(
+            "Draft saved. Check the B-roll matches and retry. " +
+              (e as Error).message,
+          );
+        }
+      }
       await cache.invalidateQueries({ queryKey: ["series-episodes"] });
       router.push("/series/" + id + "?preview=1");
     } catch (e) {

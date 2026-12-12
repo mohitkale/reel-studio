@@ -4,6 +4,8 @@ import type { ComposeSpec } from "./compose/schema";
 
 type Skit = Extract<ComposeSpec["elements"][number], { type: "skit" }>;
 type Box = { l: number; r: number; t: number; b: number };
+// The stickman runtime places a fixed-height name tag 22px below the floor.
+const TAG_BOTTOM = 22 + 40;
 export const STAGE_SPOTS: Record<string, number> = {
   "far-left": 260,
   left: 560,
@@ -30,7 +32,7 @@ export function subjectBoxes(skit: Skit, floor: number): Box[] {
       l: x - 110 * k,
       r: x + 110 * k,
       t: floor - 390 * k,
-      b: floor + 50 * k,
+      b: floor + (skit.tags === false ? 50 * k : TAG_BOTTOM),
     };
   });
   for (const d of skit.do ?? [])
@@ -58,11 +60,17 @@ export function frameCamera(
 ) {
   const { compose, direction } = scene;
   if (!compose || !direction) return compose;
-  const focus = direction.focus ?? ([960, 540] as [number, number]);
+  const floor = skit?.floor ?? compose.set.floor ?? 820;
+  // In square frames tags already touch the safe edge. Zoom about that edge
+  // instead of pushing names into captions or flattening every shot to 1×.
+  const focus: [number, number] = direction.focus ?? [
+    960,
+    skit && skit.tags !== false ? floor + TAG_BOTTOM : 540,
+  ];
   let cap = direction.zoom;
   if (skit) {
     const safe = SERIES_FRAMES[aspect].safe;
-    const boxes = subjectBoxes(skit, skit.floor ?? compose.set.floor ?? 820);
+    const boxes = subjectBoxes(skit, floor);
     const bounds = {
       l: (safe.l - place.x) / place.k,
       r: (safe.r - place.x) / place.k,

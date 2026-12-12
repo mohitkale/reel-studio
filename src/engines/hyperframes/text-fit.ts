@@ -122,6 +122,7 @@ export function buildTextFitScript(): string {
       var width = stack.clientWidth * 0.96;
       // A scene's content lives in one region of the layout: fit to it.
       var box = stack.closest('.fx-panelled .fx-dialogue');
+      var holder = null;
       var height = stage.clientHeight * 0.62;
       if (box) {
         var others = 0;
@@ -129,7 +130,23 @@ export function buildTextFitScript(): string {
         height = Math.max(40, box.clientHeight * 0.84 - others);
         var share = parseFloat((stack.closest('[data-fit-share]') || document.body).getAttribute('data-fit-share'));
         if (share && stage.clientHeight >= stage.clientWidth * 0.9) height = box.clientHeight * share;
-        var holder = stack.closest('.fx-lt-plate') || box;
+        holder = stack.closest('.fx-lt-plate') || box;
+        // The opener's badge and speaker chip are siblings inside the plate.
+        // Reserve their space before measuring wrapped lines. A flex-shrunk
+        // stack can otherwise report a fit while the last line escapes it.
+        if (holder !== box) {
+          stack.style.flexShrink = '0';
+          var plate = getComputedStyle(holder);
+          var budget = holder.clientHeight - parseFloat(plate.paddingTop) - parseFloat(plate.paddingBottom);
+          Array.from(holder.children).forEach(function (child) {
+            if (child === stack) return;
+            var style = getComputedStyle(child);
+            if (style.position === 'absolute' || style.display === 'none') return;
+            budget -= child.offsetHeight + (parseFloat(style.marginTop) || 0) +
+              (parseFloat(style.marginBottom) || 0) + (parseFloat(plate.rowGap) || 0);
+          });
+          height = Math.min(height, Math.max(40, budget - 2));
+        }
         var inset = holder === box ? (parseFloat(getComputedStyle(box).paddingLeft) || 0) * 2 : (parseFloat(getComputedStyle(holder).paddingLeft) || 0) + (parseFloat(getComputedStyle(holder).paddingRight) || 0);
         width = (holder.clientWidth - inset) * 0.96;
         if (stack.parentElement && stack.parentElement !== holder && stack.parentElement !== box) width = Math.min(width, stack.parentElement.clientWidth * 0.96);
@@ -186,6 +203,14 @@ export function buildTextFitScript(): string {
       for (var step = 0; scale > 1 && step < 16 && leavesStage(); step++) {
         scale = Math.max(1, scale * 0.92);
         apply(scale);
+      }
+      // Growing the type can cause an additional line break. Remeasure
+      // the final layout without using the animated bounding rectangle.
+      if (holder && holder !== box) {
+        for (var pass = 0; pass < 16 && stack.offsetHeight > height + 1; pass++) {
+          scale *= Math.min(0.97, height / stack.offsetHeight);
+          apply(scale);
+        }
       }
       stack.dataset.textFitScale = scale.toFixed(3);
       if (Math.min.apply(null, sizes.map(function (size) { return size.inner * scale; })) < 22)

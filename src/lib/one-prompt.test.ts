@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { lintStoryboard } from "@/storyboard";
+import { scriptBoard } from "@/series/script";
+import { compileSeries } from "@/series/compile";
 
 import {
   buildWriteRequest,
@@ -9,6 +11,8 @@ import {
   lengthLabel,
   finishStoryboard,
   SAMPLE_STORYBOARD,
+  scriptParagraphs,
+  splitForPreview,
 } from "./one-prompt";
 
 describe("classifyEntry", () => {
@@ -18,6 +22,41 @@ describe("classifyEntry", () => {
     expect(classifyEntry(" https://example.com/article ")).toBe("url");
     expect(classifyEntry("word ".repeat(151))).toBe("own-text");
     expect(classifyEntry("word ".repeat(150))).toBe("topic");
+  });
+});
+
+describe("local script preview", () => {
+  it.each([57, 150, 151])(
+    "splits %i words without punctuation and compiles all of them",
+    (count) => {
+      const text = Array.from({ length: count }, (_, i) => "word" + i).join(
+        " ",
+      );
+      const cards = scriptParagraphs(splitForPreview(text));
+      const saved = compileSeries(scriptBoard("Test", "9:16", cards));
+      expect(saved.episode.scenes.length).toBeGreaterThan(1);
+      expect(saved.episode.scenes.map((s) => s.lines[0].text).join(" ")).toBe(
+        text,
+      );
+      expect(
+        buildWriteRequest(text, { format: "9:16", seconds: 30 }),
+      ).toMatchObject({
+        brief: { topic: text },
+        fromSourceText: count > 150,
+        research: count > 150 ? "off" : "auto",
+      });
+    },
+  );
+
+  it("keeps hard line breaks as narration instead of extracting a title", () => {
+    const text = "Keep this line.\nAnd this one.\n\nEnd here.";
+    const saved = compileSeries(
+      scriptBoard("Test", "16:9", scriptParagraphs(text)),
+    );
+    expect(saved.episode.scenes.map((s) => s.lines[0].text).join("\n\n")).toBe(
+      text,
+    );
+    expect(splitForPreview("A short sentence")).toBe("A\n\nshort sentence");
   });
 });
 

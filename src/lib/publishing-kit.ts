@@ -144,7 +144,9 @@ export interface PlatformFit {
   problems: string[];
 }
 
-export function checkPlatforms(kit: PublishingKit): PlatformFit[] {
+export function checkPlatforms(
+  kit: Pick<PublishingKit, "title" | "description" | "hashtags">,
+): PlatformFit[] {
   return PLATFORM_LIMITS.map((platform) => {
     const problems: string[] = [];
     if (platform.title && kit.title.length > platform.title)

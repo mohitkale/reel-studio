@@ -20,9 +20,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { matchesJob, QueueIdentity, useQueue } from "./queue-context";
+import { CutReview } from "./cut-review";
 
 export function ProductionJobList() {
   const query = useProductionJobs();
+  const queue = useQueue();
   const approve = useApproveProductionJob();
   const cancel = useCancelProductionJob();
   const retry = useRetryProductionJob();
@@ -37,6 +40,7 @@ export function ProductionJobList() {
       />
     );
   if (!query.data?.jobs.length) return null;
+  const jobs = query.data.jobs.filter((job) => matchesJob(queue, job));
 
   return (
     <section className="space-y-3">
@@ -54,25 +58,29 @@ export function ProductionJobList() {
           studio or MCP.
         </p>
       </div>
+      {!jobs.length && (
+        <p className="text-sm">No recent jobs match these filters.</p>
+      )}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {query.data.jobs.map((job) => (
+        {jobs.map((job) => (
           <Card key={job.id}>
             <CardContent className="space-y-3 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium capitalize">
-                    {job.kind} production
-                  </p>
-                  <p className="text-muted-foreground font-mono text-[11px]">
-                    {job.id.slice(-10)}
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <QueueIdentity job={job} />
                 <Badge
                   variant={job.state === "failed" ? "destructive" : "outline"}
                 >
-                  {job.state.replaceAll("_", " ")}
+                  {job.state === "awaiting_approval"
+                    ? "Awaiting render start"
+                    : job.state.replaceAll("_", " ")}
                 </Badge>
               </div>
+
+              {job.state === "succeeded" &&
+                job.kind === "series_episode" &&
+                job.queue?.key?.startsWith("episode:") && (
+                  <CutReview cut={job.queue.key + ":" + job.id} />
+                )}
 
               {job.state === "running" || job.state === "queued" ? (
                 <div className="space-y-1">
@@ -101,11 +109,11 @@ export function ProductionJobList() {
                     disabled={approve.isPending}
                     onClick={() =>
                       approve.mutate(job.id, {
-                        onSuccess: () => toast.success("Production approved"),
+                        onSuccess: () => toast.success("Render queued"),
                       })
                     }
                   >
-                    <ShieldCheck className="size-3.5" /> Approve
+                    <ShieldCheck className="size-3.5" /> Start rendering
                   </Button>
                 ) : null}
                 {["queued", "running", "awaiting_approval"].includes(

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import { showSummary } from "@/series/continue-channels";
 import { useSeriesEpisode } from "@/hooks/series-episodes";
 import { EpisodeWorkspace } from "@/components/series/episode-workspace";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,12 +44,31 @@ export default function SeriesEpisodePage({
       />
     );
   // A new key per episode resets the editor's unsaved draft when switching episodes.
+  const channel = showSummary(episode.json);
   return (
-    <EpisodeWorkspace
-      key={episode.id}
-      episode={episode}
-      startPreview={query.get("preview") === "1"}
-      startNext={query.get("next") === "1"}
-    />
+    <>
+      <nav
+        aria-label="Episode location"
+        className="mb-3 flex flex-wrap items-center gap-3 text-sm"
+      >
+        <Link href="/library" className="underline">
+          Video library
+        </Link>
+        <Link href="/series" className="underline">
+          Series
+        </Link>
+        {channel && (
+          <Link className="underline" href={"/series#channel-" + channel.id}>
+            {channel.name}
+          </Link>
+        )}
+      </nav>
+      <EpisodeWorkspace
+        key={episode.id}
+        episode={episode}
+        startPreview={query.get("preview") === "1"}
+        startNext={query.get("next") === "1"}
+      />
+    </>
   );
 }

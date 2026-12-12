@@ -67,3 +67,36 @@ it("accepts varied shots, original framing, short readable lines and a deliberat
   for (const s of ep.scenes) s.format = "sting";
   expect(productionFindings(ep, { previous: [ep, ep] })).toEqual([]);
 });
+
+it("targets a repeated body layout, ignoring channel openers, closing marks and locked scenes", () => {
+  const episode = sample();
+  const [opener, body, close] = episode.scenes;
+  opener.slug = "starter-food";
+  close.slug = "close";
+  body.slug = "step-1";
+  body.direction!.shot = "wide";
+  body.direction!.zoom = 1;
+  const prior = structuredClone(episode);
+  prior.scenes[0].direction!.shot = "medium";
+  const season = [prior, structuredClone(episode)];
+  const finding = () =>
+    productionFindings(episode, { previous: season }).filter((f) =>
+      f.rule.endsWith("-framing"),
+    );
+  expect(finding()).toMatchObject([
+    {
+      rule: "season-framing",
+      scene: "s02",
+      suggestion: expect.stringMatching(/step-1.*tightest/),
+    },
+  ]);
+  expect(
+    productionFindings(episode, {
+      previous: season,
+      lockedScenes: ["step-1"],
+    }).some((f) => f.rule.endsWith("-framing")),
+  ).toBe(false);
+  body.direction!.shot = "detail";
+  body.direction!.zoom = 1.14;
+  expect(finding()).toEqual([]);
+});

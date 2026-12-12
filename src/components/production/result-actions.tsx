@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Copy, FileJson, Loader2, Maximize, Scissors } from "lucide-react";
 
+import { usePublishingKit } from "./publishing-kit";
 import { Button } from "@/components/ui/button";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { SAMPLE_VOICES } from "@/lib/sample-voices";
@@ -48,10 +49,10 @@ export function ResultActions({
   const [fallback, setFallback] = React.useState<string>();
   const [made, setMade] = React.useState<Made[]>([]);
 
-  const load = () =>
-    apiGet<{ storyboard: Storyboard }>(
-      `/api/scripts/${scriptId}/storyboard`,
-    ).then((r) => r.storyboard);
+  const hasStoryboard =
+    usePublishingKit(jobId).data?.files.includes("storyboard.json");
+  const storyboardUrl = `/api/production-jobs/${jobId}/export-folder?download=storyboard`;
+  const load = () => apiGet<Storyboard>(storyboardUrl);
 
   async function copyCaption() {
     setBusy("caption");
@@ -232,7 +233,7 @@ export function ResultActions({
         <Button
           variant="outline"
           size="sm"
-          disabled={busy !== undefined}
+          disabled={busy !== undefined || !hasStoryboard}
           onClick={() => void copyCaption()}
         >
           {busy === "caption" ? (
@@ -245,7 +246,7 @@ export function ResultActions({
         <Button
           variant="outline"
           size="sm"
-          disabled={busy !== undefined}
+          disabled={busy !== undefined || !hasStoryboard}
           onClick={() => void copyShareText()}
         >
           {busy === "share" ? (
@@ -315,7 +316,7 @@ export function ResultActions({
         <Button
           variant="outline"
           size="sm"
-          disabled={busy !== undefined}
+          disabled={busy !== undefined || !hasStoryboard}
           onClick={() => void tryVoice()}
         >
           {busy === "voice" && (
@@ -341,7 +342,7 @@ export function ResultActions({
         <Button
           variant="outline"
           size="sm"
-          disabled={busy !== undefined}
+          disabled={busy !== undefined || !hasStoryboard}
           onClick={() => void makeLanguage()}
         >
           {busy === "language" && (
@@ -349,11 +350,17 @@ export function ResultActions({
           )}
           Make it in this language
         </Button>
-        <Button variant="outline" size="sm" asChild>
-          <a href={`/api/scripts/${scriptId}/storyboard?download=1`} download>
-            <FileJson className="size-4" aria-hidden /> Export storyboard JSON
-          </a>
-        </Button>
+        {hasStoryboard ? (
+          <Button variant="outline" size="sm" asChild>
+            <a href={storyboardUrl} download>
+              <FileJson className="size-4" aria-hidden /> Export storyboard JSON
+            </a>
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" disabled>
+            Export storyboard JSON
+          </Button>
+        )}
       </div>
       {message && (
         <p role="status" className="text-sm">

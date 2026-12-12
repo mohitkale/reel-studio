@@ -20,6 +20,7 @@ export async function GET(req: Request) {
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
+          projectId: true,
           scriptId: true,
           revisionHash: true,
           source: true,

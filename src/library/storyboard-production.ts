@@ -38,6 +38,8 @@ import { missingPictureWarnings } from "@/library/missing-pictures";
 import { reportStockMediaSelectionUsage } from "@/library/stock-media-usage";
 import { MUSIC_LIBRARY, suggestTrackForText } from "@/lib/music-library";
 import { getTheme } from "@/video/themes";
+import { readClientWork } from "@/library/client-work";
+import { campaignFor } from "@/lib/client-work";
 import { buildStoryboardSource } from "@/library/project-storyboard";
 import type { SceneBackground } from "@/video/types";
 import {
@@ -216,10 +218,10 @@ export async function produceFromStoryboard(
   const endTag = Boolean((await getConfig()).endTag);
   if (endTag) plan.look = { ...plan.look, endTag: true };
   // A series can name a brand kit; one that no longer exists is ignored.
+  const campaign = campaignFor(readClientWork());
+  const selectedKit = campaign ? campaign.brandKitId : options.brandKitId;
   const brandKitId =
-    options.brandKitId && (await getBrandKit(options.brandKitId))
-      ? options.brandKitId
-      : undefined;
+    selectedKit && (await getBrandKit(selectedKit)) ? selectedKit : undefined;
   const hash = storyboardHash(storyboard, { quality, brandKitId, endTag });
   const fixes = linted.fixes;
   const warnings = linted.warnings;
@@ -244,7 +246,9 @@ export async function produceFromStoryboard(
     };
   }
 
-  const key = `storyboard:${hash}`;
+  const key = campaign
+    ? `storyboard:${campaign.id}:${hash}`
+    : `storyboard:${hash}`;
   if (!options.force && !options.createOnly) {
     const existing = await getProductionJobByIdempotencyKey(key);
     if (existing?.productionRevision) {

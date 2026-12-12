@@ -286,7 +286,7 @@ function KitCard({
 }
 
 export default function BrandKitsPage() {
-  const { data: kits = [], isLoading } = useBrandKits();
+  const { data: kits = [], isLoading } = useBrandKits(false);
   const createKit = useCreateBrandKit();
   const updateKit = useUpdateBrandKit();
   const deleteKit = useDeleteBrandKit();

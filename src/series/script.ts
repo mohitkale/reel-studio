@@ -1,6 +1,25 @@
 import type { SeriesAspect } from "./aspect";
 
 export type ScriptCard = { key: string; headline: string; narration: string };
+/** Use a whole thought from the author's words. A neutral label is editable
+ * when a sentence cannot fit. Never shorten a word to fill the available space. */
+export function scriptHeadline(narration: string, index: number) {
+  const line = narration.trim().replace(/\s+/gu, " ");
+  const sentence =
+    line.match(/^.*?[.!?。！？।]+[”’"')]*?(?=\s|$)/u)?.[0] ?? line;
+  const tail = sentence.replace(/[^\p{L}\p{N}]+$/gu, "");
+  if (
+    !tail ||
+    sentence.length > 60 ||
+    /\b(?:a|an|the|for|to|from|of|with|at|in|on|by|towards?|or|and|but)$/iu.test(
+      tail,
+    )
+  ) {
+    return "Scene " + (index + 1);
+  }
+  return sentence;
+}
+
 export function splitScript(text: string): ScriptCard[] {
   return text
     .trim()
@@ -11,7 +30,7 @@ export function splitScript(text: string): ScriptCard[] {
       const narration = lines.length ? lines.join(" ").trim() : first.trim();
       const headline = lines.length
         ? first.trim()
-        : narration.split(/\s+/).slice(0, 6).join(" ").slice(0, 60);
+        : scriptHeadline(narration, i);
       return { key: "scene-" + (i + 1), headline, narration };
     });
 }

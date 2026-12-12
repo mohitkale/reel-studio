@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { hashSeed } from "@/video/variety";
 import { SERIES_ASPECTS } from "./aspect";
 import { channelRecordSchema, type ChannelProfile } from "./channel";
 
@@ -222,6 +221,14 @@ export const starters: Starter[] = [
     ending: "Write a note on the back for the next reader.",
   },
 ];
+export const starterLimits = {
+  name: 40,
+  handle: 40,
+  title: 50,
+  ending: 110,
+  // Three spoken points plus the longest starter prefixes fit one 400-character scene.
+  spoken: 110,
+} as const;
 export const starterStyleSchema = z.object({
   look: z.enum(["Studio", "Blueprint", "Spotlight", "Daybook"]),
   voiceId: z.string().regex(/^[a-z][fm]_[a-z0-9_]+$/),
@@ -237,7 +244,7 @@ export const starterStyleSchema = z.object({
   handle: z
     .string()
     .trim()
-    .max(40)
+    .max(starterLimits.handle)
     .regex(/^[^\r\n]*$/)
     .optional(),
 });
@@ -251,6 +258,36 @@ export function defaultStyle(starter: Starter): StarterStyle {
     captionStyle: "line",
     music: true,
   };
+}
+/** Real 16:9 sample frames from the local illustrated and classic title recipes. */
+export function starterLooks(starter: Starter) {
+  const alternate = {
+    Studio: "Daybook",
+    Blueprint: "Spotlight",
+    Daybook: "Blueprint",
+    Spotlight: "Studio",
+  } as const;
+  const base = "/channel-starters/" + starter.id;
+  return [
+    { look: starter.look, motion: "illustrated", src: base + ".jpg" },
+    {
+      look: alternate[starter.look],
+      motion: "classic",
+      src: base + "-classic.jpg",
+    },
+  ] as const;
+}
+
+/** Only an intentional one-off change needs separate defaults. Otherwise
+ * continue from the saved episode, including changes made in the editor. */
+export function hasStyleChanges(prior: StarterStyle, style: StarterStyle) {
+  return starterStyleSchema
+    .keyof()
+    .options.some((key) =>
+      key === "motion"
+        ? (prior[key] ?? "illustrated") !== (style[key] ?? "illustrated")
+        : prior[key] !== style[key],
+    );
 }
 export function pointLimit(recipe: Recipe, index: number) {
   switch (recipe) {
@@ -272,7 +309,14 @@ export function pointLimit(recipe: Recipe, index: number) {
       return 80;
   }
 }
-export type StarterCopy = { title: string; points: string[]; ending: string };
+export type StarterCopy = {
+  title: string;
+  points: string[];
+  /** Blank entries use the on-screen point. Only the compiled narration is saved. */
+  spoken?: string[];
+  separateSteps?: boolean;
+  ending: string;
+};
 export function exampleCopy(s: Starter): StarterCopy {
   return {
     title: s.title,
@@ -286,36 +330,36 @@ function required(v: string, max: number, label: string) {
     throw Error(label + " needs 1–" + max + " characters.");
   return value;
 }
-function middle(s: Starter, points: string[], title: string) {
+function middle(s: Starter, points: string[], title: string, spoken: string[]) {
   const { recipe } = s;
   const [a, b] = points;
   // Anchor each reveal to the words the creator actually wrote.
-  const at = (word: string) => ({ line: 0, word: sentence(word) });
+  const at = (index: number) => ({ line: 0, word: sentence(spoken[index]) });
   switch (recipe) {
     case "definition":
-      return { recipe, term: a, meaning: b, meaningAt: at(b) };
+      return { recipe, term: a, meaning: b, meaningAt: at(1) };
     case "myth-fact":
-      return { recipe, myth: a, fact: b, factAt: at(b) };
+      return { recipe, myth: a, fact: b, factAt: at(1) };
     case "before-after":
       return {
         recipe,
         before: { title: "Before", sub: a },
-        after: { title: "After", sub: b, at: at(b) },
+        after: { title: "After", sub: b, at: at(1) },
       };
     case "versus":
-      return { recipe, left: { title: a }, right: { title: b, at: at(b) } };
+      return { recipe, left: { title: a }, right: { title: b, at: at(1) } };
     case "steps":
       return {
         recipe,
         title,
-        steps: points.map((text) => ({ title: text, at: at(text) })),
+        steps: points.map((text, i) => ({ title: text, at: at(i) })),
       };
     case "ranked-list":
       return {
         recipe,
         title,
         countdown: true,
-        items: points.map((text) => ({ title: text, at: at(text) })),
+        items: points.map((text, i) => ({ title: text, at: at(i) })),
       };
     case "timeline":
       return {
@@ -324,14 +368,14 @@ function middle(s: Starter, points: string[], title: string) {
         events: points.map((text, i) => ({
           title: text,
           when: s.points[i][0],
-          at: at(text),
+          at: at(i),
         })),
       };
     case "how-it-works":
       return {
         recipe,
         title,
-        boxes: points.map((text) => ({ text, at: at(text) })),
+        boxes: points.map((text, i) => ({ text, at: at(i) })),
       };
     case "story":
       return { recipe, title, theme: "dark", body: points.join(" ") };
@@ -349,32 +393,70 @@ function narration(s: Starter, points: string[]) {
   return (s.recipe === "ranked-list" ? phrases.reverse() : phrases).join(" ");
 }
 type Pin = z.infer<typeof channelRecordSchema>;
+/** Allocate once per new draft. Retries and saved boards reuse this identity. */
+export function newStarterId() {
+  return "series-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+}
 export function starterBoard(
   s: Starter,
   copy: StarterCopy,
   style: StarterStyle,
   show = "",
   previous?: Pin,
+  draftId?: string,
 ) {
-  const title = required(copy.title, 50, "Title");
+  const title = required(copy.title, starterLimits.title, "Title");
   if (copy.points.length !== s.points.length)
     throw Error("Fill in each part of the story.");
   const points = copy.points.map((v, i) =>
     required(v, pointLimit(s.recipe, i), s.points[i][0]),
   );
-  const ending = required(copy.ending, 110, "Closing line");
+  const ending = required(copy.ending, starterLimits.ending, "Closing line");
   if (new Set(points.map((p) => p.toLowerCase())).size !== points.length)
     throw Error("Give each part different words.");
+  const spoken = points.map((point, i) => {
+    const line = copy.spoken?.[i]?.trim();
+    return line
+      ? required(
+          line,
+          starterLimits.spoken,
+          "Spoken line for " + s.points[i][0],
+        )
+      : point;
+  });
+  const body = narration(s, spoken);
+  // The player finds the first occurrence of each cue in the body narration.
+  if (s.recipe !== "story" && copy.spoken?.some((line) => line.trim())) {
+    for (const [i, phrase] of spoken.entries()) {
+      const cue = sentence(phrase);
+      if (body.indexOf(cue) !== body.lastIndexOf(cue))
+        throw Error(
+          "Give " +
+            s.points[i][0] +
+            " a distinct spoken line so its visual appears on time.",
+        );
+    }
+  }
   const { set, accent: defaultAccent } = channelLooks[style.look];
   const accent = style.accent ?? defaultAccent;
-  const handle = style.handle?.trim() || undefined;
+  const parsed = starterStyleSchema.shape.handle.safeParse(style.handle);
+  if (!parsed.success)
+    throw Error(
+      "Use a single line of up to " +
+        starterLimits.handle +
+        " characters for the handle under Style & voice.",
+    );
+  const handle = parsed.data || undefined;
   const number = (previous?.continuation.number ?? 0) + 1;
   const name = previous?.profile.name ?? show.trim();
-  if (name.length > 40 || /[/\\\r\n]/.test(name))
-    throw Error("Use a channel name of up to 40 characters without slashes.");
+  if (name.length > starterLimits.name || /[/\\\r\n]/.test(name))
+    throw Error(
+      "Use a channel name of up to " +
+        starterLimits.name +
+        " characters without slashes.",
+    );
   const id =
-    previous?.profile.id ??
-    "guide-" + hashSeed(s.id + "|" + name.toLowerCase()).toString(36);
+    previous?.profile.id ?? draftId ?? (name ? newStarterId() : "one-off");
   const prior = previous?.profile;
   const changed =
     prior &&
@@ -454,12 +536,16 @@ export function starterBoard(
               },
             }),
       }),
-      scene(
-        "body",
-        "statement",
-        narration(s, points),
-        middle(s, points, title),
-      ),
+      ...(copy.separateSteps &&
+      (s.recipe === "steps" || s.recipe === "how-it-works")
+        ? points.map((point, i) =>
+            scene("step-" + (i + 1), "statement", sentence(spoken[i]), {
+              recipe: "title-card",
+              kicker: s.points[i][0],
+              title: point,
+            }),
+          )
+        : [scene("body", "statement", body, middle(s, points, title, spoken))]),
       scene("close", "statement", ending, {
         recipe: "quote",
         text: ending,

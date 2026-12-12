@@ -13,6 +13,24 @@ configure and use them.
 
 ## Install and run
 
+In a copy of the repository, double-click **Start Reel Studio.command** on
+macOS or **Start Reel Studio.cmd** on Windows. On Linux run
+`node scripts/launcher.mjs`. Keep the window open. The launcher checks
+prerequisites, asks before installing dependencies (which may fetch Chrome)
+or preparing the database, and opens the local address when ready. New
+databases start without demos. Voice model download is a separate choice.
+
+If port 3000 is busy, use the address printed in the window. Add
+`--no-open` to the Linux command to skip opening a browser on any system.
+Launching again reuses the running Studio. Type `q` and Enter or press Ctrl+C
+in the original window to stop the app and its worker. If startup fails,
+follow the displayed recovery steps. After installing dependencies,
+`npm run doctor -- --fix` asks before downloads. Restart the launcher.
+
+### Developer setup
+
+For a manual install with seeded examples, run the following commands.
+
 ```bash
 npm ci
 npm run setup
@@ -39,6 +57,26 @@ start a second worker for ordinary use. In development, editing source during an
 active render can interrupt that job; retry after the reload.
 
 ## Make a first video
+
+In Simple mode, **Your first video** offers two built-in examples. Choose
+**Local example**, change **Opening line** and press **Play preview**. This
+plays the storyboard with text and timing. For the rendered version choose
+**Export sample MP4**. Keep Studio open, play the result, then download it.
+Search **Library** for your opening line. You can also reopen the draft
+under **Recent videos** on Create.
+
+Choose **Continue** to configure optional voice and writer settings, or
+**Skip setup** to go straight to Create. Return via **Settings → Run setup again**. The sample and manual storyboard paths work offline after setup.
+A local voice needs a one-time model download. Writing from a topic needs a
+configured writer, which can be local. Fetching online links needs a network
+connection. [CLI](CLI.md), [MCP](MCP.md) and [Series](SERIES.md) are available
+independently of setup.
+
+Already have a script? Paste it into **Create**, choose **Use my words**,
+and separate scenes with blank lines or choose **Split into scenes** for
+one paragraph. Set the frame and choose **Save and preview**. This uses
+local Series defaults. No writer, research or paid provider is needed.
+Choose **Use a writer** to work from an idea or link instead.
 
 1. On **Projects**, choose **Create production**, paste a few sentences and select
    **Build draft**. No AI key is needed; the local planner arranges your content.
@@ -108,7 +146,11 @@ ear.
 
 On a finished video, **Publishing kit** gives a title, description and hashtags with
 copy buttons, whether each fits YouTube, Shorts, Reels, TikTok and LinkedIn, and one zip
-with the text, storyboard and captions. It is built from the storyboard's own words.
+with the text, storyboard and captions. Reopen an older render to download
+that cut's saved kit and thumbnails, even after editing the project. If an
+older kit is missing, **Try to recover from this render** uses only its render
+files. Check warnings for unavailable text, chapters, captions or images.
+Download the matching MP4 separately.
 Every video export also saves a posting folder in `media/exports/render-<id>/`
 with the MP4, storyboard, title, description, hashtags, SRT and WebVTT captions,
 and landscape and vertical PNG thumbnails. When there are no captions, the
@@ -265,3 +307,70 @@ decodes the resulting MP4 and reports frame size, duration and audio format.
 For the SDK stdio comparison, run the fixture with `--mcp` against a local Studio
 inside the same loopback-only environment. Set `REEL_STUDIO_URL` and a named
 `REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write`, `production:submit` and `production:automatic` for the unattended render. The [scoped SDK transcript](MCP.md#local-series-production-transcript) also tests an approval-only submission.
+
+## Clients and campaigns
+
+In **Library → Clients and campaigns**, create a client and campaign with a
+brand kit, due date and allowed assets. Check **Active campaign** before
+creating content. Switch to the unassigned view for existing solo projects.
+This is local organization. Anyone with access to this Studio can switch
+campaigns.
+
+Use **Download assignment backup** before a bulk move. Review the affected
+links, then confirm the move. Existing files and saved branding stay in place.
+Move them back or use **Restore assignments from a backup** and check the
+counts before replacing the index. Back up the full Studio data directory,
+database and media separately. Assignment backups contain links only.
+The optional index is created on first use in `client-work.sqlite` under
+`REEL_STUDIO_HOME` (default `.data`). Older libraries need no conversion.
+
+In **Factory**, filter by client, campaign and status to find pending render
+decisions, failed jobs and finished exports. Check the title, revision,
+destination and due date before retrying a failed item. Use the job ID
+when two exports look alike. Successful files remain available.
+
+**Make the video** in Simple mode or **Start rendering** in Factory authorizes making a video. For a decision on the
+finished MP4, open **Client review and sign-off**. Download the review
+copy and feedback template. Share them yourself. Enter the reviewer and
+a time in seconds to add a note or request changes. Select a time to
+revisit it. Imported feedback must match this cut. Confirm the named
+reviewer’s decision with **Record approval**. A new render, changed
+file, client assignment or kit requires a matching review. History
+stays local. A recorded name is an acknowledgement, without identity
+verification.
+
+## Plan and deliver a post
+
+Open **Library → Post planner** and choose a saved video or episode.
+Select a draft or rendered version, enter the channel, choose the destination,
+and enter a local date, time and timezone such as `Asia/Kolkata`. Check the
+campaign before choosing **Plan post**. If a time falls in a skipped or
+repeated hour, pick a different minute. Switch between the list and
+**Calendar view**, filter campaigns or reschedule. Check missing or
+revised drafts, unreviewed work and duplicate slots. Planning never posts.
+Use **Mark as posted** only after posting manually.
+
+To deliver a rendered version, expand **Prepare delivery** on its post.
+Choose the destination, run **Check delivery**, resolve blockers and review
+the advice. For a Series cut this may create its local creator bundle.
+Check the rights and posting copy before **Save local package**.
+Studio verifies the selected MP4 and campaign approval, then saves a
+matching video, thumbnails, posting text, available captions and a checksum
+manifest under `media/deliveries`. A draft has no delivery files. Choose
+the finished cut under **Reschedule → Version** to update a planned draft. Older renders without a
+saved revision or timing data may need a new export.
+
+**Save scheduler copy** writes the selected assets, `schedule.csv`,
+`post.v1.json` and `manifest.json` to a versioned folder under
+`media/scheduler-outbox`. Match the scheduled platform first. Use
+**Copy text** or **Copy folder path** for a manual handoff. Retrying
+the same handoff verifies and reuses the same folder. A failed handoff
+leaves the post unposted. A new schedule produces a different folder.
+Discard obsolete schedules in your downstream tool before using a new one.
+
+The adapter receives a stable key and returns a receipt after a local
+write. The JSON records the cut, UTC instant, original timezone and a
+manual action. No service reads this folder automatically. A future live
+integration would need a separate choice of provider, account and access
+scope, explicit approval of the destination, cut, copy and time, and a
+verified publishing receipt. This version makes no such requests.

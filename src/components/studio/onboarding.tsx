@@ -19,6 +19,9 @@ import { useAIProviders, useLocalAIProviders } from "@/hooks/ai";
 import { useStudioDiagnostics } from "@/hooks/diagnostics";
 import { useSetUiMode, useUiState } from "@/hooks/ui-mode";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { firstSamples, firstSample } from "@/lib/first-sample";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { SAMPLE_VOICES } from "@/lib/sample-voices";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +38,11 @@ interface VoiceModelStatus {
     | { state: "error"; message: string };
 }
 
-const STEPS = ["Ready check", "Voice", "Who writes the storyboard?"] as const;
+const STEPS = [
+  "Your first video",
+  "Voice",
+  "Who writes the storyboard?",
+] as const;
 const MCP_LINE =
   "claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp";
 
@@ -56,8 +63,13 @@ function ReadyCheck() {
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">
-        The studio checks this computer for what it needs. Everything runs here;
-        nothing is uploaded.
+        {report?.ready
+          ? "Ready for local video."
+          : "Checking this computer for local video."}
+        {report &&
+          " " +
+            report.checks.filter((c) => c.status === "pass").length +
+            " checks passed."}
       </p>
       {diagnostics.isLoading && (
         <p role="status" className="text-muted-foreground text-sm">
@@ -69,49 +81,59 @@ function ReadyCheck() {
           The check could not run: {diagnostics.error.message}
         </p>
       )}
-      <ul className="space-y-2">
-        {report?.checks.map((check) => {
-          const Icon = statusIcon[check.status];
-          return (
-            <li key={check.id} className="flex gap-2 text-sm">
-              <Icon
-                className={cn(
-                  "mt-0.5 size-4 shrink-0",
-                  statusClass[check.status],
-                )}
-                aria-label={check.status}
-              />
-              <div>
-                <span className="font-medium">{check.label}</span>
-                <span className="text-muted-foreground"> · {check.detail}</span>
-                {check.status !== "pass" && check.fix && (
-                  <code className="bg-muted mt-1 block rounded px-2 py-1 text-xs">
-                    {check.fix}
-                  </code>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {report && !report.ready && (
-        <p className="text-sm">
-          Something required is missing. Run{" "}
-          <code className="bg-muted rounded px-1">npm run doctor -- --fix</code>{" "}
-          in a terminal; it asks before each download. Then check again.
-        </p>
-      )}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => void diagnostics.refetch()}
-        disabled={diagnostics.isFetching}
-      >
-        {diagnostics.isFetching && (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
+      <details open={report ? !report.ready : false}>
+        <summary className="cursor-pointer text-sm">
+          Setup details and recovery
+        </summary>
+        <ul className="space-y-2">
+          {report?.checks.map((check) => {
+            const Icon = statusIcon[check.status];
+            return (
+              <li key={check.id} className="flex gap-2 text-sm">
+                <Icon
+                  className={cn(
+                    "mt-0.5 size-4 shrink-0",
+                    statusClass[check.status],
+                  )}
+                  aria-label={check.status}
+                />
+                <div>
+                  <span className="font-medium">{check.label}</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {check.detail}
+                  </span>
+                  {check.status !== "pass" && check.fix && (
+                    <code className="bg-muted mt-1 block rounded px-2 py-1 text-xs">
+                      {check.fix}
+                    </code>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {report && !report.ready && (
+          <p className="text-sm">
+            Something required is missing. Run{" "}
+            <code className="bg-muted rounded px-1">
+              npm run doctor -- --fix
+            </code>{" "}
+            in a terminal; it asks before each download. Then check again.
+          </p>
         )}
-        Check again
-      </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void diagnostics.refetch()}
+          disabled={diagnostics.isFetching}
+        >
+          {diagnostics.isFetching && (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+          )}
+          Check again
+        </Button>
+      </details>
     </div>
   );
 }
@@ -372,15 +394,63 @@ function ShareChoice() {
   );
 }
 
-/**
- * First-run setup in three steps (roadmap U2): ready check, voice, and who writes
- * the storyboard. It ends by making a sample video from a built-in storyboard so
- * the result appears with no AI. Shown once; Settings has "Run setup again".
- */
+function SamplePlayer({ index, line }: { index: number; line: string }) {
+  const [scene, seek] = React.useState(0);
+  const [playing, play] = React.useState(false);
+  const valid = line.trim().length > 0 && line.trim().length <= 60;
+  const frames = valid
+    ? firstSample(index, line, false).scenes
+    : firstSamples[index].scenes;
+  const frame = frames[scene];
+  const duration = Math.max(2200, frame.narration.split(/\s+/).length * 340);
+  React.useEffect(() => {
+    if (!playing) return;
+    const t = setTimeout(() => {
+      if (scene === frames.length - 1) play(false);
+      else seek(scene + 1);
+    }, duration);
+    return () => clearTimeout(t);
+  }, [playing, scene, frames.length, duration]);
+  return (
+    <section aria-label="Captioned storyboard preview" className="grid gap-2">
+      <div className="flex min-h-48 flex-col justify-between gap-3 rounded-lg bg-slate-950 p-5 text-white">
+        <span className="text-xs font-semibold text-teal-300">
+          STORYBOARD · {scene + 1} / {frames.length} ·{" "}
+          {firstSamples[index].format}
+        </span>
+        <p className="text-xl font-semibold break-words">
+          {valid ? frame.headline : "Your opening line"}
+        </p>
+        <p className="text-sm break-words text-slate-200">
+          {valid && frame.narration}
+        </p>
+      </div>
+      <Button
+        disabled={!valid}
+        variant="outline"
+        onClick={() => {
+          if (scene === frames.length - 1 && !playing) seek(0);
+          play(!playing);
+        }}
+      >
+        <Play aria-hidden />
+        {playing ? "Pause preview" : "Play preview"}
+      </Button>
+    </section>
+  );
+}
+
+/** One local sample travels through preview, optional setup and draft export. */
 export function Onboarding() {
   const router = useRouter();
   const state = useUiState();
   const setMode = useSetUiMode();
+  const [sample, pick] = React.useState(0);
+  const [lines, edit] = React.useState(() =>
+    firstSamples.map((s) => s.scenes[0].headline),
+  );
+  const line = lines[sample];
+  const invalid = !line.trim() || line.trim().length > 60;
   const [step, setStep] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string>();
@@ -393,21 +463,8 @@ export function Onboarding() {
     try {
       let jobId: string | null | undefined;
       if (makeSample) {
-        const { storyboard: example } = await apiGet<{
-          storyboard: Record<string, unknown>;
-        }>("/api/examples/explainer");
-        // Without the voice model the sample is a silent video with captions.
         const voice = await apiGet<{ cached: boolean }>("/api/voice-model");
-        const storyboard = voice.cached
-          ? example
-          : {
-              ...example,
-              voice: {
-                ...((example.voice as Record<string, unknown> | undefined) ??
-                  {}),
-                enabled: false,
-              },
-            };
+        const storyboard = firstSample(sample, line, voice.cached);
         const queued = await apiPost<{ jobId?: string | null }>(
           "/api/storyboards",
           { storyboard, quality: "draft" },
@@ -432,8 +489,7 @@ export function Onboarding() {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="onboarding-title" className="text-base font-semibold">
-          Set up in under a minute · step {step + 1} of {STEPS.length}:{" "}
-          {STEPS[step]}
+          Set up Reel Studio · step {step + 1} of {STEPS.length}: {STEPS[step]}
         </h2>
         <Button
           variant="ghost"
@@ -444,7 +500,63 @@ export function Onboarding() {
           Skip setup
         </Button>
       </div>
-      {step === 0 && <ReadyCheck />}
+      {step === 0 && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid content-start gap-3 text-sm">
+              <label>
+                Local example
+                <NativeSelect
+                  value={sample}
+                  onChange={(e) => pick(Number(e.target.value))}
+                >
+                  {firstSamples.map((s, i) => (
+                    <option key={s.title} value={i}>
+                      {s.title}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+              <label>
+                Opening line
+                <Input
+                  value={line}
+                  aria-invalid={invalid}
+                  onChange={(e) =>
+                    edit(
+                      lines.map((v, i) => (i === sample ? e.target.value : v)),
+                    )
+                  }
+                />
+              </label>
+              {invalid && (
+                <p role="alert">
+                  Use 1 to 60 characters. You have {line.trim().length}.
+                </p>
+              )}
+              <p>
+                Play a silent storyboard with captions. Your opening line
+                becomes the video title in Library.
+              </p>
+              <p>
+                Export uses the local voice if installed. Otherwise it uses
+                on-screen text. No account or key required.
+              </p>
+              <Button
+                disabled={invalid || busy}
+                onClick={() => void finish(true)}
+              >
+                Export sample MP4
+              </Button>
+            </div>
+            <SamplePlayer key={sample + line} index={sample} line={line} />
+          </div>
+          <ReadyCheck />
+          <p className="text-muted-foreground text-sm">
+            Continue to optional voice and writer settings.
+          </p>
+        </>
+      )}
       {step === 1 && <VoiceStep />}
       {step === 2 && <WriterStep />}
       {step === 2 && <ShareChoice />}
@@ -467,7 +579,7 @@ export function Onboarding() {
           </Button>
         )}
         {!last ? (
-          <Button onClick={() => setStep(step + 1)}>
+          <Button disabled={invalid || busy} onClick={() => setStep(step + 1)}>
             {step === 1 ? "Continue (or skip the voice)" : "Continue"}
           </Button>
         ) : (

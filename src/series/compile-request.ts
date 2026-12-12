@@ -1,9 +1,12 @@
 import { z } from "zod";
+import { starterStyleSchema } from "./channel-starters";
 
 export const compileRequestSchema = z.strictObject({
   storyboard: z.record(z.string(), z.unknown()),
   dryRun: z.boolean().optional(),
   requestKey: z.string().min(1).max(120).optional(),
+  /** Only for an episode with a temporary starter style override. */
+  starterDefaults: starterStyleSchema.optional(),
   id: z
     .string()
     .regex(/^ep_[a-z0-9]{10}$/)
@@ -31,9 +34,14 @@ export const directionActionSchema = z.strictObject({
       action: z.literal("apply"),
       scene: z.string().min(1).max(40),
       variant: z.number().int().min(0).max(2),
+      lock: z.boolean().optional(),
     }),
     z.strictObject({
       action: z.literal("undo"),
+      scene: z.string().min(1).max(40),
+    }),
+    z.strictObject({
+      action: z.literal("unlock"),
       scene: z.string().min(1).max(40),
     }),
   ]),

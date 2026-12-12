@@ -1,6 +1,9 @@
 "use client";
+import { useClientWork } from "./client-work";
+import { inCampaign } from "@/lib/client-work";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api-client";
 import type {
@@ -34,8 +37,18 @@ export function useSeriesReadiness(id: string) {
   });
 }
 
-export function useSeriesEpisodes() {
+export function useSeriesEpisodes(scoped = true) {
+  const work = useClientWork();
   return useQuery({
+    select: (result) =>
+      scoped
+        ? {
+            ...result,
+            episodes: result.episodes.filter((row) =>
+              inCampaign(work, "episode:" + row.id),
+            ),
+          }
+        : result,
     queryKey: ["series-episodes"],
     queryFn: () =>
       apiGet<{ episodes: SeriesEpisodeSummary[]; examples: SeriesExample[] }>(
@@ -148,22 +161,32 @@ export function useSeriesCover(id: string) {
 /** Upload an image or clip to the episode's media/ folder; resolves to its `src`. */
 export function useAddSeriesMedia(id: string) {
   return useMutation({
-    mutationFn: async (file: File) => {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await fetch(`/api/series-episodes/${id}/media`, {
-        method: "POST",
-        body: form,
-      });
-      const json = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        media?: { src: string; url: string; kind: "image" | "video" };
-      };
-      if (!res.ok || !json.media)
-        throw new Error(json.error || `HTTP ${res.status}`);
-      return json.media;
-    },
+    mutationFn: (file: File) => uploadSeriesMedia(id, file),
   });
+}
+
+export async function uploadSeriesMedia(id: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`/api/series-episodes/${id}/media`, {
+    method: "POST",
+    body: form,
+  });
+  const json = z
+    .object({
+      error: z.string().optional(),
+      media: z
+        .object({
+          src: z.string(),
+          url: z.string(),
+          kind: z.enum(["image", "video"]),
+        })
+        .optional(),
+    })
+    .parse(await res.json().catch(() => ({})));
+  if (!res.ok || !json.media)
+    throw new Error(json.error || `HTTP ${res.status}`);
+  return json.media;
 }
 
 export function useRenderSeriesEpisode(id: string) {

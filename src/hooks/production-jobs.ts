@@ -26,6 +26,7 @@ export interface ProductionJobStepView {
 
 export interface ProductionJobView {
   id: string;
+  queue?: { key?: string; title?: string; format?: string; thumbnail?: string };
   kind: string;
   state: string;
   progress: number;

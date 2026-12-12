@@ -6,6 +6,7 @@ import { videoStoryboardSchema } from "@/storyboard/schema";
 import { draftSceneTiming, scenePreviewPage } from "@/series/preview";
 import { seriesKitFile, seriesMediaFiles } from "@/series/project";
 import { SERIES_FRAMES } from "@/series/aspect";
+import { framedScene } from "@/series/formats";
 import { resolveSeriesSlots } from "./series-media-slots";
 import { getAssetStore } from "./storage";
 import { ProviderError } from "@/providers/voice/types";
@@ -28,6 +29,7 @@ const savedSchema = z.looseObject({
         appliedHash: z.string(),
         cut: rawScene,
         source: rawScene,
+        locked: z.boolean().optional(),
       })
       .optional(),
   }),
@@ -145,17 +147,39 @@ export async function editDirection(input: DirectionAction) {
     throw new ProviderError("This scene has no compact source.", 409);
   const original = authoring.source.scenes[sourceIndex]!,
     staging = board.scenes[sourceIndex]!.staging;
-  if (authoring.lockedScenes.includes(direction.scene) || staging?.locked)
+  const locked =
+    authoring.lockedScenes.includes(direction.scene) || !!staging?.locked;
+  const undo = authoring.directionUndo;
+  const canUndo =
+    undo?.scene === direction.scene &&
+    episodeRevision([raw.scenes[i], original]) === undo.appliedHash &&
+    (!locked || !!undo.locked);
+  if (locked && direction.action === "compare")
+    return { revision, locked, canUndo };
+  if (locked && direction.action === "apply")
     throw new ProviderError("Unlock this scene to change its direction.", 409);
-  if (direction.action === "undo") {
-    const undo = authoring.directionUndo;
+  const release = () => {
+    authoring.lockedScenes = authoring.lockedScenes.filter(
+      (key) => key !== direction.scene,
+    );
+  };
+  if (direction.action === "unlock") {
+    if (!locked) throw stale();
+    release();
+    original.staging = { ...staging, locked: false };
+    // Keep a valid undo across unlock, without blessing a later manual edit.
+    if (canUndo && undo) {
+      delete undo.locked;
+      undo.appliedHash = episodeRevision([raw.scenes[i], original]);
+    }
+  } else if (direction.action === "undo") {
     if (undo?.scene !== direction.scene)
       throw new ProviderError(
         "No direction change to undo for this scene.",
         409,
       );
-    if (episodeRevision([raw.scenes[i], original]) !== undo.appliedHash)
-      throw stale();
+    if (!canUndo) throw stale();
+    if (undo.locked) release();
     raw.scenes[i] = undo.cut;
     authoring.source.scenes[sourceIndex] = undo.source;
     delete authoring.directionUndo;
@@ -172,6 +196,9 @@ export async function editDirection(input: DirectionAction) {
       const source = structuredClone(authoring.source);
       const next = {
         ...staging,
+        ...(direction.action === "apply" && direction.lock
+          ? { locked: true }
+          : {}),
         direction: {
           ...staging?.direction,
           beat: staging?.direction?.beat ?? "explanation",
@@ -181,7 +208,7 @@ export async function editDirection(input: DirectionAction) {
       source.scenes[sourceIndex] = { ...original, staging: next };
       const generated = compileSeries(source).episode.scenes[sourceIndex]!,
         current = episode.scenes[i]!;
-      if (!current.compose || !generated.compose)
+      if (!current.compose || !generated.compose || !generated.direction)
         throw new ProviderError(
           "This scene requires a composition to change direction.",
           400,
@@ -210,16 +237,25 @@ export async function editDirection(input: DirectionAction) {
       );
       return {
         revision,
+        locked,
+        canUndo,
         choices: options.map((o, n) => ({
           variant: o.variant,
-          shot: o.cut.direction!,
+          shot: o.cut.direction,
+          zoom:
+            framedScene(
+              o.preview.scenes[i]!,
+              episode.episode.aspect ?? "16:9",
+            ).compose!.camera.at(-1)?.zoom ?? 1,
           jpeg: pictures[n]!,
         })),
       };
     }
     const selected = candidate(direction.variant);
+    if (direction.lock) authoring.lockedScenes.push(direction.scene);
     authoring.directionUndo = {
       scene: direction.scene,
+      ...(direction.lock ? { locked: true } : {}),
       appliedHash: episodeRevision([
         selected.cut,
         selected.source.scenes[sourceIndex],
@@ -231,5 +267,13 @@ export async function editDirection(input: DirectionAction) {
     authoring.source = selected.source;
   }
   const updated = await updateSeriesEpisode(id, { episode: raw, revision });
-  return { id, revision: episodeRevision(updated.json), episode: updated.json };
+  return {
+    id,
+    revision: episodeRevision(updated.json),
+    episode: updated.json,
+    locked: direction.action === "apply" && !!direction.lock,
+    canUndo:
+      direction.action === "apply" ||
+      (direction.action === "unlock" && canUndo),
+  };
 }
