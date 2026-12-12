@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "title": "The missing chart of Ink Channel",
+  "format": "9:16",
+  "seed": 426,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1,
+    "evidence": {
+      "version": 1,
+      "strict": true,
+      "sources": [
+        {
+          "id": "Ink",
+          "title": "Ink Channel · fictional harbor surveys",
+          "author": "Reel Studio",
+          "revision": "workshop-1",
+          "attribution": "Fictional Ink Channel archive",
+          "rights": "Original synthetic text and geometry supplied for reuse and remix.",
+          "excerpts": [
+            {
+              "id": "Seal",
+              "kind": "source_text",
+              "text": "The seal leaves a faint impression of the western quay. A tracing reconstructs the district around it."
+            },
+            {
+              "id": "Gap",
+              "kind": "source_text",
+              "text": "The stitched index skips the chart for this interval. No outline survives."
+            },
+            {
+              "id": "Wharf",
+              "kind": "source_text",
+              "text": "The clerk at Reed Pier includes the eastern wharf. A second clerk strikes it out. The first version is shown here."
+            }
+          ]
+        },
+        {
+          "id": "Wake",
+          "title": "Ink Channel · fictional pilot log",
+          "author": "Reel Studio",
+          "revision": "workshop-1",
+          "attribution": "Fictional Ink Channel archive",
+          "rights": "Original synthetic text and geometry supplied for reuse and remix.",
+          "excerpts": [
+            {
+              "id": "Pier",
+              "kind": "source_text",
+              "text": "The pilot signs the departure book at Reed Pier."
+            },
+            {
+              "id": "Fork",
+              "kind": "source_text",
+              "text": "A note in a different hand puts the boat at the fork. The pilot contests this entry."
+            },
+            {
+              "id": "Rain",
+              "kind": "source_text",
+              "text": "Rain damage erased the position. The page provides no basis for drawing the next leg."
+            },
+            {
+              "id": "Stamp",
+              "kind": "source_text",
+              "text": "A stamp identifies Lantern Quay as the final stop. The route there remains unknown."
+            }
+          ]
+        }
+      ],
+      "claims": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Who owns the eastern wharf?",
+      "narration": "Our fictional harbor survives in a tracing of an old seal. The next chart is missing. When the ink returns, two clerks disagree about the eastern wharf.",
+      "staging": {
+        "key": "territory",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "territory",
+                "title": "Fiction · Ink Channel",
+                "style": "vintage",
+                "frames": [
+                  {
+                    "year": 1810,
+                    "from": 1805,
+                    "to": 1814,
+                    "at": 0,
+                    "status": "reconstruction",
+                    "sourceId": "Ink",
+                    "excerptId": "Seal",
+                    "label": "A tracing from wax",
+                    "outline": [
+                      [-147.9, 14.4],
+                      [-147.5, 14.1],
+                      [-147.1, 14.15],
+                      [-146.85, 14.5],
+                      [-147.14, 14.7],
+                      [-146.92, 14.96],
+                      [-147.25, 15.3],
+                      [-147.63, 15.15],
+                      [-147.61, 14.83],
+                      [-147.91, 14.68]
+                    ]
+                  },
+                  {
+                    "year": 1820,
+                    "from": 1815,
+                    "to": 1824,
+                    "at": 0.35,
+                    "status": "unavailable",
+                    "sourceId": "Ink",
+                    "excerptId": "Gap",
+                    "label": "Chart missing"
+                  },
+                  {
+                    "year": 1830,
+                    "from": 1825,
+                    "to": 1835,
+                    "at": 0.61,
+                    "status": "disputed",
+                    "sourceId": "Ink",
+                    "excerptId": "Wharf",
+                    "label": "The eastern wharf",
+                    "outline": [
+                      [-147.9, 14.4],
+                      [-147.5, 14.1],
+                      [-147.1, 14.15],
+                      [-146.7, 14.32],
+                      [-146.3, 14.3],
+                      [-146.28, 14.5],
+                      [-146.6, 14.65],
+                      [-146.85, 14.5],
+                      [-147.14, 14.7],
+                      [-146.92, 14.96],
+                      [-147.25, 15.3],
+                      [-147.63, 15.15],
+                      [-147.61, 14.83],
+                      [-147.91, 14.68]
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The last leg is blank",
+      "narration": "A pilot signs out at Reed Pier. Someone else adds a disputed stop at the fork. Rain washes out the next page. A final stamp places her at Lantern Quay.",
+      "staging": {
+        "key": "journey",
+        "evidence": {
+          "kind": "illustration"
+        },
+        "compose": {
+          "set": {
+            "type": "archive"
+          },
+          "elements": [
+            {
+              "type": "recipe",
+              "recipe": "dated-history",
+              "history": {
+                "kind": "journey",
+                "title": "Fiction · The pilot’s log",
+                "style": "vintage",
+                "frames": [
+                  {
+                    "year": 1812,
+                    "from": 1811,
+                    "to": 1812,
+                    "at": 0,
+                    "status": "documented",
+                    "sourceId": "Wake",
+                    "excerptId": "Pier",
+                    "label": "Reed Pier",
+                    "point": [-147.78, 14.45]
+                  },
+                  {
+                    "year": 1814,
+                    "from": 1813,
+                    "to": 1814,
+                    "at": 0.26,
+                    "status": "disputed",
+                    "sourceId": "Wake",
+                    "excerptId": "Fork",
+                    "label": "A second hand",
+                    "point": [-147.18, 14.77]
+                  },
+                  {
+                    "year": 1816,
+                    "from": 1815,
+                    "to": 1816,
+                    "at": 0.5,
+                    "status": "unavailable",
+                    "sourceId": "Wake",
+                    "excerptId": "Rain",
+                    "label": "A washed page"
+                  },
+                  {
+                    "year": 1818,
+                    "from": 1817,
+                    "to": 1818,
+                    "at": 0.72,
+                    "status": "documented",
+                    "sourceId": "Wake",
+                    "excerptId": "Stamp",
+                    "label": "Lantern Quay",
+                    "point": [-146.51, 14.37]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

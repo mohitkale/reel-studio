@@ -101,51 +101,66 @@
     }
     return links + labels;
   }
+  function lineStyle(status, route) {
+    if (status === "disputed")
+      return 'stroke="#972f23" stroke-width="7" stroke-dasharray="16 6 4 6"';
+    if (status === "reconstruction")
+      return 'stroke="#31598a" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 10"';
+    return (
+      'stroke="currentColor" stroke-width="5"' +
+      (route
+        ? ' stroke-dasharray="13 7"'
+        : status === "approximate"
+          ? ' stroke-dasharray="12 7"'
+          : "")
+    );
+  }
+  function journey(frames, index, w, h) {
+    const points = frames.map((f) =>
+      f.status === "unavailable" ? undefined : f.point,
+    );
+    const xy = project([points.filter(Boolean)], w, h);
+    let segments = "",
+      marks = "";
+    let last;
+    for (let i = 0; i <= index; i++) {
+      if (!points[i]) {
+        // A gap breaks the line even on a later, documented frame.
+        last = undefined;
+        continue;
+      }
+      const [x, y] = xy(points[i]);
+      const status = frames[i].status;
+      if (last) {
+        segments += `<path data-segment="${i}" data-status="${status}" d="M${last}L${x} ${y}" fill="none" ${lineStyle(status, true)}/>`;
+      }
+      const fill =
+        status === "disputed"
+          ? "#972f23"
+          : status === "reconstruction"
+            ? "#31598a"
+            : "var(--land)";
+      marks += `<circle cx="${x}" cy="${y}" r="${i === index ? 12 : 7}" fill="${fill}" stroke="currentColor" stroke-width="3"/>`;
+      last = x + " " + y;
+    }
+    return segments + marks;
+  }
   function scene(data, index, w, h, esc) {
     const f = data.frames[index];
     if (data.kind === "family") return family(data, f, w, h, esc);
-    if (data.kind === "territory" && !f.outline)
-      return (
-        '<text x="50%" y="50%" text-anchor="middle" font-size="' +
-        Math.min(w / 19, h / 8) +
-        '">Historical outline unavailable</text>'
-      );
-    const coords =
-      data.kind === "territory"
-        ? data.frames.map((x) => x.outline ?? [])
-        : [data.frames.map((x) => x.point)];
-    const xy = project(coords, w, h);
-    const pts = (
-      data.kind === "territory"
-        ? f.outline
-        : data.frames.slice(0, index + 1).map((x) => x.point)
-    ).map(xy);
-    const d = "M" + pts.map((p) => p.join(" ")).join("L");
-    if (data.kind === "territory")
-      return (
-        '<path data-boundary d="' +
-        d +
-        'Z" fill="var(--land)" stroke="currentColor" stroke-width="5" ' +
-        (f.status === "documented" ? "" : 'stroke-dasharray="12 7"') +
-        "/>"
-      );
-    return (
-      '<path d="' +
-      d +
-      '" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="13 7"/>' +
-      pts
-        .map(
-          ([x, y], i) =>
-            '<circle cx="' +
-            x +
-            '" cy="' +
-            y +
-            '" r="' +
-            (i === index ? 12 : 7) +
-            '" fill="var(--land)" stroke="currentColor" stroke-width="3"/>',
-        )
-        .join("")
+    const territory = data.kind === "territory";
+    if (f.status === "unavailable" || !(territory ? f.outline : f.point)) {
+      const subject = territory ? "outline" : "location";
+      return `<text data-history-gap="" x="50%" y="50%" text-anchor="middle" font-size="${Math.min(w / 19, h / 8)}">Historical ${subject} unavailable</text>`;
+    }
+    if (!territory) return journey(data.frames, index, w, h);
+    const xy = project(
+      data.frames.map((frame) => frame.outline ?? []),
+      w,
+      h,
     );
+    const d = f.outline.map((p) => xy(p).join(" ")).join("L");
+    return `<path data-boundary d="M${d}Z" fill="var(--land)" ${lineStyle(f.status, false)}/>`;
   }
   ext["historical-panel"] = {
     css: (p) =>
@@ -179,7 +194,7 @@
               " · " +
               h.esc(f.label) +
               '</h3><svg role="img" aria-label="' +
-              h.esc(f.label) +
+              h.esc(f.label).replace(/"/g, "&quot;") +
               '" viewBox="0 0 ' +
               w +
               " " +
@@ -189,8 +204,12 @@
               "</svg><footer>" +
               h.esc(
                 f.status.toUpperCase() +
-                  (d.kind === "journey" ? " · illustrative route" : "") +
-                  ("from" in f ? " · " + f.from + "–" + f.to : ""),
+                  (d.kind === "journey" && f.status !== "unavailable"
+                    ? " · illustrative route"
+                    : "") +
+                  (f.from !== undefined && f.to !== undefined
+                    ? " · " + f.from + "–" + f.to
+                    : ""),
               ) +
               "<br>Source · " +
               h.esc(f.sourceId + " / " + f.excerptId) +

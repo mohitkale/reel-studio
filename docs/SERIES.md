@@ -2311,6 +2311,8 @@ Family records name their parents by ID. Journeys show illustrative lines
 between dated stops. Exported `bibliography.json` includes the dated credits
 and uncertainty for every cue. This example uses a fictional archive.
 
+Try [The Ink Channel](../examples/series/geo/ink-channel.json) to see the difference between a disputed leg (red dashes), a reconstruction (blue dots) and an unknown interval. On journeys, give both `from` and `to` to date an interval or just `year` for a single observation. For missing years omit `point` or `outline`, set `status` to `unavailable` and cite the record that identifies the gap. The next leg starts fresh. Outlines accept 3–128 points, with no crossings or repeated vertices apart from closing the ring. The map uses the supplied record alone, including at the date line.
+
 ### History, biography and geography presets
 
 The gallery includes three stories for each documentary format. Open **Paper

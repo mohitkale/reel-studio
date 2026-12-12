@@ -105,7 +105,7 @@ Start a historical, biographical or geographic story from one of the nine [docum
 
 Continue a saved Stickman episode with its cast, voices, frame and captions using the [two-step JSON example](docs/SERIES.md#continue-a-stickman-episode).
 
-Build an [offline map story](docs/SERIES.md#offline-vector-geography) with named stops, coordinates and region highlights. [Align a local PNG](docs/SERIES.md#align-local-imagery) with the map or try the synthetic sample. [Import a dated CSV or JSON table](docs/SERIES.md#import-a-dated-map-table) to keep observations with a scene. [Play three days of fictional weather and trade](examples/series/geo/weather-flow.json) across the date line.
+Build an [offline map story](docs/SERIES.md#offline-vector-geography) with named stops, coordinates and region highlights. [Align a local PNG](docs/SERIES.md#align-local-imagery) with the map or try the synthetic sample. [Import a dated CSV or JSON table](docs/SERIES.md#import-a-dated-map-table) to keep observations with a scene. [Play three days of fictional weather and trade](examples/series/geo/weather-flow.json) across the date line. [Trace a fictional archive](examples/series/geo/ink-channel.json) with dated boundaries, disputed legs and gaps.
 
 For sourced episodes, attach [frozen claims and source cards](docs/SERIES.md#frozen-claims-and-source-cards) to the storyboard and export an ordered bibliography.
 

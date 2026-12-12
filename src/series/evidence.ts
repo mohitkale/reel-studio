@@ -326,19 +326,22 @@ export function seriesBibliography(episode: Input) {
         }
       }
       if (!element.history) continue;
-      for (const f of element.history.frames) {
+      for (const [k, f] of element.history.frames.entries()) {
         const source = sources.get(f.sourceId),
           excerpt = source?.excerpts.find(
             (x) => x.id === f.excerptId && x.kind === "source_text",
           );
         if (!source || !excerpt) {
-          issue(
-            "Historical frame requires an original source/excerpt: " +
+          issues.push({
+            scene: s.slug,
+            path: `/scenes/${i}/compose/elements/${j}/history/frames/${k}/${source ? "excerptId" : "sourceId"}`,
+            required: true,
+            message:
+              "Historical frame requires an original source/excerpt: " +
               f.sourceId +
               "/" +
               f.excerptId,
-            true,
-          );
+          });
           continue;
         }
         historyCredits.push({

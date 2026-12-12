@@ -28,6 +28,45 @@ const person = z.strictObject({
   died: year.optional(),
   parents: z.array(id).max(2),
 });
+type Point = z.infer<typeof coordinates>;
+
+// Validate on the same unwrapped plane used for drawing. A closing copy of
+// the first vertex is optional. No other vertex may be repeated.
+function simpleRing(outline: Point[]) {
+  const origin = outline[0]![0];
+  const points = outline.map(([x, y]): Point => [
+    x + 360 * Math.round((origin - x) / 360),
+    y,
+  ]);
+  if (points[0]!.join() === points.at(-1)!.join()) points.pop();
+  const n = points.length;
+  if (n < 3 || new Set(points.map((p) => p.join())).size !== n) return false;
+  const turn = ([a, b]: Point, [c, d]: Point, [x, y]: Point) =>
+    (c - a) * (y - b) - (d - b) * (x - a);
+  for (let i = 0; i < n; i++) {
+    const a = points[i]!,
+      b = points[(i + 1) % n]!;
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const c = points[j]!,
+        d = points[(j + 1) % n]!;
+      if (
+        [0, 1].some(
+          (k) =>
+            Math.max(a[k]!, b[k]!) < Math.min(c[k]!, d[k]!) ||
+            Math.max(c[k]!, d[k]!) < Math.min(a[k]!, b[k]!),
+        )
+      )
+        continue;
+      if (
+        turn(a, b, c) * turn(a, b, d) <= 0 &&
+        turn(c, d, a) * turn(c, d, b) <= 0
+      )
+        return false;
+    }
+  }
+  return points.some((p) => turn(points[0]!, points[1]!, p) !== 0);
+}
 export const historySchema = z
   .discriminatedUnion("kind", [
     z.strictObject({
@@ -48,7 +87,13 @@ export const historySchema = z
       ...common,
       kind: z.literal("journey"),
       frames: z
-        .array(frame.extend({ point: coordinates }))
+        .array(
+          frame.extend({
+            point: coordinates.optional(),
+            from: year.optional(),
+            to: year.optional(),
+          }),
+        )
         .min(2)
         .max(12),
     }),
@@ -74,6 +119,26 @@ export const historySchema = z
           "Begin at zero and keep cues and years in chronological order.",
         );
     }
+    if (h.kind === "journey") {
+      for (const [i, f] of h.frames.entries()) {
+        if (f.status === "unavailable" ? !!f.point : !f.point)
+          error(
+            ["frames", i, "point"],
+            "Supply a route point or mark this observation unavailable and omit the point.",
+          );
+        if (
+          (f.from !== undefined || f.to !== undefined) &&
+          (f.from === undefined ||
+            f.to === undefined ||
+            f.from > f.year ||
+            f.to < f.year)
+        )
+          error(
+            ["frames", i, "from"],
+            "Give both validity years and include the displayed year.",
+          );
+      }
+    }
     if (h.kind === "territory")
       for (const [i, f] of h.frames.entries()) {
         if (f.from > f.to || f.year < f.from || f.year > f.to)
@@ -86,10 +151,10 @@ export const historySchema = z
             ["frames", i, "outline"],
             "Supply a dated outline or mark this layer unavailable and omit geometry.",
           );
-        if (f.outline && new Set(f.outline.map((p) => p.join(","))).size < 3)
+        if (f.outline && !simpleRing(f.outline))
           error(
             ["frames", i, "outline"],
-            "Supply at least three distinct vertices.",
+            "Draw a simple outline with at least three distinct vertices, no crossings and nonzero area.",
           );
       }
     if (h.kind === "family") {
