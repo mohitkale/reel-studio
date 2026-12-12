@@ -235,6 +235,7 @@
         markers.join("") +
         "</svg><footer>" +
         m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ") +
+        (m.citation ? "<br>" + h.esc(m.citation) : "") +
         "<br>Natural Earth 5.1.2 · 2022 · public domain</footer></section>"
       );
     },

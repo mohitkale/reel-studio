@@ -1,3 +1,4 @@
+import { layerSource } from "./atlas-credit";
 import { z } from "zod";
 import gazetteer from "./atlas-places.json";
 
@@ -112,12 +113,27 @@ export const atlasMapSchema = z
       .max(16)
       .describe("Bundled region codes to highlight."),
     stops: z.array(stop).max(8).describe("Ordered route stops, up to eight."),
+    sources: z
+      .array(layerSource)
+      .max(5)
+      .optional()
+      .describe("One frozen evidence reference per supplied layer."),
     reducedMotion: z
       .boolean()
       .optional()
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    const layers = new Set<string>();
+    map.sources?.forEach((s, i) => {
+      if (layers.has(s.layer))
+        ctx.addIssue({
+          code: "custom",
+          path: ["sources", i, "layer"],
+          message: "Duplicate map layer. Choose one source per layer.",
+        });
+      layers.add(s.layer);
+    });
     map.stops.forEach((s, i) => {
       try {
         resolveStop(s);

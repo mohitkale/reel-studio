@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { MUSIC_LIBRARY } from "../src/lib/music-library";
+import { readVerifiedAtlas } from "../src/series/atlas-integrity";
 
 const root = process.cwd();
 const doc = readFileSync(path.join(root, "docs/LICENSING.md"), "utf8");
@@ -74,6 +75,8 @@ if (!mentions(`${words[tracks] ?? tracks} tracks`))
 need("CC0", "bundled music");
 
 // Other bundled or fetched components.
+need("Natural Earth", "bundled map outlines and populated places");
+readVerifiedAtlas();
 if (existsSync(path.join(runtime, "gsap.min.js")))
   need("GSAP", "bundled animation runtime");
 if (

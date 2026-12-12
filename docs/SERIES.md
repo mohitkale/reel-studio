@@ -2227,6 +2227,12 @@ a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
 and voice synthesis. Attribution and rebuild instructions are in
 [Licensing](LICENSING.md#local-vector-atlas).
 
+#### Credit a map layer
+
+The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.
+
+For `measured` and `reconstructed` layers link the original excerpt through a reviewed scene claim. Mark fictional material `illustrative` and gaps `unknown`. Strict review blocks missing or changed evidence, uncertain coverage and unsupported claims. Drafts report the field to repair. A source card keeps the map in view. Find full records under `mapCredits` in the project's local `bibliography.json`.
+
 ### Dated documentary panels
 
 The `dated-history` recipe in `examples/series/storyboards/river-archive.json`

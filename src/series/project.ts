@@ -1,4 +1,5 @@
 import { seriesBibliography } from "./evidence";
+import { readVerifiedAtlas } from "./atlas-integrity";
 import { displayCast } from "./rig-runtime";
 /**
  * Write a renderable HyperFrames project for a series episode: index.html with
@@ -569,8 +570,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   if (aspect !== "16:9")
     copyFileSync(ASPECT_FILE, path.join(dir, "_kit", "aspect.js"));
   const addons = seriesAddons(episode);
-  for (const a of addons)
-    copyFileSync(ADDON_FILES[a]!, path.join(dir, "_kit", a));
+  for (const a of addons) {
+    const target = path.join(dir, "_kit", a);
+    if (a === "atlas-geometry.js") writeFileSync(target, readVerifiedAtlas());
+    else copyFileSync(ADDON_FILES[a]!, target);
+  }
   // the files media elements show, copied in under assets/media/<their path>
   for (const src of seriesMediaFiles(episode)) {
     const from = path.resolve(input.episodeDir, src);
@@ -593,10 +597,11 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       JSON.stringify(slots.credits, null, 2),
     );
   }
-  if (episode.evidence)
+  const bibliography = seriesBibliography(episode);
+  if (episode.evidence || bibliography.mapCredits?.length)
     writeFileSync(
       path.join(dir, "bibliography.json"),
-      JSON.stringify(seriesBibliography(episode), null, 2),
+      JSON.stringify(bibliography, null, 2),
     );
   const chapters = episode.scenes.flatMap((s, i) =>
     s.chapter

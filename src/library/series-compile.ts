@@ -143,11 +143,12 @@ export async function runSeriesCompile(
     });
   signal?.throwIfAborted();
   const dataStories = episodeDataStories(episode);
+  const sources = seriesBibliography(episode);
   const report = {
     ...(episode.channel ? { channel: episode.channel } : {}),
     ...(dataStories.length ? { dataStories } : {}),
     ...(experiments.length ? { experiments } : {}),
-    sources: episode.evidence ? seriesBibliography(episode) : undefined,
+    sources: episode.evidence || sources.mapCredits ? sources : undefined,
     childReview:
       episode.audience === "preschool"
         ? reviewChildEpisode(episode)

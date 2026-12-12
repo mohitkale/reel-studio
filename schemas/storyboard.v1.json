@@ -714,6 +714,28 @@
                         "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
                         "description": "Stable public evidence identifier."
                       },
+                      "revision": {
+                        "description": "Dataset revision or edition.",
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$"
+                      },
+                      "attribution": {
+                        "description": "Credit for display with the layer.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "rights": {
+                        "description": "License or rights statement covering this use.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "sha256": {
+                        "description": "Digest of the source file.",
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
                       "title": {
                         "type": "string",
                         "minLength": 1,
@@ -2002,6 +2024,59 @@
                           ]
                         },
                         "description": "Ordered route stops, up to eight."
+                      },
+                      "sources": {
+                        "description": "One frozen evidence reference per supplied layer.",
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "layer": {
+                              "type": "string",
+                              "enum": [
+                                "route",
+                                "data",
+                                "boundary",
+                                "imagery",
+                                "labels"
+                              ],
+                              "description": "Layer this evidence supports."
+                            },
+                            "sourceId": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Stable public evidence identifier."
+                            },
+                            "revision": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_.:-]{0,159}$",
+                              "description": "Pinned revision or publication date."
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "measured",
+                                "reconstructed",
+                                "illustrative",
+                                "unknown"
+                              ],
+                              "description": "Evidence behind the layer."
+                            },
+                            "sha256": {
+                              "description": "Pinned digest for file-backed data.",
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            }
+                          },
+                          "required": [
+                            "layer",
+                            "sourceId",
+                            "revision",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        }
                       },
                       "reducedMotion": {
                         "description": "Show the complete route without motion.",
