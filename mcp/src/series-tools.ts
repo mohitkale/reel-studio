@@ -15,6 +15,7 @@ import {
   directionActionSchema,
 } from "@/series/compile-request";
 import { artQuerySchema } from "@/series/art";
+import { starterQuery } from "@/series/channel-starters";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { seriesFormsFor } from "@/series/forms";
@@ -224,7 +225,7 @@ const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
 export const SERIES_INSTRUCTIONS =
-  "For guided creator workflows prefer compact Storyboard v1. Call list_series_formats with format and sampleOnly, then create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
+  "For guided creator workflows prefer compact Storyboard v1. Call list_series_formats with starter set to all, then a category id for sampleJson. For a specific pack use format and sampleOnly. Adapt the sample and call create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
   "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (many at once from a sheet: batch_series_episodes) (list_series_formats shows each form's columns); with a topic it plans any format. " +
   "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
   "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
@@ -300,14 +301,22 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        "Discover packs. Page with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.",
-      inputSchema: {
+        'Use starter alone with "all" for channel categories or an id for sampleJson. Page packs with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.',
+      inputSchema: z.strictObject({
         ...discoverySchema.shape,
+        starter: starterQuery.optional(),
         gallery: z.number().int().min(0).max(2).optional(),
         graphics: artQuerySchema.optional(),
-      },
+      }),
     },
     guard(async (query) => {
+      if (query.starter !== undefined) {
+        if (Object.keys(query).length !== 1)
+          throw new Error("Supply one starter without other filters.");
+        return json(
+          await apiGet("/api/series-formats?starter=" + encode(query.starter)),
+        );
+      }
       if (query.gallery !== undefined)
         return json(
           await apiGet(

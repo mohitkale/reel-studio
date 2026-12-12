@@ -1,6 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest";
 import storyboard from "../../examples/series/storyboards/second-cup.json";
 import { POST } from "@/app/api/mcp/route";
+import { GET as formats } from "@/app/api/series-formats/route";
 const mocks = vi.hoisted(() => ({ named: vi.fn(), legacy: vi.fn() }));
 vi.mock("@/server/secrets", () => ({
   getMcpToken: mocks.legacy,
@@ -91,4 +92,65 @@ it("checks a real storyboard without saving by default and requires a key for wr
     arguments: { storyboard, dryRun: false },
   });
   expect((await denied.json()).result.isError).toBe(true);
+});
+
+it("discovers channel categories and dry-runs a real starter on a read-only connection", async () => {
+  vi.stubEnv("REEL_MCP_HTTP", "1");
+  mocks.named.mockReturnValue({ scopes: ["studio:read"] });
+  const call = async (name: string, args: object) => {
+    const res = await request("tools/call", { name, arguments: args });
+    const { result } = await res.json();
+    expect(result.isError).toBe(false);
+    return JSON.parse(result.content[0].text);
+  };
+  const { starters } = await call("list_series_formats", { starter: "all" });
+  expect(starters).toContainEqual(
+    expect.objectContaining({ id: "food", recipe: "steps" }),
+  );
+  const { sampleJson, instructions } = await call("list_series_formats", {
+    starter: "food",
+  });
+  expect(instructions).toContain("dryRun");
+  expect(sampleJson).toMatchObject({
+    version: 1,
+    pack: { id: "recipe-explainer" },
+  });
+  const dryRun = await call("create_series_episode", {
+    storyboard: sampleJson,
+  });
+  expect(dryRun.diff).toHaveLength(sampleJson.scenes.length);
+  expect(dryRun.duration).toBeGreaterThan(0);
+  expect(dryRun).not.toHaveProperty("id");
+});
+
+it("rejects invalid, unknown or ambiguous channel starter requests", async () => {
+  vi.stubEnv("REEL_MCP_HTTP", "1");
+  mocks.named.mockReturnValue({ scopes: ["studio:read"] });
+  for (const args of [
+    { starter: "unknown" },
+    { starter: "food/invalid" },
+    { starter: "all", offset: 0 },
+    { starter: "all", format: "quiz" },
+    { starter: "all", graphics: {} },
+  ]) {
+    const res = await request("tools/call", {
+      name: "list_series_formats",
+      arguments: args,
+    });
+    expect((await res.json()).result.isError).toBe(true);
+  }
+  for (const query of [
+    "starter=",
+    "starter=unknown",
+    "starter=all&starter=tech",
+    "starter=all&gallery=0",
+    "graphics=true&starter=tech",
+  ]) {
+    const res = await formats(
+      new Request("http://localhost/api/series-formats?" + query, {
+        headers: { host: "localhost", authorization: "Bearer test" },
+      }),
+    );
+    expect(res.status).toBe(400);
+  }
 });

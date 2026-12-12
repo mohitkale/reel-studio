@@ -4,6 +4,7 @@ import { z } from "zod";
 import { authorizeRequest } from "@/server/auth";
 import { readRequestJson, errorResponse } from "@/server/api-helpers";
 import { hasMcpScope } from "@/production/mcp-access";
+import { starterQuery } from "@/series/channel-starters";
 import { GET as formats } from "../series-formats/route";
 import { POST as create } from "../series-episodes/start/route";
 import { POST as review } from "../series-episodes/[id]/review/route";
@@ -77,17 +78,33 @@ export async function POST(req: Request) {
       "list_series_formats",
       {
         description:
-          "List packs or request one compact storyboard sample by format.",
-        inputSchema: {
+          'Use starter alone with "all" for channel categories or an id for sampleJson. List packs or request a compact storyboard by format.',
+        inputSchema: z.strictObject({
+          starter: starterQuery.optional(),
           format: z
             .string()
             .regex(/^[a-z0-9-]{1,40}$/)
             .optional(),
           offset: z.number().int().min(0).max(10000).optional(),
-        },
+        }),
       },
-      async ({ format, offset }) =>
-        reply(
+      async ({ starter, format, offset }) => {
+        if (starter !== undefined) {
+          if (format !== undefined || offset !== undefined)
+            return message("Supply one starter without other filters.", true);
+          const response = await formats(
+            request(
+              "/api/series-formats?starter=" + encodeURIComponent(starter),
+            ),
+          );
+          if (response.status === 400)
+            return message(
+              'Unknown starter. Use starter "all" for channel categories.',
+              true,
+            );
+          return reply(response);
+        }
+        return reply(
           await formats(
             request(
               "/api/series-formats?" +
@@ -96,7 +113,8 @@ export async function POST(req: Request) {
                   : "limit=10&offset=" + (offset ?? 0)),
             ),
           ),
-        ),
+        );
+      },
     );
     const writable = hasMcpScope(policy, "studio:write");
     server.registerTool(

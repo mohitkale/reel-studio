@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { authorizeRead } from "@/server/auth";
 import { artQuerySchema } from "@/series/art";
+import { starterExamples, starterQuery } from "@/series/channel-starters";
 import { findSeriesArt } from "@/library/series-art";
 import { discoverySchema } from "@/series/discovery";
 import { errorResponse, parseClientInput } from "@/server/api-helpers";
@@ -22,6 +23,24 @@ export async function GET(req: Request) {
   try {
     authorizeRead(req);
     const params = new URL(req.url).searchParams;
+    if (params.has("starter")) {
+      if (params.size !== 1)
+        return NextResponse.json(
+          { error: "Supply one starter without other filters." },
+          { status: 400 },
+        );
+      const id = parseClientInput(starterQuery, params.get("starter"));
+      const example = starterExamples(id);
+      if (!example)
+        return NextResponse.json(
+          {
+            error:
+              "Unknown starter. Use starter=all to list channel categories.",
+          },
+          { status: 400 },
+        );
+      return NextResponse.json(example);
+    }
     if (params.has("gallery")) {
       const query = parseClientInput(
         z.strictObject({

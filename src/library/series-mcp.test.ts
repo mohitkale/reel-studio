@@ -32,11 +32,14 @@ type Result = {
 };
 type Handler = (args: unknown) => Promise<Result>;
 
+const asSchema = (input: z.ZodRawShape | z.ZodObject) =>
+  input instanceof z.ZodObject ? input : z.object(input);
+
 function tools() {
   const map = new Map<
     string,
     {
-      config: { description: string; inputSchema: z.ZodRawShape };
+      config: { description: string; inputSchema: z.ZodRawShape | z.ZodObject };
       run: Handler;
     }
   >();
@@ -105,7 +108,7 @@ it("registers sixteen short series tools", () => {
       sum +
       name.length +
       config.description.length +
-      JSON.stringify(z.toJSONSchema(z.object(config.inputSchema))).length,
+      JSON.stringify(z.toJSONSchema(asSchema(config.inputSchema))).length,
     0,
   );
   expect(size / 4 / map.size).toBeLessThan(300);
@@ -235,6 +238,42 @@ it("forwards pack lookup and sample schema filters through scoped discovery", as
     id: "new-pack",
     sampleJson: { title: "Sample" },
   });
+});
+
+it("forwards channel lists and standalone storyboard samples without pack mapping", async () => {
+  const list = { starters: [{ id: "food", name: "Food & recipes" }] };
+  const sample = { starter: "food", sampleJson: { version: 1, scenes: [] } };
+  mocks.get.mockResolvedValueOnce(list).mockResolvedValueOnce(sample);
+  const args = asSchema(tools().get("list_series_formats")!.config.inputSchema);
+  expect(args.safeParse({ starter: "food&gallery=1" }).success).toBe(false);
+  expect(args.safeParse({ starter: "food", unexpected: true }).success).toBe(
+    false,
+  );
+  for (const [starter, expected] of [
+    ["all", list],
+    ["food", sample],
+  ] as const) {
+    const result = await call("list_series_formats", args.parse({ starter }));
+    expect(mocks.get).toHaveBeenLastCalledWith(
+      "/api/series-formats?starter=" + starter,
+    );
+    expect(result.data).toEqual(expected);
+  }
+});
+
+it("refuses to discard other discovery options when a starter is selected", async () => {
+  const tool = tools().get("list_series_formats")!;
+  for (const extra of [
+    { gallery: 0 },
+    { graphics: {} },
+    { offset: 0 },
+    { format: "quiz" },
+  ]) {
+    const result = await tool.run({ starter: "all", ...extra });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toMatch(/without other filters/);
+  }
+  expect(mocks.get).not.toHaveBeenCalled();
 });
 
 it("scopes render file actions to the selected completed job", async () => {
