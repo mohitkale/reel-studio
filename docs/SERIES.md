@@ -12,6 +12,9 @@ The bundled examples are in `examples/series/`:
   every element type.
 - `glimpse-s1e01.json`, `glimpse-s1e02.json` and `glimpse-s1e03.json`: three full
   Glimpse episodes.
+- [Harbour Notes](../examples/series/harbour-notes.json), a three-scene
+  travel short with a numbered cover, timeline and signature. Add a photo
+  called `ferry.jpg` with Auto B-roll to try the [draft shown here](assets/series-travel-draft.jpg).
 - `recipes-demo.json`: a two-minute explainer written only in scene recipes
   (see [Scene recipes](#scene-recipes)).
 - `stickman-pilot.json` and `stickman-demo.json`: a two-minute stickman skit and
@@ -65,6 +68,11 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    scores, footage or other source material.
 3. For repeat episodes enter a **Channel name**. Under **Style & voice**
    choose the look, frame, local voice, speed, music and sound effects.
+   **Title style** starts with an [illustrated opener](assets/series-illustrated-titles.jpg).
+   **Still illustration** holds the drawing steady while keeping the scene
+   transition. **Classic** uses text only. You can change the accent and
+   sign the closing card with a public handle. Choose a local brand kit to
+   copy its available accent and handle. You can still edit both.
    Named channels also have a caption style. **Save and preview** creates
    a new editable episode. **MCP prompt** copies a starter request without
    including your draft. See [assistant setup](MCP.md#setup).
@@ -79,6 +87,39 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
 The categories cover tech and AI, food, travel, product reviews, mystery,
 business and money, science, vocabulary, sports, gaming, entertainment
 (film, music and books), habits and motivation, news and history, and DIY.
+
+### Character pairs
+
+Under **Stickman skit → Character pair**, try [Office hours or Human and robot](assets/series-cast-pairs.jpg).
+Switching pairs changes the speaker names while keeping the dialogue. To
+make a pair of your own, save two characters from the editor’s **Cast** tab
+to the cast library. Open **Pair characters from the cast library**, choose
+their sides, name the pair and select **Save and use pair**.
+
+The browser stores the pair name and character IDs. A new skit uses their
+latest library settings. **Next episode** keeps the saved show's own cast,
+positions and local voices. A cloud voice gets a local replacement in the
+guided form. Characters with custom artwork need the full editor.
+
+### Auto B-roll
+
+1. In a saved episode, select **Auto B-roll → Choose photos and clips**.
+   Select JPG, PNG, WebP, GIF, MP4 or WebM files up to 200 MB each.
+2. Check each thumbnail and suggested scene. The matcher tries scene IDs
+   like `s02`, then words in filenames and scene text, then file order.
+   You can choose **File order only**, change a destination or skip a file.
+   Choosing an occupied destination swaps the two placements.
+3. Choose **Apply to draft** to copy matched files to the local episode
+   folder and place them as muted backgrounds. Review the crop and legibility.
+   Use **B-roll opacity** in the scene editor to adjust the strength or
+   **Remove from scene** to drop one placement.
+4. Select **Undo B-roll** before another edit to restore the previous draft,
+   or **Save** to keep the placements. Undo leaves the copied files on disk.
+   If copying stops partway through, the draft stays unchanged and files
+   already copied stay in the episode folder.
+
+Locked scenes, preschool episodes, worked lessons and scenes with existing
+media or reserved media slots stay untouched.
 
 ### Create a season from text
 

@@ -35,8 +35,11 @@ and click **MCP prompt**, or ask a connected client to follow these steps.
 1. Call `list_series_formats` with `{"starter":"all"}` to see category IDs.
    Send `{"starter":"food"}` to the same tool for one example. Send the
    starter argument alone. Both stdio and HTTP support this flow.
-2. Adapt `sampleJson` to your own material. Keep the scene keys and update
-   the narration, on-screen words and reveal cues together.
+2. Adapt `sampleJson` to your own material. Keep the scene keys and the
+   opening title’s `illustration.subject`. Set `illustration.still` to `true`
+   for a static drawing or omit `illustration` for the classic title. Update
+   the narration, on-screen words and reveal cues together. The sample
+   contains no private script, channel settings or local media.
 3. Call `create_series_episode` with the compact `storyboard` and
    `dryRun: true`. Review the result. After approval, use write access,
    `dryRun: false` and a fresh `requestKey`. Reuse that key only when retrying

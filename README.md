@@ -57,14 +57,19 @@ setup, and Windows testing.
 ## Series episodes
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,
-pick a sample and replace its words. Give the channel a name, then choose
-**Save and preview**. Next time, open **Series → Continue a channel** to reuse
+pick a sample and replace its words. Choose an illustrated, still or classic
+title, name the channel and optionally copy a local brand kit’s accent and
+handle. **Save and preview** opens the editor. Use
+[Auto B-roll](docs/SERIES.md#auto-b-roll) to match local photos and clips
+to scenes and check the proposed placements before applying them.
+Next time, open **Series → Continue a channel** to reuse
 its look and voice. Already have several scripts? **Create a season** checks
 up to 50 episodes together and saves editable drafts. See the
 [channel and season guide](docs/SERIES.md#channel-starters).
 
 **Try a skit without an AI writer.** From **Create**, choose **Stickman skit**,
-give the show a name and select **Save and preview**. Replace the sample with
+choose a [character pair](docs/SERIES.md#character-pairs) or your own speakers,
+name the show and select **Save and preview**. Replace the sample with
 your own dialogue, then use **Next episode** to keep the same cast and voices.
 [Guided creation](docs/SERIES.md#guided-creation) also works with a script,
 a preschool activity, a source excerpt or a maths problem.
