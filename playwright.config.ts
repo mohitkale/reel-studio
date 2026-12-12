@@ -29,7 +29,12 @@ export default defineConfig({
   webServer: {
     command: "node e2e/start-server.mjs",
     url: `${baseURL}/api/ui-mode`,
-    timeout: 5 * 60_000,
+    // A local production build also compiles and prerenders inside the launcher.
+    // Prebuilt CI and dev servers only need the regular startup window.
+    timeout:
+      process.env.E2E_SERVER === "start" && !process.env.E2E_REUSE_BUILD
+        ? 10 * 60_000
+        : 5 * 60_000,
     reuseExistingServer: false,
     // Let the launcher stop the studio and its worker; a hard kill leaves them running.
     gracefulShutdown: { signal: "SIGTERM", timeout: 30_000 },
