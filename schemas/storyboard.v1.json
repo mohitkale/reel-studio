@@ -1655,6 +1655,16 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "style": {
+                        "description": "Map palette. Physical relief is illustrative.",
+                        "type": "string",
+                        "enum": [
+                          "political",
+                          "physical",
+                          "vintage",
+                          "dark"
+                        ]
+                      },
                       "title": {
                         "type": "string",
                         "minLength": 1,

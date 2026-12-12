@@ -121,10 +121,74 @@
       }
     }
   }
-  function landPaths(v, zoom, fill) {
+  // Map ink and paper stay paired even when the episode changes brands.
+  const palettes = {
+    political: {
+      paper: "#fcfaf1",
+      ink: "#122c4b",
+      water: "#b9dff3",
+      shore: "#556a80",
+      land: ["#fee1af", "#bfd7ae", "#e7cbea", "#e8df9b"],
+      focus: "#fe9168",
+      line: "#923346",
+      pin: "#bc243e",
+    },
+    physical: {
+      paper: "#103d3e",
+      ink: "#fff4d3",
+      water: "#287587",
+      shore: "#194f42",
+      land: ["#abd087"],
+      focus: "#efd680",
+      line: "#fff8bd",
+      pin: "#e14422",
+    },
+    vintage: {
+      paper: "#f5e7bf",
+      ink: "#422a20",
+      water: "#dad2ad",
+      shore: "#7d583b",
+      land: ["#f3d79a"],
+      focus: "#d48754",
+      line: "#8d321f",
+      pin: "#8d321f",
+    },
+    dark: {
+      paper: "#0c172b",
+      ink: "#ecfbff",
+      water: "#102440",
+      shore: "#6a95af",
+      land: ["#234869"],
+      focus: "#21bfaf",
+      line: "#ffd376",
+      pin: "#ee7740",
+    },
+  };
+  function mapDecoration(style, theme, p, w, h) {
+    if (!theme) return "";
+    const pitch = Math.round(Math.min(w, h) / 7);
+    const grid =
+      style === "vintage"
+        ? '<path d="M0 0l6 6 M6 0L0 6" stroke-width="1.5"/>'
+        : '<path d="M0 ' +
+          pitch +
+          "V0H" +
+          pitch +
+          '" fill="none" stroke-width="1.5"/>';
+    const rose =
+      style !== "vintage"
+        ? ""
+        : `<g transform="translate(${w - 58} 61)" fill="${theme.ink}" stroke="${theme.ink}" opacity=".75"><circle r="29" fill="none"/><path d="M-34 0H34M0-42L-9 12L0 4L9 12Z"/><path d="M0 35V-30L7 10L0 3" fill="${theme.paper}"/></g>`;
+    return `<defs><pattern id="${p}-grid" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse" stroke="${theme.ink}">${grid}</pattern></defs><rect width="100%" height="100%" opacity=".16" fill="url(#${p}-grid)"/>${rose}`;
+  }
+  function landPaths(v, zoom, fill, theme, relief = false) {
     return Object.entries(window.ATLAS_REGIONS)
       .map(([id, levels]) => {
         const path = ringsPath(levels[zoom >= 3 ? 1 : 0], v);
+        if (relief && path) {
+          // Decorative coastal terraces follow the real coastline. No elevations.
+          return `<path data-region="${id}" d="${path}" fill="${fill(id)}" fill-rule="evenodd" stroke="#65b5b3" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><path d="${path}" fill="none" stroke="#376b44" stroke-width="4" stroke-linejoin="round"/>`;
+        }
         return path
           ? '<path data-region="' +
               id +
@@ -132,7 +196,9 @@
               path +
               '" fill="' +
               fill(id) +
-              '" fill-rule="evenodd" stroke="#768f87" stroke-width="1.5"/>'
+              '" fill-rule="evenodd" stroke="' +
+              (theme?.shore ?? "#768f87") +
+              '" stroke-width="1.5"/>'
           : "";
       })
       .join("");
@@ -156,9 +222,20 @@
         ),
         frame = mapFrame(m, w, ht, window.ATLAS_REGIONS),
         v = canvas(frame, w, ht);
-      const land = landPaths(v, frame.zoom, (id) =>
-        m.regions.includes(id) ? "#dbab60" : "#f2edd4",
+      const theme = palettes[m.style];
+      const land = landPaths(
+        v,
+        frame.zoom,
+        (id) => {
+          if (m.regions.includes(id)) return theme?.focus ?? "#dbab60";
+          const group =
+            id.charCodeAt(0) + id.charCodeAt(1) * 3 + id.charCodeAt(2);
+          return theme ? theme.land[group % theme.land.length] : "#f2edd4";
+        },
+        theme,
+        m.style === "physical",
       );
+      const decor = mapDecoration(m.style, theme, p, w, ht);
       const boxes = [],
         labels = [],
         legs = [],
@@ -178,7 +255,9 @@
                 pos(v.xy(a + k, prev[1])) +
                 "L" +
                 pos(v.xy(xlon + k, lat)) +
-                '" fill="none" stroke="#924426" stroke-width="4" stroke-dasharray="9 5"/>',
+                '" fill="none" stroke="' +
+                (theme?.line ?? "#924426") +
+                '" stroke-width="4" stroke-dasharray="9 5"/>',
             );
         }
         prev = s.point;
@@ -214,9 +293,22 @@
         );
       });
       return (
-        '<section class="' +
+        "<section " +
+        (theme ? 'data-style="' + m.style + '" ' : "") +
+        'class="' +
         p +
-        '-geo" style="width:' +
+        '-geo" style="' +
+        (theme
+          ? "background:" +
+            theme.paper +
+            ";color:" +
+            theme.ink +
+            ";border-color:" +
+            theme.shore +
+            ";" +
+            (m.style === "vintage" ? "font-family:Georgia,serif;" : "")
+          : "") +
+        "width:" +
         e.w +
         "px;height:" +
         e.h +
@@ -228,13 +320,19 @@
         w +
         " " +
         ht +
-        '" aria-label="Offline atlas">' +
+        '" aria-label="Offline atlas"' +
+        (theme ? ' style="background:' + theme.water + '"' : "") +
+        ">" +
+        decor +
         land +
         legs.join("") +
         labels.join("") +
         markers.join("") +
-        "</svg><footer>" +
+        "</svg><footer" +
+        (theme ? ' style="background:' + theme.paper + '"' : "") +
+        ">" +
         m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ") +
+        (m.style === "physical" ? " · Illustrative relief" : "") +
         (m.citation ? "<br>" + h.esc(m.citation) : "") +
         "<br>Natural Earth 5.1.2 · 2022 · public domain</footer></section>"
       );
@@ -252,7 +350,10 @@
               Math.floor((elapsed * stops.length) / duration),
             );
         stops.forEach((n, i) =>
-          n.setAttribute("fill", i <= active ? "#ad482d" : "#677c7a"),
+          n.setAttribute(
+            "fill",
+            i <= active ? (palettes[e.map.style]?.pin ?? "#ad482d") : "#677c7a",
+          ),
         );
         legs.forEach(
           (n) =>

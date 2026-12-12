@@ -85,6 +85,12 @@ export function resolveStop(s: z.infer<typeof stop>) {
     );
   return { label: s.label ?? hits[0]!.name, point: hits[0]!.point };
 }
+export const mapStyleSchema = z.enum([
+  "political",
+  "physical",
+  "vintage",
+  "dark",
+]);
 export const atlasMapSchema = z
   .strictObject({
     dataset: z
@@ -92,6 +98,9 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    style: mapStyleSchema
+      .optional()
+      .describe("Map palette. Physical relief is illustrative."),
     title: z.string().trim().min(1).max(70).describe("Heading on the map."),
     projection: z
       .enum(["equirectangular", "mercator"])

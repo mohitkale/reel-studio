@@ -222,6 +222,8 @@ and `geojson/ne_50m_populated_places_simple.geojson` to
 The script checks both SHA-256 digests and keeps two levels of detail for each
 region, including islands and holes. Production reads the bundled files offline.
 
+The physical style draws decorative bands around the same vector coastlines. These illustrate land and water without measuring elevation or depth. All four style treatments are original.
+
 The licensing check and map project build verify SHA-256 pins for both generated files after normalizing line endings. The repository examples use the pinned public-domain atlas and original scripts. Synthetic layers are labeled as illustrations. Keep private survey extracts and client imagery out of examples and public previews. Before adding a layer, check that you have permission to use it in the intended delivery and include its required credit. A hash identifies bytes and cannot establish permission.
 
 For a first character contribution, retain the original drawing and artist credit, record whether the creator grants redistribution, and check all embedded artwork and fonts. Creator-owned artwork stays subject to its owner's permission. The [character walkthrough](SERIES.md#contribute-an-original-character) includes the importer and local validation commands.

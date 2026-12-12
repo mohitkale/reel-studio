@@ -2227,6 +2227,8 @@ a full world SVG at 1400 × 720. These figures exclude browser paint, disk reads
 and voice synthesis. Attribution and rebuild instructions are in
 [Licensing](LICENSING.md#local-vector-atlas).
 
+Choose a per-scene `style` of `political` for country colors, `physical` for illustrative coastal relief, `vintage` for a paper chart or `dark` for a night crossing. Leave it out for the original atlas. Style changes keep all geographic and spoken cues in place.
+
 #### Credit a map layer
 
 The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.
