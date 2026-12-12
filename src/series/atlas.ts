@@ -269,6 +269,53 @@ export const atlasMapSchema = z
       .enum(["total", "density", "rate", "anomaly", "value"])
       .optional()
       .describe("Interpret the supplied values without conversion."),
+    playback: z
+      .strictObject({
+        from: z.iso.date().describe("First supplied date, inclusive."),
+        to: z.iso.date().describe("Last supplied date, inclusive."),
+        at: geoAnchor,
+        secondsPerDate: z
+          .number()
+          .min(0.2)
+          .max(60)
+          .describe("Seconds to hold each observation."),
+      })
+      .optional()
+      .describe("Step through supplied dates in order, holding the last."),
+    flow: trace
+      .extend({
+        kind: z
+          .enum(["trade", "migration", "transport"])
+          .describe("Subject of these illustrative routes."),
+        unit: geoTableSchema.shape.unit,
+        links: z
+          .array(
+            z.strictObject({
+              from: z
+                .number()
+                .int()
+                .min(0)
+                .max(7)
+                .describe("Origin stop index, starting at zero."),
+              to: z
+                .number()
+                .int()
+                .min(0)
+                .max(7)
+                .describe("Destination stop index, starting at zero."),
+              amount: z
+                .number()
+                .positive()
+                .max(1e12)
+                .describe("Magnitude in the common unit."),
+            }),
+          )
+          .min(1)
+          .max(4)
+          .describe("Directed movements between stops."),
+      })
+      .optional()
+      .describe("Illustrative flows with common timing and scale."),
     date: z.iso
       .date()
       .optional()
@@ -348,6 +395,39 @@ export const atlasMapSchema = z
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    if (map.playback) {
+      const { from, to } = map.playback;
+      if (
+        map.date ||
+        from >= to ||
+        ![from, to].every((d) => map.data?.rows.some((r) => r.date === d))
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["playback"],
+          message:
+            "Choose two increasing dates in the table and omit the single date.",
+        });
+    }
+    if (map.flow) {
+      if (map.journey)
+        ctx.addIssue({
+          code: "custom",
+          path: ["flow"],
+          message: "Choose a flow or a journey for this map.",
+        });
+      const seen = new Set<string>();
+      map.flow.links.forEach(({ from, to }, i) => {
+        const key = from + "-" + to;
+        if (from === to || !map.stops[from] || !map.stops[to] || seen.has(key))
+          ctx.addIssue({
+            code: "custom",
+            path: ["flow", "links", i],
+            message: "Use two distinct stops and one amount per direction.",
+          });
+        seen.add(key);
+      });
+    }
     if (map.date && !map.data?.rows.some((r) => r.date === map.date))
       ctx.addIssue({
         code: "custom",

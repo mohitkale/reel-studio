@@ -97,12 +97,24 @@
     const data = map.data,
       measure = map.measure ?? "value";
     const range = scale(data.rows, measure);
-    const key = legendKey(
-      node.querySelector("[data-geo-legend]"),
-      data,
-      measure,
-      range,
-    );
+    const dates = [...new Set(data.rows.map((r) => r.date))].sort();
+    const { playback } = map;
+    const steps =
+      playback && dates.filter((d) => d >= playback.from && d <= playback.to);
+    const start = playback && c.T(playback.at, c.tIn);
+    const selected = map.date ?? dates[0];
+    const legend = node.querySelector("[data-geo-legend]");
+    if (playback) {
+      const windowLabel = legend.ownerDocument.createElement("div");
+      windowLabel.textContent =
+        playback.from +
+        " → " +
+        playback.to +
+        " · " +
+        (map.reducedMotion ? "Endpoints" : playback.secondsPerDate + "s/date");
+      legend.append(windowLabel);
+    }
+    const key = legendKey(legend, data, measure, range);
     const hatch = missingPattern(layer, (node.id || c.p || "geo") + "-gap");
     const paths = new Map(
       [...node.querySelectorAll("[data-region]")].map((el) => [
@@ -153,7 +165,17 @@
       sites.get(id).byDate.set(row.date, row.value);
     }
     let previous, lastView;
-    return (v, date) => {
+    return (v, t) => {
+      const date = !playback
+        ? selected
+        : map.reducedMotion
+          ? playback.to
+          : steps[
+              Math.min(
+                steps.length - 1,
+                Math.max(0, Math.floor((t - start) / playback.secondsPerDate)),
+              )
+            ];
       const moved =
         !lastView ||
         v.lon !== lastView.lon ||
@@ -175,7 +197,11 @@
         if (date === previous) continue;
         const value = byDate.get(date) ?? null;
         const missing = value === null;
-        const text = name + " " + (missing ? "Missing" : value);
+        const before =
+          playback && map.reducedMotion
+            ? (byDate.get(playback.from) ?? "Missing") + " → "
+            : "";
+        const text = name + " " + before + (missing ? "Missing" : value);
         values.push(text);
         if (!mark) continue; // Outside a saved manual crop.
         mark.dataset.value = missing ? "missing" : value;

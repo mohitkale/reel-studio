@@ -479,7 +479,7 @@
       Math.sqrt((w * height * 0.36) / (Math.max(1, chars) * 1.12)),
     );
     const current =
-      m.reducedMotion || !entries.length
+      m.reducedMotion || m.flow || !entries.length
         ? ""
         : `<strong data-active-name dir="auto" style="display:block;line-height:1.25;height:${Math.min(3, Math.ceil(((longest + 6) * font * 0.74) / w)) * 1.25}em;overflow-wrap:anywhere"></strong>`;
     const key = `<div style="display:grid;grid-template-columns:repeat(${columns},minmax(0,1fr));gap:.08em .45em;margin:.12em 0">${entries.join("")}</div>`;
@@ -510,6 +510,7 @@
       const id = `${p}-geo-${e.__i ?? 0}`;
       const keyed = Boolean(
         theme ||
+        m.flow ||
         m.data ||
         m.journey ||
         m.flight ||
@@ -573,7 +574,7 @@
         const [lon, lat] = s.point,
           xlon = near(lon, v.lon),
           [x, y] = v.xy(xlon, lat);
-        if (prev) {
+        if (prev && !m.flow) {
           const a = near(prev[0], xlon);
           for (const k of [-360, 0, 360])
             legs.push(
@@ -683,6 +684,7 @@
         decor +
         (moving ? movingBase(base, v, id) : base) +
         (m.data ? "<g data-readings></g>" : "") +
+        (m.flow ? "<g data-flows></g>" : "") +
         legs.join("") +
         labels.join("") +
         markers.join("") +
@@ -701,6 +703,7 @@
         "</svg><footer" +
         (theme ? ' style="background:' + theme.paper + '"' : "") +
         ">" +
+        (m.flow ? "<div data-flow-key></div>" : "") +
         (m.data ? "<div data-geo-legend></div>" : "") +
         (keyed
           ? mapKey(m, h, size, w, e.h, imageCredit + (m.citation ?? ""))
@@ -734,16 +737,14 @@
       const route = e.map.journey
         ? window.seriesGeoRoute(node, e.map, c)
         : null;
-      const data = e.map.data;
-      const date =
-        data && (e.map.date ?? data.rows.map((r) => r.date).sort()[0]);
-      const readings = data ? window.seriesGeoData(node, e.map, c) : null;
+      const flow = e.map.flow ? window.seriesGeoFlow(node, e.map, c) : null;
+      const readings = e.map.data ? window.seriesGeoData(node, e.map, c) : null;
       const fly = e.map.flight ? globeSetup(node, e.map, c) : null;
       const project =
-        e.map.camera?.length || fly || readings
+        e.map.camera?.length || fly || readings || flow
           ? cameraSetup(node, e, c, stops, numbers, pins, legs)
           : null;
-      if (readings) readings(project(c.tIn, 0), date);
+      if (readings) readings(project(c.tIn, 0), c.tIn);
       const panel = node.querySelector("section") ?? node;
       const footer = panel.querySelector("footer");
       const key = panel.querySelector("[data-geo-key]");
@@ -762,14 +763,15 @@
         const elapsed = Math.max(0, t - c.tIn);
         const active = route
           ? route.active(t)
-          : e.map.reducedMotion
+          : e.map.reducedMotion || flow
             ? stops.length - 1
             : Math.min(
                 stops.length - 1,
                 Math.floor((elapsed * stops.length) / duration),
               );
         const view = project?.(t, active);
-        if (readings) readings(view, date);
+        if (readings) readings(view, t);
+        if (flow) flow(view, t);
         if (fly) fly(t);
         if (now) {
           now.textContent =

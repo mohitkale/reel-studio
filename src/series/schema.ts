@@ -197,6 +197,10 @@ export const sceneSchema = z
         el.map.journey?.[field]?.forEach(({ at }, i) =>
           checkAnchor(at, "journey", field, i, "at"),
         );
+      for (const k of ["flow", "playback"] as const) {
+        const cue = el.map[k];
+        if (cue) checkAnchor(cue.at, k, "at");
+      }
       const flight = el.map.flight;
       if (flight) checkAnchor(flight.at, "flight", "at");
       if (flight?.returnAt !== undefined)

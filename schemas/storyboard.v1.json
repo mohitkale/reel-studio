@@ -1666,6 +1666,215 @@
                           "value"
                         ]
                       },
+                      "playback": {
+                        "description": "Step through supplied dates in order, holding the last.",
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                            "description": "First supplied date, inclusive."
+                          },
+                          "to": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                            "description": "Last supplied date, inclusive."
+                          },
+                          "at": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 3600
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "description": "Index of the spoken line, starting at zero.",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 39
+                                  },
+                                  "word": {
+                                    "description": "Word or phrase to follow within that line.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                  },
+                                  "at": {
+                                    "description": "Use the beginning or end of the line.",
+                                    "type": "string",
+                                    "enum": [
+                                      "start",
+                                      "end"
+                                    ]
+                                  },
+                                  "offset": {
+                                    "description": "Shift the cue by this many seconds.",
+                                    "type": "number",
+                                    "minimum": -10,
+                                    "maximum": 10
+                                  },
+                                  "t": {
+                                    "description": "Seconds from scene start.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 3600
+                                  },
+                                  "end": {
+                                    "description": "Seconds relative to the scene end.",
+                                    "type": "number",
+                                    "minimum": -3600,
+                                    "maximum": 0
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "Scene seconds or a narration anchor."
+                          },
+                          "secondsPerDate": {
+                            "type": "number",
+                            "minimum": 0.2,
+                            "maximum": 60,
+                            "description": "Seconds to hold each observation."
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to",
+                          "at",
+                          "secondsPerDate"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "flow": {
+                        "description": "Illustrative flows with common timing and scale.",
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 3600
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "description": "Index of the spoken line, starting at zero.",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 39
+                                  },
+                                  "word": {
+                                    "description": "Word or phrase to follow within that line.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                  },
+                                  "at": {
+                                    "description": "Use the beginning or end of the line.",
+                                    "type": "string",
+                                    "enum": [
+                                      "start",
+                                      "end"
+                                    ]
+                                  },
+                                  "offset": {
+                                    "description": "Shift the cue by this many seconds.",
+                                    "type": "number",
+                                    "minimum": -10,
+                                    "maximum": 10
+                                  },
+                                  "t": {
+                                    "description": "Seconds from scene start.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 3600
+                                  },
+                                  "end": {
+                                    "description": "Seconds relative to the scene end.",
+                                    "type": "number",
+                                    "minimum": -3600,
+                                    "maximum": 0
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "Scene seconds or a narration anchor."
+                          },
+                          "dur": {
+                            "type": "number",
+                            "minimum": 0.05,
+                            "maximum": 60,
+                            "description": "Seconds to draw this segment."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "trade",
+                              "migration",
+                              "transport"
+                            ],
+                            "description": "Subject of these illustrative routes."
+                          },
+                          "unit": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24,
+                            "description": "Unit shared by every observation."
+                          },
+                          "links": {
+                            "minItems": 1,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 7,
+                                  "description": "Origin stop index, starting at zero."
+                                },
+                                "to": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 7,
+                                  "description": "Destination stop index, starting at zero."
+                                },
+                                "amount": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000000000000,
+                                  "description": "Magnitude in the common unit."
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to",
+                                "amount"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Directed movements between stops."
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "dur",
+                          "kind",
+                          "unit",
+                          "links"
+                        ],
+                        "additionalProperties": false
+                      },
                       "date": {
                         "description": "Observation date to display. Defaults to the earliest date.",
                         "type": "string",

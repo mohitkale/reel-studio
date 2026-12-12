@@ -2287,6 +2287,10 @@ The command prints a sorted snapshot to standard output and the match report to 
 
 Set `measure` to `total`, `density`, `rate`, `anomaly` or `value`. Try [the synthetic population density table](../examples/series/geo/fictional-density.json) with `measure: "density"`. Each region is shaded by its supplied value. Labeled coordinates use bounded circles. Use `fit: "auto"` to include the observation locations. Select `date` from the table or omit it for the earliest observation.
 
+Open [Weather and trade](../examples/series/geo/weather-flow.json) for two illustrative scenes. Replace the single date with `playback` and choose the first and last dates, `at` (seconds or a spoken cue) and `secondsPerDate`. The map steps through supplied dates only, holds each frame and marks gaps. Include a null row for a day without readings. Reduced motion holds the last date and compares the first and last values.
+
+For trade, migration or transport choose `flow` instead of `journey`. Set the common `unit`, `at` and drawing duration `dur` in seconds. Each of up to four links has zero-based stop indices `from` and `to` and a positive `amount`. Wider arrows mean larger quantities within this map. Opposite directions take separate arcs. Routes and drawing time are illustrative. Reduced motion displays the complete comparison.
+
 The legend stays fixed across dates and zooms. Nonnegative series start at zero. Signed readings and anomalies use equal limits on either side of zero. Missing readings have their own symbol. No neighboring values are interpolated, summed or converted into rates. Supply values rounded to the precision of the source.
 
 #### Credit a map layer
