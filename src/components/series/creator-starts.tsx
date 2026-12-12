@@ -3,10 +3,12 @@ import Link from "next/link";
 import type { SeriesEpisodeSummary } from "@/library/series-episodes";
 import { latestShows } from "@/series/continue-channels";
 import { suggestStarter } from "@/series/channel-starters";
+import { isGeoTopic } from "@/series/start";
 import { Button } from "@/components/ui/button";
 import { ChannelStarters } from "./channel-starters";
 import { ScriptStart } from "./script-start";
 import { FieldStart } from "./field-start";
+import { GeoStart } from "./geo-start";
 import { SkitStart } from "./skit-start";
 import { LessonStart } from "./lesson-start";
 import { QuickForms } from "./start-box";
@@ -16,6 +18,7 @@ export function CreatorStarts({ showScript = true }: { showScript?: boolean }) {
   return (
     <>
       <ChannelStarters />
+      <GeoStart />
       {showScript && <ScriptStart />}
       <SkitStart />
       <LessonStart />
@@ -30,6 +33,8 @@ export function manualSuggestion(format: string, topic: string) {
   const title =
     topic.trim().length <= 80 ? topic.trim() || undefined : undefined;
   const key = format + ":" + title;
+  if (isGeoTopic(topic))
+    return <GeoStart key={key} label="Map this story" initialTitle={title} />;
   if (format === "stickman-skit")
     return <SkitStart key={key} label="Write this skit" initialTitle={title} />;
   const lesson = {

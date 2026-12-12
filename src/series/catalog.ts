@@ -148,7 +148,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     ],
     prompt: "series-recipes",
     fields: [title, topic, minutes(2)],
-    uses: ["recipe"],
+    uses: ["recipe", "vector-map"],
   },
   {
     id: "teaser",

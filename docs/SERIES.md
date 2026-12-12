@@ -2177,6 +2177,10 @@ The bundled Series phonemizer speaks English. For non-English practice, supply y
 
 ### Offline vector geography
 
+Open **Geo Stories** in Create or Series. Choose **Load example** for the paper boat crossing from Helsinki to Tallinn, or type a name in **Search places**. Check the region and coordinates before choosing a match. Use the arrow keys and Enter, or select **Enter coordinates** to name a place outside the atlas. Add up to eight stops, edit the title and narration, and choose the map style and frame.
+
+**Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
+
 Use `scenes[].staging.map` in Storyboard v1. Try [The folding ocean](../examples/series/storyboards/geo-story.json) or paste this one-scene example in **Compact storyboard JSON**.
 
 ```json

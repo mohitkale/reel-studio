@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SERIES_ASPECTS } from "./aspect";
 import { SERIES_FORMATS, type SeriesFormat } from "./catalog";
 import { seriesFormsFor } from "./forms";
-import { matchedTopicFormat } from "./start";
+import { matchedTopicFormat, isGeoTopic } from "./start";
 
 export const discoverySchema = z.strictObject({
   format: z.string().min(1).max(40).optional(),
@@ -52,7 +52,11 @@ export function discoverFormats<T extends Omit<SeriesFormat, "examples">>(
       if (query.aspect && !f.aspects.includes(query.aspect))
         conflicts.push(f.name + " supports " + f.aspects.join(", ") + ".");
       if (f.id === suggested)
-        reasons.push("Matches the topic rule for " + f.name + ".");
+        reasons.push(
+          query.topic && isGeoTopic(query.topic)
+            ? "Geo Stories · start with a place or coordinates and preview an offline map."
+            : "Matches the topic rule for " + f.name + ".",
+        );
       const terms = [...new Set(words.filter((w) => text.includes(w)))];
       if (terms.length)
         reasons.push("Catalog matches " + terms.join(", ") + ".");

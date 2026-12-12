@@ -6,7 +6,19 @@
 import type { SeriesAspect } from "./aspect";
 import { findSeriesFormat } from "./catalog";
 
+const geoTopic =
+  /\b(geo[ -]?stor(?:y|ies)|atlas|map(?:s|ped|ping)?|globe|cartograph(?:y|ic)|flight path|trade route)\b/i;
+export function isGeoTopic(topic: string) {
+  return (
+    geoTopic.test(topic) &&
+    !/\b(geography fieldbook|travel guide|history archive|chart)\b/i.test(topic)
+  );
+}
+
 const RULES: Array<{ format: string; words: RegExp }> = [
+  { format: "geography-fieldbook", words: /\bgeography fieldbook\b/i },
+  { format: "history-archive", words: /\bhistory archive\b/i },
+  { format: "data-race", words: /\bchart\b/i },
   { format: "stickman-skit", words: /\bstick[ -]?m[ae]n\b/i },
   {
     format: "count-and-find",
@@ -73,6 +85,7 @@ export function suggestSeriesFormat(topic: string): string {
 }
 
 export function matchedTopicFormat(topic: string) {
+  if (isGeoTopic(topic)) return "recipe-explainer";
   const words = topic.replace(/\s+/g, " ");
   return RULES.find((r) => r.words.test(words))?.format;
 }
