@@ -43,6 +43,7 @@ import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
 import { useEpisodeHistory } from "./use-episode-history";
 import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
+import { GeoSourceReview } from "./geo-source-review";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
@@ -2374,6 +2375,8 @@ export function EpisodeWorkspace({
           )}
         </CardContent>
       </Card>
+
+      {d && <GeoSourceReview draft={d} setDraft={setDraft} />}
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>

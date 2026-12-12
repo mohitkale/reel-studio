@@ -259,7 +259,18 @@ export function productionFindings(
       stateKey(prior) !== stateKey(s.continuity.before)
     )
       add("continuity", 0, 1, "state mismatches", "/continuity/before");
-    const missing = sources.filter((x) => x.scene === s.slug).length;
+    const gaps = sources.filter((x) => x.scene === s.slug);
+    for (const gap of gaps.filter((x) => x.path.includes("/compose/"))) {
+      add(
+        "source-gap",
+        0,
+        1,
+        "unresolved source reference",
+        gap.path.slice(("/scenes/" + i).length),
+      );
+      findings.at(-1)!.suggestion = gap.message;
+    }
+    const missing = gaps.filter((x) => !x.path.includes("/compose/")).length;
     if (missing)
       add(
         "source-gap",

@@ -184,7 +184,7 @@
     const gap = Math.min(w, h) * 0.035;
     const width = split && !stack ? (w - gap) / 2 : w;
     const height = stack ? (h - gap) / 2 : h;
-    const size = Math.min(width / 10, height / 5, 42);
+    const size = Math.min(width / 10, height / 5, w > 1000 ? 56 : 42);
     const top = size * 1.25;
     function pane(index, role) {
       const year = d.frames[index].year;
@@ -207,7 +207,7 @@
         (current.status === "unavailable" || first.status === "unavailable")
           ? ""
           : scene(d, index, width, height - top, esc);
-      const opacity = !split && origin ? 0.48 : 1;
+      const opacity = !split && origin ? (i ? 0.52 : 0) : 1;
       return `<g data-${role}="" transform="translate(${dx} ${dy})">${header}<g transform="translate(0 ${top})" opacity="${opacity}">${render}</g></g>`;
     }
     let difference = "";
@@ -234,11 +234,11 @@
           ? "Change"
           : "";
     return `<article data-history-frame="${i}" data-comparison="${mode}" data-extent="${extent.join(",")}" hidden>
-      <h3 data-annotation="" style="font-size:.64em">${badge ? badge + " · " : ""}${esc(note)}</h3>
+      <h3 data-annotation="" style="font-size:.64em;overflow-wrap:anywhere">${badge ? badge + " · " : ""}${esc(note)}</h3>
       <svg role="img" aria-label="${esc(current.label).replace(/"/g, "&quot;")}" viewBox="0 0 ${w} ${h}">
-        ${pane(0, "before")}${pane(i, "current")}${difference}
+        ${pane(i, "current")}${difference}${pane(0, "before")}
       </svg>
-      <footer style="font-size:.48em;line-height:1.24"><div data-origin="">${i === 0 ? "Opening record" : source(first)}</div><div data-source="">${source(current)}</div></footer>
+      <footer style="font-size:${w > 1000 ? 0.63 : 0.48}em;line-height:1.24"><div data-origin="">${i === 0 ? "Opening record" : source(first)}</div><div data-source="">${source(current)}</div></footer>
     </article>`;
   }
   ext["historical-panel"] = {
@@ -302,6 +302,21 @@
     setup: (node, e, c) => {
       const els = [...node.querySelectorAll("[data-history-frame]")],
         times = e.history.frames.map((f) => c.tIn + f.at * (c.DUR - c.tIn));
+      if (e.history.comparison) {
+        // Reserve the tallest wrapped heading and citation for every date.
+        // Otherwise a longer source line can shrink the map between cues.
+        for (const el of els) {
+          el.hidden = false;
+          el.style.gridArea = "2 / 1";
+        }
+        for (const selector of ["h3", "footer"]) {
+          const rows = els.map((el) => el.querySelector(selector));
+          const tallest = Math.max(...rows.map((row) => row.offsetHeight));
+          if (tallest)
+            for (const row of rows) row.style.minHeight = tallest + "px";
+        }
+        for (const el of els) el.hidden = true;
+      }
       return (t) => {
         let index = 0;
         times.forEach((v, i) => {

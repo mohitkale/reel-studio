@@ -1,4 +1,4 @@
-import { seriesBibliography } from "./evidence";
+import { publicCitations, seriesBibliography } from "./evidence";
 import { readVerifiedAtlas } from "./atlas-integrity";
 import { displayCast } from "./rig-runtime";
 /**
@@ -612,7 +612,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
   if (episode.evidence || bibliography.mapCredits?.length)
     writeFileSync(
       path.join(dir, "bibliography.json"),
-      JSON.stringify(bibliography, null, 2),
+      JSON.stringify(publicCitations(bibliography), null, 2),
     );
   const chapters = episode.scenes.flatMap((s, i) =>
     s.chapter

@@ -2299,6 +2299,15 @@ The basemap always carries its edition and hashes. Add a record to `pack.evidenc
 
 For `measured` and `reconstructed` layers link the original excerpt through a reviewed scene claim. Mark fictional material `illustrative` and gaps `unknown`. Strict review blocks missing or changed evidence, uncertain coverage and unsupported claims. Drafts report the field to repair. A source card keeps the map in view. Find full records under `mapCredits` in the project's local `bibliography.json`.
 
+#### Review and repair geographical sources
+
+Open **Geo sources** on an expanded episode. Look over each date, unit, status, source edition and rights statement. Review checks the supplied references. A person still needs to check the claims and permissions.
+
+1. Open a flagged field. Restore the original `evidence.sources` record or replace it with a reviewed edition. Match the layer’s ID, revision and file digest. For a new table, update the frozen rows and data source together.
+2. Keep claims linked to the original excerpts. Record a reviewed claim only after checking it. The scene’s narration, stops and camera remain separate from the source.
+3. Check warnings again, enable strict review when ready, save and reopen. A broken historical reference always blocks saving. A missing citation on a map is a warning in a draft and blocks strict review. Disputed and reconstructed records stay labeled even when the references resolve.
+4. Inspect the short on-screen credit, then open `bibliography.json` and the media credits for the full citation. Geo projects omit private source passages from the exported bibliography. In a shared creator copy, restore withheld research from the original project and review it before reuse.
+
 ### Dated documentary panels
 
 The `dated-history` recipe in `examples/series/storyboards/river-archive.json`

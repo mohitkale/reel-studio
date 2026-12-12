@@ -204,6 +204,13 @@ export function seriesBibliography(episode: Input) {
     excerptId: string;
     title: string;
     excerpt: string;
+    author?: string;
+    attribution?: string;
+    rights?: string;
+    url?: string;
+    date?: string;
+    sha256?: string;
+    revision?: string;
     year: number;
     status: string;
     from?: number;
@@ -351,6 +358,13 @@ export function seriesBibliography(episode: Input) {
           title: source.title,
           excerpt: excerpt.text,
           year: f.year,
+          author: source.author,
+          attribution: source.attribution,
+          rights: source.rights,
+          revision: source.revision,
+          url: source.url ?? undefined,
+          date: source.publishedAt ?? undefined,
+          sha256: source.sha256,
           status: f.status,
           ...("from" in f && "to" in f
             ? { from: Number(f.from), to: Number(f.to) }
@@ -444,6 +458,32 @@ export function seriesBibliography(episode: Input) {
     ...(historyCredits.length ? { historyCredits } : {}),
   };
 }
+/** Render projects retain citations. Verbatim research stays in the local editor. */
+export function publicCitations(book: ReturnType<typeof seriesBibliography>) {
+  if (!book.historyCredits?.length && !book.mapCredits?.length) return book;
+  function citation<T extends { excerpt: string }>({
+    excerpt: _text,
+    ...rest
+  }: T) {
+    void _text;
+    return rest;
+  }
+  return {
+    ...book,
+    issues: book.issues.map((issue) =>
+      issue.message.startsWith("Conflicting claim ")
+        ? { ...issue, message: "Resolve the conflicting claim in the editor." }
+        : issue,
+    ),
+    bibliography: book.bibliography.map(citation),
+    ...(book.historyCredits
+      ? { historyCredits: book.historyCredits.map(citation) }
+      : {}),
+  };
+}
+function shortCredit(value: string) {
+  return value.length > 64 ? value.slice(0, 61) + "…" : value;
+}
 export function withSourceCards(episode: SeriesEpisode): SeriesEpisode {
   if (
     !episode.scenes.some(
@@ -459,6 +499,7 @@ export function withSourceCards(episode: SeriesEpisode): SeriesEpisode {
     ...episode,
     scenes: episode.scenes.map((s) => {
       if (!s.compose) return s;
+      if (s.compose.elements.some((el) => "history" in el)) return s;
       if (
         s.compose.elements.some(
           (el) =>
@@ -485,7 +526,13 @@ export function withSourceCards(episode: SeriesEpisode): SeriesEpisode {
             elements: s.compose.elements.map((el) =>
               el.type === "geo-map" ||
               (el.type === "recipe" && el.recipe === "vector-map")
-                ? { ...el, map: { ...el.map, citation: credits.join(" · ") } }
+                ? {
+                    ...el,
+                    map: {
+                      ...el.map,
+                      citation: shortCredit(credits.join(" · ")),
+                    },
+                  }
                 : el,
             ),
           },

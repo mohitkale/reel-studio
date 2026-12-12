@@ -17,7 +17,11 @@ import { promisify } from "node:util";
 import { z } from "zod";
 import { buildCaptions } from "@/lib/captions";
 import { productionFindings } from "@/series/production-review";
-import { seriesBibliography } from "@/series/evidence";
+import {
+  publicCitations,
+  seriesBibliography,
+  seriesEvidenceSchema,
+} from "@/series/evidence";
 import { seriesMediaFiles } from "@/series/project";
 import { episodeSchema, timelineSchema } from "@/series/schema";
 import { SERIES_PLATFORM_PRESETS, platformThumbArgs } from "@/series/platforms";
@@ -57,6 +61,10 @@ const fileName = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,100}$/);
 const manifestSchema = z.strictObject({
   version: z.literal(1),
   episodeHash: z.string().regex(/^[a-f0-9]{64}$/),
+  originalEpisodeHash: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   files: z.record(fileName, z.string().regex(/^[a-f0-9]{64}$/)),
   replacements: z.array(z.string()),
 });
@@ -67,7 +75,52 @@ async function checksum(file: string) {
   for await (const data of createReadStream(file)) hash.update(data);
   return hash.digest("hex");
 }
-function portable(value: unknown, replacements: Set<string>): unknown {
+const digest = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+
+// Retain the excerpt IDs needed to reopen historical panels, but never
+// transfer editorial sign-off to a remix that lacks the original text.
+function evidenceCopy(raw: unknown, replacements: Set<string>) {
+  const evidence = seriesEvidenceSchema.parse(raw);
+  if (
+    !evidence.sources.some((s) => s.excerpts.length) &&
+    !evidence.claims.length &&
+    !evidence.conflicts.length
+  )
+    return evidence;
+  replacements.add(
+    "Restore the original source text and review claims before factual use.",
+  );
+  const receipt = (kind: string, text: string) =>
+    /^Original (excerpt|claim|note) withheld · SHA-256 [a-f0-9]{64}$/.test(text)
+      ? text
+      : `Original ${kind} withheld · SHA-256 ${digest(text)}`;
+  return {
+    ...evidence,
+    reviewedClaims: [],
+    strict: false,
+    sources: evidence.sources.map((s) => ({
+      ...s,
+      excerpts: s.excerpts.map((e) => ({
+        ...e,
+        text: receipt("excerpt", e.text),
+      })),
+    })),
+    claims: evidence.claims.map((c) => ({
+      ...c,
+      text: receipt("claim", c.text),
+    })),
+    conflicts: evidence.conflicts.map((c) => ({
+      ...c,
+      description: receipt("note", c.description),
+    })),
+  };
+}
+function portable(
+  value: unknown,
+  replacements: Set<string>,
+  geo = false,
+): unknown {
   if (Array.isArray(value))
     return value
       .filter((x) => {
@@ -78,7 +131,7 @@ function portable(value: unknown, replacements: Set<string>): unknown {
         );
         return false;
       })
-      .map((x) => portable(x, replacements));
+      .map((x) => portable(x, replacements, geo));
   if (value && typeof value === "object") {
     for (const key of Object.keys(value)) {
       if (
@@ -92,12 +145,39 @@ function portable(value: unknown, replacements: Set<string>): unknown {
         );
     }
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, portable(v, replacements)]),
+      Object.entries(value).map(([k, v]) => {
+        if (
+          geo &&
+          k === "evidence" &&
+          v &&
+          typeof v === "object" &&
+          "sources" in v
+        )
+          return [k, portable(evidenceCopy(v, replacements), replacements)];
+        if (
+          geo &&
+          typeof v === "string" &&
+          /^(file|src|clip|photo|image|logo|intro|outro)$/.test(k) &&
+          /\.(png|jpe?g|webp|gif|mp4|webm|mp3|wav|m4a|ogg|aac|html)$/i.test(v)
+        ) {
+          const pin =
+            k === "file" &&
+            "sha256" in value &&
+            typeof value.sha256 === "string" &&
+            /^[a-f0-9]{64}$/.test(value.sha256)
+              ? value.sha256
+              : digest(v);
+          const name = "media/" + pin + path.extname(v).toLowerCase();
+          replacements.add("Supply creator file " + name);
+          return [k, name];
+        }
+        return [k, portable(v, replacements, geo)];
+      }),
     );
   }
   if (
     typeof value === "string" &&
-    /(?:file:\/\/|(?:^|\s)(?:\/(?:Users|home|private|tmp|Volumes)\/|[A-Za-z]:[\\/]|\\\\))/.test(
+    /(?:file:\/\/|(?:^|\s)(?:\/(?:Users|home|private|tmp|Volumes)\/|[A-Za-z]:[\\/]|\\\\|~\/))/i.test(
       value,
     )
   )
@@ -144,12 +224,23 @@ export async function writeCreatorBundle(
   signal?.throwIfAborted();
   const replacements = new Set<string>();
   rejectEpisodeCredentials([data.input, data.episode, data.credits]);
-  const episode = episodeSchema.parse(portable(data.episode, replacements));
-  const source = portable(data.input, replacements);
+  const citations = publicCitations(seriesBibliography(data.episode));
+  const geo = Boolean(
+    citations.mapCredits?.length || citations.historyCredits?.length,
+  );
+  const episode = episodeSchema.parse(
+    portable(data.episode, replacements, geo),
+  );
+  const source = portable(data.input, replacements, geo);
   const hash = episodeRevision(episode);
+  const originalEpisodeHash = geo ? episodeRevision(data.episode) : undefined;
   async function result() {
     const checked = await verifyCreatorBundle(target);
-    if (checked.manifest.episodeHash !== hash)
+    if (
+      checked.manifest.episodeHash !== hash ||
+      (checked.manifest.originalEpisodeHash ?? hash) !==
+        (originalEpisodeHash ?? hash)
+    )
       throw new ProviderError("This folder belongs to another episode.", 409);
     return {
       folder: name,
@@ -184,6 +275,7 @@ export async function writeCreatorBundle(
           "Supply creator slot " + c.slot + " (" + c.sha256 + ")",
         );
     const lines = data.timeline.scenes.flatMap((s) => s.lines);
+    portable([data.quality, lines], replacements);
     const cues = lines.map((l) => ({
       text: l.text,
       startFrame: Math.round(l.start * 1000),
@@ -223,8 +315,16 @@ export async function writeCreatorBundle(
       "credits.json": pretty(
         portable(
           {
-            media: data.credits,
-            sources: seriesBibliography(episode),
+            media: data.credits.map((c) =>
+              geo && !c.fallback
+                ? {
+                    ...c,
+                    source:
+                      c.slot === "geo-raster" ? "local-raster" : "local-media",
+                  }
+                : c,
+            ),
+            sources: citations,
             characters: data.episode.characters?.map((c) => ({
               id: c.id,
               name: c.name,
@@ -237,7 +337,7 @@ export async function writeCreatorBundle(
       ),
       "review.json": pretty({
         timing: "draft",
-        findings: productionFindings(episode),
+        findings: productionFindings(data.episode),
       }),
     };
     for (const [f, v] of Object.entries(files))
@@ -281,6 +381,7 @@ export async function writeCreatorBundle(
       pretty({
         version: 1,
         episodeHash: hash,
+        originalEpisodeHash,
         files: sums,
         replacements: [...replacements].sort(),
       }),
