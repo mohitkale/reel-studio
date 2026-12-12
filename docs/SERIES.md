@@ -289,7 +289,10 @@ episode from JSON"):
 1. **New episode**: paste or upload your JSON, or start from an example.
 2. Edit it:
    - **Scenes**: narration lines, pauses, music mood, sound effects and each
-     scene's visuals.
+     scene's visuals. Pick a thumbnail in the scene strip or use the arrow
+     keys to move the edit selection and preview together. Check the length
+     and voice status, duplicate or reorder a scene, then return to the strip
+     without losing the selected scene.
    - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
      counters, music moments and an optional cover image.
    - **Cast** (stickman skits): each character's name, style, colour, voice and

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiGet, apiPost } from "@/lib/api-client";
+import type { SeriesAspect } from "@/series/aspect";
 import { cn } from "@/lib/utils";
 
 interface PreviewScene {
@@ -53,15 +54,21 @@ const fmt = (s: number) =>
 export function SeriesPreviewPlayer({
   episodeId,
   draft,
+  selectedId,
+  onSelect,
+  aspect,
   onClose,
 }: {
   episodeId: string;
   draft: unknown;
+  selectedId: string;
+  onSelect: (id: string) => void;
+  aspect: SeriesAspect;
   onClose: () => void;
 }) {
   const [view, setView] = React.useState<PreviewView | null>(null);
   const [pins, setPins] = React.useState<Record<string, Pin>>({});
-  const [current, setCurrent] = React.useState(0);
+  const playingId = React.useRef(selectedId);
   const [playing, setPlaying] = React.useState(false);
   const [shown, setShown] = React.useState(0);
   const [error, setError] = React.useState<string>();
@@ -104,7 +111,21 @@ export function SeriesPreviewPlayer({
   }, []);
 
   const scenes = React.useMemo(() => view?.scenes ?? [], [view]);
-  const scene = scenes[Math.min(current, Math.max(0, scenes.length - 1))];
+  const current = Math.max(
+    0,
+    scenes.findIndex((s) => s.id === selectedId),
+  );
+  const scene = scenes[current];
+  React.useLayoutEffect(() => {
+    if (playingId.current !== selectedId) {
+      audios.current.forEach((audio) => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
+      local.current = 0;
+      playingId.current = selectedId;
+    }
+  }, [selectedId]);
   const pinOf = React.useCallback(
     (s: PreviewScene | undefined): Pin | undefined =>
       s
@@ -142,7 +163,7 @@ export function SeriesPreviewPlayer({
 
   // Send the draft as it changes (and when the player opens).
   const debounced = useDebouncedValue(draft, 700);
-  const focus = scene?.id;
+  const focus = selectedId;
   const focusRef = React.useRef(focus);
   React.useEffect(() => {
     focusRef.current = focus;
@@ -196,15 +217,18 @@ export function SeriesPreviewPlayer({
     (index: number, at = 0, play = playing) => {
       audios.current.forEach((a) => a.pause());
       local.current = at;
-      setCurrent(index);
       const s = scenes[index];
+      if (s) {
+        playingId.current = s.id;
+        onSelect(s.id);
+      }
       const a = s && pins[s.id]?.audio ? audios.current.get(s.id) : undefined;
       if (a) {
         a.currentTime = at;
         if (play) void a.play().catch(() => {});
       }
     },
-    [playing, scenes, pins],
+    [playing, scenes, pins, onSelect],
   );
 
   // The clock: the scene's audio when it has some, else the wall clock.
@@ -301,7 +325,7 @@ export function SeriesPreviewPlayer({
 
   return (
     <Card>
-      <CardContent className="grid gap-3 p-3">
+      <CardContent className="grid min-w-0 grid-cols-1 gap-3 p-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-semibold">Preview</span>
           <span className="text-muted-foreground text-xs">
@@ -346,7 +370,16 @@ export function SeriesPreviewPlayer({
             {failures.slice(0, 3).join("; ")}
           </p>
         )}
-        <div className="relative mx-auto aspect-video w-full max-w-[min(56rem,96dvh)] overflow-hidden rounded-lg bg-black">
+        <div
+          className={cn(
+            "relative mx-auto w-full overflow-hidden rounded-lg bg-black",
+            aspect === "9:16"
+              ? "aspect-[9/16] max-w-[min(22rem,38dvh)]"
+              : aspect === "1:1"
+                ? "aspect-square max-w-[min(34rem,65dvh)]"
+                : "aspect-video max-w-[min(56rem,96dvh)]",
+          )}
+        >
           {loaded.map((s) => {
             const p = pinOf(s)!;
             return (
@@ -387,7 +420,7 @@ export function SeriesPreviewPlayer({
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="icon"
             className="size-9 shrink-0"
@@ -425,11 +458,14 @@ export function SeriesPreviewPlayer({
             step={0.05}
             value={Math.min(shown, total)}
             onChange={(e) => seekTo(Number(e.target.value))}
-            className="flex-1"
+            className="min-w-24 flex-1"
             aria-label="Position in the episode"
           />
         </div>
-        <div className="flex h-7 gap-0.5" aria-label="Scenes">
+        <div
+          className="flex h-9 gap-0.5 overflow-x-auto p-1"
+          aria-label="Scenes"
+        >
           {scenes.map((s, i) => (
             <button
               key={s.id}

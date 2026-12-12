@@ -39,6 +39,7 @@ import {
 } from "@/hooks/series-episodes";
 import { editorRevision } from "@/series/episode-revision";
 import { editLineOrder, missingCueWords } from "@/series/line-edits";
+import { SceneStrip, sceneLabel } from "./scene-strip";
 import { SceneAssets } from "./scene-assets";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
@@ -418,7 +419,7 @@ function SceneForm({
     onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
   const mood = scene.mood ?? {};
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5 [&_div]:min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <div className="grid gap-1.5">
           <Label>Id</Label>
@@ -675,7 +676,7 @@ function SceneForm({
       </div>
 
       {scene.lines?.length ? (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor="mood-level">Music groove (0–3)</Label>
             <NativeSelect
@@ -819,18 +820,38 @@ function ScenesTab({
   draft,
   setDraft,
   episodeId,
+  selectedId,
+  onSelect,
+  issues,
+  checking,
 }: {
   episodeId: string;
   draft: Draft;
   setDraft: (d: Draft) => void;
+  selectedId: string;
+  onSelect: (id: string) => void;
+  issues: { path: string }[];
+  checking: boolean;
 }) {
-  const [selected, setSelected] = React.useState(0);
+  const strip = React.useRef<HTMLDivElement>(null);
   const scenes = draft.scenes;
-  const index = Math.min(selected, Math.max(0, scenes.length - 1));
+  const index = Math.max(
+    0,
+    scenes.findIndex((scene) => scene.id === selectedId),
+  );
   const scene = scenes[index];
   const setScenes = (next: Scene[], select?: number) => {
     setDraft({ ...draft, scenes: next });
-    if (select !== undefined) setSelected(select);
+    if (select !== undefined) {
+      onSelect(next[select]?.id ?? next[0]?.id ?? "");
+      requestAnimationFrame(() => {
+        const container = strip.current;
+        (
+          container?.querySelector<HTMLButtonElement>("[aria-current]") ??
+          container?.querySelector("button")
+        )?.focus();
+      });
+    }
   };
   const move = (from: number, to: number) => {
     if (to < 0 || to >= scenes.length) return;
@@ -840,35 +861,21 @@ function ScenesTab({
     setScenes(next, to);
   };
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-      <div className="grid content-start gap-1.5">
-        {scenes.map((s, i) => (
-          <button
-            key={`${s.id}-${i}`}
-            type="button"
-            onClick={() => setSelected(i)}
-            className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-              i === index
-                ? "border-primary bg-primary/5"
-                : "border-border hover:bg-muted/40"
-            }`}
-          >
-            <span className="font-mono text-xs">{s.id}</span>{" "}
-            <span className="font-medium">{s.slug}</span>
-            <span className="text-muted-foreground block text-xs">
-              {s.format}
-              {s.lines?.length ? ` · ${s.lines.length} lines` : ""}
-              {s.format === "compose" &&
-              isObject(s.compose) &&
-              Array.isArray(s.compose.elements)
-                ? ` · ${s.compose.elements.length} elements`
-                : ""}
-            </span>
-          </button>
-        ))}
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div ref={strip} className="grid min-w-0 content-start gap-1.5">
+        <SceneStrip
+          episodeId={episodeId}
+          scenes={scenes}
+          index={index}
+          issues={issues}
+          speed={draft.voice?.speed}
+          checking={checking}
+          onSelect={onSelect}
+        />
         <Button
           size="sm"
           variant="outline"
+          disabled={scenes.length >= 90}
           onClick={() =>
             setScenes(
               [
@@ -898,11 +905,11 @@ function ScenesTab({
         </Button>
       </div>
       {scene ? (
-        <Card>
-          <CardContent className="grid gap-4 p-4">
+        <Card className="min-w-0">
+          <CardContent className="grid grid-cols-1 gap-4 p-3 sm:p-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="mr-auto text-sm font-semibold">
-                Scene {scene.id} · {scene.slug}
+              <h3 className="mr-auto text-sm font-semibold wrap-anywhere">
+                Scene {index + 1} · {sceneLabel(scene)}
               </h3>
               <Button
                 size="sm"
@@ -925,6 +932,7 @@ function ScenesTab({
               <Button
                 size="sm"
                 variant="ghost"
+                disabled={scenes.length >= 90}
                 onClick={() =>
                   setScenes(
                     [
@@ -1958,6 +1966,7 @@ export function EpisodeWorkspace({
   const [name, setName] = React.useState(episode.name);
   const latestVideo = episode.renders.find((render) => render.videoUrl);
   const [tab, setTab] = React.useState(episode.planned ? "plan" : "scenes");
+  const [selected, setSelected] = React.useState("");
   const [previewing, setPreviewing] = React.useState(startPreview);
   const [fixing, setFixing] = React.useState(false);
   const save = useSaveSeriesEpisode(episode.id);
@@ -2004,6 +2013,8 @@ export function EpisodeWorkspace({
   }, [draft, name, save, saved]);
 
   const d = asDraft(draft);
+  const selectedId =
+    d?.scenes.find((s) => s.id === selected)?.id ?? d?.scenes[0]?.id ?? "";
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -2102,6 +2113,9 @@ export function EpisodeWorkspace({
         <SeriesPreviewPlayer
           episodeId={episode.id}
           draft={draft}
+          selectedId={selectedId}
+          onSelect={setSelected}
+          aspect={d ? aspectOf(d) : "16:9"}
           onClose={() => setPreviewing(false)}
         />
       )}
@@ -2236,7 +2250,15 @@ export function EpisodeWorkspace({
         )}
         <TabsContent value="scenes" className="mt-4">
           {d ? (
-            <ScenesTab draft={d} setDraft={setDraft} episodeId={episode.id} />
+            <ScenesTab
+              draft={d}
+              setDraft={setDraft}
+              episodeId={episode.id}
+              selectedId={selectedId}
+              onSelect={setSelected}
+              issues={[...result.issues, ...result.warnings]}
+              checking={draft !== debounced || check.isPending}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">
               This JSON has no scenes list. Fix it in the JSON tab.
