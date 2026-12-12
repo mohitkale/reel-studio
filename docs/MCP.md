@@ -238,6 +238,14 @@ Clients with tools alone can use `list_options` directly. Each example returns a
 5. To revise an existing Series episode, call `get_series_episode` with `id`. Edit `episode.authoring.source`, preserve scene keys and respect locks. Call `create_series_episode` with `id`, `storyboard` and `dryRun:true`. Inspect the diff, then send the same `id`, `storyboard` and returned `revision` with `dryRun:false`. Omit `requestKey` on revisions. Refresh after a conflict.
 6. Use `preview_series_episode` with `id`, `sceneId` and optional `at` times in seconds. Call `review_series_episode` before `render_series_episode` with `id` and `quality:"draft"`. Poll the same job by `jobId` and respect any Studio approval request.
 
+### Verify the catalog locally
+
+From a source checkout with dependencies installed, run
+`node scripts/series-fixture-studio.mjs verify-mcp-storyboards.mjs`.
+The command starts a temporary Studio on loopback with a separate library and scoped test credentials. It uses ports 3191 and 3192 by default. To choose another pair, set `E2E_PORT` to the first port.
+
+The SDK reads the available tools and field schemas and checks every Series example, channel starter, standalone video and podcast example. It retimes a shot, checks that an unsupported camera move returns an error, and compares the twelve-shot episode with the CLI compilation. Look for `Storyboard dry runs passed` and the counts. This check does not submit a render. Follow the [directed sequence walkthrough](#direct-a-sequence-from-json) to try a saved edit and draft export.
+
 ## Storyboard resources and prompts
 
 Resources `reel://storyboard/schema`, `reel://storyboard/guide` (the writer guide),

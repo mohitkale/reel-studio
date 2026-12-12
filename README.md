@@ -206,6 +206,8 @@ starts the studio itself and needs no token on your own computer.
 
 Ask a connected assistant to [write and check a Storyboard v1](docs/MCP.md#choose-a-storyboard-and-check-it) with the `write-storyboard` prompt. It can retrieve editable JSON for any Series format, individual camera and scene schemas, standalone videos and podcasts. A storyboard dry run shows the plan before anything is saved or rendered.
 
+From a source checkout, run `node scripts/series-fixture-studio.mjs verify-mcp-storyboards.mjs` to check the catalog through a real MCP client in a temporary Studio.
+
 The default tools include core production and Series. Additional editing tools are opt-in. See [MCP](docs/MCP.md). No agent? Use the
 [command line](docs/CLI.md): `node bin/reel-studio.mjs render story.json -o story.mp4`.
 An agent can review exported frames and revise a headline using the existing narration.
