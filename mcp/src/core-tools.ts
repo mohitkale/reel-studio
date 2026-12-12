@@ -22,6 +22,7 @@ import {
   type Change,
 } from "@/storyboard/review";
 import { THEMES } from "@/video/themes";
+import { authoringIndex, authoringOptions, optionQuery } from "./authoring.js";
 
 import {
   ApiError,
@@ -604,14 +605,55 @@ async function latestFinishedVideo(scriptId: string) {
   );
 }
 
-export function registerCoreTools(server: McpServer): void {
+/** Wrap untrusted storyboard input so even a nested options object cannot
+ * override the no-write flag. Use the same planner as a real submission. */
+async function preflight(
+  storyboard: Record<string, unknown>,
+  options: { quality?: string; series?: string } = {},
+): Promise<ToolResult> {
+  try {
+    const plan = await apiPost("/api/storyboards", {
+      storyboard,
+      ...options,
+      dryRun: true,
+    });
+    return json(z.looseObject({ dryRun: z.literal(true) }).parse(plan));
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 422) throw error;
+    const issues = z
+      .array(
+        z.object({
+          path: z.string(),
+          message: z.string(),
+          expected: z.string().optional(),
+          example: z.string().optional(),
+        }),
+      )
+      .safeParse(error.issues);
+    return {
+      ...json({
+        dryRun: true,
+        ok: false,
+        error: error.message,
+        issues: issues.data?.slice(0, 20),
+      }),
+      isError: true,
+    };
+  }
+}
+
+export function registerCoreTools(
+  server: McpServer,
+  toolset = process.env.REEL_STUDIO_MCP_TOOLS,
+): void {
   server.registerTool(
     "create_video",
     {
       description:
-        "Make a video from a Storyboard v1 JSON object (read the schema resource first). The studio narrates, animates, captions and renders it locally; with wait=true (default) this returns the finished video link, otherwise a jobId for get_job. Or pass source { path } instead of a storyboard to turn a recording on this computer (audio or video) into three captioned 9:16 clips, transcribed locally; list_options reports whether transcription is ready.",
+        "Standalone Storyboard v1 to video. Pass dryRun=true for the plan without saving or rendering. Use create_series_episode for a pack. The studio narrates, animates, captions and renders it locally; with wait=true (default) this returns the finished video link, otherwise a jobId for get_job. Or pass source { path } instead of a storyboard to turn a recording on this computer (audio or video) into three captioned 9:16 clips, transcribed locally; list_options reports whether transcription is ready.",
       inputSchema: {
         storyboard: z.record(z.string(), z.unknown()).optional(),
+        dryRun: z.boolean().optional(),
         /** A recording on this computer to turn into captioned clips, instead of a storyboard. */
         source: z
           .object({
@@ -627,12 +669,26 @@ export function registerCoreTools(server: McpServer): void {
       },
     },
     guard(
-      ({ storyboard, source, quality, wait, waitSeconds, series }, extra) => {
+      (
+        { storyboard, source, quality, wait, waitSeconds, series, dryRun },
+        extra,
+      ) => {
+        if (source && (dryRun || storyboard))
+          throw Error(
+            "Recording import starts immediately. Supply source alone or dry run a storyboard.",
+          );
+        if (storyboard?.pack)
+          throw Error(
+            "Use create_series_episode with storyboard and dryRun:true for a Series pack.",
+          );
+        if (storyboard?.kind === "podcast")
+          throw Error("Use create_podcast for podcast storyboards.");
         if (source) return produceFromRecording(source, { wait, waitSeconds });
         if (!storyboard)
           throw new Error(
             "Give a storyboard, or a source { path } to a recording on this computer.",
           );
+        if (dryRun) return preflight(storyboard, { quality, series });
         return produce(
           storyboard,
           { quality, wait, waitSeconds, series },
@@ -646,26 +702,36 @@ export function registerCoreTools(server: McpServer): void {
     "create_podcast",
     {
       description:
-        'Make a podcast episode from a Storyboard v1 JSON object with kind "podcast" (speakers and turns; read reel://authoring/podcast first). The studio speaks each turn with the speaker\'s voice, adds intro and outro music, masters to -16 LUFS and returns the episode links, including one .tar.gz package with WAV, MP3, transcript, chapters and show notes. With wait=true (default) it returns when the episode is done.',
+        'Make a podcast from Storyboard v1 with kind "podcast", speakers and turns. Set dryRun=true to check the plan without saving or using voices. The studio speaks each turn with the speaker\'s voice, adds intro and outro music, masters to -16 LUFS and returns the episode links, including one .tar.gz package with WAV, MP3, transcript, chapters and show notes. With wait=true (default) it returns when the episode is done.',
       inputSchema: {
         storyboard: z.record(z.string(), z.unknown()),
+        dryRun: z.boolean().optional(),
         wait: z.boolean().optional(),
         waitSeconds: z.number().int().min(10).max(3600).optional(),
       },
     },
-    guard(({ storyboard, wait, waitSeconds }, extra) =>
-      producePodcast(storyboard, { wait, waitSeconds }, extra),
-    ),
+    guard(({ storyboard, wait, waitSeconds, dryRun }, extra) => {
+      if (storyboard.pack || storyboard.kind === "video")
+        throw Error(
+          "Use create_series_episode for a Series pack, or create_video for a standalone video.",
+        );
+      if (dryRun) return preflight({ ...storyboard, kind: "podcast" });
+      return producePodcast(storyboard, { wait, waitSeconds }, extra);
+    }),
   );
 
   server.registerTool(
     "get_job",
     {
       description:
-        "Status of a video job: state, progress percent, current stage and, once finished, the video link.",
-      inputSchema: { jobId: z.string().min(1) },
+        "Poll a video by jobId or a podcast by podcastId and jobId. Returns progress and finished links.",
+      inputSchema: {
+        jobId: z.string().min(1),
+        podcastId: z.string().min(1).optional(),
+      },
     },
-    guard(async ({ jobId }) => {
+    guard(async ({ jobId, podcastId }) => {
+      if (podcastId) return json(await describePodcastJob(podcastId, jobId));
       const view = await describeJob(jobId);
       return json(view, await contactSheetImage(view));
     }),
@@ -675,10 +741,12 @@ export function registerCoreTools(server: McpServer): void {
     "list_options",
     {
       description:
-        "Everything a storyboard can choose from, in one compact answer: themes, scene types, formats, qualities, recommended voices and music track ids.",
-      inputSchema: {},
+        "Browse Storyboard v1. Use workflow features for tool coverage, series with format and optional example for compact JSON, video or podcast for a sample, assets for library IDs. Request field index or one field like staging.shot separately.",
+      inputSchema: optionQuery.shape,
     },
-    guard(async () => {
+    guard(async (input) => {
+      if (Object.keys(input).length)
+        return json(await authoringOptions(input, toolset === "all"));
       // Saved series are named sets of defaults; a failed lookup just means none.
       let saved: { series?: Array<{ name: string }> } = {};
       try {
@@ -702,6 +770,7 @@ export function registerCoreTools(server: McpServer): void {
       }
       return json({
         transcription,
+        authoring: authoringIndex(),
         series: (saved.series ?? []).map((item) => item.name),
         themes: THEMES.map((t) => ({ id: t.id, use: t.description })),
         sceneTypes: SCENE_TYPES,

@@ -5,6 +5,8 @@ import { authorizeRequest } from "@/server/auth";
 import { readRequestJson, errorResponse } from "@/server/api-helpers";
 import { hasMcpScope } from "@/production/mcp-access";
 import { starterQuery } from "@/series/channel-starters";
+import { cinematicSettings, cinematicShot } from "@/series/cinematic-schema";
+import { cinematicTemplates } from "@/series/cinematic-templates";
 import { GET as formats } from "../series-formats/route";
 import { POST as create } from "../series-episodes/start/route";
 import { POST as review } from "../series-episodes/[id]/review/route";
@@ -78,7 +80,7 @@ export async function POST(req: Request) {
       "list_series_formats",
       {
         description:
-          'Use starter alone with "all" for channel categories or an id for sampleJson. List packs or request a compact storyboard by format.',
+          'Use starter alone with "all" or an id. For compact sampleJson use format plus gallery 0–2. For cinematic-edits use example "all" to list named templates and shot schemas or pass an example id.',
         inputSchema: z.strictObject({
           starter: starterQuery.optional(),
           format: z
@@ -86,11 +88,21 @@ export async function POST(req: Request) {
             .regex(/^[a-z0-9-]{1,40}$/)
             .optional(),
           offset: z.number().int().min(0).max(10000).optional(),
+          gallery: z.number().int().min(0).max(2).optional(),
+          example: z
+            .string()
+            .regex(/^[a-z0-9-]{1,80}$/)
+            .optional(),
         }),
       },
-      async ({ starter, format, offset }) => {
+      async ({ starter, format, offset, gallery, example }) => {
         if (starter !== undefined) {
-          if (format !== undefined || offset !== undefined)
+          if (
+            format !== undefined ||
+            offset !== undefined ||
+            gallery !== undefined ||
+            example !== undefined
+          )
             return message("Supply one starter without other filters.", true);
           const response = await formats(
             request(
@@ -103,6 +115,56 @@ export async function POST(req: Request) {
               true,
             );
           return reply(response);
+        }
+        if (example !== undefined) {
+          if (
+            format !== "cinematic-edits" ||
+            offset !== undefined ||
+            gallery !== undefined
+          )
+            return message(
+              "Use example only with format cinematic-edits.",
+              true,
+            );
+          if (example === "all") {
+            const options = {
+              io: "input",
+              unrepresentable: "any",
+              reused: "ref",
+            } as const;
+            return message(
+              JSON.stringify({
+                examples: cinematicTemplates.map((t) => t.id),
+                settings: z.toJSONSchema(cinematicSettings, options),
+                shot: z.toJSONSchema(cinematicShot, options),
+                instructions:
+                  "Choose an example id. Edit pack.cinematic and scenes[].staging.shot in the returned sampleJson. Keep 9:16, voice disabled and one shot per scene. Pass sampleJson as storyboard to create_series_episode with dryRun:true.",
+              }),
+            );
+          }
+          const template = cinematicTemplates.find((t) => t.id === example);
+          return template
+            ? message(JSON.stringify({ sampleJson: template.board }))
+            : message(
+                "Unknown cinematic template. Use example all to list ids.",
+                true,
+              );
+        }
+        if (gallery !== undefined) {
+          if (!format || offset !== undefined)
+            return message("Use gallery with one format and no offset.", true);
+          return reply(
+            await formats(
+              request(
+                "/api/series-formats?format=" + format + "&gallery=" + gallery,
+              ),
+            ),
+            (raw) => ({
+              sampleJson: z
+                .object({ storyboard: z.record(z.string(), z.unknown()) })
+                .parse(raw).storyboard,
+            }),
+          );
         }
         return reply(
           await formats(

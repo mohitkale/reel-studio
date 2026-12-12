@@ -415,6 +415,8 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 
 ## MCP tools
 
+The [Storyboard authoring guide](MCP.md#choose-a-storyboard-and-check-it) covers every Series format, standalone video and podcast. In stdio, `list_options` with `{"workflow":"features"}` reads this inventory. It lists registered tools separately from additional editing tools, resources and Studio controls. The SDK tests in `src/library/mcp-authoring.test.ts` compare both tool modes against the advertised names.
+
 Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `series-tools.ts`, `editorial-tools.ts` and `research-tools.ts`.
 
 `SER01` includes [Geo Stories over stdio](MCP.md#geo-stories-over-stdio). Discover six compact examples through `list_series_formats` or `reel://options`. The `create_series_episode` storyboard dry run returns resolved geography and timing even with `brief` enabled.

@@ -154,3 +154,67 @@ it("rejects invalid, unknown or ambiguous channel starter requests", async () =>
     expect(res.status).toBe(400);
   }
 });
+
+it("returns compact gallery and directed storyboards over the read-only HTTP surface", async () => {
+  vi.stubEnv("REEL_MCP_HTTP", "1");
+  mocks.named.mockReturnValue({ scopes: ["studio:read"] });
+  const call = async (name: string, args: object) => {
+    const res = await request("tools/call", { name, arguments: args });
+    const { result } = await res.json();
+    expect(result.isError).toBe(false);
+    return JSON.parse(result.content[0].text);
+  };
+  const discover = "list_series_formats",
+    format = "cinematic-edits";
+  const catalog = await call(discover, { format, example: "all" });
+  expect(catalog.examples).toContain("from-dew-to-orbit");
+  expect(JSON.stringify(catalog.shot)).toContain("movement");
+  expect(JSON.stringify(catalog.settings)).toContain("bpm");
+  const quiz = await call(discover, { format: "quiz", gallery: 0 });
+  expect(quiz.sampleJson.pack.id).toBe("quiz");
+  expect(quiz.sampleJson.scenes[0].staging.compose).toBeDefined();
+  const shot = await call(discover, { format, example: "from-dew-to-orbit" });
+  expect(shot.sampleJson.scenes[0].staging.shot.subject).toBe("droplet");
+  for (const { sampleJson } of [quiz, shot]) {
+    const draft = await call("create_series_episode", {
+      storyboard: sampleJson,
+    });
+    expect(draft.duration).toBeGreaterThan(0);
+    expect(draft).not.toHaveProperty("id");
+  }
+  const denied = await request("tools/call", {
+    name: "create_series_episode",
+    arguments: {
+      storyboard: shot.sampleJson,
+      dryRun: false,
+      requestKey: "denied",
+    },
+  });
+  expect((await denied.json()).result.isError).toBe(true);
+});
+
+it("rejects ambiguous selectors, unknown templates and missing read scope", async () => {
+  vi.stubEnv("REEL_MCP_HTTP", "1");
+  const format = "cinematic-edits",
+    example = "from-dew-to-orbit";
+  const call = (args: object) =>
+    request("tools/call", { name: "list_series_formats", arguments: args });
+  mocks.named.mockReturnValue({ scopes: ["studio:read"] });
+  for (const input of [
+    { format, example: "missing-template" },
+    { format, example: "../private" },
+    { format: "quiz", example },
+    { format, example, gallery: 0 },
+    { format, example, offset: 0 },
+    { format, example, starter: "food" },
+    { example },
+    { gallery: 0 },
+    { format, gallery: 3 },
+    { format, gallery: 0, offset: 0 },
+  ]) {
+    const result = await call(input);
+    expect((await result.json()).result.isError).toBe(true);
+  }
+  mocks.named.mockReturnValue({ scopes: ["studio:write"] });
+  expect((await call({ format, example })).status).toBe(403);
+});
