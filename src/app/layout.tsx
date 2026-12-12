@@ -3,6 +3,8 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./globals.css";
 
+import { ClientProvider } from "@/hooks/client-work";
+import { ClientSwitcher } from "@/components/projects/client-manager";
 import { Providers } from "@/components/providers";
 import { Sidebar } from "@/components/shell/sidebar";
 import { SidebarProvider } from "@/components/shell/sidebar-context";
@@ -21,32 +23,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className="h-full antialiased"
-    >
+    <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full">
         <Providers>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-ring"
+            className="focus:bg-background focus:ring-ring sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2"
           >
             Skip to content
           </a>
-          <SidebarProvider>
-            <div className="flex h-dvh overflow-hidden">
-              <Sidebar />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <Topbar />
-                <main id="main-content" className="flex-1 overflow-y-auto">
-                  <div className="mx-auto w-full max-w-[120rem] px-4 py-6 sm:px-6">
-                    {children}
-                  </div>
-                </main>
+          <ClientProvider>
+            <SidebarProvider>
+              <div className="flex h-dvh overflow-hidden">
+                <Sidebar />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Topbar />
+                  <ClientSwitcher />
+                  <main id="main-content" className="flex-1 overflow-y-auto">
+                    <div className="mx-auto w-full max-w-[120rem] px-4 py-6 sm:px-6">
+                      {children}
+                    </div>
+                  </main>
+                </div>
               </div>
-            </div>
-          </SidebarProvider>
+            </SidebarProvider>
+          </ClientProvider>
           <GlobalHotkeys />
           <Toaster richColors closeButton position="bottom-right" />
         </Providers>

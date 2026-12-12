@@ -138,6 +138,8 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 | `POST /api/image-provider/test`                           | IMG01      |
 | `GET /api/production-jobs/[id]/export-folder`             | PRD01      |
 | `POST /api/production-jobs/[id]/export-folder`            | PRD01      |
+| `POST /api/client-work`                                   | PRD01      |
+| `GET /api/client-work`                                    | PRD01      |
 | `GET /api/scripts/[id]/presenter-track`                   | SCN01      |
 | `GET /api/recordings`                                     | REC01      |
 | `POST /api/recordings`                                    | REC01      |

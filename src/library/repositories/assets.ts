@@ -1,3 +1,4 @@
+import { linkCreated, readClientWork } from "@/library/client-work";
 import { getAssetUsage } from "@/library/asset-usage";
 import { ProviderError } from "@/providers/voice/types";
 import type { AssetDTO } from "@/lib/dto";
@@ -57,6 +58,7 @@ export async function createAsset(
   name?: string,
   meta?: Record<string, unknown>,
 ): Promise<AssetDTO> {
+  const active = readClientWork().active;
   const asset = await prisma.asset.create({
     data: {
       type,
@@ -65,6 +67,7 @@ export async function createAsset(
       meta: meta ? JSON.stringify(meta) : null,
     },
   });
+  linkCreated(active, "asset:" + asset.id);
   return toAssetDTO(asset);
 }
 

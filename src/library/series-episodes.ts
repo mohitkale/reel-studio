@@ -18,6 +18,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
 
+import { linkCreated, readClientWork } from "@/library/client-work";
 import { canonicalEpisode } from "@/series/episode-revision";
 import { showSummary, type ShowSummary } from "@/series/continue-channels";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
@@ -846,6 +847,13 @@ export function episodeRevision(input: unknown) {
   return createHash("sha256").update(canonical).digest("hex");
 }
 
+export function episodeRequestHash(
+  requestKey: string,
+  active = readClientWork().active,
+) {
+  return episodeRevision(active ? [active, requestKey] : requestKey);
+}
+
 export async function createSeriesEpisode(input: {
   episode: unknown;
   name?: string;
@@ -853,8 +861,9 @@ export async function createSeriesEpisode(input: {
   copyMediaFrom?: string;
 }): Promise<SeriesEpisodeDetail> {
   rejectEpisodeCredentials(input.episode);
+  const active = readClientWork().active;
   const keyHash = input.requestKey
-    ? episodeRevision(input.requestKey)
+    ? episodeRequestHash(input.requestKey, active)
     : undefined;
   const creationHash = keyHash
     ? episodeRevision([keyHash, input.episode])
@@ -898,8 +907,10 @@ export async function createSeriesEpisode(input: {
           },
         });
     }
+    let created = false;
     try {
       await fs.rename(stage, dir);
+      created = true;
     } catch (error) {
       if (!creationHash || !existsSync(dir)) throw error;
       if ((await readMeta(id)).creationHash !== creationHash)
@@ -908,6 +919,7 @@ export async function createSeriesEpisode(input: {
           409,
         );
     }
+    if (created) linkCreated(active, "episode:" + id);
   } finally {
     await fs.rm(stage, { recursive: true, force: true });
   }

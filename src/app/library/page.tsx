@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ClientManager } from "@/components/projects/client-manager";
 import { ProjectsLibrary } from "@/components/projects/projects-library";
 
 export default function LibraryPage() {
@@ -11,6 +12,7 @@ export default function LibraryPage() {
           Browse Series &amp; channels
         </Link>
       </div>
+      <ClientManager />
       <ProjectsLibrary />
     </>
   );

@@ -12,7 +12,9 @@ import { redactCaseSource } from "@/series/case-files";
 import { draftTimeline } from "@/series/draft";
 import type { SeriesEpisode } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
+import { readClientWork } from "@/library/client-work";
 import {
+  episodeRequestHash,
   episodeRevision,
   getSeriesEpisode,
   rejectEpisodeCredentials,
@@ -38,7 +40,7 @@ type Work = {
 };
 const pathFor = (run: string) =>
   path.join(process.cwd(), "media", "series-seasons", run);
-function plan(m: SeasonManifest) {
+function plan(m: SeasonManifest, active: string | null) {
   const work = new Map<string, Work>();
   for (const entry of m.episodes) {
     const depends = [
@@ -50,7 +52,7 @@ function plan(m: SeasonManifest) {
       depends.map((k) => [k, work.get(k)!.row.revision]),
     ]);
     const requestKey = episodeRevision([m.id, entry.key, revision]);
-    const id = "ep_" + episodeRevision(requestKey).slice(0, 10);
+    const id = "ep_" + episodeRequestHash(requestKey, active).slice(0, 10);
     const row: Row = {
       key: entry.key,
       depends,
@@ -154,6 +156,7 @@ export async function runSeriesSeason(
   limits?: Limits,
 ) {
   const action = seasonActionSchema.parse(raw);
+  const active = readClientWork().active;
   let m: SeasonManifest;
   let run: string;
   if ("manifest" in action) {
@@ -165,19 +168,24 @@ export async function runSeriesSeason(
         storyboard: redactCaseSource(e.storyboard),
       })),
     };
-    run = episodeRevision(m);
+    run = episodeRevision(active ? [active, m] : m);
   } else {
     run = action.run;
     const db = openState(run);
     try {
       m = savedManifest(db);
+      if (episodeRevision(active ? [active, m] : m) !== run)
+        throw new ProviderError(
+          "Switch to the original campaign to reopen this season.",
+          409,
+        );
     } finally {
       db.close();
     }
   }
   if (limits && m.episodes.length > limits.maxBatchSize)
     throw new ProviderError("Season exceeds token batch allowance.", 403);
-  const planned = plan(m),
+  const planned = plan(m, active),
     rows = planned.map((p) => p.row);
   if (limits && rows.some((r) => (r.duration ?? 0) > limits.maxDurationSeconds))
     throw new ProviderError("Episode exceeds token duration allowance.", 403);
@@ -245,7 +253,13 @@ export async function runSeriesSeason(
             const { row, requestKey, storyboard } = item;
             pending.splice(pending.indexOf(item), 1);
             try {
-              const id = "ep_" + episodeRevision(requestKey).slice(0, 10);
+              if (readClientWork().active !== active)
+                throw new ProviderError(
+                  "The active campaign changed. Switch back before resuming.",
+                  409,
+                );
+              const id =
+                "ep_" + episodeRequestHash(requestKey, active).slice(0, 10);
               const existing = existsSync(
                 path.join(process.cwd(), row.output!),
               );

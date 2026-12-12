@@ -1,4 +1,6 @@
 "use client";
+import { useClientWork } from "./client-work";
+import { campaignFor } from "@/lib/client-work";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { BrandKitDTO } from "@/lib/dto";
@@ -9,8 +11,16 @@ async function fetchBrandKits(): Promise<BrandKitDTO[]> {
   return res.json();
 }
 
-export function useBrandKits() {
+export function useBrandKits(scoped = true) {
+  const work = useClientWork();
+  const campaign = scoped ? campaignFor(work) : undefined;
   return useQuery<BrandKitDTO[]>({
+    select: (rows) =>
+      campaign
+        ? rows
+            .filter((row) => row.id === campaign.brandKitId)
+            .map((row) => ({ ...row, isDefault: true }))
+        : rows,
     queryKey: ["brandkits"],
     queryFn: fetchBrandKits,
   });

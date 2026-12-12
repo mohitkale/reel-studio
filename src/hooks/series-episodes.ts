@@ -1,4 +1,6 @@
 "use client";
+import { useClientWork } from "./client-work";
+import { inCampaign } from "@/lib/client-work";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -35,8 +37,18 @@ export function useSeriesReadiness(id: string) {
   });
 }
 
-export function useSeriesEpisodes() {
+export function useSeriesEpisodes(scoped = true) {
+  const work = useClientWork();
   return useQuery({
+    select: (result) =>
+      scoped
+        ? {
+            ...result,
+            episodes: result.episodes.filter((row) =>
+              inCampaign(work, "episode:" + row.id),
+            ),
+          }
+        : result,
     queryKey: ["series-episodes"],
     queryFn: () =>
       apiGet<{ episodes: SeriesEpisodeSummary[]; examples: SeriesExample[] }>(

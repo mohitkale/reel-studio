@@ -13,6 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useBrandKits } from "@/hooks/brandkits";
+import { useClientWork } from "@/hooks/client-work";
+import { campaignFor } from "@/lib/client-work";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { brandFromKit } from "@/series/brand";
 import {
@@ -409,17 +411,49 @@ async function copyPrompt(s: Starter) {
   }
 }
 
-export function ChannelStarters({
-  next,
-  suggested,
-  topic,
-  defaultOpen,
-}: {
+type StarterProps = {
   next?: Next;
   suggested?: Starter;
   topic?: string;
   defaultOpen?: boolean;
-}) {
+};
+
+export function ChannelStarters(props: StarterProps) {
+  const campaign = campaignFor(useClientWork());
+  if (campaign?.brandKitId && !props.next)
+    return (
+      <CampaignStarter key={campaign.id + campaign.brandKitId} {...props} />
+    );
+  return <StarterForm key={campaign?.id ?? "solo"} {...props} />;
+}
+
+function CampaignStarter(props: StarterProps) {
+  const { data: kits, isLoading } = useBrandKits();
+  if (isLoading) return <p>Loading campaign style…</p>;
+  const kit = kits?.[0];
+  const brand =
+    kit &&
+    brandFromKit({
+      handle: kit.handle,
+      palette: { accent: kit.tokens.accent },
+    });
+  const handle = starterStyleSchema.shape.handle.safeParse(brand?.handle).data;
+  const accent = brand?.colors?.accent;
+  return (
+    <StarterForm
+      {...props}
+      defaults={{ ...(handle && { handle }), ...(accent && { accent }) }}
+    />
+  );
+}
+
+function StarterForm({
+  next,
+  suggested,
+  topic,
+  defaultOpen,
+  defaults,
+}: StarterProps & { defaults?: Partial<StarterStyle> }) {
   const [confirmedVoice, confirmVoice] = useState("");
   const [updateDefaults, setUpdateDefaults] = useState(false);
   const [draftId] = useState(newStarterId);
@@ -454,7 +488,7 @@ export function ChannelStarters({
   const previous = fork ? undefined : next?.previous;
   const draft: Draft = drafts[starter.id] ?? {
     name: next?.previous.profile.name ?? "",
-    style: next?.style ?? defaultStyle(starter),
+    style: next?.style ?? { ...defaultStyle(starter), ...defaults },
     copy:
       next || suggested ? blank(starter, topic?.trim()) : exampleCopy(starter),
   };

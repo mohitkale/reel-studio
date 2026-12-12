@@ -1,4 +1,6 @@
 import { prisma } from "@/library/db";
+import { readClientWork, linkCreated } from "@/library/client-work";
+import { campaignFor } from "@/lib/client-work";
 import { Prisma } from "@prisma/client";
 import { brandOverridesSchema, parseJsonColumn } from "@/library/schemas";
 import {
@@ -15,7 +17,12 @@ export async function createEditorialRecord(
 ) {
   const suffix = workflow.fingerprint.slice(0, 16);
   const { createHash } = await import("node:crypto");
-  const identity = createHash("sha256").update(workflow.key).digest("hex");
+  const campaign = campaignFor(readClientWork());
+  const identity = createHash("sha256")
+    .update(
+      campaign ? JSON.stringify([campaign.id, workflow.key]) : workflow.key,
+    )
+    .digest("hex");
   const projectId = `editorial-project-${identity}`,
     scriptId = `editorial-script-${identity}`;
   const existing = await readEditorialRecord(scriptId);
@@ -33,7 +40,9 @@ export async function createEditorialRecord(
         id: projectId,
         name: `Editorial draft · ${workflow.request.brief.slice(0, 60)}`,
         videoEngine: "hyperframes",
-        brandKitId: workflow.request.brandKitId,
+        brandKitId: campaign
+          ? campaign.brandKitId
+          : workflow.request.brandKitId,
         scripts: {
           create: {
             id: scriptId,
@@ -58,6 +67,7 @@ export async function createEditorialRecord(
     }
     throw error;
   }
+  linkCreated(campaign?.id ?? null, "video:" + projectId);
   return { projectId, scriptId };
 }
 

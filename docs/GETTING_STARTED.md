@@ -308,3 +308,19 @@ decodes the resulting MP4 and reports frame size, duration and audio format.
 For the SDK stdio comparison, run the fixture with `--mcp` against a local Studio
 inside the same loopback-only environment. Set `REEL_STUDIO_URL` and a named
 `REEL_STUDIO_MCP_TOKEN` with `studio:read`, `studio:write`, `production:submit` and `production:automatic` for the unattended render. The [scoped SDK transcript](MCP.md#local-series-production-transcript) also tests an approval-only submission.
+
+## Clients and campaigns
+
+In **Library → Clients and campaigns**, create a client and campaign with a
+brand kit, due date and allowed assets. Check **Active campaign** before
+creating content. Switch to the unassigned view for existing solo projects.
+This is local organization. Anyone with access to this Studio can switch
+campaigns.
+
+Use **Download assignment backup** before a bulk move. Review the affected
+links, then confirm the move. Existing files and saved branding stay in place.
+Move them back or use **Restore assignments from a backup** and check the
+counts before replacing the index. Back up the full Studio data directory,
+database and media separately. Assignment backups contain links only.
+The optional index is created on first use in `client-work.sqlite` under
+`REEL_STUDIO_HOME` (default `.data`). Older libraries need no conversion.

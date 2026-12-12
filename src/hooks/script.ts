@@ -1,4 +1,6 @@
 "use client";
+import { useClientWork } from "./client-work";
+import { inCampaign } from "@/lib/client-work";
 import { waitForJob, useJobLifetime } from "@/hooks/job-progress";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -45,8 +47,11 @@ async function apiSend<T>(
 
 /* Projects */
 
-export function useProjects() {
+export function useProjects(scoped = true) {
+  const work = useClientWork();
   return useQuery({
+    select: (rows) =>
+      scoped ? rows.filter((row) => inCampaign(work, "video:" + row.id)) : rows,
     queryKey: ["projects"],
     queryFn: () =>
       apiGet<{ projects: ProjectDTO[] }>("/api/projects").then(

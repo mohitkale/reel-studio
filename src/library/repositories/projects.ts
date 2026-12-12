@@ -1,3 +1,5 @@
+import { linkCreated, readClientWork } from "@/library/client-work";
+import { campaignFor } from "@/lib/client-work";
 import type { Prisma } from "@prisma/client";
 import {
   parseJsonColumn,
@@ -139,16 +141,18 @@ export async function createProject(
 ): Promise<{ projectId: string; scriptId: string }> {
   const { width, height } = dimsFor(orientation);
   const engine = resolveEngine(videoEngine);
-  const defaultKit = await getDefaultBrandKit();
+  const campaign = campaignFor(readClientWork());
+  const defaultKit = campaign ? null : await getDefaultBrandKit();
   const project = await prisma.project.create({
     data: {
       name,
       videoEngine: engine,
-      brandKitId: defaultKit?.id ?? null,
+      brandKitId: campaign?.brandKitId ?? defaultKit?.id ?? null,
       scripts: { create: { name: "Untitled script", width, height } },
     },
     include: { scripts: true },
   });
+  linkCreated(campaign?.id ?? null, "video:" + project.id);
   return { projectId: project.id, scriptId: project.scripts[0].id };
 }
 
@@ -263,7 +267,8 @@ export async function createProjectFromPlan(
         production.chapterTargetSeconds,
       )
     : undefined;
-  const defaultKit = await getDefaultBrandKit();
+  const campaign = campaignFor(readClientWork());
+  const defaultKit = campaign ? null : await getDefaultBrandKit();
   // Automatic themes replace only the untouched starter palette. A selected
   // or customized brand remains authoritative, including on later kit changes.
   const starterKit =
@@ -277,8 +282,9 @@ export async function createProjectFromPlan(
             key as keyof typeof CORAL_HARBOR_PALETTE
           ] === value,
       ));
-  const brandKitId =
-    production?.brandKitId === undefined
+  const brandKitId = campaign
+    ? campaign.brandKitId
+    : production?.brandKitId === undefined
       ? starterKit &&
         (production?.visualTheme ||
           getTheme(production?.savedOverrides?.themeId))
@@ -396,6 +402,7 @@ export async function createProjectFromPlan(
     },
     include: { scripts: true },
   });
+  linkCreated(campaign?.id ?? null, "video:" + project.id);
   return { projectId: project.id, scriptId: project.scripts[0].id };
 }
 
