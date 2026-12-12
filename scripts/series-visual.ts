@@ -81,6 +81,10 @@ function fixedMoments(all: Array<{ t: number }>): number[] {
 }
 
 async function main(): Promise<number> {
+  if (args.includes("--geo")) {
+    const { runGeoVisual } = await import("./geo-visual");
+    return runGeoVisual(path.join(outDir, "geo"), only, value("--geo-video"));
+  }
   const names = readdirSync(examples)
     .filter((f) => /demo.*\.json$/.test(f))
     .map((f) => f.replace(/\.json$/, ""))

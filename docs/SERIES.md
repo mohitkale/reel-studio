@@ -1873,6 +1873,23 @@ pixels.
 - When a visual change is intended, review the diffs, run the Series visual
   workflow with `update`, and commit the refreshed sheets from its artifact.
 
+#### Check Geo Stories frames
+
+Run `npm run series:visual -- --geo --only flight` for a quick check of the globe arrival. Other cases are `seam`, `still`, `density`, `weather`, `survey`, `legacy`, `crowded`, `flow`, `labels` and `benchmark`. Use comma-separated names or omit `--only` to run all Geo checks. Set `REEL_VERIFY_CHROME` to the installed Chrome executable if needed.
+
+The runner opens local pages in software mode, checks forward and backward seeks against the exported composition and compares credits, route marks, caption phrases and camera positions. Find the sampled project folders and `preview.jpg` in `.artifacts/series-visual/geo/`. Read across each row for portrait, square and landscape. These are draft preview images.
+
+The benchmark prints medians across three loads and 24 seeks per load for the older atlas, the flight and a non-map control at the same viewport. Map setup measures the markup and setup callbacks. Heap means retained JavaScript memory after collection. The frame interval includes the wait for the next screen refresh. It cannot predict native memory use or MP4 throughput.
+
+To compare a real export, run these steps after the flight check. The supplied timeline keeps this test silent and deterministic. Use a fresh output folder.
+
+```bash
+npm run series:render -- examples/series/geo-fold.json --timeline .artifacts/series-visual/geo/timeline.json --quality draft --project .artifacts/flight-project -o .artifacts/flight.mp4
+npm run series:visual -- --geo --geo-video .artifacts/flight.mp4
+```
+
+Open `decoded.jpg` and `matched.jpg` in the Geo check folder. Inspect the globe horizon, the date-line seam, the route ends and the caption breaks. The check samples eight 30 fps frames at matching times and compares at 360 × 640. Each pair allows a mean absolute channel error of 5 on a 255 scale, with at most 2% of pixels differing by more than 48 in any channel.
+
 ### Reviewing an episode
 
 The review adds what a viewer notices to the text check: **Motion and captions** in
