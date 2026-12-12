@@ -147,6 +147,54 @@ test("Examples keeps a missing poster playable on a phone with reduced motion", 
   ).toBeLessThanOrEqual(1);
 });
 
+test("Geo gallery retries a missing local preview kit by keyboard and keeps the copy action available", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const kit = "**/api/series-preview/kit/geo-globe.js";
+  await page.route(kit, (route) => route.fulfill({ status: 404, body: "" }));
+  const section = await gallery(page, "/series");
+  await section.getByRole("button", { name: "Watch " + fold }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Local preview unavailable",
+  );
+  await expect(
+    dialog.getByRole("button", { name: "Create editable copy" }),
+  ).toBeEnabled();
+  await page.unroute(kit);
+  await dialog.getByRole("button", { name: "Retry preview" }).press("Enter");
+  const play = dialog.getByRole("button", { name: "Play story" });
+  await expect(play).toBeEnabled();
+  await expect(play).toBeFocused();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  // Reproduce a frame whose timestamp is earlier than the input event.
+  await page.evaluate(() => {
+    const schedule = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) =>
+      schedule((time) => callback(time - 100));
+  });
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog.getByRole("button", { name: "Pause story" }),
+  ).toBeVisible();
+  const frame = dialog.frameLocator('iframe[title="Geo Stories preview"]');
+  await expect(frame.locator("[data-globe]")).toHaveCount(1);
+  await expect
+    .poll(() =>
+      dialog
+        .getByLabel("Story playhead")
+        .evaluate((el: HTMLInputElement) => el.valueAsNumber),
+    )
+    .toBeGreaterThan(0);
+  await dialog.getByLabel("Story playhead").press("End");
+  await expect(frame.locator("[data-key]")).toHaveText([
+    /178° E/,
+    /180°/,
+    /171° W/,
+  ]);
+});
+
 test("Templates opens a historical comparison with dated sources and the bridge highlighted", async ({
   page,
 }) => {
@@ -247,8 +295,12 @@ test("Geo remix changes subject and starts a new channel without inheriting the 
   await expect(
     scene.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
+  // Speech preparation replaces the draft iframe. Its viewport stays mounted.
+  const viewport = page
+    .locator('iframe[title="Scene s01 preview"]')
+    .locator("..");
   await test.info().attach("Baltic preview", {
-    body: await page.locator('iframe[title="Scene s01 preview"]').screenshot(),
+    body: await viewport.screenshot(),
     contentType: "image/png",
   });
   await page.goto(new URL(page.url()).pathname);

@@ -43,8 +43,9 @@ function player(html: string) {
   };
 }
 
-it("rejects crossed, collinear and repeated historical vertices at the outline", () => {
+it("reports empty, crossed, collinear and repeated historical vertices at the outline", () => {
   for (const outline of [
+    [],
     [
       [0, 0],
       [3, 3],

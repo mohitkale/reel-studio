@@ -54,6 +54,29 @@ function visiblePins(frame: string, count: number) {
   });
 }
 describe("Natural Earth local atlas", () => {
+  it("keeps saved city spellings distinct while allowing accent-free search", () => {
+    for (const [place, id] of [
+      ["Kōchi", "1159149935"],
+      ["Kochi", "1159150009"],
+      ["San Jose", "1159150479"],
+      ["San José", "1159150849"],
+    ] as const) {
+      const saved = resolveStop({ place: id });
+      expect(resolveStop({ place })).toEqual(saved);
+      expect(
+        resolveStop({ place: place.toUpperCase().normalize("NFD") }),
+      ).toEqual(saved);
+    }
+    expect(searchPlaces("San Jose").map((p) => p.region)).toEqual([
+      "USA",
+      "CRI",
+    ]);
+    expect(resolveStop({ place: "San Jose", region: "CRI" }).label).toBe(
+      "San José",
+    );
+    expect(resolveStop({ place: "Zurich" }).label).toBe("Zürich");
+  });
+
   it("narrows city names by region and still requires an ID within the same region", () => {
     expect(searchPlaces("vancouver", "CAN").map((p) => p.id)).toEqual([
       "1159151555",

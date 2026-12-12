@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type SceneWindow = Window & { PREVIEW?: { seek: (t: number) => void } };
+type SceneWindow = Window & {
+  PREVIEW?: { seek: (t: number) => void };
+  COMPOSE_ERRORS?: unknown[];
+};
 /** A continuous clock for locally compiled, caption-only preview pages. */
 export function CaptionPlayer({
   scenes,
@@ -27,15 +30,26 @@ export function CaptionPlayer({
   const indexAt = (t: number) => starts.findLastIndex((start) => t >= start);
   const resume = useRef(0);
   const [playing, play] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
-  const ready = loaded.size === scenes.length;
+  const ready = !failed && loaded.size === scenes.length;
   const [position, setPosition] = useState(
     kind === "story" ? 0 : Math.min(duration * 0.45, 2.5),
   );
+  useEffect(() => {
+    if (ready || failed) return;
+    const timeout = setTimeout(() => setFailed(true), 30_000);
+    return () => clearTimeout(timeout);
+  }, [ready, failed]);
+  function fail() {
+    play(false);
+    setFailed(true);
+    return false;
+  }
   function seek(t: number) {
     const index = indexAt(t);
-    const player = (frames.current[index]?.contentWindow as SceneWindow | null)
-      ?.PREVIEW;
+    const win = frames.current[index]?.contentWindow as SceneWindow | null;
+    if (!win?.PREVIEW?.seek) return fail();
     // At either end, hold a readable frame instead of the entry or exit fade.
     const visibleTime =
       t >= duration - 0.01
@@ -43,18 +57,28 @@ export function CaptionPlayer({
         : t === 0
           ? 0.2
           : t;
-    player?.seek(visibleTime - starts[index]!);
+    try {
+      win.PREVIEW.seek(visibleTime - starts[index]!);
+    } catch {
+      return fail();
+    }
+    // The preview guard also records failures that occur during a seek.
+    if (win.COMPOSE_ERRORS?.length) return fail();
     setPosition(t);
+    return true;
   }
   const advance = useEffectEvent(seek);
   useEffect(() => {
     if (!playing) return;
-    const start = performance.now();
+    // A frame timestamp can precede the click in the same display refresh.
+    // Use the first frame as the origin so we never seek before scene zero.
+    let start: number | undefined;
     const offset = resume.current;
     let token = 0;
     function tick(now: number) {
+      start ??= now;
       const next = Math.min(duration, offset + (now - start) / 1000);
-      advance(next);
+      if (!advance(next)) return;
       resume.current = next >= duration ? 0 : next;
       if (next >= duration) play(false);
       else token = requestAnimationFrame(tick);
@@ -72,70 +96,104 @@ export function CaptionPlayer({
           width: "100%",
         }}
       >
-        {scenes.map(({ html }, i) => {
-          const active = i === indexAt(position);
-          return (
-            <iframe
-              key={i}
-              ref={(node) => {
-                frames.current[i] = node;
-              }}
-              srcDoc={html}
-              title={active ? title : title + " · scene " + (i + 1)}
-              aria-hidden={!active}
-              tabIndex={-1}
-              className={
-                "absolute inset-0 h-full w-full " +
-                (active ? "visible" : "invisible")
-              }
-              onLoad={() => {
-                const win = frames.current[i]
-                  ?.contentWindow as SceneWindow | null;
-                if (!win?.PREVIEW) return;
-                void win.document.fonts.ready.then(() => {
-                  if (frames.current[i]?.contentWindow === win) {
-                    if (active) seek(position);
-                    setLoaded((current) => new Set(current).add(i));
+        {failed ? (
+          <div
+            role="alert"
+            className="bg-muted absolute inset-0 grid place-content-center gap-1 overflow-auto p-4 text-center text-sm"
+          >
+            <strong>Local preview unavailable</strong>
+            <p>Check that Reel Studio is running and retry the preview.</p>
+            {kind === "story" && <p>You can still create an editable copy.</p>}
+          </div>
+        ) : (
+          scenes.map(({ html }, i) => {
+            const active = i === indexAt(position);
+            return (
+              <iframe
+                key={i}
+                ref={(node) => {
+                  frames.current[i] = node;
+                }}
+                srcDoc={html}
+                title={active ? title : title + " · scene " + (i + 1)}
+                aria-hidden={!active}
+                tabIndex={-1}
+                className={
+                  "absolute inset-0 h-full w-full " +
+                  (active ? "visible" : "invisible")
+                }
+                onLoad={async (event) => {
+                  const frame = event.currentTarget;
+                  const win = frame.contentWindow as SceneWindow | null;
+                  // A missing map add-on can leave the clock running on an empty scene.
+                  if (
+                    !win?.PREVIEW?.seek ||
+                    win.COMPOSE_ERRORS?.length ||
+                    !win.document.querySelector(
+                      'svg[aria-label="Offline atlas"], [data-history-frame]',
+                    )
+                  ) {
+                    fail();
+                    return;
                   }
-                });
-              }}
-            />
-          );
-        })}
+                  await win.document.fonts.ready;
+                  if (frames.current[i] !== frame) return;
+                  if (active && !seek(position)) return;
+                  setLoaded((current) => new Set(current).add(i));
+                }}
+              />
+            );
+          })
+        )}
       </div>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
           type="button"
-          disabled={!ready}
+          aria-disabled={!failed && !ready}
           onClick={() => {
-            play(!playing);
+            if (failed) {
+              setLoaded(new Set());
+              setFailed(false);
+            } else if (ready) play(!playing);
           }}
         >
-          {playing ? <Pause /> : <Play />}
-          {playing ? "Pause " + kind : "Play " + kind}
+          {failed ? <RefreshCw /> : playing ? <Pause /> : <Play />}
+          {failed
+            ? "Retry preview"
+            : playing
+              ? "Pause " + kind
+              : "Play " + kind}
         </Button>
-        <input
-          className="accent-primary min-w-0 flex-1"
-          type="range"
-          aria-label={kind === "map" ? "Map playhead" : "Story playhead"}
-          min={0}
-          max={duration}
-          step={0.01}
-          value={position}
-          disabled={!ready}
-          onChange={(e) => {
-            play(false);
-            const t = e.target.valueAsNumber;
-            resume.current = t >= duration - 0.01 ? 0 : t;
-            seek(t);
-          }}
-        />
-        <span className="text-xs tabular-nums">{position.toFixed(1)}s</span>
+        {!failed && (
+          <input
+            className="accent-primary min-w-0 flex-1"
+            type="range"
+            aria-label={kind === "map" ? "Map playhead" : "Story playhead"}
+            min={0}
+            max={duration}
+            step={0.01}
+            value={position}
+            disabled={!ready}
+            onChange={(e) => {
+              play(false);
+              const t = e.target.valueAsNumber;
+              resume.current = t >= duration - 0.01 ? 0 : t;
+              seek(t);
+            }}
+          />
+        )}
+        {!failed && (
+          <span className="text-xs tabular-nums">{position.toFixed(1)}s</span>
+        )}
       </div>
       <p className="text-muted-foreground text-xs">
-        Caption preview · Draft timing · No voice needed
+        {!failed && !ready ? (
+          <span role="status">Loading local preview…</span>
+        ) : (
+          "Caption preview · Draft timing · No voice needed"
+        )}
       </p>
     </div>
   );

@@ -208,7 +208,7 @@ and declared license, including nested copies, together with the lockfile SHA-25
 Undeclared metadata and embedded components still require review. The security
 reachability snapshot is in [PORTABILITY_HARDENING.md](archive/guides/PORTABILITY_HARDENING.md).
 
-### Local vector atlas
+## Local vector atlas
 
 The atlas pins Natural Earth 1:50m admin-0 countries and populated places at
 v5.1.2, released May 13, 2022. Natural Earth puts its vector data in the public
@@ -222,10 +222,40 @@ and `geojson/ne_50m_populated_places_simple.geojson` to
 The script checks both SHA-256 digests and keeps two levels of detail for each
 region, including islands and holes. Production reads the bundled files offline.
 
-The local imagery sample generator creates a synthetic alignment pattern from arithmetic. It contains no satellite pixels. Supply your own rights-cleared, georeferenced PNG for a real image. Credit and rights text travel with the rendered cut. Keep originals and private location metadata local.
+`npm run licensing:check` and the map project builder verify both generated
+files against the [atlas credit and SHA-256 values](../src/series/atlas-credit.ts)
+after normalizing line endings. The physical style draws decorative bands
+around the same vector coastlines. These illustrate land and water without
+measuring elevation or depth. All four style treatments are original.
 
-The physical style draws decorative bands around the same vector coastlines. These illustrate land and water without measuring elevation or depth. All four style treatments are original.
+### Geo Stories sources and delivery
 
-The licensing check and map project build verify SHA-256 pins for both generated files after normalizing line endings. The repository examples use the pinned public-domain atlas and original scripts. Synthetic layers are labeled as illustrations. Keep private survey extracts and client imagery out of examples and public previews. Before adding a layer, check that you have permission to use it in the intended delivery and include its required credit. A hash identifies bytes and cannot establish permission.
+The [six gallery stories](SERIES.md#watch-a-geo-story) use original scripts.
+The flights, journeys, population comparisons, weather readings, historical
+outlines and city plans in these examples are illustrative. The local imagery
+sample generator draws a synthetic alignment pattern and contains no satellite
+pixels. Keep the fictional labels when remixing the samples.
+
+- **Adding a layer.** Supply a [local PNG](SERIES.md#align-local-imagery),
+  table or dated geometry you have permission to use for the intended
+  audience. Keep the author, edition, required credit, rights and applicable
+  file digest with the [source reference](SERIES.md#credit-a-map-layer).
+  Check permissions for imagery and overlays separately from the basemap.
+  Keep private surveys, proprietary tiles and client imagery out of shared
+  examples and public previews.
+- **Preparing a handoff.** Check the visible credit and read
+  `bibliography.json` and `credits.json` in the
+  [client delivery](GETTING_STARTED.md#plan-and-deliver-a-post). Check which
+  image actually appeared, including any fallback to vectors. A checksum
+  identifies file content. A person still needs to verify the permission
+  and the underlying claim.
+- **Protecting source material.** The delivery carries public references
+  and date and revision information. Its video, thumbnails, captions and
+  posting text can still reveal anything shown or spoken. The editable
+  [creator bundle](SERIES.md#portable-creator-bundles) can include imported
+  observations and coordinates. Review it separately before sharing. Restore
+  withheld excerpts locally before relying on the claims in a new story.
+
+## Original characters
 
 For a first character contribution, retain the original drawing and artist credit, record whether the creator grants redistribution, and check all embedded artwork and fonts. Creator-owned artwork stays subject to its owner's permission. The [character walkthrough](SERIES.md#contribute-an-original-character) includes the importer and local validation commands.

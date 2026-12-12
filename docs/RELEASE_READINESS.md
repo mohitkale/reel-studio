@@ -1,5 +1,53 @@
 # Release readiness
 
+## Geo Stories candidate
+
+[Tracker #405](https://github.com/mohitkale/reel-studio/issues/405) uses
+**v3.1** as a planning label for the work after [PR #404](https://github.com/mohitkale/reel-studio/pull/404).
+Use [#438](https://github.com/mohitkale/reel-studio/issues/438) and the linked
+integration PR for the tested revision, checks, failures, focused reruns and
+limitations. The earlier measurements below belong to their original revisions.
+Merging the code leaves the version, tag, package publication and release
+announcement for separate maintainer approval. Posting remains manual.
+
+### Candidate review
+
+Use disposable Studio storage and synthetic material. Before changing a
+working installation, [back up](GETTING_STARTED.md#upgrading-and-rolling-back)
+the Studio home, database and media together. Rehearse recovery in a
+separate copy. Keep the original render, its `.remix.json` and the matching
+bundle together.
+
+1. **Start offline.** After setup, open [Geo Stories](SERIES.md#offline-vector-geography)
+   at 375 px. Choose a place with the keyboard, resolve an ambiguous match
+   and play the silent captioned draft. Check reduced motion, then
+   [remix a route](SERIES.md#remix-a-story) and continue the channel.
+   Confirm that an older atlas, dated story and ordinary episode still open.
+2. **Check the same input.** Compare [Studio and CLI](SERIES.md#compare-a-map-plan)
+   with a [stdio MCP dry run](MCP.md#geo-stories-over-stdio). If using a
+   writer, ask it to produce only Storyboard v1 JSON. Check stop coordinates,
+   dates and draft cue times, then repair a missing source and replace a
+   missing or restricted image.
+3. **Inspect the output.** Follow the [frame comparison](SERIES.md#check-geo-stories-frames).
+   Label preview sheets separately from frames decoded from a draft MP4.
+   Compare shared timestamps around the date line and globe transition.
+   Inspect markers, credit lines, captions and missing values in portrait,
+   square and landscape. Record viewport, hardware and timing conditions.
+   The seek-to-paint interval includes the display refresh wait. The
+   benchmark measures browser work and excludes video encoding.
+4. **Recover the approved cut.** Rehearse cancellation and retry. In two
+   campaigns with the same name, edit a layer after approving A. Verify the
+   [local delivery](GETTING_STARTED.md#plan-and-deliver-a-post) still identifies
+   the selected campaign, kit and original A. Inspect the MP4, thumbnails,
+   both subtitle files and the [credits and source revisions](LICENSING.md#geo-stories-sources-and-delivery).
+   Test a modified manifest and an interrupted handoff without posting.
+
+Before merge, check the latest PR head, required reviews and applicable
+Ubuntu, Windows, site and visual results. After an authorized squash merge,
+compare the refreshed `main` tree with the tested candidate and record its
+automatic check results in the tracker. Full golden renders and the release
+matrix remain opt-in.
+
 ## v3 source release decision
 
 The [v3 roadmap and ticket states](https://github.com/mohitkale/reel-studio/issues/305) track the 44 acceptance tickets. The table links the implementation, representative exported frames and boundaries of the verified workflows. The final group closes #344–349 on merge. Publication requires a separate maintainer decision.
@@ -19,7 +67,7 @@ The [v3 roadmap and ticket states](https://github.com/mohitkale/reel-studio/issu
 | M11 · Story and niche packs             | [PR #365](https://github.com/mohitkale/reel-studio/pull/365) | [Frames](assets/series-everyday-comic.jpg)                         | The case, comic, concept and scale examples use synthetic stories.                        |
 | M12 · Channels and seasons              | [PR #365](https://github.com/mohitkale/reel-studio/pull/365) | [Frames](assets/series-editorial-cuts.jpg)                         | Localization uses supplied translations, voice choices and pronunciations.                |
 | M13 · Production review and MCP         | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](assets/series-production-review.jpg)                      | Nine measured rules support manual overrides. Private media stays with its creator.       |
-| M14 · Gallery and release verification  | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](../examples/series/gallery/question-led-essay/frames.jpg) | 32 packs have three stories each. Three legacy formats support landscape only.            |
+| M14 · Gallery and release verification  | [PR #366](https://github.com/mohitkale/reel-studio/pull/366) | [Frames](../examples/series/gallery/question-led-essay/frames.jpg) | M14 covered 32 packs with three stories each. Three were landscape only.                  |
 
 ### Creator experience candidate
 
@@ -52,7 +100,7 @@ the checks on the actual candidate and the final main revision.
 
 ### Verification and limits
 
-- Replay a single story from the [pack gallery](SERIES.md#reproducible-pack-gallery). The gallery contains 96 compact inputs, their expanded editable episodes and 270 real frames. Its generated coverage table counts unique registry entries and records the remaining gaps against the longer-term catalog targets.
+- Replay a single story from the [pack gallery](SERIES.md#reproducible-pack-gallery). The original v3 gallery covered 96 compact inputs and 270 frames. With the six Geo stories, the [catalog](../examples/series/gallery/catalog.json) lists 102 inputs across 34 packs and 288 combinations of story and aspect ratio. The generated coverage table counts unique registry entries and records gaps against the longer-term catalog targets.
 - Run the [offline benchmark](QUALITY.md#offline-series-benchmark) for the skit, counting story, editorial essay and imported image. Install dependencies, browser, FFmpeg and the required voice weights before blocking outbound connections. The [SDK transcript](MCP.md#local-series-production-transcript) includes scopes, approvals, canceled work and reconnecting by job ID.
 - Linux and Windows run the full quality gate. Linux additionally runs browser journeys and compares the demo frames with its image baseline. Windows visual equivalence, high-resolution performance on all platforms and subjective audience review remain unmeasured. On macOS 21 of 288 historical demo frames exceeded the Linux baseline threshold. All 21 difference images were byte-identical when produced with the merged M12 code on the same Mac.
 - The [upgrade guide](GETTING_STARTED.md#upgrading-and-rolling-back) covers backups and restoring the prior release. On macOS, `node scripts/verify-series-v2-upgrade.mjs ../reel-studio-v2` exercised the actual v2.0.0 and current project APIs. The disposable test created two Series episodes, independent media copies and a database project, applied migrations, edited the upgraded copies and reopened the originals from a paired backup using v2. All JSON, media checksums and the database record matched. Both trees had 21 migrations.

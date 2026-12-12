@@ -225,6 +225,19 @@ Each asks the agent to research time-sensitive topics itself and put the sources
 
 ## Geo Stories over stdio
 
+For an automated check, run this command from a prepared checkout with
+ports 3191 and 3192 free. It starts a disposable Studio, uses temporary
+credentials and leaves your library alone.
+
+```bash
+node scripts/series-fixture-studio.mjs verify-geo-plans.mjs
+```
+
+Look for “Geo plans matched across Studio, MCP and CLI.” The check compares
+a route, weather, history and a story without maps. It removes a source,
+resolves an ambiguous place, saves a corrected draft and reopens it.
+To try the tools yourself, [connect a client](#setup) and use the following steps.
+
 Read `reel://storyboard/schema` for Storyboard v1 and `reel://options` for
 `geoStories` in gallery order. The `series-recipes` prompt accepts either
 Geo pack as its `pack` argument. Call `list_series_formats` with

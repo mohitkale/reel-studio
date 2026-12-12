@@ -43,6 +43,8 @@ type Point = z.infer<typeof coordinates>;
 // Validate on the same unwrapped plane used for drawing. A closing copy of
 // the first vertex is optional. No other vertex may be repeated.
 function simpleRing(outline: Point[]) {
+  // Zod also runs this refinement after a failed array length check.
+  if (outline.length < 3 || outline.length > 128) return false;
   const origin = outline[0]![0];
   const points = outline.map(([x, y]): Point => [
     x + 360 * Math.round((origin - x) / 360),

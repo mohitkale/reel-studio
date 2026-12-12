@@ -136,9 +136,17 @@ const stop = z.union([
 export function resolveStop(s: z.infer<typeof stop>) {
   if ("point" in s) return stop.options[0].parse(s);
   const query = normalized(s.place);
-  const hits = searchPlaces(query, s.region).filter(
+  const matches = searchPlaces(query, s.region).filter(
     (p) => p.id === query || normalized(p.name) === query,
   );
+  // Keep saved spellings distinct (Kōchi and Kochi) even though keyboard
+  // search also accepts names typed without accents.
+  const spelling = s.place.trim().normalize("NFC").toLowerCase();
+  const exact = matches.filter(
+    (p) =>
+      p.id === spelling || p.name.normalize("NFC").toLowerCase() === spelling,
+  );
+  const hits = exact.length ? exact : matches;
   if (hits.length !== 1)
     throw new Error(
       hits.length

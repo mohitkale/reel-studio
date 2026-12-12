@@ -61,7 +61,7 @@ commands, the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 To keep your script, paste it once, select **Use my words**, then **Save and preview**.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
-The [v1.0 validation record](docs/RELEASE_READINESS.md) covers npm availability, MCP client
+The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client
 setup, and Windows testing.
 
 ## Organize and deliver client work
@@ -75,6 +75,8 @@ source editions, media credits, captions and checksums for the approved cut.
 Posting stays manual.
 
 ## Series episodes
+
+[Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,
 pick a sample and replace its words. Choose an illustrated, still or classic

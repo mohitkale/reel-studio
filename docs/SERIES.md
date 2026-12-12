@@ -1217,11 +1217,11 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 
 ## Format packs
 
-A format pack is a kind of short video made from one recipe of its own (and,
-mostly, one element of its own that fills a box). Each pack is a format on
-**New → From a format** with its own form, a bundled example to start from, the
-MCP prompt `series-<pack>`, and recipes that lay out for 16:9, 9:16 and 1:1
-alike. A pack's element files (`chat.js`, ...) load only in episodes that use
+A format pack gives you a recipe and an editable example. Open
+**New → From a format** and check the table below for supported frames
+and forms. For Geo Stories over MCP, pass the pack ID to
+[`series-recipes`](MCP.md#geo-stories-over-stdio).
+A pack's element files (`chat.js`, ...) load only in episodes that use
 them, so other projects build exactly as before. When the example has a cast,
 the planner writes every line for a cast member (`who`) and keeps the cast, the
 frame, the captions and the backdrops of the example.
@@ -1889,6 +1889,8 @@ npm run series:visual -- --geo --geo-video .artifacts/flight.mp4
 ```
 
 Open `decoded.jpg` and `matched.jpg` in the Geo check folder. Inspect the globe horizon, the date-line seam, the route ends and the caption breaks. The check samples eight 30 fps frames at matching times and compares at 360 × 640. Each pair allows a mean absolute channel error of 5 on a 255 scale, with at most 2% of pixels differing by more than 48 in any channel.
+
+Compare [eight decoded frames](assets/geo-decoded.jpg) with the [preview and video pairs](assets/geo-matched.jpg) from **Eastbound to the West**. The left image of each pair comes from Studio's preview and the right from the silent portrait export. At 6.3 seconds, look for the highlighted second stop on the 180° meridian. A separate [preview sheet](assets/geo-preview.jpg) shows the globe, crowded stops and trade flows in all three frames. Those square and landscape examples come from the browser.
 
 ### Reviewing an episode
 
