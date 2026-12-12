@@ -357,7 +357,7 @@ export function FactoryPanel({
               setMode(e.target.checked ? "approval" : "automatic")
             }
           />
-          Review before rendering
+          Wait for me to start rendering
         </label>
         <Button
           disabled={
@@ -489,7 +489,10 @@ export function FactoryPanel({
             )}
             <p className="text-sm font-medium">
               Factory run ·{" "}
-              {run.batch?.state.replaceAll("_", " ") ?? "submission incomplete"}{" "}
+              {run.batch?.state === "awaiting_approval"
+                ? "Awaiting render start"
+                : (run.batch?.state.replaceAll("_", " ") ??
+                  "submission incomplete")}{" "}
               · {run.variants.length} variants
             </p>
             <div className="flex flex-wrap gap-2">
@@ -560,7 +563,7 @@ export function FactoryPanel({
                   {value === "resume"
                     ? "Resume incomplete"
                     : value === "approve"
-                      ? "Approve run"
+                      ? "Start rendering"
                       : "Cancel run"}
                 </Button>
               ))}

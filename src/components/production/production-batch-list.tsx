@@ -86,7 +86,9 @@ export function ProductionBatchList() {
                       : "outline"
                   }
                 >
-                  {batch.state.replaceAll("_", " ")}
+                  {batch.state === "awaiting_approval"
+                    ? "Awaiting render start"
+                    : batch.state.replaceAll("_", " ")}
                 </Badge>
               </div>
 
@@ -107,7 +109,10 @@ export function ProductionBatchList() {
                     <Badge variant="secondary">
                       {item.label ?? `Row ${item.rowIndex + 1}`}
                       {item.orientation ? ` · ${item.orientation}` : ""}
-                      {` · ${item.state.replaceAll("_", " ")}`}
+                      {" · "}
+                      {item.state === "awaiting_approval"
+                        ? "Awaiting render start"
+                        : item.state.replaceAll("_", " ")}
                     </Badge>
                     {item.job && (
                       <QueueIdentity job={item.job} format={item.orientation} />
@@ -126,12 +131,13 @@ export function ProductionBatchList() {
                     disabled={approve.isPending}
                     onClick={() =>
                       approve.mutate(batch.id, {
-                        onSuccess: () => toast.success("Batch approved"),
+                        onSuccess: () =>
+                          toast.success("Batch queued for rendering"),
                         onError: (error) => toast.error(error.message),
                       })
                     }
                   >
-                    <ShieldCheck className="size-3.5" /> Approve all
+                    <ShieldCheck className="size-3.5" /> Start rendering all
                   </Button>
                 ) : null}
                 {["queued", "running", "awaiting_approval"].includes(

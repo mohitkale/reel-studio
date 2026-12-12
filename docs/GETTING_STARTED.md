@@ -329,3 +329,13 @@ In **Factory**, filter by client, campaign and status to find pending render
 decisions, failed jobs and finished exports. Check the title, revision,
 destination and due date before retrying a failed item. Use the job ID
 when two exports look alike. Successful files remain available.
+
+**Start rendering** authorizes making a video. For a decision on the
+finished MP4, open **Client review and sign-off**. Download the review
+copy and feedback template. Share them yourself. Enter the reviewer and
+a time in seconds to add a note or request changes. Select a time to
+revisit it. Imported feedback must match this cut. Confirm the named
+reviewer’s decision with **Record approval**. A new render, changed
+file, client assignment or kit requires a matching review. History
+stays local. A recorded name is an acknowledgement, without identity
+verification.

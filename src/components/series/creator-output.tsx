@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiPost } from "@/lib/api-client";
+import { CutReview } from "@/components/production/cut-review";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,7 @@ export function BundleButton({ id, job }: { id: string; job: string }) {
   }
   return (
     <div className="grid gap-2 text-sm">
+      <CutReview key={job} cut={"episode:" + id + ":" + job} />
       <Button disabled={busy} variant="outline" onClick={exportFiles}>
         {busy ? "Packaging…" : "Export creator bundle"}
       </Button>

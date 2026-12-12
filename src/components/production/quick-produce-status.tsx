@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { apiPost } from "@/lib/api-client";
+import { CutReview } from "./cut-review";
 import { stepElapsed } from "@/lib/step-time";
 import { useScript } from "@/hooks/script";
 import { describeJobProgress } from "@/production/render-estimate";
@@ -176,6 +177,7 @@ export function QuickProduceStatus({
   onResultPage?: boolean;
 }) {
   const router = useRouter();
+  const player = React.useRef<HTMLVideoElement>(null);
   const query = useProductionJob(jobId);
   const prepared = query.data?.steps.find(
     (step) => step.key === "prepare_composition" && step.state === "succeeded",
@@ -267,13 +269,15 @@ export function QuickProduceStatus({
                     : job.state === "canceled"
                       ? "Stopped. Your draft is saved"
                       : job.state === "awaiting_approval"
-                        ? "Waiting for your OK"
+                        ? "Ready to start rendering"
                         : "Making your video"}
               </p>
               <Badge
                 variant={job.state === "failed" ? "destructive" : "outline"}
               >
-                {job.state.replaceAll("_", " ")}
+                {job.state === "awaiting_approval"
+                  ? "Awaiting render start"
+                  : job.state.replaceAll("_", " ")}
               </Badge>
             </div>
           </div>
@@ -318,6 +322,7 @@ export function QuickProduceStatus({
           job.state === "succeeded" &&
           job.outputs.find((output) => output.format === "mp4") && (
             <video
+              ref={player}
               aria-label="Finished video"
               controls
               playsInline
@@ -327,6 +332,17 @@ export function QuickProduceStatus({
                 job.outputs.find((output) => output.format === "mp4")!
                   .downloadUrl
               }
+            />
+          )}
+        {job.state === "succeeded" &&
+          job.revision &&
+          job.outputs.some(
+            (output) => output.kind === "video" && output.format === "mp4",
+          ) && (
+            <CutReview
+              key={job.id}
+              cut={"video:" + job.id}
+              player={showPreview ? player : undefined}
             />
           )}
         {active && (
@@ -425,7 +441,7 @@ export function QuickProduceStatus({
               disabled={approve.isPending}
               onClick={() => approve.mutate(job.id)}
             >
-              Make the video
+              Start rendering
             </Button>
           ) : null}
           {active ? (

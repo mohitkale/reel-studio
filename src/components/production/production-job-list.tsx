@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { matchesJob, QueueIdentity, useQueue } from "./queue-context";
+import { CutReview } from "./cut-review";
 
 export function ProductionJobList() {
   const query = useProductionJobs();
@@ -69,9 +70,17 @@ export function ProductionJobList() {
                 <Badge
                   variant={job.state === "failed" ? "destructive" : "outline"}
                 >
-                  {job.state.replaceAll("_", " ")}
+                  {job.state === "awaiting_approval"
+                    ? "Awaiting render start"
+                    : job.state.replaceAll("_", " ")}
                 </Badge>
               </div>
+
+              {job.state === "succeeded" &&
+                job.kind === "series_episode" &&
+                job.queue?.key?.startsWith("episode:") && (
+                  <CutReview cut={job.queue.key + ":" + job.id} />
+                )}
 
               {job.state === "running" || job.state === "queued" ? (
                 <div className="space-y-1">
@@ -100,11 +109,11 @@ export function ProductionJobList() {
                     disabled={approve.isPending}
                     onClick={() =>
                       approve.mutate(job.id, {
-                        onSuccess: () => toast.success("Production approved"),
+                        onSuccess: () => toast.success("Render queued"),
                       })
                     }
                   >
-                    <ShieldCheck className="size-3.5" /> Approve
+                    <ShieldCheck className="size-3.5" /> Start rendering
                   </Button>
                 ) : null}
                 {["queued", "running", "awaiting_approval"].includes(
