@@ -13,6 +13,24 @@ configure and use them.
 
 ## Install and run
 
+In a copy of the repository, double-click **Start Reel Studio.command** on
+macOS or **Start Reel Studio.cmd** on Windows. On Linux run
+`node scripts/launcher.mjs`. Keep the window open. The launcher checks
+prerequisites, asks before installing dependencies (which may fetch Chrome)
+or preparing the database, and opens the local address when ready. New
+databases start without demos. Voice model download is a separate choice.
+
+If port 3000 is busy, use the address printed in the window. Add
+`--no-open` to the Linux command to skip opening a browser on any system.
+Launching again reuses the running Studio. Type `q` and Enter or press Ctrl+C
+in the original window to stop the app and its worker. If startup fails,
+follow the displayed recovery steps. After installing dependencies,
+`npm run doctor -- --fix` asks before downloads. Restart the launcher.
+
+### Developer setup
+
+For a manual install with seeded examples, run the following commands.
+
 ```bash
 npm ci
 npm run setup

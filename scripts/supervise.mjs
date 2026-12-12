@@ -246,17 +246,13 @@ export function supervise({
   return { stop, done };
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  const mode = process.argv[2];
+/** Share the same web process, worker, discovery and teardown with the desktop launcher. */
+export function startStudio(mode, flags = []) {
   if (!["dev", "start"].includes(mode))
     throw new Error("Expected dev or start");
   process.env.NODE_ENV ??= mode === "dev" ? "development" : "production";
   const require = createRequire(import.meta.url);
   require("@next/env").loadEnvConfig(process.cwd(), mode === "dev");
-  const flags = process.argv.slice(3);
   const portIndex = flags.findIndex(
     (flag) => flag === "-p" || flag === "--port",
   );
@@ -308,6 +304,18 @@ if (
       REEL_WORKER_BASE_URL: `http://127.0.0.1:${port}`,
     },
   });
+  runner.done.then(() => {
+    process.removeListener("exit", forgetInfo);
+    forgetInfo();
+  });
+  return runner;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const runner = startStudio(process.argv[2], process.argv.slice(3));
   process.once("SIGINT", () => runner.stop());
   process.once("SIGTERM", () => runner.stop());
   process.exitCode = await runner.done;
