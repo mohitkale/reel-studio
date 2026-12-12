@@ -237,6 +237,50 @@
                       ],
                       "description": "Intended audience."
                     },
+                    "geo": {
+                      "description": "Reusable geography preferences without places, data, media or sources.",
+                      "type": "object",
+                      "properties": {
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "political",
+                            "physical",
+                            "vintage",
+                            "dark"
+                          ],
+                          "description": "Default map palette."
+                        },
+                        "labels": {
+                          "type": "string",
+                          "enum": [
+                            "full",
+                            "compact"
+                          ],
+                          "description": "Default stop label treatment."
+                        },
+                        "reducedMotion": {
+                          "type": "boolean",
+                          "description": "Hold map movements for a still comparison."
+                        },
+                        "aspect": {
+                          "type": "string",
+                          "enum": [
+                            "16:9",
+                            "9:16",
+                            "1:1"
+                          ],
+                          "description": "Default frame for a new map episode."
+                        }
+                      },
+                      "required": [
+                        "style",
+                        "labels",
+                        "reducedMotion",
+                        "aspect"
+                      ],
+                      "additionalProperties": false
+                    },
                     "preferredPack": {
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9-]{0,23}$",
@@ -610,6 +654,12 @@
                 "reset": {
                   "description": "Intentionally restart continuity from the profile.",
                   "type": "boolean"
+                },
+                "signature": {
+                  "description": "Override the signature on this episode only. Empty hides the handle.",
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[^\\/\\\\\\r\\n]*$"
                 },
                 "captionStyle": {
                   "description": "Episode caption override.",

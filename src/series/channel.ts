@@ -1,3 +1,5 @@
+import { mapStyleSchema } from "./atlas";
+import { SERIES_ASPECTS } from "./aspect";
 import { z } from "zod";
 import { STICK_STYLE_NAMES } from "./compose/schema";
 import {
@@ -44,6 +46,23 @@ export const channelProfileSchema = z
       .optional()
       .describe("Public signature for this show."),
     audience: z.enum(["general", "preschool"]).describe("Intended audience."),
+    geo: z
+      .strictObject({
+        style: mapStyleSchema.describe("Default map palette."),
+        labels: z
+          .enum(["full", "compact"])
+          .describe("Default stop label treatment."),
+        reducedMotion: z
+          .boolean()
+          .describe("Hold map movements for a still comparison."),
+        aspect: z
+          .enum(SERIES_ASPECTS)
+          .describe("Default frame for a new map episode."),
+      })
+      .optional()
+      .describe(
+        "Reusable geography preferences without places, data, media or sources.",
+      ),
     preferredPack: slug.describe(
       "Default Series pack when starting an episode.",
     ),
@@ -125,6 +144,15 @@ export const channelPinSchema = z.strictObject({
     .boolean()
     .optional()
     .describe("Intentionally restart continuity from the profile."),
+  signature: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[^\/\\\r\n]*$/)
+    .optional()
+    .describe(
+      "Override the signature on this episode only. Empty hides the handle.",
+    ),
   captionStyle: captions.optional().describe("Episode caption override."),
   resolve: questions
     .optional()

@@ -603,10 +603,17 @@ export function compileSeries(input: unknown): CompiledSeries {
           {
             type: "recipe",
             recipe: "vector-map",
-            map:
-              pack.motion === "reduced"
-                ? { ...staging.map, reducedMotion: true }
-                : staging.map,
+            map: {
+              ...(profile?.geo
+                ? {
+                    style: profile.geo.style,
+                    labels: profile.geo.labels,
+                    reducedMotion: profile.geo.reducedMotion,
+                  }
+                : {}),
+              ...staging.map,
+              ...(pack.motion === "reduced" ? { reducedMotion: true } : {}),
+            },
           },
         ];
       return lesson
@@ -905,7 +912,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     brand: profile
       ? {
           name: profile.name,
-          ...(profile.handle ? { handle: profile.handle } : {}),
+          ...((pin?.signature ?? profile.handle)
+            ? { handle: pin?.signature ?? profile.handle }
+            : {}),
           colors: { accent: pack.profile!.accent },
         }
       : undefined,

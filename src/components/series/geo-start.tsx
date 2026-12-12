@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MapPinned, Route, X } from "lucide-react";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import { mapStyleSchema, resolveStop, type AtlasMap } from "@/series/atlas";
 import { geoBoard } from "@/series/geo-start";
+import { newStarterId } from "@/series/channel-starters";
+import { geoChannelBoard, type GeoContinuation } from "@/series/geo-channel";
+import { GALLERY_VOICES } from "@/providers/voice/voice-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,10 +26,36 @@ import { useSaveStoryboard } from "./guided-start";
 export function GeoStart({
   initialTitle,
   label = "Geo Stories",
-}: { initialTitle?: string; label?: string } = {}) {
+  next,
+  defaultOpen,
+}: {
+  initialTitle?: string;
+  label?: string;
+  next?: GeoContinuation;
+  defaultOpen?: boolean;
+} = {}) {
+  const profile = next?.profile;
+  const defaults = profile?.geo;
+  const channelId = useRef(profile?.id);
+  const [channel, setChannel] = useState(!!next);
+  const [name, setName] = useState(profile?.name ?? "");
+  const [handle, setHandle] = useState(profile?.handle ?? "");
+  const [accent, setAccent] = useState(profile?.accent ?? "#14887f");
+  const [voiceId, setVoice] = useState(profile?.cast[0]?.voiceId ?? "af_heart");
+  const [labels, setLabels] = useState<"full" | "compact">(
+    defaults?.labels ?? "full",
+  );
+  const [reducedMotion, setReduced] = useState(
+    defaults?.reducedMotion ?? false,
+  );
+  const [updateDefaults, setUpdate] = useState(false);
   const [stops, setStops] = useState<AtlasMap["stops"]>([]);
-  const [format, setFormat] = useState<SeriesAspect>("9:16");
-  const [style, setStyle] = useState<AtlasMap["style"]>("dark");
+  const [format, setFormat] = useState<SeriesAspect>(
+    defaults?.aspect ?? "9:16",
+  );
+  const [style, setStyle] = useState<NonNullable<AtlasMap["style"]>>(
+    defaults?.style ?? "dark",
+  );
   const [heading, setHeading] = useState(initialTitle?.slice(0, 60));
   const [script, setScript] = useState<string>();
   const { save, busy, error } = useSaveStoryboard();
@@ -45,13 +74,41 @@ export function GeoStart({
         ? "Follow the line from " + start + " to " + end + "."
         : "Our journey begins in " + start + "."
       : "");
-  const board = useMemo(
-    () => geoBoard(title, format, narration, style, stops),
-    [title, format, narration, style, stops],
-  );
+  const board = useMemo(() => {
+    const base = geoBoard(title, format, narration, style, stops);
+    if (channel && base) {
+      const map = base.scenes[0].staging.map;
+      map.labels = labels;
+      map.reducedMotion = reducedMotion;
+    }
+    return base;
+  }, [title, format, narration, style, stops, channel, labels, reducedMotion]);
+  function submit() {
+    if (!board) return;
+    void save(() => {
+      if (!channel) return board;
+      // One identity per draft, including a retry after a failed save.
+      channelId.current ??= newStarterId();
+      return geoChannelBoard(
+        board,
+        {
+          id: channelId.current,
+          name: name.trim(),
+          handle: handle.trim(),
+          accent,
+          voiceId,
+          style,
+          labels,
+          reducedMotion,
+          updateDefaults,
+        },
+        next,
+      );
+    });
+  }
 
   return (
-    <Dialog>
+    <Dialog defaultOpen={defaultOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
           <MapPinned className="text-primary" aria-hidden />
@@ -68,11 +125,16 @@ export function GeoStart({
         <div className="min-w-0 space-y-1 pr-6">
           <DialogTitle className="flex items-center gap-2">
             <MapPinned className="text-primary size-5" aria-hidden />
-            Geo Stories
+            {next
+              ? next.profile.name +
+                " · Episode " +
+                (next.continuation.number + 1)
+              : "Geo Stories"}
           </DialogTitle>
           <DialogDescription>
-            Pin a place or trace an illustrated route. The atlas works offline
-            without an API key.
+            {next
+              ? "Start with your channel style. Choose new places and add this episode’s own sources and files in the editor."
+              : "Pin a place or trace an illustrated route. The atlas works offline without an API key."}
           </DialogDescription>
         </div>
         <div className="grid min-w-0 items-start gap-5 md:grid-cols-2">
@@ -188,6 +250,114 @@ export function GeoStart({
                 placeholder="What happens along the way?"
               />
             </label>
+            <div className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-3">
+              {!next && (
+                <label className="flex items-center gap-2 font-medium">
+                  <input
+                    className="accent-primary size-4"
+                    type="checkbox"
+                    checked={channel}
+                    onChange={(e) => setChannel(e.target.checked)}
+                  />
+                  Start a channel
+                </label>
+              )}
+              {channel && (
+                <>
+                  <label className="grid gap-1">
+                    Channel name
+                    <Input
+                      value={name}
+                      readOnly={!!next}
+                      maxLength={48}
+                      placeholder="Postcards from the Baltic"
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                  <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
+                    <label className="grid min-w-0 gap-1">
+                      Handle
+                      <Input
+                        maxLength={40}
+                        value={handle}
+                        placeholder="@postcards"
+                        onChange={(e) => setHandle(e.target.value)}
+                      />
+                    </label>
+                    <label className="grid gap-1">
+                      Accent
+                      <Input
+                        type="color"
+                        className="cursor-pointer p-1"
+                        value={accent}
+                        onChange={(e) => setAccent(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <label className="grid min-w-0 grid-cols-1 gap-1">
+                    Voice
+                    <NativeSelect
+                      aria-label="Voice"
+                      value={voiceId}
+                      onChange={(e) => setVoice(e.target.value)}
+                    >
+                      {GALLERY_VOICES.filter((v) => v.language !== "hi").map(
+                        (v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name} · {v.languageLabel}
+                          </option>
+                        ),
+                      )}
+                    </NativeSelect>
+                    <span className="text-muted-foreground text-xs">
+                      Local Kokoro narration
+                    </span>
+                  </label>
+                  <label className="grid gap-1">
+                    Map labels
+                    <NativeSelect
+                      value={labels}
+                      onChange={(e) =>
+                        setLabels(
+                          e.target.value === "full" ? "full" : "compact",
+                        )
+                      }
+                    >
+                      <option value="full">Full names</option>
+                      <option value="compact">Numbered pins</option>
+                    </NativeSelect>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      className="accent-primary size-4"
+                      type="checkbox"
+                      checked={reducedMotion}
+                      onChange={(e) => setReduced(e.target.checked)}
+                    />
+                    Reduced motion
+                  </label>
+                  {next && (
+                    <label className="flex items-center gap-2 border-t pt-3 font-medium">
+                      <input
+                        className="accent-primary size-4"
+                        type="checkbox"
+                        checked={updateDefaults}
+                        onChange={(e) => setUpdate(e.target.checked)}
+                      />
+                      Update channel defaults
+                    </label>
+                  )}
+                  <p
+                    className="text-muted-foreground text-xs"
+                    aria-live="polite"
+                  >
+                    {next && !updateDefaults
+                      ? "Changes apply to this episode only."
+                      : "Future episodes will start with this map style, frame, labels, motion, voice and branding. Each story starts with fresh places and sources."}
+                  </p>
+                </>
+              )}
+            </div>
           </fieldset>
           <div className="bg-muted/35 grid min-w-0 gap-3 rounded-xl border p-3 md:sticky md:top-0">
             <GeoPreview storyboard={board} />
@@ -201,8 +371,8 @@ export function GeoStart({
             )}
             <Button
               type="button"
-              disabled={busy || !board}
-              onClick={() => board && void save(() => board)}
+              disabled={busy || !board || (channel && !name.trim())}
+              onClick={submit}
             >
               {busy ? "Building…" : "Save and preview"}
             </Button>

@@ -1,6 +1,8 @@
 "use client";
 import { starterContinuation } from "@/series/continue-channels";
+import { geoContinuation } from "@/series/geo-channel";
 import { ChannelStarters } from "./channel-starters";
+import { GeoStart } from "./geo-start";
 import { useState } from "react";
 import { continuationFor, sequelBoard } from "@/series/skit-show";
 import { GuidedStart } from "./guided-start";
@@ -16,6 +18,16 @@ export function NextEpisode({
   const [script, setScript] = useState(""),
     [ask, setAsk] = useState(""),
     [resolve, setResolve] = useState<string[]>([]);
+  const geo = geoContinuation(saved);
+  if (geo)
+    return (
+      <GeoStart
+        key={geo.profile.id + "-" + geo.continuation.number}
+        label="Next episode"
+        next={geo}
+        defaultOpen={defaultOpen}
+      />
+    );
   const next = starterContinuation(saved);
   if (next) return <ChannelStarters next={next} defaultOpen={defaultOpen} />;
   const pin = continuationFor(saved);

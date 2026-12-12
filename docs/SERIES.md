@@ -2181,6 +2181,14 @@ Open **Geo Stories** in Create or Series. Choose **Load example** for the paper 
 
 **Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
 
+#### Keep a Geo channel
+
+Choose **Start a channel** in Geo Stories. Give it a name, handle and accent, then choose the frame, label treatment, map style, motion preference and local voice. Save the first episode. Its channel ID and profile revision travel with the episode. Shows with identical names have separate IDs.
+
+In **Series**, check the handle on the channel card and select **Next episode**. Enter a new subject. The new draft starts without stops, photographs, tables, rights claims or approvals. Choose any files again and check the source credits. Leave **Update channel defaults** clear for a one-off change. Select it to start future episodes from the revised defaults. Earlier episodes keep their recorded profile.
+
+For a batch, use a distinct season key per campaign, pin the same channel ID and set each later episode’s `sequelOf` to the previous entry key. Check the season before running. If a file is missing, restore the permitted original to the affected episode, verify the digest and retry.
+
 #### Direct a saved map
 
 1. In **Scenes**, select a map by its headline. Edit **On-screen headline** or a spoken line independently. The headline updates the map inside the selected scene. Move stops with the arrow buttons. Existing focus and flight cues follow their stops. Remove a linked cue before deleting its stop.

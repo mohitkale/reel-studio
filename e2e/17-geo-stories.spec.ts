@@ -21,6 +21,12 @@ async function localSession(page: Page) {
 
 async function start(page: Page, path: "/" | "/series") {
   const external = await localSession(page);
+  const dialog = await openGeoDialog(page, path);
+  const frame = dialog.frameLocator('iframe[title="Geo Stories preview"]');
+  return { dialog, frame, external };
+}
+
+async function openGeoDialog(page: Page, path: "/" | "/series") {
   await Promise.all([
     page.waitForResponse("**/api/series-episodes", { timeout: 90_000 }),
     page.goto(path, { timeout: 90_000 }),
@@ -32,8 +38,7 @@ async function start(page: Page, path: "/" | "/series") {
   await trigger.press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  const frame = dialog.frameLocator('iframe[title="Geo Stories preview"]');
-  return { dialog, frame, external };
+  return dialog;
 }
 
 test("Simple Create previews offline, keeps both stops on save failure and reopens the saved map", async ({
@@ -133,6 +138,125 @@ test("Simple Create previews offline, keeps both stops on save failure and reope
   await expect(page.getByText("Recent videos", { exact: true })).toBeVisible();
   await saved.press("Enter");
   await expect(page.getByLabel("Spoken line 1")).toHaveValue(narration);
+  expect(external).toEqual([]);
+});
+
+test("Geo channel defaults stay separate for two shows with the same name at 375px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const external = await localSession(page);
+  const name = "Harbor notebooks " + Date.now();
+  const profiles = [
+    {
+      handle: "@foldedcharts",
+      accent: "#2468ac",
+      style: "vintage",
+      aspect: "1:1",
+      voice: "am_michael",
+      labels: "compact",
+      reduced: true,
+    },
+    {
+      handle: "@nightboats",
+      accent: "#b83872",
+      style: "dark",
+      aspect: "9:16",
+      voice: "af_heart",
+      labels: "full",
+      reduced: false,
+    },
+  ];
+  const dialog = page.getByRole("dialog");
+  const channels = page.getByRole("region", { name: "Continue a channel" });
+  const pilots: string[] = [];
+  async function save() {
+    await dialog.getByRole("button", { name: "Save and preview" }).click();
+    await page.waitForURL(/\/series\/ep_[a-z0-9]{10}\?preview=1$/, {
+      timeout: 90_000,
+    });
+    await expect(
+      page.getByRole("button", { name: "Next episode", exact: true }),
+    ).toBeVisible();
+    return new URL(page.url()).pathname;
+  }
+  for (const profile of profiles) {
+    await openGeoDialog(page, "/series");
+    await dialog.getByRole("button", { name: "Load example" }).click();
+    await dialog.getByLabel("Start a channel").check();
+    await dialog.getByLabel("Channel name").fill(name);
+    await dialog.getByLabel("Handle").fill(profile.handle);
+    await dialog.getByLabel("Accent").fill(profile.accent);
+    await dialog.getByLabel("Voice").selectOption(profile.voice);
+    await dialog.getByLabel("Map style").selectOption(profile.style);
+    await dialog.getByLabel("Frame").selectOption(profile.aspect);
+    await dialog.getByLabel("Map labels").selectOption(profile.labels);
+    await dialog.getByLabel("Reduced motion").setChecked(profile.reduced);
+    pilots.push(await save());
+  }
+  expect(pilots[0]).not.toBe(pilots[1]);
+  for (const i of [1, 0]) {
+    await page.goto("/series");
+    await expect(
+      channels.getByRole("heading", { name, exact: true }),
+    ).toHaveCount(2);
+    const link = channels.locator('a[href="' + pilots[i] + '?next=1"]');
+    await expect(link).toHaveText("Next episode");
+    await link.press("Enter");
+    const profile = profiles[i]!;
+    await expect(
+      dialog.getByRole("heading", { name: name + " · Episode 2" }),
+    ).toBeVisible();
+    await expect(dialog.getByLabel("Channel name")).toHaveValue(name);
+    await expect(dialog.getByLabel("Handle")).toHaveValue(profile.handle);
+    await expect(dialog.getByLabel("Accent")).toHaveValue(profile.accent);
+    await expect(dialog.getByLabel("Voice")).toHaveValue(profile.voice);
+    await expect(dialog.getByLabel("Map style")).toHaveValue(profile.style);
+    await expect(dialog.getByLabel("Frame")).toHaveValue(profile.aspect);
+    await expect(dialog.getByLabel("Map labels")).toHaveValue(profile.labels);
+    await expect(dialog.getByLabel("Reduced motion")).toBeChecked({
+      checked: profile.reduced,
+    });
+    await expect(
+      dialog.getByLabel("Update channel defaults"),
+    ).not.toBeChecked();
+    await expect(dialog.getByLabel("Episode title")).toHaveValue("");
+    await expect(dialog.getByLabel("Narration")).toHaveValue("");
+    await expect(dialog.getByRole("button", { name: /^Remove / })).toHaveCount(
+      0,
+    );
+    await expect(
+      dialog.getByRole("button", { name: "Save and preview" }),
+    ).toBeDisabled();
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+  const search = dialog.getByRole("combobox", { name: "Search places" });
+  await search.fill("Apia");
+  await dialog.getByRole("option", { name: /Apia.*WSM/ }).click();
+  const episodeTitle = "A morning in Apia";
+  await dialog.getByLabel("Episode title").fill(episodeTitle);
+  const second = await save();
+  expect(pilots).not.toContain(second);
+  await page.goto("/");
+  await expect(channels.locator('a[href="' + pilots[1] + '"]')).toBeVisible();
+  await expect(channels.locator('a[href="' + pilots[0] + '"]')).toHaveCount(0);
+  await channels.locator('a[href="' + second + '"]').click();
+  await expect(page.getByLabel("On-screen headline")).toHaveValue(episodeTitle);
+  await expect(page.getByLabel("Stop 1 label")).toHaveValue("Apia");
+  await expect(page.getByLabel("Stop 2 label")).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Map style", exact: true }),
+  ).toHaveValue("vintage");
+  await expect(
+    page.getByLabel("Reduced motion", { exact: true }),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Next episode", exact: true }).click();
+  await expect(
+    dialog.getByRole("heading", { name: name + " · Episode 3" }),
+  ).toBeVisible();
+  await expect(dialog.getByLabel("Narration")).toHaveValue("");
   expect(external).toEqual([]);
 });
 
