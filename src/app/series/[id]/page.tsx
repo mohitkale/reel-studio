@@ -48,6 +48,7 @@ export default function SeriesEpisodePage({
       key={episode.id}
       episode={episode}
       startPreview={query.get("preview") === "1"}
+      startNext={query.get("next") === "1"}
     />
   );
 }

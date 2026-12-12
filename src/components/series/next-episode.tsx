@@ -1,13 +1,23 @@
 "use client";
+import { starterContinuation } from "@/series/continue-channels";
+import { ChannelStarters } from "./channel-starters";
 import { useState } from "react";
 import { continuationFor, sequelBoard } from "@/series/skit-show";
 import { GuidedStart } from "./guided-start";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-export function NextEpisode({ saved }: { saved: unknown }) {
+export function NextEpisode({
+  saved,
+  defaultOpen,
+}: {
+  saved: unknown;
+  defaultOpen?: boolean;
+}) {
   const [script, setScript] = useState(""),
     [ask, setAsk] = useState(""),
     [resolve, setResolve] = useState<string[]>([]);
+  const next = starterContinuation(saved);
+  if (next) return <ChannelStarters next={next} defaultOpen={defaultOpen} />;
   const pin = continuationFor(saved);
   if (!pin) return null;
   const { channel, aspect } = pin;
@@ -15,6 +25,7 @@ export function NextEpisode({ saved }: { saved: unknown }) {
   return (
     <GuidedStart
       label="Next episode"
+      defaultOpen={defaultOpen}
       initialFormat={aspect}
       initialTitle={profile.name + " · " + (continuation.number + 1)}
       build={(title, f) => sequelBoard(channel, title, f, script, ask, resolve)}

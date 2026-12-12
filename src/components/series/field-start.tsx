@@ -4,8 +4,12 @@ import { fieldBoard, fieldDefaults } from "@/series/field-note";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { GuidedStart } from "./guided-start";
-export function FieldStart() {
-  const [v, set] = useState(fieldDefaults);
+export function FieldStart({
+  label = "Teach or explain",
+  initialTitle = "A closer look",
+  mode = fieldDefaults.mode,
+}: { label?: string; initialTitle?: string; mode?: string } = {}) {
+  const [v, set] = useState({ ...fieldDefaults, mode });
   function field(
     k: Exclude<keyof typeof v, "reviewed">,
     label: string,
@@ -26,8 +30,8 @@ export function FieldStart() {
   }
   return (
     <GuidedStart
-      label="Teach or explain"
-      initialTitle="A closer look"
+      label={label}
+      initialTitle={initialTitle}
       build={(title, format) => fieldBoard(title, format, v)}
     >
       <label>

@@ -16,31 +16,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function GuidedStart({
-  label,
-  initialTitle,
-  initialFormat = "9:16",
-  children,
-  build,
-}: {
-  label: string;
-  initialTitle: string;
-  initialFormat?: SeriesAspect;
-  children: ReactNode;
-  build: (title: string, format: SeriesAspect) => unknown;
-}) {
-  const [title, setTitle] = useState(initialTitle),
-    [format, setFormat] = useState<SeriesAspect>(initialFormat);
+export function useSaveStoryboard() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const router = useRouter(),
     cache = useQueryClient();
   const request = useRef<{ payload: string; key: string } | null>(null);
-  async function save() {
+  async function save(build: () => unknown) {
     setBusy(true);
     setError("");
     try {
-      const storyboard = build(title.trim(), format);
+      const storyboard = build();
       const payload = JSON.stringify(storyboard);
       if (request.current?.payload !== payload)
         request.current = { payload, key: crypto.randomUUID() };
@@ -59,8 +45,29 @@ export function GuidedStart({
       setBusy(false);
     }
   }
+  return { save, busy, error };
+}
+
+export function GuidedStart({
+  label,
+  defaultOpen,
+  initialTitle,
+  initialFormat = "9:16",
+  children,
+  build,
+}: {
+  label: string;
+  defaultOpen?: boolean;
+  initialTitle: string;
+  initialFormat?: SeriesAspect;
+  children: ReactNode;
+  build: (title: string, format: SeriesAspect) => unknown;
+}) {
+  const [title, setTitle] = useState(initialTitle),
+    [format, setFormat] = useState<SeriesAspect>(initialFormat);
+  const { save, busy, error } = useSaveStoryboard();
   return (
-    <Dialog>
+    <Dialog defaultOpen={defaultOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">{label}</Button>
       </DialogTrigger>
@@ -98,7 +105,10 @@ export function GuidedStart({
               {error}
             </p>
           )}
-          <Button disabled={busy || !title.trim()} onClick={save}>
+          <Button
+            disabled={busy || !title.trim()}
+            onClick={() => void save(() => build(title.trim(), format))}
+          >
             {busy ? "Building…" : "Save and preview"}
           </Button>
         </fieldset>

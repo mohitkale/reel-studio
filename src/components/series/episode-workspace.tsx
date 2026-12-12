@@ -1944,8 +1944,10 @@ function RendersTab({
 export function EpisodeWorkspace({
   episode,
   startPreview = false,
+  startNext = false,
 }: {
   startPreview?: boolean;
+  startNext?: boolean;
   episode: SeriesEpisodeDetail;
 }) {
   const [draft, setDraftRaw] = React.useState<unknown>(() =>
@@ -2024,7 +2026,7 @@ export function EpisodeWorkspace({
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
-          {!dirty && <NextEpisode saved={draft} />}
+          {!dirty && <NextEpisode saved={draft} defaultOpen={startNext} />}
           {latestVideo?.videoUrl && (
             <Dialog>
               <DialogTrigger asChild>

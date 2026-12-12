@@ -4,8 +4,12 @@ import { lessonBoard, lessonDefaults } from "@/series/lesson-start";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { GuidedStart } from "./guided-start";
-export function LessonStart() {
-  const [v, set] = useState(lessonDefaults);
+export function LessonStart({
+  label = "Kids activity",
+  initialTitle = "Play with Moss and Pip",
+  kind = lessonDefaults.kind,
+}: { label?: string; initialTitle?: string; kind?: string } = {}) {
+  const [v, set] = useState({ ...lessonDefaults, kind });
   const input = (
     name:
       "opening" | "first" | "second" | "question" | "ending" | "alternative",
@@ -23,8 +27,8 @@ export function LessonStart() {
   );
   return (
     <GuidedStart
-      label="Kids activity"
-      initialTitle="Play with Moss and Pip"
+      label={label}
+      initialTitle={initialTitle}
       build={(title, format) => lessonBoard(title, format, v)}
     >
       <label>

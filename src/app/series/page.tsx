@@ -1,8 +1,9 @@
 "use client";
-import { FieldStart } from "@/components/series/field-start";
-import { LessonStart } from "@/components/series/lesson-start";
-import { SkitStart } from "@/components/series/skit-start";
-import { ScriptStart } from "@/components/series/script-start";
+import {
+  CreatorStarts,
+  Channels,
+  manualSuggestion,
+} from "@/components/series/creator-starts";
 
 import * as React from "react";
 import Link from "next/link";
@@ -264,7 +265,7 @@ export default function SeriesPage() {
         title="Series"
         description="Write your script or remix a format. Voices, scenes, captions and music are produced on this computer."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <FormatGalleryDialog />
             <BatchDialog />
             <NewEpisodeDialog />
@@ -272,9 +273,10 @@ export default function SeriesPage() {
         }
       />
       <div className="flex flex-wrap gap-2">
-        <ScriptStart /> <SkitStart /> <LessonStart /> <FieldStart />
+        <CreatorStarts />
       </div>
-      <StartBox />
+      <Channels episodes={episodes ?? []} />
+      <StartBox suggestion={manualSuggestion} />
       {isError && (
         <QueryError
           title="Could not load series episodes"

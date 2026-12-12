@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { GuidedStart } from "./guided-start";
 import { KokoroVoiceField } from "./voice-picker";
-export function SkitStart() {
+export function SkitStart({
+  label = "Stickman skit",
+  initialTitle = "Just checking",
+}: { label?: string; initialTitle?: string } = {}) {
   const [show, setShow] = useState("");
   const [options, set] = useState(defaultSkit),
     id = useId();
@@ -38,8 +41,8 @@ export function SkitStart() {
   );
   return (
     <GuidedStart
-      label="Stickman skit"
-      initialTitle="Just checking"
+      label={label}
+      initialTitle={initialTitle}
       build={(title, format) =>
         startShow(skitBoard(title, format, options), show)
       }

@@ -1,7 +1,5 @@
 "use client";
-import { LessonStart } from "@/components/series/lesson-start";
-import { SkitStart } from "@/components/series/skit-start";
-import { ScriptStart } from "@/components/series/script-start";
+import { CreatorStarts } from "@/components/series/creator-starts";
 
 import Link from "next/link";
 
@@ -25,9 +23,7 @@ export default function CreatePage() {
       <section className="space-y-2" aria-label="Create without a writer">
         <h2 className="text-lg font-semibold">Start with your own content</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <ScriptStart />
-          <SkitStart />
-          <LessonStart />
+          <CreatorStarts />
           <Link
             href="/settings#connect-assistant"
             className="text-sm underline"
