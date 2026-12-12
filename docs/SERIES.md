@@ -34,7 +34,10 @@ needs local speech files. Export is a separate action.
   and choose **Use sample**, or fill the fields yourself. Switching format
   keeps each draft in memory on the current page.
 - **Paste my script** takes two or more paragraphs separated by a blank line.
-  Put a headline above the narration or use the first words as the headline.
+  Put a headline above the narration or use a complete opening sentence.
+  Long sentences get a neutral scene number. Choose **Edit scenes** to
+  customize titles. In **Create → Use my words**, single line breaks stay
+  in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,

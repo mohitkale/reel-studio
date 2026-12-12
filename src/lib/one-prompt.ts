@@ -1,3 +1,5 @@
+import { scriptHeadline } from "@/series/script";
+
 /**
  * The one-prompt home screen's logic (roadmap U1): what a typed entry means and
  * what is sent to the storyboard writer. Pure, so it is tested without a page.
@@ -46,7 +48,7 @@ export function scriptParagraphs(text: string) {
       const narration = part.trim();
       return {
         key: "scene-" + (i + 1),
-        headline: narration.split(/\s+/, 6).join(" ").slice(0, 60),
+        headline: scriptHeadline(narration, i),
         narration,
       };
     });
