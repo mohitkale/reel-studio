@@ -53,6 +53,27 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    // Validate the whole compile request before dispatching any other action.
+    if (raw && typeof raw === "object" && "storyboard" in raw) {
+      const input = parseClientInput(compileRequestSchema, raw);
+      if (input.dryRun) authorizeRead(req);
+      else authorize(req);
+      return NextResponse.json(await runSeriesCompile(input, req.signal), {
+        status: input.dryRun || input.id ? 200 : 201,
+      });
+    }
+    if (
+      raw &&
+      typeof raw === "object" &&
+      ("dryRun" in raw || "requestKey" in raw)
+    )
+      return NextResponse.json(
+        {
+          error:
+            "Top-level dryRun and requestKey require a storyboard. No changes were made.",
+        },
+        { status: 400 },
+      );
     if (raw && typeof raw === "object" && "savedCut" in raw) {
       authorizeRead(req);
       const input = parseClientInput(savedCutSchema, raw.savedCut);
@@ -95,14 +116,6 @@ export async function POST(req: Request) {
       if (input.direction.action === "compare") authorizeRead(req);
       else authorize(req);
       return NextResponse.json(await editDirection(input));
-    }
-    if (raw && typeof raw === "object" && "storyboard" in raw) {
-      const input = parseClientInput(compileRequestSchema, raw);
-      if (input.dryRun) authorizeRead(req);
-      else authorize(req);
-      return NextResponse.json(await runSeriesCompile(input, req.signal), {
-        status: input.dryRun || input.id ? 200 : 201,
-      });
     }
     authorize(req);
     const body = parseClientInput(seriesStartSchema, raw);

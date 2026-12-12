@@ -374,7 +374,7 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Compile storyboard or preview a cut. dryRun returns settings and diff. Save with requestKey or recompile at revision. Channel actions list/get/save profiles; direction compares/applies/undoes. Forms build episodes; a topic plans one.",
+        "Only storyboard supports dryRun for a diff, requestKey for a new save and revision to recompile. Forms and topics save immediately. Preview cuts, manage channels or compare/apply/undo direction separately.",
       inputSchema: {
         ...compileRequestSchema.partial().shape,
         brief: z.boolean().optional(),
@@ -407,6 +407,34 @@ export function registerSeriesTools(server: McpServer): void {
       },
     },
     guard(async (input) => {
+      if (input.storyboard) {
+        const { brief, ...body } = input;
+        const result = await apiPost<{
+          id?: string;
+          revision?: string;
+          duration: number;
+          diff: unknown[];
+          warnings: string[];
+          episode: { scenes: unknown[] };
+        }>("/api/series-episodes/start", compileRequestSchema.parse(body));
+        return json(
+          brief
+            ? {
+                id: result.id,
+                revision: result.revision,
+                duration: result.duration,
+                scenes: result.episode.scenes.length,
+                changed: result.diff.length,
+                warnings: result.warnings.slice(0, 5),
+              }
+            : result,
+        );
+      }
+      // Some actions forward only a nested payload. Never drop a preview or retry guard.
+      if (input.dryRun !== undefined || input.requestKey !== undefined)
+        throw new Error(
+          "dryRun and requestKey require a storyboard. No changes were made.",
+        );
       if (input.cut)
         return json(
           await apiPost("/api/series-episodes/start", { cut: input.cut }),
@@ -454,29 +482,6 @@ export function registerSeriesTools(server: McpServer): void {
             })),
           ],
         };
-      }
-      if (input.storyboard) {
-        const { brief, ...body } = input;
-        const result = await apiPost<{
-          id?: string;
-          revision?: string;
-          duration: number;
-          diff: unknown[];
-          warnings: string[];
-          episode: { scenes: unknown[] };
-        }>("/api/series-episodes/start", body);
-        return json(
-          brief
-            ? {
-                id: result.id,
-                revision: result.revision,
-                duration: result.duration,
-                scenes: result.episode.scenes.length,
-                changed: result.diff.length,
-                warnings: result.warnings.slice(0, 5),
-              }
-            : result,
-        );
       }
       const r = await apiPost<{
         render?: RenderView;

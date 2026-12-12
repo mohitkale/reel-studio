@@ -660,6 +660,52 @@ it("plan_series_episode review=true passes review and returns it", async () => {
   expect(r.data.review).toMatchObject({ issues: [], diff: "No changes." });
 });
 
+it.each([
+  { form: "quiz", fields: { title: "Q" }, dryRun: true, render: "check" },
+  { topic: "A counting story", requestKey: "retry" },
+  { channel: { action: "save" }, dryRun: true },
+  { direction: { action: "undo", scene: "hook" }, requestKey: "retry" },
+])(
+  "rejects unsupported create_series_episode guards before dispatch: %j",
+  async (args) => {
+    const result = await tools().get("create_series_episode")!.run(args);
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toMatch(
+      /dryRun and requestKey require a storyboard/,
+    );
+    expect(mocks.post).not.toHaveBeenCalled();
+  },
+);
+
+it("preserves storyboard guards and strips only the MCP response option", async () => {
+  mocks.post.mockResolvedValue({
+    episode: episode.json,
+    diff: [],
+    warnings: [],
+    duration: 3,
+  });
+  const preview = { storyboard: { version: 1 }, dryRun: true };
+  await call("create_series_episode", { ...preview, brief: true });
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/start",
+    preview,
+  );
+  const save = { storyboard: preview.storyboard, requestKey: "retry" };
+  await call("create_series_episode", save);
+  expect(mocks.post).toHaveBeenLastCalledWith(
+    "/api/series-episodes/start",
+    save,
+  );
+  const mixed = await tools()
+    .get("create_series_episode")!
+    .run({
+      ...preview,
+      channel: { action: "save" },
+    });
+  expect(mixed.isError).toBe(true);
+  expect(mocks.post).toHaveBeenCalledTimes(2);
+});
+
 it("create_series_episode builds from a form or returns the script prompt", async () => {
   mocks.post.mockResolvedValueOnce({
     mode: "built",
