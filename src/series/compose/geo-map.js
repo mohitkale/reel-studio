@@ -65,7 +65,159 @@
       w / 2 + (x - lon) * scale,
       h / 2 + (mid - ordinate(y, map.projection)) * scale,
     ];
-    return { xy, lon, scale, w, h };
+    return { xy, lon, lat, zoom: map.zoom, scale, w, h };
+  }
+  function cameraAt(map, w, h, c) {
+    const frame = mapFrame(map, w, h, window.ATLAS_REGIONS);
+    const limit = map.projection === "mercator" ? 85.05113 : 90;
+    const clamp = ([lon, lat]) => [
+      near(lon, 0),
+      Math.max(-limit, Math.min(limit, lat)),
+    ];
+    const start = { ...frame, center: clamp(frame.center) };
+    const cues = (map.camera ?? [])
+      .map((cue) => ({
+        ...cue,
+        t: Math.max(c.tIn, c.T(cue.at, c.tIn)),
+      }))
+      .sort((a, b) => a.t - b.t);
+    if (map.reducedMotion || !cues.length) return () => start;
+    const moves = [];
+    function sample(t) {
+      const move = moves.findLast((m) => m.t <= t);
+      if (!move) return start;
+      const { from, to, end } = move;
+      if (t >= end) return to;
+      const u = (t - move.t) / (end - move.t);
+      const k = u * u * (3 - 2 * u);
+      const [x, y] = from.center;
+      return {
+        projection: map.projection,
+        center: clamp([
+          x + (near(to.center[0], x) - x) * k,
+          y + (to.center[1] - y) * k,
+        ]),
+        zoom: from.zoom * (to.zoom / from.zoom) ** k,
+      };
+    }
+    for (const cue of cues) {
+      const from = sample(cue.t);
+      const to = { ...from };
+      if (cue.kind === "focus") to.center = clamp(map.stops[cue.stop].point);
+      if (cue.kind === "pan") to.center = clamp(cue.center);
+      if (
+        cue.zoom !== undefined &&
+        (cue.kind === "zoom" || cue.kind === "focus")
+      )
+        to.zoom = Math.min(48, Math.max(1, cue.zoom));
+      if (cue.kind === "fit-route") {
+        const fit = mapFrame(
+          { ...map, fit: "route" },
+          w,
+          h,
+          window.ATLAS_REGIONS,
+        );
+        to.center = clamp(fit.center);
+        to.zoom = fit.zoom;
+      }
+      moves.push({
+        from,
+        to,
+        t: cue.t,
+        end: Math.min(c.DUR ?? c.tOut, c.tOut, cue.t + cue.dur),
+      });
+    }
+    return sample;
+  }
+  // Pre-project one world at 10 px per degree. Wrapped copies share the
+  // same paths, image and clip so crossing 180 degrees costs one transform.
+  function worldTransform(v) {
+    const [x, y] = v.xy(-180, 0);
+    return `translate(${x} ${y - 180 * v.scale}) scale(${v.scale / 10})`;
+  }
+  function movingBase(base, v, id) {
+    const paths = base.replaceAll(
+      "<path ",
+      '<path vector-effect="non-scaling-stroke" ',
+    );
+    return `<defs><clipPath id="${id}-window"><rect width="3600" height="3600"/></clipPath><g id="${id}-tile" clip-path="url(#${id}-window)">${paths}</g></defs><g data-world transform="${worldTransform(v)}"><use href="#${id}-tile" x="-3600"/><use href="#${id}-tile"/><use href="#${id}-tile" x="3600"/></g>`;
+  }
+  const attrs = (node, fields) => {
+    for (const [key, value] of Object.entries(fields))
+      node.setAttribute(key, value);
+  };
+  function cameraSetup(node, e, c, stops, numbers, pins, legs) {
+    const svg = node.querySelector('svg[aria-label="Offline atlas"]');
+    const world = svg.querySelector("[data-world]");
+    const [, , w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+    const sample = cameraAt(e.map, w, h, c);
+    const labels = [...svg.querySelectorAll("[data-map-label]")];
+    const font = Math.min(e.w / 17, e.h / 10, 64) * 0.58;
+    return (t, active) => {
+      const frame = sample(t);
+      const v = canvas(frame, w, h);
+      attrs(svg, {
+        "data-center": frame.center.join(","),
+        "data-zoom": frame.zoom,
+      });
+      if (!world) return v;
+      world.setAttribute("transform", worldTransform(v));
+      const points = e.map.stops.map(({ point }) => [
+        near(point[0], v.lon),
+        point[1],
+      ]);
+      const boxes = points.map(([lon, lat], i) => {
+        const [x, y] = v.xy(lon, lat);
+        const r = pins[i][2];
+        pins[i] = [x, y, r];
+        attrs(stops[i], { cx: x, cy: y });
+        attrs(numbers[i], { x, y });
+        return { x: x - r, y: y - r, w: r * 2, h: r * 2 };
+      });
+      legs.forEach((leg, index) => {
+        const i = Number(leg.dataset.leg);
+        const [lon, lat] = points[i],
+          [a, b] = points[i - 1];
+        const k = ((index % 3) - 1) * 360;
+        leg.setAttribute(
+          "d",
+          "M" + pos(v.xy(near(a, lon) + k, b)) + "L" + pos(v.xy(lon + k, lat)),
+        );
+      });
+      // Rebuild collision boxes in a stable order for each absolute seek.
+      for (let j = 0; j < labels.length; j++) {
+        const i = (active + j) % labels.length;
+        const [x, y, r] = pins[i];
+        const box =
+          x >= 0 &&
+          x <= w &&
+          y >= 0 &&
+          y <= h &&
+          labelBox(x, y, w, h, e.map.stops[i].label, font, boxes, r + 4);
+        labels[i].style.visibility = box ? "visible" : "hidden";
+        if (!box) {
+          attrs(labels[i].querySelector("rect"), {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+          });
+          attrs(labels[i].querySelector("text"), { x: 0, y: 0 });
+          continue;
+        }
+        attrs(labels[i].querySelector("rect"), {
+          x: box.x,
+          y: box.y,
+          width: box.w,
+          height: box.h,
+        });
+        attrs(labels[i].querySelector("text"), {
+          x: box.x + box.w / 2,
+          y: box.y + box.h * 0.72,
+        });
+      }
+      return v;
+    };
   }
   const pos = (point) => point.map((n) => n.toFixed(2)).join(" ");
   function ringsPath(rings, view) {
@@ -269,8 +421,18 @@
         frame = mapFrame(m, w, ht, window.ATLAS_REGIONS),
         v = canvas(frame, w, ht);
       const theme = palettes[m.style];
+      const moving = !!m.camera?.length && !m.reducedMotion;
+      const world = moving
+        ? canvas(
+            { center: [0, 0], zoom: 1, projection: m.projection },
+            3600,
+            3600,
+          )
+        : v;
+      const id = `${p}-geo-${e.__i ?? 0}`;
       const keyed = Boolean(
         theme ||
+        m.camera?.length ||
         m.labels ||
         m.raster ||
         m.sources ||
@@ -279,8 +441,8 @@
       );
       const radius = Math.min(size * 0.39, 20);
       const land = landPaths(
-        v,
-        frame.zoom,
+        world,
+        moving ? 3 : frame.zoom,
         (id) => {
           if (m.regions.includes(id)) return theme?.focus ?? "#dbab60";
           const group =
@@ -294,9 +456,7 @@
         !m.vectorFallback && m.raster?.projection === m.projection
           ? m.raster
           : undefined;
-      const base = raster
-        ? imageBase(raster, v, land, `${p}-geo-${e.__i ?? 0}`, h.esc)
-        : land;
+      const base = raster ? imageBase(raster, world, land, id, h.esc) : land;
       const imageCredit = raster
         ? [
             raster.kind === "synthetic"
@@ -361,7 +521,11 @@
                 boxes,
                 keyed ? radius + 4 : 9,
               );
-        if (box)
+        if (moving && m.labels !== "compact")
+          labels.push(
+            `<g data-map-label style="visibility:hidden"><rect rx="5" fill="#fffcf0"/><text text-anchor="middle" font-size="${size * 0.58}" fill="#193e45">${h.esc(s.label)}</text></g>`,
+          );
+        else if (box)
           labels.push(
             '<g data-map-label><rect x="' +
               box.x +
@@ -435,7 +599,7 @@
         (theme ? ' style="background:' + theme.water + '"' : "") +
         ">" +
         decor +
-        base +
+        (moving ? movingBase(base, v, id) : base) +
         legs.join("") +
         labels.join("") +
         markers.join("") +
@@ -465,6 +629,9 @@
         Number(n.getAttribute("cy")),
         Number(n.getAttribute("r")),
       ]);
+      const project = e.map.camera?.length
+        ? cameraSetup(node, e, c, stops, numbers, pins, legs)
+        : null;
       const panel = node.querySelector("section") ?? node;
       const footer = panel.querySelector("footer");
       const key = panel.querySelector("[data-geo-key]");
@@ -477,15 +644,17 @@
           footer.style.fontSize = 0.55 * scale + "em";
         }
       }
+      const end = project ? Math.min(c.tOut, c.DUR ?? c.tOut) : c.tOut;
+      const duration = Math.max(0.1, end - c.tIn);
       return (t) => {
-        const elapsed = Math.max(0, t - c.tIn),
-          duration = Math.max(0.1, c.tOut - c.tIn);
+        const elapsed = Math.max(0, t - c.tIn);
         const active = e.map.reducedMotion
           ? stops.length - 1
           : Math.min(
               stops.length - 1,
               Math.floor((elapsed * stops.length) / duration),
             );
+        if (project) project(t, active);
         if (now) {
           now.textContent =
             "◆ " + (active + 1) + "  " + e.map.stops[active].label;

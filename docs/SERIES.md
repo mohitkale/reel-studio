@@ -2231,6 +2231,27 @@ Choose a per-scene `style` of `political` for country colors, `physical` for ill
 
 Styled and auto-fit maps reserve a numbered key below the geography. With `labels: "full"` names also appear beside unobstructed pins. With `labels: "compact"` the key carries the names. Overlapping pins favor the current stop, marked with a diamond in the key. Reduced motion holds the route and lists every stop at once.
 
+#### Move with the narration
+
+Use `staging.map.camera` for geographic moves. Each cue takes `dur` in seconds and `at` as a scene time or a spoken line. For example, on the last scene of **The folding ocean** try this sequence.
+
+```json
+[
+  { "kind": "focus", "stop": 0, "zoom": 36, "at": 0, "dur": 0.7 },
+  { "kind": "hold", "at": 0.7, "dur": 0.5 },
+  {
+    "kind": "pan",
+    "center": [-172, -14],
+    "at": { "line": 0, "word": "Moving" },
+    "dur": 1.2
+  },
+  { "kind": "zoom", "zoom": 24, "at": 3.5, "dur": 0.5 },
+  { "kind": "fit-route", "at": { "end": -1.2 }, "dur": 1 }
+]
+```
+
+Line and stop indices start at zero. Match the exact phrase. Word cues use measured timing when available and a text-position estimate in a silent draft. Leave the camera empty for a static frame. Reduced motion keeps the initial framing. The camera changes geography inside the map, leaving captions and the screen layout in place.
+
 #### Align local imagery
 
 Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folder. Use a maximum of 4096 × 4096 pixels and 20 MiB. Export without embedded profiles, compressed metadata or animation. Set `map.raster` with `file`, `sha256`, `credit`, `rights`, `kind` (`satellite`, `relief` or `synthetic`), the same `projection` as the map and `extent` in west, south, east, north order. A west value greater than east wraps across 180°. Use an extent covering every stop and the manual center. Vector geography remains outside the image.

@@ -14,6 +14,83 @@ const latitude = z
 export const coordinates = z
   .tuple([longitude, latitude])
   .describe("Longitude then latitude, in degrees.");
+// A bounded subset of the compose runtime's T anchors with a single time basis.
+export const geoAnchor = z
+  .union([
+    z.number().min(0).max(3600),
+    z
+      .strictObject({
+        line: z
+          .number()
+          .int()
+          .min(0)
+          .max(39)
+          .optional()
+          .describe("Index of the spoken line, starting at zero."),
+        word: z
+          .string()
+          .trim()
+          .min(1)
+          .max(80)
+          .optional()
+          .describe("Word or phrase to follow within that line."),
+        at: z
+          .enum(["start", "end"])
+          .optional()
+          .describe("Use the beginning or end of the line."),
+        offset: z
+          .number()
+          .min(-10)
+          .max(10)
+          .optional()
+          .describe("Shift the cue by this many seconds."),
+        t: z
+          .number()
+          .min(0)
+          .max(3600)
+          .optional()
+          .describe("Seconds from scene start."),
+        end: z
+          .number()
+          .min(-3600)
+          .max(0)
+          .optional()
+          .describe("Seconds relative to the scene end."),
+      })
+      .refine(
+        (a) =>
+          [a.t, a.end, a.line].filter((x) => x !== undefined).length === 1 &&
+          (!a.word || a.at !== "end") &&
+          (a.line !== undefined || (!a.at && !a.word)),
+        "Choose exactly one time, end offset or spoken line. Use words with line starts.",
+      ),
+  ])
+  .describe("Scene seconds or a narration anchor.");
+const motion = z.strictObject({
+  kind: z
+    .enum(["pan", "zoom", "focus", "hold", "fit-route"])
+    .describe(
+      "Move the map, change scale, visit a stop, pause or show the whole route.",
+    ),
+  at: geoAnchor,
+  dur: z.number().min(0.05).max(60).describe("Duration in seconds."),
+  stop: z
+    .number()
+    .int()
+    .min(0)
+    .max(7)
+    .optional()
+    .describe("Focus stop index, starting at zero."),
+  center: coordinates
+    .optional()
+    .describe("Pan destination as longitude then latitude."),
+  zoom: z
+    .number()
+    .min(1)
+    .max(48)
+    .optional()
+    .describe("Scale at the end of a focus or zoom."),
+});
 const label = z
   .string()
   .trim()
@@ -163,6 +240,11 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    camera: z
+      .array(motion)
+      .max(24)
+      .optional()
+      .describe("Geographic camera cues on the narration timeline."),
     labels: z
       .enum(["compact", "full"])
       .optional()
@@ -207,6 +289,25 @@ export const atlasMapSchema = z
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    map.camera?.forEach((cue, i) => {
+      const reject = (field: string, message: string) =>
+        ctx.addIssue({ code: "custom", path: ["camera", i, field], message });
+      if (
+        cue.kind === "focus"
+          ? cue.stop === undefined || cue.stop >= map.stops.length
+          : cue.stop !== undefined
+      )
+        reject("stop", "Select an existing stop for focus only.");
+      if ((cue.kind === "pan") !== (cue.center !== undefined))
+        reject("center", "Supply a center for pan only.");
+      if (
+        cue.kind !== "focus" &&
+        (cue.kind === "zoom") !== (cue.zoom !== undefined)
+      )
+        reject("zoom", "Set a scale for zoom or focus only.");
+      if (cue.kind === "fit-route" && !map.stops.length)
+        reject("kind", "Add a stop to fit a route.");
+    });
     const layers = new Set<string>();
     map.sources?.forEach((s, i) => {
       if (layers.has(s.layer))
@@ -239,6 +340,7 @@ export function rasterCovers(map: AtlasMap) {
   const points = map.stops.map((s) => resolveStop(s).point);
   if (!points.length || !map.fit || map.fit === "manual")
     points.push(map.center);
+  for (const cue of map.camera ?? []) if (cue.center) points.push(cue.center);
   return points.every(
     ([x, y]) =>
       y >= south &&

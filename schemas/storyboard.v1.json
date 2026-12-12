@@ -1655,6 +1655,124 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "camera": {
+                        "description": "Geographic camera cues on the narration timeline.",
+                        "maxItems": 24,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "pan",
+                                "zoom",
+                                "focus",
+                                "hold",
+                                "fit-route"
+                              ],
+                              "description": "Move the map, change scale, visit a stop, pause or show the whole route."
+                            },
+                            "at": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 3600
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "line": {
+                                      "description": "Index of the spoken line, starting at zero.",
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 39
+                                    },
+                                    "word": {
+                                      "description": "Word or phrase to follow within that line.",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 80
+                                    },
+                                    "at": {
+                                      "description": "Use the beginning or end of the line.",
+                                      "type": "string",
+                                      "enum": [
+                                        "start",
+                                        "end"
+                                      ]
+                                    },
+                                    "offset": {
+                                      "description": "Shift the cue by this many seconds.",
+                                      "type": "number",
+                                      "minimum": -10,
+                                      "maximum": 10
+                                    },
+                                    "t": {
+                                      "description": "Seconds from scene start.",
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    "end": {
+                                      "description": "Seconds relative to the scene end.",
+                                      "type": "number",
+                                      "minimum": -3600,
+                                      "maximum": 0
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                }
+                              ],
+                              "description": "Scene seconds or a narration anchor."
+                            },
+                            "dur": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 60,
+                              "description": "Duration in seconds."
+                            },
+                            "stop": {
+                              "description": "Focus stop index, starting at zero.",
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 7
+                            },
+                            "center": {
+                              "description": "Pan destination as longitude then latitude.",
+                              "type": "array",
+                              "items": [
+                                {
+                                  "type": "number",
+                                  "minimum": -180,
+                                  "maximum": 180
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": -90,
+                                  "maximum": 90
+                                }
+                              ],
+                              "additionalItems": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "zoom": {
+                              "description": "Scale at the end of a focus or zoom.",
+                              "type": "number",
+                              "minimum": 1,
+                              "maximum": 48
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "at",
+                            "dur"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
                       "labels": {
                         "description": "Use numbered pins and a key or show names beside points when space permits.",
                         "type": "string",

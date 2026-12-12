@@ -164,6 +164,33 @@ export const sceneSchema = z
     sfx: z.array(sfxCueSchema).max(60).default([]),
   })
   .superRefine((scene, ctx) => {
+    scene.compose?.elements.forEach((el, index) => {
+      if (
+        el.type !== "geo-map" &&
+        !(el.type === "recipe" && el.recipe === "vector-map")
+      )
+        return;
+      el.map.camera?.forEach(({ at }, i) => {
+        if (typeof at === "number" || at.line === undefined) return;
+        const line = scene.lines[at.line];
+        if (!line || (at.word && !line.text.includes(at.word)))
+          ctx.addIssue({
+            code: "custom",
+            path: [
+              "compose",
+              "elements",
+              index,
+              "map",
+              "camera",
+              i,
+              "at",
+              line ? "word" : "line",
+            ],
+            message:
+              "Choose an existing line and a matching phrase from its narration.",
+          });
+      });
+    });
     if (scene.format === "custom" && !scene.src)
       ctx.addIssue({ code: "custom", message: "A custom scene needs src" });
     if (scene.format === "compose" && !scene.compose)
