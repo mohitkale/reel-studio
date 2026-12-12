@@ -104,10 +104,21 @@ async function videoMaterials(job: string): Promise<Materials> {
     },
   };
 }
-async function episodeMaterials(id: string, job: string): Promise<Materials> {
+async function episodeMaterials(
+  id: string,
+  job: string,
+  fingerprint: string,
+): Promise<Materials> {
   const bundle = await exportSavedCreatorBundle(id, job);
   const folder = path.resolve(bundle.folder);
   const verified = await verifyCreatorBundle(folder);
+  const videos = Object.entries(verified.manifest.files).filter(([file]) =>
+    file.endsWith(".mp4"),
+  );
+  if (videos.length !== 1 || videos[0][1] !== fingerprint)
+    return fail(
+      "The Series MP4 differs from the saved creator bundle. Select the original cut or render again.",
+    );
   const episode = verified.episode;
   const files = new Map<string, Buffer>();
   for (const f of verified.files) {
@@ -245,7 +256,7 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
   const [kind, id, job] = post.cut.split(":");
   const data =
     kind === "episode"
-      ? await episodeMaterials(id, job)
+      ? await episodeMaterials(id, job, cut.fingerprint)
       : await videoMaterials(id);
   const { files, source, notes } = data;
   const campaign = readClientWork().campaigns.find(

@@ -269,15 +269,13 @@ export function QuickProduceStatus({
                     : job.state === "canceled"
                       ? "Stopped. Your draft is saved"
                       : job.state === "awaiting_approval"
-                        ? "Ready to start rendering"
+                        ? "Waiting for your OK"
                         : "Making your video"}
               </p>
               <Badge
                 variant={job.state === "failed" ? "destructive" : "outline"}
               >
-                {job.state === "awaiting_approval"
-                  ? "Awaiting render start"
-                  : job.state.replaceAll("_", " ")}
+                {job.state.replaceAll("_", " ")}
               </Badge>
             </div>
           </div>
@@ -335,7 +333,7 @@ export function QuickProduceStatus({
             />
           )}
         {job.state === "succeeded" &&
-          job.revision &&
+          (job.revision || job.queue?.key?.startsWith("video:")) &&
           job.outputs.some(
             (output) => output.kind === "video" && output.format === "mp4",
           ) && (
@@ -441,7 +439,7 @@ export function QuickProduceStatus({
               disabled={approve.isPending}
               onClick={() => approve.mutate(job.id)}
             >
-              Start rendering
+              Make the video
             </Button>
           ) : null}
           {active ? (

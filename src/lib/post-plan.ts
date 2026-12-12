@@ -26,6 +26,7 @@ export const planAction = z.discriminatedUnion("action", [
   }),
   slot.extend({
     action: z.literal("reschedule"),
+    replace: z.object({ cut, fingerprint: hex }).optional(),
     id,
     revision: z.number().int(),
   }),

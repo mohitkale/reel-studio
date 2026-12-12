@@ -20,12 +20,35 @@ import { getAssetStore } from "./storage";
 
 const events = z.array(reviewEvent);
 
+// A normal video job freezes its script in the submitted snapshot even when
+// there is no separate editor revision. Never consult the current script.
+const submittedVideo = z.object({
+  scriptId: z.string().min(1),
+  snapshot: z.object({
+    script: z.object({
+      id: z.string().min(1),
+      projectId: z.string().regex(/^[\w-]{1,128}$/),
+    }),
+  }),
+});
+
+function submittedProject(raw: string) {
+  try {
+    const input = submittedVideo.safeParse(JSON.parse(raw)).data;
+    if (input && input.scriptId === input.snapshot.script.id)
+      return input.snapshot.script.projectId;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Use only the chosen finished file. A title, script ID or latest result is not a cut. */
 export async function resolveCut(cut: string) {
   const [kind, id, jobId] = cutId.parse(cut).split(":");
   const root = path.resolve(process.cwd(), "media");
   let key: string;
   let video: string;
+  let checksum: string | null = null;
   if (kind === "episode") {
     video = await seriesRenderFilePath(id, jobId);
     key = "episode:" + id;
@@ -36,13 +59,16 @@ export async function resolveCut(cut: string) {
     );
     if (job?.kind !== "video" || job.state !== "succeeded" || !output)
       throw new ProviderError("A finished video is required for review.", 409);
-    if (!job.productionRevision)
+    const projectId =
+      job.productionRevision?.projectId ?? submittedProject(job.inputSnapshot);
+    if (!projectId)
       throw new ProviderError(
-        "This older cut has no saved revision to sign off.",
+        "This older cut has no saved source to sign off.",
         409,
       );
+    checksum = output.checksum;
     video = path.resolve(root, output.path);
-    key = "video:" + job.productionRevision.projectId;
+    key = "video:" + projectId;
   }
   const relative = path.relative(root, video);
   if (
@@ -68,13 +94,23 @@ export async function resolveCut(cut: string) {
   } finally {
     await file.close();
   }
+  const fingerprint = hash.digest("hex");
+  if (
+    checksum &&
+    checksum !== "sha256:" + fingerprint &&
+    checksum !== fingerprint
+  )
+    throw new ProviderError(
+      "The MP4 differs from the original export. Restore that file before reviewing this cut.",
+      409,
+    );
   const campaign = campaignFor(readClientWork(), key);
   return {
     key,
     video,
     videoUrl: store.url(relative),
     cut,
-    fingerprint: hash.digest("hex"),
+    fingerprint,
     campaignId: campaign?.id ?? null,
     brandKitId: campaign?.brandKitId ?? null,
   };

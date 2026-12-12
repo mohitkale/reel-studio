@@ -1,4 +1,5 @@
 "use client";
+import { CutReview } from "@/components/production/cut-review";
 import { DeliveryPanel } from "./delivery-panel";
 import Link from "next/link";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import {
 } from "@/series/platforms";
 
 export function PostPlanner() {
+  const work = useClientWork();
   const [open, setOpen] = useState(false);
   return (
     <details
@@ -27,7 +29,7 @@ export function PostPlanner() {
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary className="cursor-pointer font-semibold">Post planner</summary>
-      {open && <Planner />}
+      {open && <Planner key={work.active ?? "solo"} />}
     </details>
   );
 }
@@ -37,7 +39,7 @@ function Planner() {
   const cache = useQueryClient();
   const [key, select] = useState("");
   const [editing, edit] = useState<PlannedPost>();
-  const [filter, setFilter] = useState(work.active ?? "all");
+  const [filter, setFilter] = useState(work.active ?? "solo");
   const [status, setStatus] = useState("all");
   const [month, monthChange] = useState("");
   const [calendar, toggle] = useState(false);
@@ -104,7 +106,7 @@ function Planner() {
               size="sm"
               onClick={() => {
                 edit(p);
-                select("");
+                select(p.key);
               }}
             >
               Reschedule
@@ -126,6 +128,7 @@ function Planner() {
             {p.posted ? "Undo posted mark" : "Mark as posted"}
           </Button>
         </div>
+        {p.cut && <CutReview key={p.cut} cut={p.cut} />}
         {p.cut && <DeliveryPanel post={p} key={p.id + "-" + p.revision} />}
       </article>
     );
@@ -148,12 +151,16 @@ function Planner() {
           Video or episode
           <NativeSelect value={key} onChange={(e) => select(e.target.value)}>
             <option value="">Choose saved work</option>
-            {data.works.map((w) => (
-              <option key={w.key} value={w.key}>
-                {campaignLabel(work, w.campaign)} · {w.title} ·{" "}
-                {w.key.slice(-6)}
-              </option>
-            ))}
+            {data.works
+              .filter(
+                (w) => filter === "all" || (w.campaign ?? "solo") === filter,
+              )
+              .map((w) => (
+                <option key={w.key} value={w.key}>
+                  {campaignLabel(work, w.campaign)} · {w.title} ·{" "}
+                  {w.key.slice(-6)}
+                </option>
+              ))}
           </NativeSelect>
         </label>
       )}
@@ -177,7 +184,11 @@ function Planner() {
           Campaign
           <NativeSelect
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              select("");
+              edit(undefined);
+            }}
           >
             <option value="all">All campaigns</option>
             <option value="solo">Solo</option>
@@ -276,6 +287,9 @@ function Slot({
             ? {
                 ...form,
                 action: "reschedule",
+                ...(cut
+                  ? { replace: { cut: cut.cut, fingerprint: cut.fingerprint } }
+                  : {}),
                 revision: post.revision,
                 id: post.id,
               }
@@ -294,11 +308,13 @@ function Slot({
       <p className="sm:col-span-2">
         {campaignLabel(work, post?.campaign ?? source?.campaign ?? null)}
       </p>
-      {!post && (
+      {(post || source) && (
         <label>
           Version
           <NativeSelect name="cut">
-            <option value="">Current draft</option>
+            <option value="">
+              {post ? "Keep scheduled version" : "Current draft"}
+            </option>
             {cuts.map((c) => (
               <option key={c.cut} value={c.cut}>
                 {c.approved ? "Approved" : "Rendered"} · {c.label} ·{" "}

@@ -64,6 +64,14 @@ The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run d
 The [v1.0 validation record](docs/RELEASE_READINESS.md) covers npm availability, MCP client
 setup, and Windows testing.
 
+## Organize and deliver client work
+
+In **Library**, create [clients and campaigns](docs/GETTING_STARTED.md#clients-and-campaigns),
+select a brand kit and preview moves before assigning work. Review a specific MP4,
+add notes at a timestamp and record a decision for that cut. The
+[Post planner](docs/GETTING_STARTED.md#plan-and-deliver-a-post) checks the version
+and campaign before preparing a local posting package. Posting stays manual.
+
 ## Series episodes
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,

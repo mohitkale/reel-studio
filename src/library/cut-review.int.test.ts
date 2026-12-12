@@ -78,6 +78,62 @@ const change = {
 };
 const approve = { action: "approved", author: "Pia", confirmed: true };
 
+it("reviews jobs without an editor revision only from matching saved script and MP4 evidence", async () => {
+  const digest = createHash("sha256").update("a").digest("hex");
+  const submitted = {
+    scriptId: "script",
+    snapshot: {
+      script: {
+        id: "script",
+        projectId: "saved",
+        name: "Demo",
+        width: 1080,
+        height: 1920,
+      },
+    },
+  };
+  const row = {
+    kind: "video",
+    state: "succeeded",
+    productionRevision: null,
+    inputSnapshot: JSON.stringify(submitted),
+    outputs: [
+      {
+        kind: "video",
+        format: "mp4",
+        path: "renders/a.mp4",
+        checksum: "sha256:" + digest,
+      },
+    ],
+  };
+  job.mockResolvedValue(row);
+  const cut = "video:a";
+  expect(await resolveCut(cut)).toMatchObject({
+    key: "video:saved",
+    fingerprint: digest,
+  });
+  const state = await getCutReview(cut);
+  expect((await save(state, approve)).status).toBe(200);
+  for (const inputSnapshot of [
+    "{",
+    "{}",
+    JSON.stringify({ ...submitted, scriptId: "other" }),
+  ]) {
+    job.mockResolvedValueOnce({ ...row, inputSnapshot });
+    expect((await get(cut)).status).toBe(409);
+  }
+  await writeFile(path.join(dir, "media", "renders", "a.mp4"), "swapped");
+  const swapped = createHash("sha256").update("swapped").digest("hex");
+  expect((await get(cut)).status).toBe(409);
+  expect((await get(cut, swapped)).status).toBe(409);
+  expect(
+    (await save({ ...state, fingerprint: swapped, revision: 1 }, approve))
+      .status,
+  ).toBe(409);
+  await writeFile(path.join(dir, "media", "renders", "a.mp4"), "a");
+  expect((await getCutReview(cut)).status).toBe("approved");
+});
+
 it("isolates A feedback from B approval, validates imports and reopens the same A after a restart", async () => {
   const a = await getCutReview("video:a");
   expect(a.status).toBe("pending");

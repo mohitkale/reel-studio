@@ -66,8 +66,7 @@ Search **Library** for your opening line. You can also reopen the draft
 under **Recent videos** on Create.
 
 Choose **Continue** to configure optional voice and writer settings, or
-**Skip setup** to go straight to Create. Return via **Settings → Run setup
-again**. The sample and manual storyboard paths work offline after setup.
+**Skip setup** to go straight to Create. Return via **Settings → Run setup again**. The sample and manual storyboard paths work offline after setup.
 A local voice needs a one-time model download. Writing from a topic needs a
 configured writer, which can be local. Fetching online links needs a network
 connection. [CLI](CLI.md), [MCP](MCP.md) and [Series](SERIES.md) are available
@@ -330,7 +329,7 @@ decisions, failed jobs and finished exports. Check the title, revision,
 destination and due date before retrying a failed item. Use the job ID
 when two exports look alike. Successful files remain available.
 
-**Start rendering** authorizes making a video. For a decision on the
+**Make the video** in Simple mode or **Start rendering** in Factory authorizes making a video. For a decision on the
 finished MP4, open **Client review and sign-off**. Download the review
 copy and feedback template. Share them yourself. Enter the reviewer and
 a time in seconds to add a note or request changes. Select a time to
@@ -358,7 +357,7 @@ Check the rights and posting copy before **Save local package**.
 Studio verifies the selected MP4 and campaign approval, then saves a
 matching video, thumbnails, posting text, available captions and a checksum
 manifest under `media/deliveries`. A draft has no delivery files. Choose
-the finished version when planning delivery. Older renders without a
+the finished cut under **Reschedule → Version** to update a planned draft. Older renders without a
 saved revision or timing data may need a new export.
 
 **Save scheduler copy** writes the selected assets, `schedule.csv`,

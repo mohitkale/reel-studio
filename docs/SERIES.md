@@ -29,6 +29,8 @@ editable episode. These forms need no writing provider. Voice playback still
 needs local speech files. Export is a separate action.
 
 - **Channel starters** offers [14 editable templates](#channel-starters).
+  Compare the [title, caption and shot previews](assets/creator-previews.jpg)
+  from synthetic examples in portrait, landscape and square.
 - **Create a season** turns [several scripts into drafts](#create-a-season-from-text).
 - **Quiz, countdown, fact or chat** opens the four short forms. Pick a format
   and choose **Use sample**, or fill the fields yourself. Switching format

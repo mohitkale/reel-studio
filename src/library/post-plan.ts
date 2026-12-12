@@ -160,13 +160,42 @@ export async function changePost(action: z.infer<typeof planAction>) {
     at,
   };
   if (action.action === "reschedule") {
+    const previous = savedPosts().find(
+      (p) => p.id === action.id && p.revision === action.revision,
+    );
+    let replacement: Partial<PlannedPost> = {};
+    if (previous && action.replace) {
+      const choice = action.replace;
+      const view = await planView(previous.key);
+      const source = view.works.find((w) => w.key === previous.key);
+      const version = view.cuts.find((c) => c.cut === choice.cut);
+      if (
+        !source ||
+        source.campaign !== previous.campaign ||
+        !version ||
+        version.fingerprint !== choice.fingerprint
+      )
+        throw new ProviderError(
+          "The selected cut or campaign changed. Refresh before replacing this version.",
+          409,
+        );
+      replacement = {
+        title: source.title,
+        cut: choice.cut,
+        fingerprint: choice.fingerprint,
+        sourceRevision: source.revision,
+        href: choice.cut.startsWith("video:")
+          ? "/results/" + choice.cut.slice(6)
+          : source.href,
+      };
+    }
     return update(action.id, action.revision, (p) => {
       if (p.posted)
         throw new ProviderError(
           "Undo the posted mark before rescheduling.",
           409,
         );
-      return { ...p, ...slot };
+      return { ...p, ...slot, ...replacement };
     });
   }
   const view = await planView(action.key);
