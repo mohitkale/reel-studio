@@ -15,7 +15,9 @@ test("prompt to a changed, downloaded video by keyboard", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "What do you want to make?" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Create" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Create", exact: true }),
+  ).toBeDisabled();
 
   await page.evaluate(() =>
     (document.activeElement as HTMLElement | null)?.blur(),
