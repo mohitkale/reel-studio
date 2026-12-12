@@ -145,10 +145,11 @@ export function resolveStop(s: z.infer<typeof stop>) {
         ? "Ambiguous place " +
             s.place +
             ". Select an ID: " +
-            hits.map((p) => p.id + " (" + p.region + ")").join(", ")
-        : "Unknown place " +
-            s.place +
-            ". Supply a point and label or a bundled place ID.",
+            hits
+              .slice(0, 6)
+              .map((p) => p.id + " (" + p.region + ")")
+              .join(", ")
+        : "Unknown place. Supply a point and label or a bundled place ID.",
     );
   return { label: s.label ?? hits[0]!.name, point: hits[0]!.point };
 }

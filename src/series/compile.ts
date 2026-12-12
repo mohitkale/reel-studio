@@ -28,8 +28,16 @@ import { episodeSchema, type SeriesEpisode } from "./schema";
 type Scene = VideoStoryboard["scenes"][number];
 type Issue = { path: string; message: string };
 export class SeriesCompileError extends Error {
-  constructor(readonly issues: Issue[]) {
-    super(issues.map((i) => i.path + " " + i.message).join("\n"));
+  readonly issues: Issue[];
+  constructor(issues: Issue[]) {
+    // The same feedback travels through Studio, CLI and text-only MCP clients.
+    // One missing citation can otherwise repeat for every feature and date.
+    const bounded = issues.slice(0, 20).map(({ path, message }) => ({
+      path: path.slice(0, 240),
+      message: message.replace(/[\r\n]+/g, " ").slice(0, 380),
+    }));
+    super(bounded.map((i) => i.path + " " + i.message).join("\n"));
+    this.issues = bounded;
   }
 }
 function fail(path: string, message: string): never {

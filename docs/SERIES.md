@@ -2183,6 +2183,19 @@ Open **Geo Stories** in Create or Series. Choose **Load example** for the paper 
 
 **Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
 
+#### Compare a map plan
+
+Paste the compact [paper-plane flight](../examples/series/storyboards/geo-fold.json) into **Storyboard or cut JSON** and choose **Preview compilation**. Expand each **Map plan**. The same plan appears in the `geography` array from `create_series_episode` with `storyboard` and `dryRun: true`. For a local file, run the first command below. The second starts an isolated Studio, checks the CLI, HTTP and MCP responses, corrects an ambiguous stop and reopens one disposable draft.
+
+```bash
+node --import tsx scripts/series-compile.ts examples/series/storyboards/geo-fold.json --geo
+node scripts/series-fixture-studio.mjs verify-geo-plans.mjs
+```
+
+Each record identifies a scene and element. Compare longitude before latitude, the dates or years, the scene’s draft start in the episode and cue times within that scene. Actual narration can change those times. The CLI prints an empty array for a story without maps. Studio and MCP omit the field. Use only trusted local inputs. Keep private information out of labels, claims and scripts. A full compile returns your editable source.
+
+If a place has two matches, supply the offered ID or a three-letter `region` alongside `place`. For Vancouver, use `CAN` or `USA`. Restore a missing frozen source with its original revision, or replace the layer and citation together. Fix the first reported fields and repeat the preview. Feedback is capped at twenty items.
+
 #### Watch a Geo story
 
 On **Series**, **Templates** or **Examples**, move along the Geo Stories row with Tab or the arrow buttons. Open **Eastbound to the West** and select **Play story** to fly with the paper plane. Focus the playhead and use the arrow keys to scrub across the date line. Home and End jump to the first and last frame. Timing is a silent draft estimate. Reduced motion follows your device preference for playback.

@@ -402,6 +402,8 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 
 Tools registered by `mcp/src/tools.ts`, `core-tools.ts`, `series-tools.ts`, `editorial-tools.ts` and `research-tools.ts`.
 
+`SER01` includes [Geo Stories over stdio](MCP.md#geo-stories-over-stdio). Discover six compact examples through `list_series_formats` or `reel://options`. The `create_series_episode` storyboard dry run returns resolved geography and timing even with `brief` enabled.
+
 | Item                           | Capability |
 | ------------------------------ | ---------- |
 | `get_research_capabilities`    | RES01      |

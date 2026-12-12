@@ -228,6 +228,23 @@ export function CompilePanel({
               → {s.after?.file ?? s.after?.fallback ?? "Empty slot"}
             </p>
           ))}
+          {report.geography?.map((item) => (
+            <details
+              className="space-y-1 rounded-md border p-2"
+              key={item.scene + "-" + item.element}
+            >
+              <summary className="cursor-pointer font-medium">
+                Map plan · {item.scene} · {item.start}s · {item.duration}s long
+              </summary>
+              <p className="text-muted-foreground text-xs">
+                Draft cues are seconds into this scene. Coordinates are
+                longitude, latitude.
+              </p>
+              <pre className="bg-muted max-h-72 overflow-auto rounded p-2 text-xs wrap-anywhere whitespace-pre-wrap">
+                {JSON.stringify(item, null, 2)}
+              </pre>
+            </details>
+          ))}
           {report.sources && (
             <details>
               <summary>

@@ -10,6 +10,7 @@ import type { CompileRequest } from "@/series/compile-request";
 import { starterStyleSchema } from "@/series/channel-starters";
 import { resolveSeriesSlots } from "./series-media-slots";
 import { shotTimeline } from "@/series/direction";
+import { geographyPlan } from "@/series/geo-plan";
 import { draftTimeline } from "@/series/draft";
 import { episodeSchema } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
@@ -142,13 +143,18 @@ export async function runSeriesCompile(
       ...(await runExperimentAsync(experiment, signal)),
     });
   signal?.throwIfAborted();
+  const geography = geographyPlan(episode);
   const dataStories = episodeDataStories(episode);
   const sources = seriesBibliography(episode);
   const report = {
     ...(episode.channel ? { channel: episode.channel } : {}),
+    ...(geography.length ? { geography } : {}),
     ...(dataStories.length ? { dataStories } : {}),
     ...(experiments.length ? { experiments } : {}),
-    sources: episode.evidence || sources.mapCredits ? sources : undefined,
+    sources:
+      episode.evidence || sources.mapCredits || sources.historyCredits
+        ? sources
+        : undefined,
     childReview:
       episode.audience === "preschool"
         ? reviewChildEpisode(episode)

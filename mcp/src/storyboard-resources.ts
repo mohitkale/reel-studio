@@ -13,6 +13,7 @@ import { z } from "zod";
 import { RECOMMENDED_KOKORO_VOICES } from "@/providers/voice/kokoro";
 import { MUSIC_LIBRARY } from "@/lib/music-library";
 import { SCENE_TYPES } from "@/storyboard";
+import { geoPacks } from "@/series/geo-packs";
 import { THEMES } from "@/video/themes";
 
 import { SERIES_INSTRUCTIONS } from "./series-tools.js";
@@ -25,8 +26,8 @@ const read = (...parts: string[]) =>
 const EXAMPLE_NAMES = ["explainer", "listicle", "myth-vs-fact"] as const;
 
 export const SERVER_INSTRUCTIONS =
-  "Reel Studio turns a Storyboard v1 JSON file into a finished video; you write only the JSON. " +
-  "Read reel://storyboard/guide and reel://storyboard/schema, then write the storyboard and call create_video. " +
+  "Reel Studio turns your Storyboard v1 JSON into a finished video. " +
+  "Read reel://storyboard/guide and reel://storyboard/schema, then use create_series_episode for Series packs including Geo Stories or create_video for standalone videos. " +
   "When the video is ready call review_video if it is available, and revise once if it points out a problem. " +
   "Voice, scenes, captions, music and rendering all run locally and deterministically. " +
   SERIES_INSTRUCTIONS;
@@ -84,14 +85,18 @@ export function registerStoryboardResources(server: McpServer): void {
   add(
     "options",
     "reel://options",
-    "Themes, scene types, voices and music",
-    "Everything a storyboard can choose from.",
+    "Themes, scene types, voices, music and Geo Stories",
+    "Geo Stories examples are in gallery order for list_series_formats.",
     "application/json",
     () =>
       JSON.stringify({
         themes: THEMES.map((t) => ({ id: t.id, use: t.description })),
         sceneTypes: SCENE_TYPES,
         formats: ["9:16", "16:9", "1:1"],
+        geoStories: geoPacks.map(({ id, examples }) => ({
+          format: id,
+          examples: examples.map((example) => example.id),
+        })),
         voices: RECOMMENDED_KOKORO_VOICES,
         music: MUSIC_LIBRARY.map((track) => track.id),
       }),

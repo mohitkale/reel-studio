@@ -18,6 +18,8 @@ import { artQuerySchema } from "@/series/art";
 import { starterQuery } from "@/series/channel-starters";
 import { discoverySchema } from "@/series/discovery";
 import { SERIES_FORMATS } from "@/series/catalog";
+import { geoPacks } from "@/series/geo-packs";
+import type { geographyPlan } from "@/series/geo-plan";
 import { seriesFormsFor } from "@/series/forms";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { SERIES_PLATFORMS } from "@/series/platforms";
@@ -224,13 +226,23 @@ function nextStep(id: string, plan: PlanView | undefined): string {
 const stringify = (v: unknown) =>
   typeof v === "string" ? v : JSON.stringify(v);
 
+const GEO_INSTRUCTIONS =
+  "For Geo Stories, call list_series_formats with format and gallery index 0, 1 or 2. " +
+  geoPacks
+    .map(
+      ({ id, examples }) =>
+        `For ${id} the examples are ${examples.map((e) => e.id).join(", ")}.`,
+    )
+    .join(" ") +
+  " Adapt only the returned storyboard. Use staging.map with bundled places or [longitude, latitude], or keep dated-history in staging.compose for historical comparisons. Resolve ambiguity with an offered place ID. Keep pack.evidence and dated references current, label illustrations and never invent missing data. Check geography with create_series_episode using storyboard, dryRun:true and brief:true.";
+
 export const SERIES_INSTRUCTIONS =
-  "For guided creator workflows prefer compact Storyboard v1. Call list_series_formats with starter set to all, then a category id for sampleJson. For a specific pack use format and sampleOnly. Adapt the sample and call create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
+  "Write only compact Storyboard v1 JSON. Call list_series_formats with starter set to all, then a category id for sampleJson. For a specific pack use format and sampleOnly. Adapt the sample and call create_series_episode with storyboard and dryRun:true. Keep stable scene keys and locked cuts. Save approved work with requestKey, review_series_episode with production, check readiness and reconnect with the same jobId. " +
+  GEO_INSTRUCTIONS +
+  " " +
   "To make a quiz, countdown, fact or chat story from plain fields in one call, use create_series_episode with form and fields (many at once from a sheet: batch_series_episodes) (list_series_formats shows each form's columns); with a topic it plans any format. " +
   "To see what the series engine makes, call list_series_formats (or read reel://series/formats): each format has examples to start from in one call (save_series_episode with example) and an MCP prompt that writes a new one. " +
-  "For a series episode (a Glimpse-style explainer built from one JSON file: thumbnail card, sting, compose scenes with narration, visuals, music and sound effects), " +
-  "read reel://series/guide, reel://series/schema and reel://series/example, write the episode JSON, call save_series_episode " +
-  "(fix any issues it reports), then render_series_episode, and call it again with the jobId to follow the render and review its contact sheet. " +
+  "For existing expanded episodes, see reel://series/guide, reel://series/schema and reel://series/example. Use save_series_episode to import one, then render_series_episode with the returned id. Call it again with the jobId to review its contact sheet. " +
   "From an outline, use plan_series_episode: it writes the episode in steps (the script, then each scene's visuals). " +
   "For a stickman skit (a cast of stickmen talking, each in their own voice), give plan_series_episode a cast (or from: stickman-pilot); reel://series/stickman-example is a finished one. " +
   "To look at a scene before rendering, use preview_series_episode with sceneId: frames in seconds, voiced in the background; fix_series_layout finds text that overflows or collides and returns the fixes as a diff (apply=true saves them); review_series_episode adds empty and still frames and text over the captions, with frames to look at (plan_series_episode review=true runs it after each scene). " +
@@ -301,7 +313,7 @@ export function registerSeriesTools(server: McpServer): void {
     "list_series_formats",
     {
       description:
-        'Use starter alone with "all" for channel categories or an id for sampleJson. Page packs with limit and offset. Select format with schema or sampleOnly. Use graphics for licensed local art.',
+        'Use starter alone with "all" or a category id. Page packs with limit and offset. Select format with schema, sampleOnly or gallery 0–2 (including Geo). Use graphics for local art.',
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
         starter: starterQuery.optional(),
@@ -383,7 +395,7 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Storyboard only: dryRun, requestKey, revision. Topics and forms save immediately. Use separate calls for cuts, channels or direction.",
+        "Storyboard v1 supports dryRun, requestKey and revision. brief keeps geography. Topics and forms save immediately. Send other actions separately.",
       inputSchema: {
         // A temporary override belongs to the starter form, outside Storyboard v1.
         ...compileRequestSchema.omit({ starterDefaults: true }).partial().shape,
@@ -425,6 +437,7 @@ export function registerSeriesTools(server: McpServer): void {
           duration: number;
           diff: unknown[];
           warnings: string[];
+          geography?: ReturnType<typeof geographyPlan>;
           episode: { scenes: unknown[] };
         }>("/api/series-episodes/start", compileRequestSchema.parse(body));
         return json(
@@ -436,6 +449,7 @@ export function registerSeriesTools(server: McpServer): void {
                 scenes: result.episode.scenes.length,
                 changed: result.diff.length,
                 warnings: result.warnings.slice(0, 5),
+                ...(result.geography ? { geography: result.geography } : {}),
               }
             : result,
         );
@@ -1623,15 +1637,20 @@ Rules: one narrator, short spoken sentences, one everyday comparison per idea; e
     "series-recipes",
     {
       title: "Recipe explainer episode",
-      description: `A narrated explainer built from content fields. Available recipes: ${RECIPE_NAMES.join(", ")}.`,
+      description: `Choose pack geo-stories or geo-change for a map storyboard. Explainer recipes include ${RECIPE_NAMES.join(", ")}.`,
       argsSchema: {
         topic: z.string(),
+        pack: z.enum(["geo-stories", "geo-change"]).optional(),
         minutes: z.string().optional(),
         aspect: z.string().optional(),
       },
     },
-    ({ topic, minutes, aspect }) =>
-      promptText(`Make a recipe explainer episode of about ${minutes ?? "2"} minutes about: ${topic}
+    ({ topic, minutes, aspect, pack }) =>
+      pack
+        ? promptText(
+            `Write only a Storyboard v1 JSON about ${topic}. Use pack.id "${pack}", pack.version 1 and format "${aspect ?? "9:16"}". Read reel://storyboard/schema. ${GEO_INSTRUCTIONS}`,
+          )
+        : promptText(`Make a recipe explainer episode of about ${minutes ?? "2"} minutes about: ${topic}
 ${
   aspect && aspect !== "16:9"
     ? `Frame: ${aspect}. Set "episode": { "aspect": "${aspect}" } in the JSON; every recipe lays out for that frame (keep titles and items short: the column is narrow).
