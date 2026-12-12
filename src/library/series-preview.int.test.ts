@@ -8,6 +8,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { compileSeries } from "@/series/compile";
+import { geoBoard } from "@/series/geo-start";
 import { cachedSynth } from "@/series/voice";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -117,6 +119,44 @@ it.each(["finishes", "fails"])(
     expect(finished.scenes[0]?.audio).toMatch(/\/mix\.wav$/);
   },
 );
+
+it("redraws a changed route, map title and camera while reusing the voiced scene", async () => {
+  const { episode } = compileSeries(
+    geoBoard(
+      "An island crossing",
+      "9:16",
+      "We follow a ferry across the Baltic.",
+      "dark",
+      [{ place: "Helsinki" }, { place: "Tallinn" }],
+    ),
+  );
+  const { id } = await store.createSeriesEpisode({ episode });
+  expect((await preview.startSeriesPreview(id, episode)).ok).toBe(true);
+  const original = (await until(id)).scenes[0]!;
+  expect(original.state).toBe("ready");
+  expect(original.audio).toMatch(/\/mix\.wav$/);
+  const takes = [...calls];
+  expect(takes.length).toBeGreaterThan(0);
+  const edited = structuredClone(episode);
+  const el = edited.scenes[0]!.compose!.elements[0]!;
+  if (el.type !== "recipe" || el.recipe !== "vector-map")
+    throw new Error("Expected a map");
+  el.map.title = "The return crossing";
+  el.map.stops.reverse();
+  el.map.camera = [{ kind: "focus", at: { line: 0 }, dur: 1, stop: 1 }];
+  el.map.reducedMotion = true;
+  const updated = await preview.startSeriesPreview(id, edited);
+  expect(updated.busy).toBe(false);
+  expect(updated.scenes[0]).toMatchObject({
+    state: "ready",
+    audio: original.audio,
+  });
+  expect(updated.scenes[0]!.page).not.toBe(original.page);
+  expect(await preview.seriesPreviewPage(id, original.id)).toContain(
+    "The return crossing",
+  );
+  expect(calls).toEqual(takes);
+});
 
 it("plays a draft at once, voices it scene by scene, and re-voices only what is heard", async () => {
   const pilot = JSON.parse(

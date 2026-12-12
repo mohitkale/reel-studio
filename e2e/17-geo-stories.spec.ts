@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { geoBoard } from "../src/series/geo-start";
 
 // Playwright's server uses a throwaway home, database and local provider fixtures.
-async function start(page: Page, path: "/" | "/series") {
+async function localSession(page: Page) {
+  page.setDefaultTimeout(30_000);
   const setup = await page.request.post("/api/ui-mode", {
     data: { mode: "simple", onboarded: true },
   });
@@ -14,6 +16,11 @@ async function start(page: Page, path: "/" | "/series") {
     external.push(url.origin);
     return route.abort();
   });
+  return external;
+}
+
+async function start(page: Page, path: "/" | "/series") {
+  const external = await localSession(page);
   await Promise.all([
     page.waitForResponse("**/api/series-episodes", { timeout: 90_000 }),
     page.goto(path, { timeout: 90_000 }),
@@ -128,6 +135,93 @@ test("Simple Create previews offline, keeps both stops on save failure and reope
   await expect(page.getByLabel("Spoken line 1")).toHaveValue(narration);
   expect(external).toEqual([]);
 });
+
+for (const width of [1366, 375]) {
+  test(
+    "Geo editor recovers its live preview, then saves and reopens at " +
+      width +
+      "px",
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      const external = await localSession(page);
+      const narration = "A ferry crosses the Baltic between two cities.";
+      const storyboard = geoBoard(
+        "The Baltic crossing",
+        "9:16",
+        narration,
+        "dark",
+        [
+          { place: "Helsinki", region: "FIN" },
+          { place: "Tallinn", region: "EST" },
+        ],
+      );
+      const result = await page.request.post("/api/series-episodes/start", {
+        data: { storyboard },
+      });
+      expect(result.ok(), await result.text()).toBe(true);
+      const { id } = (await result.json()) as { id: string };
+      await page.goto("/series/" + id, { timeout: 90_000 });
+      const frame = page.frameLocator('iframe[title="Geo Stories preview"]');
+      const title = page.getByLabel("On-screen headline");
+      const first = page.getByLabel("Stop 1 label");
+      const reduced = page.getByLabel("Reduced motion", { exact: true });
+      const target = page.getByLabel("Cue 1 stop");
+      await expect(title).toHaveValue("The Baltic crossing");
+      await expect(frame.locator("[data-key]")).toHaveText([
+        /Helsinki/,
+        /Tallinn/,
+      ]);
+      await page.route(
+        "**/api/series-preview/geo",
+        (r) =>
+          r.fulfill({
+            status: 503,
+            json: { error: "Preview temporarily unavailable" },
+          }),
+        { times: 1 },
+      );
+      await title.fill("North to Helsinki");
+      await page.getByRole("button", { name: "Retry preview" }).click();
+      await expect(
+        frame.getByRole("heading", { name: "North to Helsinki", exact: true }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Move stop 1 down" }).click();
+      await expect(first).toHaveValue("Tallinn");
+      await page.getByRole("button", { name: "Undo edit" }).click();
+      await expect(first).toHaveValue("Helsinki");
+      await page.getByRole("button", { name: "Redo edit" }).click();
+      await expect(first).toHaveValue("Tallinn");
+      await page.getByRole("button", { name: "Add camera cue" }).click();
+      await target.selectOption("1");
+      await reduced.check();
+      await expect(frame.locator("[data-key]")).toHaveText([
+        /Tallinn/,
+        /Helsinki/,
+      ]);
+      await expect(frame.locator("[data-active-name]")).toHaveCount(0);
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(
+        page.locator('span[role="status"]').filter({ hasText: /^Saved$/ }),
+      ).toBeVisible();
+      await page.reload();
+      await expect(title).toHaveValue("North to Helsinki");
+      await expect(first).toHaveValue("Tallinn");
+      await expect(target).toHaveValue("1");
+      await expect(reduced).toBeChecked();
+      await expect(page.getByLabel("Spoken line 1")).toHaveValue(narration);
+      await expect(frame.locator("[data-key]")).toHaveText([
+        /Tallinn/,
+        /Helsinki/,
+      ]);
+      expect(
+        await page
+          .getByRole("main")
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      expect(external).toEqual([]);
+    },
+  );
+}
 
 test("Series offers keyboard place selection and an editable example at 375px", async ({
   page,

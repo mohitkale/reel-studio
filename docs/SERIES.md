@@ -2181,6 +2181,13 @@ Open **Geo Stories** in Create or Series. Choose **Load example** for the paper 
 
 **Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
 
+#### Direct a saved map
+
+1. In **Scenes**, select a map by its headline. Edit **On-screen headline** or a spoken line independently. The headline updates the map inside the selected scene. Move stops with the arrow buttons. Existing focus and flight cues follow their stops. Remove a linked cue before deleting its stop.
+2. Choose auto framing, route framing or a manual center and zoom. Pick the projection, style and labels. Use **Add camera cue** to choose a stop, line, optional spoken word and duration. Use the map playhead to scrub, or choose **Reduced motion**. The isolated map preview uses draft timing. Use the episode preview to see manual placements, local imagery, branding and multi-line narration together.
+3. Expand the layer controls to highlight regions or review a local CSV or JSON before applying it. Choose a date or step through a range. Check the source digest and review any changed reference in **Geo sources**. Advanced overlays retain their own editable fields. In dated panels, change the year within the record’s validity interval and select **Apply dates**.
+4. Use **Undo edit** and **Redo edit** before saving. Reopen from Recent and check the map and narration. The expanded visual JSON remains editable, including custom element placement.
+
 Use `scenes[].staging.map` in Storyboard v1. Try [The folding ocean](../examples/series/storyboards/geo-story.json) or paste this one-scene example in **Compact storyboard JSON**.
 
 ```json

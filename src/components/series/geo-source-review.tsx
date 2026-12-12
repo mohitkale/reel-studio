@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { atlasMapSchema } from "@/series/atlas";
 import { sceneEvidenceSchema, seriesEvidenceSchema } from "@/series/evidence";
+import { mirrorField, patch, read } from "@/series/geo-edit";
 import { geoReview } from "@/series/geo-review";
 import { historySchema } from "@/series/history";
 
@@ -14,57 +15,6 @@ type Json = Record<string, unknown>;
 const object = (v: unknown): v is Json =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const emptyEvidence: Json = { version: 1, sources: [], claims: [] };
-
-function read(root: unknown, keys: string[]) {
-  return keys.reduce<unknown>(
-    (item, key) =>
-      Array.isArray(item)
-        ? item[Number(key)]
-        : object(item)
-          ? item[key]
-          : undefined,
-    root,
-  );
-}
-
-// Paths come from geoReview. Copy only the edited branch so undo keeps
-// sharing the other scenes, audio and potentially large data tables.
-function patch(
-  root: unknown,
-  [key, ...rest]: string[],
-  value: unknown,
-): unknown {
-  if (key === undefined) return value;
-  if (Array.isArray(root))
-    return root.map((item, i) =>
-      String(i) === key ? patch(item, rest, value) : item,
-    );
-  if (!object(root))
-    throw new Error("Open the parent field to repair its structure first.");
-  return { ...root, [key]: patch(root[key], rest, value) };
-}
-
-// A saved storyboard can be recompiled later. Match by stable scene key,
-// since a creator can reorder or lock expanded scenes independently.
-function sourcePath(source: Json, keys: string[], slug: unknown) {
-  const board = source.version === 1 && object(source.pack);
-  if (keys[0] === "evidence") return board ? ["pack", ...keys] : keys;
-  if (!Array.isArray(source.scenes) || !slug) return;
-  const index = source.scenes.findIndex(
-    (s, i) =>
-      (read(s, ["staging", "key"]) ??
-        s?.slug ??
-        "s" + String(i + 1).padStart(2, "0")) === slug,
-  );
-  if (index < 0) return;
-  const base = ["scenes", String(index)];
-  if (!board) return [...base, ...keys.slice(2)];
-  base.push("staging");
-  const direct =
-    keys.slice(2, 6).join("/") === "compose/elements/0/map" &&
-    object(read(source, [...base, "map"]));
-  return [...base, ...keys.slice(direct ? 5 : 2)];
-}
 
 function repair(draft: Json, keys: string[], value: unknown) {
   const next = patch(draft, keys, value) as Json;
@@ -85,17 +35,7 @@ function repair(draft: Json, keys: string[], value: unknown) {
       "/" + [...base, ...error.path].join("/") + " · " + error.message,
     );
   }
-  const source = read(draft, ["authoring", "source"]);
-  if (!object(source) || !Array.isArray(source.scenes)) return next;
-  const target = sourcePath(
-    source,
-    keys,
-    read(draft, ["scenes", keys[1], "slug"]),
-  );
-  if (!target) return next;
-  const parent = read(source, target.slice(0, -1));
-  if (!object(parent) && !Array.isArray(parent)) return next;
-  return patch(next, ["authoring", "source", ...target], value);
+  return mirrorField(next, keys, value);
 }
 
 export function GeoSourceReview({
