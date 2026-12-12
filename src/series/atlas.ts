@@ -2,18 +2,9 @@ import { contentHash, layerSource } from "./atlas-credit";
 import { z } from "zod";
 import gazetteer from "./atlas-places.json";
 
-export const regionCode = z.enum(gazetteer.regions as [string, ...string[]]);
-const longitude = z
-  .number()
-  .min(-180, "Use longitude from -180 to 180.")
-  .max(180, "Use longitude from -180 to 180.");
-const latitude = z
-  .number()
-  .min(-90, "Use latitude from -90 to 90.")
-  .max(90, "Use latitude from -90 to 90.");
-export const coordinates = z
-  .tuple([longitude, latitude])
-  .describe("Longitude then latitude, in degrees.");
+import { geoTableSchema } from "./geo-data";
+import { regionCode, longitude, latitude, coordinates } from "./geo-location";
+export { regionCode, coordinates };
 // A bounded subset of the compose runtime's T anchors with a single time basis.
 export const geoAnchor = z
   .union([
@@ -274,6 +265,9 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    data: geoTableSchema
+      .optional()
+      .describe("Frozen local observations with one unit and source."),
     journey: journey
       .optional()
       .describe("Trace a path and regional outlines on cue."),

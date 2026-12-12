@@ -171,7 +171,12 @@ type Input = {
         type: string;
         recipe?: string;
         treatment?: string;
-        map?: { sources?: LayerSource[] } | { lon: number };
+        map?:
+          | {
+              sources?: LayerSource[];
+              data?: { sourceId: string; sha256: string };
+            }
+          | { lon: number };
         history?: History;
         excerpt?: string;
       }>;
@@ -230,6 +235,17 @@ export function seriesBibliography(episode: Input) {
         mapCredits.push({ ...ATLAS_CREDIT, scene: s.slug });
         const refs =
           "sources" in element.map ? (element.map.sources ?? []) : [];
+        if ("data" in element.map && element.map.data) {
+          const pin = refs.find((r) => r.layer === "data");
+          const { sourceId, sha256 } = element.map.data;
+          if (!pin || pin.sourceId !== sourceId || pin.sha256 !== sha256)
+            issues.push({
+              scene: s.slug,
+              path: `/scenes/${i}/compose/elements/${j}/map/data/sourceId`,
+              message:
+                "Link the data layer to its original source ID and file SHA-256.",
+            });
+        }
         for (const [k, link] of refs.entries()) {
           const source = sources.get(link.sourceId);
           const problem = (field: string, message: string) =>

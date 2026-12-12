@@ -617,12 +617,26 @@ export function buildFromForm(
   return { episode, issues: [] };
 }
 
+export class SheetError extends Error {
+  constructor(
+    readonly row: number,
+    readonly column: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 /**
  * Read a sheet (CSV, or TSV when the first line has tabs): the first row is
  * the header (column keys, case and spaces ignored), every other non-empty row
  * one short. Quoted cells may hold commas, quotes ("") and line breaks.
+ * Strict imports keep empty records and reject malformed or ragged rows.
  */
-export function parseSheet(text: string): {
+export function parseSheet(
+  text: string,
+  { strict = false } = {},
+): {
   columns: string[];
   rows: SeriesFormRow[];
 } {
@@ -633,35 +647,57 @@ export function parseSheet(text: string): {
   let row: string[] = [];
   let value = "";
   let quoted = false;
+  let closed = false;
+  const invalid = (message: string, index = row.length) => {
+    throw new SheetError(
+      Math.max(1, table.length),
+      table[0]?.[index]?.trim() || String(index + 1),
+      message,
+    );
+  };
+  function finishRow() {
+    row.push(value);
+    const width = table[0]?.length;
+    if (strict && width && row.length !== width)
+      invalid(
+        `Expected ${width} cells, found ${row.length}.`,
+        Math.min(width, row.length),
+      );
+    table.push(row);
+    row = [];
+    value = "";
+  }
   for (let i = 0; i < src.length; i++) {
     const ch = src[i]!;
     if (quoted) {
       if (ch === '"' && src[i + 1] === '"') {
         value += '"';
         i++;
-      } else if (ch === '"') quoted = false;
-      else value += ch;
+      } else if (ch === '"') {
+        quoted = false;
+        closed = true;
+      } else value += ch;
       continue;
     }
+    if (strict && closed && ch !== sep && ch !== "\n" && ch !== "\r")
+      invalid("End the cell after its closing quote.");
+    closed = false;
     if (ch === '"' && value === "") quoted = true;
+    else if (strict && ch === '"')
+      invalid("Quote the whole cell and double internal quotes.");
     else if (ch === sep) {
       row.push(value);
       value = "";
     } else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && src[i + 1] === "\n") i++;
-      row.push(value);
-      table.push(row);
-      row = [];
-      value = "";
+      finishRow();
     } else value += ch;
   }
-  if (value !== "" || row.length) {
-    row.push(value);
-    table.push(row);
-  }
-  const [header = [], ...body] = table.filter((r) =>
-    r.some((c) => c.trim() !== ""),
-  );
+  if (strict && quoted) invalid("Close the quoted cell.");
+  if (value !== "" || row.length || (strict && closed)) finishRow();
+  const [header = [], ...body] = strict
+    ? table
+    : table.filter((r) => r.some((c) => c.trim() !== ""));
   const columns = header.map((h) =>
     h.trim().toLowerCase().replace(/\s+/g, "_"),
   );

@@ -2273,6 +2273,18 @@ Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folde
 
 To test without real imagery, run `node scripts/geo-sample.mjs` from the repository root. It writes a new `media/pacific-grid.png` without overwriting a file. Copy it into the saved episode's media folder and paste the printed object into the last map in **The folding ocean**. Its vertical stripe marks 180°. Try a pan or zoom. A missing, changed or misaligned source stops rendering. Restore the exact file, review a replacement and update its digest, or add `"fallback":"vector"` within `raster`. The latter displays a labeled vector view until the original comes back. The draft retains the selection.
 
+#### Import a dated map table
+
+Preview [fictional weather readings](../examples/series/geo/fictional-weather.csv) offline with this command.
+
+```sh
+node --import tsx scripts/series-table-import.ts --geo examples/series/geo/fictional-weather.csv
+```
+
+Use CSV or a JSON array of flat records. Each row needs `date` (YYYY-MM-DD), `sourceId`, `unit`, `value` and either `region` or `lon`, `lat`, `label`. Use one unit and source per table. Explicitly mark missing values with `NA` in CSV or `null` in JSON. A blank is an error. Supply at most 240 observations in 128,000 bytes. The report lists one-based data rows, excluding the header. Correct all errors before replacing the old table.
+
+The command prints a sorted snapshot to standard output and the match report to standard error. Save a successful result to a **new** file. Pass the previous snapshot as the last argument to check whether the original bytes changed. Paste the snapshot under `staging.map.data` and copy its `sourceId` and `sha256` to the data layer reference and corresponding frozen evidence. The project reads the snapshot offline. A digest compares source bytes, without verifying the measurements.
+
 #### Credit a map layer
 
 The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.
