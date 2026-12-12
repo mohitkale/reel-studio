@@ -203,6 +203,26 @@
       })
       .join("");
   }
+  function imageBase(image, v, land, id, esc) {
+    const [west, south, east, north] = image.extent;
+    // The PNG runs west to east in one continuous interval, even across 180°.
+    const span = east - west + (east < west ? 360 : 0);
+    const start = near(west + span / 2, v.lon) - span / 2;
+    const [left, top] = v.xy(start, north);
+    const [right, bottom] = v.xy(start + span, south);
+    const href = esc(image.src).replace(/"/g, "&quot;");
+    const copies = [];
+    for (const turn of [-1, 0, 1]) {
+      const shift = turn * 360 * v.scale;
+      if (right + shift <= 0 || left + shift >= v.w) continue;
+      copies.push(
+        `<image data-raster="" x="${left + shift}" y="${top}" width="${right - left}" height="${bottom - top}" href="${href}" preserveAspectRatio="none"/>`,
+      );
+    }
+    // Keep vector context beyond the extent and redraw only a faint tint and
+    // the original coastlines over the pixels. Each map owns its own clip.
+    return `<defs><clipPath id="${id}-clip"><rect width="${v.w}" height="${v.h}"/></clipPath><g id="${id}-land">${land}</g></defs><use href="#${id}-land"/><g clip-path="url(#${id}-clip)">${copies.join("")}</g><use href="#${id}-land" fill-opacity=".12"/>`;
+  }
   window.seriesWorldLand = (w, h) =>
     landPaths(
       canvas({ center: [0, 0], projection: "equirectangular", zoom: 1 }, w, h),
@@ -235,6 +255,28 @@
         theme,
         m.style === "physical",
       );
+      const raster =
+        !m.vectorFallback && m.raster?.projection === m.projection
+          ? m.raster
+          : undefined;
+      const base = raster
+        ? imageBase(raster, v, land, `${p}-geo-${e.__i ?? 0}`, h.esc)
+        : land;
+      const imageCredit = raster
+        ? [
+            raster.kind === "synthetic"
+              ? "Synthetic imagery"
+              : raster.kind === "satellite"
+                ? "Satellite"
+                : "Shaded relief",
+            raster.credit,
+            raster.rights,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : m.vectorFallback || m.raster
+          ? "Vector fallback"
+          : "";
       const decor = mapDecoration(m.style, theme, p, w, ht);
       const boxes = [],
         labels = [],
@@ -324,7 +366,7 @@
         (theme ? ' style="background:' + theme.water + '"' : "") +
         ">" +
         decor +
-        land +
+        base +
         legs.join("") +
         labels.join("") +
         markers.join("") +
@@ -333,6 +375,7 @@
         ">" +
         m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ") +
         (m.style === "physical" ? " · Illustrative relief" : "") +
+        (imageCredit ? "<br>" + h.esc(imageCredit) : "") +
         (m.citation ? "<br>" + h.esc(m.citation) : "") +
         "<br>Natural Earth 5.1.2 · 2022 · public domain</footer></section>"
       );

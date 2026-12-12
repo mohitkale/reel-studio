@@ -1,19 +1,18 @@
-import { layerSource } from "./atlas-credit";
+import { contentHash, layerSource } from "./atlas-credit";
 import { z } from "zod";
 import gazetteer from "./atlas-places.json";
 
 export const regionCode = z.enum(gazetteer.regions as [string, ...string[]]);
+const longitude = z
+  .number()
+  .min(-180, "Use longitude from -180 to 180.")
+  .max(180, "Use longitude from -180 to 180.");
+const latitude = z
+  .number()
+  .min(-90, "Use latitude from -90 to 90.")
+  .max(90, "Use latitude from -90 to 90.");
 export const coordinates = z
-  .tuple([
-    z
-      .number()
-      .min(-180, "Use longitude from -180 to 180.")
-      .max(180, "Use longitude from -180 to 180."),
-    z
-      .number()
-      .min(-90, "Use latitude from -90 to 90.")
-      .max(90, "Use latitude from -90 to 90."),
-  ])
+  .tuple([longitude, latitude])
   .describe("Longitude then latitude, in degrees.");
 const label = z
   .string()
@@ -91,6 +90,72 @@ export const mapStyleSchema = z.enum([
   "vintage",
   "dark",
 ]);
+const publicCredit = z
+  .string()
+  .trim()
+  .min(1)
+  .max(160)
+  .refine(
+    (value) =>
+      !/(?:file:|https?:|(?:^|\s)(?:[/\\]|[a-z]:[/\\])|(?:token|secret|api[_-]?key|password)\s*[=:])/i.test(
+        value,
+      ),
+    "Use a public credit without credentials, URLs or paths.",
+  );
+const rasterSchema = z
+  .strictObject({
+    file: z
+      .string()
+      .max(160)
+      .regex(
+        /^(?:media\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+|slots\/[a-f0-9]{64})\.png$/i,
+      )
+      .describe("PNG in the episode media folder."),
+    sha256: contentHash,
+    projection: z
+      .enum(["equirectangular", "mercator"])
+      .describe("Projection baked into this image."),
+    extent: z
+      .tuple([longitude, latitude, longitude, latitude])
+      .describe(
+        "West, south, east, north in degrees. West greater than east crosses the date line.",
+      ),
+    kind: z
+      .enum(["satellite", "relief", "synthetic"])
+      .describe("Origin of this raster layer."),
+    credit: publicCredit.describe("Public imagery attribution."),
+    rights: publicCredit.describe("Rights covering this use."),
+    fallback: z
+      .literal("vector")
+      .optional()
+      .describe(
+        "Explicitly allow vector recovery when imagery is unavailable.",
+      ),
+  })
+  .superRefine(({ extent: [w, s, e, n], projection, file, sha256 }, ctx) => {
+    if (
+      file.toLowerCase().startsWith("slots/") &&
+      file !== "slots/" + sha256 + ".png"
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["file"],
+        message: "Match the exported image filename to its hash.",
+      });
+    if (
+      w === e ||
+      w - e === 360 ||
+      s >= n ||
+      (projection === "mercator" &&
+        Math.max(Math.abs(s), Math.abs(n)) > 85.05113)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["extent"],
+        message:
+          "Use a nonempty west/south/east/north rectangle within the projection limits.",
+      });
+  });
 export const atlasMapSchema = z
   .strictObject({
     dataset: z
@@ -122,6 +187,9 @@ export const atlasMapSchema = z
       .max(16)
       .describe("Bundled region codes to highlight."),
     stops: z.array(stop).max(8).describe("Ordered route stops, up to eight."),
+    raster: rasterSchema
+      .optional()
+      .describe("Rights-cleared georeferenced local image."),
     sources: z
       .array(layerSource)
       .max(5)
@@ -155,3 +223,20 @@ export const atlasMapSchema = z
       }
     });
   });
+
+export type AtlasMap = z.infer<typeof atlasMapSchema>;
+/** The raster must cover each subject. Beyond the image edge the vector atlas remains visible. */
+export function rasterCovers(map: AtlasMap) {
+  const image = map.raster;
+  if (!image || image.projection !== map.projection) return false;
+  const [west, south, east, north] = image.extent;
+  const points = map.stops.map((s) => resolveStop(s).point);
+  if (!points.length || !map.fit || map.fit === "manual")
+    points.push(map.center);
+  return points.every(
+    ([x, y]) =>
+      y >= south &&
+      y <= north &&
+      (x - west + 360) % 360 <= (east < west ? east - west + 360 : east - west),
+  );
+}

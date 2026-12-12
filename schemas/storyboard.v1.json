@@ -2035,6 +2035,96 @@
                         },
                         "description": "Ordered route stops, up to eight."
                       },
+                      "raster": {
+                        "description": "Rights-cleared georeferenced local image.",
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string",
+                            "maxLength": 160,
+                            "pattern": "^(?:media\\/(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+|slots\\/[a-f0-9]{64})\\.png$",
+                            "description": "PNG in the episode media folder."
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$",
+                            "description": "SHA-256 digest of the local source, lowercase hex."
+                          },
+                          "projection": {
+                            "type": "string",
+                            "enum": [
+                              "equirectangular",
+                              "mercator"
+                            ],
+                            "description": "Projection baked into this image."
+                          },
+                          "extent": {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                              }
+                            ],
+                            "additionalItems": false,
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "description": "West, south, east, north in degrees. West greater than east crosses the date line."
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "satellite",
+                              "relief",
+                              "synthetic"
+                            ],
+                            "description": "Origin of this raster layer."
+                          },
+                          "credit": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "description": "Public imagery attribution."
+                          },
+                          "rights": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "description": "Rights covering this use."
+                          },
+                          "fallback": {
+                            "description": "Explicitly allow vector recovery when imagery is unavailable.",
+                            "type": "string",
+                            "const": "vector"
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "sha256",
+                          "projection",
+                          "extent",
+                          "kind",
+                          "credit",
+                          "rights"
+                        ],
+                        "additionalProperties": false
+                      },
                       "sources": {
                         "description": "One frozen evidence reference per supplied layer.",
                         "maxItems": 5,

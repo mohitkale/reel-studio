@@ -105,6 +105,8 @@ export async function inspectProduction(
     const slots = resolveSeriesSlots(input, root);
     const resolution: Record<string, number> = {};
     for (const credit of slots.credits) {
+      // Map coverage is checked by the atlas. Its imagery has no media slot box.
+      if (credit.source === "local-raster") continue;
       const s = input.scenes.find((s) => s.slug === credit.scene)!;
       const bytes = slots.files.get(credit.file)!;
       const file = path.join(work, path.basename(credit.file));

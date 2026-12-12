@@ -576,7 +576,10 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
     else copyFileSync(ADDON_FILES[a]!, target);
   }
   // the files media elements show, copied in under assets/media/<their path>
-  for (const src of seriesMediaFiles(episode)) {
+  for (const src of new Set([
+    ...seriesMediaFiles(episode),
+    ...slots.files.keys(),
+  ])) {
     const from = path.resolve(input.episodeDir, src);
     const slotFile = slots.files.get(src);
     if (!slotFile && !existsSync(from))

@@ -3,7 +3,7 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { resolveSeriesSlots } from "./series-media-slots";
+import { hasSeriesRasters, resolveSeriesSlots } from "./series-media-slots";
 import { ProviderError } from "@/providers/voice/types";
 import {
   seriesAddons,
@@ -212,10 +212,17 @@ export async function seriesReadiness(
     ...(!recordedTimeline ? await speechChecks(episode) : []),
   ];
   let mediaSlots;
-  if (episode.scenes.some((s) => s.mediaSlot)) {
+  if (episode.scenes.some((s) => s.mediaSlot) || hasSeriesRasters(episode)) {
     try {
-      mediaSlots = resolveSeriesSlots(episode, dir).credits;
+      const slots = resolveSeriesSlots(episode, dir);
+      mediaSlots = slots.credits;
       checks.push({ component: "media slots", ready: true });
+      for (const issue of slots.vectorFallbacks)
+        checks.push({
+          component: "Vector fallback · " + issue,
+          ready: true,
+          remedy: "Relink the pinned PNG to restore the original imagery.",
+        });
     } catch (e) {
       checks.push({
         component: "media slots",

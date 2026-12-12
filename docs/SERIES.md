@@ -2229,6 +2229,12 @@ and voice synthesis. Attribution and rebuild instructions are in
 
 Choose a per-scene `style` of `political` for country colors, `physical` for illustrative coastal relief, `vintage` for a paper chart or `dark` for a night crossing. Leave it out for the original atlas. Style changes keep all geographic and spoken cues in place.
 
+#### Align local imagery
+
+Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folder. Use a maximum of 4096 × 4096 pixels and 20 MiB. Export without embedded profiles, compressed metadata or animation. Set `map.raster` with `file`, `sha256`, `credit`, `rights`, `kind` (`satellite`, `relief` or `synthetic`), the same `projection` as the map and `extent` in west, south, east, north order. A west value greater than east wraps across 180°. Use an extent covering every stop and the manual center. Vector geography remains outside the image.
+
+To test without real imagery, run `node scripts/geo-sample.mjs` from the repository root. It writes a new `media/pacific-grid.png` without overwriting a file. Copy it into the saved episode's media folder and paste the printed object into the last map in **The folding ocean**. Its vertical stripe marks 180°. Try a pan or zoom. A missing, changed or misaligned source stops rendering. Restore the exact file, review a replacement and update its digest, or add `"fallback":"vector"` within `raster`. The latter displays a labeled vector view until the original comes back. The draft retains the selection.
+
 #### Credit a map layer
 
 The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.

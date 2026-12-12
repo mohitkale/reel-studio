@@ -357,8 +357,29 @@ function withMedia<T extends ComposeSpec | null | undefined>(
         model: { labels, series, measure, intervention, assumptions },
       };
     }
-    if (e.type === "geo-map")
-      return { ...e, map: { ...e.map, stops: e.map.stops.map(resolveStop) } };
+    if (e.type === "geo-map") {
+      const { raster, ...map } = e.map;
+      // Only the media resolver can supply a verified content-addressed copy.
+      const image =
+        raster && raster.file === "slots/" + raster.sha256 + ".png"
+          ? {
+              src: opts.mediaUrls?.[raster.file] ?? base + raster.file,
+              projection: raster.projection,
+              extent: raster.extent,
+              kind: raster.kind,
+              credit: raster.credit,
+              rights: raster.rights,
+            }
+          : undefined;
+      return {
+        ...e,
+        map: {
+          ...map,
+          ...(image ? { raster: image } : {}),
+          stops: map.stops.map(resolveStop),
+        },
+      };
+    }
     if (e.type !== "media") return e;
     const url =
       opts.mediaUrls?.[e.src] ??

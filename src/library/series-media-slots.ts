@@ -10,6 +10,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { crc32, inflateSync } from "node:zlib";
+import { rasterCovers } from "@/series/atlas";
 import { withSourceCards } from "@/series/evidence";
 import { resolveArtPack } from "./series-art-pack";
 import { artManifestSchema } from "@/series/art";
@@ -79,9 +81,91 @@ function safeBytes(root: string, file: string, at: string): Buffer | undefined {
     closeSync(fd);
   }
 }
+
+// safeBytes checks the file signature and encoded length. Bound the decoded
+// size independently and validate scanlines before passing the PNG to Chrome.
+function validRaster(bytes: Buffer) {
+  if (
+    bytes.length < 57 ||
+    bytes.readUInt32BE(8) !== 13 ||
+    bytes.toString("latin1", 12, 16) !== "IHDR"
+  )
+    return false;
+  const width = bytes.readUInt32BE(16),
+    height = bytes.readUInt32BE(20);
+  const channels = [1, 0, 3, 1, 2, 0, 4][bytes[25]!];
+  if (
+    !width ||
+    !height ||
+    width > 4096 ||
+    height > 4096 ||
+    !channels ||
+    bytes[24] !== 8 ||
+    bytes[26] ||
+    bytes[27] ||
+    bytes[28]
+  )
+    return false;
+  const data: Buffer[] = [];
+  let palette = false,
+    ended = false,
+    chunks = 0;
+  for (let pos = 8; pos < bytes.length;) {
+    if (++chunks > 8192 || pos + 12 > bytes.length) return false;
+    const length = bytes.readUInt32BE(pos);
+    const end = pos + 8 + length;
+    const type = bytes.toString("latin1", pos + 4, pos + 8);
+    if (
+      end + 4 > bytes.length ||
+      bytes.readUInt32BE(end) !== crc32(bytes.subarray(pos + 4, end))
+    )
+      return false;
+    if (type === "IDAT") data.push(bytes.subarray(pos + 8, end));
+    else if (type === "IEND") {
+      if (length || end + 4 !== bytes.length) return false;
+      ended = true;
+    } else if (type === "PLTE") {
+      if (palette || data.length || !length || length > 768 || length % 3)
+        return false;
+      palette = true;
+    } else if (
+      pos !== 8 &&
+      (!/^[a-z][a-zA-Z]{3}$/.test(type) ||
+        ["acTL", "fcTL", "fdAT", "iCCP", "zTXt", "iTXt"].includes(type))
+    )
+      return false;
+    pos = end + 4;
+  }
+  if (!ended || !data.length || (bytes[25] === 3 && !palette)) return false;
+  const stride = width * channels + 1;
+  const expected = stride * height;
+  try {
+    const scan = inflateSync(Buffer.concat(data), {
+      maxOutputLength: expected,
+    });
+    if (scan.length !== expected) return false;
+    for (let i = 0; i < expected; i += stride) if (scan[i]! > 4) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function hasSeriesRasters(episode: SeriesEpisode) {
+  return episode.scenes.some((s) =>
+    s.compose?.elements.some(
+      (e) =>
+        (e.type === "geo-map" ||
+          (e.type === "recipe" && e.recipe === "vector-map")) &&
+        e.map.raster,
+    ),
+  );
+}
+
 export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
-  const episode = withSourceCards(input);
+  let episode = withSourceCards(input);
   const files = new Map<string, Buffer>();
+  const vectorFallbacks: string[] = [];
   const credits: Array<{
     scene: string;
     slot: string;
@@ -95,8 +179,76 @@ export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
     start: number;
     focus: [number, number];
   }> = [];
+  if (hasSeriesRasters(episode)) {
+    const verified = new Map<string, string>();
+    const scenes = episode.scenes.map((s, i): SeriesScene => {
+      if (!s.compose) return s;
+      const elements = s.compose.elements.map((e, j) => {
+        if (
+          e.type !== "geo-map" &&
+          !(e.type === "recipe" && e.recipe === "vector-map")
+        )
+          return e;
+        const { raster, ...map } = e.map;
+        if (!raster) return e;
+        const at = `/scenes/${i}/compose/elements/${j}/map/raster`;
+        const unavailable = (problem: string) => {
+          if (raster.fallback !== "vector")
+            throw new ProviderError(
+              at +
+                ": " +
+                problem +
+                " Relink the pinned PNG or choose vector fallback.",
+              409,
+            );
+          vectorFallbacks.push(s.slug + ": " + problem);
+          return { ...e, map: { ...map, vectorFallback: true } };
+        };
+        if (!rasterCovers(e.map))
+          return unavailable("Check projection and coverage of the map.");
+        const file = "slots/" + raster.sha256 + ".png";
+        if (verified.get(raster.file) !== file) {
+          let bytes: Buffer | undefined;
+          try {
+            bytes = root ? safeBytes(root, raster.file, "PNG") : undefined;
+          } catch (error) {
+            return unavailable(
+              error instanceof ProviderError
+                ? error.message
+                : "Cannot read the local PNG.",
+            );
+          }
+          if (!bytes) return unavailable("Local PNG is missing.");
+          if (digest(bytes) !== raster.sha256)
+            return unavailable("Local PNG changed (SHA-256 mismatch).");
+          if (!validRaster(bytes))
+            return unavailable(
+              "Invalid PNG. Use a static non-interlaced 8-bit PNG up to 4096 × 4096 without embedded profiles or text.",
+            );
+          files.set(file, bytes);
+          verified.set(raster.file, file);
+        }
+        credits.push({
+          scene: s.slug,
+          slot: "geo-raster",
+          source: "local-raster",
+          file,
+          sha256: raster.sha256,
+          credit: raster.credit,
+          license: raster.rights,
+          fallback: false,
+          fit: "extent",
+          focus: [0.5, 0.5],
+          start: 0,
+        });
+        return { ...e, map: { ...map, raster: { ...raster, file } } };
+      });
+      return { ...s, compose: { ...s.compose, elements } };
+    });
+    episode = { ...episode, scenes };
+  }
   if (!episode.artwork && !episode.scenes.some((s) => s.mediaSlot))
-    return { episode, files, credits };
+    return { episode, files, credits, vectorFallbacks };
   const catalog = artManifestSchema.parse(
     JSON.parse(readFileSync(path.join(artRoot(), "index.json"), "utf8")),
   );
@@ -208,5 +360,5 @@ export function resolveSeriesSlots(input: SeriesEpisode, root?: string) {
       },
     };
   });
-  return { episode: { ...episode, scenes }, files, credits };
+  return { episode: { ...episode, scenes }, files, credits, vectorFallbacks };
 }
