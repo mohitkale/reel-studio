@@ -350,3 +350,13 @@ repeated hour, pick a different minute. Switch between the list and
 **Calendar view**, filter campaigns or reschedule. Check missing or
 revised drafts, unreviewed work and duplicate slots. Planning never posts.
 Use **Mark as posted** only after posting manually.
+
+To deliver a rendered version, expand **Prepare delivery** on its post.
+Choose the destination, run **Check delivery**, resolve blockers and review
+the advice. For a Series cut this may create its local creator bundle.
+Check the rights and posting copy before **Save local package**.
+Studio verifies the selected MP4 and campaign approval, then saves a
+matching video, thumbnails, posting text, available captions and a checksum
+manifest under `media/deliveries`. A draft has no delivery files. Choose
+the finished version when planning delivery. Older renders without a
+saved revision or timing data may need a new export.

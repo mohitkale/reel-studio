@@ -139,6 +139,7 @@ HTTP handlers under `src/app` (`/api/**` and `/media`).
 | `GET /api/production-jobs/[id]/export-folder`             | PRD01      |
 | `POST /api/production-jobs/[id]/export-folder`            | PRD01      |
 | `POST /api/client-work`                                   | PRD01      |
+| `POST /api/delivery`                                      | PRD01      |
 | `POST /api/post-plan`                                     | PRD01      |
 | `GET /api/post-plan`                                      | PRD01      |
 | `POST /api/cut-review`                                    | PRD01      |
