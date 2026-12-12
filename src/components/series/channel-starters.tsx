@@ -22,6 +22,7 @@ import {
   pointLimit,
   searchStarters,
   starterBoard,
+  starterLimits,
   starterStyleSchema,
   type Starter,
   type StarterCopy,
@@ -36,6 +37,60 @@ type Next = NonNullable<ReturnType<typeof starterContinuation>>;
 type Draft = { copy: StarterCopy; name: string; style: StarterStyle };
 function blank(s: Starter, title = ""): StarterCopy {
   return { title, points: s.points.map(() => ""), ending: "" };
+}
+
+/** Match the trimmed UTF-16 length checked by the recipe schemas. Never
+ * truncate the input, including when an emoji straddles the layout limit. */
+function StarterField({
+  label,
+  limit,
+  value,
+  placeholder,
+  onChange,
+  hint,
+}: {
+  label: string;
+  limit: number;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  hint?: string;
+}) {
+  const id = useId();
+  const count = value.trim().length;
+  const over = count - limit;
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id}>{label}</label>
+        <span
+          id={id + "-count"}
+          className="text-muted-foreground shrink-0 text-xs tabular-nums"
+        >
+          {count} / {limit}
+          <span className="sr-only"> characters</span>
+        </span>
+      </div>
+      <Input
+        id={id}
+        aria-describedby={id + "-count " + id + "-hint"}
+        aria-invalid={over > 0}
+        className="aria-invalid:border-destructive"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <div id={id + "-hint"} className="text-muted-foreground text-xs">
+        <span aria-live="polite" className="text-destructive">
+          {over > 0 &&
+            `${over} character${over === 1 ? "" : "s"} over. Shorten the text to fit. `}
+        </span>
+        {/[\u{10000}-\u{10ffff}]|\p{M}/u.test(value) &&
+          "Emoji and combining marks can take more than one space. "}
+        {hint}
+      </div>
+    </div>
+  );
 }
 
 function Gallery({ select }: { select: (s: Starter) => void }) {
@@ -216,15 +271,13 @@ function StyleFields({
           Music and sound effects
         </label>
         <div className="col-span-2 grid min-w-0 gap-3 border-t pt-3 sm:grid-cols-2">
-          <label className="min-w-0">
-            Handle on closing card (optional)
-            <Input
-              maxLength={40}
-              placeholder="@yourchannel"
-              value={style.handle ?? ""}
-              onChange={(e) => change({ handle: e.target.value || undefined })}
-            />
-          </label>
+          <StarterField
+            label="Handle on closing card (optional)"
+            limit={starterLimits.handle}
+            placeholder="@yourchannel"
+            value={style.handle ?? ""}
+            onChange={(handle) => change({ handle: handle || undefined })}
+          />
           <div>
             <label htmlFor={id + "-accent"}>Accent color</label>
             <div className="flex items-center gap-2">
@@ -345,14 +398,7 @@ export function ChannelStarters({
     name: previous?.profile.name ?? "",
     style: next?.style ?? defaultStyle(starter),
     copy:
-      next || suggested
-        ? blank(
-            starter,
-            topic?.trim().length && topic.trim().length <= 50
-              ? topic.trim()
-              : "",
-          )
-        : exampleCopy(starter),
+      next || suggested ? blank(starter, topic?.trim()) : exampleCopy(starter),
   };
   const { name, style, copy } = draft;
   function update(change: Partial<Draft>) {
@@ -412,18 +458,14 @@ export function ChannelStarters({
           className="grid min-w-0 grid-cols-1 gap-3 text-sm"
         >
           {!previous && (
-            <label>
-              Channel name{" "}
-              <span className="text-muted-foreground text-xs">
-                (optional, enables Next episode and caption styles)
-              </span>
-              <Input
-                value={name}
-                maxLength={40}
-                onChange={(e) => update({ name: e.target.value })}
-                placeholder="One-off episode"
-              />
-            </label>
+            <StarterField
+              label="Channel name (optional)"
+              limit={starterLimits.name}
+              value={name}
+              onChange={(name) => update({ name })}
+              placeholder="One-off episode"
+              hint="Name your channel to enable Next episode and caption styles."
+            />
           )}
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium">Script</span>
@@ -457,41 +499,34 @@ export function ChannelStarters({
               </Button>
             </div>
           </div>
-          <label>
-            Title
-            <Input
-              maxLength={50}
-              value={copy.title}
-              placeholder={starter.title}
-              onChange={(e) => edit({ title: e.target.value })}
-            />
-          </label>
+          <StarterField
+            label="Title"
+            limit={starterLimits.title}
+            value={copy.title}
+            placeholder={starter.title}
+            onChange={(title) => edit({ title })}
+          />
           {starter.points.map(([label, example], i) => (
-            <label key={label}>
-              {label}
-              <Input
-                maxLength={pointLimit(starter.recipe, i)}
-                placeholder={example}
-                value={copy.points[i]}
-                onChange={(e) =>
-                  edit({
-                    points: copy.points.map((p, n) =>
-                      n === i ? e.target.value : p,
-                    ),
-                  })
-                }
-              />
-            </label>
-          ))}
-          <label>
-            Closing line
-            <Input
-              value={copy.ending}
-              maxLength={110}
-              placeholder={starter.ending}
-              onChange={(e) => edit({ ending: e.target.value })}
+            <StarterField
+              key={label}
+              label={label}
+              limit={pointLimit(starter.recipe, i)}
+              placeholder={example}
+              value={copy.points[i]}
+              onChange={(point) =>
+                edit({
+                  points: copy.points.map((p, n) => (n === i ? point : p)),
+                })
+              }
             />
-          </label>
+          ))}
+          <StarterField
+            label="Closing line"
+            value={copy.ending}
+            limit={starterLimits.ending}
+            placeholder={starter.ending}
+            onChange={(ending) => edit({ ending })}
+          />
           <StyleFields
             style={style}
             named={!!name.trim()}

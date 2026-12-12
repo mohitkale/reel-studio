@@ -65,6 +65,12 @@ it("rejects missing, ambiguous and too long inputs instead of clipping the story
   ])
     expect(() => starterBoard(s, { ...copy, points }, style)).toThrow();
   expect(() => starterBoard(s, copy, style, "../desk")).toThrow();
+  expect(() =>
+    starterBoard(s, copy, { ...style, handle: "x".repeat(41) }),
+  ).toThrow(/handle/);
+  expect(() =>
+    starterBoard(s, copy, { ...style, handle: "first\nsecond" }),
+  ).toThrow(/handle/);
   expect(starterBoard(s, copy, style).pack.channel).toBeUndefined();
 });
 it("keeps pinned profiles immutable and creates a revision for a new look", () => {

@@ -222,6 +222,12 @@ export const starters: Starter[] = [
     ending: "Write a note on the back for the next reader.",
   },
 ];
+export const starterLimits = {
+  name: 40,
+  handle: 40,
+  title: 50,
+  ending: 110,
+} as const;
 export const starterStyleSchema = z.object({
   look: z.enum(["Studio", "Blueprint", "Spotlight", "Daybook"]),
   voiceId: z.string().regex(/^[a-z][fm]_[a-z0-9_]+$/),
@@ -237,7 +243,7 @@ export const starterStyleSchema = z.object({
   handle: z
     .string()
     .trim()
-    .max(40)
+    .max(starterLimits.handle)
     .regex(/^[^\r\n]*$/)
     .optional(),
 });
@@ -356,22 +362,33 @@ export function starterBoard(
   show = "",
   previous?: Pin,
 ) {
-  const title = required(copy.title, 50, "Title");
+  const title = required(copy.title, starterLimits.title, "Title");
   if (copy.points.length !== s.points.length)
     throw Error("Fill in each part of the story.");
   const points = copy.points.map((v, i) =>
     required(v, pointLimit(s.recipe, i), s.points[i][0]),
   );
-  const ending = required(copy.ending, 110, "Closing line");
+  const ending = required(copy.ending, starterLimits.ending, "Closing line");
   if (new Set(points.map((p) => p.toLowerCase())).size !== points.length)
     throw Error("Give each part different words.");
   const { set, accent: defaultAccent } = channelLooks[style.look];
   const accent = style.accent ?? defaultAccent;
-  const handle = style.handle?.trim() || undefined;
+  const parsed = starterStyleSchema.shape.handle.safeParse(style.handle);
+  if (!parsed.success)
+    throw Error(
+      "Use a single line of up to " +
+        starterLimits.handle +
+        " characters for the handle under Style & voice.",
+    );
+  const handle = parsed.data || undefined;
   const number = (previous?.continuation.number ?? 0) + 1;
   const name = previous?.profile.name ?? show.trim();
-  if (name.length > 40 || /[/\\\r\n]/.test(name))
-    throw Error("Use a channel name of up to 40 characters without slashes.");
+  if (name.length > starterLimits.name || /[/\\\r\n]/.test(name))
+    throw Error(
+      "Use a channel name of up to " +
+        starterLimits.name +
+        " characters without slashes.",
+    );
   const id =
     previous?.profile.id ??
     "guide-" + hashSeed(s.id + "|" + name.toLowerCase()).toString(36);

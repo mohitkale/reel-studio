@@ -45,7 +45,7 @@ function field(name: string) {
     label.textContent?.startsWith(name),
   )!.control as HTMLInputElement | HTMLSelectElement;
 }
-function fill(name: string, value: string) {
+function fill(name: string, value: string, inputType = "insertText") {
   const el = field(name);
   act(() => {
     Object.getOwnPropertyDescriptor(
@@ -53,12 +53,92 @@ function fill(name: string, value: string) {
       "value",
     )!.set!.call(el, value);
     el.dispatchEvent(
-      new Event(el instanceof HTMLSelectElement ? "change" : "input", {
-        bubbles: true,
-      }),
+      el instanceof HTMLSelectElement
+        ? new Event("change", { bubbles: true })
+        : new InputEvent("input", { inputType, bubbles: true }),
     );
   });
 }
+
+function description(name: string) {
+  return field(name)
+    .getAttribute("aria-describedby")!
+    .split(" ")
+    .map((id) => document.getElementById(id)!.textContent)
+    .join(" ");
+}
+
+function openTech() {
+  kits.mockReturnValue({ data: [] });
+  act(() => root.render(<ChannelStarters />));
+  click("Channel starters");
+  click("Tech & AI");
+}
+
+it("keeps an overlong paste through validation and switching starters", () => {
+  openTech();
+  fill("Process", "Record a voiceover", "insertFromPaste");
+  expect(field("Process").hasAttribute("maxlength")).toBe(false);
+  expect(field("Process").getAttribute("aria-invalid")).toBe("true");
+  expect(description("Process")).toContain("18 / 16");
+  expect(description("Process")).toContain("2 characters over. Shorten");
+  expect(document.body.textContent).not.toContain("Record a voiceov.");
+  click("Save and preview");
+  expect(save).not.toHaveBeenCalled();
+  click("All starters");
+  click("Food & recipes");
+  fill("Title", "New breakfast");
+  click("All starters");
+  click("Tech & AI");
+  expect(field("Process").value).toBe("Record a voiceover");
+  fill("Process", "Record audio");
+  click("Save and preview");
+  expect(save.mock.calls[0][0].scenes[1].narration).toContain("Record audio.");
+  click("All starters");
+  click("Food & recipes");
+  expect(field("Title").value).toBe("New breakfast");
+});
+
+it.each(["🎙", "e\u0301"])(
+  "keeps %s intact at and beyond layout limits",
+  (ending) => {
+    openTech();
+    const exact = "x".repeat(14) + ending;
+    fill("Process", exact);
+    expect(field("Process").value).toBe(exact);
+    expect(description("Process")).toContain("16 / 16");
+    expect(field("Process").getAttribute("aria-invalid")).toBe("false");
+    fill("Process", "x" + exact);
+    expect(field("Process").value).toBe("x" + exact);
+    expect(description("Process")).toContain("1 character over");
+    expect(field("Process").getAttribute("aria-invalid")).toBe("true");
+  },
+);
+
+it("describes and enforces all starter text limits without discarding edits", () => {
+  openTech();
+  act(() => document.querySelector("summary")!.click());
+  for (const [name, limit] of Object.entries({
+    "Channel name": 40,
+    Title: 50,
+    Input: 16,
+    Process: 16,
+    Output: 16,
+    "Closing line": 110,
+    Handle: 40,
+  })) {
+    const previous = field(name).value;
+    expect(field(name).hasAttribute("maxlength")).toBe(false);
+    fill(name, "x".repeat(limit + 1));
+    expect(description(name)).toContain("1 character over");
+    expect(field(name).value).toHaveLength(limit + 1);
+    click("Save and preview");
+    expect(save).not.toHaveBeenCalled();
+    fill(name, previous);
+  }
+  click("Save and preview");
+  expect(save).toHaveBeenCalledOnce();
+});
 
 it("allows manual styling without a kit and restores the selected look's color", () => {
   kits.mockReturnValue({ data: [] });
@@ -66,7 +146,7 @@ it("allows manual styling without a kit and restores the selected look's color",
   expect(field("Title style").value).toBe("illustrated");
   fill("Title style", "classic");
   fill("Handle", "@test");
-  expect(field("Handle").getAttribute("maxlength")).toBe("40");
+  expect(description("Handle")).toContain("5 / 40");
   fill("Accent color", "#654321");
   fill("Look", "Studio");
   expect(field("Accent color").value).toBe("#654321");
