@@ -2177,6 +2177,36 @@ The bundled Series phonemizer speaks English. For non-English practice, supply y
 
 ### Offline vector geography
 
+Use `scenes[].staging.map` in Storyboard v1. Try [The folding ocean](../examples/series/storyboards/geo-story.json) or paste this one-scene example in **Compact storyboard JSON**.
+
+```json
+{
+  "version": 1,
+  "title": "A postcard",
+  "pack": { "id": "recipe-explainer", "version": 1 },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Postcard",
+      "narration": "Find Suva on the map.",
+      "staging": {
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "Suva",
+          "projection": "mercator",
+          "center": [178, -18],
+          "zoom": 24,
+          "regions": ["FJI"],
+          "stops": [{ "place": "Suva" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+A center of `[178, 98]` reports `/scenes/0/staging/map/center/1` and asks for latitude from −90 to 90. Use either the typed map or a manual composition in a scene.
+
 Open `examples/series/storyboards/vector-atlas.json` in the compiler or submit
 the same JSON to scoped MCP. The `vector-map` recipe accepts longitude/latitude,
 a center, zoom 1–48, equirectangular or Mercator projection, and up to eight

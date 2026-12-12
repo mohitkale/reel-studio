@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "title": "The folding ocean",
+  "format": "9:16",
+  "seed": 405,
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A crease in the ocean",
+      "narration": "Where would you fold a paper map to bring these two dots together?",
+      "staging": {
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "A crease in the ocean",
+          "projection": "equirectangular",
+          "center": [0, -16],
+          "zoom": 1,
+          "regions": ["FJI", "WSM"],
+          "stops": [
+            {
+              "point": [178.44, -18.14],
+              "label": "Suva"
+            },
+            {
+              "place": "Apia"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Join the edges",
+      "narration": "Slide the Pacific to the middle. The two edges of the page meet.",
+      "staging": {
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "Join the edges",
+          "projection": "equirectangular",
+          "center": [180, -16],
+          "zoom": 6,
+          "regions": ["FJI", "WSM"],
+          "stops": [
+            {
+              "place": "Suva"
+            },
+            {
+              "point": [180, -16],
+              "label": "Fold"
+            },
+            {
+              "place": "Apia"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Same dots, shorter line",
+      "narration": "The dots stayed put. Moving the seam made the short crossing easy to see.",
+      "staging": {
+        "map": {
+          "dataset": "natural-earth-5.1.2",
+          "title": "Same dots, shorter line",
+          "projection": "equirectangular",
+          "center": [-177, -16],
+          "zoom": 17,
+          "regions": ["FJI", "WSM"],
+          "stops": [
+            {
+              "place": "Suva"
+            },
+            {
+              "place": "Apia"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

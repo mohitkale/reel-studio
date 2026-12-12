@@ -169,7 +169,8 @@ export function compileSeries(input: unknown): CompiledSeries {
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
   const definition =
     registered?.compiler ??
-    (registered && board.scenes.every((s) => s.staging?.compose)
+    (registered &&
+    board.scenes.every((s) => s.staging?.compose || s.staging?.map)
       ? findSeriesFormat("recipe-explainer")!.compiler
       : undefined);
   if (!definition)
@@ -348,6 +349,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     let holdLine = 0;
     if (
       [
+        staging?.map,
         staging?.math,
         staging?.trace,
         staging?.practice,
@@ -358,6 +360,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       ].filter(Boolean).length > 1
     )
       fail(at + "/staging", "Choose one lesson per scene.");
+    if (staging?.map && (staging.compose || dialogue || staging.activity))
+      fail(
+        at + "/staging/map",
+        "Use a factual scene without a manual composition or activity.",
+      );
     const science = staging?.science;
     if (science) {
       if (
@@ -590,8 +597,19 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (performance && activity)
       performance.hold =
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
-    const elements = () =>
-      lesson
+    const elements = () => {
+      if (staging?.map)
+        return [
+          {
+            type: "recipe",
+            recipe: "vector-map",
+            map:
+              pack.motion === "reduced"
+                ? { ...staging.map, reducedMotion: true }
+                : staging.map,
+          },
+        ];
+      return lesson
         ? [
             ...(host
               ? [
@@ -682,6 +700,7 @@ export function compileSeries(input: unknown): CompiledSeries {
                   layout: 1 + (hashSeed(String(seed) + "|" + slug) % 2),
                 },
               ];
+    };
     if (staging?.experiment && (staging.compose || lesson || performance))
       fail(
         at + "/staging/experiment",

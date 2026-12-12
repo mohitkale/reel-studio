@@ -1,3 +1,4 @@
+import { atlasMapSchema } from "@/series/atlas";
 import { channelPinSchema, recurringCastSettings } from "@/series/channel";
 import { scienceSchema } from "@/series/science";
 import { subscriptionSchema } from "@/series/subscription";
@@ -48,6 +49,11 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  map: atlasMapSchema
+    .optional()
+    .describe(
+      "An offline vector map with highlighted regions and named stops.",
+    ),
   subscription: subscriptionSchema
     .optional()
     .describe(
