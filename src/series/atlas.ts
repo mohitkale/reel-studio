@@ -240,6 +240,26 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    flight: z
+      .strictObject({
+        stop: z
+          .number()
+          .int()
+          .min(0)
+          .max(7)
+          .describe("Zero-based destination stop."),
+        at: geoAnchor,
+        dur: z
+          .number()
+          .min(0.25)
+          .max(60)
+          .describe("Seconds to fly between the globe and the map."),
+        returnAt: geoAnchor
+          .optional()
+          .describe("When to pull back to the globe."),
+      })
+      .optional()
+      .describe("Open on a globe centered on one route stop."),
     camera: z
       .array(motion)
       .max(24)
@@ -289,6 +309,25 @@ export const atlasMapSchema = z
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    if (map.flight) {
+      const { stop, at, dur, returnAt } = map.flight;
+      if (stop >= map.stops.length)
+        ctx.addIssue({
+          code: "custom",
+          path: ["flight", "stop"],
+          message: "Select a stop on this map.",
+        });
+      if (
+        typeof returnAt === "number" &&
+        typeof at === "number" &&
+        returnAt < at + dur
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["flight", "returnAt"],
+          message: "Start the return after arriving.",
+        });
+    }
     map.camera?.forEach((cue, i) => {
       const reject = (field: string, message: string) =>
         ctx.addIssue({ code: "custom", path: ["camera", i, field], message });

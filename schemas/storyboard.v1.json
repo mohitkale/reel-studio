@@ -1655,6 +1655,138 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "flight": {
+                        "description": "Open on a globe centered on one route stop.",
+                        "type": "object",
+                        "properties": {
+                          "stop": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 7,
+                            "description": "Zero-based destination stop."
+                          },
+                          "at": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 3600
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "description": "Index of the spoken line, starting at zero.",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 39
+                                  },
+                                  "word": {
+                                    "description": "Word or phrase to follow within that line.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                  },
+                                  "at": {
+                                    "description": "Use the beginning or end of the line.",
+                                    "type": "string",
+                                    "enum": [
+                                      "start",
+                                      "end"
+                                    ]
+                                  },
+                                  "offset": {
+                                    "description": "Shift the cue by this many seconds.",
+                                    "type": "number",
+                                    "minimum": -10,
+                                    "maximum": 10
+                                  },
+                                  "t": {
+                                    "description": "Seconds from scene start.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 3600
+                                  },
+                                  "end": {
+                                    "description": "Seconds relative to the scene end.",
+                                    "type": "number",
+                                    "minimum": -3600,
+                                    "maximum": 0
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "Scene seconds or a narration anchor."
+                          },
+                          "dur": {
+                            "type": "number",
+                            "minimum": 0.25,
+                            "maximum": 60,
+                            "description": "Seconds to fly between the globe and the map."
+                          },
+                          "returnAt": {
+                            "description": "When to pull back to the globe.",
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 3600
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "description": "Index of the spoken line, starting at zero.",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 39
+                                  },
+                                  "word": {
+                                    "description": "Word or phrase to follow within that line.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80
+                                  },
+                                  "at": {
+                                    "description": "Use the beginning or end of the line.",
+                                    "type": "string",
+                                    "enum": [
+                                      "start",
+                                      "end"
+                                    ]
+                                  },
+                                  "offset": {
+                                    "description": "Shift the cue by this many seconds.",
+                                    "type": "number",
+                                    "minimum": -10,
+                                    "maximum": 10
+                                  },
+                                  "t": {
+                                    "description": "Seconds from scene start.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 3600
+                                  },
+                                  "end": {
+                                    "description": "Seconds relative to the scene end.",
+                                    "type": "number",
+                                    "minimum": -3600,
+                                    "maximum": 0
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "stop",
+                          "at",
+                          "dur"
+                        ],
+                        "additionalProperties": false
+                      },
                       "camera": {
                         "description": "Geographic camera cues on the narration timeline.",
                         "maxItems": 24,

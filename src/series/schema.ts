@@ -21,6 +21,7 @@ import { slotSchema } from "@/series/media-slot";
 
 import { speechWordsSchema } from "@/lib/speech-words";
 import { shotPlanSchema } from "./direction";
+import type { geoAnchor } from "./atlas";
 import { seriesVoiceSchema } from "./voice-selection";
 import { SERIES_ASPECTS } from "./aspect";
 import {
@@ -170,7 +171,10 @@ export const sceneSchema = z
         !(el.type === "recipe" && el.recipe === "vector-map")
       )
         return;
-      el.map.camera?.forEach(({ at }, i) => {
+      function checkAnchor(
+        at: z.infer<typeof geoAnchor>,
+        ...path: (string | number)[]
+      ) {
         if (typeof at === "number" || at.line === undefined) return;
         const line = scene.lines[at.line];
         if (!line || (at.word && !line.text.includes(at.word)))
@@ -181,15 +185,18 @@ export const sceneSchema = z
               "elements",
               index,
               "map",
-              "camera",
-              i,
-              "at",
+              ...path,
               line ? "word" : "line",
             ],
             message:
               "Choose an existing line and a matching phrase from its narration.",
           });
-      });
+      }
+      el.map.camera?.forEach(({ at }, i) => checkAnchor(at, "camera", i, "at"));
+      const flight = el.map.flight;
+      if (flight) checkAnchor(flight.at, "flight", "at");
+      if (flight?.returnAt !== undefined)
+        checkAnchor(flight.returnAt, "flight", "returnAt");
     });
     if (scene.format === "custom" && !scene.src)
       ctx.addIssue({ code: "custom", message: "A custom scene needs src" });

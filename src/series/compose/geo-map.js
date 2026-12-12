@@ -67,8 +67,60 @@
     ];
     return { xy, lon, lat, zoom: map.zoom, scale, w, h };
   }
+  function firstView(map, w, h) {
+    if (map.flight)
+      return {
+        projection: map.projection,
+        center: map.stops[map.flight.stop].point,
+        zoom: map.zoom,
+      };
+    return mapFrame(map, w, h, window.ATLAS_REGIONS);
+  }
+  function flightTimes(map, c) {
+    if (!map.flight) return { arrival: c.tIn, leave: Infinity };
+    const { at, returnAt, dur } = map.flight;
+    const start = Math.max(c.tIn, c.T(at, c.tIn));
+    return {
+      start,
+      arrival: start + dur,
+      leave:
+        returnAt == null
+          ? Infinity
+          : Math.max(start + dur, c.T(returnAt, Infinity)),
+    };
+  }
+  function globeSetup(node, map, c) {
+    const globe = node.querySelector("[data-globe]"),
+      flat = node.querySelector("[data-flat]");
+    const { start, leave } = flightTimes(map, c);
+    const [, , w, h] = globe.ownerSVGElement
+      .getAttribute("viewBox")
+      .split(" ")
+      .map(Number);
+    const ease = (x) => (x < 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+    const scale = (element, k) =>
+      element.setAttribute(
+        "transform",
+        `translate(${w / 2} ${h / 2}) scale(${k}) translate(${-w / 2} ${-h / 2})`,
+      );
+    return (t) => {
+      const u = Math.min(
+        (t - start) / map.flight.dur,
+        1 - (t - leave) / map.flight.dur,
+      );
+      const travel = map.reducedMotion ? Number(u >= 0.5) : ease(u);
+      const mix = ease((travel - 0.4) / 0.38);
+      const ocean = palettes[map.style]?.water ?? "#abcfd4";
+      globe.ownerSVGElement.style.background = `color-mix(in srgb, ${ocean} ${mix * 100}%, #071328)`;
+      flat.setAttribute("opacity", mix);
+      globe.setAttribute("opacity", 1 - mix);
+      scale(globe, 1 + travel * travel * 2.6);
+      scale(flat, Math.pow(0.3, 1 - travel));
+    };
+  }
   function cameraAt(map, w, h, c) {
-    const frame = mapFrame(map, w, h, window.ATLAS_REGIONS);
+    const frame = firstView(map, w, h);
+    const { arrival, leave } = flightTimes(map, c);
     const limit = map.projection === "mercator" ? 85.05113 : 90;
     const clamp = ([lon, lat]) => [
       near(lon, 0),
@@ -78,7 +130,7 @@
     const cues = (map.camera ?? [])
       .map((cue) => ({
         ...cue,
-        t: Math.max(c.tIn, c.T(cue.at, c.tIn)),
+        t: Math.max(arrival, c.T(cue.at, c.tIn)),
       }))
       .sort((a, b) => a.t - b.t);
     if (map.reducedMotion || !cues.length) return () => start;
@@ -127,7 +179,21 @@
         end: Math.min(c.DUR ?? c.tOut, c.tOut, cue.t + cue.dur),
       });
     }
-    return sample;
+    if (!Number.isFinite(leave)) return sample;
+    const last = sample(leave);
+    return (t) => {
+      if (t <= leave) return sample(t);
+      const k = Math.min(1, ((t - leave) / map.flight.dur) * 2);
+      return {
+        ...start,
+        center: clamp([
+          last.center[0] +
+            (near(start.center[0], last.center[0]) - last.center[0]) * k,
+          last.center[1] + (start.center[1] - last.center[1]) * k,
+        ]),
+        zoom: last.zoom * (start.zoom / last.zoom) ** k,
+      };
+    };
   }
   // Pre-project one world at 10 px per degree. Wrapped copies share the
   // same paths, image and clip so crossing 180 degrees costs one transform.
@@ -418,7 +484,7 @@
           180,
           e.h - size * (3.1 + Math.ceil(m.stops.length / 4) * 0.8),
         ),
-        frame = mapFrame(m, w, ht, window.ATLAS_REGIONS),
+        frame = firstView(m, w, ht),
         v = canvas(frame, w, ht);
       const theme = palettes[m.style];
       const moving = !!m.camera?.length && !m.reducedMotion;
@@ -432,6 +498,7 @@
       const id = `${p}-geo-${e.__i ?? 0}`;
       const keyed = Boolean(
         theme ||
+        m.flight ||
         m.camera?.length ||
         m.labels ||
         m.raster ||
@@ -598,11 +665,24 @@
         '" aria-label="Offline atlas"' +
         (theme ? ' style="background:' + theme.water + '"' : "") +
         ">" +
+        (m.flight ? '<g data-flat opacity="0">' : "") +
         decor +
         (moving ? movingBase(base, v, id) : base) +
         legs.join("") +
         labels.join("") +
         markers.join("") +
+        (m.flight
+          ? '</g><g data-globe opacity="1">' +
+            window.seriesGeoGlobe({
+              map: m,
+              theme,
+              w,
+              h: ht,
+              id,
+              point: m.stops[m.flight.stop].point,
+            }) +
+            "</g>"
+          : "") +
         "</svg><footer" +
         (theme ? ' style="background:' + theme.paper + '"' : "") +
         ">" +
@@ -629,9 +709,11 @@
         Number(n.getAttribute("cy")),
         Number(n.getAttribute("r")),
       ]);
-      const project = e.map.camera?.length
-        ? cameraSetup(node, e, c, stops, numbers, pins, legs)
-        : null;
+      const fly = e.map.flight ? globeSetup(node, e.map, c) : null;
+      const project =
+        e.map.camera?.length || fly
+          ? cameraSetup(node, e, c, stops, numbers, pins, legs)
+          : null;
       const panel = node.querySelector("section") ?? node;
       const footer = panel.querySelector("footer");
       const key = panel.querySelector("[data-geo-key]");
@@ -655,6 +737,7 @@
               Math.floor((elapsed * stops.length) / duration),
             );
         if (project) project(t, active);
+        if (fly) fly(t);
         if (now) {
           now.textContent =
             "◆ " + (active + 1) + "  " + e.map.stops[active].label;

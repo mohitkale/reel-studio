@@ -2252,6 +2252,8 @@ Use `staging.map.camera` for geographic moves. Each cue takes `dur` in seconds a
 
 Line and stop indices start at zero. Match the exact phrase. Word cues use measured timing when available and a text-position estimate in a silent draft. Leave the camera empty for a static frame. Reduced motion keeps the initial framing. The camera changes geography inside the map, leaving captions and the screen layout in place.
 
+For a globe opening, set `flight` to `{"stop":0,"at":0.5,"dur":2,"returnAt":{"end":-2.5}}`. Give the scene enough narration or hold time for both moves. Omit `returnAt` to end on the regional map. The globe faces the selected stop and hands off to that point at the saved zoom. Geographic cues start no earlier than arrival. Reduced motion cuts between held views. The sphere uses the same pinned coastlines, including on the Pacific side.
+
 #### Align local imagery
 
 Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folder. Use a maximum of 4096 × 4096 pixels and 20 MiB. Export without embedded profiles, compressed metadata or animation. Set `map.raster` with `file`, `sha256`, `credit`, `rights`, `kind` (`satellite`, `relief` or `synthetic`), the same `projection` as the map and `extent` in west, south, east, north order. A west value greater than east wraps across 180°. Use an extent covering every stop and the manual center. Vector geography remains outside the image.
