@@ -1,5 +1,5 @@
 import { authorizeRead } from "@/server/auth";
-import { createRequire } from "node:module";
+import { kokoroVoiceDirectories } from "@/library/kokoro-voice-files";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -17,20 +17,8 @@ export const runtime = "nodejs";
 // Voice ids are like "af_heart", "bm_george": two letters, underscore, letters.
 const VOICE_ID_RE = /^[a-z]{2}_[a-z]+$/;
 
-/** Candidate `voices/` dirs — bundlers may resolve the package path differently. */
-function voicesDirCandidates(): string[] {
-  const dirs = [path.join(process.cwd(), "node_modules", "kokoro-js", "voices")];
-  try {
-    const require = createRequire(import.meta.url);
-    dirs.push(path.join(path.dirname(require.resolve("kokoro-js")), "..", "voices"));
-  } catch {
-    // ignore — cwd candidate above is the reliable one in Next
-  }
-  return dirs;
-}
-
 async function readVoiceFile(id: string): Promise<Buffer | null> {
-  for (const dir of voicesDirCandidates()) {
+  for (const dir of kokoroVoiceDirectories()) {
     const buf = await readFile(path.join(dir, `${id}.bin`)).catch(() => null);
     if (buf) return buf;
   }

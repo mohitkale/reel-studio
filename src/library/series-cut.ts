@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
+import { kokoroVoiceDirectories } from "./kokoro-voice-files";
 import { compileSeries } from "@/series/compile";
 import { cutRequestSchema } from "@/series/cut-request";
 import { episodeSchema } from "@/series/schema";
@@ -15,7 +15,7 @@ import {
   episodeRevision,
 } from "./series-episodes";
 import { isCloudVoice } from "@/series/voice-selection";
-const localRequire = createRequire(path.join(process.cwd(), "package.json"));
+
 export function makeSeriesCut(raw: unknown, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const spec = cutRequestSchema.parse(raw);
@@ -126,12 +126,9 @@ export function makeSeriesCut(raw: unknown, signal?: AbortSignal) {
           );
       }
     const voices = new Set([t.voiceId, ...Object.values(t.castVoices ?? {})]);
-    const root = path.resolve(
-      path.dirname(localRequire.resolve("kokoro-js")),
-      "../voices",
-    );
+    const dirs = kokoroVoiceDirectories();
     for (const id of voices)
-      if (!existsSync(path.join(root, id + ".bin")))
+      if (!dirs.some((dir) => existsSync(path.join(dir, id + ".bin"))))
         warnings.push("Missing local voice: " + id);
   }
   const duration = draftTimeline(episode).total;
