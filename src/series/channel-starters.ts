@@ -259,6 +259,36 @@ export function defaultStyle(starter: Starter): StarterStyle {
     music: true,
   };
 }
+/** Real 16:9 sample frames from the local illustrated and classic title recipes. */
+export function starterLooks(starter: Starter) {
+  const alternate = {
+    Studio: "Daybook",
+    Blueprint: "Spotlight",
+    Daybook: "Blueprint",
+    Spotlight: "Studio",
+  } as const;
+  const base = "/channel-starters/" + starter.id;
+  return [
+    { look: starter.look, motion: "illustrated", src: base + ".jpg" },
+    {
+      look: alternate[starter.look],
+      motion: "classic",
+      src: base + "-classic.jpg",
+    },
+  ] as const;
+}
+
+/** Only an intentional one-off change needs separate defaults. Otherwise
+ * continue from the saved episode, including changes made in the editor. */
+export function hasStyleChanges(prior: StarterStyle, style: StarterStyle) {
+  return starterStyleSchema
+    .keyof()
+    .options.some((key) =>
+      key === "motion"
+        ? (prior[key] ?? "illustrated") !== (style[key] ?? "illustrated")
+        : prior[key] !== style[key],
+    );
+}
 export function pointLimit(recipe: Recipe, index: number) {
   switch (recipe) {
     case "timeline":

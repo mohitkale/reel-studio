@@ -16,7 +16,9 @@ import { ChannelStarters } from "./channel-starters";
 const { kits, save } = vi.hoisted(() => ({ kits: vi.fn(), save: vi.fn() }));
 vi.mock("@/hooks/brandkits", () => ({ useBrandKits: kits }));
 vi.mock("./guided-start", () => ({
-  useSaveStoryboard: () => ({ save: (build: () => unknown) => save(build()) }),
+  useSaveStoryboard: () => ({
+    save: (build: () => unknown, options?: unknown) => save(build(), options),
+  }),
 }));
 vi.mock("./voice-picker", () => ({ KokoroVoiceField: () => null }));
 
@@ -50,7 +52,7 @@ function openStarter() {
 }
 function field(name: string) {
   return [...document.querySelectorAll("label")].find((label) =>
-    label.textContent?.startsWith(name),
+    label.textContent?.trim().startsWith(name),
   )!.control as HTMLInputElement | HTMLSelectElement;
 }
 function fill(name: string, value: string, inputType = "insertText") {
@@ -279,4 +281,43 @@ it("requires explicit local replacement for a provider voice even without keys",
   act(() => label.querySelector("input")!.click());
   click("Save and preview");
   expect(save).toHaveBeenCalledOnce();
+});
+
+it("offers local samples and keeps a sequel override separate until defaults are approved", () => {
+  kits.mockReturnValue({ data: [] });
+  const starter = starters[0];
+  const style = {
+    ...defaultStyle(starter),
+    accent: "#e38265",
+    handle: "@tutor",
+  };
+  const first = compileSeries(
+    starterBoard(starter, exampleCopy(starter), style, "Tutor"),
+  ).episode;
+  const next = starterContinuation(first)!;
+  act(() => root.render(<ChannelStarters next={next} defaultOpen />));
+  click("Use sample");
+  act(() => document.querySelector("summary")!.click());
+  expect(
+    document.querySelectorAll('[aria-label="Title samples"] img'),
+  ).toHaveLength(2);
+  click("Spotlight · classic");
+  expect(field("Title style").value).toBe("classic");
+  expect(field("Accent color").value).toBe("#e38265");
+  expect(field("Handle").value).toBe("@tutor");
+  fill("Frame", "16:9");
+  click("Save and preview");
+  expect(save.mock.calls[0][1]).toEqual({ starterDefaults: next.style });
+  act(() => field("Update channel defaults").click());
+  click("Save and preview");
+  expect(save.mock.calls[1][1]).toBeUndefined();
+  expect(
+    starterContinuation(compileSeries(save.mock.calls[1][0]).episode)?.style,
+  ).toMatchObject({
+    look: "Spotlight",
+    motion: "classic",
+    format: "16:9",
+    handle: "@tutor",
+  });
+  expect(starterContinuation(first)!.style).toEqual(style);
 });

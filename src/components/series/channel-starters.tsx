@@ -24,6 +24,8 @@ import {
   searchStarters,
   starterBoard,
   starterLimits,
+  starterLooks,
+  hasStyleChanges,
   starterStyleSchema,
   type Starter,
   type StarterCopy,
@@ -150,10 +152,12 @@ function StyleFields({
   style,
   named,
   change,
+  starter,
 }: {
   style: StarterStyle;
   named: boolean;
   change: (delta: Partial<StarterStyle>) => void;
+  starter: Starter;
 }) {
   const id = useId();
   const accent = style.accent ?? channelLooks[style.look].accent;
@@ -178,6 +182,46 @@ function StyleFields({
         Style & voice · {style.look} · {style.format}
       </summary>
       <div className="mt-3 grid grid-cols-2 gap-3">
+        <div
+          className="col-span-2 grid grid-cols-2 gap-2"
+          role="group"
+          aria-label="Title samples"
+        >
+          {starterLooks(starter).map(({ look, motion, src }) => {
+            const selected =
+              style.look === look && (style.motion ?? "illustrated") === motion;
+            return (
+              <button
+                type="button"
+                key={src}
+                aria-pressed={selected}
+                onClick={() => change({ look, motion })}
+                className="aria-pressed:border-primary overflow-hidden rounded-lg border text-left"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- bundled local preview frame */}
+                <img
+                  width={480}
+                  height={270}
+                  alt=""
+                  src={src}
+                  className="w-full"
+                />
+                <span className="block px-2 py-1 text-xs">
+                  {look} · {motion}
+                </span>
+              </button>
+            );
+          })}
+          <p className="text-muted-foreground col-span-2 text-xs">
+            16:9 samples with default colors. Your title uses Bebas Neue,{" "}
+            {style.look} · {style.motion ?? "illustrated"} ·{" "}
+            <span
+              className="inline-block size-2.5 rounded-full border"
+              style={{ backgroundColor: accent }}
+            />{" "}
+            {accent}.
+          </p>
+        </div>
         <label>
           Look
           <NativeSelect
@@ -369,6 +413,7 @@ export function ChannelStarters({
   defaultOpen?: boolean;
 }) {
   const [confirmedVoice, confirmVoice] = useState("");
+  const [updateDefaults, setUpdateDefaults] = useState(false);
   const [draftId] = useState(newStarterId);
   const [fork, setFork] = useState(false);
   const [picked, select] = useState<Starter>();
@@ -406,6 +451,10 @@ export function ChannelStarters({
       next || suggested ? blank(starter, topic?.trim()) : exampleCopy(starter),
   };
   const { name, style, copy } = draft;
+  const priorStyle =
+    previous && next && hasStyleChanges(next.style, style)
+      ? next.style
+      : undefined;
   function update(change: Partial<Draft>) {
     setDrafts({ ...drafts, [starter!.id]: { ...draft, ...change } });
   }
@@ -587,10 +636,26 @@ export function ChannelStarters({
             onChange={(ending) => edit({ ending })}
           />
           <StyleFields
+            starter={starter}
             style={style}
             named={!!name.trim()}
             change={(delta) => update({ style: { ...style, ...delta } })}
           />
+          {priorStyle && (
+            <label className="rounded-lg border p-3">
+              <input
+                type="checkbox"
+                checked={updateDefaults}
+                onChange={(e) => setUpdateDefaults(e.target.checked)}
+              />{" "}
+              Update channel defaults
+              <span className="text-muted-foreground block text-xs">
+                {updateDefaults
+                  ? "Future episodes will use these settings. Earlier episodes stay unchanged."
+                  : "Change the style, voice and frame for this episode only."}
+              </span>
+            </label>
+          )}
           <details ref={spokenPanel} className="rounded-lg border p-3">
             <summary className="cursor-pointer">
               Spoken lines {custom ? `· ${custom} custom` : "(optional)"}
@@ -661,7 +726,14 @@ export function ChannelStarters({
               busy ||
               (!!next?.replacementFor && confirmedVoice !== style.voiceId)
             }
-            onClick={() => void save(build)}
+            onClick={() =>
+              void save(
+                build,
+                priorStyle && !updateDefaults
+                  ? { starterDefaults: priorStyle }
+                  : undefined,
+              )
+            }
           >
             {busy ? "Building…" : "Save and preview"}
           </Button>

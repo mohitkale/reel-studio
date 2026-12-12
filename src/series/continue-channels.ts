@@ -27,6 +27,9 @@ export type ShowSummary = {
 
 const savedStarter = z.object({
   cut: z.undefined().optional(),
+  authoring: z
+    .object({ starterDefaults: starterStyleSchema.optional() })
+    .optional(),
   channel: channelRecordSchema,
   episode: z.object({
     aspect: starterStyleSchema.shape.format.default("16:9"),
@@ -123,7 +126,7 @@ export function starterContinuation(raw: unknown):
   if (style.success)
     return {
       starter,
-      style: style.data,
+      style: saved.data.authoring?.starterDefaults ?? style.data,
       previous,
       ...(replace ? { replacementFor: voice } : {}),
     };

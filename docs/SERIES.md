@@ -79,6 +79,9 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    transition. **Classic** uses text only. You can change the accent and
    sign the closing card with a public handle. Choose a local brand kit to
    copy its available accent and handle. You can still edit both.
+   Compare the illustrated and classic examples before saving. Changes on
+   a sequel apply to that episode. Check **Update channel defaults** to use
+   them for future episodes. Earlier episodes keep their saved look.
    Named channels also have a caption style. **Save and preview** creates
    a new editable episode. **MCP prompt** copies a starter request without
    including your draft. See [assistant setup](MCP.md#setup).

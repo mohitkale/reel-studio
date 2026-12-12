@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { apiPost } from "@/lib/api-client";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
+import type { StarterStyle } from "@/series/channel-starters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -22,12 +23,15 @@ export function useSaveStoryboard() {
   const router = useRouter(),
     cache = useQueryClient();
   const request = useRef<{ payload: string; key: string } | null>(null);
-  async function save(build: () => unknown) {
+  async function save(
+    build: () => unknown,
+    options?: { starterDefaults?: StarterStyle },
+  ) {
     setBusy(true);
     setError("");
     try {
       const storyboard = build();
-      const payload = JSON.stringify(storyboard);
+      const payload = JSON.stringify({ storyboard, ...options });
       if (request.current?.payload !== payload)
         request.current = { payload, key: crypto.randomUUID() };
       const { id } = z
@@ -35,6 +39,7 @@ export function useSaveStoryboard() {
         .parse(
           await apiPost("/api/series-episodes/start", {
             storyboard,
+            ...options,
             requestKey: request.current.key,
           }),
         );
