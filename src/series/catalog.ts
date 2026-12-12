@@ -139,6 +139,7 @@ export const SERIES_FORMATS: SeriesFormat[] = [
     minutes: 2,
     examples: [
       { id: "recipes-demo", thumb: { scene: "s03" } },
+      { id: "harbour-notes", thumb: { scene: "s01", at: 1.2 } },
       { id: "transitions-demo", thumb: { scene: "s06" } },
       { id: "print-room-notes", thumb: { scene: "s02", at: 1.6 } },
       { id: "checkout-experiment", thumb: { scene: "s01", at: 2 } },

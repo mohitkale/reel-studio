@@ -392,6 +392,26 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
     })
     .superRefine((r, ctx) => checkEditorial(kind, r, ctx));
 }
+const illustrationSchema = z.strictObject({
+  subject: z.enum([
+    "tech",
+    "food",
+    "travel",
+    "review",
+    "mystery",
+    "business",
+    "science",
+    "language",
+    "sports",
+    "gaming",
+    "culture",
+    "motivation",
+    "news",
+    "craft",
+  ]),
+  still: z.boolean().optional(),
+  episode: z.number().int().min(1).max(9999).optional(),
+});
 export const recipeSchema = z.discriminatedUnion("recipe", [
   z.object({
     ...recipeBase,
@@ -452,16 +472,27 @@ export const recipeSchema = z.discriminatedUnion("recipe", [
     text: z.string().min(1).max(140),
     by: z.string().max(100),
   }),
-  z.object({
-    ...recipeBase,
-    recipe: z.literal("title-card"),
-    kicker: z.string().max(40).optional(),
-    /** Up to three lines, split with "\n". */
-    title: z.string().min(1).max(60),
-    highlight: z.array(z.string().min(1)).max(6).optional(),
-    sub: z.string().max(90).optional(),
-    subAt: partAt,
-  }),
+  z
+    .object({
+      ...recipeBase,
+      recipe: z.literal("title-card"),
+      illustration: illustrationSchema.optional(),
+      kicker: z.string().max(40).optional(),
+      /** Up to three lines, split with "\n". */
+      title: z.string().min(1).max(60),
+      highlight: z.array(z.string().min(1)).max(6).optional(),
+      sub: z.string().max(90).optional(),
+      subAt: partAt,
+    })
+    .refine(
+      (r) =>
+        !r.illustration ||
+        (!r.highlight?.length && !r.sub && r.subAt === undefined),
+      {
+        message:
+          "Use a plain title and kicker with an illustrated card. Remove the illustration for a subtitle or highlighted words.",
+      },
+    ),
   z.object({
     ...recipeBase,
     recipe: z.literal("big-number"),
@@ -937,6 +968,16 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("illustrated-title"),
+    illustration: illustrationSchema,
+    title: z.string().min(1).max(60),
+    kicker: z.string().max(40).optional(),
+    accent: colorSchema,
+    w: z.number().min(200).max(1920),
+    h: z.number().min(160).max(2600),
+  }),
   z.object({
     ...base,
     type: z.literal("science-board"),

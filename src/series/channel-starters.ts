@@ -229,6 +229,17 @@ export const starterStyleSchema = z.object({
   format: z.enum(SERIES_ASPECTS),
   captionStyle: z.enum(["line", "pop", "karaoke", "comic"]),
   music: z.boolean(),
+  motion: z.enum(["illustrated", "still", "classic"]).optional(),
+  accent: z
+    .string()
+    .regex(/^#[a-f0-9]{6}$/i)
+    .optional(),
+  handle: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[^\r\n]*$/)
+    .optional(),
 });
 export type StarterStyle = z.infer<typeof starterStyleSchema>;
 export function defaultStyle(starter: Starter): StarterStyle {
@@ -354,7 +365,10 @@ export function starterBoard(
   const ending = required(copy.ending, 110, "Closing line");
   if (new Set(points.map((p) => p.toLowerCase())).size !== points.length)
     throw Error("Give each part different words.");
-  const { set, accent } = channelLooks[style.look];
+  const { set, accent: defaultAccent } = channelLooks[style.look];
+  const accent = style.accent ?? defaultAccent;
+  const handle = style.handle?.trim() || undefined;
+  const number = (previous?.continuation.number ?? 0) + 1;
   const name = previous?.profile.name ?? show.trim();
   if (name.length > 40 || /[/\\\r\n]/.test(name))
     throw Error("Use a channel name of up to 40 characters without slashes.");
@@ -366,6 +380,7 @@ export function starterBoard(
     prior &&
     (prior.set !== set ||
       prior.accent !== accent ||
+      prior.handle !== handle ||
       prior.captionStyle !== style.captionStyle ||
       prior.cast[0]?.voiceId !== style.voiceId);
   const profile: ChannelProfile =
@@ -378,6 +393,7 @@ export function starterBoard(
           name,
           audience: "general",
           preferredPack: "recipe-explainer",
+          ...(handle ? { handle } : {}),
           set,
           accent,
           captionStyle: style.captionStyle,
@@ -428,6 +444,15 @@ export function starterBoard(
         recipe: "title-card",
         title,
         kicker: name || s.name,
+        ...(style.motion === "classic"
+          ? {}
+          : {
+              illustration: {
+                subject: s.id,
+                ...(name ? { episode: number } : {}),
+                ...(style.motion === "still" ? { still: true } : {}),
+              },
+            }),
       }),
       scene(
         "body",
@@ -438,7 +463,7 @@ export function starterBoard(
       scene("close", "statement", ending, {
         recipe: "quote",
         text: ending,
-        ...(name ? { by: name } : {}),
+        ...(handle || name ? { by: handle || name } : {}),
       }),
     ],
   };
@@ -505,6 +530,6 @@ export function starterExamples(id: string) {
       defaultStyle(starter),
     ),
     instructions:
-      "Keep the scene keys. Update both narration and matching visual text and word cues. Call create_series_episode with storyboard and dryRun true first.",
+      "Keep the scene keys, illustration subject and episode number. Update both narration and matching visual text and word cues. Call create_series_episode with storyboard and dryRun true first.",
   };
 }

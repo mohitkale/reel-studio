@@ -112,3 +112,58 @@ it("chooses the furthest episode and newest tie by channel ID without reordering
   expect(rows[0].id).toBe("edited-pilot");
   expect(latestShows([...rows].reverse())).toEqual(latest);
 });
+
+it.each(["still", "classic"] as const)(
+  "continues a %s opener after a file round trip, even with B-roll",
+  (motion) => {
+    const style = {
+      ...defaultStyle(food),
+      motion,
+      accent: "#ffbd86",
+      handle: "@weekend",
+    };
+    const { episode } = compileSeries(
+      starterBoard(food, exampleCopy(food), style, "Weekend kitchen"),
+    );
+    const saved = JSON.parse(JSON.stringify(episode));
+    saved.scenes[0].compose.elements.unshift({
+      type: "media",
+      src: "media/food.jpg",
+    });
+    const { starter, style: restored, previous } = starterContinuation(saved)!;
+    expect(restored).toEqual(style);
+    const next = compileSeries(
+      starterBoard(
+        starter,
+        exampleCopy(starter),
+        restored,
+        "Weekend kitchen",
+        previous,
+      ),
+    ).episode;
+    expect(next.brand).toMatchObject({
+      handle: style.handle,
+      colors: { accent: style.accent },
+    });
+    expect(next.scenes[2].compose!.elements[0]).toMatchObject({
+      by: style.handle,
+    });
+    expect(next.channel?.profile.revision).toBe(1);
+    const opener = next.scenes[0].compose!.elements[0];
+    if (motion === "still")
+      expect(opener).toMatchObject({
+        illustration: { subject: "food", episode: 2, still: true },
+      });
+    else expect(opener).not.toHaveProperty("illustration");
+    const changed = starterBoard(
+      starter,
+      exampleCopy(starter),
+      { ...restored, handle: "" },
+      "",
+      previous,
+    );
+    expect(changed.pack.channel?.profile.revision).toBe(2);
+    expect(changed.pack.channel?.profile.handle).toBeUndefined();
+    expect(episode.channel?.profile.handle).toBe(style.handle);
+  },
+);

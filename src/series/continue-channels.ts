@@ -28,7 +28,30 @@ const savedStarter = z.object({
   }),
   voice: starterStyleSchema.pick({ voiceId: true, speed: true }),
   score: z.object({ musicVolume: z.number().optional() }).optional(),
-  scenes: z.array(z.object({ slug: z.string().optional() })),
+  brand: z
+    .object({
+      handle: starterStyleSchema.shape.handle,
+      colors: z.object({ accent: starterStyleSchema.shape.accent }).optional(),
+    })
+    .optional(),
+  scenes: z.array(
+    z.object({
+      slug: z.string().optional(),
+      compose: z
+        .object({
+          elements: z
+            .array(
+              z.object({
+                illustration: z
+                  .object({ still: z.boolean().optional() })
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+    }),
+  ),
 });
 
 function canContinue({ profile, continuation, effective }: Channel) {
@@ -61,12 +84,20 @@ export function starterContinuation(raw: unknown):
   const starter = starters.find((s) => "starter-" + s.id === slug);
   if (!starter) return;
   const look = Object.entries(channelLooks).find(
-    ([, l]) =>
-      l.set === effective.set && l.accent === effective.accent.toLowerCase(),
-  )?.[0];
+    ([, l]) => l.set === effective.set,
+  );
+  if (!look) return;
+  const art = scenes
+    .find((s) => s.slug === slug)
+    ?.compose?.elements?.find((e) => e.illustration)?.illustration;
+  const accent = saved.data.brand?.colors?.accent ?? effective.accent;
+  const handle = saved.data.brand?.handle ?? profile.handle;
   const style = starterStyleSchema.safeParse({
     ...voice,
-    look,
+    look: look[0],
+    ...(art ? (art.still ? { motion: "still" } : {}) : { motion: "classic" }),
+    ...(accent.toLowerCase() !== look[1].accent ? { accent } : {}),
+    ...(handle ? { handle } : {}),
     format: episode.aspect,
     captionStyle: episode.captions?.style ?? effective.captionStyle,
     music: score?.musicVolume !== 0,

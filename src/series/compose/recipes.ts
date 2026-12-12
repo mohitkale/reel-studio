@@ -1382,6 +1382,29 @@ export function expandRecipe(
     ...(recipe.in !== undefined ? { in: recipe.in } : {}),
     ...(recipe.out !== undefined ? { out: recipe.out } : {}),
   };
+  if (recipe.recipe === "title-card" && recipe.illustration) {
+    const b = frameBox(aspect);
+    return [
+      timed(
+        {
+          type: "illustrated-title",
+          title: recipe.title,
+          kicker: recipe.kicker,
+          illustration: recipe.illustration,
+          accent: ctx.accent,
+          x: b.l,
+          y: b.t,
+          w: b.w,
+          h: b.h,
+          layer: "screen",
+          enter: "fade",
+        },
+        recipe.in,
+        0,
+        ctx,
+      ),
+    ];
+  }
   if (recipe.recipe === "skit-with-diagram")
     return skitWithDiagram(recipe, ctx, aspect);
   if (isPackRecipe(recipe.recipe)) return expandPackRecipe(recipe, ctx, aspect);

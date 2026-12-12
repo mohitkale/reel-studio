@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useBrandKits } from "@/hooks/brandkits";
 import { SERIES_ASPECTS } from "@/series/aspect";
+import { brandFromKit } from "@/series/brand";
 import {
   channelLooks,
   defaultStyle,
@@ -98,6 +100,22 @@ function StyleFields({
   change: (delta: Partial<StarterStyle>) => void;
 }) {
   const id = useId();
+  const accent = style.accent ?? channelLooks[style.look].accent;
+  const { data: kits = [] } = useBrandKits();
+  const brands = kits
+    .map(({ id, name, handle, tokens }) => {
+      const brand = brandFromKit({
+        handle,
+        palette: { accent: tokens.accent },
+      });
+      return {
+        id,
+        name,
+        handle: starterStyleSchema.shape.handle.safeParse(brand.handle).data,
+        accent: brand.colors?.accent,
+      };
+    })
+    .filter((kit) => kit.accent || kit.handle);
   return (
     <details className="rounded-lg border p-3">
       <summary className="cursor-pointer text-sm">
@@ -132,6 +150,21 @@ function StyleFields({
             {SERIES_ASPECTS.map((a) => (
               <option key={a}>{a}</option>
             ))}
+          </NativeSelect>
+        </label>
+        <label className="col-span-2 min-w-0">
+          Title style
+          <NativeSelect
+            value={style.motion ?? "illustrated"}
+            onChange={(e) =>
+              change({
+                motion: starterStyleSchema.shape.motion.parse(e.target.value),
+              })
+            }
+          >
+            <option value="illustrated">Illustrated</option>
+            <option value="still">Still illustration (reduced motion)</option>
+            <option value="classic">Classic</option>
           </NativeSelect>
         </label>
         <div className="col-span-2">
@@ -182,6 +215,72 @@ function StyleFields({
           />
           Music and sound effects
         </label>
+        <div className="col-span-2 grid min-w-0 gap-3 border-t pt-3 sm:grid-cols-2">
+          <label className="min-w-0">
+            Handle on closing card (optional)
+            <Input
+              maxLength={40}
+              placeholder="@yourchannel"
+              value={style.handle ?? ""}
+              onChange={(e) => change({ handle: e.target.value || undefined })}
+            />
+          </label>
+          <div>
+            <label htmlFor={id + "-accent"}>Accent color</label>
+            <div className="flex items-center gap-2">
+              <Input
+                id={id + "-accent"}
+                type="color"
+                className="w-12 cursor-pointer p-1"
+                value={accent}
+                onChange={(e) => change({ accent: e.target.value })}
+              />
+              <span className="font-mono text-xs">{accent}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="Clear accent color"
+                disabled={!style.accent}
+                onClick={() => change({ accent: undefined })}
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+          {brands.length > 0 && (
+            <div className="min-w-0 sm:col-span-2">
+              <p className="text-muted-foreground mb-1.5 text-xs">
+                Copy the handle and accent color from a local brand kit
+              </p>
+              <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto p-1">
+                {brands.map((kit) => (
+                  <Button
+                    key={kit.id}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="max-w-full"
+                    onClick={() =>
+                      change({
+                        ...(kit.accent && { accent: kit.accent }),
+                        ...(kit.handle && { handle: kit.handle }),
+                      })
+                    }
+                  >
+                    {kit.accent && (
+                      <span
+                        className="size-3 shrink-0 rounded-full border"
+                        style={{ backgroundColor: kit.accent }}
+                      />
+                    )}
+                    <span className="truncate">Use {kit.name}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </details>
   );
