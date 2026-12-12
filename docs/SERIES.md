@@ -1215,6 +1215,20 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 **Remove brand** (or `kitId: null`) takes the field off. An episode without
 `brand` builds byte for byte as before.
 
+### Cinematic Edits
+
+[Vinyl to Saturn](../examples/series/vinyl-to-saturn.json) is a 16-beat portrait loop. A record spins, the camera dives into its centre, the rings of Saturn appear on beat nine and the label returns on beat fifteen. The drawing uses a local seeded star field. The generated soundtrack fades at the end.
+
+![Twelve exported frames from the opening record through the tunnel to Saturn and back](assets/cinematic-edits.jpg)
+
+To check the full cut with music and effects, run the following from the repository root.
+
+```sh
+npm run series:render -- examples/series/vinyl-to-saturn.json --quality draft -o vinyl-to-saturn.mp4
+```
+
+In the expanded episode the `cinematic` element has a `palette` of `solar`, `aurora` or `noir`. Set `motion` from 0 (locked camera) to 1 (full travel). The record itself still rotates with the camera locked. Keep the scene's zero fades, no speech and early entrance so the artwork fills the first frame.
+
 ## Format packs
 
 A format pack gives you a recipe and an editable example. Open

@@ -76,6 +76,8 @@ Posting stays manual.
 
 ## Series episodes
 
+Try [Vinyl to Saturn](docs/SERIES.md#cinematic-edits), a vertical record-to-planet loop with a local beat track. The camera moves and score run without speech, a model download or an API key.
+
 [Make a Geo Story](docs/GETTING_STARTED.md#make-a-geo-story) from a place, follow a paper plane across the Pacific or remix an illustrated journey. [Compare the silent preview with the exported frames](docs/assets/geo-matched.jpg) and try the [MCP walkthrough](docs/MCP.md#geo-stories-over-stdio).
 
 **Start a channel.** In **Create → Channel starters**, search 14 categories,

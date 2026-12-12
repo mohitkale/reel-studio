@@ -5,7 +5,7 @@
 (function () {
   window.__timelines = window.__timelines || {};
   const $ = (s) => document.querySelector(s);
-  const TLN = window.TIMELINE, EP = window.EPISODE || {}, TOTAL = TLN.total + 0.05, K = window.KIT;
+  const TLN = window.TIMELINE, EP = window.EPISODE || {}, TOTAL = TLN.total + (EP.loop ? 0 : 0.05), K = window.KIT;
   const tl = gsap.timeline({ paused: true });
 
   { // deterministic grain
