@@ -420,3 +420,86 @@ summary {
     scroll-behavior: auto !important;
   }
 }
+
+.story-card {
+  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
+  padding-top: 1.4rem;
+  display: grid;
+  gap: 1.4rem;
+  align-items: center;
+  scroll-margin-top: 1rem;
+}
+@media (min-width: 800px) {
+  .story-card {
+    grid-template-columns: minmax(0, 480px) minmax(300px, 1fr);
+    gap: 2.5rem;
+  }
+}
+.story-card h3 {
+  line-height: 1.2;
+  font-size: 1.5rem;
+  margin: 0;
+}
+.story-card .meta {
+  margin: 0.35rem 0;
+}
+.story-card dt {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.story-card dd {
+  margin: 0 0 0.6rem;
+}
+.story-media {
+  min-width: 0;
+}
+.story-stage {
+  position: relative;
+  width: 100%;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  color: white;
+  background: #0b1020;
+}
+.story-stage img,
+.story-stage iframe {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.story-card [data-controls]:not([hidden]) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.8rem;
+}
+.story-card button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 0.6rem;
+}
+.story-card [data-still] {
+  background: var(--bg-soft);
+  color: var(--accent);
+}
+.story-card input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+.story-card input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

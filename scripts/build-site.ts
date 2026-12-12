@@ -4,9 +4,9 @@
  *   npm run site:build [-- --media-base <url>] [-- --site-url <url>]
  *
  * Pages: the landing page, the gallery (every golden storyboard with its video and its
- * JSON), the MCP install page, and the guides in `docs/` rendered as HTML. Plain HTML
- * and one stylesheet; the only script copies code to the clipboard. No analytics, no
- * third-party requests: videos and images come from `--media-base` (default: the
+ * JSON), the MCP install page, and the guides in `docs/` rendered as HTML. Geo
+ * posters, scene players and downloads ship with the site. No analytics.
+ * Videos and other images come from `--media-base` (default: the
  * `demo-assets` release that `npm run demo:assets` fills).
  */
 import {
@@ -22,6 +22,7 @@ import path from "node:path";
 
 import { quickstart } from "../src/site/quickstart";
 import { escapeHtml, renderMarkdown } from "../src/site/markdown";
+import { geoGallery } from "./geo-site";
 
 const argv = process.argv.slice(2);
 const value = (name: string) => {
@@ -227,7 +228,7 @@ function landing(): string {
   <h2>What it makes</h2>
   <p>Every video here comes from a short file in <a href="${REPO}/tree/main/examples/storyboards">examples/storyboards</a>.</p>
   <div class="tiles">${tiles}</div>
-  <p><a href="gallery.html">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
+  <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
 </section>
 
 ${quickstart(codeBlock)}
@@ -318,8 +319,10 @@ function gallery(): string {
   return `
 <section class="page-head">
   <h1>Gallery</h1>
-  <p class="lead">The twelve example storyboards in the repository, each made into a video (or an episode) by Reel Studio. The JSON beside each is all that was written; everything else was made on a computer.</p>
+  <p class="lead"><a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
 </section>
+${geoGallery(OUT)}
+<h2 id="video-examples">Videos and podcasts</h2>
 <div class="cards">
 ${cards}
 </div>`;
@@ -627,7 +630,7 @@ function main(): void {
     layout({
       title: "Gallery · Reel Studio",
       description:
-        "Twelve example storyboards, each made into a video or podcast episode by Reel Studio, with the JSON that produced it.",
+        "Play six Geo Stories, download their storyboards and explore twelve more video and podcast examples.",
       page: "gallery.html",
       body: gallery(),
       nav: "gallery",

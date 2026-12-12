@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatSeconds } from "@/components/series/format";
 import { FormatGalleryDialog } from "@/components/series/format-gallery";
+import { GeoGallery } from "@/components/series/geo-gallery";
 import { CompilePanel } from "@/components/series/compile-panel";
 import { StartBox } from "@/components/series/start-box";
 import { BatchDialog } from "@/components/series/batch-dialog";
@@ -277,6 +278,7 @@ export default function SeriesPage() {
       </div>
       <Channels episodes={episodes ?? []} />
       <StartBox suggestion={manualSuggestion} />
+      <GeoGallery />
       {isError && (
         <QueryError
           title="Could not load series episodes"

@@ -183,6 +183,10 @@ guide in `docs/` rendered as HTML by `src/site/markdown.ts`. The build fails on 
 internal link or heading. There is no analytics and no cookie; videos and images come from
 `--media-base` (default: the `demo-assets` release).
 
+The **Geo Stories** section on `gallery.html#geo-stories` uses local posters,
+captioned previews and editable Storyboard v1 downloads from the six installed
+examples. Rebuild the site when you change those stories or their preview kit.
+
 To look at it locally, with the media from your own `npm run demo:assets`:
 
 ```bash

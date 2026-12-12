@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
+import { geoExamples } from "@/series/geo-examples";
 import { geoPacks } from "@/series/geo-packs";
 import { compileSeries } from "@/series/compile";
 import { seriesBibliography } from "@/series/evidence";
@@ -33,7 +34,9 @@ it("opens six complete offline Geo stories from the same gallery IDs", async ({
         [...(book.mapCredits ?? []), ...(book.historyCredits ?? [])].length,
       ).toBeGreaterThan(0);
       expect(episode.scenes[0]!.lines[0]!.text).toContain("?");
-      expect(draftTimeline(episode).total).toBeGreaterThan(2);
+      const card = geoExamples.find((item) => item.id === ex.id)!;
+      expect(card.storyboard).toEqual(item.storyboard);
+      expect(card.duration).toBeCloseTo(draftTimeline(episode).total, 3);
       for (const scene of episode.scenes)
         expect(formatComposition(scene, episode.episode.aspect)).toMatch(
           /geo-map|historical-panel/,

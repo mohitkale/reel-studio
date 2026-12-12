@@ -1,101 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { MapPinned, Pause, Play, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MapPinned, RefreshCw } from "lucide-react";
 import { z } from "zod";
+import { CaptionPlayer } from "./caption-player";
 import { Button } from "@/components/ui/button";
 
-const response = z.object({
+export const sceneResponse = z.object({
   html: z.string(),
   duration: z.number().positive(),
 });
-type SceneWindow = Window & { PREVIEW?: { seek: (t: number) => void } };
-function CaptionedMap({
-  html,
-  duration,
-  aspect,
-}: z.infer<typeof response> & { aspect: string }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const resume = useRef(0);
-  const [playing, play] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [position, setPosition] = useState(Math.min(duration * 0.45, 2.5));
-  function seek(t: number) {
-    const player = (frame.current?.contentWindow as SceneWindow | null)
-      ?.PREVIEW;
-    player?.seek(t);
-    setPosition(t);
-  }
-  useEffect(() => {
-    if (!playing) return;
-    const start = performance.now();
-    const offset = resume.current;
-    let token = 0;
-    function tick(now: number) {
-      const next = Math.min(duration, offset + (now - start) / 1000);
-      seek(next);
-      resume.current = next >= duration ? 0 : next;
-      if (next >= duration) play(false);
-      else token = requestAnimationFrame(tick);
-    }
-    token = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(token);
-  }, [playing, duration]);
-  return (
-    <div className="grid min-w-0 gap-2">
-      <iframe
-        ref={frame}
-        srcDoc={html}
-        title="Geo Stories preview"
-        className="mx-auto block w-full rounded-lg bg-black"
-        style={{ aspectRatio: aspect.replace(":", "/"), maxHeight: 445 }}
-        onLoad={() => {
-          const win = frame.current?.contentWindow as SceneWindow | null;
-          if (!win?.PREVIEW) return;
-          void win.document.fonts.ready.then(() => {
-            if (frame.current?.contentWindow === win) {
-              seek(position);
-              setReady(true);
-            }
-          });
-        }}
-      />
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          disabled={!ready}
-          onClick={() => {
-            play(!playing);
-          }}
-        >
-          {playing ? <Pause /> : <Play />}
-          {playing ? "Pause map" : "Play map"}
-        </Button>
-        <input
-          className="accent-primary min-w-0 flex-1"
-          type="range"
-          aria-label="Map playhead"
-          min={0}
-          max={duration}
-          step={0.01}
-          value={position}
-          disabled={!ready}
-          onChange={(e) => {
-            play(false);
-            resume.current = e.target.valueAsNumber;
-            seek(e.target.valueAsNumber);
-          }}
-        />
-        <span className="text-xs tabular-nums">{position.toFixed(1)}s</span>
-      </div>
-      <p className="text-muted-foreground text-xs">
-        Caption preview · Draft timing · No voice needed
-      </p>
-    </div>
-  );
-}
 export function GeoPreview({ storyboard }: { storyboard: unknown }) {
   const payload = storyboard ? JSON.stringify({ storyboard }) : "";
   const format = z.object({ format: z.string() }).safeParse(storyboard);
@@ -103,7 +17,7 @@ export function GeoPreview({ storyboard }: { storyboard: unknown }) {
   const [result, setResult] = useState<{
     payload: string;
     attempt: number;
-    scene?: z.infer<typeof response>;
+    scene?: z.infer<typeof sceneResponse>;
     error?: string;
   }>();
   useEffect(() => {
@@ -124,7 +38,7 @@ export function GeoPreview({ storyboard }: { storyboard: unknown }) {
               "Check the map and try again.",
           );
         if (!controller.signal.aborted)
-          setResult({ payload, attempt, scene: response.parse(json) });
+          setResult({ payload, attempt, scene: sceneResponse.parse(json) });
       } catch (error) {
         if (!controller.signal.aborted)
           setResult({
@@ -146,9 +60,11 @@ export function GeoPreview({ storyboard }: { storyboard: unknown }) {
       : undefined;
   if (current?.scene)
     return (
-      <CaptionedMap
+      <CaptionPlayer
         key={payload}
-        {...current.scene}
+        scenes={[current.scene]}
+        title="Geo Stories preview"
+        kind="map"
         aspect={format.data?.format ?? "9:16"}
       />
     );

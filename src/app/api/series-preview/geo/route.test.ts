@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import city from "../../../../../examples/series/geo/lantern-city.json";
 import atlas from "../../../../../examples/series/storyboards/vector-atlas.json";
+import { geoExamples } from "@/series/geo-examples";
 import { geoBoard } from "@/series/geo-start";
 import { POST } from "./route";
 
@@ -126,3 +127,16 @@ it("enforces read access before parsing and bounds the streamed request", async 
   vi.stubEnv("REEL_STRICT_AUTH", "1");
   expect((await preview({})).status).toBe(401);
 });
+
+it.each(geoExamples)(
+  "plays each scene of $id through the offline endpoint",
+  async ({ storyboard }) => {
+    for (const scene of storyboard.scenes) {
+      const response = await preview({
+        storyboard: { ...storyboard, scenes: [scene] },
+      });
+      expect(response.status).toBe(200);
+      expect((await response.json()).html).toContain("window.PREVIEW.seek");
+    }
+  },
+);

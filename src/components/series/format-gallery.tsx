@@ -12,6 +12,7 @@ import {
 } from "@/hooks/series-episodes";
 import type { SeriesFormatView } from "@/library/series-formats";
 import { formatOutline, type SeriesFormatField } from "@/series/catalog";
+import { WatchGeoExample } from "./geo-gallery";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -209,6 +210,7 @@ function FormatCard({
         <Button size="sm" onClick={startFromExample} disabled={busy}>
           {create.isPending ? "Starting…" : "Use this example"}
         </Button>
+        <WatchGeoExample id={chosen.id} />
         {format.fields.length > 0 &&
           (planning ? (
             <Button

@@ -2183,6 +2183,12 @@ Open **Geo Stories** in Create or Series. Choose **Load example** for the paper 
 
 **Play map** runs a silent captioned draft using the local preview kit. Drag the playhead or use the arrow keys. No save, voice model or external request is needed. **Save and preview** creates the editable episode. If saving fails, keep the dialog open and retry. Find the saved title again in Video library or Recent.
 
+#### Watch a Geo story
+
+On **Series**, **Templates** or **Examples**, move along the Geo Stories row with Tab or the arrow buttons. Open **Eastbound to the West** and select **Play story** to fly with the paper plane. Focus the playhead and use the arrow keys to scrub across the date line. Home and End jump to the first and last frame. Timing is a silent draft estimate. Reduced motion follows your device preference for playback.
+
+Read the source summary and requirements. **Create editable copy** saves a separate, editable episode. You can still open it if the poster or player fails. On the website, the **Geo Stories** section in the gallery also offers the original Storyboard v1 JSON. Save it locally and open the JSON in Studio. Both paths work without a writer.
+
 #### Keep a Geo channel
 
 Choose **Start a channel** in Geo Stories. Give it a name, handle and accent, then choose the frame, label treatment, map style, motion preference and local voice. Save the first episode. Its channel ID and profile revision travel with the episode. Shows with identical names have separate IDs.
