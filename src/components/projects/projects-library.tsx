@@ -25,7 +25,8 @@ import {
   type ListingViewMode,
 } from "@/lib/listing-layout";
 import { cn } from "@/lib/utils";
-import type { ProjectDTO } from "@/lib/dto";
+import { useSeriesEpisodes } from "@/hooks/series-episodes";
+import { filterLibrary, libraryItems, type LibraryItem } from "./library-items";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -142,20 +143,20 @@ function NewProjectDialog() {
   );
 }
 
-function ProjectThumbnail({
-  project,
+function VideoThumbnail({
+  item,
   compact = false,
 }: {
-  project: ProjectDTO;
+  item: LibraryItem;
   compact?: boolean;
 }) {
   const [failed, setFailed] = React.useState<string[]>([]);
-  const source = [project.thumbnailUrl, project.thumbnailFallbackUrl].find(
+  const source = [item.thumbnailUrl, item.thumbnailFallbackUrl].find(
     (url) => url && !failed.includes(url),
   );
   const isRender =
-    source === project.thumbnailUrl &&
-    project.thumbnailFallbackUrl !== undefined;
+    !item.project ||
+    (source === item.thumbnailUrl && item.thumbnailFallbackUrl !== undefined);
   return (
     <div
       className={cn(
@@ -183,10 +184,14 @@ function ProjectThumbnail({
       ) : (
         <div className="px-4 text-center text-sm font-semibold">
           <span className="mb-2 block text-[10px] font-normal tracking-wider uppercase">
-            {project.openingText ? "Opening scene" : "Blank video"}
+            {!item.project
+              ? "Series episode"
+              : item.project.openingText
+                ? "Opening scene"
+                : "Blank video"}
           </span>
           <span className="line-clamp-4">
-            {project.openingText || project.name}
+            {item.project?.openingText || item.name}
           </span>
         </div>
       )}
@@ -194,34 +199,102 @@ function ProjectThumbnail({
   );
 }
 
+function useLibrary() {
+  const videos = useProjects();
+  const series = useSeriesEpisodes();
+  const items = React.useMemo(
+    () => libraryItems(videos.data, series.data?.episodes),
+    [videos.data, series.data],
+  );
+  return {
+    items,
+    loading: videos.isLoading || series.isLoading,
+    failed: videos.isError || series.isError,
+    notices: (
+      <>
+        {videos.isError && (
+          <QueryError
+            title="Could not load videos"
+            error={videos.error}
+            retry={videos.refetch}
+            pending={videos.isFetching}
+          />
+        )}
+        {series.isError && (
+          <QueryError
+            title="Could not load Series episodes"
+            error={series.error}
+            retry={series.refetch}
+            pending={series.isFetching}
+          />
+        )}
+        {(videos.isLoading || series.isLoading) && (
+          <p className="text-muted-foreground text-sm" role="status">
+            {videos.isLoading && series.isLoading
+              ? "Loading videos and episodes…"
+              : videos.isLoading
+                ? "Loading videos…"
+                : "Loading episodes…"}
+          </p>
+        )}
+      </>
+    ),
+  };
+}
+
+function VideoTitle({ item }: { item: LibraryItem }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <Badge variant="secondary">{item.type}</Badge>
+        {item.completed ? "Completed" : "Draft"}
+      </div>
+      <h3 className="line-clamp-2 text-sm leading-tight font-medium wrap-anywhere">
+        {item.name}
+      </h3>
+      {item.group && (
+        <p className="text-muted-foreground text-xs wrap-anywhere">
+          {item.group.label}
+          {item.episodeNumber && ` · Episode ${item.episodeNumber}`}
+        </p>
+      )}
+      <p className="text-muted-foreground text-xs">
+        Edited{" "}
+        <time dateTime={item.edited}>
+          {new Date(item.edited).toLocaleString(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+        </time>
+      </p>
+    </div>
+  );
+}
+
 export function RecentVideos() {
-  const { data: projects } = useProjects();
-  const recent = projects
-    ?.filter(
-      (project) =>
-        !project.archivedAt &&
-        project.outputType !== "voiceover" &&
-        project.firstScriptId,
+  const { items, notices, loading, failed } = useLibrary();
+  const recent = items
+    .filter(
+      (item) =>
+        !item.project?.archivedAt && item.type !== "Voiceover" && item.href,
     )
     .slice(0, 3);
-  if (!recent?.length) return null;
-
+  if (!recent.length && !loading && !failed) return null;
   return (
     <section className="space-y-3" aria-labelledby="recent-videos">
       <h2 id="recent-videos" className="text-lg font-semibold">
         Recent videos
       </h2>
+      {notices}
       <div className="grid gap-3 sm:grid-cols-3">
-        {recent.map((project) => (
+        {recent.map((item) => (
           <Link
-            key={project.id}
-            href={`/editor/${project.firstScriptId}`}
-            className="focus-visible:ring-ring block space-y-2 rounded-lg border p-2 focus-visible:ring-2 focus-visible:outline-none"
+            key={item.key}
+            href={item.href!}
+            className="focus-visible:ring-ring block min-w-0 space-y-2 rounded-lg border p-2 focus-visible:ring-2 focus-visible:outline-none"
           >
-            <ProjectThumbnail project={project} />
-            <h3 className="line-clamp-2 px-1 text-sm font-medium">
-              {project.name}
-            </h3>
+            <VideoThumbnail item={item} />
+            <VideoTitle item={item} />
           </Link>
         ))}
       </div>
@@ -229,39 +302,31 @@ export function RecentVideos() {
   );
 }
 
-/** All videos with search, status and series filters. Used by Library and by Pro's home. */
+/** Shared by Library and the Pro home screen. */
 export function ProjectsLibrary() {
-  const {
-    data: projects,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useProjects();
+  const { items, notices, loading, failed } = useLibrary();
   const del = useDeleteProject();
   const organize = useOrganizeProject();
   const [search, setSearch] = React.useState("");
   const [status, setStatus] = React.useState("active");
-  const [series, setSeries] = React.useState("");
-  const filtered = projects?.filter(
-    (p) =>
-      (status === "archived" ? Boolean(p.archivedAt) : !p.archivedAt) &&
-      (status !== "ready" || p.status === "ready") &&
-      (status !== "draft" || p.status !== "ready") &&
-      (!series || p.series === series) &&
-      p.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
-  );
+  const [group, setGroup] = React.useState("");
+  const filtered = filterLibrary(items, search, status, group);
+  const groups = new Map<string, string>();
+  for (const item of items) {
+    if (item.group) groups.set(item.group.value, item.group.label);
+  }
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [view, setView] = React.useState<ListingViewMode>("grid");
-
-  const deletingProject = projects?.find((p) => p.id === deletingId) ?? null;
+  const compact = view === "list";
+  const deletingProject = items.find(
+    (item) => item.project?.id === deletingId,
+  )?.project;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Your videos"
-        description="Continue editing a draft or start a blank video for manual scene setup."
+        description="Find videos and Series episodes, or start a blank video."
         actions={
           <>
             <NewProjectDialog />
@@ -273,7 +338,7 @@ export function ProjectsLibrary() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Input
           aria-label="Search videos"
-          placeholder="Search videos…"
+          placeholder="Search videos and episodes…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -284,203 +349,136 @@ export function ProjectsLibrary() {
         >
           <option value="active">Active videos</option>
           <option value="draft">Drafts</option>
+          <option value="completed">Completed</option>
           <option value="ready">With narration</option>
           <option value="archived">Archived</option>
         </NativeSelect>
         <NativeSelect
-          aria-label="Series"
-          value={series}
-          onChange={(event) => setSeries(event.target.value)}
+          aria-label="Video group or channel"
+          value={group}
+          onChange={(event) => setGroup(event.target.value)}
         >
-          <option value="">All series</option>
-          {[...new Set(projects?.map((p) => p.series).filter(Boolean))].map(
-            (value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ),
-          )}
+          <option value="">All groups and channels</option>
+          {[...groups].map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </NativeSelect>
       </div>
-      {isError && (
-        <QueryError
-          title="Could not load videos"
-          error={error}
-          retry={refetch}
-          pending={isFetching}
-        />
-      )}
-      {isError && !projects ? null : isLoading ? (
-        view === "list" ? (
-          <div className="space-y-2">
-            <Skeleton className="h-16" />
-            <Skeleton className="h-16" />
-            <Skeleton className="h-16" />
-          </div>
-        ) : (
-          <div className={LISTING_GRID_6_CARDS}>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-36" />
-            ))}
-          </div>
-        )
-      ) : !filtered?.length ? (
+      {notices}
+      {!filtered.length && loading ? (
+        <Skeleton className="h-36" />
+      ) : !filtered.length && failed ? null : !filtered.length ? (
         <EmptyState
           icon={Clapperboard}
-          title={projects?.length ? "No matching videos" : "No videos yet"}
-          description="Describe a video on the Create screen and it appears here."
+          title={items.length ? "No matching videos" : "No videos yet"}
+          description={
+            items.length
+              ? "Try another title or change the filters."
+              : "Start a video or episode on the Create screen."
+          }
         />
-      ) : view === "list" ? (
-        <div className="space-y-2">
-          {filtered.map((p) => (
-            <Card key={p.id} className="overflow-hidden">
-              <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-                <ProjectThumbnail project={p} compact />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate leading-tight font-medium">
-                      {p.name}
-                    </h3>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{p.sceneCount} scenes</Badge>
-                    <span className="text-muted-foreground text-xs">
-                      {p.scriptCount} script{p.scriptCount === 1 ? "" : "s"}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button asChild size="sm" disabled={!p.firstScriptId}>
-                    <Link
-                      href={
-                        p.firstScriptId
-                          ? `/${p.outputType === "voiceover" ? "voiceovers" : "editor"}/${p.firstScriptId}`
-                          : "#"
-                      }
-                    >
-                      Open studio
-                    </Link>
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={
-                      p.archivedAt ? `Restore ${p.name}` : `Archive ${p.name}`
-                    }
-                    disabled={organize.isPending}
-                    onClick={() =>
-                      organize.mutate(
-                        { id: p.id, archived: !p.archivedAt },
-                        { onError: (error) => toast.error(error.message) },
-                      )
-                    }
-                  >
-                    {p.archivedAt ? (
-                      <ArchiveRestore className="size-4" />
-                    ) : (
-                      <Archive className="size-4" />
-                    )}
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-muted-foreground hover:text-destructive"
-                    aria-label={`Delete ${p.name}`}
-                    onClick={() => setDeletingId(p.id)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       ) : (
-        <div className={LISTING_GRID_6_CARDS}>
-          {filtered.map((p) => (
-            <Card key={p.id} className="group flex flex-col">
-              <CardContent className="flex flex-1 flex-col gap-3 p-4">
-                <ProjectThumbnail project={p} />
-                <div className="flex-1">
-                  <Input
-                    aria-label={`Series for ${p.name}`}
-                    placeholder="Add to series…"
-                    defaultValue={p.series ?? ""}
-                    maxLength={80}
-                    onBlur={(event) => {
-                      if (event.target.value.trim() !== (p.series ?? ""))
-                        organize.mutate(
-                          { id: p.id, series: event.target.value.trim() },
-                          { onError: (error) => toast.error(error.message) },
-                        );
-                    }}
-                    className="mb-2 h-8 text-xs"
-                  />
-                  <h3 className="line-clamp-2 text-sm leading-tight font-medium">
-                    {p.name}
-                  </h3>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <Badge variant="secondary" className="text-[10px]">
-                      {p.sceneCount} scenes
-                    </Badge>
-                    <span className="text-muted-foreground text-[10px]">
-                      {p.scriptCount} script{p.scriptCount === 1 ? "" : "s"}
-                    </span>
+        <div className={compact ? "space-y-2" : LISTING_GRID_6_CARDS}>
+          {filtered.map((item) => {
+            const p = item.project;
+            return (
+              <Card
+                key={item.key}
+                className="flex min-w-0 flex-col overflow-hidden"
+              >
+                <CardContent
+                  className={cn(
+                    "flex flex-1 flex-col gap-3",
+                    compact ? "p-3 sm:flex-row sm:items-center" : "p-4",
+                  )}
+                >
+                  <VideoThumbnail item={item} compact={compact} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <VideoTitle item={item} />
+                    <p className="text-muted-foreground text-xs">
+                      {item.scenes} scene{item.scenes === 1 ? "" : "s"}
+                      {p &&
+                        ` · ${p.scriptCount} script${p.scriptCount === 1 ? "" : "s"}`}
+                    </p>
+                    {p && !compact && (
+                      <Input
+                        key={p.series}
+                        aria-label={`Video group for ${p.name}`}
+                        placeholder="Add to group…"
+                        defaultValue={p.series ?? ""}
+                        maxLength={80}
+                        onBlur={(event) => {
+                          if (event.target.value.trim() !== (p.series ?? ""))
+                            organize.mutate(
+                              { id: p.id, series: event.target.value.trim() },
+                              {
+                                onError: (error) => toast.error(error.message),
+                              },
+                            );
+                        }}
+                        className="h-8 text-xs"
+                      />
+                    )}
                   </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    asChild
-                    size="sm"
-                    className={cn(
-                      "flex-1",
-                      !p.firstScriptId && "pointer-events-none opacity-50",
-                    )}
-                    disabled={!p.firstScriptId}
-                  >
-                    <Link
-                      href={
-                        p.firstScriptId
-                          ? `/${p.outputType === "voiceover" ? "voiceovers" : "editor"}/${p.firstScriptId}`
-                          : "#"
-                      }
-                    >
-                      Open
-                    </Link>
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={
-                      p.archivedAt ? `Restore ${p.name}` : `Archive ${p.name}`
-                    }
-                    disabled={organize.isPending}
-                    onClick={() =>
-                      organize.mutate(
-                        { id: p.id, archived: !p.archivedAt },
-                        { onError: (error) => toast.error(error.message) },
-                      )
-                    }
-                  >
-                    {p.archivedAt ? (
-                      <ArchiveRestore className="size-4" />
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    {item.href ? (
+                      <Button asChild size="sm" className="flex-1">
+                        <Link
+                          href={item.href}
+                          aria-label={`Open ${item.type.toLowerCase()} ${item.name}`}
+                        >
+                          {p ? "Open" : "Open episode"}
+                        </Link>
+                      </Button>
                     ) : (
-                      <Archive className="size-4" />
+                      <Button disabled size="sm">
+                        Open
+                      </Button>
                     )}
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-muted-foreground hover:text-destructive"
-                    aria-label={`Delete ${p.name}`}
-                    onClick={() => setDeletingId(p.id)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                    {p && (
+                      <>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={
+                            p.archivedAt
+                              ? `Restore ${p.name}`
+                              : `Archive ${p.name}`
+                          }
+                          disabled={organize.isPending}
+                          onClick={() =>
+                            organize.mutate(
+                              { id: p.id, archived: !p.archivedAt },
+                              {
+                                onError: (error) => toast.error(error.message),
+                              },
+                            )
+                          }
+                        >
+                          {p.archivedAt ? (
+                            <ArchiveRestore className="size-4" />
+                          ) : (
+                            <Archive className="size-4" />
+                          )}
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-muted-foreground hover:text-destructive"
+                          aria-label={`Delete ${p.name}`}
+                          onClick={() => setDeletingId(p.id)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 

@@ -79,6 +79,14 @@ export async function listProjects(): Promise<ProjectDTO[]> {
     },
   });
 
+  // Editing a scene does not update its parent script or video.
+  const sceneEdits = await prisma.scene.groupBy({
+    by: ["scriptId"],
+    _max: { updatedAt: true },
+  });
+  const lastEdit = new Map(
+    sceneEdits.map((row) => [row.scriptId, row._max.updatedAt?.getTime() ?? 0]),
+  );
   return projects.map((p) => {
     const latest = p.scripts
       .flatMap((script) => script.renders)
@@ -105,6 +113,14 @@ export async function listProjects(): Promise<ProjectDTO[]> {
       ...(latest ? { thumbnailFallbackUrl: cover } : {}),
       openingText: p.scripts[0]?.scenes[0]?.text.slice(0, 160) ?? "",
       status: p.scripts.some((s) => s._count.takes > 0) ? "ready" : "draft",
+      hasExport: Boolean(latest),
+      updatedAt: new Date(
+        p.scripts.reduce(
+          (time, s) =>
+            Math.max(time, s.updatedAt.getTime(), lastEdit.get(s.id) ?? 0),
+          p.updatedAt.getTime(),
+        ),
+      ).toISOString(),
       createdAt: p.createdAt.toISOString(),
       scriptCount: p.scripts.length,
       sceneCount: p.scripts.reduce((sum, s) => sum + s._count.scenes, 0),

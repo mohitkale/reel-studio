@@ -194,6 +194,8 @@ export interface ProjectDTO {
   thumbnailFallbackUrl?: string | null;
   openingText?: string;
   status?: "draft" | "ready";
+  updatedAt?: string;
+  hasExport?: boolean;
   id: string;
   name: string;
   createdAt: string;
