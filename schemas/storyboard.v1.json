@@ -241,6 +241,11 @@
                       "description": "Reusable geography preferences without places, data, media or sources.",
                       "type": "object",
                       "properties": {
+                        "sourceStory": {
+                          "description": "Original example to reopen from a remixed channel.",
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                        },
                         "style": {
                           "type": "string",
                           "enum": [

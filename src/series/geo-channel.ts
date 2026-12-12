@@ -71,7 +71,13 @@ export function geoChannelBoard(
     cast: [{ id: "host", name: "Host", voiceId, color: accent }],
     opening: { props: [], relationships: [] },
     questions: [],
-    geo: { style, labels, reducedMotion, aspect: board.format },
+    geo: {
+      sourceStory: prior?.geo.sourceStory ?? options.sourceStory,
+      style,
+      labels,
+      reducedMotion,
+      aspect: board.format,
+    },
   });
   const profile = !prior
     ? candidate

@@ -26,6 +26,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatSeconds } from "./format";
+import { GeoRemix } from "./geo-remix";
 import { useSaveStoryboard } from "./guided-start";
 import { StoryPlayer } from "./story-player";
 
@@ -67,6 +68,7 @@ function Poster({ example }: { example: GalleryItem }) {
 // while opening a new copy of the same example starts a fresh episode.
 function StoryDetails({ example }: { example: GalleryItem }) {
   const { save, busy, error } = useSaveStoryboard();
+  const installed = geoExamples.find((item) => item.id === example.id);
   return (
     <div className="grid min-w-0 gap-4">
       <dl className="grid gap-3 text-sm">
@@ -93,12 +95,19 @@ function StoryDetails({ example }: { example: GalleryItem }) {
         <p className="text-muted-foreground text-xs">
           Start a new episode in Studio. The original stays in the gallery.
         </p>
-        {error && (
-          <p role="alert" className="text-destructive text-sm wrap-anywhere">
-            {error}
-          </p>
-        )}
       </div>
+      {installed && (
+        <GeoRemix
+          example={installed}
+          busy={busy}
+          onSave={(board) => void save(() => board)}
+        />
+      )}
+      {error && (
+        <p role="alert" className="text-destructive text-sm wrap-anywhere">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -134,7 +143,7 @@ export function StoryDialog({
           </DialogDescription>
         </div>
         <div className="grid min-w-0 grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="min-w-0">{player}</div>
+          <div className="min-w-0 md:sticky md:top-0">{player}</div>
           <StoryDetails example={example} />
         </div>
       </DialogContent>

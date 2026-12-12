@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { MapPinned, Route, X } from "lucide-react";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 import { mapStyleSchema, resolveStop, type AtlasMap } from "@/series/atlas";
+import { remixGuide, remixMovement } from "@/series/geo-remix";
+import type { GeoExample } from "@/series/geo-examples";
 import { geoBoard } from "@/series/geo-start";
 import { newStarterId } from "@/series/channel-starters";
 import { geoChannelBoard, type GeoContinuation } from "@/series/geo-channel";
@@ -24,20 +26,23 @@ import { GeoPreview } from "./geo-preview";
 import { useSaveStoryboard } from "./guided-start";
 
 export function GeoStart({
+  remix,
   initialTitle,
   label = "Geo Stories",
   next,
   defaultOpen,
 }: {
+  remix?: GeoExample;
   initialTitle?: string;
   label?: string;
   next?: GeoContinuation;
   defaultOpen?: boolean;
 } = {}) {
+  const guide = useMemo(() => (remix ? remixGuide(remix) : undefined), [remix]);
   const profile = next?.profile;
   const defaults = profile?.geo;
   const channelId = useRef(profile?.id);
-  const [channel, setChannel] = useState(!!next);
+  const [channel, setChannel] = useState(!!next || !!remix);
   const [name, setName] = useState(profile?.name ?? "");
   const [handle, setHandle] = useState(profile?.handle ?? "");
   const [accent, setAccent] = useState(profile?.accent ?? "#14887f");
@@ -51,10 +56,10 @@ export function GeoStart({
   const [updateDefaults, setUpdate] = useState(false);
   const [stops, setStops] = useState<AtlasMap["stops"]>([]);
   const [format, setFormat] = useState<SeriesAspect>(
-    defaults?.aspect ?? "9:16",
+    defaults?.aspect ?? remix?.aspect ?? "9:16",
   );
   const [style, setStyle] = useState<NonNullable<AtlasMap["style"]>>(
-    defaults?.style ?? "dark",
+    defaults?.style ?? guide?.style ?? "dark",
   );
   const [heading, setHeading] = useState(initialTitle?.slice(0, 60));
   const [script, setScript] = useState<string>();
@@ -81,8 +86,18 @@ export function GeoStart({
       map.labels = labels;
       map.reducedMotion = reducedMotion;
     }
-    return base;
-  }, [title, format, narration, style, stops, channel, labels, reducedMotion]);
+    return base && remix ? remixMovement(base, remix) : base;
+  }, [
+    remix,
+    title,
+    format,
+    narration,
+    style,
+    stops,
+    channel,
+    labels,
+    reducedMotion,
+  ]);
   function submit() {
     if (!board) return;
     void save(() => {
@@ -93,6 +108,7 @@ export function GeoStart({
         board,
         {
           id: channelId.current,
+          sourceStory: remix?.id,
           name: name.trim(),
           handle: handle.trim(),
           accent,
@@ -129,7 +145,9 @@ export function GeoStart({
               ? next.profile.name +
                 " · Episode " +
                 (next.continuation.number + 1)
-              : "Geo Stories"}
+              : remix
+                ? "Change subject"
+                : "Geo Stories"}
           </DialogTitle>
           <DialogDescription>
             {next
@@ -139,7 +157,23 @@ export function GeoStart({
         </div>
         <div className="grid min-w-0 items-start gap-5 md:grid-cols-2">
           <fieldset disabled={busy} className="grid min-w-0 gap-3 text-sm">
-            {!stops.length && (
+            {guide && (
+              <div
+                role="alert"
+                className="bg-muted grid gap-1 rounded-xl p-3 text-sm wrap-anywhere"
+              >
+                <strong>Replace these details from the original</strong>
+                <p>{guide.places.join(" · ")}</p>
+                {guide.values.length > 0 && <p>{guide.values.join(", ")}</p>}
+                <p>Retired citations — {guide.sources.join(", ")}.</p>
+                <p>
+                  Only the look carries over. Add new stops below, then add this
+                  story’s own layers and evidence in Scenes. The route is
+                  illustrative.
+                </p>
+              </div>
+            )}
+            {!stops.length && !remix && (
               <div className="border-primary/20 bg-primary/5 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3">
                 <span className="flex items-center gap-2 font-medium">
                   <Route aria-hidden className="text-primary size-4" /> Helsinki
@@ -251,7 +285,7 @@ export function GeoStart({
               />
             </label>
             <div className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-3">
-              {!next && (
+              {!next && !remix && (
                 <label className="flex items-center gap-2 font-medium">
                   <input
                     className="accent-primary size-4"

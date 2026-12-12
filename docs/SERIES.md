@@ -2189,6 +2189,13 @@ On **Series**, **Templates** or **Examples**, move along the Geo Stories row wit
 
 Read the source summary and requirements. **Create editable copy** saves a separate, editable episode. You can still open it if the poster or player fails. On the website, the **Geo Stories** section in the gallery also offers the original Storyboard v1 JSON. Save it locally and open the JSON in Studio. Both paths work without a writer.
 
+#### Remix a story
+
+1. Watch a short and choose **Remix story**. Read the opening question, each scene’s map cues and the original source obligations. Edit the narration. Keep any highlighted trigger words to preserve their timing. **Save remix** creates an independent draft of the same subject. Recheck new claims in **Geo sources**.
+2. The optional **Storyboard v1 prompt** uses the installed example only. Copy it to a writer only if you want new wording. It excludes your script edits and client details. Review any output before using it.
+3. For another subject, choose **Change subject**. The old locations, dates, observations and citations appear as a replacement checklist. Start with a fresh illustrated map. Choose new places, a title, narration and a channel name. The new route rebuilds its motion from those stops. A data or history example supplies the look. Add new observations, outlines and citations in the editor before making claims.
+4. Choose **Save and preview**. Reopen the episode to compare it with **Source example**. **Next episode** starts empty with the channel’s defaults. **Draft a season** prepares two more place stories. Choose a place for each, edit the scripts and choose **Check season**, then **Save drafts**. Open either episode to add its evidence. A retry keeps completed drafts.
+
 #### Keep a Geo channel
 
 Choose **Start a channel** in Geo Stories. Give it a name, handle and accent, then choose the frame, label treatment, map style, motion preference and local voice. Save the first episode. Its channel ID and profile revision travel with the episode. Shows with identical names have separate IDs.

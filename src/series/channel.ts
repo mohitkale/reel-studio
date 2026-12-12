@@ -48,6 +48,9 @@ export const channelProfileSchema = z
     audience: z.enum(["general", "preschool"]).describe("Intended audience."),
     geo: z
       .strictObject({
+        sourceStory: slug
+          .optional()
+          .describe("Original example to reopen from a remixed channel."),
         style: mapStyleSchema.describe("Default map palette."),
         labels: z
           .enum(["full", "compact"])

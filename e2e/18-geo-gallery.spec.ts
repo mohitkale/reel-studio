@@ -163,3 +163,137 @@ test("Templates opens a historical comparison with dated sources and the bridge 
   await expect(current.locator("[data-source]")).toContainText("1900");
   await expect(current.locator("[data-change]")).toBeVisible();
 });
+
+test("Geo remix changes subject and starts a new channel without inheriting the original route", async ({
+  page,
+}) => {
+  await gallery(page, "/series");
+  const { dialog } = await watch(page, fold);
+  await dialog
+    .getByRole("button", { name: "Remix story", exact: true })
+    .click();
+  await dialog
+    .getByLabel("Scene 1 narration")
+    .fill("Private script for a different client.");
+  await dialog.getByText("Storyboard v1 prompt", { exact: true }).click();
+  const prompt = await dialog.getByLabel("Public example prompt").inputValue();
+  expect(prompt).toContain("Can a paper plane");
+  expect(prompt).not.toContain("Private script");
+  await dialog
+    .getByRole("button", { name: "Change subject", exact: true })
+    .click();
+  const form = page.getByRole("dialog").last();
+  const channel = "One sea, two cities";
+  const title = "A ferry across the Baltic";
+  const narration = "A ferry sails from Tallinn to Helsinki.";
+  const save = form.getByRole("button", {
+    name: "Save and preview",
+    exact: true,
+  });
+  await expect(form.getByRole("alert")).toContainText("Suva");
+  await expect(save).toBeDisabled();
+  const search = form.getByRole("combobox", {
+    name: "Search places",
+    exact: true,
+  });
+  for (const [place, region] of [
+    ["Tallinn", "EST"],
+    ["Helsinki", "FIN"],
+  ] as const) {
+    await search.fill(place);
+    await form
+      .getByRole("option", { name: new RegExp(place + ".*" + region) })
+      .click();
+  }
+  await form.getByLabel("Channel name", { exact: true }).fill(channel);
+  await form.getByLabel("Episode title", { exact: true }).fill(title);
+  await form
+    .getByRole("textbox", { name: "Narration", exact: true })
+    .fill(narration);
+  const request = page.waitForRequest(
+    (r) =>
+      new URL(r.url()).pathname === "/api/series-episodes/start" &&
+      r.method() === "POST" &&
+      !r.postDataJSON().dryRun,
+  );
+  await save.click();
+  const payload = (await request).postDataJSON();
+  expect(payload.storyboard).toMatchObject({
+    title,
+    pack: { channel: { profile: { name: channel } } },
+    scenes: [
+      {
+        narration,
+        staging: {
+          map: {
+            stops: [
+              { label: "Tallinn", region: "EST" },
+              { label: "Helsinki", region: "FIN" },
+            ],
+          },
+        },
+      },
+    ],
+  });
+  expect(JSON.stringify(payload)).toContain("geo-fold");
+  expect(JSON.stringify(payload)).not.toMatch(
+    /Suva|Pago Pago|paper[ -]plane|Eastbound to the West/i,
+  );
+  await page.waitForURL(/\/series\/ep_[a-z0-9]{10}\?preview=1$/, {
+    timeout: 90_000,
+  });
+  const scene = page.frameLocator('iframe[title="Scene s01 preview"]');
+  await expect(scene.locator("[data-key]")).toHaveText([/Tallinn/, /Helsinki/]);
+  await expect(
+    scene.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
+  await test.info().attach("Baltic preview", {
+    body: await page.locator('iframe[title="Scene s01 preview"]').screenshot(),
+    contentType: "image/png",
+  });
+  await page.goto(new URL(page.url()).pathname);
+  await expect(
+    page.getByLabel("On-screen headline", { exact: true }),
+  ).toHaveValue(title);
+  await expect(page.getByLabel("Spoken line 1", { exact: true })).toHaveValue(
+    narration,
+  );
+  await expect(
+    page.getByRole("button", { name: "Draft a season", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Source example", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Next episode", exact: true }).click();
+  await expect(form.getByLabel("Channel name", { exact: true })).toHaveValue(
+    channel,
+  );
+  await expect(form.getByLabel("Episode title", { exact: true })).toHaveValue(
+    "",
+  );
+  await expect(
+    form.getByRole("textbox", { name: "Narration", exact: true }),
+  ).toHaveValue("");
+  await expect(form.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+  await expect(save).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Source example" }).click();
+  await expect(form.getByRole("heading", { name: fold })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Draft a season" }).click();
+  for (const place of ["Dublin", "Reykjavik"]) {
+    const query = form.getByRole("combobox", { name: "Search places" }).first();
+    await query.fill(place);
+    await form
+      .getByRole("option", {
+        name: new RegExp(place === "Dublin" ? "Dublin.*IRL" : "Reykjav", "i"),
+      })
+      .first()
+      .click();
+  }
+  await form.getByRole("button", { name: "Check season" }).click();
+  await form.getByRole("button", { name: "Save drafts" }).click();
+  await expect(form.getByRole("link", { name: /Open episode/ })).toHaveCount(2);
+  await form.getByRole("link", { name: "Open episode 2" }).click();
+  await expect(page.getByLabel("On-screen headline")).toHaveValue("Dublin");
+});
