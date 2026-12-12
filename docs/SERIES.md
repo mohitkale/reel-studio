@@ -2229,6 +2229,8 @@ and voice synthesis. Attribution and rebuild instructions are in
 
 Choose a per-scene `style` of `political` for country colors, `physical` for illustrative coastal relief, `vintage` for a paper chart or `dark` for a night crossing. Leave it out for the original atlas. Style changes keep all geographic and spoken cues in place.
 
+Styled and auto-fit maps reserve a numbered key below the geography. With `labels: "full"` names also appear beside unobstructed pins. With `labels: "compact"` the key carries the names. Overlapping pins favor the current stop, marked with a diamond in the key. Reduced motion holds the route and lists every stop at once.
+
 #### Align local imagery
 
 Add a static, north-up, non-interlaced 8-bit PNG to the episode's `media/` folder. Use a maximum of 4096 × 4096 pixels and 20 MiB. Export without embedded profiles, compressed metadata or animation. Set `map.raster` with `file`, `sha256`, `credit`, `rights`, `kind` (`satellite`, `relief` or `synthetic`), the same `projection` as the map and `extent` in west, south, east, north order. A west value greater than east wraps across 180°. Use an extent covering every stop and the manual center. Vector geography remains outside the image.

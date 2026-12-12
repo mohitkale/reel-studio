@@ -96,17 +96,17 @@
       a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
     );
   }
-  function labelBox(x, y, w, h, text, size, boxes) {
+  function labelBox(x, y, w, h, text, size, boxes, offset) {
     const width = Math.max(
         size * 1.7,
         Array.from(text).length * size * 0.67 + size * 0.6,
       ),
       height = size * 1.5;
     for (const [dx, dy] of [
-      [9, -height - 4],
-      [9, 5],
-      [-width - 9, -height - 4],
-      [-width - 9, 5],
+      [offset, -height - 4],
+      [offset, 5],
+      [-width - offset, -height - 4],
+      [-width - offset, 5],
     ]) {
       const box = { x: x + dx, y: y + dy, w: width, h: height };
       if (
@@ -229,9 +229,35 @@
       1,
       () => "#e2e1d2",
     );
+  // Keep a stable line for the current stop. Changing stops must never resize the map.
+  function mapKey(m, h, size, w, height, credit) {
+    const entries = m.stops.map(
+      (s, i) =>
+        `<span data-key="${i}" dir="auto">${h.esc(i + 1 + ". " + s.label)}</span>`,
+    );
+    const longest = Math.max(
+      0,
+      ...m.stops.map((s) => Array.from(s.label).length),
+    );
+    const chars =
+      m.stops.reduce((a, s) => a + Array.from(s.label).length + 5, 0) +
+      credit.length +
+      42;
+    const columns = Math.min(entries.length || 1, w > 1000 ? 4 : 2);
+    const font = Math.min(
+      size * 0.61,
+      Math.sqrt((w * height * 0.36) / (Math.max(1, chars) * 1.12)),
+    );
+    const current =
+      m.reducedMotion || !entries.length
+        ? ""
+        : `<strong data-active-name dir="auto" style="display:block;line-height:1.25;height:${Math.min(3, Math.ceil(((longest + 6) * font * 0.74) / w)) * 1.25}em;overflow-wrap:anywhere"></strong>`;
+    const key = `<div style="display:grid;grid-template-columns:repeat(${columns},minmax(0,1fr));gap:.08em .45em;margin:.12em 0">${entries.join("")}</div>`;
+    return `<div data-geo-key style="font-size:${font}px">${current}${key}</div>`;
+  }
   ext["geo-map"] = {
     css: (p) =>
-      `.${p}-geo{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#dae8e4;color:#193e45;font-family:"DM Sans",sans-serif;border:3px solid #376269}.${p}-geo h2{font-size:1.12em;line-height:1.08;margin:.36em .45em}.${p}-geo footer{background:#edf1e8;padding:.4em .7em;font-size:.55em;line-height:1.18;overflow-wrap:anywhere}.${p}-geo svg{display:block;width:100%;height:100%;background:#abcfd4}`,
+      `.${p}-geo{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#dae8e4;color:#193e45;font-family:"DM Sans",sans-serif;border:3px solid #376269}.${p}-geo h2{overflow-wrap:anywhere;font-size:1.12em;line-height:1.08;margin:.36em .45em}.${p}-geo footer{min-width:0;background:#edf1e8;padding:.4em .7em;font-size:.55em;line-height:1.18;overflow-wrap:anywhere}.${p}-geo svg{display:block;width:100%;height:100%;background:#abcfd4}.${p}-geo [data-key]{font-variant-numeric:tabular-nums}.${p}-geo [aria-current=step]{text-decoration:underline;text-underline-offset:.09em}.${p}-geo [data-active-name]{font-weight:800}`,
     markup: (e, p, h) => {
       const m = e.map,
         size = Math.min(e.w / 17, e.h / 10, 64);
@@ -243,6 +269,15 @@
         frame = mapFrame(m, w, ht, window.ATLAS_REGIONS),
         v = canvas(frame, w, ht);
       const theme = palettes[m.style];
+      const keyed = Boolean(
+        theme ||
+        m.labels ||
+        m.raster ||
+        m.sources ||
+        m.fit === "auto" ||
+        m.fit === "route",
+      );
+      const radius = Math.min(size * 0.39, 20);
       const land = landPaths(
         v,
         frame.zoom,
@@ -282,6 +317,16 @@
         labels = [],
         legs = [],
         markers = [];
+      if (keyed)
+        for (const s of m.stops) {
+          const [x, y] = v.xy(near(s.point[0], v.lon), s.point[1]);
+          boxes.push({
+            x: x - radius,
+            y: y - radius,
+            w: radius * 2,
+            h: radius * 2,
+          });
+        }
       let prev;
       m.stops.forEach((s, i) => {
         const [lon, lat] = s.point,
@@ -303,7 +348,19 @@
             );
         }
         prev = s.point;
-        const box = labelBox(x, y, w, ht, s.label, size * 0.58, boxes);
+        const box =
+          m.labels === "compact"
+            ? undefined
+            : labelBox(
+                x,
+                y,
+                w,
+                ht,
+                s.label,
+                size * 0.58,
+                boxes,
+                keyed ? radius + 4 : 9,
+              );
         if (box)
           labels.push(
             '<g data-map-label><rect x="' +
@@ -331,8 +388,14 @@
             x +
             '" cy="' +
             y +
-            '" r="8" stroke="#fff8e9" stroke-width="3"/>',
+            '" r="' +
+            (keyed ? radius : 8) +
+            '" stroke="#fff8e9" stroke-width="3"/>',
         );
+        if (keyed)
+          markers.push(
+            `<text data-pin="${i}" x="${x}" y="${y}" text-anchor="middle" dy=".35em" fill="white" stroke="#112036" stroke-width="2" paint-order="stroke" font-size="${radius * 1.37}" font-weight="800">${i + 1}</text>`,
+          );
       });
       return (
         "<section " +
@@ -356,7 +419,13 @@
         e.h +
         "px;font-size:" +
         size +
-        'px"><h2>' +
+        'px"><h2' +
+        (keyed
+          ? ' style="font-size:' +
+            Math.max(0.68, Math.min(1.12, 38 / m.title.length)) +
+            'em"'
+          : "") +
+        ">" +
         h.esc(m.title) +
         '</h2><svg viewBox="0 0 ' +
         w +
@@ -373,16 +442,41 @@
         "</svg><footer" +
         (theme ? ' style="background:' + theme.paper + '"' : "") +
         ">" +
-        m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ") +
+        (keyed
+          ? mapKey(m, h, size, w, e.h, imageCredit + (m.citation ?? ""))
+          : m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ")) +
         (m.style === "physical" ? " · Illustrative relief" : "") +
-        (imageCredit ? "<br>" + h.esc(imageCredit) : "") +
+        (imageCredit
+          ? (keyed && m.style !== "physical" ? "" : "<br>") + h.esc(imageCredit)
+          : "") +
         (m.citation ? "<br>" + h.esc(m.citation) : "") +
         "<br>Natural Earth 5.1.2 · 2022 · public domain</footer></section>"
       );
     },
     setup: (node, e, c) => {
       const stops = [...node.querySelectorAll("[data-stop]")],
-        legs = [...node.querySelectorAll("[data-leg]")];
+        legs = [...node.querySelectorAll("[data-leg]")],
+        keys = [...node.querySelectorAll("[data-key]")],
+        now = node.querySelector("[data-active-name]");
+      // Fit dense keys after the browser has shaped the actual writing system.
+      const numbers = [...node.querySelectorAll("[data-pin]")];
+      const pins = stops.map((n) => [
+        Number(n.getAttribute("cx")),
+        Number(n.getAttribute("cy")),
+        Number(n.getAttribute("r")),
+      ]);
+      const panel = node.querySelector("section") ?? node;
+      const footer = panel.querySelector("footer");
+      const key = panel.querySelector("[data-geo-key]");
+      if (key && footer) {
+        let scale = 1;
+        const original = parseFloat(key.style.fontSize);
+        while (footer.offsetHeight > e.h * 0.45 && scale > 0.54) {
+          scale -= 0.05;
+          key.style.fontSize = original * scale + "px";
+          footer.style.fontSize = 0.55 * scale + "em";
+        }
+      }
       return (t) => {
         const elapsed = Math.max(0, t - c.tIn),
           duration = Math.max(0.1, c.tOut - c.tIn);
@@ -392,12 +486,38 @@
               stops.length - 1,
               Math.floor((elapsed * stops.length) / duration),
             );
-        stops.forEach((n, i) =>
+        if (now) {
+          now.textContent =
+            "◆ " + (active + 1) + "  " + e.map.stops[active].label;
+          keys.forEach((key, i) =>
+            i === active
+              ? key.setAttribute("aria-current", "step")
+              : key.removeAttribute("aria-current"),
+          );
+        }
+        // Keep each pin at its geographic point. Only the active number or the
+        // first unobstructed number is drawn in a cluster. The key stays complete.
+        const visible = [];
+        if (numbers.length && now) visible.push(active);
+        stops.forEach((n, i) => {
+          if (numbers.length) {
+            const [x, y, r] = pins[i];
+            const show =
+              visible.includes(i) ||
+              !visible.some(
+                (j) => Math.hypot(x - pins[j][0], y - pins[j][1]) < 2 * r + 2,
+              );
+            if (show && !visible.includes(i)) visible.push(i);
+            numbers[i].style.visibility = n.style.visibility = show
+              ? "visible"
+              : "hidden";
+            n.setAttribute("stroke-width", now && active === i ? "5" : "3");
+          }
           n.setAttribute(
             "fill",
             i <= active ? (palettes[e.map.style]?.pin ?? "#ad482d") : "#677c7a",
-          ),
-        );
+          );
+        });
         legs.forEach(
           (n) =>
             (n.style.visibility =

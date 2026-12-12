@@ -163,6 +163,12 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    labels: z
+      .enum(["compact", "full"])
+      .optional()
+      .describe(
+        "Use numbered pins and a key or show names beside points when space permits.",
+      ),
     style: mapStyleSchema
       .optional()
       .describe("Map palette. Physical relief is illustrative."),

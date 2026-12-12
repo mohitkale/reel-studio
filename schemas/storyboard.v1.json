@@ -1655,6 +1655,14 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "labels": {
+                        "description": "Use numbered pins and a key or show names beside points when space permits.",
+                        "type": "string",
+                        "enum": [
+                          "compact",
+                          "full"
+                        ]
+                      },
                       "style": {
                         "description": "Map palette. Physical relief is illustrative.",
                         "type": "string",
