@@ -20,11 +20,17 @@
       north = Math.max(north, y);
     }
     for (const { point } of map.stops) include(...point);
-    if (map.fit === "auto")
-      for (const id of new Set(map.regions))
+    if (map.fit === "auto") {
+      const highlighted = new Set(map.regions);
+      for (const row of map.data?.rows ?? []) {
+        if (row.point) include(...row.point);
+        if (row.region) highlighted.add(row.region);
+      }
+      for (const id of highlighted)
         for (const ring of regions[id][1])
           for (let i = 0; i < ring.length; i += 2)
             include(ring[i] / 1000, ring[i + 1] / 1000);
+    }
     if (!xs.length) return map;
 
     // Cutting at the largest empty arc keeps Pacific islands together.
@@ -504,6 +510,7 @@
       const id = `${p}-geo-${e.__i ?? 0}`;
       const keyed = Boolean(
         theme ||
+        m.data ||
         m.journey ||
         m.flight ||
         m.camera?.length ||
@@ -675,6 +682,7 @@
         (m.flight ? '<g data-flat opacity="0">' : "") +
         decor +
         (moving ? movingBase(base, v, id) : base) +
+        (m.data ? "<g data-readings></g>" : "") +
         legs.join("") +
         labels.join("") +
         markers.join("") +
@@ -693,6 +701,7 @@
         "</svg><footer" +
         (theme ? ' style="background:' + theme.paper + '"' : "") +
         ">" +
+        (m.data ? "<div data-geo-legend></div>" : "") +
         (keyed
           ? mapKey(m, h, size, w, e.h, imageCredit + (m.citation ?? ""))
           : m.stops.map((s, i) => h.esc(i + 1 + ". " + s.label)).join(" · ")) +
@@ -725,11 +734,16 @@
       const route = e.map.journey
         ? window.seriesGeoRoute(node, e.map, c)
         : null;
+      const data = e.map.data;
+      const date =
+        data && (e.map.date ?? data.rows.map((r) => r.date).sort()[0]);
+      const readings = data ? window.seriesGeoData(node, e.map, c) : null;
       const fly = e.map.flight ? globeSetup(node, e.map, c) : null;
       const project =
-        e.map.camera?.length || fly
+        e.map.camera?.length || fly || readings
           ? cameraSetup(node, e, c, stops, numbers, pins, legs)
           : null;
+      if (readings) readings(project(c.tIn, 0), date);
       const panel = node.querySelector("section") ?? node;
       const footer = panel.querySelector("footer");
       const key = panel.querySelector("[data-geo-key]");
@@ -754,7 +768,8 @@
                 stops.length - 1,
                 Math.floor((elapsed * stops.length) / duration),
               );
-        if (project) project(t, active);
+        const view = project?.(t, active);
+        if (readings) readings(view, date);
         if (fly) fly(t);
         if (now) {
           now.textContent =

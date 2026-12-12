@@ -265,6 +265,14 @@ export const atlasMapSchema = z
         error: "Use the bundled natural-earth-5.1.2 dataset.",
       })
       .describe("Pinned offline atlas edition."),
+    measure: z
+      .enum(["total", "density", "rate", "anomaly", "value"])
+      .optional()
+      .describe("Interpret the supplied values without conversion."),
+    date: z.iso
+      .date()
+      .optional()
+      .describe("Observation date to display. Defaults to the earliest date."),
     data: geoTableSchema
       .optional()
       .describe("Frozen local observations with one unit and source."),
@@ -340,6 +348,28 @@ export const atlasMapSchema = z
       .describe("Show the complete route without motion."),
   })
   .superRefine((map, ctx) => {
+    if (map.date && !map.data?.rows.some((r) => r.date === map.date))
+      ctx.addIssue({
+        code: "custom",
+        path: ["date"],
+        message: "Choose a date in the frozen observations.",
+      });
+    if (map.measure && !map.data)
+      ctx.addIssue({
+        code: "custom",
+        path: ["measure"],
+        message: "Supply a dated data table.",
+      });
+    if (map.measure === "density")
+      map.data?.rows.forEach((row, i) => {
+        if (row.value !== null && row.value < 0)
+          ctx.addIssue({
+            code: "custom",
+            path: ["data", "rows", i, "value"],
+            message:
+              "Use a nonnegative density. For signed changes select anomaly.",
+          });
+      });
     if (map.journey) {
       const { legs, borders, kind } = map.journey;
       if (

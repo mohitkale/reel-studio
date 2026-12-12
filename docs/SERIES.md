@@ -2285,6 +2285,10 @@ Use CSV or a JSON array of flat records. Each row needs `date` (YYYY-MM-DD), `so
 
 The command prints a sorted snapshot to standard output and the match report to standard error. Save a successful result to a **new** file. Pass the previous snapshot as the last argument to check whether the original bytes changed. Paste the snapshot under `staging.map.data` and copy its `sourceId` and `sha256` to the data layer reference and corresponding frozen evidence. The project reads the snapshot offline. A digest compares source bytes, without verifying the measurements.
 
+Set `measure` to `total`, `density`, `rate`, `anomaly` or `value`. Try [the synthetic population density table](../examples/series/geo/fictional-density.json) with `measure: "density"`. Each region is shaded by its supplied value. Labeled coordinates use bounded circles. Use `fit: "auto"` to include the observation locations. Select `date` from the table or omit it for the earliest observation.
+
+The legend stays fixed across dates and zooms. Nonnegative series start at zero. Signed readings and anomalies use equal limits on either side of zero. Missing readings have their own symbol. No neighboring values are interpolated, summed or converted into rates. Supply values rounded to the precision of the source.
+
 #### Credit a map layer
 
 The basemap always carries its edition and hashes. Add a record to `pack.evidence.sources` with `id`, `title`, `author`, `revision` (or `publishedAt`), `attribution`, `rights`, `excerpts` and a lowercase SHA-256 `sha256` for files. Reference it in `staging.map.sources`, for example `[{"layer":"route","sourceId":"log","revision":"v1","kind":"illustrative"}]`. Repeat the digest on the reference when present. Use one reference per layer.

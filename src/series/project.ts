@@ -50,6 +50,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "illustrated-title.js": { elements: ["illustrated-title"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
+  "geo-data.js": { elements: ["geo-data"] },
   "geo-route.js": { elements: ["geo-journey"] },
   "geo-globe.js": { elements: ["geo-flight"] },
   "geo-map.js": { elements: ["geo-map"] },
@@ -131,6 +132,7 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
   const types = new Set<string>(elements.map((e) => e.type));
   for (const e of elements) {
     if (e.type !== "geo-map") continue;
+    if (e.map.data) types.add("geo-data");
     if (e.map.flight) types.add("geo-flight");
     if (e.map.journey) types.add("geo-journey");
   }

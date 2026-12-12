@@ -1655,6 +1655,23 @@
                         "const": "natural-earth-5.1.2",
                         "description": "Pinned offline atlas edition."
                       },
+                      "measure": {
+                        "description": "Interpret the supplied values without conversion.",
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "density",
+                          "rate",
+                          "anomaly",
+                          "value"
+                        ]
+                      },
+                      "date": {
+                        "description": "Observation date to display. Defaults to the earliest date.",
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
                       "data": {
                         "description": "Frozen local observations with one unit and source.",
                         "type": "object",
