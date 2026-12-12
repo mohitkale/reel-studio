@@ -154,7 +154,10 @@ test("a channel keeps its handle, accent and title style without copying the scr
   await style.click();
   const handle = dialog.getByLabel("Handle on closing card");
   const accent = dialog.getByLabel("Accent color", { exact: true });
-  const titles = dialog.getByLabel("Title style", { exact: true });
+  const titles = dialog.getByRole("combobox", {
+    name: "Title style",
+    exact: true,
+  });
   await handle.fill("@piernotes");
   await accent.fill("#2468ac");
   await titles.selectOption("still");
