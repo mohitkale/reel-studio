@@ -58,6 +58,7 @@ export function SeriesPreviewPlayer({
   onSelect,
   aspect,
   onClose,
+  musicOnly = false,
 }: {
   episodeId: string;
   draft: unknown;
@@ -65,6 +66,7 @@ export function SeriesPreviewPlayer({
   onSelect: (id: string) => void;
   aspect: SeriesAspect;
   onClose: () => void;
+  musicOnly?: boolean;
 }) {
   const [view, setView] = React.useState<PreviewView | null>(null);
   const [pins, setPins] = React.useState<Record<string, Pin>>({});
@@ -359,10 +361,16 @@ export function SeriesPreviewPlayer({
             </Button>
           )}
           <span className="text-muted-foreground text-xs">
-            {scenes.length
-              ? `${ready} of ${scenes.length} scenes voiced`
-              : "Preparing…"}
-            {view?.busy && " · voicing the rest in the background"}
+            {musicOnly
+              ? voiced
+                ? "Score ready"
+                : "Preparing local score…"
+              : scenes.length
+                ? `${ready} of ${scenes.length} scenes voiced`
+                : "Preparing…"}
+            {!musicOnly &&
+              view?.busy &&
+              " · voicing the rest in the background"}
           </span>
           {view?.busy && <Loader2 className="size-3.5 animate-spin" />}
           <div className="ml-auto flex gap-1">
@@ -445,8 +453,10 @@ export function SeriesPreviewPlayer({
           {scene && !voiced && (
             <span className="absolute top-2 left-2 rounded bg-black/70 px-2 py-1 text-[11px] text-white">
               {scene.state === "error"
-                ? `Could not voice this scene: ${scene.error ?? ""}`
-                : "Draft timing, no sound yet: this scene is being voiced"}
+                ? `Could not prepare audio: ${scene.error ?? ""}`
+                : musicOnly
+                  ? "Mixing music and effects…"
+                  : "Draft timing, no sound yet: this scene is being voiced"}
             </span>
           )}
         </div>
@@ -500,7 +510,7 @@ export function SeriesPreviewPlayer({
             <button
               key={s.id}
               type="button"
-              title={`${s.id} ${s.slug} · ${s.state === "ready" ? "voiced" : s.state}`}
+              title={`${s.id} ${s.slug} · ${s.state === "ready" ? "audio ready" : s.state}`}
               onClick={() => go(i, 0)}
               style={{ flexGrow: Math.max(0.5, pinOf(s)!.dur) }}
               className={cn(
@@ -520,9 +530,9 @@ export function SeriesPreviewPlayer({
           ))}
         </div>
         <p className="text-muted-foreground text-[11px]">
-          Green scenes are voiced and play with their sound; grey ones play
-          silently with estimated timing until their turn comes. Edits show here
-          as you make them; only edited lines are voiced again.
+          {musicOnly
+            ? "Play once the score is ready to hear the local mix. Camera and colour edits keep the same audio."
+            : "Green scenes play with sound. Grey scenes use estimated timing until the audio is ready. Only edited lines are voiced again."}
         </p>
       </CardContent>
     </Card>

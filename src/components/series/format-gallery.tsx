@@ -57,7 +57,10 @@ function FormatCard({
       {
         onSuccess: (episode) => {
           toast.success(`Started from "${chosen.name}"`, {
-            description: "Change the words, visuals and voice in the editor.",
+            description:
+              format.id === "cinematic-edits"
+                ? "Adjust the tempo, camera and palette in Scenes."
+                : "Change the words, visuals and voice in the editor.",
           });
           onDone(episode.id);
         },
@@ -118,7 +121,10 @@ function FormatCard({
             </Badge>
           ))}
           <span className="text-muted-foreground text-[10px]">
-            about {format.minutes < 1 ? "30 s" : `${format.minutes} min`}
+            about{" "}
+            {format.minutes < 1
+              ? `${Math.round(format.minutes * 60)} s`
+              : `${format.minutes} min`}
           </span>
         </div>
         <p className="text-muted-foreground text-xs leading-snug">

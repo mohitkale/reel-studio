@@ -1,5 +1,79 @@
 import { expect, test } from "@playwright/test";
 
+test("a creator can preview, save and retime a portrait edit offline", async ({
+  page,
+}) => {
+  const setup = await page.request.post("/api/ui-mode", {
+    data: { mode: "simple", onboarded: true },
+  });
+  expect(setup.ok()).toBe(true);
+  const origin = new URL(setup.url()).origin;
+  const external: string[] = [];
+  await page.route(/^https?:\/\//, (route) => {
+    if (new URL(route.request().url()).origin === origin)
+      return route.continue();
+    external.push(route.request().url());
+    return route.abort();
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  page.setDefaultTimeout(30_000);
+  await Promise.all([
+    page.waitForResponse("**/api/series-episodes", { timeout: 90_000 }),
+    page.goto("/series", { timeout: 90_000 }),
+  ]);
+  await page
+    .getByRole("button", { name: "Cinematic Edits", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const play = dialog.getByRole("button", { name: "Play edit" });
+  await expect(play).toBeEnabled();
+  await play.click();
+  const bar = dialog.getByLabel("Edit playhead");
+  await expect
+    .poll(async () => Number(await bar.inputValue()))
+    .toBeGreaterThan(0.05);
+  await bar.press("End");
+  await expect(
+    dialog.frameLocator("iframe").locator("[data-aspect-screen] canvas"),
+  ).toBeVisible();
+  await dialog.getByLabel("Starting cut").selectOption("1");
+  await expect(dialog.getByLabel("Tempo", { exact: true })).toHaveValue("76");
+  await dialog.getByLabel("Edit title").fill("Studio orbital test");
+  await expect(play).toBeEnabled();
+  await dialog.getByRole("button", { name: "Create editable copy" }).click();
+  await page.waitForURL(/\/series\/ep_.*preview=1/);
+  await expect(page.locator("audio").first()).toHaveAttribute("src", /preview/);
+  await expect(page.getByText("Score ready", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect
+    .poll(() =>
+      page
+        .locator("audio")
+        .first()
+        .evaluate((audio: HTMLAudioElement) => audio.currentTime),
+    )
+    .toBeGreaterThan(0.1);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const tempo = page.getByLabel("Tempo", { exact: true });
+  await expect(tempo).toHaveValue("76");
+  await tempo.press("ArrowRight");
+  await page.getByLabel("Camera intensity").press("Home");
+  await page.getByRole("radio", { name: "Noir" }).check();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(page.getByText("Unsaved changes", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.reload();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await expect(tempo).toHaveValue("77");
+  await expect(page.getByLabel("Camera intensity")).toHaveValue("0");
+  await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
+  expect(external).toEqual([]);
+});
+
 test("Vinyl to Saturn draws the same pixels after backward seeks and at the seam", async ({
   page,
 }) => {

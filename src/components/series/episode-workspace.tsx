@@ -43,6 +43,7 @@ import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
 import { useEpisodeHistory } from "./use-episode-history";
 import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
+import { CinematicEditor } from "./cinematic-editor";
 import { syncGeoScene } from "@/series/geo-edit";
 import { GeoSceneMaps } from "./geo-scene-maps";
 import { GeoSourceReview } from "./geo-source-review";
@@ -1046,6 +1047,7 @@ function ScenesTab({
                 Delete
               </Button>
             </div>
+            <CinematicEditor draft={draft} onChange={setDraft} />
             <GeoSceneMaps
               scene={scene}
               aspect={aspectOf(draft)}
@@ -2303,6 +2305,7 @@ export function EpisodeWorkspace({
       {previewing && (
         <SeriesPreviewPlayer
           episodeId={episode.id}
+          musicOnly={d?.scenes.length === 1 && d.scenes[0]?.lines?.length === 0}
           draft={draft}
           selectedId={selectedId}
           onSelect={setSelected}

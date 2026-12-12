@@ -1217,6 +1217,12 @@ Applying a kit copies its logo and stings into the episode's `media/` folder.
 
 ### Cinematic Edits
 
+1. Open **Cinematic Edits** in Create or Series. Choose **Vinyl to Saturn**, **Aurora Pressing** or **Red Shift**. These are three cuts of the same artwork.
+2. Select **Play edit** or drag the playhead. The first preview is silent. Check the tunnel, the planet and the matched return. Change **Camera intensity**, **Tempo** or **Palette**. Reduced motion starts the camera locked.
+3. Enter an edit title and choose **Create editable copy**. When **Score ready** appears, press **Play** to hear the locally produced music and effects.
+4. Open **Scenes**. Try 120 BPM with the Aurora palette. Save and reload. Confirm the duration is eight seconds and the planet arrives around four seconds. The controls apply to a single cinematic scene without narration. The regular JSON, audio and layer controls remain available.
+5. In **Render**, choose **Draft**, keep the 9:16 frame and select **Render video**. Review the MP4 at the beginning, reveal and return before choosing your final quality.
+
 Start with the [compact Storyboard v1 example](../examples/series/storyboards/vinyl-to-saturn.json) or one of its colour variations in the gallery. Use one 9:16 scene with voice disabled. The required narration field describes the action for the editor. It stays silent. Set `pack.cinematic.bpm` to 60–180 to retime the cut, riser, bass and effects together. Try 120 BPM for an eight-second version. Set `music` to `none` and `sfx` to `off` independently. See [MCP steps](MCP.md#cinematic-edits-over-stdio).
 
 [Vinyl to Saturn](../examples/series/vinyl-to-saturn.json) is a 16-beat portrait loop. A record spins, the camera dives into its centre, the rings of Saturn appear on beat nine and the label returns on beat fifteen. The drawing uses a local seeded star field. The generated soundtrack fades at the end.

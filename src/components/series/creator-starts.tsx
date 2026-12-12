@@ -9,6 +9,7 @@ import { ChannelStarters } from "./channel-starters";
 import { ScriptStart } from "./script-start";
 import { FieldStart } from "./field-start";
 import { GeoStart } from "./geo-start";
+import { CinematicStart } from "./cinematic-start";
 import { SkitStart } from "./skit-start";
 import { LessonStart } from "./lesson-start";
 import { QuickForms } from "./start-box";
@@ -19,6 +20,7 @@ export function CreatorStarts({ showScript = true }: { showScript?: boolean }) {
     <>
       <ChannelStarters />
       <GeoStart />
+      <CinematicStart />
       {showScript && <ScriptStart />}
       <SkitStart />
       <LessonStart />
@@ -33,6 +35,8 @@ export function manualSuggestion(format: string, topic: string) {
   const title =
     topic.trim().length <= 80 ? topic.trim() || undefined : undefined;
   const key = format + ":" + title;
+  if (format === "cinematic-edits")
+    return <CinematicStart key={key} initialTitle={title} />;
   if (isGeoTopic(topic))
     return <GeoStart key={key} label="Map this story" initialTitle={title} />;
   if (format === "stickman-skit")
