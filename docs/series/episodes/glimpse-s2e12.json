@@ -4059,7 +4059,7 @@
             "y": 640,
             "in": {
               "line": 1,
-              "word": "signed",
+              "word": "signed. The",
               "offset": -0.2
             },
             "overlay": true
@@ -4096,8 +4096,8 @@
             "y": 640,
             "in": {
               "line": 1,
-              "word": "signed",
-              "offset": 0.8
+              "word": "signed. And",
+              "offset": -0.2
             },
             "overlay": true
           },

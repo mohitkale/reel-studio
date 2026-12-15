@@ -1,5 +1,6 @@
 "use client";
 
+import { initialOutro, OutroFields } from "./outro-fields";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Scissors } from "lucide-react";
@@ -30,6 +31,7 @@ export function TrailerDialog({
   seconds: number | null;
 }) {
   const id = useId();
+  const [outro, setOutro] = useState(initialOutro);
   const cache = useQueryClient();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"scenes" | "range">("scenes");
@@ -42,6 +44,9 @@ export function TrailerDialog({
         `/api/series-episodes/${episodeId}/renders/${jobId}`,
         {
           action: "trailer",
+          ...(outro.enabled
+            ? { outro: { title: outro.title, subtitle: outro.subtitle } }
+            : {}),
           mode,
           ...(mode === "range" ? { start: Number(start) } : {}),
           duration: Number(duration),
@@ -67,6 +72,7 @@ export function TrailerDialog({
         if (create.isPending) return;
         if (next) {
           create.reset();
+          setOutro(initialOutro);
           setMode("scenes");
           setStart("0");
           setDuration(String(Math.min(seconds ?? 25, 25)));
@@ -81,12 +87,13 @@ export function TrailerDialog({
           Create trailer
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogTitle>Create trailer</DialogTitle>
         <DialogDescription>
           {mode === "scenes"
             ? "Pick complete scenes from across this render and keep them in story order. The finished trailer may run a little shorter or longer."
-            : "Clip one continuous time range from this render."}
+            : "Clip one continuous time range from this render."}{" "}
+          The thumbnail opens the trailer. Added cards extend the selection.
         </DialogDescription>
         <form
           className="grid gap-4"
@@ -166,6 +173,7 @@ export function TrailerDialog({
               ))}
             </NativeSelect>
           </div>
+          <OutroFields value={outro} onChange={setOutro} />
           {create.error && (
             <p role="alert" className="text-destructive text-sm">
               {create.error.message}

@@ -1,3 +1,4 @@
+import { outroSchema } from "@/series/outro";
 import { seriesRenderAccess } from "@/server/series-render-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -49,12 +50,13 @@ export async function POST(req: Request, context: Context) {
   try {
     const access = seriesRenderAccess(req);
     const { id } = await context.params;
-    const { quality, aspect, platform, requestKey } = parseClientInput(
+    const { quality, aspect, platform, outro, requestKey } = parseClientInput(
       z.object({
         requestKey: z.string().min(1).max(120).optional(),
         quality: seriesQualitySchema.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
+        outro: outroSchema.optional(),
       }),
       await readRequestJson(req, { allowEmpty: true }),
     );
@@ -63,6 +65,7 @@ export async function POST(req: Request, context: Context) {
         render: await submitSeriesRender(id, quality, aspect, platform, {
           ...access,
           requestKey,
+          outro,
         }),
       },
       { status: 202 },

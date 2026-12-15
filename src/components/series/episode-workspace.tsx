@@ -53,6 +53,9 @@ import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
 import { NextEpisode } from "./next-episode";
 import { MakeCut, BundleButton } from "./creator-output";
+import { repairCue } from "@/series/cue-repair";
+import { OUTRO_SECONDS } from "@/series/outro";
+import { initialOutro, OutroFields } from "./outro-fields";
 import { TrailerDialog } from "./trailer-dialog";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -1962,6 +1965,7 @@ function RendersTab({
   checking: boolean;
   saveFirst: () => Promise<boolean>;
 }) {
+  const [outro, setOutro] = React.useState(initialOutro);
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
   const [cut, setCut] = React.useState<SeriesAspect | "">("");
@@ -1979,12 +1983,18 @@ function RendersTab({
     ["queued", "running", "awaiting_approval"].includes(r.state),
   );
   const original = isSeriesAspect(own?.aspect) ? own.aspect : "16:9";
-  const seconds = episode.stats?.estimatedSeconds;
-  const conflicts = (target: SeriesPlatform | "" | null) =>
+  const seconds = episode.stats
+    ? episode.stats.estimatedSeconds + (outro.enabled ? OUTRO_SECONDS : 0)
+    : undefined;
+  const conflicts = (
+    target: SeriesPlatform | "" | null,
+    extra = outro.enabled,
+  ) =>
     Boolean(
       target &&
       seconds !== undefined &&
-      seconds > SERIES_PLATFORM_PRESETS[target].maxSeconds,
+      episode.stats!.estimatedSeconds + (extra ? OUTRO_SECONDS : 0) >
+        SERIES_PLATFORM_PRESETS[target].maxSeconds,
     );
   const blocked =
     render.isPending ||
@@ -1996,11 +2006,20 @@ function RendersTab({
   const queue = async (retry?: SeriesRenderView) => {
     const destination = retry ? retry.platform : platform;
     const aspect = retry?.aspect ?? cut;
-    if (blocked || conflicts(destination)) return;
+    if (
+      blocked ||
+      conflicts(destination, retry ? !!retry.outro : outro.enabled)
+    )
+      return;
     if (dirty && !(await saveFirst())) return;
     render.mutate(
       {
         quality: retry?.quality ?? quality,
+        outro: retry
+          ? retry.outro
+          : outro.enabled
+            ? { title: outro.title, subtitle: outro.subtitle }
+            : undefined,
         ...(destination ? { platform: destination } : aspect ? { aspect } : {}),
       },
       { onSuccess: () => toast.success("Render started") },
@@ -2062,11 +2081,10 @@ function RendersTab({
             value={platform}
             onChange={setPlatform}
             aspect={original}
-            {...(episode.stats
-              ? { estimatedSeconds: episode.stats.estimatedSeconds }
-              : {})}
+            {...(seconds !== undefined ? { estimatedSeconds: seconds } : {})}
             {...(own?.captions?.style ? { captions: own.captions.style } : {})}
           />
+          <OutroFields value={outro} onChange={setOutro} />
           <Button
             variant="outline"
             disabled={checking || !episode.ok || readiness.isPending}
@@ -2131,7 +2149,7 @@ function RendersTab({
           version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
-          retryDisabled={blocked || dirty || conflicts(r.platform)}
+          retryDisabled={blocked || dirty || conflicts(r.platform, !!r.outro)}
           onRetry={() => queue(r)}
         />
       ))}
@@ -2406,11 +2424,24 @@ export function EpisodeWorkspace({
           )}
           {result.warnings.length > 0 && (
             <ul className="w-full list-disc space-y-0.5 pl-5 text-xs text-amber-600 dark:text-amber-400">
-              {result.warnings.slice(0, 8).map((i, n) => (
-                <li key={n}>
-                  <span className="font-mono">{i.path}</span>: {i.message}
-                </li>
-              ))}
+              {result.warnings.slice(0, 8).map((i, n) => {
+                const fix = repairCue(draft, i.path);
+                return (
+                  <li key={n}>
+                    <span className="font-mono">{i.path}</span>: {i.message}
+                    {fix && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        onClick={() => setDraft(fix.apply())}
+                      >
+                        Use “{fix.phrase}” (first match)
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
               {result.warnings.length > 8 && (
                 <li>…and {result.warnings.length - 8} more</li>
               )}

@@ -1,3 +1,4 @@
+import { repairCue } from "./cue-repair";
 import { describe, expect, it } from "vitest";
 
 import { cueWordMatches } from "./warnings";
@@ -23,4 +24,24 @@ describe("cue word matches (M8.6)", () => {
     });
     expect(cueWordMatches("next word, then words", "word").whole).toBe(1);
   });
+});
+
+it("offers an undoable first-match repair without changing offsets or unrelated data", () => {
+  const draft = {
+    scenes: [
+      {
+        lines: [{ text: "The cat sat. The cat slept." }],
+        compose: {
+          elements: [{ in: { line: 0, word: "The cat", offset: 0.2 } }],
+        },
+      },
+    ],
+  };
+  const path = "scenes.0.compose.elements.0.in.word";
+  const fixed = repairCue(draft, path)!;
+  expect(fixed.phrase).toBe("The cat sat.");
+  expect(draft.scenes[0]!.compose.elements[0]!.in.word).toBe("The cat");
+  expect(fixed.apply().scenes[0]!.compose.elements[0]!.in.offset).toBe(0.2);
+  expect(repairCue(fixed.apply(), path)).toBeUndefined();
+  expect(repairCue(draft, "scenes.0.__proto__.word")).toBeUndefined();
 });

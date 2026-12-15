@@ -400,7 +400,7 @@ describe("series episode store", () => {
         expect.objectContaining({ width: 180, height: 320 }),
       ]),
     );
-    expect(Number(info.format.duration)).toBeCloseTo(0.75, 1);
+    expect(Number(info.format.duration)).toBeCloseTo(1.6 + 0.75, 1);
     const pixel = execFileSync("ffmpeg", [
       "-v",
       "error",
@@ -422,6 +422,29 @@ describe("series episode store", () => {
     await expect(
       createSeriesTrailer(id, jobId, { ...opts, start: 2 }),
     ).rejects.toThrow(/duration/);
+    const branded = await createSeriesTrailer(id, jobId, {
+      ...opts,
+      outro: { title: "More", subtitle: "Follow us" },
+    });
+    expect(branded.url).not.toBe(url);
+    expect((await getSeriesRender(id, jobId)).trailers).toContain(branded.url);
+    expect(
+      Number(
+        execFileSync(
+          "ffprobe",
+          [
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "csv=p=0",
+            path.join(folder, path.basename(branded.url)),
+          ],
+          { encoding: "utf8" },
+        ),
+      ),
+    ).toBeCloseTo(1.6 + 0.75 + 4, 1);
     expect(readFileSync(file)).toEqual(readFileSync(source));
     await deleteSeriesRender(id, jobId);
     expect(existsSync(clip)).toBe(false);

@@ -10,7 +10,7 @@
     "node": ">=24.15.0 <25"
   },
   "scripts": {
-    "dev": "node scripts/supervise.mjs dev",
+    "dev": "node scripts/supervise.mjs dev --webpack",
     "build": "next build --webpack",
     "start": "node scripts/supervise.mjs start",
     "lint": "eslint",

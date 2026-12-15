@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { episodeSchema } from "@/series/schema";
@@ -30,11 +30,6 @@ describe("series episode check", () => {
         "scenes.18.compose.elements.1.spikes.0.word",
         "scenes.21.compose.elements.1.regions.1.app.word",
       ],
-      "glimpse-s1e01": [
-        "scenes.9.compose.elements.20.in.word",
-        "scenes.9.compose.elements.21.in.word",
-        "scenes.9.compose.elements.22.in.word",
-      ],
     };
     for (const name of [
       "glimpse-elements-demo",
@@ -55,6 +50,19 @@ describe("series episode check", () => {
     }
   });
 
+  it("keeps every Glimpse episode and trailer free of timing warnings", () => {
+    const files = ["docs/series/episodes", "examples/series"].flatMap((dir) =>
+      readdirSync(dir)
+        .filter((name) => /^glimpse-s\d(?:e\d+|-trailer)\.json$/.test(name))
+        .map((name) => dir + "/" + name),
+    );
+    expect(files.length).toBeGreaterThanOrEqual(22);
+    for (const file of files) {
+      const result = checkSeriesEpisode(JSON.parse(readFileSync(file, "utf8")));
+      expect(result.issues, file).toEqual([]);
+      expect(result.warnings, file).toEqual([]);
+    }
+  });
   it("estimates an episode's length within 5% of the voiced one", () => {
     // S1E01 voices to 362.2 s and S1E02's original runs 323 s (+1.6 s thumbnail).
     const e1 = checkSeriesEpisode(example("glimpse-s1e01")).stats!;

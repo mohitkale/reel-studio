@@ -666,6 +666,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
       {
         ...(Object.keys(clips).length ? { clips } : {}),
         ...(episode.episode.rotate ? { rotate: episode.episode.rotate } : {}),
+        brand: episode.brand,
         prev: episode.scenes[i - 1],
         next: episode.scenes[i + 1],
       },

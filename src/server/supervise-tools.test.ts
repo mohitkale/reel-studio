@@ -4,7 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 
+import { scripts } from "../../package.json";
 import { withInstalledTools } from "../../scripts/supervise.mjs";
+
+it("uses Webpack in development to avoid the Series editor reload loop", () => {
+  expect(scripts.dev.split(/\s+/)).toContain("--webpack");
+});
 
 const homes: string[] = [];
 const home = () => {
