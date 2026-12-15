@@ -54,6 +54,23 @@ export async function runSeriesCompile(
     .object({ authoring: authoringSchema.optional() })
     .parse(previous?.json ?? {}).authoring;
   const revision = previous ? episodeRevision(previous.json) : undefined;
+  if (previous && compiled.opening) {
+    if (compiled.opening.sourceRevision !== revision)
+      problem(
+        "/pack/opening/sourceRevision",
+        "Reload the current revision and plan again.",
+      );
+    if (metadata?.lockedScenes.includes(old!.scenes[0]!.slug))
+      problem("/pack/opening/range", "Unlock the opening before changing it.");
+    if (
+      episodeRevision(old!.scenes.slice(1)) !==
+      episodeRevision(compiled.episode.scenes.slice(1))
+    )
+      problem(
+        "/pack/opening/range",
+        "Body differs from the source. Use Hook Factory to retain hand edits.",
+      );
+  }
   if (input.id && input.requestKey)
     problem("/requestKey", "Request keys apply to creation only.");
   if (input.revision && input.revision !== revision)

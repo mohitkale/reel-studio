@@ -1,3 +1,4 @@
+import { openingSchema } from "./opening";
 import { reactionSchema } from "./reaction";
 import { cinematicTrack } from "./cinematic-track";
 import { cutProvenanceSchema } from "./cut-request";
@@ -132,6 +133,7 @@ export const sceneSchema = z
     compose: composeSchema.optional(),
     evidence: sceneEvidenceSchema.optional(),
     continuity: continuitySnapshotSchema.optional(),
+    opening: openingSchema.optional(),
     reaction: reactionSchema.optional(),
     dialogueHolds: z
       .array(

@@ -1,0 +1,207 @@
+[
+  {
+    "version": 1,
+    "style": "comedy",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "push",
+    "sound": "warm",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "curiosity",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "What happened? I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "push",
+    "sound": "warm",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "challenge",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "Can you spot the problem? I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "push",
+    "sound": "warm",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "dramatic",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "Then it happened. I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "push",
+    "sound": "dark",
+    "reaction": {
+      "id": "plot-twist",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "pov",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "POV. I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "fixed",
+    "sound": "warm",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "spoiler",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "Here is the twist. I lost my phone."
+      },
+      {
+        "speaker": "kit",
+        "text": "Call it."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "on",
+    "camera": "push",
+    "sound": "warm",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": {
+        "line": 0
+      }
+    }
+  },
+  {
+    "version": 1,
+    "style": "silent",
+    "sourceRevision": "b67e8c0c8ce41f0268421b1a3b9a5321decc48d738293079df91e4c037000f18",
+    "range": [0, 1],
+    "lines": [
+      {
+        "speaker": "mina",
+        "text": "I lost my phone."
+      }
+    ],
+    "seed": 17,
+    "budget": 6,
+    "captions": "off",
+    "camera": "push",
+    "sound": "mute",
+    "reaction": {
+      "id": "double-take",
+      "version": 1,
+      "seed": 17,
+      "actor": "kit",
+      "anchor": 0.35,
+      "audio": "off"
+    }
+  }
+]

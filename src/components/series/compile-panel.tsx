@@ -222,6 +222,16 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.opening && (
+            <details>
+              <summary>
+                Opening · {report.opening.style} · {report.opening.id}
+              </summary>
+              <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(report.opening.diff, null, 2)}
+              </pre>
+            </details>
+          )}
           {report.soundCues && (
             <details>
               <summary>Retained and suppressed sound cues</summary>

@@ -2710,3 +2710,9 @@ With a scoped local SDK client, call `list_series_formats({reactions:{intent:"aw
 [See the same performance across three frames](assets/lost-phone-reactions.jpg). Each row shows the original shot, two reaction phases, recovery and the following scene, sampled from the local MP4.
 
 Run `node scripts/series-fixture-studio.mjs verify-growth.mjs` from the checkout for a disposable Studio and real scoped MCP stdio clients. The fixture allows only loopback Node connections.
+
+## Hook Factory
+
+Start from [Call my phone](../examples/series/lost-phone.json). Add one of the [seven opening examples](../examples/series/lost-phone-openings.json) as `pack.opening` in the compact Storyboard v1 file and preview compilation. In MCP use `list_options({field:"pack.opening"})` and `create_series_episode({storyboard,dryRun:true})`. The CLI accepts that same file with `node --import tsx scripts/series-compile.ts take.json`.
+
+Version 1 replaces scene zero of a directed stickman skit, with the exclusive end at one. Keep the first scene unlocked and free of handoffs, linked holds and manual staging. Supply one to four original turns. Each has a speaker ID, displayed text and optional spoken `say`. A silent opening uses one visual label and a scene-time cue. Times inside later scenes remain relative to those scenes. Their absolute starts move together by the opening duration difference. The take ID includes the source revision, style, copy, camera, reaction, sound and seed. For a saved edit use the current revision as `sourceRevision`. Review the diff before applying.

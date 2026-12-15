@@ -1,3 +1,4 @@
+import { directOpening } from "./opening";
 import { stageReaction } from "./reaction";
 import { channelOpening } from "./channel";
 import { cinematicTiming, directShots } from "./cinematic";
@@ -124,6 +125,7 @@ export interface CompiledSeries {
   episode: SeriesEpisode;
   seed: string | number | null;
   defaults: string[];
+  opening?: ReturnType<typeof directOpening>;
   reactions?: ReturnType<typeof stageReaction>[];
   warnings: string[];
 }
@@ -195,6 +197,25 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
   if (definition.version !== pack.version)
     fail("/pack/version", "Unsupported pack version.");
+  if (pack.opening) {
+    const first = board.scenes[0]?.staging;
+    if (
+      pack.id !== "stickman-skit" ||
+      !pack.acting ||
+      first?.compose ||
+      first?.continuity?.pass ||
+      first?.rigActions
+    )
+      fail(
+        "/pack/opening",
+        "Use a directed stickman skit. Move manual actions, handoffs and rig cues outside the opening.",
+      );
+    if (first?.locked)
+      fail(
+        "/scenes/0/staging/locked",
+        "Unlock the opening before replacing it.",
+      );
+  }
   if (definition.kind === "cinematic") return compileCinematic(board);
   const shotIndex = board.scenes.findIndex((s) => s.staging?.shot);
   if (shotIndex !== -1)
@@ -902,7 +923,7 @@ export function compileSeries(input: unknown): CompiledSeries {
           ? Math.max(scene.durationHint ?? 0, direction.minHold)
           : scene.durationHint,
     };
-    if (!staging?.reaction) return cut;
+    if (!staging?.reaction || (i === 0 && pack.opening)) return cut;
     const path = at + "/staging/reaction";
     const actor = cast?.find((c) => c.id === staging.reaction?.actor);
     if (!actor || actor.rig)
@@ -991,6 +1012,18 @@ export function compileSeries(input: unknown): CompiledSeries {
       sfxVolume: board.sfx === "off" ? 0 : 0.62,
     },
   });
+  const take = pack.opening
+    ? directOpening(
+        episode,
+        pack.opening,
+        pack.motion === "reduced" || !!board.reduceMotion,
+        fail,
+      )
+    : undefined;
+  if (take) {
+    if (take.reaction) reactions.unshift(take.reaction);
+    episode.scenes[0] = validated(sceneSchema, episode.scenes[0], "/scenes/0");
+  }
   for (const [i, scene] of episode.scenes.entries()) {
     if (!scene.direction) continue;
     try {
@@ -1003,6 +1036,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode,
     seed,
     defaults,
+    ...(take ? { opening: take } : {}),
     ...(reactions.length ? { reactions } : {}),
     warnings: seriesBibliography(episode).issues.map(
       (i) => i.path + " " + i.message,

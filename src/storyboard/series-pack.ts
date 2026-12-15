@@ -1,3 +1,4 @@
+import { openingSchema } from "@/series/opening";
 import { reactionSchema } from "@/series/reaction";
 import { atlasMapSchema } from "@/series/atlas";
 import { cinematicSettings, cinematicShot } from "@/series/cinematic-schema";
@@ -147,6 +148,9 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 export const seriesPackSchema = z.strictObject({
+  opening: openingSchema
+    .optional()
+    .describe("Replace the first skit scene while keeping the body intact."),
   cinematic: cinematicSettings
     .optional()
     .describe(
