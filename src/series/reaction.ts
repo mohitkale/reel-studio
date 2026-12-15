@@ -30,7 +30,26 @@ const anchor = z.union([
 ]);
 const audio = z.enum(["boing", "thud", "scratch", "slip", "error", "off"]);
 export const reactionSchema = z.strictObject({
-  id: z.enum(["double-take"]).describe("Pinned local performance name."),
+  id: z
+    .enum([
+      "double-take",
+      "freeze-frame",
+      "slow-clap",
+      "rimshot",
+      "last-straw",
+      "desk-sigh",
+      "side-eye",
+      "caught-you",
+      "victory-hop",
+      "small-win",
+      "awkward-wave",
+      "wrong-room",
+      "aha",
+      "closer-look",
+      "plot-twist",
+      "long-goodbye",
+    ])
+    .describe("Pinned local performance name."),
   version: z.literal(1).describe("Reaction format version."),
   actor: z
     .string()
@@ -79,6 +98,186 @@ export const performances = [
       { fraction: 0.26, pose: "panic", expression: "shocked" },
       { fraction: 0.58, pose: "shrug", expression: "confused" },
       { fraction: 0.76, pose: "cross", expression: "shocked" },
+    ],
+  },
+  {
+    id: "freeze-frame",
+    family: "shock",
+    intent: "Hold still at surprising news",
+    duration: 2.1,
+    audio: "scratch",
+    phases: [
+      { fraction: 0, pose: "shrug", expression: "confused" },
+      { fraction: 0.13, pose: "stand", expression: "shocked" },
+      { fraction: 0.84, pose: "think", expression: "worried" },
+    ],
+  },
+  {
+    id: "slow-clap",
+    family: "comedy",
+    intent: "A dry response to a bad pun",
+    duration: 1.9,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "cross", expression: "sleepy" },
+      { fraction: 0.45, pose: "shrug", expression: "smug" },
+      { fraction: 0.78, pose: "wave", expression: "happy" },
+    ],
+  },
+  {
+    id: "rimshot",
+    family: "comedy",
+    intent: "Land a punchline",
+    duration: 1.1,
+    audio: "boing",
+    phases: [
+      { fraction: 0, pose: "point", expression: "neutral" },
+      { fraction: 0.2, pose: "celebrate", expression: "happy" },
+      { fraction: 0.66, pose: "shrug", expression: "smug" },
+    ],
+  },
+  {
+    id: "last-straw",
+    family: "frustration",
+    intent: "Another missed deadline",
+    duration: 1.7,
+    audio: "thud",
+    phases: [
+      { fraction: 0, pose: "think", expression: "worried" },
+      { fraction: 0.38, pose: "panic", expression: "angry" },
+      { fraction: 0.68, pose: "cross", expression: "angry" },
+    ],
+  },
+  {
+    id: "desk-sigh",
+    family: "frustration",
+    intent: "A weary setback",
+    duration: 2.3,
+    audio: "error",
+    phases: [
+      { fraction: 0, pose: "stand", expression: "sad" },
+      { fraction: 0.24, pose: "facepalm", expression: "worried" },
+      { fraction: 0.75, pose: "shrug", expression: "sleepy" },
+    ],
+  },
+  {
+    id: "side-eye",
+    family: "suspicion",
+    intent: "Question a convenient excuse",
+    duration: 1.8,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "stand", expression: "neutral" },
+      { fraction: 0.56, pose: "cross", expression: "confused" },
+      { fraction: 0.83, pose: "think", expression: "smug" },
+    ],
+  },
+  {
+    id: "caught-you",
+    family: "suspicion",
+    intent: "Spot a contradiction",
+    duration: 1.25,
+    audio: "scratch",
+    phases: [
+      { fraction: 0, pose: "think", expression: "confused" },
+      { fraction: 0.21, pose: "point", expression: "angry" },
+      { fraction: 0.63, pose: "cross", expression: "smug" },
+    ],
+  },
+  {
+    id: "victory-hop",
+    family: "celebration",
+    intent: "An unexpected win",
+    duration: 1.35,
+    audio: "boing",
+    phases: [
+      { fraction: 0, pose: "shrug", expression: "shocked" },
+      { fraction: 0.18, pose: "jump", expression: "excited" },
+      { fraction: 0.68, pose: "celebrate", expression: "happy" },
+    ],
+  },
+  {
+    id: "small-win",
+    family: "celebration",
+    intent: "A quiet personal best",
+    duration: 2,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "think", expression: "worried" },
+      { fraction: 0.49, pose: "wave", expression: "happy" },
+      { fraction: 0.79, pose: "cross", expression: "smug" },
+    ],
+  },
+  {
+    id: "awkward-wave",
+    family: "embarrassment",
+    intent: "An awkward greeting",
+    duration: 1.8,
+    audio: "slip",
+    phases: [
+      { fraction: 0, pose: "wave", expression: "happy" },
+      { fraction: 0.28, pose: "shrug", expression: "worried" },
+      { fraction: 0.73, pose: "facepalm", expression: "sad" },
+    ],
+  },
+  {
+    id: "wrong-room",
+    family: "embarrassment",
+    intent: "An awkward interruption",
+    duration: 2.2,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "stand", expression: "shocked" },
+      { fraction: 0.52, pose: "facepalm", expression: "worried" },
+      { fraction: 0.8, pose: "stand", expression: "sleepy" },
+    ],
+  },
+  {
+    id: "aha",
+    family: "curiosity",
+    intent: "Find the missing link",
+    duration: 1.4,
+    audio: "boing",
+    phases: [
+      { fraction: 0, pose: "think", expression: "confused" },
+      { fraction: 0.47, pose: "point", expression: "excited" },
+      { fraction: 0.74, pose: "wave", expression: "happy" },
+    ],
+  },
+  {
+    id: "closer-look",
+    family: "curiosity",
+    intent: "Inspect an unexpected clue",
+    duration: 2.4,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "shrug", expression: "neutral" },
+      { fraction: 0.22, pose: "think", expression: "confused" },
+      { fraction: 0.66, pose: "point", expression: "shocked" },
+    ],
+  },
+  {
+    id: "plot-twist",
+    family: "drama",
+    intent: "Reveal a secret",
+    duration: 1.95,
+    audio: "thud",
+    phases: [
+      { fraction: 0, pose: "cross", expression: "smug" },
+      { fraction: 0.32, pose: "panic", expression: "shocked" },
+      { fraction: 0.81, pose: "stand", expression: "sad" },
+    ],
+  },
+  {
+    id: "long-goodbye",
+    family: "drama",
+    intent: "Let a farewell linger",
+    duration: 2.8,
+    audio: "off",
+    phases: [
+      { fraction: 0, pose: "wave", expression: "happy" },
+      { fraction: 0.54, pose: "stand", expression: "worried" },
+      { fraction: 0.85, pose: "cross", expression: "sad" },
     ],
   },
 ] satisfies Array<{
@@ -164,6 +363,7 @@ export function stageReaction(
     };
   });
   const original = skit.cast.find((c) => c.id === actor)!;
+  // The automatic end-of-line flourish must not steal the peak.
   const prior = skit.do?.filter(
     (c) =>
       c.who === actor &&
@@ -181,7 +381,25 @@ export function stageReaction(
       original.expression ??
       "neutral",
   };
-  skit.do = [...(skit.do ?? []), ...cues, recover];
+  const base = (skit.do ?? []).filter(
+    (c) =>
+      options.manual ||
+      c.who !== actor ||
+      typeof at === "number" ||
+      typeof c.at !== "object" ||
+      c.at.line !== at.line ||
+      c.at.at !== "end",
+  );
+  skit.do = [...base, ...cues, recover];
+  scene.reaction = {
+    ...r,
+    duration,
+    intensity,
+    phases,
+    audio: r.audio ?? preset.audio,
+  };
+  if (scene.direction && !options.fixed && typeof at !== "number")
+    scene.direction.at = at;
   if (typeof at === "number")
     scene.hold = Math.max(scene.hold ?? 1, at + duration + 0.32);
   else
@@ -209,7 +427,7 @@ export function stageReaction(
         ? [{ zoom: 1 }]
         : [
             { zoom: 1 },
-            { at, zoom, dur: duration * 0.25 },
+            { at: offset(0), zoom, dur: duration * 0.25 },
             { at: offset(duration * 0.74), zoom: 1, dur: duration * 0.26 },
           ];
     scene.compose.steadyCamera = true;
@@ -229,4 +447,24 @@ export function stageReaction(
     reduced,
     seed: r.seed,
   };
+}
+
+// Match compose/runtime.js T() and the score, including the local voice's
+// text-based estimate when no individual word timing was supplied.
+export function reactionSeconds(
+  at: Reaction["anchor"],
+  timed: import("./schema").SeriesTimeline["scenes"][number],
+) {
+  if (typeof at === "number") return timed.start + at;
+  const line = timed.lines[at.line];
+  if (!line) throw Error("Choose a spoken line for this reaction.");
+  if (!at.word) return line.start;
+  const index = line.text.indexOf(at.word);
+  if (index < 0)
+    throw Error("Choose a word still present in the reaction line.");
+  return (
+    line.start +
+    (line.words?.find((w) => w.text === at.word)?.startSeconds ??
+      (index / line.text.length) * (line.end - line.start))
+  );
 }

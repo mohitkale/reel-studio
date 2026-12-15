@@ -222,6 +222,14 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.soundCues && (
+            <details>
+              <summary>Retained and suppressed sound cues</summary>
+              <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(report.soundCues, null, 2)}
+              </pre>
+            </details>
+          )}
           {report.reactionGuide && (
             <details>
               <summary>Reaction schema and compatible characters</summary>

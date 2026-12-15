@@ -1765,7 +1765,22 @@
                       "id": {
                         "type": "string",
                         "enum": [
-                          "double-take"
+                          "double-take",
+                          "freeze-frame",
+                          "slow-clap",
+                          "rimshot",
+                          "last-straw",
+                          "desk-sigh",
+                          "side-eye",
+                          "caught-you",
+                          "victory-hop",
+                          "small-win",
+                          "awkward-wave",
+                          "wrong-room",
+                          "aha",
+                          "closer-look",
+                          "plot-twist",
+                          "long-goodbye"
                         ],
                         "description": "Pinned local performance name."
                       },

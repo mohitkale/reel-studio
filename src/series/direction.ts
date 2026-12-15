@@ -1,3 +1,4 @@
+import { reactionSeconds } from "./reaction";
 import { z } from "zod";
 import { hashSeed } from "@/video/variety";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
@@ -187,6 +188,14 @@ export function timedShot(
       measured?.startSeconds ??
       ((line.end - line.start) * index) / text.trim().split(/\s+/).length;
   }
+  const anchor = scene.reaction?.anchor;
+  if (
+    anchor !== undefined &&
+    typeof anchor !== "number" &&
+    anchor.line === shot.at.line &&
+    anchor.word === shot.at.word
+  )
+    cueSeconds = reactionSeconds(anchor, timed);
   if (cueSeconds < timed.start || cueSeconds > timed.start + timed.dur)
     throw new Error(pointer + ": cue falls outside the shot.");
   return {

@@ -2687,3 +2687,16 @@ Paste [Call my phone](../examples/series/lost-phone.json) into the Series storyb
 Put one version 1 `staging.reaction` on a skit scene. Supply an onstage actor, seed and anchor in scene seconds or as `{"line":0,"word":"phone"}`. Line numbers start at zero. Omit a missing or repeated word to cue the whole line. Classic, round, thick, robot and chibi use the bundled rig. Omit optional artwork and the cast member's rig for the classic fallback. A preset takes no file, URL or code. Mapped artwork uses its own rig actions.
 
 Explicit phases replace preset gestures. Fractions start at zero and increase. Walking, running and falling require separate staging. Keep manual gestures and paired actions for that actor in another scene. Props and gaze stay on the existing track. Manual direction takes camera priority. Reduced motion uses expressions with fixed framing. Set audio to `off` for a quiet beat. At a line anchor the longer of existing and requested holds wins.
+
+Each family has two starting points. Use the seed to vary push depth, set intensity to soft, normal or bold and choose a duration of 0.6–5 seconds. The compiler leaves the gestures, return pose, camera keys, pause and sound cue editable. The dry run lists competing effects with their JSON paths.
+
+| Family        | First take                              | Second take                              |
+| ------------- | --------------------------------------- | ---------------------------------------- |
+| Shock         | double-take for disbelief               | freeze-frame for stunned silence         |
+| comedy        | slow-clap · A dry response to a bad pun | rimshot · Land a punchline               |
+| frustration   | last-straw · Another missed deadline    | desk-sigh · A weary setback              |
+| suspicion     | side-eye · Question a convenient excuse | caught-you · Spot a contradiction        |
+| celebration   | victory-hop · An unexpected win         | small-win · A quiet personal best        |
+| embarrassment | awkward-wave · An awkward greeting      | wrong-room · An awkward interruption     |
+| curiosity     | aha · Find the missing link             | closer-look · Inspect an unexpected clue |
+| drama         | plot-twist · Reveal a secret            | long-goodbye · Let a farewell linger     |

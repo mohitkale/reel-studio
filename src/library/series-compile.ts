@@ -1,3 +1,4 @@
+import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
 import { episodeDataStories } from "@/series/data-story";
@@ -172,6 +173,9 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(compiled.reactions?.length
+      ? { soundCues: cueReport(episode, timeline) }
+      : {}),
     ...(compiled.reactions?.length
       ? {
           reactionGuide: {
