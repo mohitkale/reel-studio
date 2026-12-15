@@ -197,7 +197,16 @@ try {
     throw Error("Worker timeout");
   };
   await manage("cancel");
-  await delay(3500);
+  for (let attempt = 0; attempt < 90; attempt++) {
+    const cancelled = await call(compare);
+    if (
+      cancelled.rows.every((r) =>
+        ["cancelled", "canceled", "failed", "succeeded"].includes(r.state),
+      )
+    )
+      break;
+    await delay(1000);
+  }
   const path = "media/series/" + id + "/" + src;
   renameSync(path, path + ".away");
   try {
@@ -205,7 +214,11 @@ try {
   } finally {
     renameSync(path + ".away", path);
   }
-  await manage("resume");
+  const resumed = await manage("resume");
+  console.log(
+    "Resumed",
+    resumed.rows.map((r) => [r.attempt, r.state]),
+  );
   const view = await poll();
   assert.deepEqual(
     (await call(start, write)).rows.map((r) => r.job),

@@ -3,6 +3,7 @@ import { remix, remixRequest } from "@/library/series-remix";
 import { planRequest, variationPlan } from "@/library/series-variations";
 import { authorize, authorizeRead, authorizeRequest } from "./auth";
 import { parseClientInput } from "./api-helpers";
+import { resultsRequest, results } from "@/library/series-results";
 import {
   compareRequest,
   chooseRequest,
@@ -15,6 +16,7 @@ import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
   remixRequest,
   planRequest,
+  resultsRequest,
   compareRequest,
   chooseRequest,
   deliverRequest,
@@ -35,6 +37,10 @@ export async function growthAction(req: Request, raw: unknown) {
   if (x.action === "schema") return z.toJSONSchema(actions);
   if (x.action === "plan")
     return (await variationPlan(x.id, x.spec, x.revision, cap)).report;
+  if (x.action === "results") {
+    if (!["read", "export"].includes(x.operation)) authorize(req);
+    return results(x);
+  }
   if (x.action === "compare") return comparison(x);
   if (x.action === "choose" || x.action === "deliver") {
     authorize(req);

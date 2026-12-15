@@ -1,0 +1,191 @@
+"use client";
+import * as React from "react";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import type { BatchRow } from "@/library/series-variation-run";
+import type { Ledger } from "@/library/series-results";
+import { growth, show } from "./remix";
+export function download(name: string, value: string) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([value], { type: "text/plain" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+export function Results({
+  id,
+  batch,
+  clips,
+}: {
+  id: string;
+  batch: string;
+  clips: BatchRow[];
+}) {
+  const [data, load] = React.useState<Ledger>(),
+    [text, set] = React.useState(""),
+    [error, tell] = React.useState(""),
+    [platform, platformFor] = React.useState("X"),
+    [key, edit] = React.useState(""),
+    [index, select] = React.useState(0);
+  const clip = clips[index];
+  async function send(operation: string, remove?: string) {
+    try {
+      tell("");
+      const next = await growth<Ledger>({
+        id,
+        action: "results",
+        operation,
+        key: remove || (key === "account" ? undefined : key) || undefined,
+        revision: data?.revision,
+        ...(["create", "correct", "account"].includes(operation)
+          ? { [operation === "account" ? "delta" : "record"]: JSON.parse(text) }
+          : {}),
+      });
+      load(next);
+      if (operation === "export") download("private-results.json", show(next));
+      set("");
+      edit("");
+    } catch (e) {
+      tell(String(e));
+    }
+  }
+  return (
+    <details className="grid min-w-0 gap-2 rounded border p-3">
+      <summary>Private post results</summary>
+      <p>
+        Keep unknown metrics absent. Use zero only when measured. Times need a
+        zone.
+      </p>
+      <Button variant="outline" onClick={() => void send("read")}>
+        Load results
+      </Button>
+      {data && (
+        <>
+          <Button variant="outline" onClick={() => void send("export")}>
+            Export results JSON
+          </Button>
+          <label>
+            Posted cut
+            <NativeSelect
+              value={index}
+              onChange={(e) => {
+                select(Number(e.target.value));
+                set("");
+                edit("");
+              }}
+            >
+              {clips.map((c, i) => (
+                <option key={i} value={i}>
+                  {c.name} · {c.sha256?.slice(0, 8)}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          {clip && (
+            <>
+              <video
+                controls
+                muted
+                preload="metadata"
+                className="max-h-52"
+                src={clip.video}
+                aria-label="Posted cut"
+              />
+              <label>
+                Platform
+                <Input
+                  value={platform}
+                  onChange={(e) => platformFor(e.target.value)}
+                />
+              </label>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  edit("");
+                  set(
+                    show({
+                      version: 1,
+                      id,
+                      batch,
+                      variant: clip.variant,
+                      exportDigest: clip.sha256,
+                      platform,
+                      post: "",
+                      published: "",
+                      observed: "",
+                      hours: 48,
+                      metrics: {},
+                    }),
+                  );
+                }}
+              >
+                New observation
+              </Button>
+            </>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => {
+              edit("account");
+              set(show({ platform, observed: "", stars: 0, forks: 0 }));
+            }}
+          >
+            Account change
+          </Button>
+          {text && (
+            <>
+              <Textarea
+                aria-label="Observation JSON"
+                rows={12}
+                value={text}
+                onChange={(e) => set(e.target.value)}
+              />
+              <Button
+                onClick={() =>
+                  void send(
+                    key === "account" ? "account" : key ? "correct" : "create",
+                  )
+                }
+              >
+                {key ? "Save change" : "Record snapshot"}
+              </Button>
+            </>
+          )}
+          {data.records.map((s) => (
+            <div key={s.key} className="border-t py-2 break-words">
+              <strong>
+                {s.record.platform} · {s.record.post}
+              </strong>
+              <p>
+                {s.title} · {s.record.observed} · {s.duration}s
+              </p>
+              <p>{JSON.stringify(s.record.metrics)}</p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  set(show(s.record));
+                  edit(s.key);
+                }}
+              >
+                Correct
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  if (window.confirm("Remove this private observation?"))
+                    void send("remove", s.key);
+                }}
+              >
+                Remove
+              </Button>
+            </div>
+          ))}
+          <p>Account changes · {JSON.stringify(data.accountDeltas)}</p>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}

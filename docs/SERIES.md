@@ -2766,3 +2766,9 @@ Use **Render approved previews** or MCP growth with `action:"batch", operation:"
 **Compare or refresh cuts** opens the baseline and a candidate, with separate audio focus, actual timings, captions and beat jumps. A preference is a creative choice. Render the preferred cut and refresh before exporting the local creator bundle. Raw footage stays in the episode. Supply the same files listed in promo-inputs.json to reproduce a clip.
 
 In MCP use growth `{action:"compare",id,batch}`. To choose, send action choose with id, batch, revision, preferenceRevision, variant and the row's sha256 plus optional reason. Send the same identity with the latest preferenceRevision and action deliver, operation render and later bundle. Only delivery uses a Full HD job. The manifest pins the variation and source. To import promo audio with add_series_media set keepAudio true and explicitly raise the pinned clip's volume. Run `node scripts/series-fixture-studio.mjs verify-variations.mjs` for the synthetic offline workflow.
+
+### Private results
+
+Open a comparison and load **Private post results**. Pick the exact posted file by digest, enter the platform and post identifier and fill the observation JSON with zoned publication and observation times. Use separate post IDs for reposts and a new observation time for each snapshot. Omit unmeasured metrics. Save star and fork changes separately. Only the local project ledger contains observations, outside the editable video and creator bundle.
+
+MCP growth action results uses id and operation read or export. For create include record and the current ledger revision, starting at zero. For correct also pass the key. Remove takes the key and revision. Account accepts a separate delta with platform, observed, stars and forks. Reload before correcting a stale revision.

@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import type { Comparison } from "@/library/series-comparison";
+import { Results } from "./results";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,16 @@ export function CompareCuts({ id, batch }: { id: string; batch: string }) {
             </>
           )}
         </>
+      )}
+      {view && (
+        <Results
+          id={id}
+          batch={batch}
+          clips={[
+            ...view.rows,
+            ...(view.delivery ? [view.delivery] : []),
+          ].filter((r) => r.video)}
+        />
       )}
       {message && <p role="alert">{message}</p>}
     </fieldset>
