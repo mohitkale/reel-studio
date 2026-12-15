@@ -77,5 +77,6 @@ next-env.d.ts
 *.webm
 !docs/assets/examples/*.mp4
 !examples/series/media/*.mp4
+!public/recipe-previews/*.mp4
 *.thumbnail.jpg
 *.sheet.jpg

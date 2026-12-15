@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 const proofs = new Set([
   "verify-growth.mjs",
+  "verify-recipes.mjs",
   "verify-series-workflow.mjs",
   "verify-series-bundle.mjs",
   "verify-series-benchmark.mjs",
@@ -21,7 +22,8 @@ if (!proofs.has(script))
   throw Error("Choose a supported Series verification script.");
 const root = mkdtempSync(path.join(os.tmpdir(), "reel-sdk-")),
   port = process.env.E2E_PORT ?? "3191";
-const growth = script === "verify-growth.mjs";
+const growth =
+  script === "verify-growth.mjs" || script === "verify-recipes.mjs";
 const sandbox =
   growth ||
   script === "verify-geo-plans.mjs" ||

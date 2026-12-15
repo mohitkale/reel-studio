@@ -47,3 +47,27 @@ it("reports missing previews without hiding valid JSON and identifies stale path
   expect(result.issues[0]).toContain("Rebuild");
   expect(recipeCatalog({ id: "promo-reveal" }).issues[0]).toContain("Restore");
 });
+
+it("pins playable media and line jumps to actual rendered scenes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  for (const id of featuredRecipes) {
+    const { summary: s } = readRecipe(id);
+    expect(s.timing).toBe("rendered");
+    expect(s.prompt).toContain(id);
+    expect(
+      createHash("sha256")
+        .update(readFileSync("public" + s.preview!.url))
+        .digest("hex"),
+    ).toBe(s.preview!.sha256);
+    for (const beat of s.beats) {
+      expect(beat.start + beat.duration).toBeLessThanOrEqual(
+        s.preview!.duration + 0.1,
+      );
+      for (const line of beat.lines) {
+        expect(line.at).toBeGreaterThanOrEqual(beat.start);
+        expect(line.at).toBeLessThan(beat.start + beat.duration);
+      }
+    }
+  }
+});

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Activity, Film, Headphones, Sparkles } from "lucide-react";
 
 import { CreationWizard } from "@/components/projects/creation-wizard";
+import { RecipeGallery } from "@/components/series/recipe-gallery";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export default function GalleryPage() {
         }
       />
 
+      <RecipeGallery />
       <section className="space-y-4" aria-labelledby="gallery-video-heading">
         <div className="space-y-1">
           <h3 id="gallery-video-heading" className="text-lg font-semibold">

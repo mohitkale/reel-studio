@@ -11,6 +11,33 @@ import { ProviderError } from "@/providers/voice/types";
 import { z } from "zod";
 
 const root = () => path.resolve("examples/series");
+const previewIndex = z.array(
+  z.object({
+    id: z.string(),
+    revision: z.string(),
+    sha256: z.string(),
+    duration: z.number(),
+    scenes: z.array(
+      z.object({
+        start: z.number(),
+        dur: z.number(),
+        lines: z.array(z.number()),
+      }),
+    ),
+  }),
+);
+function previewFor(id: string, revision: string) {
+  try {
+    const file = path.resolve("public/recipe-previews/index.json");
+    if (!existsSync(path.join(path.dirname(file), id + ".mp4"))) return;
+    const entry = previewIndex
+      .parse(JSON.parse(readFileSync(file, "utf8")))
+      .find((e) => e.id === id && e.revision === revision);
+    if (entry) return { ...entry, url: "/recipe-previews/" + id + ".mp4" };
+  } catch {
+    return;
+  }
+}
 const purpose = [
   "Reveal a product",
   "Solve a problem",
@@ -61,6 +88,8 @@ function load(d: (typeof definitions)[number]) {
   const { episode: ep } = compileSeries(storyboard),
     timing = draftTimeline(ep);
   const promo = ep.promo;
+  const revision = episodeRevision(storyboard);
+  const preview = d.featured ? previewFor(d.id, revision) : undefined;
   const beats = ep.scenes.map((s, i) => ({
     scene: s.slug,
     label: storyboard.scenes[i]?.headline ?? s.slug,
@@ -74,9 +103,13 @@ function load(d: (typeof definitions)[number]) {
             : promo
               ? "Demo"
               : "Setup",
-    start: timing.scenes[i]!.start,
-    duration: timing.scenes[i]!.dur,
-    lines: s.lines.map((l) => ({ speaker: l.who, text: l.text })),
+    start: preview?.scenes[i]?.start ?? timing.scenes[i]!.start,
+    duration: preview?.scenes[i]?.dur ?? timing.scenes[i]!.dur,
+    lines: s.lines.map((l, j) => ({
+      speaker: l.who,
+      text: l.text,
+      at: preview?.scenes[i]?.lines[j],
+    })),
   }));
   const sound = ep.scenes.some((s) => s.lines.length)
     ? "speech"
@@ -84,11 +117,19 @@ function load(d: (typeof definitions)[number]) {
         (!ep.score.musicVolume && !ep.score.sfxVolume)
       ? "silent"
       : "score";
-  const duration = timing.total;
+  const duration = preview?.duration ?? timing.total;
   const summary = {
     id: d.id,
     version: 1 as const,
-    revision: episodeRevision(storyboard),
+    revision,
+    preview: preview
+      ? { url: preview.url, sha256: preview.sha256, duration: preview.duration }
+      : null,
+    timing: preview ? "rendered" : "estimated",
+    prompt:
+      "Use list_series_formats with " +
+      JSON.stringify({ recipes: { id: d.id } }) +
+      ". Pass items[0].storyboard unchanged to create_series_episode with dryRun true and show the beats before saving.",
     format: f.id,
     title: ep.episode.mark,
     purpose: d.purpose || f.description,
@@ -141,6 +182,8 @@ export function recipeCatalog(q: RecipeQuery) {
     }
     try {
       const { summary: s, storyboard } = load(d);
+      if (d.featured && !s.preview)
+        issues.push("Rebuild the local preview for " + d.id);
       const reasons: string[] = [];
       const words = (q.intent ?? "").toLowerCase().split(/\s+/).filter(Boolean);
       const text = [
