@@ -1,3 +1,4 @@
+import { growthAction } from "@/server/series-growth";
 import { editHook } from "@/library/series-hooks";
 import { inspectPromo } from "@/series/promo-media";
 import { inspectPromoFile } from "@/library/series-promo-media";
@@ -60,6 +61,8 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "growth" in raw)
+      return NextResponse.json(await growthAction(req, raw));
     if (raw && typeof raw === "object" && "promoFile" in raw) {
       authorizeRead(req);
       const { id, promoFile } = parseClientInput(inspectPromo, raw);

@@ -2750,3 +2750,9 @@ Open **Gallery → Find a format**. Combine intent, aspect and sound. Choose a t
 From a scoped client use `list_series_formats({recipes:{intent:"promo",aspect:"9:16",sound:"speech",limit:6,offset:0}})`. Optional filters include `cast` ("yes" or "no"), `maxSeconds` and `media`. Pass `recipes:{id:"promo-reveal"}` for the version, revision, storyboard, transcript and timing. An empty media list means no optional inputs are offered. A null preview means playback is unavailable.
 
 To verify bundled playback run `node scripts/series-fixture-studio.mjs verify-recipes.mjs`. To intentionally refresh the six checked-in examples after editing their synthetic sources, run `node --import tsx scripts/recipe-previews.ts --render` with local speech set up. It renders check-quality MP4s and records actual cue times and content hashes.
+
+### Remix and continue locally
+
+In Gallery choose **Use this format**, edit the title, lines, cast, accent or frame, review the copy and save. Adjust voice, media and shot fields in the same JSON. In a saved episode's Storyboard tab use **Load saved script** to start the next episode. Restore incompatible cast IDs, scene keys or file pins before retrying. Check geographic or factual references before agreeing to reuse them.
+
+Studio sends `{growth: ...}` to the Series start route. Send the same object to MCP `create_series_episode`. Read the contract with `{"growth":{"action":"schema"}}`. For example send `{"growth":{"action":"remix","from":"promo-solution"}}`, edit the returned storyboard title and lines, then repeat with `revision` and `storyboard` inside growth. Resolve required edits, including `reviewedEvidence:true` only after checking sources. Add the returned `accept` digest and a new `requestKey` to save. Reuse that key only for identical retries. Substitute the returned episode ID for `from` to continue.

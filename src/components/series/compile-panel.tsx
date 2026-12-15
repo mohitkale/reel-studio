@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
@@ -136,6 +137,7 @@ export function CompilePanel({
   }, [id, source]);
   return (
     <div className="grid gap-2">
+      {id && !!source && <Remix key={id} from={id} />}
       {!id && !input.trim() && (
         <NativeSelect
           aria-label="Start from a pack example"

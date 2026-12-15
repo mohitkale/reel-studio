@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { apiGet } from "@/lib/api-client";
 import type { recipeCatalog } from "@/library/series-recipes";
-import { CompilePanel } from "./compile-panel";
+import { Remix } from "./remix";
 
 type Page = ReturnType<typeof recipeCatalog>;
 export type Recipe = Page["items"][number];
@@ -321,7 +321,9 @@ function Example({ item }: { item: Recipe }) {
         />
       )}
       {message && <p role="status">{message}</p>}
-      {!!input && <CompilePanel source={input} />}
+      {!!input && (
+        <Remix from={item.id} revision={item.revision} initial={input} />
+      )}
     </Card>
   );
 }

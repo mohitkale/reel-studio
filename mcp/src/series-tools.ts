@@ -473,6 +473,12 @@ export function registerSeriesTools(server: McpServer): void {
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
         hook: z.record(z.string(), z.unknown()).optional(),
+        growth: z
+          .record(z.string(), z.unknown())
+          .optional()
+          .describe(
+            'Local creator actions. Use {action:"schema"} for the exact contract.',
+          ),
         promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
         direction: z.record(z.string(), z.unknown()).optional(),
@@ -533,6 +539,8 @@ export function registerSeriesTools(server: McpServer): void {
         throw new Error(
           "dryRun and requestKey require a storyboard. No changes were made.",
         );
+      if (input.growth)
+        return json(await apiPost("/api/series-episodes/start", input));
       if (input.promoFile !== undefined)
         return json(
           await apiPost(
