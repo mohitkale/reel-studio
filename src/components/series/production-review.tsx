@@ -134,6 +134,13 @@ export function ProductionReview({
                   {
                     "stage-order":
                       "Characters exchanged sides. Check the preceding shot or mark a deliberate reverse.",
+                    "opening-budget":
+                      "Shorten the copy or increase the opening budget.",
+                    "music-bed":
+                      "Restore a musical mood and raise the bed level, or choose mute.",
+                    "reaction-tail": "Increase the reaction pause or tail.",
+                    "reaction-effect":
+                      "Restore the local effect or move competing sounds.",
                     "opening-delay": "Shorten the pause before the first line.",
                     "episode-framing":
                       "Compare a different shot for this scene.",

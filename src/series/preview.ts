@@ -54,10 +54,14 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
   const lines = scene.lines.map((line, n) => {
     if (n > 0)
       t +=
-        (line.who !== scene.lines[n - 1]!.who ? turn + gap * 0.5 : gap) +
-        (pauses.get(n - 1) ?? 0);
+        (line.who !== scene.lines[n - 1]!.who
+          ? turn + (scene.opening ? 0 : gap * 0.5)
+          : gap) + (pauses.get(n - 1) ?? 0);
     const words = (line.say ?? line.text).split(/\s+/).filter(Boolean).length;
-    const dur = Math.max(0.8, words / PREVIEW_WORDS_PER_SECOND);
+    const dur = Math.max(
+      0.8,
+      words / PREVIEW_WORDS_PER_SECOND / (scene.opening?.delivery?.speed ?? 1),
+    );
     const entry = {
       n,
       text: line.text,
@@ -148,6 +152,7 @@ export function sceneAudioKey(
       : {}),
     // phoneme mouths are part of the voiced timing (left out by default)
     ...(episode.episode.lipSync === "phonemes" ? { lipSync: "phonemes" } : {}),
+    ...(scene.opening ? { delivery: scene.opening.delivery } : {}),
     flow: scene.data.flow,
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,

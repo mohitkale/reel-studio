@@ -228,7 +228,11 @@ export function CompilePanel({
                 Opening · {report.opening.style} · {report.opening.id}
               </summary>
               <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
-                {JSON.stringify(report.opening.diff, null, 2)}
+                {JSON.stringify(
+                  { ...report.opening.diff, ...report.openingReview },
+                  null,
+                  2,
+                )}
               </pre>
             </details>
           )}

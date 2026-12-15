@@ -1,3 +1,5 @@
+import { cueReport } from "./score";
+import { reactionSeconds } from "./reaction";
 import { z } from "zod";
 import { draftTimeline } from "./draft";
 import { seriesBibliography } from "./evidence";
@@ -7,6 +9,10 @@ import type { SeriesEpisode, SeriesScene } from "./schema";
 
 const rules = [
   "opening-delay",
+  "opening-budget",
+  "music-bed",
+  "reaction-effect",
+  "reaction-tail",
   "episode-framing",
   "season-framing",
   "face-size",
@@ -161,9 +167,79 @@ export function productionFindings(
         ...(rule === "episode-framing" || rule === "season-framing"
           ? { suggestion: alternative(s) }
           : {}),
+        ...(rule === "opening-budget"
+          ? { suggestion: "Shorten the opening lines or increase budget." }
+          : rule === "music-bed"
+            ? {
+                suggestion:
+                  "Restore the requested mood and raise musicVolume, or choose mute.",
+              }
+            : rule === "reaction-tail"
+              ? {
+                  suggestion:
+                    "Extend the pause or scene tail to fit the reaction.",
+                }
+              : rule === "reaction-effect"
+                ? {
+                    suggestion:
+                      "Restore the effect and separate competing cues by 2.4 seconds.",
+                  }
+                : {}),
         ...(reason ? { reason } : {}),
       });
     };
+    const h = s.opening;
+    if (h) {
+      if (t.dur > h.budget + 0.001)
+        add("opening-budget", h.budget, t.dur, "seconds", "/opening/budget");
+      if (
+        h.sound !== "mute" &&
+        (!s.mood ||
+          (!s.mood.level && !s.mood.pad) ||
+          !episode.score.musicVolume ||
+          episode.score.moments.some(
+            (m) =>
+              m.scene === s.id &&
+              m.type === "mute" &&
+              !m.line &&
+              !m.offset &&
+              !m.length,
+          ))
+      )
+        add("music-bed", 1, 0, "audible bed", "/mood");
+      if (h.reaction) {
+        const at = reactionSeconds(h.reaction.anchor, t);
+        const duration = s.reaction?.duration ?? h.delivery?.hold ?? 0;
+        const remaining = t.start + t.dur - at;
+        if (remaining < duration - 0.001)
+          add(
+            "reaction-tail",
+            duration,
+            remaining,
+            "seconds left",
+            "/reaction/duration",
+            at,
+          );
+        const effect = h.reaction.audio ?? s.reaction?.audio;
+        if (
+          h.sound !== "mute" &&
+          effect !== "off" &&
+          (!episode.score.sfxVolume ||
+            !cueReport(episode, timeline).kept.some(
+              (c) =>
+                c.gain > 0 && c.type === effect && Math.abs(at - c.t) < 1 / 30,
+            ))
+        )
+          add(
+            "reaction-effect",
+            1,
+            0,
+            "audible " + effect + " cue",
+            "/sfx",
+            at,
+          );
+      }
+    }
     if (i === 0 && t.lines.length && !s.hold && s.lead > 2)
       add(
         "opening-delay",

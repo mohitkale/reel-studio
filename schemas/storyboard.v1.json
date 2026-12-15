@@ -196,6 +196,42 @@
               "description": "Replace the first skit scene while keeping the body intact.",
               "type": "object",
               "properties": {
+                "delivery": {
+                  "description": "Local pace, gap and hold settings.",
+                  "type": "object",
+                  "properties": {
+                    "preset": {
+                      "type": "string",
+                      "enum": [
+                        "quick",
+                        "deadpan"
+                      ],
+                      "description": "Local delivery preset."
+                    },
+                    "speed": {
+                      "description": "Opening-only Kokoro speed.",
+                      "type": "number",
+                      "minimum": 0.7,
+                      "maximum": 1.3
+                    },
+                    "turnGap": {
+                      "description": "Seconds between speakers.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "hold": {
+                      "description": "Seconds for the reaction and pause.",
+                      "type": "number",
+                      "minimum": 0.6,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "preset"
+                  ],
+                  "additionalProperties": false
+                },
                 "version": {
                   "type": "number",
                   "const": 1,

@@ -1,3 +1,4 @@
+import { productionFindings } from "@/series/production-review";
 import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
@@ -190,6 +191,16 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(compiled.opening
+      ? {
+          openingReview: {
+            timing: timeline.scenes[0],
+            findings: productionFindings(episode).filter(
+              (f) => f.scene === episode.scenes[0]!.id,
+            ),
+          },
+        }
+      : {}),
     ...(compiled.reactions?.length
       ? { soundCues: cueReport(episode, timeline) }
       : {}),

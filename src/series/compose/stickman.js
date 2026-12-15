@@ -1263,7 +1263,8 @@
             const tq = Math.floor(t * 12) / 12;
             const k = (tq - l.start) / Math.max(0.1, l.end - l.start);
             mo = talkD(visemeAt(l.text, k), fx, r * 0.42, r);
-          } else mo = mouthD(ex.mouth, fx, r * 0.42, r);
+          } else
+            mo = mouthD(e.closedRest ? "smile" : ex.mouth, fx, r * 0.42, r);
           parts.mouth.setAttribute("d", mo.d);
           parts.mouth.setAttribute("fill", mo.fill || "none");
           // emote: shown for a while after the expression changes

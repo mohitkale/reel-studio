@@ -19,7 +19,35 @@ const turn = z.strictObject({
   text: text.describe("Displayed words."),
   say: text.optional().describe("Optional pronunciation of this line."),
 });
+export const deliveries = {
+  quick: { speed: 1.18, turnGap: 0.14, hold: 0.76 },
+  deadpan: { speed: 0.88, turnGap: 0.52, hold: 1.68 },
+};
 export const openingSchema = z.strictObject({
+  delivery: z
+    .strictObject({
+      preset: z.enum(["quick", "deadpan"]).describe("Local delivery preset."),
+      speed: z
+        .number()
+        .min(0.7)
+        .max(1.3)
+        .optional()
+        .describe("Opening-only Kokoro speed."),
+      turnGap: z
+        .number()
+        .min(0)
+        .max(2)
+        .optional()
+        .describe("Seconds between speakers."),
+      hold: z
+        .number()
+        .min(0.6)
+        .max(5)
+        .optional()
+        .describe("Seconds for the reaction and pause."),
+    })
+    .optional()
+    .describe("Local pace, gap and hold settings."),
   version: z.literal(1).describe("Opening format version."),
   sourceRevision: z
     .string()
@@ -178,7 +206,24 @@ export function directOpening(
   if (scene.direction) scene.direction.zoom = fixed ? 1 : 1.07;
   const caps = episode.episode.noCaps.filter((id) => id !== scene.id);
   episode.episode.noCaps = h.captions === "off" ? [...caps, scene.id] : caps;
+  const preset = h.delivery?.preset ?? "quick";
+  const delivery = { preset, ...deliveries[preset], ...h.delivery };
+  scene.mood =
+    h.sound === "mute"
+      ? undefined
+      : { level: preset === "quick" ? 2 : 1, pad: 0.8, progression: h.sound };
+  scene.data = {
+    ...scene.data,
+    turnGap: delivery.turnGap,
+    flow: false,
+    gap: delivery.turnGap,
+  };
+  scene.lead = preset === "quick" ? 0.15 : 0.4;
+  scene.tail = 0.45;
+  skit.closedRest = true;
   const r = h.reaction;
+  if (!silent && !r)
+    scene.dialogueHolds = [{ line: 0, seconds: delivery.hold }];
   if (r && episode.cast?.find((c) => c.id === r.actor)?.rig)
     return fail("/pack/opening/reaction/actor", "Choose a bundled actor.");
   const reaction = r
@@ -186,6 +231,7 @@ export function directOpening(
         scene,
         {
           ...r,
+          duration: r.duration ?? delivery.hold,
           camera: fixed ? "fixed" : h.camera,
           audio: h.sound === "mute" ? "off" : r.audio,
         },
@@ -198,8 +244,8 @@ export function directOpening(
         },
       )
     : undefined;
-  const id = "hook-" + hashSeed(JSON.stringify(h)).toString(16);
-  scene.opening = h;
+  scene.opening = { ...h, delivery };
+  const id = "hook-" + hashSeed(JSON.stringify(scene.opening)).toString(16);
   return {
     id,
     style: h.style,
@@ -212,6 +258,7 @@ export function directOpening(
       camera: h.camera,
       captions: h.captions,
       sound: h.sound,
+      delivery,
       budget: h.budget,
     },
   };
