@@ -18,6 +18,8 @@ sequence to music, then export an MP4. Podcasts can also be exported as audio.
 
 ## Stickman shorts
 
+Try a [word-timed double take](docs/SERIES.md#reaction-presets) with the lost-phone skit in Studio or over local MCP. Use [Hook Factory](docs/SERIES.md#hook-factory) to compare quick, deadpan and silent takes without changing the body.
+
 Click a poster to play the GIF. Open its episode JSON in **Series** to remix the scene, cast, and voices.
 
 | Solo adventure                                                                                                                                                                                                                                                                       | Two-person comedy                                                                                                                                                                                                                                                                       |

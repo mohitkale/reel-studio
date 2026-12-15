@@ -1,3 +1,6 @@
+import { productionFindings } from "@/series/production-review";
+import { cueReport } from "@/series/score";
+import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
 import { episodeDataStories } from "@/series/data-story";
 import { episodeExperiments, runExperimentAsync } from "@/series/experiment";
@@ -52,6 +55,30 @@ export async function runSeriesCompile(
     .object({ authoring: authoringSchema.optional() })
     .parse(previous?.json ?? {}).authoring;
   const revision = previous ? episodeRevision(previous.json) : undefined;
+  // A saved take keeps the revision it was selected from. Recheck that
+  // provenance only when replacing it, so ordinary body edits remain possible.
+  if (
+    previous &&
+    compiled.opening &&
+    episodeRevision(old!.scenes[0]?.opening ?? null) !==
+      episodeRevision(compiled.episode.scenes[0]?.opening ?? null)
+  ) {
+    if (compiled.opening.sourceRevision !== revision)
+      problem(
+        "/pack/opening/sourceRevision",
+        "Reload the current revision and plan again.",
+      );
+    if (metadata?.lockedScenes.includes(old!.scenes[0]!.slug))
+      problem("/pack/opening/range", "Unlock the opening before changing it.");
+    if (
+      episodeRevision(old!.scenes.slice(1)) !==
+      episodeRevision(compiled.episode.scenes.slice(1))
+    )
+      problem(
+        "/pack/opening/range",
+        "Body differs from the source. Use Hook Factory to retain hand edits.",
+      );
+  }
   if (input.id && input.requestKey)
     problem("/requestKey", "Request keys apply to creation only.");
   if (input.revision && input.revision !== revision)
@@ -171,6 +198,27 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(compiled.opening
+      ? {
+          openingReview: {
+            timing: timeline.scenes[0],
+            findings: productionFindings(episode).filter(
+              (f) => f.scene === episode.scenes[0]!.id,
+            ),
+          },
+        }
+      : {}),
+    ...(compiled.reactions?.length
+      ? { soundCues: cueReport(episode, timeline) }
+      : {}),
+    ...(compiled.reactions?.length
+      ? {
+          reactionGuide: {
+            compatibleStyles,
+            schema: z.toJSONSchema(reactionSchema),
+          },
+        }
+      : {}),
     episode: expanded,
     diff,
     revision,

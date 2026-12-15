@@ -2679,3 +2679,52 @@ Run `node --import tsx scripts/series-coverage.ts` for the same counts. The road
 | Simulation types     |       4 |                  15 | Bounded experiment models.                                             |
 | Map regions          |     242 | global and regional | Offline region IDs and 1251 place IDs.                                 |
 | Textures             |       3 |                 100 | Indexed treatments. Procedural variants are excluded.                  |
+
+## Reaction presets
+
+Paste [Call my phone](../examples/series/growth/lost-phone.json) into the Series storyboard editor and choose **Preview compilation**. Open the reaction details. Change `actor` from `kit` to `mina` and preview again. The equivalent local MCP calls are `list_options({field:"staging.reaction"})` and `create_series_episode({storyboard, dryRun:true})` with the parsed file as `storyboard`. Both show the expanded gestures without synthesis or saving. Use the episode JSON editor for individual cues.
+
+Put one version 1 `staging.reaction` on a skit scene. Supply an onstage actor, seed and anchor in scene seconds or as `{"line":0,"word":"phone"}`. Line numbers start at zero. Omit a missing or repeated word to cue the whole line. Classic, round, thick, robot and chibi use the bundled rig. Omit optional artwork and the cast member's rig for the classic fallback. A preset takes no file, URL or code. Mapped artwork uses its own rig actions.
+
+Explicit phases replace preset gestures. Fractions start at zero and increase. Walking, running and falling require separate staging. Keep manual gestures and paired actions for that actor in another scene. Props and gaze stay on the existing track. Manual direction takes camera priority. Reduced motion uses expressions with fixed framing. Set audio to `off` for a quiet beat. At a line anchor the longer of existing and requested holds wins.
+
+Each family has two starting points. Use the seed to vary push depth, set intensity to soft, normal or bold and choose a duration of 0.6–5 seconds. The compiler leaves the gestures, return pose, camera keys, pause and sound cue editable. The dry run lists competing effects with their JSON paths.
+
+| Family        | First take                              | Second take                              |
+| ------------- | --------------------------------------- | ---------------------------------------- |
+| Shock         | double-take for disbelief               | freeze-frame for stunned silence         |
+| comedy        | slow-clap · A dry response to a bad pun | rimshot · Land a punchline               |
+| frustration   | last-straw · Another missed deadline    | desk-sigh · A weary setback              |
+| suspicion     | side-eye · Question a convenient excuse | caught-you · Spot a contradiction        |
+| celebration   | victory-hop · An unexpected win         | small-win · A quiet personal best        |
+| embarrassment | awkward-wave · An awkward greeting      | wrong-room · An awkward interruption     |
+| curiosity     | aha · Find the missing link             | closer-look · Inspect an unexpected clue |
+| drama         | plot-twist · Reveal a secret            | long-goodbye · Let a farewell linger     |
+
+### Audition before saving
+
+Open the saved example under **Storyboard → Scene direction → Browse reactions**. Choose an actor and line. Search for “awkward” and audition both results. The player starts muted. Enable sound, play and rewind, then save one take. Preview removal to clear a preset, or use **Undo reaction**. Reopen any time. The manual picker is still available. Refresh a stale take before saving again.
+
+With a scoped local SDK client, call `list_series_formats({reactions:{intent:"awkward",limit:2,offset:0}})`. Filter with `style`, `maxSeconds`, `intensity`, `audio` (quiet or sound) and `motion` (full or reduced). Every character style supports both motion modes. Use `create_series_episode({id,performance:{scene:"opening",action:"inspect"}})` for the revision and current cast. Send the same id, top-level revision and `performance:{scene:"opening",action:"audition",reaction:items[0].example}`. Change the actor and anchor for your scene. These reads use `studio:read`. Use `preview_series_episode` with the returned episode and sceneId for frames. To persist, change action to `apply` with `studio:write`. Use null for removal or `undo` without a reaction with the new revision.
+
+[See the same performance across three frames](assets/lost-phone-reactions.jpg). Each row shows the original shot, two reaction phases, recovery and the following scene, sampled from the local MP4.
+
+Run `node scripts/series-fixture-studio.mjs verify-growth.mjs` from the checkout for a disposable Studio and real scoped MCP stdio clients. The fixture allows only loopback Node connections.
+
+## Hook Factory
+
+Start from [Call my phone](../examples/series/growth/lost-phone.json). Add one of the [seven opening examples](../examples/series/growth/lost-phone-openings.json) as `pack.opening` in the compact Storyboard v1 file and preview compilation. In MCP use `list_options({field:"pack.opening"})` and `create_series_episode({storyboard,dryRun:true})`. The CLI accepts that same file with `node --import tsx scripts/series-compile.ts take.json`.
+
+Version 1 replaces scene zero of a directed stickman skit, with the exclusive end at one. Keep the first scene unlocked and free of handoffs, linked holds and manual staging. Supply one to four original turns. Each has a speaker ID, displayed text and optional spoken `say`. A silent opening uses one visual label and a scene-time cue. Times inside later scenes remain relative to those scenes. Their absolute starts move together by the opening duration difference. The take ID includes the source revision, style, copy, camera, reaction, sound and seed. For a saved edit use the current revision as `sourceRevision`. Review the diff before applying.
+
+### Delivery and mix
+
+Set `pack.opening.delivery` to `{"preset":"quick"}` (1.18× voice speed, 0.14 s between speakers, 0.76 s hold) or `{"preset":"deadpan"}` (0.88×, 0.52 s, 1.68 s). Override `speed`, `turnGap` and `hold` separately. A reaction's own duration overrides the hold. Keep punctuation for pronunciation in `say`. Captions and speaker labels use `text` and the cast ID. The first scene stores its resolved settings. The rest uses its existing voices.
+
+Choose `warm`, `Am` or `dark` for local music. Choose `mute` to omit the opening bed and reaction effect. Dialogue remains unless the style is `silent`. Check `openingReview` and `soundCues` in the compilation result. These times are estimates until local speech is ready. The preview and render use the actual takes.
+
+### Compare and restore
+
+In a saved skit open **Storyboard → Hook Factory → Compare openings**. Use Tab and Enter to preview Quick, Deadpan or Silent. Each opens at zero with sound off. Enable sound on demand. Switch takes to restart or choose **Back to the start**. Use the style menu to audition another template. Inspect timing, changes and mix warnings before saving a copy or updating the saved opening. Cancel closes the audition. **Restore original opening** returns to the pre-comparison cut. Reopen the comparison after a reload to check whether restoration is safe.
+
+[Compare actual draft frames](assets/lost-phone-takes.jpg) from Quick, Deadpan and Silent in row order. [Use the same operations from a scoped SDK client](MCP.md#reaction-presets-and-hook-factory-over-stdio).

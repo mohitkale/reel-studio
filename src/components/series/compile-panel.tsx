@@ -222,6 +222,47 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.opening && (
+            <details>
+              <summary>
+                Opening · {report.opening.style} · {report.opening.id}
+              </summary>
+              <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(
+                  { ...report.opening.diff, ...report.openingReview },
+                  null,
+                  2,
+                )}
+              </pre>
+            </details>
+          )}
+          {report.soundCues && (
+            <details>
+              <summary>Retained and suppressed sound cues</summary>
+              <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(report.soundCues, null, 2)}
+              </pre>
+            </details>
+          )}
+          {report.reactionGuide && (
+            <details>
+              <summary>Reaction schema and compatible characters</summary>
+              <p>{report.reactionGuide.compatibleStyles.join(", ")}</p>
+              <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(report.reactionGuide.schema, null, 2)}
+              </pre>
+            </details>
+          )}
+          {report.reactions?.map((plan) => (
+            <details key={plan.scene}>
+              <summary>
+                Reaction · {plan.scene} · {plan.id} · {plan.duration}s
+              </summary>
+              <pre className="max-h-72 overflow-auto text-xs whitespace-pre-wrap">
+                {JSON.stringify(plan, null, 2)}
+              </pre>
+            </details>
+          ))}
           {report.slotChanges.map((s) => (
             <p key={s.scene}>
               {s.scene} · {s.before?.file ?? s.before?.fallback ?? "Empty slot"}{" "}

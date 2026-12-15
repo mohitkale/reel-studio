@@ -12,7 +12,13 @@ export async function connectFixtureClient(
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: ["--import", "tsx", "mcp/src/index.ts"],
-    env: { REEL_STUDIO_URL: url.origin, REEL_STUDIO_MCP_TOKEN: token },
+    env: {
+      ...(process.env.NODE_OPTIONS?.includes("fixture-loopback.cjs")
+        ? { NODE_OPTIONS: process.env.NODE_OPTIONS }
+        : {}),
+      REEL_STUDIO_URL: url.origin,
+      REEL_STUDIO_MCP_TOKEN: token,
+    },
   });
   async function call(name, args) {
     const result = await client.callTool({ name, arguments: args }, undefined, {

@@ -8,6 +8,34 @@ import caseStory from "../../examples/series/storyboards/case-lost-stamp.json";
 import { runSeriesCompile } from "./series-compile";
 import { getSeriesEpisode, updateSeriesEpisode } from "./series-episodes";
 import { episodeSchema } from "@/series/schema";
+import phone from "../../examples/series/growth/lost-phone.json";
+import openings from "../../examples/series/growth/lost-phone-openings.json";
+
+it("allows editing the body of a saved take while rejecting a stale replacement", async ({
+  onTestFinished,
+}) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "reel-hooks-"));
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+  onTestFinished(async () => {
+    cwd.mockRestore();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const storyboard = structuredClone({
+    ...phone,
+    pack: { ...phone.pack, opening: openings[0]! },
+  });
+  const saved = await runSeriesCompile({ storyboard });
+  if (!("id" in saved)) throw Error("Missing episode");
+  storyboard.scenes[2]!.narration = "Here it is.";
+  const request = { id: saved.id, storyboard, dryRun: true };
+  expect((await runSeriesCompile(request)).diff).toEqual([
+    { scene: "answer", change: "changed" },
+  ]);
+  storyboard.pack.opening = openings[1]!;
+  await expect(runSeriesCompile(request)).rejects.toThrow(
+    "/pack/opening/sourceRevision",
+  );
+});
 
 it("drops withheld evidence before preview, save and readback", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "reel-case-"));

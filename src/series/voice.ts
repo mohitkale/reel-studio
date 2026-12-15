@@ -287,16 +287,21 @@ export async function voiceEpisode(
     ),
   );
   const synths = new Map<string, Synthesize>();
+  let speed: number | undefined;
+  const selectedVoice = (who?: string) => {
+    const v = who ? voices.get(who) : undefined;
+    return v && speed !== undefined && !isCloudVoice(v) ? { ...v, speed } : v;
+  };
   /** A line's voice: its speaker's, or the episode's. */
   const voiceKey = (line: { who?: string }) => {
-    const v = line.who ? voices.get(line.who) : undefined;
+    const v = selectedVoice(line.who);
     return v && (options.ttsFor || isCloudVoice(v)) ? JSON.stringify(v) : "";
   };
   const synthFor = (line: { who?: string }): Synthesize => {
     const key = voiceKey(line);
     if (!key) return tts;
     if (!synths.has(key))
-      synths.set(key, options.ttsFor!(voices.get(line.who!)!));
+      synths.set(key, options.ttsFor!(selectedVoice(line.who)!));
     return synths.get(key)!;
   };
   const phonemes =
@@ -315,6 +320,7 @@ export async function voiceEpisode(
       : {};
   let t = 0;
   for (const scene of episode.scenes) {
+    speed = scene.opening?.delivery?.speed;
     const s0 = t;
     const lines: SeriesTimeline["scenes"][number]["lines"] = [];
     let cur = s0 + (scene.lines.length ? (scene.lead ?? LEAD) : 0);

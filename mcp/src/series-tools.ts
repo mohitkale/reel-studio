@@ -1,3 +1,8 @@
+import { hookRequest } from "@/series/hook-request";
+import {
+  performanceRequest,
+  reactionQuery,
+} from "@/series/performance-request";
 /**
  * Series episodes over MCP: write one episode JSON, save it, check it, render
  * it on the local worker and review the result. Everything goes through the
@@ -354,12 +359,23 @@ export function registerSeriesTools(server: McpServer): void {
         'Use starter alone ("all" or id). Page packs with limit and offset. Choose format with schema, sampleOnly or gallery 0–2. Use graphics for art.',
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
+        reactions: z.record(z.string(), z.unknown()).optional(),
         starter: starterQuery.optional(),
         gallery: z.number().int().min(0).max(2).optional(),
         graphics: artQuerySchema.optional(),
       }),
     },
     guard(async (query) => {
+      if (query.reactions) {
+        if (Object.keys(query).length !== 1)
+          throw Error("Supply reactions alone.");
+        const params = new URLSearchParams({ reactions: "true" });
+        for (const [k, v] of Object.entries(
+          reactionQuery.parse(query.reactions),
+        ))
+          params.set(k, String(v));
+        return json(await apiGet("/api/series-formats?" + params));
+      }
       if (query.starter !== undefined) {
         if (Object.keys(query).length !== 1)
           throw new Error("Supply one starter without other filters.");
@@ -433,14 +449,16 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Storyboard v1 accepts dryRun, requestKey and revision. brief keeps maps and shots. Topics and forms save immediately. Send other actions separately.",
+        "Storyboard v1 accepts dryRun, requestKey and revision. brief keeps maps and shots. Send hook or performance separately. Topics and forms save immediately.",
       inputSchema: {
         // A temporary override belongs to the starter form, outside Storyboard v1.
         ...compileRequestSchema.omit({ starterDefaults: true }).partial().shape,
         brief: z.boolean().optional(),
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
-        direction: directionActionSchema.shape.direction.optional(),
+        hook: z.record(z.string(), z.unknown()).optional(),
+        performance: z.record(z.string(), z.unknown()).optional(),
+        direction: z.record(z.string(), z.unknown()).optional(),
         character: z
           .discriminatedUnion("action", [
             z.strictObject({
@@ -498,6 +516,17 @@ export function registerSeriesTools(server: McpServer): void {
         throw new Error(
           "dryRun and requestKey require a storyboard. No changes were made.",
         );
+      if (input.hook)
+        return json(
+          await apiPost("/api/series-episodes/start", hookRequest.parse(input)),
+        );
+      if (input.performance)
+        return json(
+          await apiPost(
+            "/api/series-episodes/start",
+            performanceRequest.parse(input),
+          ),
+        );
       if (input.cut)
         return json(
           await apiPost("/api/series-episodes/start", { cut: input.cut }),
@@ -524,7 +553,7 @@ export function registerSeriesTools(server: McpServer): void {
         const r = await apiPost<{
           choices?: Array<{ jpeg: string; variant: number; shot: unknown }>;
           revision: string;
-        }>("/api/series-episodes/start", input);
+        }>("/api/series-episodes/start", directionActionSchema.parse(input));
         if (!r.choices) return json(r);
         return {
           content: [

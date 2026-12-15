@@ -1,3 +1,4 @@
+import { reactionSeconds } from "./reaction";
 /**
  * Score a series episode from its JSON: the series synth (vendored unchanged)
  * plays a bed that follows each scene's mood, the story moments the episode
@@ -143,14 +144,14 @@ export interface ScoredCue {
 }
 
 /** The episode's sound-effect cues on the episode clock, strongest kept. */
-export function episodeCues(
-  episode: SeriesEpisode,
-  timeline: SeriesTimeline,
-): ScoredCue[] {
+export function cueReport(episode: SeriesEpisode, timeline: SeriesTimeline) {
+  const suppressed: { path: string; reason: string }[] = [];
+  const paths = new Map<ScoredCue, string>();
   const all: ScoredCue[] = [];
   episode.scenes.forEach((scene, i) => {
     const sc = timeline.scenes[i]!;
-    for (const cue of scene.sfx) {
+    for (const [n, cue] of scene.sfx.entries()) {
+      const path = "/scenes/" + i + "/sfx/" + n;
       let local: number;
       let type: string;
       let gain: number;
@@ -161,9 +162,14 @@ export function episodeCues(
         dur = cue[3] ?? 0.5;
       } else {
         const line = sc.lines[cue.line];
-        if (!line) continue;
+        if (!line) {
+          suppressed.push({ path, reason: "Choose an existing spoken line." });
+          continue;
+        }
         let at = line.start;
-        if (cue.word) {
+        if (cue.word && scene.reaction && line.text.includes(cue.word))
+          at = reactionSeconds(cue, sc);
+        else if (cue.word) {
           const index = line.text.indexOf(cue.word);
           at +=
             line.words?.find((w) => w.text === cue.word)?.startSeconds ??
@@ -172,8 +178,13 @@ export function episodeCues(
         local = at - sc.start + cue.offset;
         ({ type, gain, dur } = cue);
       }
-      if (local < 0 || local > sc.dur) continue;
-      all.push({ t: sc.start + local, type, gain, dur });
+      if (local < 0 || local > sc.dur) {
+        suppressed.push({ path, reason: "Move cue inside scene." });
+        continue;
+      }
+      const event = { t: sc.start + local, type, gain, dur };
+      paths.set(event, path);
+      all.push(event);
     }
   });
   const strong = all
@@ -184,7 +195,22 @@ export function episodeCues(
   const kept: ScoredCue[] = [];
   for (const c of strong)
     if (kept.every((k) => Math.abs(k.t - c.t) >= MIN_CUE_GAP)) kept.push(c);
-  return kept.sort((a, b) => a.t - b.t);
+  for (const event of all)
+    if (!kept.includes(event))
+      suppressed.push({
+        path: paths.get(event)!,
+        reason:
+          event.type === "pop" && event.gain < 0.6
+            ? "Raise pop gain to 0.6."
+            : "Separate competing cues by " + MIN_CUE_GAP + " seconds.",
+      });
+  return { kept: kept.sort((a, b) => a.t - b.t), suppressed };
+}
+export function episodeCues(
+  episode: SeriesEpisode,
+  timeline: SeriesTimeline,
+): ScoredCue[] {
+  return cueReport(episode, timeline).kept;
 }
 
 type Moment = SeriesEpisode["score"]["moments"][number];
