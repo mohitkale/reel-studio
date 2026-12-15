@@ -36,7 +36,11 @@ const signatures: Record<string, (b: Buffer) => boolean> = {
   ".mp4": (b) => b.toString("ascii", 4, 8) === "ftyp" && b.length >= 16,
   ".webm": (b) => b.subarray(0, 4).equals(Buffer.from("1a45dfa3", "hex")),
 };
-function safeBytes(root: string, file: string, at: string): Buffer | undefined {
+export function safeBytes(
+  root: string,
+  file: string,
+  at: string,
+): Buffer | undefined {
   const parts = file.split("/");
   let entry = root;
   try {

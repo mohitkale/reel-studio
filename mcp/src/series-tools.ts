@@ -1,4 +1,5 @@
 import { hookRequest } from "@/series/hook-request";
+import { inspectPromo } from "@/series/promo-media";
 import {
   performanceRequest,
   reactionQuery,
@@ -462,6 +463,7 @@ export function registerSeriesTools(server: McpServer): void {
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
         hook: z.record(z.string(), z.unknown()).optional(),
+        promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
         direction: z.record(z.string(), z.unknown()).optional(),
         character: z
@@ -520,6 +522,13 @@ export function registerSeriesTools(server: McpServer): void {
       if (input.dryRun !== undefined || input.requestKey !== undefined)
         throw new Error(
           "dryRun and requestKey require a storyboard. No changes were made.",
+        );
+      if (input.promoFile !== undefined)
+        return json(
+          await apiPost(
+            "/api/series-episodes/start",
+            inspectPromo.parse(input),
+          ),
         );
       if (input.hook)
         return json(

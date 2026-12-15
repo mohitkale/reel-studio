@@ -136,6 +136,9 @@ export function sceneAudioKey(
     ),
   ];
   const heard = {
+    promo: episode.promo?.clips?.find(
+      (c) => c.scene === scene.slug && !c.fallback && c.volume,
+    ),
     ...(providers.length
       ? { profiles: providers.map((p) => seriesVoiceProfile(p)) }
       : {}),

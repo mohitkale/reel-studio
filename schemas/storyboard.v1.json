@@ -196,6 +196,145 @@
               "description": "A reaction-led demo with editable local steps and an ending.",
               "type": "object",
               "properties": {
+                "clips": {
+                  "description": "Pinned local footage, at most one file per opening or demo scene.",
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "pattern": "^media\\/[a-zA-Z0-9_-][\\w .-]{0,150}\\.(mp4|webm|png|jpe?g|webp)$",
+                        "description": "File already imported into this episode."
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$",
+                        "description": "Approved content digest."
+                      },
+                      "width": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 4096,
+                        "description": "Displayed width in pixels."
+                      },
+                      "height": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 4096,
+                        "description": "Displayed height in pixels."
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 120,
+                        "description": "Clip seconds or zero for a still."
+                      },
+                      "rotation": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 0
+                          },
+                          {
+                            "type": "number",
+                            "const": 90
+                          },
+                          {
+                            "type": "number",
+                            "const": 180
+                          },
+                          {
+                            "type": "number",
+                            "const": 270
+                          }
+                        ],
+                        "description": "Display rotation in degrees."
+                      },
+                      "audio": {
+                        "type": "boolean",
+                        "description": "Whether the source has an audio stream."
+                      },
+                      "scene": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]{1,40}$",
+                        "description": "Opening or demo key."
+                      },
+                      "start": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 120,
+                        "description": "First visible second."
+                      },
+                      "end": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 120,
+                        "description": "Exclusive end, or zero for still images."
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "contain",
+                          "cover"
+                        ],
+                        "description": "Show the entire image or fill and crop."
+                      },
+                      "focus": {
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        ],
+                        "additionalItems": false,
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Focus as fractions of displayed width and height."
+                      },
+                      "volume": {
+                        "description": "Imported track volume. Muted unless positive.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "fallback": {
+                        "description": "Explicitly use the generated step while retaining the approved file details.",
+                        "type": "boolean"
+                      },
+                      "credit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180,
+                        "description": "Author and license or ownership."
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "sha256",
+                      "width",
+                      "height",
+                      "duration",
+                      "rotation",
+                      "audio",
+                      "scene",
+                      "start",
+                      "end",
+                      "fit",
+                      "focus",
+                      "credit"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "version": {
                   "type": "number",
                   "const": 1,

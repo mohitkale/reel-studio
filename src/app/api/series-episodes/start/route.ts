@@ -1,4 +1,7 @@
 import { editHook } from "@/library/series-hooks";
+import { inspectPromo } from "@/series/promo-media";
+import { inspectPromoFile } from "@/library/series-promo-media";
+import { getSeriesEpisode, seriesEpisodeDir } from "@/library/series-episodes";
 import { hookRequest } from "@/series/hook-request";
 import { performanceRequest } from "@/series/performance-request";
 import { editPerformance } from "@/library/series-performance";
@@ -57,6 +60,14 @@ export async function POST(req: Request) {
   try {
     authorizeRequest(req);
     const raw = await readRequestJson(req);
+    if (raw && typeof raw === "object" && "promoFile" in raw) {
+      authorizeRead(req);
+      const { id, promoFile } = parseClientInput(inspectPromo, raw);
+      await getSeriesEpisode(id);
+      return NextResponse.json(
+        inspectPromoFile(seriesEpisodeDir(id), promoFile),
+      );
+    }
     // Validate the whole compile request before dispatching any other action.
     if (raw && typeof raw === "object" && "storyboard" in raw) {
       const input = parseClientInput(compileRequestSchema, raw);

@@ -20,6 +20,7 @@ import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import { writeSeriesProject } from "@/series/project";
 import { monoWav } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
+import { checkPromoFiles, promoAudio } from "./series-promo-media";
 import { requireSeriesReadiness } from "./series-readiness";
 import { seriesTrackMix } from "./series-soundtrack";
 import { voiceSeries } from "@/library/series-speech";
@@ -128,6 +129,7 @@ export async function buildSeriesEpisode(
   input: BuildSeriesEpisodeInput,
 ): Promise<BuiltSeriesEpisode> {
   const { episode, onProgress, signal } = input;
+  checkPromoFiles(episode, input.episodeDir);
   const dir =
     input.projectDir ?? mkdtempSync(path.join(tmpdir(), "reel-series-"));
   mkdirSync(dir, { recursive: true });
@@ -172,6 +174,7 @@ export async function buildSeriesEpisode(
         musicVolume: episode.score.musicVolume,
         sfxVolume: episode.score.sfxVolume,
         stings: brandStings(episode, input.episodeDir),
+        sources: promoAudio(episode, input.episodeDir, timeline),
       });
       cues = { kept: scored.kept, total: scored.cues };
       onProgress?.({ stage: "score", progress: 1 });

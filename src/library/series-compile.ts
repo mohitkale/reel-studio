@@ -1,4 +1,5 @@
 import { productionFindings } from "@/series/production-review";
+import { checkPromoFiles } from "./series-promo-media";
 import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
@@ -153,6 +154,10 @@ export async function runSeriesCompile(
     },
   };
   const timeline = draftTimeline(episode);
+  const promoMedia = checkPromoFiles(
+    episode,
+    input.id ? seriesEpisodeDir(input.id) : undefined,
+  );
   if (episode.score.soundtrack && episode.score.musicVolume) {
     if (!input.id)
       problem(
@@ -198,6 +203,7 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(promoMedia.length ? { promoMedia } : {}),
     ...(episode.promo
       ? {
           promo: {

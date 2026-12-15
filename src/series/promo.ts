@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { promoClip, promoBox } from "./promo-media";
 import { composeSchema } from "./compose/schema";
 import type { SeriesEpisode } from "./schema";
 
@@ -6,6 +7,13 @@ const key = z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/);
 const level = z.number().min(0).max(1);
 const percent = z.number().min(0).max(100);
 export const promoSchema = z.strictObject({
+  clips: z
+    .array(promoClip)
+    .max(7)
+    .optional()
+    .describe(
+      "Pinned local footage, at most one file per opening or demo scene.",
+    ),
   version: z.literal(1).describe("Promo recipe version."),
   opening: key.describe("Stable key of the first scene."),
   character: key.describe("Onstage character performing the opening reaction."),
@@ -80,9 +88,47 @@ export function stagePromo(
   ep.score.musicVolume = p.music;
   ep.score.sfxVolume = p.effects;
   ep.promo = p;
+  const used = new Set<string>();
+  for (const [i, c] of (p.clips ?? []).entries()) {
+    const at = "/pack/promo/clips/" + i;
+    if (
+      used.has(c.scene) ||
+      !(c.scene === p.opening || p.demo.some((d) => d.scene === c.scene))
+    )
+      fail(at + "/scene", "Use one clip per opening or demo scene.");
+    used.add(c.scene);
+    if (
+      c.duration === 0
+        ? c.start !== 0 || c.end !== 0
+        : c.end - c.start < 0.1 || c.end > c.duration
+    )
+      fail(
+        at + "/end",
+        "Choose an in-bounds trim of at least 0.1 seconds or two zeroes for an image.",
+      );
+    if (c.volume && (!c.audio || silent))
+      fail(
+        at + "/volume",
+        "Mute the clip or use a narrated promo with a source track.",
+      );
+  }
   for (const [i, s] of ep.scenes.entries()) {
     const step = p.demo[i - 1],
       copy = s.lines[0]?.text ?? s.opening?.lines[0]?.text;
+    const clip = p.clips?.find((c) => c.scene === s.slug && !c.fallback);
+    const media = clip
+      ? {
+          type: "media",
+          layer: "screen",
+          src: clip.file,
+          start: clip.start,
+          trimEnd: clip.end,
+          fit: clip.fit,
+          focus: clip.focus,
+          move: "none",
+          ...promoBox(i === 0),
+        }
+      : undefined;
     if (!copy || copy.length > 60 || (s.lines.length > 1 && (i > 0 || silent)))
       fail(
         "/scenes/" + i + "/narration",
@@ -101,6 +147,10 @@ export function stagePromo(
       if (!ep.episode.noCaps.includes(s.id)) ep.episode.noCaps.push(s.id);
     }
     if (!step && i === 0) {
+      if (media)
+        s.compose!.elements.push(
+          composeSchema.parse({ elements: [media] }).elements[0]!,
+        );
       if (silent && !s.opening) {
         const skit = s.compose?.elements.find((e) => e.type === "skit");
         if (skit) skit.do = skit.do?.filter((a) => typeof a.at === "number");
@@ -140,24 +190,26 @@ export function stagePromo(
           align: "center",
           size: copy.length > 34 ? 82 : 112,
           w: 1550,
-          y: step ? 320 : 455,
+          y: media ? 95 : step ? 320 : 455,
         },
-        ...(step
-          ? [
-              {
-                ...screen,
-                type: "progress",
-                y: 600,
-                w: 1280,
-                h: 98,
-                max: 100,
-                from: step.from,
-                value: step.value,
-                show: "none",
-                until: step.seconds * 0.7,
-              },
-            ]
-          : []),
+        ...(media
+          ? [media]
+          : step
+            ? [
+                {
+                  ...screen,
+                  type: "progress",
+                  y: 600,
+                  w: 1280,
+                  h: 98,
+                  max: 100,
+                  from: step.from,
+                  value: step.value,
+                  show: "none",
+                  until: step.seconds * 0.7,
+                },
+              ]
+            : []),
         ...(p.illustrative
           ? [
               {

@@ -204,7 +204,11 @@ function cutClips(
           "-i",
           path.resolve(episodeDir, e.src),
           "-t",
-          String(dur),
+          String(
+            e.trimEnd
+              ? Math.min(dur, Math.max(1 / 30, e.trimEnd - (e.start ?? 0)))
+              : dur,
+          ),
           "-vf",
           `fps=${CLIP_FPS},scale=${w}:-2`,
           "-q:v",
