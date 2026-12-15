@@ -1,3 +1,4 @@
+import { stageReaction } from "./reaction";
 import { channelOpening } from "./channel";
 import { cinematicTiming, directShots } from "./cinematic";
 import { cinematicSettings } from "./cinematic-schema";
@@ -25,7 +26,7 @@ import { comicElements } from "./comic";
 import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
 import { composeSchema } from "./compose/schema";
-import { episodeSchema, type SeriesEpisode } from "./schema";
+import { episodeSchema, sceneSchema, type SeriesEpisode } from "./schema";
 
 type Scene = VideoStoryboard["scenes"][number];
 type Issue = { path: string; message: string };
@@ -123,6 +124,7 @@ export interface CompiledSeries {
   episode: SeriesEpisode;
   seed: string | number | null;
   defaults: string[];
+  reactions?: ReturnType<typeof stageReaction>[];
   warnings: string[];
 }
 
@@ -335,6 +337,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   let ongoing = initial;
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
+  const reactions: NonNullable<CompiledSeries["reactions"]> = [];
   const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
@@ -865,7 +868,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       compose.transition = direction.transition;
     }
     if (!direction) previousShot = undefined;
-    return {
+    const cut = {
       id,
       slug,
       chapter: essay?.chapterAt.get(i),
@@ -899,6 +902,25 @@ export function compileSeries(input: unknown): CompiledSeries {
           ? Math.max(scene.durationHint ?? 0, direction.minHold)
           : scene.durationHint,
     };
+    if (!staging?.reaction) return cut;
+    const path = at + "/staging/reaction";
+    const actor = cast?.find((c) => c.id === staging.reaction?.actor);
+    if (!actor || actor.rig)
+      fail(
+        path + "/actor",
+        "Select a bundled cast member. Omit optional rig and artwork to use the classic figure.",
+      );
+    const expanded = validated(sceneSchema, cut, at);
+    reactions.push(
+      stageReaction(expanded, staging.reaction, {
+        reduced: pack.motion === "reduced" || !!board.reduceMotion,
+        manual: !!staging.compose,
+        fixed: !!staging.direction || !!staging.compose,
+        path,
+        fail,
+      }),
+    );
+    return expanded;
   });
   const scenes = essay
     ? allScenes.filter((_, i) => !essay.omitted.has(i))
@@ -981,6 +1003,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode,
     seed,
     defaults,
+    ...(reactions.length ? { reactions } : {}),
     warnings: seriesBibliography(episode).issues.map(
       (i) => i.path + " " + i.message,
     ),

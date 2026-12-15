@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "title": "Call my phone",
+  "seed": 42,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": { "set": "home" },
+    "cast": [
+      {
+        "id": "mina",
+        "name": "Mina",
+        "voiceId": "af_heart",
+        "style": "classic"
+      },
+      { "id": "kit", "name": "Kit", "voiceId": "am_michael", "style": "robot" }
+    ],
+    "continuity": {
+      "props": [{ "owner": "mina", "item": "phone" }],
+      "relationships": []
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Missing again",
+      "narration": "I lost my phone.",
+      "staging": {
+        "key": "opening",
+        "speaker": "mina",
+        "additionalLines": [{ "speaker": "kit", "text": "Call it." }],
+        "reaction": {
+          "version": 1,
+          "id": "double-take",
+          "actor": "kit",
+          "anchor": { "line": 0, "word": "phone" },
+          "seed": 17
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The search",
+      "narration": "I tried that.",
+      "staging": {
+        "key": "search",
+        "speaker": "mina",
+        "locked": true,
+        "additionalLines": [{ "speaker": "kit", "text": "Where did it ring?" }]
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Found it",
+      "narration": "Right next to my ear.",
+      "staging": { "key": "answer", "speaker": "mina" }
+    }
+  ]
+}

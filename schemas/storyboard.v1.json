@@ -1758,6 +1758,169 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "reaction": {
+                    "description": "Versioned local performance for one actor in a skit.",
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": [
+                          "double-take"
+                        ],
+                        "description": "Pinned local performance name."
+                      },
+                      "version": {
+                        "type": "number",
+                        "const": 1,
+                        "description": "Reaction format version."
+                      },
+                      "actor": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "On-stage cast id."
+                      },
+                      "anchor": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 120
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 39,
+                                "description": "Zero-based caption line."
+                              },
+                              "word": {
+                                "description": "Unique word in that caption, including case.",
+                                "type": "string",
+                                "pattern": "^[\\p{L}\\p{N}’'-]{1,60}$"
+                              }
+                            },
+                            "required": [
+                              "line"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "description": "Scene seconds or a spoken line and optional word."
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647,
+                        "description": "Stable gesture variation seed."
+                      },
+                      "duration": {
+                        "description": "Seconds from notice to release.",
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 5
+                      },
+                      "intensity": {
+                        "description": "Controls emphasis, camera and gain.",
+                        "type": "string",
+                        "enum": [
+                          "soft",
+                          "normal",
+                          "bold"
+                        ]
+                      },
+                      "phases": {
+                        "description": "Replace the preset gestures in increasing order from zero.",
+                        "minItems": 2,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fraction": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 0.95,
+                              "description": "Start as a fraction of the performance duration."
+                            },
+                            "pose": {
+                              "type": "string",
+                              "enum": [
+                                "stand",
+                                "point",
+                                "wave",
+                                "shrug",
+                                "think",
+                                "facepalm",
+                                "type",
+                                "walk",
+                                "run",
+                                "jump",
+                                "celebrate",
+                                "fall",
+                                "sit",
+                                "hold",
+                                "cross",
+                                "panic"
+                              ],
+                              "description": "Gesture on the bundled stick rig."
+                            },
+                            "expression": {
+                              "type": "string",
+                              "enum": [
+                                "neutral",
+                                "happy",
+                                "confused",
+                                "shocked",
+                                "smug",
+                                "worried",
+                                "angry",
+                                "sad",
+                                "excited",
+                                "sleepy"
+                              ],
+                              "description": "Expression held until the next phase."
+                            }
+                          },
+                          "required": [
+                            "fraction",
+                            "pose",
+                            "expression"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "camera": {
+                        "description": "Local camera move, restrained by framing and motion settings.",
+                        "type": "string",
+                        "enum": [
+                          "push",
+                          "fixed"
+                        ]
+                      },
+                      "audio": {
+                        "description": "Bundled synth effect or a quiet reaction.",
+                        "type": "string",
+                        "enum": [
+                          "boing",
+                          "thud",
+                          "scratch",
+                          "slip",
+                          "error",
+                          "off"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "version",
+                      "actor",
+                      "anchor",
+                      "seed"
+                    ],
+                    "additionalProperties": false
+                  },
                   "shot": {
                     "description": "Cinematic Edits only. Supply one directed shot per scene. Omit in the original one-scene vinyl pilot.",
                     "type": "object",

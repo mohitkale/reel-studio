@@ -2679,3 +2679,11 @@ Run `node --import tsx scripts/series-coverage.ts` for the same counts. The road
 | Simulation types     |       4 |                  15 | Bounded experiment models.                                             |
 | Map regions          |     242 | global and regional | Offline region IDs and 1251 place IDs.                                 |
 | Textures             |       3 |                 100 | Indexed treatments. Procedural variants are excluded.                  |
+
+## Reaction presets
+
+Paste [Call my phone](../examples/series/lost-phone.json) into the Series storyboard editor and choose **Preview compilation**. Open the reaction details. Change `actor` from `kit` to `mina` and preview again. The equivalent local MCP calls are `list_options({field:"staging.reaction"})` and `create_series_episode({storyboard, dryRun:true})` with the parsed file as `storyboard`. Both show the expanded gestures without synthesis or saving. Use the episode JSON editor for individual cues.
+
+Put one version 1 `staging.reaction` on a skit scene. Supply an onstage actor, seed and anchor in scene seconds or as `{"line":0,"word":"phone"}`. Line numbers start at zero. Omit a missing or repeated word to cue the whole line. Classic, round, thick, robot and chibi use the bundled rig. Omit optional artwork and the cast member's rig for the classic fallback. A preset takes no file, URL or code. Mapped artwork uses its own rig actions.
+
+Explicit phases replace preset gestures. Fractions start at zero and increase. Walking, running and falling require separate staging. Keep manual gestures and paired actions for that actor in another scene. Props and gaze stay on the existing track. Manual direction takes camera priority. Reduced motion uses expressions with fixed framing. Set audio to `off` for a quiet beat. At a line anchor the longer of existing and requested holds wins.

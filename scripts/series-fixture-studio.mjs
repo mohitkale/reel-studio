@@ -8,6 +8,7 @@ import { mkdtempSync, openSync, closeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 const proofs = new Set([
+  "verify-growth.mjs",
   "verify-series-workflow.mjs",
   "verify-series-bundle.mjs",
   "verify-series-benchmark.mjs",
@@ -20,8 +21,11 @@ if (!proofs.has(script))
   throw Error("Choose a supported Series verification script.");
 const root = mkdtempSync(path.join(os.tmpdir(), "reel-sdk-")),
   port = process.env.E2E_PORT ?? "3191";
+const growth = script === "verify-growth.mjs";
 const sandbox =
-  script === "verify-geo-plans.mjs" || script === "verify-mcp-storyboards.mjs";
+  growth ||
+  script === "verify-geo-plans.mjs" ||
+  script === "verify-mcp-storyboards.mjs";
 const cwd = sandbox
   ? stageFixtureApp(path.join(root, "studio"), !!process.env.E2E_REUSE_BUILD)
   : process.cwd();
@@ -60,6 +64,12 @@ for (const [name, scopes] of Object.entries({
 const log = openSync(path.join(root, "server.log"), "w");
 const env = {
   ...process.env,
+  ...(growth
+    ? {
+        NODE_OPTIONS:
+          '--require="' + path.resolve("scripts/fixture-loopback.cjs") + '"',
+      }
+    : {}),
   ...(sandbox ? { E2E_FIXTURE_WEBPACK: "1" } : {}),
   E2E_PORT: port,
   E2E_WRITER_PORT: String(Number(port) + 1),

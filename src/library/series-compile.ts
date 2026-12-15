@@ -1,3 +1,4 @@
+import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
 import { episodeDataStories } from "@/series/data-story";
 import { episodeExperiments, runExperimentAsync } from "@/series/experiment";
@@ -171,6 +172,14 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(compiled.reactions?.length
+      ? {
+          reactionGuide: {
+            compatibleStyles,
+            schema: z.toJSONSchema(reactionSchema),
+          },
+        }
+      : {}),
     episode: expanded,
     diff,
     revision,
