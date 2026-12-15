@@ -55,7 +55,14 @@ export async function runSeriesCompile(
     .object({ authoring: authoringSchema.optional() })
     .parse(previous?.json ?? {}).authoring;
   const revision = previous ? episodeRevision(previous.json) : undefined;
-  if (previous && compiled.opening) {
+  // A saved take keeps the revision it was selected from. Recheck that
+  // provenance only when replacing it, so ordinary body edits remain possible.
+  if (
+    previous &&
+    compiled.opening &&
+    episodeRevision(old!.scenes[0]?.opening ?? null) !==
+      episodeRevision(compiled.episode.scenes[0]?.opening ?? null)
+  ) {
     if (compiled.opening.sourceRevision !== revision)
       problem(
         "/pack/opening/sourceRevision",

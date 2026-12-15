@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { planPerformance } from "./series-performance";
 import { findReactions } from "@/series/performance-request";
 import { compileSeries } from "@/series/compile";
-import source from "../../examples/series/lost-phone.json";
+import source from "../../examples/series/growth/lost-phone.json";
 import { episodeRevision } from "./series-episodes";
 const id = "ep_0123456789",
   scene = "opening";

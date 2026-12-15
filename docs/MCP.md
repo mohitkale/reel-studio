@@ -709,3 +709,52 @@ The transcript exercises every installed pack, changes direction, checks a stale
 Export a completed Series job with `render_series_episode {jobId, bundle: true}`. The response gives its local folder, file names, normalized episode hash and any replacement assets. The [portable bundle guide](SERIES.md#portable-creator-bundles) covers import and verification.
 
 Retrieve one gallery story with `list_series_formats {format: "quiz", gallery: 2}`. Its response contains the source storyboard, expanded episode and a local sheet URL. The [gallery](SERIES.md#reproducible-pack-gallery) lists the three stories and supported aspects of every installed format.
+
+## Reaction presets and Hook Factory over stdio
+
+Use the [lost-phone storyboard](../examples/series/growth/lost-phone.json) after local voice setup. The examples below use the SDK's connected `Client`. Use a named token with `studio:read` for discovery, plans and JSON retrieval. Saving and starting voiced previews need `studio:write`. For unattended exports add `production:submit`, `production:automatic` and `artifacts:read`. No remote provider is needed.
+
+```js
+async function call(name, args) {
+  const r = await client.callTool({ name, arguments: args });
+  if (r.isError) throw Error(r.content[0].text);
+  return JSON.parse(r.content[0].text);
+}
+const create = (args) => call("create_series_episode", args);
+await call("list_options", { field: "pack.opening" });
+await call("list_series_formats", { reactions: { intent: "awkward" } });
+const storyboard = JSON.parse(
+  await readFile("examples/series/growth/lost-phone.json", "utf8"),
+);
+await create({ storyboard, dryRun: true });
+const { id } = await create({ storyboard, requestKey: "phone-source-01" });
+const { revision, takes } = await create({ id, hook: { action: "plan" } });
+const { variant, opening } = takes[1];
+const test = await create({
+  id,
+  revision,
+  hook: { action: "audition", opening },
+});
+await call("preview_series_episode", {
+  id,
+  episode: test.episode,
+  sceneId: test.sceneId,
+  at: [0.5, 1.5, 0.5],
+});
+await call("save_series_episode", { episode: test.episode, checkOnly: true });
+const chosen = await create({
+  id,
+  revision,
+  hook: { action: "copy", variant, opening, key: "phone-copy-01" },
+});
+const { episode } = await call("get_series_episode", { id: chosen.id });
+await create({ storyboard: episode.authoring.source, dryRun: true });
+const job = await call("render_series_episode", {
+  id: chosen.id,
+  quality: "draft",
+  requestKey: "phone-draft-01",
+});
+await call("render_series_episode", { jobId: job.jobId });
+```
+
+Import `readFile` from `node:fs/promises`. Reuse the identical creation, copy and render keys to reconnect after interruption. Use `action:"apply"` without a key to update the reviewed revision in place. Pass the new revision with `hook:{action:"restore"}` to undo it. A stale revision fails without changing the saved episode. After a conflict retrieve the current episode and compare again. See the [Studio flow](SERIES.md#hook-factory) and [executable SDK and browser proof](../scripts/verify-growth.mjs).

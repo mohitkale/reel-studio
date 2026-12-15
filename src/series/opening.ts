@@ -111,7 +111,7 @@ export function hookTemplates(
                 ...lines.slice(1),
               ],
       seed,
-      budget: 6,
+      budget: silent ? 2.6 : 6,
       captions: silent ? "off" : "on",
       camera: style === "pov" ? "fixed" : "push",
       sound: silent ? "mute" : style === "dramatic" ? "dark" : "warm",
@@ -179,15 +179,22 @@ export function directOpening(
   const acting = directDialogue(lines, {}, actors, false);
   skit.do = silent ? [] : acting.skit.do;
   if (silent) {
+    if (lines[0]!.text.length > 60)
+      fail(
+        "/pack/opening/lines/0/text",
+        "Shorten the silent label to 60 characters.",
+      );
     const label = composeSchema.parse({
       elements: [
         {
           type: "title",
           text: lines[0]!.text,
           x: 960,
-          y: 185,
-          size: 60,
-          w: 920,
+          y: 140,
+          layer: "screen",
+          align: "center",
+          size: lines[0]!.text.length > 32 ? 94 : 150,
+          w: 1550,
           anchor: "center",
         },
       ],

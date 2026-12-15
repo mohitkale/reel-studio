@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
 import { hookTemplates } from "./opening";
-import source from "../../examples/series/lost-phone.json";
+import source from "../../examples/series/growth/lost-phone.json";
 const base = compileSeries(source).episode;
 const options = hookTemplates(
   "a".repeat(64),

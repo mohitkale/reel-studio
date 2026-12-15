@@ -1,4 +1,5 @@
 "use client";
+import { HookFactory } from "./hook-factory";
 import { ReactionBrowser } from "./reaction-browser";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export function DirectionPanel({
   }
   return (
     <section className="grid gap-2 border-t pt-3" aria-label="Scene direction">
+      <HookFactory id={id} onSaved={onSaved} />
       <h3 className="font-medium">Scene direction</h3>
       <p className="text-muted-foreground text-sm">
         Compare local previews of the saved scene. Framing changes leave the

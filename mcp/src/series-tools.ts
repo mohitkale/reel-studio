@@ -1,3 +1,4 @@
+import { hookRequest } from "@/series/hook-request";
 import {
   performanceRequest,
   reactionQuery,
@@ -448,13 +449,14 @@ export function registerSeriesTools(server: McpServer): void {
     "create_series_episode",
     {
       description:
-        "Storyboard v1 accepts dryRun, requestKey and revision. brief keeps maps and shots. Topics and forms save immediately. Send other actions separately.",
+        "Storyboard v1 accepts dryRun, requestKey and revision. brief keeps maps and shots. Send hook or performance separately. Topics and forms save immediately.",
       inputSchema: {
         // A temporary override belongs to the starter form, outside Storyboard v1.
         ...compileRequestSchema.omit({ starterDefaults: true }).partial().shape,
         brief: z.boolean().optional(),
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
+        hook: z.record(z.string(), z.unknown()).optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
         direction: z.record(z.string(), z.unknown()).optional(),
         character: z
@@ -513,6 +515,10 @@ export function registerSeriesTools(server: McpServer): void {
       if (input.dryRun !== undefined || input.requestKey !== undefined)
         throw new Error(
           "dryRun and requestKey require a storyboard. No changes were made.",
+        );
+      if (input.hook)
+        return json(
+          await apiPost("/api/series-episodes/start", hookRequest.parse(input)),
         );
       if (input.performance)
         return json(

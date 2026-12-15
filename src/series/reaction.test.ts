@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import fixture from "../../examples/series/lost-phone.json";
+import fixture from "../../examples/series/growth/lost-phone.json";
 import { compileSeries } from "./compile";
 import { episodeSchema } from "./schema";
 import { defaultSkit, skitBoard } from "./skit";

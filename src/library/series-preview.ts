@@ -12,9 +12,10 @@
  */
 import { resolveSeriesSlots } from "./series-media-slots";
 import { resolveSeriesTrack, seriesTrackMix } from "./series-soundtrack";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { mixEpisode, scoreEpisode } from "@/series/score";
 import {
@@ -83,6 +84,9 @@ interface Run {
 const runs: Map<string, Run> = ((
   globalThis as { __seriesPreviewRuns?: Map<string, Run> }
 ).__seriesPreviewRuns ??= new Map());
+const saves: Map<string, Promise<void>> = ((
+  globalThis as { __seriesPreviewSaves?: Map<string, Promise<void>> }
+).__seriesPreviewSaves ??= new Map());
 
 const previewDir = (id: string) => path.join(seriesEpisodeDir(id), "preview");
 const draftFile = (id: string) => path.join(previewDir(id), "episode.json");
@@ -94,8 +98,13 @@ async function readyTiming(
   key: string,
 ): Promise<SceneTiming | null> {
   const file = path.join(previewDir(id), key, "scene.json");
-  if (!existsSync(file)) return null;
-  return JSON.parse(await fs.readFile(file, "utf8")) as SceneTiming;
+  try {
+    return JSON.parse(await fs.readFile(file, "utf8")) as SceneTiming;
+  } catch (error) {
+    // The previous draft's audio cache may have been pruned during a poll.
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
 }
 
 /** What a scene looks like: the scene, the cast and the series furniture. */
@@ -258,6 +267,23 @@ export async function startSeriesPreview(
   draft: unknown,
   focus?: string,
 ): Promise<SeriesPreviewView> {
+  // Keep the file and voicing queue in request order, including callers from
+  // other tabs and MCP. Separate episodes never have to wait for one another.
+  const previous = saves.get(id) ?? Promise.resolve();
+  const next = previous.then(() => publishPreview(id, draft, focus));
+  const done = next.then(
+    () => {},
+    () => {},
+  );
+  saves.set(id, done);
+  try {
+    return await next;
+  } finally {
+    if (saves.get(id) === done) saves.delete(id);
+  }
+}
+
+async function publishPreview(id: string, draft: unknown, focus?: string) {
   await getSeriesEpisode(id);
   const parsed = episodeSchema.safeParse(draft);
   if (!parsed.success)
@@ -274,8 +300,32 @@ export async function startSeriesPreview(
   // A cached mix cannot stand in for a missing or modified local file.
   resolveSeriesTrack(episode, seriesEpisodeDir(id));
   await fs.mkdir(previewDir(id), { recursive: true });
-  await fs.writeFile(draftFile(id), JSON.stringify(episode));
-  void prune(id, episode);
+  // Auditions may overlap while React switches players. Readers must always see
+  // one complete draft, even when a shorter take replaces a longer one.
+  const file = draftFile(id);
+  const pendingFile = file + "." + randomUUID() + ".tmp";
+  try {
+    await fs.writeFile(pendingFile, JSON.stringify(episode), { flag: "wx" });
+    // Windows can briefly deny a replace while a reader has the file open.
+    // Never unlink the last good draft, even on a persistent permission error.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fs.rename(pendingFile, file);
+        break;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (
+          attempt >= 5 ||
+          (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")
+        )
+          throw error;
+        await delay(20 * 2 ** attempt);
+      }
+    }
+  } finally {
+    await fs.rm(pendingFile, { force: true });
+  }
+  await prune(id, episode);
   const at = Math.max(
     0,
     episode.scenes.findIndex((s) => s.id === focus),

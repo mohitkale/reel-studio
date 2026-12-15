@@ -5,7 +5,7 @@ import { cueReport } from "./score";
 import { timedShot } from "./direction";
 import { performances } from "./reaction";
 import { SERIES_ASPECTS } from "./aspect";
-import board from "../../examples/series/lost-phone.json";
+import board from "../../examples/series/growth/lost-phone.json";
 it("stages two distinct performances in every family", () => {
   const pairs = Object.groupBy(performances, (p) => p.family);
   expect(Object.keys(pairs)).toHaveLength(8);

@@ -1,5 +1,5 @@
 // Preloaded only by the isolated proof. Also covers Node fetch and child workers.
-const { Socket } = require("node:net");
+const { Socket } = process.getBuiltinModule("node:net");
 const connect = Socket.prototype.connect;
 Socket.prototype.connect = function (...args) {
   const first = Array.isArray(args[0]) ? args[0][0] : args[0];

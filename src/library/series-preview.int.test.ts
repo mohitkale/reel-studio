@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  promises as fs,
   readFileSync,
   rmSync,
 } from "node:fs";
@@ -227,4 +228,37 @@ it("plays a draft at once, voices it scene by scene, and re-voices only what is 
   const broken = await preview.startSeriesPreview(id, { scenes: [] }, "s01");
   expect(broken.ok).toBe(false);
   expect(broken.issues.length).toBeGreaterThan(0);
+});
+
+it("publishes one complete preview during overlapping short and long auditions", async () => {
+  const base = compileSeries(
+    JSON.parse(
+      readFileSync(
+        path.join(repo, "examples/series/growth/lost-phone.json"),
+        "utf8",
+      ),
+    ),
+  ).episode;
+  const { id } = await store.createSeriesEpisode({ episode: base });
+  const variants = ["A", "Much longer take", "Different", "X"].map((mark) => ({
+    ...base,
+    episode: { ...base.episode, mark },
+  }));
+  const replace = vi
+    .spyOn(fs, "rename")
+    .mockRejectedValueOnce(
+      Object.assign(new Error("Temporary sharing violation"), {
+        code: "EPERM",
+      }),
+    );
+  await Promise.all(variants.map((ep) => preview.startSeriesPreview(id, ep)));
+  expect(replace).toHaveBeenCalled();
+  const last = JSON.parse(
+    readFileSync(
+      path.join(store.seriesEpisodeDir(id), "preview", "episode.json"),
+      "utf8",
+    ),
+  );
+  expect(last.episode.mark).toBe("X");
+  expect((await until(id)).ok).toBe(true);
 });

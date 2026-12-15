@@ -191,7 +191,7 @@
       }
     ],
     "seed": 17,
-    "budget": 6,
+    "budget": 2.6,
     "captions": "off",
     "camera": "push",
     "sound": "mute",

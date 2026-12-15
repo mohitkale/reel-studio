@@ -66,7 +66,7 @@ the full manual tools. REST and MCP availability are recorded under **Reach**.
 
 ### Cinematic Edits in Series
 
-`SER01` includes [reaction presets](SERIES.md#reaction-presets) under Storyboard → Scene direction, with scoped discovery, audition, apply and undo.
+`SER01` includes [reaction presets](SERIES.md#reaction-presets) under Storyboard → Scene direction, with scoped discovery, audition, apply and undo. [Hook Factory](SERIES.md#hook-factory) compares openings, saves a copy or updates the reviewed revision and restores the original.
 
 `SER01` includes [Cinematic Edits](SERIES.md#cinematic-edits) for music-first portrait loops, including a local preview, camera paths, local soundtrack analysis, media insets and score timing. Covered by `e2e/19-cinematic-edits.spec.ts`.
 

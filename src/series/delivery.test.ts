@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
-import source from "../../examples/series/lost-phone.json";
-import openings from "../../examples/series/lost-phone-openings.json";
+import source from "../../examples/series/growth/lost-phone.json";
+import openings from "../../examples/series/growth/lost-phone-openings.json";
 import { compileSeries } from "./compile";
 import { productionFindings } from "./production-review";
 import { voiceEpisode } from "./voice";

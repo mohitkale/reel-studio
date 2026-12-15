@@ -20,7 +20,10 @@ const sourceScene = z.looseObject({
 const saved = z.looseObject({
   scenes: z.array(row),
   authoring: z.looseObject({
-    source: z.looseObject({ scenes: z.array(sourceScene) }),
+    source: z.looseObject({
+      scenes: z.array(sourceScene),
+      pack: z.looseObject({ opening: row.optional() }).optional(),
+    }),
     lockedScenes: z.array(z.string()),
     performanceUndo: z
       .strictObject({
@@ -96,6 +99,10 @@ export function planPerformance(value: unknown, input: PerformanceRequest) {
         (s.staging?.key ?? "s" + String(j + 1).padStart(2, "0")) === edit.scene,
     );
   if (i < 0 || n < 0) conflict("Choose a scene with a compact source.");
+  if (i === 0 && source.pack?.opening)
+    conflict(
+      "Restore the original opening in Hook Factory before editing its reaction, or edit pack.opening.reaction directly.",
+    );
   const original = source.scenes[n]!,
     cut = raw.scenes[i]!,
     scene = ep.scenes[i]!;

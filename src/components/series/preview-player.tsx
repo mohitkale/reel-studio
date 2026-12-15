@@ -51,6 +51,10 @@ interface PreviewFrame {
 const fmt = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+// The server keeps one working draft per episode. Preserve submission order
+// across player remounts, even if an earlier request needs a cold route build.
+const writes = new Map<string, Promise<void>>();
+
 export function SeriesPreviewPlayer({
   episodeId,
   draft,
@@ -82,6 +86,17 @@ export function SeriesPreviewPlayer({
   const local = React.useRef(0);
   const frames = React.useRef(new Map<string, HTMLIFrameElement>());
   const audios = React.useRef(new Map<string, HTMLAudioElement>());
+  const player = React.useId();
+  React.useEffect(() => {
+    const pauseOther = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail !== player) {
+        audios.current.forEach((audio) => audio.pause());
+        setPlaying(false);
+      }
+    };
+    window.addEventListener("series-play", pauseOther);
+    return () => window.removeEventListener("series-play", pauseOther);
+  }, [player]);
 
   // Elements that failed in a scene's page (M8.2): the page draws a box in their
   // place and posts each failure here; kept per page, so a fixed draft clears them.
@@ -177,11 +192,16 @@ export function SeriesPreviewPlayer({
   }, [focus]);
   React.useEffect(() => {
     let live = true;
-    apiPost<PreviewView>(`/api/series-episodes/${episodeId}/preview`, {
-      episode: debounced,
-      ...(focusRef.current ? { focus: focusRef.current } : {}),
-    })
-      .then((v) => {
+    const pending = (writes.get(episodeId) ?? Promise.resolve())
+      .then(async () => {
+        if (!live) return;
+        const v = await apiPost<PreviewView>(
+          `/api/series-episodes/${episodeId}/preview`,
+          {
+            episode: debounced,
+            ...(focusRef.current ? { focus: focusRef.current } : {}),
+          },
+        );
         if (!live) return;
         setError(undefined);
         if (!v.ok)
@@ -192,6 +212,10 @@ export function SeriesPreviewPlayer({
         }
       })
       .catch((e: Error) => live && setError(e.message));
+    const done = pending.then(() => {
+      if (writes.get(episodeId) === done) writes.delete(episodeId);
+    });
+    writes.set(episodeId, done);
     return () => {
       live = false;
     };
@@ -203,7 +227,10 @@ export function SeriesPreviewPlayer({
   React.useEffect(() => {
     if (!view?.busy || draft !== applied) return;
     let live = true;
+    let fetching = false;
     const timer = setInterval(() => {
+      if (fetching) return;
+      fetching = true;
       apiGet<PreviewView>(`/api/series-episodes/${episodeId}/preview`)
         .then((v) => {
           if (live) {
@@ -211,7 +238,10 @@ export function SeriesPreviewPlayer({
             setError(undefined);
           }
         })
-        .catch((e: Error) => live && setError(e.message));
+        .catch((e: Error) => live && setError(e.message))
+        .finally(() => {
+          fetching = false;
+        });
     }, 1500);
     return () => {
       live = false;
@@ -301,6 +331,7 @@ export function SeriesPreviewPlayer({
       setPlaying(false);
       return;
     }
+    window.dispatchEvent(new CustomEvent("series-play", { detail: player }));
     if (
       scene &&
       local.current >= (pinOf(scene)?.dur ?? 0) - 0.05 &&
