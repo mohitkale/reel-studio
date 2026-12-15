@@ -2780,3 +2780,9 @@ For a new post map each 1-based row explicitly, e.g. `[{row:1,variant,exportDige
 Choose **Compare windows and plan a follow-up**. In MCP use growth `{action:"insights",id,hours:48,group:"opening",sort:"rate",denominator:"impressions"}`. Rank within platforms and the exact window since publication. Click rate is 100 × total clicks divided by total impressions or total views across rows with measured clicks and positive denominators. Ten clicks from 200 impressions and 12 from 400 give 5% and 3%, or 3.67% together. Exclusions retain reasons. Fewer than three posts is sparse. Mixed treatments and platforms limit interpretation. This is descriptive, separate from the creator's preference.
 
 To draft without submitting, send `{action:"follow",id,batch,variant,axes:{opening:["What changed?"]}}`. Edit the returned spec and preview again before approving.
+
+### Community packs
+
+Gallery → Community packs opens [Daybreak](../examples/series/growth/daybreak.json), an original reaction, opening and three promo starters. Inspect with MCP growth `{action:"inspectPack",file}`. The [package schema](../schemas/community-pack.v1.json) uses namespaced IDs, exact versions, SHA-256 of canonical JSON with recursively sorted object keys, credits and limits. An entry preview names a starter. Each dependency pins the full manifest. Provide dependencies together for a portable inspection. The [bad credit fixture](../examples/series/growth/invalid-pack.json) demonstrates rejection. Run `node --import tsx scripts/community-example.ts` to regenerate fixtures and schema.
+
+Only inline data is accepted. Optional art uses original shape manifests or bundled references. No archive extraction, file paths, executable extensions, symlinks, private recordings or external fetches. The legacy art manifest also opens in the inspector. The authoring contract remains Storyboard v1.

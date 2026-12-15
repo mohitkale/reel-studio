@@ -1,0 +1,929 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "packs": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "number",
+            "const": 1
+          },
+          "engine": {
+            "type": "string",
+            "const": "series-v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,39}\\/[a-z][a-z0-9-]{0,39}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "MIT",
+              "CC0-1.0",
+              "CC-BY-4.0"
+            ],
+            "description": "License of the contributed artwork."
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 512000
+              }
+            },
+            "required": [
+              "entries",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
+          "requires": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,39}\\/[a-z][a-z0-9-]{0,39}$"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "entries": {
+            "minItems": 1,
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "share": {
+                      "type": "boolean"
+                    },
+                    "preview": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "reaction"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "double-take",
+                            "freeze-frame",
+                            "slow-clap",
+                            "rimshot",
+                            "last-straw",
+                            "desk-sigh",
+                            "side-eye",
+                            "caught-you",
+                            "victory-hop",
+                            "small-win",
+                            "awkward-wave",
+                            "wrong-room",
+                            "aha",
+                            "closer-look",
+                            "plot-twist",
+                            "long-goodbye"
+                          ],
+                          "description": "Pinned local performance name."
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1,
+                          "description": "Reaction format version."
+                        },
+                        "actor": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                          "description": "On-stage cast id."
+                        },
+                        "anchor": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 120
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "line": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 39,
+                                  "description": "Zero-based caption line."
+                                },
+                                "word": {
+                                  "description": "Unique word in that caption, including case.",
+                                  "type": "string",
+                                  "pattern": "^[\\p{L}\\p{N}’'-]{1,60}$"
+                                }
+                              },
+                              "required": [
+                                "line"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ],
+                          "description": "Scene seconds or a spoken line and optional word."
+                        },
+                        "seed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647,
+                          "description": "Stable gesture variation seed."
+                        },
+                        "duration": {
+                          "description": "Seconds from notice to release.",
+                          "type": "number",
+                          "minimum": 0.6,
+                          "maximum": 5
+                        },
+                        "intensity": {
+                          "description": "Controls emphasis, camera and gain.",
+                          "type": "string",
+                          "enum": [
+                            "soft",
+                            "normal",
+                            "bold"
+                          ]
+                        },
+                        "phases": {
+                          "description": "Replace the preset gestures in increasing order from zero.",
+                          "minItems": 2,
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "fraction": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 0.95,
+                                "description": "Start as a fraction of the performance duration."
+                              },
+                              "pose": {
+                                "type": "string",
+                                "enum": [
+                                  "stand",
+                                  "point",
+                                  "wave",
+                                  "shrug",
+                                  "think",
+                                  "facepalm",
+                                  "type",
+                                  "walk",
+                                  "run",
+                                  "jump",
+                                  "celebrate",
+                                  "fall",
+                                  "sit",
+                                  "hold",
+                                  "cross",
+                                  "panic"
+                                ],
+                                "description": "Gesture on the bundled stick rig."
+                              },
+                              "expression": {
+                                "type": "string",
+                                "enum": [
+                                  "neutral",
+                                  "happy",
+                                  "confused",
+                                  "shocked",
+                                  "smug",
+                                  "worried",
+                                  "angry",
+                                  "sad",
+                                  "excited",
+                                  "sleepy"
+                                ],
+                                "description": "Expression held until the next phase."
+                              }
+                            },
+                            "required": [
+                              "fraction",
+                              "pose",
+                              "expression"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "camera": {
+                          "description": "Local camera move, restrained by framing and motion settings.",
+                          "type": "string",
+                          "enum": [
+                            "push",
+                            "fixed"
+                          ]
+                        },
+                        "audio": {
+                          "description": "Bundled synth effect or a quiet reaction.",
+                          "type": "string",
+                          "enum": [
+                            "boing",
+                            "thud",
+                            "scratch",
+                            "slip",
+                            "error",
+                            "off"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "actor",
+                        "anchor",
+                        "seed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sha256",
+                    "credit",
+                    "share",
+                    "kind",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "share": {
+                      "type": "boolean"
+                    },
+                    "preview": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "opening"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "delivery": {
+                          "description": "Local pace, gap and hold settings.",
+                          "type": "object",
+                          "properties": {
+                            "preset": {
+                              "type": "string",
+                              "enum": [
+                                "quick",
+                                "deadpan"
+                              ],
+                              "description": "Local delivery preset."
+                            },
+                            "speed": {
+                              "description": "Opening-only Kokoro speed.",
+                              "type": "number",
+                              "minimum": 0.7,
+                              "maximum": 1.3
+                            },
+                            "turnGap": {
+                              "description": "Seconds between speakers.",
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            "hold": {
+                              "description": "Seconds for the reaction and pause.",
+                              "type": "number",
+                              "minimum": 0.6,
+                              "maximum": 5
+                            }
+                          },
+                          "required": [
+                            "preset"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "version": {
+                          "type": "number",
+                          "const": 1,
+                          "description": "Opening format version."
+                        },
+                        "range": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number",
+                              "const": 0
+                            },
+                            {
+                              "type": "number",
+                              "const": 1
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "Replace only the first scene. End is exclusive."
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "comedy",
+                            "curiosity",
+                            "challenge",
+                            "dramatic",
+                            "pov",
+                            "spoiler",
+                            "silent"
+                          ],
+                          "description": "Opening template to use with supplied facts."
+                        },
+                        "lines": {
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "speaker": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                "description": "Onstage speaker ID."
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 180,
+                                "description": "Displayed words."
+                              },
+                              "say": {
+                                "description": "Optional pronunciation of this line.",
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 180
+                              }
+                            },
+                            "required": [
+                              "speaker",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Exact lines for this take. Silent uses one visual label."
+                        },
+                        "seed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647,
+                          "description": "Stable take seed."
+                        },
+                        "reaction": {
+                          "description": "Optional local actor performance in the first shot.",
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "enum": [
+                                "double-take",
+                                "freeze-frame",
+                                "slow-clap",
+                                "rimshot",
+                                "last-straw",
+                                "desk-sigh",
+                                "side-eye",
+                                "caught-you",
+                                "victory-hop",
+                                "small-win",
+                                "awkward-wave",
+                                "wrong-room",
+                                "aha",
+                                "closer-look",
+                                "plot-twist",
+                                "long-goodbye"
+                              ],
+                              "description": "Pinned local performance name."
+                            },
+                            "version": {
+                              "type": "number",
+                              "const": 1,
+                              "description": "Reaction format version."
+                            },
+                            "actor": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                              "description": "On-stage cast id."
+                            },
+                            "anchor": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 120
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "line": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 39,
+                                      "description": "Zero-based caption line."
+                                    },
+                                    "word": {
+                                      "description": "Unique word in that caption, including case.",
+                                      "type": "string",
+                                      "pattern": "^[\\p{L}\\p{N}’'-]{1,60}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "line"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ],
+                              "description": "Scene seconds or a spoken line and optional word."
+                            },
+                            "seed": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "description": "Stable gesture variation seed."
+                            },
+                            "duration": {
+                              "description": "Seconds from notice to release.",
+                              "type": "number",
+                              "minimum": 0.6,
+                              "maximum": 5
+                            },
+                            "intensity": {
+                              "description": "Controls emphasis, camera and gain.",
+                              "type": "string",
+                              "enum": [
+                                "soft",
+                                "normal",
+                                "bold"
+                              ]
+                            },
+                            "phases": {
+                              "description": "Replace the preset gestures in increasing order from zero.",
+                              "minItems": 2,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "fraction": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 0.95,
+                                    "description": "Start as a fraction of the performance duration."
+                                  },
+                                  "pose": {
+                                    "type": "string",
+                                    "enum": [
+                                      "stand",
+                                      "point",
+                                      "wave",
+                                      "shrug",
+                                      "think",
+                                      "facepalm",
+                                      "type",
+                                      "walk",
+                                      "run",
+                                      "jump",
+                                      "celebrate",
+                                      "fall",
+                                      "sit",
+                                      "hold",
+                                      "cross",
+                                      "panic"
+                                    ],
+                                    "description": "Gesture on the bundled stick rig."
+                                  },
+                                  "expression": {
+                                    "type": "string",
+                                    "enum": [
+                                      "neutral",
+                                      "happy",
+                                      "confused",
+                                      "shocked",
+                                      "smug",
+                                      "worried",
+                                      "angry",
+                                      "sad",
+                                      "excited",
+                                      "sleepy"
+                                    ],
+                                    "description": "Expression held until the next phase."
+                                  }
+                                },
+                                "required": [
+                                  "fraction",
+                                  "pose",
+                                  "expression"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "camera": {
+                              "description": "Local camera move, restrained by framing and motion settings.",
+                              "type": "string",
+                              "enum": [
+                                "push",
+                                "fixed"
+                              ]
+                            },
+                            "audio": {
+                              "description": "Bundled synth effect or a quiet reaction.",
+                              "type": "string",
+                              "enum": [
+                                "boing",
+                                "thud",
+                                "scratch",
+                                "slip",
+                                "error",
+                                "off"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "version",
+                            "actor",
+                            "anchor",
+                            "seed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "camera": {
+                          "type": "string",
+                          "enum": [
+                            "fixed",
+                            "push"
+                          ],
+                          "description": "Opening framing."
+                        },
+                        "captions": {
+                          "type": "string",
+                          "enum": [
+                            "on",
+                            "off"
+                          ],
+                          "description": "Caption visibility in this shot only."
+                        },
+                        "budget": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 20,
+                          "description": "Opening time budget in seconds."
+                        },
+                        "sound": {
+                          "type": "string",
+                          "enum": [
+                            "warm",
+                            "dark",
+                            "Am",
+                            "mute"
+                          ],
+                          "description": "Local music mood or intentional mute."
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "range",
+                        "style",
+                        "lines",
+                        "seed",
+                        "camera",
+                        "captions",
+                        "budget",
+                        "sound"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sha256",
+                    "credit",
+                    "share",
+                    "kind",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "share": {
+                      "type": "boolean"
+                    },
+                    "preview": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "starter"
+                    },
+                    "data": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sha256",
+                    "credit",
+                    "share",
+                    "kind",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "share": {
+                      "type": "boolean"
+                    },
+                    "preview": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "art"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "number",
+                          "const": 1,
+                          "description": "Pinned artwork manifest version."
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                          "description": "Stable art pack ID."
+                        },
+                        "license": {
+                          "type": "string",
+                          "enum": [
+                            "MIT",
+                            "CC0-1.0",
+                            "CC-BY-4.0"
+                          ],
+                          "description": "License of the contributed artwork."
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 140,
+                          "description": "Contributor credit."
+                        },
+                        "assets": {
+                          "minItems": 1,
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                                "description": "Unique graphic ID."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60,
+                                "description": "Graphic title."
+                              },
+                              "ref": {
+                                "description": "Use a bundled graphic or another entry's ID.",
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                              },
+                              "shapes": {
+                                "description": "Original shapes on a 96 by 96 transparent canvas.",
+                                "minItems": 1,
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "shape": {
+                                      "type": "string",
+                                      "enum": [
+                                        "rect",
+                                        "ellipse"
+                                      ],
+                                      "description": "Filled rectangle or ellipse."
+                                    },
+                                    "x": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 95,
+                                      "description": "Left in the 96 pixel design."
+                                    },
+                                    "y": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 95,
+                                      "description": "Top in the 96 pixel design."
+                                    },
+                                    "w": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 96,
+                                      "description": "Width in pixels."
+                                    },
+                                    "h": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 96,
+                                      "description": "Height in pixels."
+                                    },
+                                    "color": {
+                                      "type": "string",
+                                      "pattern": "^#[a-fA-F0-9]{6}$",
+                                      "description": "Six-digit fill color."
+                                    }
+                                  },
+                                  "required": [
+                                    "shape",
+                                    "x",
+                                    "y",
+                                    "w",
+                                    "h",
+                                    "color"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Up to 32 reusable graphics or references."
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "id",
+                        "license",
+                        "attribution",
+                        "assets"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sha256",
+                    "credit",
+                    "share",
+                    "kind",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "engine",
+          "id",
+          "version",
+          "author",
+          "license",
+          "attribution",
+          "limits",
+          "requires",
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "packs"
+  ],
+  "additionalProperties": false
+}
