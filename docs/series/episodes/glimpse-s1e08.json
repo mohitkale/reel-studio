@@ -1715,7 +1715,7 @@
             "align": "center",
             "in": {
               "line": 1,
-              "word": "fifteen percent",
+              "word": "fifteen percent to",
               "offset": -0.1
             },
             "out": {
@@ -3490,12 +3490,12 @@
             "y": 380,
             "in": {
               "line": 2,
-              "word": "your coat",
+              "word": "your coat back,",
               "offset": -0.2
             },
             "pulse": {
               "line": 2,
-              "word": "your coat",
+              "word": "your coat back,",
               "offset": 0.2
             },
             "pulseColor": "#ff5c8a"
@@ -3511,7 +3511,7 @@
             "y": 580,
             "in": {
               "line": 2,
-              "word": "ticket",
+              "word": "ticket.",
               "offset": -0.1
             },
             "enter": "drop"
@@ -3527,7 +3527,7 @@
             "y": 540,
             "in": {
               "line": 2,
-              "word": "ticket",
+              "word": "ticket.",
               "offset": 0.2
             },
             "overlay": true
@@ -4400,7 +4400,7 @@
                 "color": "cyan",
                 "at": {
                   "line": 1,
-                  "word": "our server",
+                  "word": "our server,",
                   "offset": -0.2
                 }
               },
@@ -6582,7 +6582,7 @@
             },
             "out": {
               "line": 2,
-              "word": "another"
+              "word": "another. And"
             }
           },
           {

@@ -34,6 +34,12 @@ import {
 import { requireSeriesReadiness, seriesReadiness } from "./series-readiness";
 import { writePlatformExport } from "@/library/series-platform-export";
 import { episodeSchema, type SeriesEpisode } from "@/series/schema";
+import {
+  outroSchema,
+  withSeriesOutro,
+  OUTRO_SECONDS,
+  type SeriesOutro,
+} from "@/series/outro";
 import { seriesWarnings } from "@/series/warnings";
 import { MEDIA_IMAGE_EXT, MEDIA_VIDEO_EXT } from "@/series/compose/schema";
 import {
@@ -67,6 +73,7 @@ export const seriesQualitySchema = z.enum([
 
 export const seriesEpisodeJobInputSchema = z.object({
   episodeId: z.string().regex(SERIES_EPISODE_ID),
+  outro: outroSchema.optional(),
   quality: seriesQualitySchema.default("standard"),
   /** A cut in another frame than the episode's own (a 9:16 cut of a 16:9 episode). */
   aspect: z.enum(SERIES_ASPECTS).optional(),
@@ -94,6 +101,7 @@ const metaSchema = z.object({
           .regex(/^[a-z0-9-]{1,100}$/)
           .optional(),
         quality: seriesQualitySchema,
+        outro: outroSchema.optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         platform: z.enum(SERIES_PLATFORMS).optional(),
         createdAt: z.string(),
@@ -317,6 +325,7 @@ export interface SeriesEpisodeSummary {
 }
 
 export interface SeriesRenderView {
+  outro?: SeriesOutro;
   jobId: string;
   version?: number;
   quality: z.infer<typeof seriesQualitySchema>;
@@ -532,7 +541,7 @@ function artifactSuffixes() {
 }
 
 function isTrailerSuffix(suffix: string) {
-  return /^(?:\.(?:youtube|shorts|reels|tiktok|linkedin))?\.trailer-(?:scenes-)?[0-9.xs-]+\.mp4$/.test(
+  return /^(?:\.(?:youtube|shorts|reels|tiktok|linkedin))?\.trailer-(?:scenes-)?[0-9.xs-]+(?:-[a-f0-9]{12})?\.mp4$/.test(
     suffix,
   );
 }
@@ -673,6 +682,7 @@ async function renderView(
   return {
     jobId: r.jobId,
     version: r.version,
+    outro: r.outro,
     sizeBytes: artifacts?.sizeBytes,
     trailers: artifacts?.trailers ?? [],
     quality: r.quality,
@@ -1154,6 +1164,7 @@ export async function savedSeriesReadiness(id: string) {
 
 /** Queue a render of the episode as it is saved now. */
 export type SeriesRenderAccess = {
+  outro?: SeriesOutro;
   approval?: boolean;
   maxSeconds?: number;
   maxRows?: number;
@@ -1181,13 +1192,16 @@ export async function submitSeriesRender(
         .join("; ")}`,
       400,
     );
+  const outro = access.outro && outroSchema.parse(access.outro);
   if (platform) {
     const own = check.episode?.episode.aspect ?? "16:9";
     // the length is estimated from the words here, so only a clear overrun is refused
     const estimate = check.stats?.estimatedSeconds;
     const fit = seriesPlatformFit(platform, {
       aspect: own,
-      ...(estimate !== undefined ? { seconds: estimate / 1.15 } : {}),
+      ...(estimate !== undefined
+        ? { seconds: estimate / 1.15 + (outro ? OUTRO_SECONDS : 0) }
+        : {}),
     });
     if (!fit.ok) throw new ProviderError(fit.notes.join(" "), 400);
     if (aspectCut && aspectCut !== fit.aspect)
@@ -1199,8 +1213,9 @@ export async function submitSeriesRender(
   }
   if (
     access.maxSeconds !== undefined &&
-    (await import("@/series/draft")).draftTimeline(check.episode!).total >
-      access.maxSeconds
+    (await import("@/series/draft")).draftTimeline(
+      withSeriesOutro(check.episode!, outro),
+    ).total > access.maxSeconds
   )
     throw new ProviderError(
       "This episode exceeds the render duration allowed by the token.",
@@ -1208,6 +1223,7 @@ export async function submitSeriesRender(
     );
   const snapshot = {
     episodeId: id,
+    ...(outro ? { outro } : {}),
     quality,
     ...(aspectCut ? { aspect: aspectCut } : {}),
     ...(platform ? { platform } : {}),
@@ -1281,6 +1297,7 @@ export async function submitSeriesRender(
   const version = (latest.renders.at(-1)?.version ?? 0) + 1;
   const entry = {
     version,
+    ...(outro ? { outro } : {}),
     stem: renderStem(latest.name, version, quality, aspect),
     jobId: job.id,
     quality,
@@ -1523,9 +1540,12 @@ export async function executeSeriesEpisodeJob(
     throw new Error(
       `The episode is not valid: ${check.issues.map((i) => i.message).join("; ")}`,
     );
-  const authoredEpisode = input.platform
-    ? withPlatformCaptions(check.episode, input.platform)
-    : check.episode;
+  const authoredEpisode = withSeriesOutro(
+    input.platform
+      ? withPlatformCaptions(check.episode, input.platform)
+      : check.episode,
+    input.outro,
+  );
   const cover =
     meta.cover && existsSync(path.join(dir, meta.cover)) ? meta.cover : null;
   const writer = createProgressWriter<

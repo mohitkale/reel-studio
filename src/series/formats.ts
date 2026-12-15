@@ -17,7 +17,8 @@ import { resolveStop } from "./atlas";
 import { frameCamera, framingPlacement, STAGE_SPOTS } from "./shot-framing";
 import { expandSceneRecipes, hasRecipes } from "./compose/recipes";
 import { MEDIA_VIDEO_EXT } from "./compose/schema";
-import type { SeriesScene } from "./schema";
+import { outroSchema, outroSvg } from "./outro";
+import type { SeriesBrand, SeriesScene } from "./schema";
 import { withLook, type Rotate } from "./looks";
 import { withTransition } from "./transitions";
 
@@ -291,6 +292,7 @@ function thumb(scene: SeriesScene): string {
  */
 /** Where a build finds the files `media` elements show (a URL prefix). */
 export interface ComposeOptions {
+  brand?: SeriesBrand;
   mediaUrls?: Record<string, string>;
   /** Default "assets/media/": the project's copies (project.ts). */
   media?: string;
@@ -614,6 +616,20 @@ export function formatComposition(
 ): string | null {
   if (scene.format === "thumb") return reframed(thumb(scene), aspect);
   if (scene.format === "sting") return reframed(sting(scene), aspect);
+  if (scene.format === "end" && scene.data.seriesOutro) {
+    const { w, h } = SERIES_FRAMES[aspect];
+    const svg = outroSvg(
+      outroSchema.parse(scene.data.seriesOutro),
+      aspect,
+      opts.brand,
+    );
+    return `<!doctype html><html><body><template>
+    <div id="${scene.id}-root" style="position:absolute;inset:0;overflow:hidden" data-composition-id="${scene.id}" data-width="${w}" data-height="${h}">${svg}</div>
+    <script>(() => {
+      const id=${jsString(scene.id)};
+      window.__timelines[id]=gsap.timeline({paused:true}).fromTo("#"+id+"-root",{opacity:0},{opacity:1,duration:0.32,ease:"power1.out"},0);
+    })();</script></template></body></html>`;
+  }
   if (scene.format === "end") return reframed(end(scene), aspect);
   if (scene.format === "compose")
     return compose(framedScene(scene, aspect), aspect, opts);

@@ -47,8 +47,8 @@ Download the repository or clone it with
    **Library**, search for your opening line to return to the video.
    **Settings → Run setup again** brings back the sample.
 
-See [developer setup](docs/GETTING_STARTED.md#developer-setup) for manual
-commands, the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
+For [local development](docs/GETTING_STARTED.md#developer-setup), `npm run dev`
+uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 
 ### Try an editable Series episode
 
@@ -57,7 +57,7 @@ commands, the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 3. Click **Preview** to play the episode. Open **Render**, select **Check (360p, fastest)**,
    and click **Render video**. Keep the Studio terminal open. When it finishes, choose
    **Download MP4** or **Thumbnail**. Click the filename beside the file size to open the episode’s renders folder. Selecting a platform makes its MP4 the playback and clipping source.
-   **Create trailer** picks whole scenes from across this render to fit a target duration. Choose **Exact time range** for a manual cut. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
+   **Create trailer** picks whole scenes from across this render to fit a target duration. Choose **Exact time range** for a manual cut. Trailers keep the opening thumbnail even when the selection starts later. Both the full render and trailer dialogs offer **Add branded outro**, off by default. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 To keep your script, paste it once, select **Use my words**, then **Save and preview**.

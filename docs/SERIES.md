@@ -361,6 +361,16 @@ episode from JSON"):
    duration depends on where those scenes end. **Exact time range** lets you set
    a start time and precise duration and also works on older renders without a saved timeline. Changing orientation adds padding around
    the full picture. Trailer MP4s appear with the source render and can be downloaded again.
+   When a selection starts after the opening thumbnail, Studio adds a 1.6-second
+   still before the selected footage. It uses the saved thumbnail or falls back
+   to the platform thumbnail time. A selection that starts on the opening card
+   keeps that card once.
+   **Add branded outro** is off by default on both **Render** and **Create trailer**.
+   Enable it to append a four-second card after the selection or full episode,
+   including any existing credits. Edit or clear the prefilled title and subtitle
+   independently. The card uses the episode’s colors, font and handle or brand
+   name, with the Series palette as a fallback. These settings apply to the export
+   and leave the saved scenes unchanged. Added cards extend the selected duration.
    **Copy path** copies the selected MP4’s absolute local path. **Delete**
    asks for confirmation and removes that version’s MP4, thumbnails, contact
    sheet, trailers, remix data and platform exports. The episode JSON and other versions
@@ -1890,6 +1900,11 @@ all run the same validation. It reports each problem with its JSON path.
     skit's stage;
   - a `point` target outside the 1920 x 1080 stage;
   - a freeze-and-label card on screen for less than 1 s.
+
+If a timing cue matches several words or phrases in a line, the editor can
+suggest a longer unique phrase starting at the first match. Choose **Use**
+to apply it to the draft, then save. To target a later mention, edit the
+cue in JSON to include distinguishing words after that mention.
 
 `npm run series:check -- <episode.json>` runs the same validation from the command
 line, without the app.

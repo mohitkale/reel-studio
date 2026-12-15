@@ -4708,7 +4708,7 @@
             ],
             "in": {
               "line": 3,
-              "word": "retention",
+              "word": "retention.",
               "offset": -0.3
             },
             "until": {
@@ -4728,7 +4728,7 @@
             "text": "100%",
             "in": {
               "line": 3,
-              "word": "retention",
+              "word": "retention.",
               "offset": -0.6
             }
           },
@@ -4744,7 +4744,7 @@
             "text": "50%",
             "in": {
               "line": 3,
-              "word": "retention",
+              "word": "retention.",
               "offset": -0.6
             }
           },

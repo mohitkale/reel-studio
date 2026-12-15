@@ -731,7 +731,7 @@
             "y": 180,
             "highlight": ["KNOWS YOU"],
             "accent": "cyan",
-            "in": { "line": 2, "word": "feed", "offset": -0.3 },
+            "in": { "line": 2, "word": "feed that", "offset": -0.3 },
             "enter": "rise",
             "out": { "line": 2, "word": "So how", "offset": -0.2 }
           },
@@ -757,7 +757,7 @@
               {
                 "kind": "post",
                 "name": "Jonah",
-                "at": { "line": 2, "word": "feed", "offset": -0.3 },
+                "at": { "line": 2, "word": "feed that", "offset": -0.3 },
                 "ini": "JO",
                 "col": "#a78bff",
                 "meta": "3 min",
@@ -767,7 +767,7 @@
               {
                 "kind": "post",
                 "name": "Rina",
-                "at": { "line": 2, "word": "feed", "offset": -0.1 },
+                "at": { "line": 2, "word": "feed that", "offset": -0.1 },
                 "ini": "RI",
                 "col": "#2fd1c5",
                 "meta": "5 min",

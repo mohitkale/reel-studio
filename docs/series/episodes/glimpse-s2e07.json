@@ -1127,7 +1127,7 @@
             "w": 760,
             "h": 300,
             "titleColor": "paper",
-            "out": { "line": 2, "word": "recipe", "offset": -0.3 },
+            "out": { "line": 2, "word": "recipe and", "offset": -0.3 },
             "items": [
               {
                 "title": "COMPOSITION",
@@ -1147,7 +1147,7 @@
             "w": 760,
             "h": 300,
             "titleColor": "paper",
-            "out": { "line": 2, "word": "recipe", "offset": -0.3 },
+            "out": { "line": 2, "word": "recipe and", "offset": -0.3 },
             "items": [
               {
                 "title": "RECORDING",
@@ -1190,7 +1190,7 @@
             "itemSize": 30,
             "itemGap": 62,
             "rotate": -3,
-            "in": { "line": 2, "word": "recipe", "offset": -0.2 },
+            "in": { "line": 2, "word": "recipe and", "offset": -0.2 },
             "enter": "drop"
           },
           {

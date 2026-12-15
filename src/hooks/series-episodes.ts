@@ -205,6 +205,7 @@ export function useRenderSeriesEpisode(id: string) {
   return useMutation({
     mutationFn: (input: {
       quality: SeriesQuality;
+      outro?: import("@/series/outro").SeriesOutro;
       aspect?: SeriesAspect;
       platform?: SeriesPlatform;
     }) =>
