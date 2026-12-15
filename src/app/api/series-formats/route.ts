@@ -1,6 +1,8 @@
 import { reactionQuery, findReactions } from "@/series/performance-request";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
+import { recipeQuery } from "@/series/recipe-query";
+import { recipeCatalog } from "@/library/series-recipes";
 import { performances } from "@/series/reaction";
 import { z } from "zod";
 import { NextResponse } from "next/server";
@@ -27,6 +29,22 @@ export async function GET(req: Request) {
   try {
     authorizeRead(req);
     const params = new URL(req.url).searchParams;
+    if (params.has("recipes")) {
+      const { recipes, ...query } = Object.fromEntries(params);
+      parseClientInput(z.literal("true"), recipes);
+      return NextResponse.json(
+        recipeCatalog(
+          parseClientInput(recipeQuery, {
+            ...query,
+            ...Object.fromEntries(
+              ["limit", "offset", "maxSeconds"]
+                .filter((k) => k in query)
+                .map((k) => [k, Number(query[k])]),
+            ),
+          }),
+        ),
+      );
+    }
     if (params.has("promo")) {
       parseClientInput(
         z.strictObject({ promo: z.literal("true") }),

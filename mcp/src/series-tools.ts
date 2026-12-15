@@ -1,4 +1,5 @@
 import { hookRequest } from "@/series/hook-request";
+import { recipeQuery } from "@/series/recipe-query";
 import { inspectPromo } from "@/series/promo-media";
 import {
   performanceRequest,
@@ -361,6 +362,7 @@ export function registerSeriesTools(server: McpServer): void {
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
         promo: z.literal(true).optional(),
+        recipes: z.record(z.string(), z.unknown()).optional(),
         reactions: z.record(z.string(), z.unknown()).optional(),
         starter: starterQuery.optional(),
         gallery: z.number().int().min(0).max(2).optional(),
@@ -368,6 +370,14 @@ export function registerSeriesTools(server: McpServer): void {
       }),
     },
     guard(async (query) => {
+      if (query.recipes) {
+        if (Object.keys(query).length !== 1)
+          throw Error("Supply recipes alone.");
+        const params = new URLSearchParams({ recipes: "true" });
+        for (const [k, v] of Object.entries(recipeQuery.parse(query.recipes)))
+          params.set(k, String(v));
+        return json(await apiGet("/api/series-formats?" + params));
+      }
       if (query.promo) {
         if (Object.keys(query).length !== 1) throw Error("Supply promo alone.");
         return json(await apiGet("/api/series-formats?promo=true"));
