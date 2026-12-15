@@ -81,6 +81,7 @@ export function PromoControls({
     try {
       const form = new FormData();
       form.set("file", file);
+      form.set("keepAudio", "true");
       const response = await fetch("/api/series-episodes/" + id + "/media", {
         method: "POST",
         body: form,

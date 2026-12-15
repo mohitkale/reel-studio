@@ -1018,7 +1018,9 @@ const MEDIA_MAX = 200 * 1024 * 1024;
  */
 export async function addSeriesMedia(
   id: string,
-  input: { bytes: Buffer; name: string } | { assetId: string },
+  input: ({ bytes: Buffer; name: string } | { assetId: string }) & {
+    keepAudio?: boolean;
+  },
 ): Promise<SeriesMediaAdded> {
   const dir = dirOf(id);
   if (!existsSync(dir)) notFound();
@@ -1068,8 +1070,7 @@ export async function addSeriesMedia(
     file = `${stem}-${n}${outputExt}`;
   const target = path.join(dir, "media", file);
   if (kind === "video") {
-    // A keyframe every second and no audio: the render seeks clips frame by
-    // frame (sparse keyframes freeze them) and plays them muted.
+    // Frequent keyframes for seeking. Only a promo can opt into retaining audio.
     const raw = `${target}.upload`;
     await fs.writeFile(raw, bytes);
     try {
@@ -1079,9 +1080,15 @@ export async function addSeriesMedia(
           "-v",
           "error",
           "-y",
+          "-protocol_whitelist",
+          "file",
+          "-f",
+          ext === ".webm" ? "matroska" : "mov",
           "-i",
           raw,
-          "-an",
+          "-map",
+          "0:v:0",
+          ...(input.keepAudio ? ["-map", "0:a:0?", "-c:a", "aac"] : ["-an"]),
           "-c:v",
           "libx264",
           "-pix_fmt",
@@ -1673,7 +1680,11 @@ export async function executeSeriesEpisodeJob(
     const variation = z
       .object({
         authoring: z.object({
-          variation: z.object({ variant: z.string().regex(/^[a-f0-9]{64}$/) }),
+          variation: z.object({
+            id: z.string().regex(SERIES_EPISODE_ID),
+            revision: z.string().regex(/^[a-f0-9]{64}$/),
+            variant: z.string().regex(/^[a-f0-9]{64}$/),
+          }),
         }),
       })
       .safeParse(input.episode);
@@ -1690,6 +1701,7 @@ export async function executeSeriesEpisodeJob(
         episode: normalized,
         ...(variation.success
           ? {
+              variation: variation.data.authoring.variation,
               variant: variation.data.authoring.variation.variant,
               outputDigest,
             }

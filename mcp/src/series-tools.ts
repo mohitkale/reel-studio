@@ -1125,6 +1125,12 @@ export function registerSeriesTools(server: McpServer): void {
         id: episodeId,
         path: z.string().min(1).max(4096).optional(),
         assetId: z.string().min(1).max(64).optional(),
+        keepAudio: z
+          .boolean()
+          .optional()
+          .describe(
+            "Preserve promo sound for an explicit mix. Playback starts muted.",
+          ),
         bind: z
           .strictObject({
             scene: z.string().min(1).max(40),
@@ -1134,7 +1140,7 @@ export function registerSeriesTools(server: McpServer): void {
           .optional(),
       },
     },
-    guard(async ({ id, path: file, assetId, bind }) => {
+    guard(async ({ id, path: file, assetId, bind, keepAudio }) => {
       if (!file === !assetId)
         throw new Error("Give either the file's path or an assetId.");
       const base = "/api/series-episodes/" + encode(id);
@@ -1203,7 +1209,7 @@ export function registerSeriesTools(server: McpServer): void {
       }
       const { media } = await apiPost<{
         media: { src: string; url: string; kind: string };
-      }>(base + "/media", upload);
+      }>(base + "/media", { ...upload, keepAudio });
       if (bind && media.kind === "audio")
         return json({
           ...media,

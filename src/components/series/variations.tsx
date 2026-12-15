@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { CompareCuts } from "./compare-cuts";
 import type { Batch } from "@/library/series-variation-run";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,7 @@ export function Variations({ id }: { id: string }) {
                 Resume batch
               </Button>
             </div>
+            <CompareCuts key={batch.batch} id={id} batch={batch.batch} />
             {batch.rows.map((r) => (
               <div key={r.variant}>
                 <b>{r.name}</b> · {r.state} · attempt {r.attempt + 1}

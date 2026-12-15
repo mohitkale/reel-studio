@@ -5,6 +5,7 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import { runSeriesCompile } from "./series-compile";
 import { variationSpec, variationPlan } from "./series-variations";
+import { comparison, selectCut } from "./series-comparison";
 import { runBatch } from "./series-variation-run";
 import storyboard from "../../examples/series/growth/promo-solution.json";
 import single from "../../examples/series/growth/variations.json";
@@ -61,6 +62,21 @@ it("queues once, isolates cancellations and retries only selected failures", asy
   await Promise.allSettled([runBatch(x), runBatch(x)]);
   const m = await runBatch(x);
   expect(m.rows.map((r) => r.state)).toEqual(["queued", "queued", "queued"]);
+  expect(jobs.size).toBe(3);
+  const partial = await comparison({ action: "compare", id, batch: x.batch });
+  expect(partial.preferred).toBeNull();
+  expect(partial.rows[0]?.beats).toEqual([]);
+  await expect(
+    selectCut({
+      action: "choose",
+      id,
+      batch: x.batch,
+      revision: p.revision,
+      preferenceRevision: partial.preferenceRevision,
+      variant: p.control!,
+      sha256: "a".repeat(64),
+    }),
+  ).rejects.toThrow(/changed/);
   expect(jobs.size).toBe(3);
   await runBatch({ ...x, operation: "cancel" });
   const result = await runBatch({

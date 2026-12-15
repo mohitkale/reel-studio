@@ -40,25 +40,25 @@ export async function POST(req: Request, context: Context) {
         );
       const media = await addSeriesMedia(id, {
         bytes: Buffer.from(await file.arrayBuffer()),
-        name: file.name,
+        name: file.name,keepAudio:form.get("keepAudio")==="true",
       });
       return NextResponse.json({ media });
     }
     const body = parseClientInput(
       z.union([
         z.object({
-          base64: z.string().min(16).max(MAX_BASE64),
+          keepAudio:z.boolean().optional(),base64: z.string().min(16).max(MAX_BASE64),
           name: z.string().min(3).max(120),
         }),
-        z.object({ assetId: z.string().min(1).max(64) }),
+        z.object({ keepAudio:z.boolean().optional(),assetId: z.string().min(1).max(64) }),
       ]),
       await readRequestJson(req, { maxBytes: MAX_BASE64 + 4096 }),
     );
     const media = await addSeriesMedia(
       id,
       "assetId" in body
-        ? { assetId: body.assetId }
-        : { bytes: Buffer.from(body.base64, "base64"), name: body.name },
+        ? { assetId: body.assetId,keepAudio:body.keepAudio }
+        : { bytes: Buffer.from(body.base64, "base64"), name: body.name,keepAudio:body.keepAudio },
     );
     return NextResponse.json({ media });
   } catch (error) {
