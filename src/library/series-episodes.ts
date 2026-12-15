@@ -1164,6 +1164,7 @@ export async function savedSeriesReadiness(id: string) {
 
 /** Queue a render of the episode as it is saved now. */
 export type SeriesRenderAccess = {
+  expectedRevision?: string;
   outro?: SeriesOutro;
   approval?: boolean;
   maxSeconds?: number;
@@ -1192,6 +1193,11 @@ export async function submitSeriesRender(
         .join("; ")}`,
       400,
     );
+  if (
+    access.expectedRevision &&
+    episodeRevision(json) !== access.expectedRevision
+  )
+    throw new ProviderError("Render input changed. Review a new copy.", 409);
   const outro = access.outro && outroSchema.parse(access.outro);
   if (platform) {
     const own = check.episode?.episode.aspect ?? "16:9";
@@ -1664,12 +1670,30 @@ export async function executeSeriesEpisodeJob(
         aspect: input.aspect ?? authoredEpisode.episode.aspect ?? "16:9",
       },
     };
+    const variation = z
+      .object({
+        authoring: z.object({
+          variation: z.object({ variant: z.string().regex(/^[a-f0-9]{64}$/) }),
+        }),
+      })
+      .safeParse(input.episode);
+    const outputDigest = variation.success
+      ? createHash("sha256")
+          .update(await fs.readFile(video))
+          .digest("hex")
+      : undefined;
     // Persist real speech timing before disposing of the render project.
     await fs.writeFile(
       out.replace(/\.mp4$/i, ".remix.json"),
       JSON.stringify({
         input: authored.authoring?.source ?? check.episode,
         episode: normalized,
+        ...(variation.success
+          ? {
+              variant: variation.data.authoring.variation.variant,
+              outputDigest,
+            }
+          : {}),
         timeline: done.timeline,
         quality: input.quality,
         platform: input.platform ?? null,
@@ -1696,6 +1720,21 @@ export async function executeSeriesEpisodeJob(
       const destination = delivered(file);
       await fs.rename(file, destination);
       published.push(destination);
+    }
+    if (variation.success && input.quality === "check") {
+      const folder = path.join(
+        dir,
+        "variations",
+        variation.data.authoring.variation.variant,
+      );
+      await fs.mkdir(folder, { recursive: true });
+      const alias = path.join(folder, "check.mp4");
+      try {
+        await fs.link(delivered(video), alias);
+        published.push(alias);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      }
     }
     await upsertProductionJobStep(job.id, "render_export", {
       state: "succeeded",

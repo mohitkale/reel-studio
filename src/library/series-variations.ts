@@ -206,7 +206,13 @@ export async function variationPlan(
       const variant = hash([id, current, episodeSchema.parse(episode), assets]);
       if (seen.has(variant)) issues.push("Duplicate output at row " + (i + 1));
       seen.add(variant);
-      episodes.set(variant, episode);
+      episodes.set(variant, {
+        ...episode,
+        authoring: {
+          ...episode.authoring,
+          variation: { variant, id, revision: current },
+        },
+      });
       const control =
         spec.mode === "single" ? (spec.control ?? {}) : inputs[0]!.changes;
       const diff = keys

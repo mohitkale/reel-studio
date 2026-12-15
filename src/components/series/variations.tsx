@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import type { Batch } from "@/library/series-variation-run";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { growth, show } from "./remix";
@@ -27,6 +29,24 @@ export function Variations({ id }: { id: string }) {
     } finally {
       wait(false);
     }
+  }
+  const [batch, save] = React.useState<Batch>(),
+    [code, identify] = React.useState("");
+  function manage(operation: string, variants?: string[]) {
+    void run(async () => {
+      const b = await growth<Batch>({
+        action: "batch",
+        id,
+        operation,
+        variants,
+        ...(operation === "start"
+          ? { spec: plan?.spec, revision: plan?.revision, batch: plan?.accept }
+          : { batch: code || localStorage.getItem("cuts-" + id) }),
+      });
+      save(b);
+      identify(b.batch);
+      localStorage.setItem("cuts-" + id, b.batch);
+    });
   }
   return (
     <details className="min-w-0 rounded-lg border p-3 text-sm">
@@ -87,6 +107,48 @@ export function Variations({ id }: { id: string }) {
               <summary>Revision, resource estimates and files</summary>
               <pre className="break-all whitespace-pre-wrap">{show(plan)}</pre>
             </details>
+          </>
+        )}
+        {plan?.accept && (
+          <Button onClick={() => manage("start")}>
+            Render approved previews
+          </Button>
+        )}
+        <Input
+          aria-label="Batch digest"
+          placeholder="Batch digest or last opened"
+          value={code}
+          onChange={(e) => {
+            identify(e.target.value);
+            save(undefined);
+          }}
+        />
+        <Button variant="outline" onClick={() => manage("status")}>
+          Open or refresh batch
+        </Button>
+        {batch && (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => manage("cancel")}>
+                Cancel outstanding
+              </Button>
+              <Button variant="outline" onClick={() => manage("resume")}>
+                Resume batch
+              </Button>
+            </div>
+            {batch.rows.map((r) => (
+              <div key={r.variant}>
+                <b>{r.name}</b> · {r.state} · attempt {r.attempt + 1}
+                {r.error && <p>{r.error}</p>}
+                {["failed", "missing", "cancelled", "canceled"].includes(
+                  r.state,
+                ) && (
+                  <Button onClick={() => manage("retry", [r.variant])}>
+                    Retry this cut
+                  </Button>
+                )}
+              </div>
+            ))}
           </>
         )}
         {error && <p role="alert">{error}</p>}
