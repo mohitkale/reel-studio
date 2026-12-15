@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "title": "Pocket Garden",
+  "format": "9:16",
+  "seed": 42,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "home"
+    },
+    "cast": [
+      {
+        "id": "mina",
+        "name": "Mina",
+        "voiceId": "af_heart",
+        "style": "classic"
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "style": "robot"
+      }
+    ],
+    "promo": {
+      "version": 1,
+      "opening": "opening",
+      "character": "kit",
+      "ending": "ending",
+      "illustrative": true,
+      "credit": "Reel Studio contributors · original illustrative demo",
+      "sound": "narrated",
+      "music": 0.24,
+      "effects": 0.5,
+      "demo": [
+        {
+          "scene": "demo-1",
+          "label": "Plant the seed",
+          "seconds": 2.4,
+          "from": 0,
+          "value": 25
+        },
+        {
+          "scene": "demo-2",
+          "label": "First sprout",
+          "seconds": 2.4,
+          "from": 25,
+          "value": 100
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "That tiny dot is a seed?",
+      "narration": "That tiny dot is a seed?",
+      "staging": {
+        "key": "opening",
+        "speaker": "mina",
+        "reaction": {
+          "id": "double-take",
+          "actor": "kit",
+          "version": 1,
+          "seed": 17,
+          "anchor": {
+            "line": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Tap the pot to plant it.",
+      "narration": "Tap the pot to plant it.",
+      "staging": {
+        "key": "demo-1",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Here comes the first leaf.",
+      "narration": "Here comes the first leaf.",
+      "staging": {
+        "key": "demo-2",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Plant your first seed.",
+      "narration": "Plant your first seed.",
+      "staging": {
+        "key": "ending",
+        "speaker": "mina"
+      }
+    }
+  ]
+}

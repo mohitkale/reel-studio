@@ -108,7 +108,10 @@
           media.style.transform = `translate(${dx.toFixed(3)}%,${dy.toFixed(3)}%) scale(${s.toFixed(4)})`;
         }
         if (video && window.SERIES_PREVIEW) {
-          const want = Math.max(0, t - c.tIn) + start;
+          const want = Math.min(
+            e.trimEnd ? Math.max(start, e.trimEnd - 1 / 30) : Infinity,
+            Math.max(0, t - c.tIn) + start,
+          );
           if (Math.abs(video.currentTime - want) > 0.04) {
             try {
               video.currentTime = want;

@@ -1,4 +1,6 @@
 import { hookRequest } from "@/series/hook-request";
+import { recipeQuery } from "@/series/recipe-query";
+import { inspectPromo } from "@/series/promo-media";
 import {
   performanceRequest,
   reactionQuery,
@@ -359,6 +361,8 @@ export function registerSeriesTools(server: McpServer): void {
         'Use starter alone ("all" or id). Page packs with limit and offset. Choose format with schema, sampleOnly or gallery 0–2. Use graphics for art.',
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
+        promo: z.literal(true).optional(),
+        recipes: z.record(z.string(), z.unknown()).optional(),
         reactions: z.record(z.string(), z.unknown()).optional(),
         starter: starterQuery.optional(),
         gallery: z.number().int().min(0).max(2).optional(),
@@ -366,6 +370,18 @@ export function registerSeriesTools(server: McpServer): void {
       }),
     },
     guard(async (query) => {
+      if (query.recipes) {
+        if (Object.keys(query).length !== 1)
+          throw Error("Supply recipes alone.");
+        const params = new URLSearchParams({ recipes: "true" });
+        for (const [k, v] of Object.entries(recipeQuery.parse(query.recipes)))
+          params.set(k, String(v));
+        return json(await apiGet("/api/series-formats?" + params));
+      }
+      if (query.promo) {
+        if (Object.keys(query).length !== 1) throw Error("Supply promo alone.");
+        return json(await apiGet("/api/series-formats?promo=true"));
+      }
       if (query.reactions) {
         if (Object.keys(query).length !== 1)
           throw Error("Supply reactions alone.");
@@ -457,6 +473,13 @@ export function registerSeriesTools(server: McpServer): void {
         cut: z.record(z.string(), z.unknown()).optional(),
         channel: z.record(z.string(), z.unknown()).optional(),
         hook: z.record(z.string(), z.unknown()).optional(),
+        growth: z
+          .record(z.string(), z.unknown())
+          .optional()
+          .describe(
+            'Local creator actions. Use {action:"schema"} for the exact contract.',
+          ),
+        promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
         direction: z.record(z.string(), z.unknown()).optional(),
         character: z
@@ -515,6 +538,15 @@ export function registerSeriesTools(server: McpServer): void {
       if (input.dryRun !== undefined || input.requestKey !== undefined)
         throw new Error(
           "dryRun and requestKey require a storyboard. No changes were made.",
+        );
+      if (input.growth)
+        return json(await apiPost("/api/series-episodes/start", input));
+      if (input.promoFile !== undefined)
+        return json(
+          await apiPost(
+            "/api/series-episodes/start",
+            inspectPromo.parse(input),
+          ),
         );
       if (input.hook)
         return json(
@@ -1093,6 +1125,12 @@ export function registerSeriesTools(server: McpServer): void {
         id: episodeId,
         path: z.string().min(1).max(4096).optional(),
         assetId: z.string().min(1).max(64).optional(),
+        keepAudio: z
+          .boolean()
+          .optional()
+          .describe(
+            "Preserve promo sound for an explicit mix. Playback starts muted.",
+          ),
         bind: z
           .strictObject({
             scene: z.string().min(1).max(40),
@@ -1102,7 +1140,7 @@ export function registerSeriesTools(server: McpServer): void {
           .optional(),
       },
     },
-    guard(async ({ id, path: file, assetId, bind }) => {
+    guard(async ({ id, path: file, assetId, bind, keepAudio }) => {
       if (!file === !assetId)
         throw new Error("Give either the file's path or an assetId.");
       const base = "/api/series-episodes/" + encode(id);
@@ -1171,7 +1209,7 @@ export function registerSeriesTools(server: McpServer): void {
       }
       const { media } = await apiPost<{
         media: { src: string; url: string; kind: string };
-      }>(base + "/media", upload);
+      }>(base + "/media", { ...upload, keepAudio });
       if (bind && media.kind === "audio")
         return json({
           ...media,

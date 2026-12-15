@@ -413,6 +413,14 @@ export function mixEpisode(input: {
   sfxVolume: number;
   /** The brand's stings (M9.3): the intro plays from the start, the outro ends with the episode. */
   stings?: { intro?: string; outro?: string };
+  sources?: Array<{
+    file: string;
+    gain: number;
+    start: number;
+    duration: number;
+    at: number;
+    lines: Array<{ start: number; end: number }>;
+  }>;
 }): void {
   const total = (input.total + 0.05).toFixed(3);
   const stings = [input.stings?.intro, input.stings?.outro];
@@ -430,6 +438,34 @@ export function mixEpisode(input: {
       `[${k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${delay}|${delay}[st${k}]`,
     );
   });
+  for (const clip of input.sources ?? []) {
+    const k = 3 + extra.length / 2,
+      delay = Math.round(clip.at * 1000);
+    extra.push("-i", clip.file);
+    const dialogue = clip.lines
+      .map((l) => "between(t," + l.start + "," + l.end + ")")
+      .join("+");
+    const duck = dialogue ? ",volume=0.22:enable='" + dialogue + "'" : "";
+    labels.push("[src" + k + "]");
+    graphExtra.push(
+      "[" +
+        k +
+        ":a:0]atrim=start=" +
+        clip.start +
+        ":duration=" +
+        clip.duration +
+        ",asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,volume=" +
+        clip.gain +
+        ",adelay=" +
+        delay +
+        "|" +
+        delay +
+        duck +
+        "[src" +
+        k +
+        "]",
+    );
+  }
   const graph = [
     "[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.7,apad[vo]",
     "[vo]asplit=2[vo1][vo2]",

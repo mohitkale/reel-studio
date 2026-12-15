@@ -1,9 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { Variations } from "./variations";
+import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
+import { PromoControls } from "./promo-controls";
+import { promoExamples } from "@/series/promo-examples";
+import { promoSchema } from "@/series/promo";
+import { performances } from "@/series/reaction";
 import { useRouter } from "next/navigation";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -36,6 +42,13 @@ export function CompilePanel({
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
     if (!format) return;
+    const promo = Object.entries(promoExamples).find(
+      ([key]) => format === "promo-" + key,
+    );
+    if (promo) {
+      setInput(JSON.stringify(promo[1], null, 2));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -125,6 +138,8 @@ export function CompilePanel({
   }, [id, source]);
   return (
     <div className="grid gap-2">
+      {id && !!source && <Variations key={"v" + id} id={id} />}
+      {id && !!source && <Remix key={id} from={id} />}
       {!id && !input.trim() && (
         <NativeSelect
           aria-label="Start from a pack example"
@@ -133,6 +148,11 @@ export function CompilePanel({
           onChange={(e) => void loadStarter(e.target.value)}
         >
           <option value="">Choose a pack example or paste JSON</option>
+          {Object.entries(promoExamples).map(([key, board]) => (
+            <option key={key} value={"promo-" + key}>
+              Promo · {board.title}
+            </option>
+          ))}
           {SERIES_FORMATS.filter((f) => f.compiler).map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
@@ -140,6 +160,19 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <PromoControls
+        id={id}
+        input={input}
+        report={report}
+        busy={busy}
+        reset={source ? JSON.stringify(source, null, 2) : ""}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          requestKey.current = undefined;
+        }}
+      />
       <Label htmlFor={key}>
         {id ? "Storyboard JSON" : "Storyboard or cut JSON"}
       </Label>
@@ -222,6 +255,16 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.promo && (
+            <details>
+              <summary>Demo timing, required fields and reactions</summary>
+              <p>{Object.keys(promoSchema.shape).join(", ")}</p>
+              <p>{performances.map((p) => p.id).join(", ")}</p>
+              <pre className="whitespace-pre-wrap">
+                {JSON.stringify(report.promo, null, 2)}
+              </pre>
+            </details>
+          )}
           {report.opening && (
             <details>
               <summary>

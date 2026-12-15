@@ -1,0 +1,185 @@
+"use client";
+import * as React from "react";
+import { CompareCuts } from "./compare-cuts";
+import type { Batch } from "@/library/series-variation-run";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { growth, show } from "./remix";
+import type { variationPlan } from "@/library/series-variations";
+type Plan = Awaited<ReturnType<typeof variationPlan>>["report"];
+export function Variations({ id }: { id: string }) {
+  const editor = React.useRef<HTMLTextAreaElement>(null);
+  const [pin, pinTo] = React.useState<string>();
+  const [text, set] = React.useState(
+    show({
+      version: 1,
+      limit: 5,
+      mode: "single",
+      axes: { opening: ["Still losing notes?"] },
+    }),
+  );
+  const [plan, review] = React.useState<Plan>(),
+    [error, tell] = React.useState(""),
+    [busy, wait] = React.useState(false);
+  async function run(fn: () => Promise<void>) {
+    wait(true);
+    tell("");
+    try {
+      await fn();
+    } catch (e) {
+      tell(String(e));
+    } finally {
+      wait(false);
+    }
+  }
+  const [batch, save] = React.useState<Batch>(),
+    [code, identify] = React.useState("");
+  function manage(operation: string, variants?: string[]) {
+    void run(async () => {
+      const b = await growth<Batch>({
+        action: "batch",
+        id,
+        operation,
+        variants,
+        ...(operation === "start"
+          ? { spec: plan?.spec, revision: plan?.revision, batch: plan?.accept }
+          : { batch: code || localStorage.getItem("cuts-" + id) }),
+      });
+      save(b);
+      identify(b.batch);
+      localStorage.setItem("cuts-" + id, b.batch);
+    });
+  }
+  return (
+    <details className="min-w-0 rounded-lg border p-3 text-sm">
+      <summary>Variations · plan and compare</summary>
+      <fieldset disabled={busy} className="grid min-w-0 gap-3 pt-3">
+        <p>
+          Use single for one change per cut, grid for combinations, or rows for
+          named changes. Edit opening, reaction, caption, voice, camera or
+          aspect.
+        </p>
+        <Textarea
+          ref={editor}
+          aria-label="Variation plan"
+          value={text}
+          rows={8}
+          onChange={(e) => {
+            set(e.target.value);
+            review(undefined);
+          }}
+        />
+        <Button
+          variant="outline"
+          onClick={() =>
+            void run(async () => {
+              review(undefined);
+              review(
+                await growth<Plan>({
+                  action: "plan",
+                  revision: pin,
+                  id,
+                  spec: JSON.parse(text),
+                }),
+              );
+            })
+          }
+        >
+          Preview variations
+        </Button>
+        {pin && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              pinTo(undefined);
+              review(undefined);
+            }}
+          >
+            Clear baseline pin and review current source
+          </Button>
+        )}
+        {plan && (
+          <>
+            <p>
+              {plan.total} cuts · about {Math.ceil(plan.seconds)} seconds
+            </p>
+            {plan.issues.map((s, i) => (
+              <p role="alert" key={i}>
+                {s}
+              </p>
+            ))}
+            {plan.rows.map((r, i) => (
+              <div key={i}>
+                <strong>{i ? r.name : "Baseline · " + r.name}</strong>
+                <p>
+                  {r.diff
+                    .map((d) => d.field + " " + d.from + " → " + d.to)
+                    .join(", ")}
+                </p>
+              </div>
+            ))}
+            <details>
+              <summary>Revision, resource estimates and files</summary>
+              <pre className="break-all whitespace-pre-wrap">{show(plan)}</pre>
+            </details>
+          </>
+        )}
+        {plan?.accept && (
+          <Button onClick={() => manage("start")}>
+            Render approved previews
+          </Button>
+        )}
+        <Input
+          aria-label="Batch digest"
+          placeholder="Batch digest or last opened"
+          value={code}
+          onChange={(e) => {
+            identify(e.target.value);
+            save(undefined);
+          }}
+        />
+        <Button variant="outline" onClick={() => manage("status")}>
+          Open or refresh batch
+        </Button>
+        {batch && (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => manage("cancel")}>
+                Cancel outstanding
+              </Button>
+              <Button variant="outline" onClick={() => manage("resume")}>
+                Resume batch
+              </Button>
+            </div>
+            <CompareCuts
+              onDraft={(value, revision) => {
+                review(undefined);
+                set(value);
+                pinTo(revision);
+                editor.current?.focus();
+              }}
+              key={batch.batch}
+              id={id}
+              batch={batch.batch}
+            />
+            {batch.rows.map((r) => (
+              <div key={r.variant}>
+                <b>{r.name}</b> · {r.state} · attempt {r.attempt + 1}
+                {r.error && <p>{r.error}</p>}
+                {["failed", "missing", "cancelled", "canceled"].includes(
+                  r.state,
+                ) && (
+                  <Button onClick={() => manage("retry", [r.variant])}>
+                    Retry this cut
+                  </Button>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </fieldset>
+    </details>
+  );
+}

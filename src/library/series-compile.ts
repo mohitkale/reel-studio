@@ -1,4 +1,5 @@
 import { productionFindings } from "@/series/production-review";
+import { checkPromoFiles } from "./series-promo-media";
 import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
@@ -28,6 +29,8 @@ import {
 } from "./series-episodes";
 
 const authoringSchema = z.object({
+  community: z.record(z.string(), z.unknown()).optional(),
+  remix: z.record(z.string(), z.unknown()).optional(),
   source: z.record(z.string(), z.unknown()),
   lockedScenes: z.array(z.string()),
   starterDefaults: starterStyleSchema.optional(),
@@ -147,12 +150,18 @@ export async function runSeriesCompile(
   const expanded = {
     ...episode,
     authoring: {
+      ...(metadata?.community ? { community: metadata.community } : {}),
+      ...(metadata?.remix ? { remix: metadata.remix } : {}),
       source: redactCaseSource(input.storyboard),
       lockedScenes,
       ...(episode.channel && starterDefaults ? { starterDefaults } : {}),
     },
   };
   const timeline = draftTimeline(episode);
+  const promoMedia = checkPromoFiles(
+    episode,
+    input.id ? seriesEpisodeDir(input.id) : undefined,
+  );
   if (episode.score.soundtrack && episode.score.musicVolume) {
     if (!input.id)
       problem(
@@ -198,6 +207,19 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(promoMedia.length ? { promoMedia } : {}),
+    ...(episode.promo
+      ? {
+          promo: {
+            ...episode.promo,
+            timing: timeline.scenes.map(({ id, start, dur }) => ({
+              id,
+              start,
+              dur,
+            })),
+          },
+        }
+      : {}),
     ...(compiled.opening
       ? {
           openingReview: {

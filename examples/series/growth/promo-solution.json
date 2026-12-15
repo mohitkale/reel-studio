@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "title": "One Tray",
+  "format": "9:16",
+  "seed": 42,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "home"
+    },
+    "cast": [
+      {
+        "id": "mina",
+        "name": "Mina",
+        "voiceId": "af_heart",
+        "style": "classic"
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "style": "robot"
+      }
+    ],
+    "promo": {
+      "version": 1,
+      "opening": "opening",
+      "character": "kit",
+      "ending": "ending",
+      "illustrative": true,
+      "credit": "Reel Studio contributors · original illustrative demo",
+      "sound": "narrated",
+      "music": 0.24,
+      "effects": 0.5,
+      "demo": [
+        {
+          "scene": "demo-1",
+          "label": "Inbox",
+          "seconds": 2.4,
+          "from": 0,
+          "value": 25,
+          "control": "task"
+        },
+        {
+          "scene": "demo-2",
+          "label": "Sort",
+          "seconds": 2.4,
+          "from": 25,
+          "value": 60,
+          "control": "task"
+        },
+        {
+          "scene": "demo-3",
+          "label": "Done",
+          "seconds": 2.4,
+          "from": 60,
+          "value": 100,
+          "control": "task"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Where did I put that task?",
+      "narration": "Where did I put that task?",
+      "staging": {
+        "key": "opening",
+        "speaker": "mina",
+        "reaction": {
+          "id": "desk-sigh",
+          "actor": "kit",
+          "version": 1,
+          "seed": 17,
+          "anchor": {
+            "line": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Drop a note into the tray.",
+      "narration": "Drop a note into the tray.",
+      "staging": {
+        "key": "demo-1",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Drag it to Today.",
+      "narration": "Drag it to Today.",
+      "staging": {
+        "key": "demo-2",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Check it off.",
+      "narration": "Check it off.",
+      "staging": {
+        "key": "demo-3",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Start with one task.",
+      "narration": "Start with one task.",
+      "staging": {
+        "key": "ending",
+        "speaker": "mina"
+      }
+    }
+  ]
+}

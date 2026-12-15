@@ -11,6 +11,7 @@
  * preview/<sceneAudioKey>/{scene.json, mix.wav}.
  */
 import { resolveSeriesSlots } from "./series-media-slots";
+import { checkPromoFiles, promoAudio } from "./series-promo-media";
 import { resolveSeriesTrack, seriesTrackMix } from "./series-soundtrack";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, promises as fs } from "node:fs";
@@ -200,6 +201,7 @@ async function voiceScene(
       music: path.join(tmp, "audio", "music.wav"),
       sfx: path.join(tmp, "audio", "sfx.wav"),
       out: path.join(tmp, "mix.wav"),
+      sources: promoAudio(one, seriesEpisodeDir(id), voiced.timeline),
       total: voiced.timeline.total,
       musicVolume: episode.score.musicVolume,
       sfxVolume: episode.score.sfxVolume,
@@ -299,6 +301,7 @@ async function publishPreview(id: string, draft: unknown, focus?: string) {
   const episode = parsed.data;
   // A cached mix cannot stand in for a missing or modified local file.
   resolveSeriesTrack(episode, seriesEpisodeDir(id));
+  checkPromoFiles(episode, seriesEpisodeDir(id));
   await fs.mkdir(previewDir(id), { recursive: true });
   // Auditions may overlap while React switches players. Readers must always see
   // one complete draft, even when a shorter take replaces a longer one.

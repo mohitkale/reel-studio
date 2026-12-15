@@ -1,4 +1,5 @@
 import { directOpening } from "./opening";
+import { stagePromo } from "./promo";
 import { stageReaction } from "./reaction";
 import { channelOpening } from "./channel";
 import { cinematicTiming, directShots } from "./cinematic";
@@ -197,6 +198,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
   if (definition.version !== pack.version)
     fail("/pack/version", "Unsupported pack version.");
+  if (pack.promo && (pack.id !== "stickman-skit" || !pack.acting))
+    fail("/pack/promo", "Use a directed stickman-skit.");
   if (pack.opening) {
     const first = board.scenes[0]?.staging;
     if (
@@ -1024,6 +1027,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (take.reaction) reactions.unshift(take.reaction);
     episode.scenes[0] = validated(sceneSchema, episode.scenes[0], "/scenes/0");
   }
+  if (pack.promo) stagePromo(episode, pack.promo, fail);
   for (const [i, scene] of episode.scenes.entries()) {
     if (!scene.direction) continue;
     try {

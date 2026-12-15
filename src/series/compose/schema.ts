@@ -2132,6 +2132,7 @@ export const elementSchema = z.discriminatedUnion("type", [
     caption: z.string().min(1).max(80).optional(),
     /** A clip: where in it to start, in seconds (default 0). */
     start: z.number().min(0).max(3600).optional(),
+    trimEnd: z.number().min(0).max(3600).optional(),
   }),
   z.object({
     ...base,

@@ -79,6 +79,8 @@ Posting stays manual.
 
 ## Series episodes
 
+Open **Gallery** to play six local examples and [remix a recipe](docs/SERIES.md#remix-and-continue-locally). Compare cuts with sound, deliver the selected Full HD version, [record private post results](docs/SERIES.md#private-results) or [share a credited JSON pack](docs/SERIES.md#community-packs) offline.
+
 Browse [105 gallery stories across 35 formats](docs/SERIES.md#reproducible-pack-gallery). Each has a compact storyboard, an editable episode and a sheet of real frames. [Nine additional cinematic storyboards](docs/SERIES.md#directed-templates) bring the total available through MCP to 114. These features are available from the [source checkout](#try-it).
 
 ### Cinematic Edits

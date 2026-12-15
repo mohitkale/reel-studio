@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "schema": 1,
+      "engine": "series-v1",
+      "id": "studio/daybreak",
+      "version": "1.0.0",
+      "author": "Reel Studio contributors",
+      "license": "MIT",
+      "attribution": "Daybreak by Reel Studio contributors",
+      "limits": {
+        "entries": 8,
+        "bytes": 64000
+      },
+      "requires": [],
+      "entries": [
+        {
+          "id": "puzzled",
+          "sha256": "9ee3dd7081a15c55a02b22c2212ac214808968dc5d20c36fb83417ae913de4ca",
+          "credit": "Reel Studio contributors",
+          "share": true,
+          "preview": "garden",
+          "kind": "reaction",
+          "data": {
+            "id": "double-take",
+            "version": 1,
+            "actor": "kit",
+            "anchor": {
+              "line": 0
+            },
+            "seed": 17,
+            "phases": [
+              {
+                "fraction": 0,
+                "pose": "think",
+                "expression": "confused"
+              },
+              {
+                "fraction": 0.45,
+                "pose": "shrug",
+                "expression": "shocked"
+              },
+              {
+                "fraction": 0.8,
+                "pose": "stand",
+                "expression": "worried"
+              }
+            ]
+          }
+        },
+        {
+          "id": "moment",
+          "sha256": "ddfce65775d05b99443980a5411dcdde81dd3c1d15a19bed28d77089f0dd0dd5",
+          "credit": "Reel Studio contributors",
+          "share": true,
+          "preview": "garden",
+          "kind": "opening",
+          "data": {
+            "version": 1,
+            "range": [
+              0,
+              1
+            ],
+            "style": "comedy",
+            "lines": [
+              {
+                "speaker": "mina",
+                "text": "Was that there a moment ago?"
+              }
+            ],
+            "seed": 17,
+            "reaction": {
+              "id": "double-take",
+              "version": 1,
+              "actor": "kit",
+              "anchor": {
+                "line": 0
+              },
+              "seed": 17,
+              "phases": [
+                {
+                  "fraction": 0,
+                  "pose": "think",
+                  "expression": "confused"
+                },
+                {
+                  "fraction": 0.45,
+                  "pose": "shrug",
+                  "expression": "shocked"
+                },
+                {
+                  "fraction": 0.8,
+                  "pose": "stand",
+                  "expression": "worried"
+                }
+              ]
+            },
+            "camera": "push",
+            "captions": "on",
+            "budget": 6,
+            "sound": "warm"
+          }
+        },
+        {
+          "id": "garden",
+          "sha256": "223c561afad9a6c2e19a017607cbc56f27488e243547b8343344d1b535da902b",
+          "credit": "Reel Studio contributors",
+          "share": true,
+          "preview": "garden",
+          "kind": "starter",
+          "data": {
+            "version": 1,
+            "title": "Pocket Garden",
+            "format": "9:16",
+            "seed": 42,
+            "pack": {
+              "id": "stickman-skit",
+              "version": 1,
+              "acting": "directed",
+              "profile": {
+                "set": "home"
+              },
+              "cast": [
+                {
+                  "id": "mina",
+                  "name": "Mina",
+                  "voiceId": "af_heart",
+                  "style": "classic"
+                },
+                {
+                  "id": "kit",
+                  "name": "Kit",
+                  "voiceId": "am_michael",
+                  "style": "robot"
+                }
+              ],
+              "promo": {
+                "version": 1,
+                "opening": "opening",
+                "character": "kit",
+                "ending": "ending",
+                "illustrative": true,
+                "credit": "Reel Studio contributors · original illustrative demo",
+                "sound": "narrated",
+                "music": 0.24,
+                "effects": 0.5,
+                "demo": [
+                  {
+                    "scene": "demo-1",
+                    "label": "Plant the seed",
+                    "seconds": 2.4,
+                    "from": 0,
+                    "value": 25
+                  },
+                  {
+                    "scene": "demo-2",
+                    "label": "First sprout",
+                    "seconds": 2.4,
+                    "from": 25,
+                    "value": 100
+                  }
+                ]
+              }
+            },
+            "scenes": [
+              {
+                "type": "hook",
+                "headline": "That tiny dot is a seed?",
+                "narration": "That tiny dot is a seed?",
+                "staging": {
+                  "key": "opening",
+                  "speaker": "mina",
+                  "reaction": {
+                    "id": "double-take",
+                    "actor": "kit",
+                    "version": 1,
+                    "seed": 17,
+                    "anchor": {
+                      "line": 0
+                    }
+                  }
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Tap the pot to plant it.",
+                "narration": "Tap the pot to plant it.",
+                "staging": {
+                  "key": "demo-1",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Here comes the first leaf.",
+                "narration": "Here comes the first leaf.",
+                "staging": {
+                  "key": "demo-2",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Plant your first seed.",
+                "narration": "Plant your first seed.",
+                "staging": {
+                  "key": "ending",
+                  "speaker": "mina"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "tray",
+          "sha256": "f888e14006156340340209468d44b8fe98c915a3b9da8f64f81834ac0365edb9",
+          "credit": "Reel Studio contributors",
+          "share": true,
+          "preview": "garden",
+          "kind": "starter",
+          "data": {
+            "version": 1,
+            "title": "One Tray",
+            "format": "9:16",
+            "seed": 42,
+            "pack": {
+              "id": "stickman-skit",
+              "version": 1,
+              "acting": "directed",
+              "profile": {
+                "set": "home"
+              },
+              "cast": [
+                {
+                  "id": "mina",
+                  "name": "Mina",
+                  "voiceId": "af_heart",
+                  "style": "classic"
+                },
+                {
+                  "id": "kit",
+                  "name": "Kit",
+                  "voiceId": "am_michael",
+                  "style": "robot"
+                }
+              ],
+              "promo": {
+                "version": 1,
+                "opening": "opening",
+                "character": "kit",
+                "ending": "ending",
+                "illustrative": true,
+                "credit": "Reel Studio contributors · original illustrative demo",
+                "sound": "narrated",
+                "music": 0.24,
+                "effects": 0.5,
+                "demo": [
+                  {
+                    "scene": "demo-1",
+                    "label": "Inbox",
+                    "seconds": 2.4,
+                    "from": 0,
+                    "value": 25,
+                    "control": "task"
+                  },
+                  {
+                    "scene": "demo-2",
+                    "label": "Sort",
+                    "seconds": 2.4,
+                    "from": 25,
+                    "value": 60,
+                    "control": "task"
+                  },
+                  {
+                    "scene": "demo-3",
+                    "label": "Done",
+                    "seconds": 2.4,
+                    "from": 60,
+                    "value": 100,
+                    "control": "task"
+                  }
+                ]
+              }
+            },
+            "scenes": [
+              {
+                "type": "hook",
+                "headline": "Where did I put that task?",
+                "narration": "Where did I put that task?",
+                "staging": {
+                  "key": "opening",
+                  "speaker": "mina",
+                  "reaction": {
+                    "id": "desk-sigh",
+                    "actor": "kit",
+                    "version": 1,
+                    "seed": 17,
+                    "anchor": {
+                      "line": 0
+                    }
+                  }
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Drop a note into the tray.",
+                "narration": "Drop a note into the tray.",
+                "staging": {
+                  "key": "demo-1",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Drag it to Today.",
+                "narration": "Drag it to Today.",
+                "staging": {
+                  "key": "demo-2",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Check it off.",
+                "narration": "Check it off.",
+                "staging": {
+                  "key": "demo-3",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Start with one task.",
+                "narration": "Start with one task.",
+                "staging": {
+                  "key": "ending",
+                  "speaker": "mina"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "dial",
+          "sha256": "34c66d05e0e6734a74d9a35d4c4c05e7f0c09603cc389347f6238dc46e613392",
+          "credit": "Reel Studio contributors",
+          "share": true,
+          "preview": "garden",
+          "kind": "starter",
+          "data": {
+            "version": 1,
+            "title": "Dusk Dial",
+            "format": "9:16",
+            "seed": 42,
+            "pack": {
+              "id": "stickman-skit",
+              "version": 1,
+              "acting": "directed",
+              "profile": {
+                "set": "home"
+              },
+              "cast": [
+                {
+                  "id": "mina",
+                  "name": "Mina",
+                  "voiceId": "af_heart",
+                  "style": "classic"
+                },
+                {
+                  "id": "kit",
+                  "name": "Kit",
+                  "voiceId": "am_michael",
+                  "style": "robot"
+                }
+              ],
+              "promo": {
+                "version": 1,
+                "opening": "opening",
+                "character": "kit",
+                "ending": "ending",
+                "illustrative": true,
+                "credit": "Reel Studio contributors · original illustrative demo",
+                "sound": "silent",
+                "music": 0,
+                "effects": 0,
+                "demo": [
+                  {
+                    "scene": "demo-1",
+                    "label": "Before",
+                    "seconds": 2.4,
+                    "from": 0,
+                    "value": 90,
+                    "control": "dial"
+                  },
+                  {
+                    "scene": "demo-2",
+                    "label": "After",
+                    "seconds": 2.4,
+                    "from": 90,
+                    "value": 20,
+                    "control": "dial"
+                  }
+                ]
+              }
+            },
+            "scenes": [
+              {
+                "type": "hook",
+                "headline": "After sunset",
+                "narration": "After sunset",
+                "staging": {
+                  "key": "opening",
+                  "speaker": "mina",
+                  "reaction": {
+                    "id": "aha",
+                    "actor": "kit",
+                    "version": 1,
+                    "seed": 17,
+                    "anchor": 0.25,
+                    "audio": "off"
+                  }
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Bright desk",
+                "narration": "Bright desk",
+                "staging": {
+                  "key": "demo-1",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Dim desk",
+                "narration": "Dim desk",
+                "staging": {
+                  "key": "demo-2",
+                  "speaker": "mina"
+                }
+              },
+              {
+                "type": "statement",
+                "headline": "Choose your evening light.",
+                "narration": "Choose your evening light.",
+                "staging": {
+                  "key": "ending",
+                  "speaker": "mina"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

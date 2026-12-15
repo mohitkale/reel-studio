@@ -18,6 +18,7 @@ import geo from "../../examples/series/storyboards/geo-story.json";
 import weather from "../../examples/series/storyboards/geo-weather.json";
 import portrait from "../../examples/series/storyboards/portrait-star-index.json";
 import { compileSeries } from "@/series/compile";
+import { promoExamples } from "@/series/promo-examples";
 import { episodeRevision } from "./series-episodes";
 import { episodeSchema } from "@/series/schema";
 import { draftTimeline } from "@/series/draft";
@@ -61,6 +62,49 @@ function fixtureVideo(seconds: number) {
   ]);
   return video;
 }
+it("delivers a replayable generated promo with credits and subtitles", async () => {
+  const input = promoExamples.solution,
+    episode = compileSeries(input).episode,
+    timing = draftTimeline(episode);
+  const video = fixtureVideo(timing.total);
+  await writeCreatorBundle(root, "promo", video, {
+    ...snapshot,
+    community: {
+      id: "studio/daybreak",
+      version: "1.0.0",
+      sha256: "a".repeat(64),
+      entry: "tray",
+      credit: "Studio contributors",
+      license: "MIT",
+      requires: [],
+    },
+    input,
+    episode,
+    timeline: timing,
+  });
+  const dir = path.join(root, "promo");
+  expect(
+    JSON.parse(await readFile(path.join(dir, "credits.json"), "utf8")).community
+      .credit,
+  ).toBe("Studio contributors");
+  expect((await verifyCreatorBundle(dir)).files).toEqual(
+    expect.arrayContaining([
+      "promo-inputs.json",
+      "input.json",
+      "captions.srt",
+      "captions.vtt",
+      "episode.mp4",
+    ]),
+  );
+  expect(
+    JSON.parse(await readFile(path.join(dir, "promo-inputs.json"), "utf8")),
+  ).toMatchObject({ required: [], credit: input.pack.promo.credit });
+  expect(
+    compileSeries(
+      JSON.parse(await readFile(path.join(dir, "input.json"), "utf8")),
+    ).episode,
+  ).toEqual(episode);
+});
 it("freezes captions to the spoken time, verifies imports, and reuses the committed folder", async () => {
   const video = fixtureVideo(timeline.total);
   const result = await writeCreatorBundle(root, "approved", video, snapshot);

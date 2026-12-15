@@ -4,6 +4,7 @@
  * renders made from it. Renders run as durable `series_episode` production jobs
  * on the worker, through the same path as `npm run series:render`.
  */
+import { communityPin } from "@/series/community-pin";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -1018,7 +1019,9 @@ const MEDIA_MAX = 200 * 1024 * 1024;
  */
 export async function addSeriesMedia(
   id: string,
-  input: { bytes: Buffer; name: string } | { assetId: string },
+  input: ({ bytes: Buffer; name: string } | { assetId: string }) & {
+    keepAudio?: boolean;
+  },
 ): Promise<SeriesMediaAdded> {
   const dir = dirOf(id);
   if (!existsSync(dir)) notFound();
@@ -1068,8 +1071,7 @@ export async function addSeriesMedia(
     file = `${stem}-${n}${outputExt}`;
   const target = path.join(dir, "media", file);
   if (kind === "video") {
-    // A keyframe every second and no audio: the render seeks clips frame by
-    // frame (sparse keyframes freeze them) and plays them muted.
+    // Frequent keyframes for seeking. Only a promo can opt into retaining audio.
     const raw = `${target}.upload`;
     await fs.writeFile(raw, bytes);
     try {
@@ -1079,9 +1081,15 @@ export async function addSeriesMedia(
           "-v",
           "error",
           "-y",
+          "-protocol_whitelist",
+          "file",
+          "-f",
+          ext === ".webm" ? "matroska" : "mov",
           "-i",
           raw,
-          "-an",
+          "-map",
+          "0:v:0",
+          ...(input.keepAudio ? ["-map", "0:a:0?", "-c:a", "aac"] : ["-an"]),
           "-c:v",
           "libx264",
           "-pix_fmt",
@@ -1164,6 +1172,7 @@ export async function savedSeriesReadiness(id: string) {
 
 /** Queue a render of the episode as it is saved now. */
 export type SeriesRenderAccess = {
+  expectedRevision?: string;
   outro?: SeriesOutro;
   approval?: boolean;
   maxSeconds?: number;
@@ -1192,6 +1201,11 @@ export async function submitSeriesRender(
         .join("; ")}`,
       400,
     );
+  if (
+    access.expectedRevision &&
+    episodeRevision(json) !== access.expectedRevision
+  )
+    throw new ProviderError("Render input changed. Review a new copy.", 409);
   const outro = access.outro && outroSchema.parse(access.outro);
   if (platform) {
     const own = check.episode?.episode.aspect ?? "16:9";
@@ -1655,7 +1669,11 @@ export async function executeSeriesEpisodeJob(
       "credits.json",
     );
     const authored = z
-      .object({ authoring: z.object({ source: z.unknown() }).optional() })
+      .object({
+        authoring: z
+          .object({ source: z.unknown(), community: communityPin.optional() })
+          .optional(),
+      })
       .parse(input.episode);
     const normalized = {
       ...authoredEpisode,
@@ -1664,12 +1682,36 @@ export async function executeSeriesEpisodeJob(
         aspect: input.aspect ?? authoredEpisode.episode.aspect ?? "16:9",
       },
     };
+    const variation = z
+      .object({
+        authoring: z.object({
+          variation: z.object({
+            id: z.string().regex(SERIES_EPISODE_ID),
+            revision: z.string().regex(/^[a-f0-9]{64}$/),
+            variant: z.string().regex(/^[a-f0-9]{64}$/),
+          }),
+        }),
+      })
+      .safeParse(input.episode);
+    const outputDigest = variation.success
+      ? createHash("sha256")
+          .update(await fs.readFile(video))
+          .digest("hex")
+      : undefined;
     // Persist real speech timing before disposing of the render project.
     await fs.writeFile(
       out.replace(/\.mp4$/i, ".remix.json"),
       JSON.stringify({
         input: authored.authoring?.source ?? check.episode,
         episode: normalized,
+        community: authored.authoring?.community,
+        ...(variation.success
+          ? {
+              variation: variation.data.authoring.variation,
+              variant: variation.data.authoring.variation.variant,
+              outputDigest,
+            }
+          : {}),
         timeline: done.timeline,
         quality: input.quality,
         platform: input.platform ?? null,
@@ -1696,6 +1738,21 @@ export async function executeSeriesEpisodeJob(
       const destination = delivered(file);
       await fs.rename(file, destination);
       published.push(destination);
+    }
+    if (variation.success && input.quality === "check") {
+      const folder = path.join(
+        dir,
+        "variations",
+        variation.data.authoring.variation.variant,
+      );
+      await fs.mkdir(folder, { recursive: true });
+      const alias = path.join(folder, "check.mp4");
+      try {
+        await fs.link(delivered(video), alias);
+        published.push(alias);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      }
     }
     await upsertProductionJobStep(job.id, "render_export", {
       state: "succeeded",

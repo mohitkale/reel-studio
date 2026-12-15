@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "title": "Dusk Dial",
+  "format": "9:16",
+  "seed": 42,
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "acting": "directed",
+    "profile": {
+      "set": "home"
+    },
+    "cast": [
+      {
+        "id": "mina",
+        "name": "Mina",
+        "voiceId": "af_heart",
+        "style": "classic"
+      },
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "am_michael",
+        "style": "robot"
+      }
+    ],
+    "promo": {
+      "version": 1,
+      "opening": "opening",
+      "character": "kit",
+      "ending": "ending",
+      "illustrative": true,
+      "credit": "Reel Studio contributors · original illustrative demo",
+      "sound": "silent",
+      "music": 0,
+      "effects": 0,
+      "demo": [
+        {
+          "scene": "demo-1",
+          "label": "Before",
+          "seconds": 2.4,
+          "from": 0,
+          "value": 90,
+          "control": "dial"
+        },
+        {
+          "scene": "demo-2",
+          "label": "After",
+          "seconds": 2.4,
+          "from": 90,
+          "value": 20,
+          "control": "dial"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "After sunset",
+      "narration": "After sunset",
+      "staging": {
+        "key": "opening",
+        "speaker": "mina",
+        "reaction": {
+          "id": "aha",
+          "actor": "kit",
+          "version": 1,
+          "seed": 17,
+          "anchor": 0.25,
+          "audio": "off"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Bright desk",
+      "narration": "Bright desk",
+      "staging": {
+        "key": "demo-1",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Dim desk",
+      "narration": "Dim desk",
+      "staging": {
+        "key": "demo-2",
+        "speaker": "mina"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Choose your evening light.",
+      "narration": "Choose your evening light.",
+      "staging": {
+        "key": "ending",
+        "speaker": "mina"
+      }
+    }
+  ]
+}

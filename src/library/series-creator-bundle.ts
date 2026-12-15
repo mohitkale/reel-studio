@@ -1,3 +1,4 @@
+import { communityPin } from "@/series/community-pin";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import {
@@ -41,7 +42,16 @@ import {
   type SeriesRenderView,
 } from "./series-episodes";
 
+const variation = z
+  .object({
+    id: z.string().regex(/^ep_[a-z0-9]{10}$/),
+    revision: z.string().regex(/^[a-f0-9]{64}$/),
+    variant: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .optional();
 const snapshotSchema = z.object({
+  community: communityPin.optional(),
+  variation,
   episode: episodeSchema,
   input: z.unknown(),
   quality: z.string(),
@@ -65,6 +75,7 @@ const snapshotSchema = z.object({
 const pretty = (x: unknown) => JSON.stringify(x, null, 2) + "\n";
 const fileName = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,100}$/);
 const manifestSchema = z.strictObject({
+  variation,
   version: z.literal(1),
   episodeHash: z.string().regex(/^[a-f0-9]{64}$/),
   originalEpisodeHash: z
@@ -322,6 +333,8 @@ export async function writeCreatorBundle(
   async function result() {
     const checked = await verifyCreatorBundle(target);
     if (
+      episodeRevision(checked.manifest.variation ?? null) !==
+        episodeRevision(data.variation ?? null) ||
       checked.manifest.episodeHash !== hash ||
       (geo && !checked.manifest.originalEpisodeHash) ||
       (checked.manifest.originalEpisodeHash ?? hash) !==
@@ -446,6 +459,19 @@ export async function writeCreatorBundle(
     const files: Record<string, string> = {
       "episode.json": pretty(episode),
       "input.json": pretty(source),
+      ...(episode.promo
+        ? {
+            "promo-inputs.json": pretty({
+              version: 1,
+              illustrative: episode.promo.illustrative,
+              credit: episode.promo.credit,
+              required: (episode.promo.clips ?? []).filter((c) => !c.fallback),
+              generatedFallbacks: (episode.promo.clips ?? [])
+                .filter((c) => c.fallback)
+                .map((c) => c.scene),
+            }),
+          }
+        : {}),
       "settings.json": pretty(settings),
       "title.txt": title + "\n",
       "description.txt":
@@ -462,6 +488,7 @@ export async function writeCreatorBundle(
       "credits.json": pretty(
         portable(
           {
+            community: data.community,
             media: data.credits.map((c) =>
               (protectSources && !c.fallback) ||
               (geo && !/^[a-z0-9_-]+$/i.test(c.source))
@@ -476,6 +503,21 @@ export async function writeCreatorBundle(
                 : c,
             ),
             sources: citations,
+            ...(episode.promo
+              ? {
+                  promo: {
+                    credit: episode.promo.credit,
+                    illustrative: episode.promo.illustrative,
+                    inputs: episode.promo.clips
+                      ?.filter((c) => !c.fallback)
+                      .map(({ scene, credit, sha256 }) => ({
+                        scene,
+                        credit,
+                        sha256,
+                      })),
+                  },
+                }
+              : {}),
             characters: data.episode.characters?.map((c) => ({
               id: c.id,
               name: c.name,
@@ -537,6 +579,7 @@ export async function writeCreatorBundle(
       pretty({
         version: 1,
         episodeHash: hash,
+        variation: data.variation,
         originalEpisodeHash,
         snapshotHash,
         files: sums,

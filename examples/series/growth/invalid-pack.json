@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "schema": 1,
+      "engine": "series-v1",
+      "id": "studio/daybreak",
+      "version": "1.0.0",
+      "author": "Reel Studio contributors",
+      "license": "MIT",
+      "attribution": "Daybreak by Reel Studio contributors",
+      "limits": {
+        "entries": 8,
+        "bytes": 64000
+      },
+      "requires": [],
+      "entries": [
+        {
+          "id": "puzzled",
+          "kind": "reaction",
+          "data": {
+            "id": "double-take",
+            "version": 1,
+            "seed": 17,
+            "actor": "kit",
+            "anchor": {
+              "line": 0
+            },
+            "phases": [
+              {
+                "fraction": 0,
+                "pose": "think",
+                "expression": "confused"
+              },
+              {
+                "fraction": 0.45,
+                "pose": "shrug",
+                "expression": "shocked"
+              },
+              {
+                "fraction": 0.8,
+                "pose": "stand",
+                "expression": "worried"
+              }
+            ]
+          },
+          "share": true,
+          "credit": "",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}

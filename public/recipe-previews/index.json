@@ -1,0 +1,185 @@
+[
+  {
+    "id": "promo-reveal",
+    "revision": "223c561afad9a6c2e19a017607cbc56f27488e243547b8343344d1b535da902b",
+    "sha256": "f19355d5f90606256720c1cd9661121c0c26bfa17c5b9e866a3365815b449935",
+    "duration": 12.331,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 4.247,
+        "lines": [
+          0.5
+        ]
+      },
+      {
+        "start": 4.247,
+        "dur": 2.503,
+        "lines": [
+          4.747
+        ]
+      },
+      {
+        "start": 6.75,
+        "dur": 2.531,
+        "lines": [
+          7.25
+        ]
+      },
+      {
+        "start": 9.281,
+        "dur": 3,
+        "lines": [
+          9.781
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo-solution",
+    "revision": "f888e14006156340340209468d44b8fe98c915a3b9da8f64f81834ac0365edb9",
+    "sha256": "3ec1b7d2812306525f6650f31c3c9571aab53d7b8ba91dc15783f67eddf3b8e7",
+    "duration": 15.26,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 4.842,
+        "lines": [
+          0.5
+        ]
+      },
+      {
+        "start": 4.842,
+        "dur": 2.568,
+        "lines": [
+          5.342
+        ]
+      },
+      {
+        "start": 7.41,
+        "dur": 2.4,
+        "lines": [
+          7.91
+        ]
+      },
+      {
+        "start": 9.81,
+        "dur": 2.4,
+        "lines": [
+          10.31
+        ]
+      },
+      {
+        "start": 12.21,
+        "dur": 3,
+        "lines": [
+          12.71
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo-before-after",
+    "revision": "34c66d05e0e6734a74d9a35d4c4c05e7f0c09603cc389347f6238dc46e613392",
+    "sha256": "af9441dfe71f5c8eebe734f430cad75e9269af8f987590d5b476bc6e2be4f33d",
+    "duration": 10.85,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 3,
+        "lines": []
+      },
+      {
+        "start": 3,
+        "dur": 2.4,
+        "lines": []
+      },
+      {
+        "start": 5.4,
+        "dur": 2.4,
+        "lines": []
+      },
+      {
+        "start": 7.8,
+        "dur": 3,
+        "lines": []
+      }
+    ]
+  },
+  {
+    "id": "sitcom-toast",
+    "revision": "c0208e30a3b44e5971c25059f09bb26c40ca1f8037c8986da398ebeecb6774ac",
+    "sha256": "f8d0cb4045c9f5f517f77a731c8cdcbe7c146e88df1f8292af119fcb89763e55",
+    "duration": 10.176,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 3.42,
+        "lines": [
+          0.5
+        ]
+      },
+      {
+        "start": 3.42,
+        "dur": 3.397,
+        "lines": [
+          3.92
+        ]
+      },
+      {
+        "start": 6.817,
+        "dur": 3.309,
+        "lines": [
+          7.317
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math-area",
+    "revision": "db6e342ce1f0eb16d287c2108c9ad97946845f9472b3dce062f99bc8e59ce46c",
+    "sha256": "ccc071723057aad8499dc46326da9f14888d83bce66ff115b66bf2de82a36361",
+    "duration": 17.692,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 17.642,
+        "lines": [
+          0.5,
+          5.288,
+          9.318,
+          13.654
+        ]
+      }
+    ]
+  },
+  {
+    "id": "geo-story",
+    "revision": "5ed0e5423d10b77c1d3caaf062e147aa67bf589dd33bae9c0c2d89ffe839430d",
+    "sha256": "8de90b242d2670f2fb271e47bf925db795506a1ad119b152f94eed3b341da82c",
+    "duration": 14.365,
+    "scenes": [
+      {
+        "start": 0,
+        "dur": 4.401,
+        "lines": [
+          0.5
+        ]
+      },
+      {
+        "start": 4.401,
+        "dur": 4.673,
+        "lines": [
+          4.901
+        ]
+      },
+      {
+        "start": 9.074,
+        "dur": 5.241,
+        "lines": [
+          9.574
+        ]
+      }
+    ]
+  }
+]
