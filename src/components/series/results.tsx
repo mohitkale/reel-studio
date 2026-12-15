@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { BatchRow } from "@/library/series-variation-run";
+import type { importResults } from "@/library/series-import";
 import type { Ledger } from "@/library/series-results";
 import { growth, show } from "./remix";
 export function download(name: string, value: string) {
@@ -66,6 +67,7 @@ export function Results({
           <Button variant="outline" onClick={() => void send("export")}>
             Export results JSON
           </Button>
+          <ImportRows id={id} batch={batch} reload={() => void send("read")} />
           <label>
             Posted cut
             <NativeSelect
@@ -185,6 +187,108 @@ export function Results({
           <p>Account changes · {JSON.stringify(data.accountDeltas)}</p>
         </>
       )}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}
+function ImportRows({
+  id,
+  batch,
+  reload,
+}: {
+  id: string;
+  batch: string;
+  reload: () => void;
+}) {
+  const [text, set] = React.useState(""),
+    [mapping, map] = React.useState("[]"),
+    [correct, allow] = React.useState(false),
+    [preview, report] =
+      React.useState<Awaited<ReturnType<typeof importResults>>>(),
+    [error, tell] = React.useState("");
+  async function run(apply: boolean) {
+    try {
+      tell("");
+      const result = await growth<Awaited<ReturnType<typeof importResults>>>({
+        action: "import",
+        id,
+        batch,
+        text,
+        format: /^\s*[[{]/.test(text) ? "json" : "csv",
+        mapping: JSON.parse(mapping),
+        policy: correct ? "correct" : "reject",
+        ...(apply
+          ? { accept: preview?.accept, revision: preview?.revision }
+          : {}),
+      });
+      report(result);
+      if (result.applied) reload();
+    } catch (e) {
+      tell(String(e));
+    }
+  }
+  return (
+    <details onChange={() => report(undefined)}>
+      <summary>Import CSV or JSON</summary>
+      <Textarea
+        aria-label="Result rows"
+        placeholder="Paste CSV or JSON here"
+        value={text}
+        onChange={(e) => {
+          set(e.target.value);
+          report(undefined);
+        }}
+      />
+      <label>
+        Map rows to cuts or existing posts · row, variant, exportDigest or post
+        <Textarea
+          value={mapping}
+          onChange={(e) => {
+            map(e.target.value);
+            report(undefined);
+          }}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={correct}
+          onChange={(e) => allow(e.target.checked)}
+        />{" "}
+        Replace conflicting snapshots
+      </label>
+      <Button variant="outline" onClick={() => void run(false)}>
+        Preview import
+      </Button>
+      {preview && (
+        <>
+          <pre className="break-all whitespace-pre-wrap">{show(preview)}</pre>
+          {preview.accept && !preview.applied && (
+            <Button onClick={() => void run(true)}>Apply reviewed rows</Button>
+          )}
+        </>
+      )}
+      <Button
+        variant="outline"
+        onClick={async () => {
+          try {
+            download(
+              "private-results.csv",
+              (
+                await growth<{ csv: string }>({
+                  action: "results",
+                  id,
+                  operation: "export",
+                })
+              ).csv,
+            );
+          } catch (e) {
+            tell(String(e));
+          }
+        }}
+      >
+        Export CSV
+      </Button>
       {error && <p role="alert">{error}</p>}
     </details>
   );

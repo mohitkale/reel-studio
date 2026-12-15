@@ -1,0 +1,28 @@
+[
+  {
+    "platform": "X",
+    "post": "one",
+    "label": "Café, notes",
+    "published": "2026-01-01T00:00:00Z",
+    "observed": "2026-01-03T00:00:00Z",
+    "hours": 48,
+    "metrics": {
+      "impressions": 200,
+      "clicks": 10
+    },
+    "experiment": "notes"
+  },
+  {
+    "platform": "LinkedIn",
+    "post": "two",
+    "label": "Notas, mañana",
+    "published": "2026-01-01T05:30:00+05:30",
+    "observed": "2026-01-03T05:30:00+05:30",
+    "hours": 48,
+    "metrics": {
+      "impressions": 400,
+      "clicks": 12
+    },
+    "experiment": "notes"
+  }
+]

@@ -62,14 +62,23 @@ assert.equal(origin, "http://127.0.0.1:" + process.env.E2E_PORT);
 const read = await connectFixtureClient(process.env.REEL_STUDIO_READ_TOKEN);
 const write = await connectFixtureClient();
 const tool = "create_series_episode";
-const call = async (growth, client = read) => {
+const call = async (growth, client = read, attempt = 0) => {
   try {
     return await client.call(tool, { growth });
   } catch (e) {
-    if (!/DOCTYPE|Unexpected end of JSON|Unexpected token '<'/.test(e.message))
+    if (
+      attempt >= 3 ||
+      (!/DOCTYPE|Unexpected end of JSON|Unexpected token '<'/.test(e.message) &&
+        !(
+          /HTTP 500/.test(e.message) &&
+          readFileSync("../server.log", "utf8")
+            .slice(-2000)
+            .includes("Unexpected end of JSON input")
+        ))
+    )
       throw e;
     await delay(1000);
-    return client.call(tool, { growth });
+    return call(growth, client, attempt + 1);
   }
 };
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));

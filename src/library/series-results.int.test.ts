@@ -1,4 +1,6 @@
 // @vitest-environment node
+import examples from "../../examples/series/growth/results.json";
+import { csv, importResults } from "./series-import";
 import { it, expect, vi } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
@@ -76,4 +78,62 @@ it("keeps private dated snapshots and guards project identity and edits", async 
   expect(resultStore(id).records[0]!.record.metrics.views).toBe(20);
   await results({ ...base, operation: "remove", key: change.key, revision: 2 });
   expect(resultStore(id).records).toEqual([]);
+});
+it("previews Unicode, imports once, corrects explicitly and escapes CSV", async ({
+  onTestFinished,
+}) => {
+  await temporary(onTestFinished);
+  const mapping = ["a", "b"].map((v, i) => ({
+    row: i + 1,
+    variant: v.repeat(64),
+    exportDigest: v.repeat(64),
+  }));
+  const input = {
+    action: "import" as const,
+    id,
+    batch,
+    format: "json" as const,
+    text: JSON.stringify(examples),
+    mapping,
+    policy: "reject" as const,
+  };
+  const p = await importResults(input);
+  expect(p.report.map((r) => r.state)).toEqual(["accepted", "accepted"]);
+  const apply = { ...input, accept: p.accept!, revision: p.revision };
+  await expect(importResults(apply, AbortSignal.abort())).rejects.toThrow();
+  expect(resultStore(id).revision).toBe(0);
+  await importResults(apply);
+  await importResults(apply);
+  expect(resultStore(id).revision).toBe(1);
+  const restore = await importResults({
+    ...input,
+    mapping: [],
+    format: "csv",
+    text: csv(resultStore(id)),
+  });
+  expect(restore.report.map((r) => r.state)).toEqual([
+    "duplicate",
+    "duplicate",
+  ]);
+  const update = { ...input, text: input.text.replace("Café", "=Café") };
+  expect((await importResults(update)).accept).toBeNull();
+  const correct = { ...update, policy: "correct" as const };
+  const review = await importResults(correct);
+  await importResults({
+    ...correct,
+    accept: review.accept!,
+    revision: review.revision,
+  });
+  expect(csv(resultStore(id))).toContain("'=Café, notes");
+  expect(
+    (
+      await importResults({
+        ...input,
+        text: input.text.replace("2026-01", "bad"),
+      })
+    ).report[0]?.state,
+  ).toBe("invalid");
+  await expect(
+    importResults({ ...input, text: " ".repeat(512001) }),
+  ).rejects.toThrow(/bytes/);
 });

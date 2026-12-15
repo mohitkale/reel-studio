@@ -1,0 +1,3 @@
+platform,post,label,published,observed,hours,impressions,clicks,experiment
+X,one,"Café, notes",2026-01-01T00:00:00Z,2026-01-03T00:00:00Z,48,200,10,notes
+LinkedIn,two,"Notas, mañana",2026-01-01T05:30:00+05:30,2026-01-03T05:30:00+05:30,48,400,12,notes
