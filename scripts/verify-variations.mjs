@@ -73,7 +73,7 @@ const call = async (growth, client = read, attempt = 0) => {
           /HTTP 500/.test(e.message) &&
           readFileSync("../server.log", "utf8")
             .slice(-2000)
-            .includes("Unexpected end of JSON input")
+            .match(/Unexpected end of JSON input|Manifest file is empty/)
         ))
     )
       throw e;

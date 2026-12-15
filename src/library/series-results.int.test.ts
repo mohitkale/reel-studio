@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { insights } from "./series-insights";
 import examples from "../../examples/series/growth/results.json";
 import { csv, importResults } from "./series-import";
 import { it, expect, vi } from "vitest";
@@ -105,6 +106,28 @@ it("previews Unicode, imports once, corrects explicitly and escapes CSV", async 
   await importResults(apply);
   await importResults(apply);
   expect(resultStore(id).revision).toBe(1);
+  const v = resultStore(id);
+  const q = {
+    action: "insights",
+    id,
+    hours: 48,
+    sort: "rate",
+    denominator: "impressions",
+    group: "platform",
+  } as const;
+  const report = insights(q);
+  expect(report.cohorts.map((c) => c.groups[0]?.rate).sort()).toEqual([3, 5]);
+  expect(report.total.rate).toBeCloseTo(2200 / 600);
+  const one = v.records[0]!;
+  const extras = [
+    { ...one, record: { ...one.record, hours: 24 } },
+    { ...one, record: { ...one.record, metrics: {} } },
+    {
+      ...one,
+      record: { ...one.record, metrics: { clicks: 0, impressions: 0 } },
+    },
+  ];
+  expect(insights(q, { ...v, records: extras }).excluded).toHaveLength(3);
   const restore = await importResults({
     ...input,
     mapping: [],

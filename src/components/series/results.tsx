@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { BatchRow } from "@/library/series-variation-run";
 import type { importResults } from "@/library/series-import";
+import type { insights } from "@/library/series-insights";
 import type { Ledger } from "@/library/series-results";
 import { growth, show } from "./remix";
 export function download(name: string, value: string) {
@@ -67,6 +68,7 @@ export function Results({
           <Button variant="outline" onClick={() => void send("export")}>
             Export results JSON
           </Button>
+          <Analysis id={id} batch={batch} variant={clip?.variant} />
           <ImportRows id={id} batch={batch} reload={() => void send("read")} />
           <label>
             Posted cut
@@ -289,6 +291,143 @@ function ImportRows({
       >
         Export CSV
       </Button>
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}
+function Analysis({
+  id,
+  batch,
+  variant,
+}: {
+  id: string;
+  batch: string;
+  variant?: string;
+}) {
+  const [data, display] = React.useState<ReturnType<typeof insights>>(),
+    [spec, plan] = React.useState(""),
+    [error, tell] = React.useState(""),
+    [axis, change] = React.useState('{"opening":["Where did my note go?"]}');
+  return (
+    <details className="space-y-2">
+      <summary>Compare windows and plan a follow-up</summary>
+      <form
+        className="grid gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const fields = Object.fromEntries(new FormData(e.currentTarget));
+          try {
+            tell("");
+            display(
+              await growth<ReturnType<typeof insights>>({
+                action: "insights",
+                id,
+                ...fields,
+                hours: Number(fields.hours),
+              }),
+            );
+          } catch (e) {
+            tell(String(e));
+          }
+        }}
+      >
+        <label>
+          First hours
+          <Input type="number" name="hours" min="1" defaultValue="48" />
+        </label>
+        {Object.entries({
+          group: [
+            "experiment",
+            "source",
+            "platform",
+            "opening",
+            "reaction",
+            "voice",
+            "duration",
+            "variant",
+          ],
+          denominator: ["impressions", "views"],
+          sort: ["rate", "views", "impressions", "sample"],
+        }).map(([k, options]) => (
+          <label key={k}>
+            {k}
+            <NativeSelect name={k}>
+              {options.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </NativeSelect>
+          </label>
+        ))}
+        <Button type="submit">Compare results</Button>
+      </form>
+      {data && (
+        <>
+          <p>{data.formula}</p>
+          {data.cohorts.map((c) => (
+            <div key={c.platform}>
+              <strong>{c.platform}</strong>
+              {c.groups.map((s) => (
+                <p key={s.name} className="break-all">
+                  {s.name} · {s.clicks} / {s.denominator} · {s.rate?.toFixed(2)}
+                  % · {s.sample} posts · {s.flags.join(", ")}
+                </p>
+              ))}
+            </div>
+          ))}
+          <details>
+            <summary>
+              Raw counts and exclusions ({data.excluded.length})
+            </summary>
+            <pre className="break-all whitespace-pre-wrap">{show(data)}</pre>
+          </details>
+          <Button onClick={() => download("insights.json", show(data))}>
+            Save comparison JSON
+          </Button>
+        </>
+      )}
+      {variant && (
+        <>
+          <label>
+            One factor against the posted cut
+            <Textarea
+              value={axis}
+              onChange={(e) => {
+                change(e.target.value);
+                plan("");
+              }}
+            />
+          </label>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                tell("");
+                plan(
+                  show(
+                    await growth({
+                      action: "follow",
+                      id,
+                      batch,
+                      variant,
+                      axes: JSON.parse(axis),
+                    }),
+                  ),
+                );
+              } catch (e) {
+                tell(String(e));
+              }
+            }}
+          >
+            Plan follow-up
+          </Button>
+          {spec && (
+            <label>
+              Copy spec into Variations for review
+              <Textarea readOnly value={spec} />
+            </label>
+          )}
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
     </details>
   );
