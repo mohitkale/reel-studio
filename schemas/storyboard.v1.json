@@ -192,6 +192,123 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "promo": {
+              "description": "A reaction-led demo with editable local steps and an ending.",
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1,
+                  "description": "Promo recipe version."
+                },
+                "opening": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Stable key of the first scene."
+                },
+                "character": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Onstage character performing the opening reaction."
+                },
+                "ending": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Key of the last scene with the call to action."
+                },
+                "credit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180,
+                  "description": "Author and source of the demo."
+                },
+                "illustrative": {
+                  "type": "boolean",
+                  "description": "True for simulated products and results."
+                },
+                "sound": {
+                  "type": "string",
+                  "enum": [
+                    "narrated",
+                    "silent"
+                  ],
+                  "description": "Use dialogue or display the supplied words silently."
+                },
+                "music": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Local music level."
+                },
+                "effects": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Local effect level."
+                },
+                "demo": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "scene": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                        "description": "Matching body scene key, in order."
+                      },
+                      "seconds": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "Minimum hold, in seconds."
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32,
+                        "description": "Short label for the product state."
+                      },
+                      "from": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Initial position of the demo control."
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Final position of the demo control."
+                      }
+                    },
+                    "required": [
+                      "scene",
+                      "seconds",
+                      "label",
+                      "from",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One to six local transitions. Each entry refers to one flat scene."
+                }
+              },
+              "required": [
+                "version",
+                "opening",
+                "character",
+                "ending",
+                "credit",
+                "illustrative",
+                "sound",
+                "music",
+                "effects",
+                "demo"
+              ],
+              "additionalProperties": false
+            },
             "opening": {
               "description": "Replace the first skit scene while keeping the body intact.",
               "type": "object",

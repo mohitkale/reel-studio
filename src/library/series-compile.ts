@@ -198,6 +198,18 @@ export async function runSeriesCompile(
     slotChanges,
     mediaSlots: slots,
     ...compiled,
+    ...(episode.promo
+      ? {
+          promo: {
+            ...episode.promo,
+            timing: timeline.scenes.map(({ id, start, dur }) => ({
+              id,
+              start,
+              dur,
+            })),
+          },
+        }
+      : {}),
     ...(compiled.opening
       ? {
           openingReview: {

@@ -359,6 +359,7 @@ export function registerSeriesTools(server: McpServer): void {
         'Use starter alone ("all" or id). Page packs with limit and offset. Choose format with schema, sampleOnly or gallery 0–2. Use graphics for art.',
       inputSchema: z.strictObject({
         ...discoverySchema.shape,
+        promo: z.literal(true).optional(),
         reactions: z.record(z.string(), z.unknown()).optional(),
         starter: starterQuery.optional(),
         gallery: z.number().int().min(0).max(2).optional(),
@@ -366,6 +367,10 @@ export function registerSeriesTools(server: McpServer): void {
       }),
     },
     guard(async (query) => {
+      if (query.promo) {
+        if (Object.keys(query).length !== 1) throw Error("Supply promo alone.");
+        return json(await apiGet("/api/series-formats?promo=true"));
+      }
       if (query.reactions) {
         if (Object.keys(query).length !== 1)
           throw Error("Supply reactions alone.");

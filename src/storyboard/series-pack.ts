@@ -147,7 +147,11 @@ export const packSceneSchema = packLookSchema.extend({
     .optional()
     .describe("Stable scene key for edits and reordering."),
 });
+import { promoSchema } from "@/series/promo";
 export const seriesPackSchema = z.strictObject({
+  promo: promoSchema
+    .optional()
+    .describe("A reaction-led demo with editable local steps and an ending."),
   opening: openingSchema
     .optional()
     .describe("Replace the first skit scene while keeping the body intact."),

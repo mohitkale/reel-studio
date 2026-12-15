@@ -2728,3 +2728,9 @@ Choose `warm`, `Am` or `dark` for local music. Choose `mute` to omit the opening
 In a saved skit open **Storyboard → Hook Factory → Compare openings**. Use Tab and Enter to preview Quick, Deadpan or Silent. Each opens at zero with sound off. Enable sound on demand. Switch takes to restart or choose **Back to the start**. Use the style menu to audition another template. Inspect timing, changes and mix warnings before saving a copy or updating the saved opening. Cancel closes the audition. **Restore original opening** returns to the pre-comparison cut. Reopen the comparison after a reload to check whether restoration is safe.
 
 [Compare actual draft frames](assets/lost-phone-takes.jpg) from Quick, Deadpan and Silent in row order. [Use the same operations from a scoped SDK client](MCP.md#reaction-presets-and-hook-factory-over-stdio).
+
+## Reaction promos
+
+In the Series storyboard editor choose a **Promo** example. The [reveal](../examples/series/growth/promo-reveal.json), [problem and solution](../examples/series/growth/promo-solution.json) and [silent before and after](../examples/series/growth/promo-before-after.json) are illustrative. All three run without uploads. Over MCP use `list_series_formats({promo:true})`, then pass any returned example as `storyboard` to `create_series_episode` with `dryRun:true`. The response includes `promo.timing` and editable scenes.
+
+Keep the first and last scene keys in `pack.promo.opening` and `ending`. Choose an onstage reaction actor and use the same ID for `character`. Replace the narration, product title, step labels and credit with your own. Each demo entry points to one body scene. Set the initial and final control positions with `from` and `value` and its minimum hold with `seconds`. The engine draws the steps locally. Silent mode shows the supplied words as labels with a time-based reaction and zero music and effects. Use the expanded episode editor to replace an entire composed scene.

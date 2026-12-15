@@ -310,8 +310,10 @@ const hudSchema = z.object({
   suffix: z.string().optional(),
 });
 
+import { promoSchema } from "./promo";
 export const episodeSchema = z
   .object({
+    promo: promoSchema.optional(),
     version: z.literal(1),
     kind: z.literal("series-episode"),
     /** "glimpse" (the explainer series) or "stickman" (skits with a cast; same engine). */
