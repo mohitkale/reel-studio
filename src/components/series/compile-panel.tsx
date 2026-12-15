@@ -4,6 +4,7 @@ import * as React from "react";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
+import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
 import { performances } from "@/series/reaction";
@@ -155,6 +156,19 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <PromoControls
+        id={id}
+        input={input}
+        report={report}
+        busy={busy}
+        reset={source ? JSON.stringify(source, null, 2) : ""}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          requestKey.current = undefined;
+        }}
+      />
       <Label htmlFor={key}>
         {id ? "Storyboard JSON" : "Storyboard or cut JSON"}
       </Label>

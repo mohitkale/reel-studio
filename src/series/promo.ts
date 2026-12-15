@@ -36,6 +36,10 @@ export const promoSchema = z.strictObject({
     .array(
       z.strictObject({
         scene: key.describe("Matching body scene key, in order."),
+        control: z
+          .enum(["progress", "dial", "task"])
+          .optional()
+          .describe("Generated product control, with progress as the default."),
         seconds: z
           .number()
           .min(1)
@@ -140,6 +144,7 @@ export function stagePromo(
         "Use the key " + s.slug + " here.",
       );
     if (silent) {
+      s.direction = undefined;
       s.lines = [];
       s.dialogueHolds = [];
       s.sfx = [];
@@ -188,28 +193,56 @@ export function stagePromo(
           text: copy,
           kicker: step?.label ?? ep.episode.mark,
           align: "center",
-          size: copy.length > 34 ? 82 : 112,
+          size: copy.length > 34 ? 86 : 142,
           w: 1550,
-          y: media ? 95 : step ? 320 : 455,
+          y: media ? 80 : step ? 185 : 425,
         },
         ...(media
           ? [media]
-          : step
+          : step?.control === "dial"
             ? [
                 {
                   ...screen,
-                  type: "progress",
-                  y: 600,
-                  w: 1280,
-                  h: 98,
-                  max: 100,
-                  from: step.from,
+                  type: "gauge",
+                  y: 390,
+                  r: 270,
+                  start: step.from,
                   value: step.value,
-                  show: "none",
-                  until: step.seconds * 0.7,
+                  until: step.seconds * 0.65,
+                  showValue: false,
                 },
               ]
-            : []),
+            : step?.control === "task"
+              ? [
+                  {
+                    ...screen,
+                    type: "toggle",
+                    style: "card",
+                    label: step.label,
+                    y: 500,
+                    w: 520,
+                    moves: [{ at: 0, scale: 2.3, dur: 0.25 }],
+                    on: step.from >= 50,
+                    flips: step.from >= 50 !== step.value >= 50 ? [0.75] : [],
+                    color: "#48E6AC",
+                  },
+                ]
+              : step
+                ? [
+                    {
+                      ...screen,
+                      type: "progress",
+                      y: 600,
+                      w: 1280,
+                      h: 98,
+                      max: 100,
+                      from: step.from,
+                      value: step.value,
+                      show: "none",
+                      until: step.seconds * 0.7,
+                    },
+                  ]
+                : []),
         ...(p.illustrative
           ? [
               {
@@ -218,8 +251,8 @@ export function stagePromo(
                 text: "Illustrative demo",
                 align: "center",
                 w: 1400,
-                y: 755,
-                size: 46,
+                y: step?.control === "dial" ? 870 : 780,
+                size: 60,
                 color: "#B7CCE8",
               },
             ]

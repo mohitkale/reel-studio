@@ -24,6 +24,14 @@ for (const fixture of Object.values(promoExamples))
     expect(episode.scenes.some((s) => s.lines.length)).toBe(
       fixture.pack.promo.sound === "narrated",
     );
+    if (fixture.pack.promo.sound === "silent") {
+      expect(episode.scenes[0]?.direction).toBeUndefined();
+      expect(
+        episode.scenes[0]?.compose?.camera?.some(
+          (k) => typeof k.at === "number",
+        ),
+      ).toBe(true);
+    }
   });
 it("rejects missing references, recursion and unbounded steps", () => {
   const board = promoExamples.reveal;

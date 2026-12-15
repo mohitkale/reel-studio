@@ -40,14 +40,16 @@
           "label": "Before",
           "seconds": 2.4,
           "from": 0,
-          "value": 90
+          "value": 90,
+          "control": "dial"
         },
         {
           "scene": "demo-2",
           "label": "After",
           "seconds": 2.4,
           "from": 90,
-          "value": 20
+          "value": 20,
+          "control": "dial"
         }
       ]
     }

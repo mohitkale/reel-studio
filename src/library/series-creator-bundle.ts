@@ -446,6 +446,19 @@ export async function writeCreatorBundle(
     const files: Record<string, string> = {
       "episode.json": pretty(episode),
       "input.json": pretty(source),
+      ...(episode.promo
+        ? {
+            "promo-inputs.json": pretty({
+              version: 1,
+              illustrative: episode.promo.illustrative,
+              credit: episode.promo.credit,
+              required: (episode.promo.clips ?? []).filter((c) => !c.fallback),
+              generatedFallbacks: (episode.promo.clips ?? [])
+                .filter((c) => c.fallback)
+                .map((c) => c.scene),
+            }),
+          }
+        : {}),
       "settings.json": pretty(settings),
       "title.txt": title + "\n",
       "description.txt":
@@ -476,6 +489,21 @@ export async function writeCreatorBundle(
                 : c,
             ),
             sources: citations,
+            ...(episode.promo
+              ? {
+                  promo: {
+                    credit: episode.promo.credit,
+                    illustrative: episode.promo.illustrative,
+                    inputs: episode.promo.clips
+                      ?.filter((c) => !c.fallback)
+                      .map(({ scene, credit, sha256 }) => ({
+                        scene,
+                        credit,
+                        sha256,
+                      })),
+                  },
+                }
+              : {}),
             characters: data.episode.characters?.map((c) => ({
               id: c.id,
               name: c.name,
