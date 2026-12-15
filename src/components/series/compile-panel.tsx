@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Variations } from "./variations";
 import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
@@ -137,6 +138,7 @@ export function CompilePanel({
   }, [id, source]);
   return (
     <div className="grid gap-2">
+      {id && !!source && <Variations key={"v" + id} id={id} />}
       {id && !!source && <Remix key={id} from={id} />}
       {!id && !input.trim() && (
         <NativeSelect
