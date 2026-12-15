@@ -12,15 +12,8 @@ import {
 } from "./series-episodes";
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
-export const packageId = z
-  .string()
-  .regex(/^[a-z][a-z0-9-]{0,39}\/[a-z][a-z0-9-]{0,39}$/);
-const version = z
-  .string()
-  .regex(/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/);
-const sha = z.string().regex(/^[a-f0-9]{64}$/);
-const text = z.string().trim().min(1).max(160);
-export const packPin = z.strictObject({ id: packageId, version, sha256: sha });
+import { packageId, version, sha, text, packPin } from "@/series/community-pin";
+export { packPin } from "@/series/community-pin";
 const entry = {
   id: slug,
   sha256: sha,

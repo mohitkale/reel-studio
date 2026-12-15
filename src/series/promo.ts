@@ -14,7 +14,7 @@ export const promoSchema = z.strictObject({
     .describe(
       "Pinned local footage, at most one file per opening or demo scene.",
     ),
-  version: z.literal(1).describe("Promo recipe version."),
+  version: z.literal(1).describe("Promo format version."),
   opening: key.describe("Stable key of the first scene."),
   character: key.describe("Onstage character performing the opening reaction."),
   ending: key.describe("Key of the last scene with the call to action."),
@@ -191,11 +191,15 @@ export function stagePromo(
           ...screen,
           type: "title",
           text: copy,
-          kicker: step?.label ?? ep.episode.mark,
+          kicker: media ? undefined : (step?.label ?? ep.episode.mark),
           align: "center",
-          size: copy.length > 34 ? 86 : 142,
+          size: media
+            ? Math.max(54, Math.min(110, 2100 / copy.length))
+            : copy.length > 34
+              ? 86
+              : 142,
           w: 1550,
-          y: media ? 80 : step ? 185 : 425,
+          y: media ? 44 : step ? 185 : 425,
         },
         ...(media
           ? [media]

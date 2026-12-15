@@ -1,3 +1,4 @@
+import { communityPin } from "@/series/community-pin";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import {
@@ -49,6 +50,7 @@ const variation = z
   })
   .optional();
 const snapshotSchema = z.object({
+  community: communityPin.optional(),
   variation,
   episode: episodeSchema,
   input: z.unknown(),
@@ -486,6 +488,7 @@ export async function writeCreatorBundle(
       "credits.json": pretty(
         portable(
           {
+            community: data.community,
             media: data.credits.map((c) =>
               (protectSources && !c.fallback) ||
               (geo && !/^[a-z0-9_-]+$/i.test(c.source))

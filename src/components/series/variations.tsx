@@ -9,6 +9,8 @@ import { growth, show } from "./remix";
 import type { variationPlan } from "@/library/series-variations";
 type Plan = Awaited<ReturnType<typeof variationPlan>>["report"];
 export function Variations({ id }: { id: string }) {
+  const editor = React.useRef<HTMLTextAreaElement>(null);
+  const [pin, pinTo] = React.useState<string>();
   const [text, set] = React.useState(
     show({
       version: 1,
@@ -59,6 +61,7 @@ export function Variations({ id }: { id: string }) {
           aspect.
         </p>
         <Textarea
+          ref={editor}
           aria-label="Variation plan"
           value={text}
           rows={8}
@@ -75,6 +78,7 @@ export function Variations({ id }: { id: string }) {
               review(
                 await growth<Plan>({
                   action: "plan",
+                  revision: pin,
                   id,
                   spec: JSON.parse(text),
                 }),
@@ -84,6 +88,17 @@ export function Variations({ id }: { id: string }) {
         >
           Preview variations
         </Button>
+        {pin && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              pinTo(undefined);
+              review(undefined);
+            }}
+          >
+            Clear baseline pin and review current source
+          </Button>
+        )}
         {plan && (
           <>
             <p>
@@ -137,7 +152,17 @@ export function Variations({ id }: { id: string }) {
                 Resume batch
               </Button>
             </div>
-            <CompareCuts key={batch.batch} id={id} batch={batch.batch} />
+            <CompareCuts
+              onDraft={(value, revision) => {
+                review(undefined);
+                set(value);
+                pinTo(revision);
+                editor.current?.focus();
+              }}
+              key={batch.batch}
+              id={id}
+              batch={batch.batch}
+            />
             {batch.rows.map((r) => (
               <div key={r.variant}>
                 <b>{r.name}</b> · {r.state} · attempt {r.attempt + 1}

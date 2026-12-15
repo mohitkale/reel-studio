@@ -7,7 +7,15 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { growth } from "./remix";
 type View = Comparison & { bundle?: { folder: string } };
-export function CompareCuts({ id, batch }: { id: string; batch: string }) {
+export function CompareCuts({
+  id,
+  batch,
+  onDraft,
+}: {
+  id: string;
+  batch: string;
+  onDraft: (value: string, revision: string) => void;
+}) {
   const [view, update] = React.useState<View>(),
     [index, choose] = React.useState(1),
     [reason, note] = React.useState(""),
@@ -221,6 +229,8 @@ export function CompareCuts({ id, batch }: { id: string; batch: string }) {
       )}
       {view && (
         <Results
+          key={view.revision}
+          onDraft={onDraft}
           id={id}
           batch={batch}
           clips={[

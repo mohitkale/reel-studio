@@ -46,6 +46,34 @@ export function Community() {
       tell(show(result));
     });
   }
+  const [selected, select] = React.useState("garden,tray,dial,moment,puzzled"),
+    [approval, approve] = React.useState("");
+  function author(save: boolean) {
+    void run(async () => {
+      const result = await growth<{
+        file: unknown;
+        digest: string;
+        exported: boolean;
+        name?: string;
+      }>({
+        action: "author",
+        draft: JSON.parse(text).packs[0],
+        selected: selected.split(",").map((s) => s.trim()),
+        accept: save ? approval : undefined,
+      });
+      tell(show(result));
+      approve(result.digest);
+      if (result.exported && result.name) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([show(result.file)], { type: "application/json" }),
+        );
+        a.download = result.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+    });
+  }
   return (
     <details className="min-w-0 rounded-xl border p-4">
       <summary>Community packs</summary>
@@ -61,6 +89,7 @@ export function Community() {
           onChange={(e) => {
             stage(undefined);
             set(e.target.value);
+            approve("");
           }}
         />
         <Button
@@ -91,6 +120,29 @@ export function Community() {
             Preview update
           </Button>
         </div>
+        <details>
+          <summary>Author a pack from the first manifest</summary>
+          <p>
+            Use original work. Mark only licensed entries share true. Include
+            dependency credits and review the preview before exporting.
+          </p>
+          <label>
+            Selected entry IDs
+            <Textarea
+              value={selected}
+              onChange={(e) => {
+                select(e.target.value);
+                approve("");
+              }}
+            />
+          </label>
+          <Button variant="outline" onClick={() => author(false)}>
+            Review package and credits
+          </Button>
+          {approval && (
+            <Button onClick={() => author(true)}>Export local JSON</Button>
+          )}
+        </details>
         {pending && (
           <Button
             onClick={() =>

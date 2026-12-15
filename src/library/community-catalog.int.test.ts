@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { it, expect, vi } from "vitest";
+import { authorPack } from "./community-author";
 import { managePacks, packs } from "./community-catalog";
 import { pin, packFile } from "./community-pack";
 import { remix } from "./series-remix";
@@ -18,6 +19,28 @@ it("stages and upgrades atomically and preserves saved versions across rollback"
     vi.unstubAllEnvs();
     await rm(dir, { recursive: true, force: true });
   });
+  const draft = sample.packs[0]!;
+  const author = { action: "author" as const, draft, selected: ["garden"] };
+  const share = await authorPack(author);
+  expect(share.file.packs[0]!.entries).toHaveLength(1);
+  expect((await authorPack({ ...author, accept: share.digest })).exported).toBe(
+    true,
+  );
+  await expect(
+    authorPack({
+      ...author,
+      draft: { ...draft, privateNote: "Not for publication" },
+    }),
+  ).rejects.toThrow();
+  await expect(
+    authorPack({
+      ...author,
+      draft: {
+        ...draft,
+        entries: draft.entries.map((e) => ({ ...e, share: false })),
+      },
+    }),
+  ).rejects.toThrow(/approved/);
   const stage = {
     action: "catalog",
     operation: "install",

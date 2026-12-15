@@ -4,6 +4,7 @@
  * renders made from it. Renders run as durable `series_episode` production jobs
  * on the worker, through the same path as `npm run series:render`.
  */
+import { communityPin } from "@/series/community-pin";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -1668,7 +1669,11 @@ export async function executeSeriesEpisodeJob(
       "credits.json",
     );
     const authored = z
-      .object({ authoring: z.object({ source: z.unknown() }).optional() })
+      .object({
+        authoring: z
+          .object({ source: z.unknown(), community: communityPin.optional() })
+          .optional(),
+      })
       .parse(input.episode);
     const normalized = {
       ...authoredEpisode,
@@ -1699,6 +1704,7 @@ export async function executeSeriesEpisodeJob(
       JSON.stringify({
         input: authored.authoring?.source ?? check.episode,
         episode: normalized,
+        community: authored.authoring?.community,
         ...(variation.success
           ? {
               variation: variation.data.authoring.variation,

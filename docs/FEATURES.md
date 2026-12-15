@@ -559,3 +559,5 @@ Resources registered by `mcp/src/resources.ts`.
 | `reel://series/stickman-example` | SER01      |
 | `reel://catalog/templates`       | TPL01      |
 | `reel://catalog/voices`          | VOI02      |
+
+The existing GAL01 Gallery and SER01 Series flows include [local recipe remix](SERIES.md#remix-and-continue-locally), [variation jobs and comparison](SERIES.md#variation-plans), [private post observations](SERIES.md#private-results) and [community package inspection and installation](SERIES.md#community-packs). The Series start route and `create_series_episode` expose matching growth actions. Read-only inspection and preview do not submit renders.

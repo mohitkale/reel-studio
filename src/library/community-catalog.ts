@@ -47,12 +47,8 @@ export const entryRef = z
   .regex(
     /^[a-z][a-z0-9-]{0,39}\/[a-z][a-z0-9-]{0,39}@\d{1,6}\.\d{1,6}\.\d{1,6}#[a-z][a-z0-9-]{0,39}$/,
   );
-export const communityPin = packPin.extend({
-  entry: z.string(),
-  credit: z.string(),
-  license: z.string(),
-  requires: z.array(packPin),
-});
+import { communityPin } from "@/series/community-pin";
+export { communityPin } from "@/series/community-pin";
 export function installedStarter(from: string) {
   const [name, id] = entryRef.parse(from).split("#");
   const { installed } = packs();

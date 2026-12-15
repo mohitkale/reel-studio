@@ -786,3 +786,21 @@ await call("get_series_episode", { id });
 ```
 
 Repeat the status call as needed and reuse request keys only with the same inputs. For a recording use the [local input instructions](SERIES.md#local-promo-inputs) before planning the revision. The export includes the MP4, caption files, credits, `input.json` and `promo-inputs.json`. Supply the listed creator files on a second machine.
+
+## Local creator workflows
+
+Call `create_series_episode` with `{"growth":{"action":"schema"}}` for the current JSON contract. These actions use the same scoped Studio endpoint. Start with [remix](SERIES.md#remix-and-continue-locally), [variations](SERIES.md#variation-plans), [private observations](SERIES.md#private-results) or [community packs](SERIES.md#community-packs). Use studio:read for discovery, preview and comparison, add studio:write for local changes, production:submit for queueing, production:cancel for cancellation and artifacts:read for exporting bundles and packs. Automatic submission follows the normal approval policy.
+
+From a scoped SDK client, the read-only calls below return a pinned starting point. Modify the title and copy in the storyboard before previewing again. Review the required changes and digest before sending requestKey and accept inside growth. A different source revision requires a fresh preview.
+
+```js
+const growth = (input) => call("create_series_episode", { growth: input });
+const from = "promo-solution";
+const start = await growth({ action: "remix", from });
+const review = await growth({
+  action: "remix",
+  from,
+  revision: start.revision,
+  storyboard: { ...start.storyboard, title: "Find my note" },
+});
+```

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { parseSheet } from "@/series/forms";
+import { parseSheet, SheetError } from "@/series/forms";
 import { ProviderError } from "@/providers/voice/types";
 import { comparison } from "./series-comparison";
 import { conflict } from "./series-variation-run";
@@ -57,7 +57,15 @@ function rows(format: string, text: string): unknown[] {
       );
     return fail("Use an array of observations or a results export.");
   }
-  const { columns, rows } = parseSheet(text, { strict: true });
+  let sheet;
+  try {
+    sheet = parseSheet(text, { strict: true });
+  } catch (e) {
+    if (e instanceof SheetError)
+      return fail("Row " + e.row + " column " + e.column + " · " + e.message);
+    throw e;
+  }
+  const { columns, rows } = sheet;
   if (new Set(columns).size !== columns.length) fail("Duplicate CSV column.");
   const keys = columns.map(
     (c) =>

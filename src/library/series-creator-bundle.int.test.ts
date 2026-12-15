@@ -69,11 +69,24 @@ it("delivers a replayable generated promo with credits and subtitles", async () 
   const video = fixtureVideo(timing.total);
   await writeCreatorBundle(root, "promo", video, {
     ...snapshot,
+    community: {
+      id: "studio/daybreak",
+      version: "1.0.0",
+      sha256: "a".repeat(64),
+      entry: "tray",
+      credit: "Studio contributors",
+      license: "MIT",
+      requires: [],
+    },
     input,
     episode,
     timeline: timing,
   });
   const dir = path.join(root, "promo");
+  expect(
+    JSON.parse(await readFile(path.join(dir, "credits.json"), "utf8")).community
+      .credit,
+  ).toBe("Studio contributors");
   expect((await verifyCreatorBundle(dir)).files).toEqual(
     expect.arrayContaining([
       "promo-inputs.json",

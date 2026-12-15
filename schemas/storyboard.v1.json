@@ -338,7 +338,7 @@
                 "version": {
                   "type": "number",
                   "const": 1,
-                  "description": "Promo recipe version."
+                  "description": "Promo format version."
                 },
                 "opening": {
                   "type": "string",

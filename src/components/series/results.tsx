@@ -16,11 +16,14 @@ export function download(name: string, value: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+type Draft = (value: string, revision: string) => void;
 export function Results({
   id,
   batch,
   clips,
+  onDraft,
 }: {
+  onDraft: Draft;
   id: string;
   batch: string;
   clips: BatchRow[];
@@ -68,7 +71,13 @@ export function Results({
           <Button variant="outline" onClick={() => void send("export")}>
             Export results JSON
           </Button>
-          <Analysis id={id} batch={batch} variant={clip?.variant} />
+          <Analysis
+            key={clip?.variant}
+            onDraft={onDraft}
+            id={id}
+            batch={batch}
+            variant={clip?.variant}
+          />
           <ImportRows id={id} batch={batch} reload={() => void send("read")} />
           <label>
             Posted cut
@@ -299,13 +308,19 @@ function Analysis({
   id,
   batch,
   variant,
+  onDraft,
 }: {
+  onDraft: Draft;
   id: string;
   batch: string;
   variant?: string;
 }) {
   const [data, display] = React.useState<ReturnType<typeof insights>>(),
-    [spec, plan] = React.useState(""),
+    [spec, plan] = React.useState<{
+      revision: string;
+      spec: unknown;
+      issues: string[];
+    }>(),
     [error, tell] = React.useState(""),
     [axis, change] = React.useState('{"opening":["Where did my note go?"]}');
   return (
@@ -393,7 +408,7 @@ function Analysis({
               value={axis}
               onChange={(e) => {
                 change(e.target.value);
-                plan("");
+                plan(undefined);
               }}
             />
           </label>
@@ -403,15 +418,13 @@ function Analysis({
               try {
                 tell("");
                 plan(
-                  show(
-                    await growth({
-                      action: "follow",
-                      id,
-                      batch,
-                      variant,
-                      axes: JSON.parse(axis),
-                    }),
-                  ),
+                  await growth<NonNullable<typeof spec>>({
+                    action: "follow",
+                    id,
+                    batch,
+                    variant,
+                    axes: JSON.parse(axis),
+                  }),
                 );
               } catch (e) {
                 tell(String(e));
@@ -421,10 +434,12 @@ function Analysis({
             Plan follow-up
           </Button>
           {spec && (
-            <label>
-              Copy spec into Variations for review
-              <Textarea readOnly value={spec} />
-            </label>
+            <>
+              <pre className="break-all whitespace-pre-wrap">{show(spec)}</pre>
+              <Button onClick={() => onDraft(show(spec.spec), spec.revision)}>
+                Edit in Variations
+              </Button>
+            </>
           )}
         </>
       )}
