@@ -1,3 +1,4 @@
+import { entryRef, installedStarter, communityPin } from "./community-catalog";
 import { z } from "zod";
 import { ProviderError } from "@/providers/voice/types";
 import { compileRequestSchema } from "@/series/compile-request";
@@ -12,7 +13,7 @@ export const digest = compileRequestSchema.shape.revision.unwrap();
 export const project = compileRequestSchema.shape.id.unwrap();
 export const remixRequest = z.strictObject({
   action: z.literal("remix"),
-  from: z.union([project, z.string().regex(/^[a-z0-9-]{1,100}$/)]),
+  from: z.union([project, entryRef, z.string().regex(/^[a-z0-9-]{1,100}$/)]),
   revision: digest.optional(),
   storyboard: compileRequestSchema.shape.storyboard.optional(),
   reviewedEvidence: z.boolean().optional(),
@@ -50,15 +51,23 @@ export async function remix(input: z.infer<typeof remixRequest>) {
     ? z
         .object({
           authoring: z.object({
+            community: communityPin.optional(),
             source: editable,
             lockedScenes: z.array(z.string()),
           }),
         })
         .parse(saved.json).authoring
     : undefined;
+  const starter = input.from.includes("#")
+    ? installedStarter(input.from)
+    : undefined;
+  const community = starter?.pin ?? original?.community;
   const base =
-    original?.source ?? editable.parse(readRecipe(input.from).storyboard);
-  const revision = episodeRevision(saved?.json ?? base);
+    original?.source ??
+    editable.parse(starter?.source ?? readRecipe(input.from).storyboard);
+  const revision = episodeRevision(
+    saved?.json ?? (starter ? [starter.pin, base] : base),
+  );
   if (
     (input.storyboard || input.requestKey || input.revision) &&
     input.revision !== revision
@@ -124,7 +133,11 @@ export async function remix(input: z.infer<typeof remixRequest>) {
   };
   const episode = {
     ...expanded,
-    authoring: { ...expanded.authoring, remix: provenance },
+    authoring: {
+      ...expanded.authoring,
+      ...(community ? { community } : {}),
+      remix: provenance,
+    },
   };
   const accept = episodeRevision(episode);
   const report = {
@@ -134,6 +147,7 @@ export async function remix(input: z.infer<typeof remixRequest>) {
     diff,
     warnings: preview.warnings,
     provenance,
+    community,
     accept,
   };
   if (!input.requestKey) return report;

@@ -29,6 +29,7 @@ import {
 } from "./series-episodes";
 
 const authoringSchema = z.object({
+  community: z.record(z.string(), z.unknown()).optional(),
   remix: z.record(z.string(), z.unknown()).optional(),
   source: z.record(z.string(), z.unknown()),
   lockedScenes: z.array(z.string()),
@@ -149,6 +150,7 @@ export async function runSeriesCompile(
   const expanded = {
     ...episode,
     authoring: {
+      ...(metadata?.community ? { community: metadata.community } : {}),
       ...(metadata?.remix ? { remix: metadata.remix } : {}),
       source: redactCaseSource(input.storyboard),
       lockedScenes,
