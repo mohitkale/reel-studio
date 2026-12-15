@@ -1,3 +1,4 @@
+import { reactionQuery, findReactions } from "@/series/performance-request";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 
@@ -23,6 +24,27 @@ export async function GET(req: Request) {
   try {
     authorizeRead(req);
     const params = new URL(req.url).searchParams;
+    if (params.has("reactions")) {
+      const values = Object.fromEntries(params);
+      const { reactions, ...query } = values;
+      if (reactions !== "true")
+        return NextResponse.json(
+          { error: "Use reactions=true." },
+          { status: 400 },
+        );
+      return NextResponse.json(
+        findReactions(
+          parseClientInput(reactionQuery, {
+            ...query,
+            ...Object.fromEntries(
+              ["limit", "offset", "maxSeconds"]
+                .filter((k) => k in query)
+                .map((k) => [k, Number(query[k])]),
+            ),
+          }),
+        ),
+      );
+    }
     if (params.has("starter")) {
       if (params.size !== 1)
         return NextResponse.json(

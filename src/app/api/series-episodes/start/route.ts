@@ -1,3 +1,5 @@
+import { performanceRequest } from "@/series/performance-request";
+import { editPerformance } from "@/library/series-performance";
 import { cutRequestSchema } from "@/series/cut-request";
 import { savedCut, savedCutSchema, makeSeriesCut } from "@/library/series-cut";
 import { manageSeriesChannel } from "@/library/series-channels";
@@ -110,6 +112,13 @@ export async function POST(req: Request) {
     if (raw && typeof raw === "object" && "validateArtPack" in raw) {
       authorizeRead(req);
       return NextResponse.json(validateArtPack(raw.validateArtPack));
+    }
+    if (raw && typeof raw === "object" && "performance" in raw) {
+      const input = parseClientInput(performanceRequest, raw);
+      if (["inspect", "audition"].includes(input.performance.action))
+        authorizeRead(req);
+      else authorize(req);
+      return NextResponse.json(await editPerformance(input));
     }
     if (raw && typeof raw === "object" && "direction" in raw) {
       const input = parseClientInput(directionActionSchema, raw);

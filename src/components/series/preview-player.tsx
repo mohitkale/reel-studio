@@ -59,6 +59,7 @@ export function SeriesPreviewPlayer({
   aspect,
   onClose,
   musicOnly = false,
+  startMuted = false,
 }: {
   episodeId: string;
   draft: unknown;
@@ -67,7 +68,9 @@ export function SeriesPreviewPlayer({
   aspect: SeriesAspect;
   onClose: () => void;
   musicOnly?: boolean;
+  startMuted?: boolean;
 }) {
+  const [muted, setMuted] = React.useState(startMuted);
   const [view, setView] = React.useState<PreviewView | null>(null);
   const [pins, setPins] = React.useState<Record<string, Pin>>({});
   const playingId = React.useRef(selectedId);
@@ -344,6 +347,14 @@ export function SeriesPreviewPlayer({
       <CardContent className="grid min-w-0 grid-cols-1 gap-3 p-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-semibold">Preview</span>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={!muted}
+            onClick={() => setMuted(!muted)}
+          >
+            {muted ? "Enable sound" : "Mute sound"}
+          </Button>
           <span className="text-muted-foreground text-xs" role="status">
             {error || view?.issues.length
               ? "Preview out of date"
@@ -445,6 +456,7 @@ export function SeriesPreviewPlayer({
                   if (el) audios.current.set(s.id, el);
                   else audios.current.delete(s.id);
                 }}
+                muted={muted}
                 src={p.audio}
                 preload="auto"
               />

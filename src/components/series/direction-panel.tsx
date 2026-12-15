@@ -1,4 +1,5 @@
 "use client";
+import { ReactionBrowser } from "./reaction-browser";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -65,6 +66,7 @@ export function DirectionPanel({
           </option>
         ))}
       </NativeSelect>
+      <ReactionBrowser key={scene} id={id} scene={scene} onSaved={onSaved} />
       {result?.locked && (
         <p role="status">This scene is locked. Unlock it to compare shots.</p>
       )}

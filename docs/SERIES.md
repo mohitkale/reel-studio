@@ -2700,3 +2700,13 @@ Each family has two starting points. Use the seed to vary push depth, set intens
 | embarrassment | awkward-wave · An awkward greeting      | wrong-room · An awkward interruption     |
 | curiosity     | aha · Find the missing link             | closer-look · Inspect an unexpected clue |
 | drama         | plot-twist · Reveal a secret            | long-goodbye · Let a farewell linger     |
+
+### Audition before saving
+
+Open the saved example under **Storyboard → Scene direction → Browse reactions**. Choose an actor and line. Search for “awkward” and audition both results. The player starts muted. Enable sound, play and rewind, then save one take. Preview removal to clear a preset, or use **Undo reaction**. Reopen any time. The manual picker is still available. Refresh a stale take before saving again.
+
+With a scoped local SDK client, call `list_series_formats({reactions:{intent:"awkward",limit:2,offset:0}})`. Filter with `style`, `maxSeconds`, `intensity`, `audio` (quiet or sound) and `motion` (full or reduced). Every character style supports both motion modes. Use `create_series_episode({id,performance:{scene:"opening",action:"inspect"}})` for the revision and current cast. Send the same id, top-level revision and `performance:{scene:"opening",action:"audition",reaction:items[0].example}`. Change the actor and anchor for your scene. These reads use `studio:read`. Use `preview_series_episode` with the returned episode and sceneId for frames. To persist, change action to `apply` with `studio:write`. Use null for removal or `undo` without a reaction with the new revision.
+
+[See the same performance across three frames](assets/lost-phone-reactions.jpg). Each row shows the original shot, two reaction phases, recovery and the following scene, sampled from the local MP4.
+
+Run `node scripts/series-fixture-studio.mjs verify-growth.mjs` from the checkout for a disposable Studio and real scoped MCP stdio clients. The fixture allows only loopback Node connections.
