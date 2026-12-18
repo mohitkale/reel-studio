@@ -8,6 +8,7 @@ import gallery from "../../examples/series/gallery/catalog.json";
 import { parseFeatures } from "../../src/production/feature-inventory";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { starters } from "@/series/channel-starters";
+import { stickExamples } from "@/series/stick-examples";
 import { cinematicTemplates } from "@/series/cinematic-templates";
 import {
   composeSchema,
@@ -234,12 +235,16 @@ function seriesOptions(format?: string, example?: string) {
   // Some formats use generic staging.compose. Their sampleOnly endpoint
   // returns an expanded episode, while every gallery includes compact source.
   const templates = format === "cinematic-edits" ? cinematicTemplates : [];
+  const stick = format === "stickman-skit" ? stickExamples : [];
   const examples = [
     ...templates.map((t) => t.id),
     ...pack.stories.map((s) => path.basename(s.source, ".json")),
+    ...stick.map((t) => t.id),
   ];
   const selected = example ?? examples[0]!;
-  const template = templates.find((t) => t.id === selected);
+  const template =
+    templates.find((t) => t.id === selected) ??
+    stick.find((t) => t.id === selected);
   const source = pack.stories.find(
     (s) => path.basename(s.source, ".json") === selected,
   )?.source;

@@ -6,6 +6,7 @@ import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
+import { stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
@@ -43,6 +44,13 @@ export function CompilePanel({
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
     if (!format) return;
+    const stick = stickExamples.find((t) => t.id === format);
+    if (stick) {
+      setInput(JSON.stringify(stick.board, null, 2));
+      setReport(undefined);
+      requestKey.current = undefined;
+      return;
+    }
     const promo = Object.entries(promoExamples).find(
       ([key]) => format === "promo-" + key,
     );
@@ -149,6 +157,13 @@ export function CompilePanel({
           onChange={(e) => void loadStarter(e.target.value)}
         >
           <option value="">Choose a pack example or paste JSON</option>
+          <optgroup label="Stickman 2.0">
+            {stickExamples.map((t) => (
+              <option key={t.id} value={t.id}>
+                Stickman · {t.board.pack.stickLook} · {t.board.title}
+              </option>
+            ))}
+          </optgroup>
           {Object.entries(promoExamples).map(([key, board]) => (
             <option key={key} value={"promo-" + key}>
               Promo · {board.title}
@@ -297,6 +312,28 @@ export function CompilePanel({
               <pre className="max-h-64 overflow-auto text-xs whitespace-pre-wrap">
                 {JSON.stringify(report.soundCues, null, 2)}
               </pre>
+            </details>
+          )}
+          {report.animationReview && (
+            <details className="rounded-md border p-3 text-sm">
+              <summary>
+                Animation review · {report.animationReview.length} findings
+              </summary>
+              {!report.animationReview.length && (
+                <p>No staging risks found in the draft.</p>
+              )}
+              {report.animationReview.map((f, i) => (
+                <div className="mt-2 grid gap-1" key={i}>
+                  <strong>
+                    {f.scene} · {f.rule}
+                  </strong>
+                  <p>
+                    {f.observed} {f.unit} · threshold {f.threshold}
+                  </p>
+                  <code className="break-all">{f.path}</code>
+                  <p>{f.suggestion}</p>
+                </div>
+              ))}
             </details>
           )}
           {report.storyChoices?.length ? (

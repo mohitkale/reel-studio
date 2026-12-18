@@ -1,7 +1,11 @@
 import { storyIds } from "./stick-stories";
 import { z } from "zod";
 
-const seconds = z.number().min(0).max(600);
+const seconds = z
+  .number()
+  .min(0)
+  .max(600)
+  .describe("Time from the scene start in seconds.");
 const actor = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 const point = z.tuple([
   z.number().min(0).max(1920),
@@ -20,10 +24,12 @@ export const restAngles = {
   head: 0,
 };
 export const joints = Object.keys(restAngles) as (keyof typeof restAngles)[];
-const angle = z.number().min(-180).max(180);
+const angle = z.number().min(-180).max(180).describe("Joint angle in degrees.");
 export const poseKey = z.strictObject({
   at: seconds,
-  ease: z.enum(["linear", "smooth", "hold"]),
+  ease: z
+    .enum(["linear", "smooth", "hold"])
+    .describe("Interpolation from this pose to the next."),
   aF: angle,
   eF: angle,
   aB: angle,
@@ -65,22 +71,39 @@ export const trackSchema = z.strictObject({
     .describe(
       "Scene seconds. Degrees for arms a, elbows e, hips h, knees k, front F or back B. Ease governs the next interval.",
     ),
-  actor,
-  gait: z.enum(["careful", "brisk", "bounce"]).optional(),
+  actor: actor.describe("Onstage character ID for this track."),
+  gait: z
+    .enum(["careful", "brisk", "bounce"])
+    .optional()
+    .describe("Walk stride and foot lift."),
   walk: z
     .strictObject({
       at: seconds,
-      x: z.number().min(0).max(1920),
-      duration: z.number().min(0.3).max(30),
+      x: z
+        .number()
+        .min(0)
+        .max(1920)
+        .describe("Destination on the stage in pixels."),
+      duration: z
+        .number()
+        .min(0.3)
+        .max(30)
+        .describe("Walk duration in seconds."),
     })
-    .optional(),
+    .optional()
+    .describe("Walk to a stage position."),
   reach: z
     .strictObject({
       at: seconds,
-      target: point,
-      duration: z.number().min(0.3).max(30),
+      target: point.describe("Front hand target in stage pixels."),
+      duration: z
+        .number()
+        .min(0.3)
+        .max(30)
+        .describe("Reach and return duration in seconds."),
     })
-    .optional(),
+    .optional()
+    .describe("Pin the hand to a target then release."),
 });
 export const tracksSchema = z
   .array(trackSchema)
@@ -102,12 +125,17 @@ export const stickSchema = z.strictObject({
       "Track the lead, frame their partner over the shoulder, punch in, follow a prop or hold still.",
     ),
   focus: point.optional().describe("Object focus on the 1920 × 1080 stage."),
-  cut: z.enum(["cut", "whip", "zoom-through"]).optional(),
+  cut: z
+    .enum(["cut", "whip", "zoom-through"])
+    .optional()
+    .describe("Transition into the shot."),
   story: z
     .enum(storyIds)
     .optional()
     .describe("Local choreography. Use actor to choose the lead."),
-  actor: actor.optional(),
+  actor: actor
+    .optional()
+    .describe("Lead character ID. Defaults to the first speaker."),
   tracks: tracksSchema
     .optional()
     .describe(

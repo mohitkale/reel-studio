@@ -191,7 +191,12 @@ export async function runSeriesCompile(
   const geography = geographyPlan(episode);
   const dataStories = episodeDataStories(episode);
   const sources = seriesBibliography(episode);
+  const animationReview =
+    episode.series === "stickman"
+      ? productionFindings(episode, { lockedScenes })
+      : undefined;
   const report = {
+    ...(animationReview ? { animationReview } : {}),
     ...(episode.channel ? { channel: episode.channel } : {}),
     ...(geography.length ? { geography } : {}),
     ...(dataStories.length ? { dataStories } : {}),
@@ -224,7 +229,7 @@ export async function runSeriesCompile(
       ? {
           openingReview: {
             timing: timeline.scenes[0],
-            findings: productionFindings(episode).filter(
+            findings: (animationReview ?? productionFindings(episode)).filter(
               (f) => f.scene === episode.scenes[0]!.id,
             ),
           },

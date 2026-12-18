@@ -132,6 +132,15 @@ export function ProductionReview({
               <p>
                 {f.suggestion ??
                   {
+                    "prop-face": "Lower the held prop during the gesture.",
+                    "foot-contact": "Plant a supporting leg.",
+                    "key-time": "Move the key inside the scene.",
+                    "reach-limit": "Move the actor closer to the target.",
+                    "set-collision": "Move the prop off the path.",
+                    "static-hold": "Add a timed gesture.",
+                    "caption-conflict":
+                      "Move the subject clear of the captions.",
+                    "prop-owner": "Check which actor holds the prop.",
                     "stage-order":
                       "Characters exchanged sides. Check the preceding shot or mark a deliberate reverse.",
                     "opening-budget":

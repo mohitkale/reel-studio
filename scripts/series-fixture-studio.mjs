@@ -8,6 +8,7 @@ import { mkdtempSync, openSync, closeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 const proofs = new Set([
+  "verify-stickman.mjs",
   "verify-growth.mjs",
   "verify-community.mjs",
   "verify-variations.mjs",
@@ -25,6 +26,7 @@ if (!proofs.has(script))
 const root = mkdtempSync(path.join(os.tmpdir(), "reel-sdk-")),
   port = process.env.E2E_PORT ?? "3191";
 const growth =
+  script === "verify-stickman.mjs" ||
   script === "verify-community.mjs" ||
   script === "verify-variations.mjs" ||
   script === "verify-growth.mjs" ||

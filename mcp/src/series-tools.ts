@@ -516,6 +516,12 @@ export function registerSeriesTools(server: McpServer): void {
           duration: number;
           diff: unknown[];
           warnings: string[];
+          animationReview?: {
+            scene: string;
+            rule: string;
+            path: string;
+            suggestion?: string;
+          }[];
           storyChoices?: { scene: string; story?: string; reason: string }[];
           geography?: ReturnType<typeof geographyPlan>;
           episode: { scenes: unknown[] };
@@ -529,6 +535,12 @@ export function registerSeriesTools(server: McpServer): void {
                 scenes: result.episode.scenes.length,
                 changed: result.diff.length,
                 warnings: result.warnings.slice(0, 5),
+                ...(result.animationReview
+                  ? {
+                      animationReview: result.animationReview.slice(0, 8),
+                      animationFindingCount: result.animationReview.length,
+                    }
+                  : {}),
                 ...(result.storyChoices
                   ? { storyChoices: result.storyChoices }
                   : {}),

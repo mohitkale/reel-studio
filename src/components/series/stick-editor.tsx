@@ -168,11 +168,18 @@ export function StickEditor({
   const pose = samplePose(keys, time),
     previous = keys.filter((k) => k.at < time).at(-1);
   const here = keys.find((k) => k.at === time);
-  const write = () => onEdit(JSON.stringify(board, null, 2));
-  function update(change: Partial<StickPlan>) {
-    current.staging = { ...s, stick: { ...stick, ...change } };
-    write();
-  }
+  const updatePack = (change: Partial<typeof board.pack>) =>
+    onEdit(
+      JSON.stringify({ ...board, pack: { ...board.pack, ...change } }, null, 2),
+    );
+  const update = (change: Partial<StickPlan>) => {
+    const scenes = board.scenes.map((scene, i) =>
+      i !== index
+        ? scene
+        : { ...scene, staging: { ...s, stick: { ...stick, ...change } } },
+    );
+    onEdit(JSON.stringify({ ...board, scenes }, null, 2));
+  };
   function save(next: PoseKey[]) {
     if (!actor) return;
     const rest = tracks.filter((t) => t.actor !== actor);
@@ -204,10 +211,11 @@ export function StickEditor({
             <NativeSelect
               value={board.pack.stickLook ?? ""}
               onChange={(e) => {
-                board.pack.stickLook = e.target.value
-                  ? z.enum(lookNames).parse(e.target.value)
-                  : undefined;
-                write();
+                updatePack({
+                  stickLook: e.target.value
+                    ? z.enum(lookNames).parse(e.target.value)
+                    : undefined,
+                });
               }}
             >
               <option value="">Original look</option>
@@ -239,8 +247,7 @@ export function StickEditor({
             type="checkbox"
             checked={!!board.pack.autoStories}
             onChange={(e) => {
-              board.pack.autoStories = e.target.checked;
-              write();
+              updatePack({ autoStories: e.target.checked });
             }}
           />{" "}
           Match choreography to the dialogue
@@ -399,7 +406,10 @@ export function StickEditor({
                     type="range"
                     className="block w-full"
                     min={0}
-                    max={Math.max(6, (keys.at(-1)?.at ?? 0) + 1, time)}
+                    max={Math.min(
+                      600,
+                      Math.max(6, (keys.at(-1)?.at ?? 0) + 1, time),
+                    )}
                     step={0.05}
                     value={time}
                     onChange={(e) => seek(+e.target.value)}
