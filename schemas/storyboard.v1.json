@@ -192,6 +192,10 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "directShots": {
+              "description": "Plan shot sizes, reactions, sound and pauses across a Stickman conversation. Preserve locked scenes and explicit direction.",
+              "type": "boolean"
+            },
             "autoStories": {
               "description": "Match English dialogue to local skit stories. Inspect storyChoices in the compile preview.",
               "type": "boolean"
@@ -207,7 +211,8 @@
                 "whiteboard",
                 "retro-tv",
                 "neon",
-                "paper-cut"
+                "paper-cut",
+                "rooftop"
               ]
             },
             "promo": {

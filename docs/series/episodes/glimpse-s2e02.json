@@ -284,6 +284,7 @@
         [19.3, "bell", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -374,7 +375,7 @@
             "title": "Dispute received",
             "body": "$9.99 · Glimpse Plus",
             "icon": "alert",
-            "x": 282,
+            "x": 284,
             "y": 430,
             "rotate": -3,
             "in": {
@@ -386,7 +387,8 @@
               "line": 1,
               "offset": -0.05
             },
-            "overlay": true
+            "overlay": true,
+            "w": 374
           },
           {
             "type": "stat",
@@ -2930,7 +2932,7 @@
             "y": 140,
             "in": {
               "line": 2,
-              "offset": -0.1
+              "offset": 0.2
             }
           },
           {
@@ -3657,6 +3659,7 @@
         [15.85, "impact", 0.9]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4299,6 +4302,7 @@
         [19.4, "whoosh", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4654,7 +4658,7 @@
             "w": 900,
             "in": {
               "line": 2,
-              "offset": -0.1
+              "offset": 0.25
             }
           },
           {
@@ -4939,6 +4943,7 @@
         [23.8, "pop", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -5673,7 +5678,7 @@
             "size": 22,
             "color": "cyan",
             "x": 1440,
-            "y": 860,
+            "y": 900,
             "in": {
               "line": 2,
               "offset": 0.3
@@ -5858,6 +5863,7 @@
         [14.3, "whoosh", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -6494,6 +6500,7 @@
         [18.35, "flip", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -6963,6 +6970,7 @@
         [8.9, "bell", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1c1a3a",
@@ -7375,6 +7383,7 @@
         [16.5, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -7922,6 +7931,7 @@
         [22.1, "whoosh", 0.35]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -8569,6 +8579,7 @@
         [6.4, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -8988,6 +8999,7 @@
         [10.3, "whoosh", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -10117,10 +10129,10 @@
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.12,
-                "dur": 0.6
+                "dur": 0.5
               }
             ],
             "pins": [

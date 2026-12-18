@@ -204,6 +204,7 @@
         [18.95, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c2a26",
@@ -769,6 +770,7 @@
         [11.7, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c2a26",
@@ -1056,6 +1058,7 @@
         [18.7, "cash", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c2a26",
@@ -3040,6 +3043,7 @@
         [18, "flip", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c2633",
@@ -4837,12 +4841,12 @@
                 "at": {
                   "line": 0,
                   "at": "end",
-                  "offset": 0.05
+                  "offset": -0.23
                 },
                 "x": 538,
                 "y": 120,
                 "scale": 0.44,
-                "dur": 0.7
+                "dur": 0.42
               }
             ]
           },
@@ -4865,10 +4869,10 @@
                 "at": {
                   "line": 0,
                   "at": "end",
-                  "offset": 0.05
+                  "offset": -0.23
                 },
                 "y": 212,
-                "dur": 0.7
+                "dur": 0.42
               }
             ]
           },
@@ -4885,7 +4889,7 @@
             "max": 100,
             "in": {
               "line": 1,
-              "offset": -0.1
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -4924,7 +4928,7 @@
             "in": {
               "line": 1,
               "word": "parent company",
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -4939,7 +4943,7 @@
             "h": 400,
             "in": {
               "line": 1,
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -4965,7 +4969,7 @@
             "y": 300,
             "in": {
               "line": 1,
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -4983,7 +4987,7 @@
             "y": 370,
             "in": {
               "line": 1,
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -5003,7 +5007,7 @@
             "align": "center",
             "in": {
               "line": 1,
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -5022,7 +5026,7 @@
             "align": "center",
             "in": {
               "line": 1,
-              "offset": -0.2
+              "offset": 0.1
             },
             "out": {
               "line": 2,
@@ -5245,6 +5249,7 @@
         [16.5, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -5850,6 +5855,7 @@
         [7.2, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c2a26",
@@ -6322,6 +6328,7 @@
         [15.95, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#121a33",

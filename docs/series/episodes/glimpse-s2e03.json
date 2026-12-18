@@ -267,6 +267,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -911,6 +912,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -1740,6 +1742,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -2420,6 +2423,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -3857,6 +3861,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -4948,7 +4953,7 @@
             "color": "alarm",
             "dot": true,
             "size": 20,
-            "x": 120,
+            "x": 156,
             "y": 126,
             "in": {
               "line": 2,
@@ -5074,6 +5079,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -5607,6 +5613,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -6692,6 +6699,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -7157,10 +7165,10 @@
                 "at": {
                   "line": 0,
                   "word": "to three",
-                  "offset": -0.2
+                  "offset": -0.5
                 },
                 "x": 150,
-                "dur": 0.6
+                "dur": 0.45
               }
             ]
           },
@@ -7725,6 +7733,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {

@@ -27,6 +27,7 @@ const boardSchema = z.looseObject({
       )
       .optional(),
     stickLook: z.enum(lookNames).optional(),
+    directShots: z.boolean().optional(),
     autoStories: z.boolean().optional(),
   }),
   scenes: z
@@ -251,6 +252,14 @@ export function StickEditor({
             }}
           />{" "}
           Match choreography to the dialogue
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!board.pack.directShots}
+            onChange={(e) => updatePack({ directShots: e.target.checked })}
+          />{" "}
+          Direct shots and pauses across the conversation
         </label>
         {s?.locked ? (
           <p>Unlock this scene before editing its poses.</p>

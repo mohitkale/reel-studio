@@ -44,6 +44,10 @@
   style.textContent = `
     #cap .kw { display: inline-block; margin: 0 0.22em; transform-origin: 50% 70%; }
     #cap .kn { display: inline-block; font-weight: 800; margin-right: 0.3em; letter-spacing: 0.02em; }`;
+  if (C.outline)
+    style.textContent += `
+    #cap {font-weight: 800; text-shadow: 0 .075em .03em #211a35,0 0 .26em #211a35; -webkit-text-stroke: .115em #211a35; paint-order: stroke fill; text-wrap:balance}
+    #cap .kw {margin:0 .165em; opacity:1 !important; paint-order:stroke fill;}`;
   document.head.appendChild(style);
 
   let shown = null,

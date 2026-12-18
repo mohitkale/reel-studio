@@ -1,5 +1,15 @@
 import { it, expect } from "vitest";
-import { directSpeech, readDictionary } from "./audio-direction";
+import { directSpeech, mixes, readDictionary } from "./audio-direction";
+import { episodeSchema } from "./schema";
+
+it("keeps the quieter balanced default in sync and preserves explicit music levels", () => {
+  const score = episodeSchema.shape.score;
+  expect(mixes.Balanced).toEqual({ musicVolume: 0.33, sfxVolume: 0.62 });
+  for (const input of [undefined, { bpm: 100 }])
+    expect(score.parse(input)).toMatchObject(mixes.Balanced);
+  for (const musicVolume of [0, 0.42, 1])
+    expect(score.parse({ musicVolume }).musicVolume).toBe(musicVolume);
+});
 it("applies whole phrases once while keeping captions, IPA and existing overrides", () => {
   const scenes = [
     {

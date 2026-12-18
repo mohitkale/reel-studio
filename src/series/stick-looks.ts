@@ -7,8 +7,15 @@ export const lookNames = [
   "retro-tv",
   "neon",
   "paper-cut",
+  "rooftop",
 ] as const;
 export const looks = {
+  rooftop: {
+    colors: ["#da463c", "#146466"],
+    caption: "karaoke",
+    accent: "#ffdc78",
+    style: "chibi",
+  },
   "minimal-ink": {
     colors: ["#172538", "#aa3e31"],
     caption: "line",

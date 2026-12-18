@@ -170,6 +170,7 @@
         [20, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2333",
@@ -669,6 +670,7 @@
         [14.1, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -1147,6 +1149,7 @@
         [20.95, "notif", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -1785,6 +1788,7 @@
         [19.45, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.9,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -2348,6 +2352,7 @@
         [19.65, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -2945,6 +2950,7 @@
         [17.35, "flip", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -3431,6 +3437,7 @@
         [17.95, "whoosh", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -3975,6 +3982,7 @@
         [19.14, "bell", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -4338,7 +4346,8 @@
             "out": {
               "line": 2,
               "offset": -0.25
-            }
+            },
+            "w": 680
           },
           {
             "type": "title",
@@ -4624,6 +4633,7 @@
         [22, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -5259,6 +5269,7 @@
         [22.75, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e3044",
@@ -5581,7 +5592,7 @@
             "labelColor": "#ffc857",
             "size": 140,
             "color": "gold",
-            "x": 1330,
+            "x": 1240,
             "y": 280,
             "countDur": 0.8,
             "in": {
@@ -5906,6 +5917,7 @@
         [25.99, "stamp", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b1f2e",
@@ -5947,12 +5959,12 @@
                 "at": {
                   "line": 0,
                   "at": "end",
-                  "offset": 0.05
+                  "offset": -0.26
                 },
                 "x": 538,
                 "y": 120,
                 "scale": 0.44,
-                "dur": 0.7
+                "dur": 0.42
               }
             ]
           },
@@ -5975,10 +5987,10 @@
                 "at": {
                   "line": 0,
                   "at": "end",
-                  "offset": 0.05
+                  "offset": -0.26
                 },
                 "y": 212,
-                "dur": 0.7
+                "dur": 0.42
               }
             ]
           },
@@ -5991,7 +6003,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "stops": [
               {
@@ -6042,7 +6054,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6077,7 +6089,7 @@
             "in": {
               "line": 1,
               "word": "private",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6121,7 +6133,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6148,7 +6160,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6167,7 +6179,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6188,7 +6200,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -6208,7 +6220,7 @@
             "in": {
               "line": 1,
               "word": "Instagram",
-              "offset": -0.2
+              "offset": 0.08
             },
             "out": {
               "line": 2,
@@ -7251,6 +7263,7 @@
         [6.45, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b1f2e",
@@ -7728,6 +7741,7 @@
         [10.08, "impact", 0.75]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0f1b2e",

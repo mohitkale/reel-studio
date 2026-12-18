@@ -249,6 +249,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -720,6 +721,7 @@
         "pad": 0.7
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -829,7 +831,7 @@
             "labelColor": "alarm",
             "size": 110,
             "color": "paper",
-            "x": 1250,
+            "x": 1170,
             "y": 190,
             "align": "left",
             "countDur": 2,
@@ -1089,6 +1091,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1424",
@@ -1228,7 +1231,7 @@
           },
           {
             "type": "conveyor",
-            "x": 0,
+            "x": 160,
             "y": 220,
             "in": {
               "line": 1,
@@ -1249,7 +1252,8 @@
               "line": 1,
               "word": "flags",
               "offset": 0
-            }
+            },
+            "scale": 0.86
           },
           {
             "type": "aside",
@@ -1302,6 +1306,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1424",
@@ -2143,6 +2148,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#150f2a",
@@ -2721,6 +2727,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -3118,6 +3125,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -3633,6 +3641,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4130,8 +4139,7 @@
                 ],
                 "at": {
                   "line": 1,
-                  "word": "Once inside",
-                  "offset": -0.5
+                  "offset": 0
                 }
               }
             ]
@@ -4319,6 +4327,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#16132b",
@@ -4755,6 +4764,7 @@
         "pad": 0.85
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -4972,7 +4982,7 @@
             "style": "pill",
             "color": "cyan",
             "size": 18,
-            "x": 1140,
+            "x": 1060,
             "y": 490,
             "in": {
               "line": 0,
@@ -5011,6 +5021,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -5362,7 +5373,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -5432,7 +5443,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {

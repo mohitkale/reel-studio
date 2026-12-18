@@ -245,6 +245,7 @@
         [16.1, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -1155,7 +1156,7 @@
             },
             "in": {
               "line": 1,
-              "offset": -0.15
+              "offset": 0.22
             },
             "moves": [
               {
@@ -1412,7 +1413,8 @@
             },
             "overlay": true
           }
-        ]
+        ],
+        "contentScale": 0.9
       }
     },
     {
@@ -1446,6 +1448,7 @@
         [16.2, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -2103,6 +2106,7 @@
         [15.3, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -2860,6 +2864,7 @@
         [21.1, "whoosh", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -3451,6 +3456,7 @@
         [21.6, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4190,6 +4196,7 @@
         [15.65, "impact", 0.8]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4810,6 +4817,7 @@
         [14.7, "whoosh", 0.35]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -5200,6 +5208,7 @@
         [21.3, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -6091,6 +6100,7 @@
         [15.03, "stamp", 0.75]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -6631,6 +6641,7 @@
         [21.85, "stamp", 0.65]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -7472,12 +7483,12 @@
               {
                 "at": {
                   "line": 1,
-                  "offset": -0.2
+                  "offset": -0.76
                 },
                 "x": 480,
                 "y": 120,
                 "scale": 0.5,
-                "dur": 0.6
+                "dur": 0.5
               }
             ]
           },
@@ -7496,10 +7507,10 @@
               {
                 "at": {
                   "line": 1,
-                  "offset": -0.2
+                  "offset": -0.76
                 },
                 "y": 220,
-                "dur": 0.6
+                "dur": 0.5
               }
             ]
           },
@@ -7772,7 +7783,8 @@
               "offset": 0
             }
           }
-        ]
+        ],
+        "contentScale": 0.92
       }
     },
     {
@@ -7850,7 +7862,8 @@
             },
             "twin": {
               "at": 0.5,
-              "label": "E03 · THE TWIN"
+              "label": "E03 · THE TWIN",
+              "x": 0.72
             },
             "meter": {
               "at": 0.6,
@@ -8205,20 +8218,21 @@
         ],
         "camera": [
           {
-            "zoom": 1,
-            "focus": [584, 600]
+            "zoom": 0.91,
+            "focus": [540, 586]
           },
           {
             "at": {
               "line": 1,
               "offset": -0.4
             },
-            "zoom": 2,
-            "focus": [960, 540],
+            "zoom": 1.06,
+            "focus": [538, 584],
             "dur": 1.4
           }
         ],
-        "cameraAnchor": [584, 600]
+        "cameraAnchor": [584, 600],
+        "contentScale": 0.9
       }
     },
     {
@@ -8247,6 +8261,7 @@
         [8.1, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -8634,7 +8649,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -8704,7 +8719,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -8800,6 +8815,7 @@
         [15.85, "impact", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1a1c3a",
@@ -8854,10 +8870,10 @@
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.1,
-                "dur": 0.6
+                "dur": 0.5
               }
             ]
           },
@@ -8991,22 +9007,22 @@
               {
                 "at": {
                   "line": 2,
-                  "offset": -0.25
+                  "offset": -0.65
                 },
                 "x": 110,
                 "y": 170,
                 "scale": 0.62,
                 "opacity": 0.5,
-                "dur": 0.7
+                "dur": 0.46
               },
               {
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.1,
-                "dur": 0.6
+                "dur": 0.5
               }
             ],
             "pins": [
@@ -9131,10 +9147,10 @@
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.1,
-                "dur": 0.6
+                "dur": 0.5
               }
             ],
             "items": [
@@ -9227,10 +9243,10 @@
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.1,
-                "dur": 0.6
+                "dur": 0.5
               }
             ]
           },
@@ -9252,10 +9268,10 @@
                 "at": {
                   "line": 2,
                   "at": "end",
-                  "offset": 0.3
+                  "offset": -0.3
                 },
                 "opacity": 0.1,
-                "dur": 0.6
+                "dur": 0.5
               }
             ]
           },

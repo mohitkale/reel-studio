@@ -290,6 +290,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -841,6 +842,7 @@
         "pad": 0.8
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a0d24",
@@ -1300,6 +1302,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -1928,6 +1931,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c1030",
@@ -2334,6 +2338,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a0d22",
@@ -2522,9 +2527,9 @@
           },
           {
             "type": "code",
-            "x": 1370,
+            "x": 1340,
             "y": 190,
-            "w": 470,
+            "w": 500,
             "h": 280,
             "file": "night-9.log",
             "lines": [
@@ -2542,7 +2547,8 @@
               "line": 2,
               "word": "weren't zombies",
               "offset": -0.3
-            }
+            },
+            "rotate": 0
           },
           {
             "type": "toggle",
@@ -2716,6 +2722,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c0c20",
@@ -3975,6 +3982,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b102a",
@@ -4123,7 +4131,7 @@
             "type": "cards",
             "x": 160,
             "y": 270,
-            "w": 1500,
+            "w": 506,
             "h": 300,
             "cols": 3,
             "gap": 30,
@@ -4245,8 +4253,7 @@
             "color": "cyan",
             "in": {
               "line": 2,
-              "word": "strictest",
-              "offset": -0.9
+              "offset": -0.1
             },
             "stops": [
               {
@@ -4441,6 +4448,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c1030",
@@ -4751,6 +4759,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d1130",
@@ -5236,6 +5245,7 @@
         "pad": 0.85
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -5527,6 +5537,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -5880,7 +5891,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -5950,7 +5961,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -6012,6 +6023,7 @@
         "pad": 0.8
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#101634",
@@ -6096,7 +6108,7 @@
             "x": 160,
             "y": 230,
             "w": 1100,
-            "h": 600,
+            "h": 146,
             "cols": 1,
             "gap": 14,
             "step": 0.12,

@@ -544,6 +544,72 @@
   const spotX = (v, fallback) =>
     typeof v === "number" ? v : SPOT[v] != null ? SPOT[v] : fallback;
 
+  // Fabric, shading and small silhouettes follow the same articulated joints.
+  function hat(c) {
+    const ink = "#241e36",
+      color = c.col;
+    return `<g transform="scale(${c.S.head / 64})" stroke="${ink}" stroke-width="4" stroke-linejoin="round">
+      <path d="M-59-12 Q-57 53 19 59Q-57 78-59-12" fill="#f5ad81" stroke="none"/>
+      <ellipse fill="#f48766" stroke="none" opacity=".58" cx="-32" cy="18" rx="10" ry="5"/>
+      ${
+        c.i % 2 === 0
+          ? `<g transform="rotate(-9)">
+      <path fill="#35243b" d="M-47-29Q-80-40-84 3Q-84 14-100 19Q-66 34-55 10Z"/>
+      <path d="M-63-25Q-67-86-11-88Q42-91 56-39Z" fill="${color}"/>
+      <path d="M-49-47Q-43-72-21-83M-22-43Q-20-67-11-83M7-44Q5-75-3-83M37-44Q29-70 11-82" stroke="#fff0b1" opacity=".44" fill="none"/>
+      <circle cx="-21" cy="-90" r="14" fill="#ffcf61"/>
+      <rect x="-68" y="-50" width="131" height="26" rx="11" fill="${color}"/>
+      <path d="M-55-44H49" stroke="#ffad77" stroke-linecap="round"/>
+      <path d="M25-48h22v21H25Z" fill="#ffdc74" stroke-width="2"/>
+      </g>`
+          : `<g transform="rotate(8)">
+      <path d="M-58-15Q-65-60-26-72Q29-91 57-39L64-22Z" fill="${color}"/>
+      <path d="M-57-23Q-44-63-12-70Q16-71 21-63Q-27-60-24-23Z" fill="#fff2ad" stroke="none" opacity=".22"/>
+      <path d="M-26-37Q70-50 95-32Q105-24 80-22L-24-22Z" fill="#f3bb56"/>
+      <path d="M13-61l5 6 8 1-6 5 1 7-8-4-7 4 1-7-6-5 8-1Z" fill="#ffda70" stroke="none"/>
+      </g>`
+      }
+    </g>`;
+  }
+  function insertArt(v, p) {
+    const receipt = v.kind === "receipt";
+    const n = v.label.length;
+    const label = `<text font-family="Bebas Neue, sans-serif" font-size="${Math.min(receipt ? 65 : 76, (receipt ? 350 : 205) / n)}" text-anchor="middle" y="${receipt ? 26 : 25}" fill="${receipt ? "#b62a41" : "#833a24"}" stroke="none" style="white-space:normal">${esc(v.label)}</text>`;
+    return `<g transform="translate(${v.x} ${v.y})"><g data-insert opacity="0">
+      <g data-glints fill="#fff6b3">${Array.from({ length: 10 }, (_, i) => `<path transform="rotate(${i * 36}) translate(0 -${i % 2 ? 93 : 107})" d="M0-13Q1-1 6 0Q1 1 0 13Q-1 1-6 0Q-1-1 0-13"/>`).join("")}</g>
+      <g stroke-width="4" stroke-linejoin="round" stroke="#301f38">
+      ${
+        receipt
+          ? `<path fill="#ffe4b6" d="M-121-69H121V69l-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8-11-8-11 8Z"/>
+      <path d="M-108-56h216v100h-216z" fill="#fff4d8" stroke="none"/>
+      <path d="M-102-25H102M-102 35H102" stroke="#763c40" stroke-dasharray="5 4" stroke-width="2"/>
+      <path d="M-98-41h76M-98-35h39M49-41h49M49-35h49" stroke="#a15f46" stroke-width="3"/>
+      <path d="M-10-34a5 5 0 0 1 0-10a9 9 0 0 1 17-2a6 6 0 0 1 1 12Z" stroke="none" fill="#c94343"/>`
+          : `<defs><linearGradient id="${p}gold" x2=".4" y2="1"><stop stop-color="#fffdb5"/><stop offset=".4" stop-color="#ffce42"/><stop offset=".65" stop-color="#ffac26"/><stop offset="1" stop-color="#ffdf65"/></linearGradient></defs>
+       <circle r="71" cy="6" fill="#c56426"/><circle r="71" fill="url(#${p}gold)"/>
+       <circle r="57" stroke="#bb6217" fill="none"/><path d="M-53-36Q-39-58-14-63" fill="none" stroke="#fffbd0" stroke-width="6" stroke-linecap="round"/>`
+      }
+       ${label}
+      </g></g></g>`;
+  }
+  function revealInsert(node, v, t) {
+    const bill = v.kind === "receipt";
+    const u = v.reduced ? 1 : clamp(t / (bill ? 0.28 : 0.52));
+    const k = 1 - (1 - u) ** 3;
+    const bounce = Math.sin(u * Math.PI) * (0.48 * (1 - u));
+    const angle = bill ? -5 + 26 * (1 - k) : 0;
+    const spin = bill
+      ? 1
+      : Math.max(0.075, Math.abs(Math.cos(Math.PI * 2 * k)));
+    node.setAttribute("opacity", t < 0 ? 0 : 1);
+    node.setAttribute(
+      "transform",
+      `translate(0 ${(bill ? -150 : 90) * (1 - k)}) rotate(${angle}) scale(${spin * (k + bounce)} ${k + bounce})`,
+    );
+    const glints = node.querySelector("[data-glints]");
+    glints.setAttribute("opacity", bill ? 0 : 1 - u);
+    glints.setAttribute("transform", `scale(${1 + u * 0.6})`);
+  }
   X.skit = {
     absolute: true,
     layer: "world",
@@ -572,7 +638,17 @@
           i,
           style,
           col,
-          pt: paint(style, col),
+          dressed:
+            e.wardrobe && style === "chibi" && !info.appearance && !info.puppet,
+          pt:
+            e.wardrobe && style === "chibi" && !info.appearance && !info.puppet
+              ? {
+                  head: "#fff1cc",
+                  line: "#241e36",
+                  limb: "#241e36",
+                  face: "#241e36",
+                }
+              : paint(style, col),
           appearance: info.appearance,
           puppet: info.puppet,
           S: info.appearance?.proportions
@@ -619,6 +695,10 @@
           style === "robot"
             ? `<path data-torso fill="#262c40" stroke="${c.col}" stroke-width="5" stroke-linejoin="round"/>`
             : `<path data-torso ${limb}/>`;
+        const sleeve = (side) =>
+          c.dressed
+            ? `<g data-sleeve="${side}" stroke="#241e36" fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="20"/><path stroke="${c.col}" stroke-width="12"/><circle r="10" fill="#fff1cc" stroke-width="4"/></g>`
+            : "";
         const joints =
           style === "robot"
             ? `<g data-joints fill="${c.col}"><circle r="6"/><circle r="6"/><circle r="6"/><circle r="6"/></g>`
@@ -628,9 +708,9 @@
           : "";
         return `<g data-char="${c.i}" opacity="0"><g data-flip><g data-rot>${puppet}${puppet ? '<g opacity="0">' : ""}
             <g data-seat opacity="0"><path d="M-46 0 V -70 M46 0 V -70 M-56 -70 H 56" stroke="#5c6680" stroke-width="8" stroke-linecap="round" fill="none"/></g>
-            <path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${torso}${a?.clothing ? `<path data-garment fill="none" stroke="${a.fabric || c.col}" stroke-width="${a.clothing === "coat" ? 50 : 37}" stroke-linecap="round"/>` : ""}<path data-limb="legF" ${limb}/>${joints}
-            <g data-head>${head}${hair}${face}${glasses}<g data-emote></g></g>
-            <path data-limb="armF" ${limb}/><g data-held></g>${puppet ? "</g>" : ""}</g></g></g>`;
+            ${c.dressed ? `<g stroke="#231f39" stroke-width="4" fill="#fff0cc"><path data-shoe="B" d="M-10 0v-11h16q16 0 16 11Z"/><path data-shoe="F" d="M-10 0v-11h16q16 0 16 11Z"/></g>` : ""}<path data-limb="legB" ${limb} opacity="0.85"/><path data-limb="armB" ${limb} opacity="0.85"/>${sleeve("B")}${torso}${c.dressed ? `<path data-jacket stroke="#241e36" stroke-width="58" stroke-linecap="round"/><path data-garment fill="none" stroke="${c.col}" stroke-width="48" stroke-linecap="round"/>` : ""}${a?.clothing ? `<path data-garment fill="none" stroke="${a.fabric || c.col}" stroke-width="${a.clothing === "coat" ? 50 : 37}" stroke-linecap="round"/>` : ""}<path data-limb="legF" ${limb}/>${joints}
+            <g data-head>${head}${c.dressed ? hat(c) : hair}${face}${glasses}<g data-emote></g></g>
+            <path data-limb="armF" ${limb}/>${sleeve("F")}<g data-held></g>${puppet ? "</g>" : ""}</g></g></g>`;
       };
       const tags =
         e.tags === false
@@ -656,7 +736,7 @@
         .join("");
       e.__chars = chars;
       return `<div class="${p}-qsk"><div data-qscene style="position:absolute;inset:0"><svg class="${p}-qsvg" width="1920" height="1080" viewBox="0 0 1920 1080" data-layout-allow-overlap data-layout-allow-overflow>
-          <g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g>${e.metaphor ? "<g data-story></g>" : ""}</svg>${tags}${bubbles}</div>
+          ${e.wardrobe ? chars.map((c) => `<ellipse data-ground="${c.i}" cy="${floor}" rx="102" ry="15" fill="#181831" opacity=".58"/>`).join("") : ""}<g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g>${e.insert ? insertArt(e.insert, p) : ""}${e.metaphor ? "<g data-story></g>" : ""}</svg>${tags}${bubbles}</div>
           <div class="${p}-qfrz" data-frz></div>${labels}</div>`;
     },
     setup: (node, e, c) => {
@@ -977,6 +1057,10 @@
         const n = P0.node;
         P0.parts = {
           hair: P0.node.querySelector("[data-hair]"),
+          ground: $(`[data-ground="${P0.idx}"]`),
+          sleeves: Array.from(n.querySelectorAll("[data-sleeve]")),
+          shoes: Array.from(n.querySelectorAll("[data-shoe]")),
+          jacket: n.querySelector("[data-jacket]"),
           flip: n.querySelector("[data-flip]"),
           rot: n.querySelector("[data-rot]"),
           seat: n.querySelector("[data-seat]"),
@@ -1146,8 +1230,11 @@
         Math.cos(deg * R) * len,
       ];
 
+      const insert = $("[data-insert]");
+      const revealAt = e.insert ? c.T(e.insert.at, 0) : 0;
       return (t) => {
         const tr = rigT(t);
+        if (insert) revealInsert(insert, e.insert, t - revealAt);
         if (e.metaphor)
           $("[data-story]").innerHTML = metaphor(e.metaphor, tr, floor);
         const spk = speakerAt(t);
@@ -1161,6 +1248,10 @@
           if (P0.exitAt && t >= P0.exitAt.t1) vis = 0;
           P0.node.setAttribute("opacity", vis);
           if (parts.tag) parts.tag.style.opacity = vis ? "" : "0";
+          if (parts.ground) {
+            parts.ground.setAttribute("cx", P0.xAt(tr));
+            parts.ground.setAttribute("opacity", vis * 0.58);
+          }
           if (!vis) return;
           const x = P0.xAt(tr);
           let y = floor;
@@ -1262,6 +1353,30 @@
               head: pose.head + 3 * Math.sin(tr * 9),
             });
           }
+          if (P0.ch.dressed && !track) {
+            const onPhone = P0.latest(P0.holds, t).v === "phone";
+            if (!w && Math.abs(pose.hF - pose.hB) <= 11)
+              pose = { ...pose, hF: 13, hB: -13 };
+            // Route the forearms around the large head. The phone and hand
+            // move together at the rim of the face, including across cuts.
+            if (onPhone)
+              pose = {
+                ...pose,
+                aF: 108,
+                eF: 24,
+                head: pose.head - 6,
+                hF: 12,
+                hB: -11,
+              };
+            else if (ev.name === "celebrate" || ev.name === "panic")
+              pose = {
+                ...pose,
+                aF: Math.min(pose.aF, 106),
+                aB: Math.max(pose.aB, -106),
+                eF: Math.min(pose.eF, 20),
+                eB: Math.max(pose.eB, -20),
+              };
+          }
           if (track?.keys)
             pose = { ...pose, ...keyedPose(track.keys, tr, !!w) };
           const breath = Math.sin(tr * 2.3 + P0.seed * 3) * 2;
@@ -1343,6 +1458,20 @@
             "d",
             seg(sh, elbow(pose.aB), hand(pose.aB, pose.eB)),
           );
+          parts.sleeves.forEach((g) => {
+            const side = g.dataset.sleeve;
+            const d = L["arm" + side].getAttribute("d");
+            const end = hand(pose["a" + side], pose["e" + side]);
+            g.children[0].setAttribute("d", d);
+            g.children[1].setAttribute("d", d);
+            g.children[2].setAttribute("cx", end[0]);
+            g.children[2].setAttribute("cy", end[1]);
+          });
+          parts.shoes.forEach((g) => {
+            const side = g.dataset.shoe;
+            const end = foot(pose["h" + side], pose["k" + side]);
+            g.setAttribute("transform", `translate(${end.join(" ")})`);
+          });
           if (style === "robot") {
             const nx = -up[1],
               ny = up[0],
@@ -1378,6 +1507,7 @@
               `rotate(${f1(-sway)} ${f1(neck[0])} ${f1(neck[1])})`,
             );
           }
+          if (parts.jacket) parts.jacket.setAttribute("d", seg(hip, neck));
           if (parts.garment) parts.garment.setAttribute("d", seg(hip, neck));
           const hc = [
             neck[0] + up[0] * (S.neck + r),
@@ -1425,7 +1555,7 @@
             const b = ex.brows;
             const inner = (k === 0 ? b[0] : b[2]) * r,
               outer = (k === 0 ? b[1] : b[3]) * r,
-              by = -r * 0.36;
+              by = -r * (P0.ch.dressed ? 0.29 : 0.36);
             parts.brows[k].setAttribute(
               "d",
               `M${f1(fx + s * r * 0.12)} ${f1(by + inner)} L ${f1(fx + s * r * 0.5)} ${f1(by + outer)}`,
@@ -1488,7 +1618,9 @@
           const exCue = P0.latest(P0.exprs, t);
           const emAge = t - exCue.t;
           const emKind =
-            ex.emote && (exCue.t < 0 || emAge < 2.8) ? ex.emote : null;
+            !P0.ch.dressed && ex.emote && (exCue.t < 0 || emAge < 2.8)
+              ? ex.emote
+              : null;
           if (emKind !== P0.lastEmote) {
             parts.emote.innerHTML = emKind ? emoteSvg(emKind, r, col) : "";
             P0.lastEmote = emKind;
@@ -1507,9 +1639,17 @@
           const heldKey = held ? JSON.stringify(held) : "";
           if (heldKey !== P0.lastHeld) {
             const o = typeof held === "string" ? { kind: held } : held || {};
-            parts.held.innerHTML = held
-              ? `<g transform="scale(${HOLD[o.kind] || 0.5})">${(PROPS[o.kind] || PROPS.phone)(o)}</g>`
-              : "";
+            parts.held.innerHTML =
+              P0.ch.dressed && held === "phone"
+                ? `<g transform="rotate(9)" stroke="#241e36" stroke-width="4">
+              <rect x="-19" y="-73" width="38" height="74" rx="7" fill="#fff3ca"/>
+              <rect x="-16" y="-68" width="32" height="62" rx="5" fill="#253558" stroke="none"/>
+              <circle cx="0" cy="-42" r="12" fill="#64d6ac" stroke="none"/>
+              <path d="M-6-47q0 10 12 11m-12-11l3 2m9 9l-2-4" stroke="white" fill="none" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-8-21H7" stroke-width="2" stroke-linecap="round" stroke="#fff7d3"/></g>`
+                : held
+                  ? `<g transform="scale(${HOLD[o.kind] || 0.5})">${(PROPS[o.kind] || PROPS.phone)(o)}</g>`
+                  : "";
             P0.lastHeld = heldKey;
           }
           if (held) {
@@ -1726,7 +1866,64 @@
         h = 170 + ((i * 137) % 370);
       return `<rect x="${x}" y="${820 - h}" width="110" height="${h}" fill="${color}"/><path d="M${x + 20} ${850 - h}h14m25 0h14m-73 32h32m15 0h16" stroke="#f6c46f" stroke-width="12" opacity=".5"/>`;
     }).join("");
+  // Overscan extends beyond the vertical frame. All lights are a function
+  // of building and window indices, including when seeking backwards.
+  function rooftop(p, o) {
+    const floor = o.floor ?? 820;
+    const row = (n, draw) =>
+      Array.from({ length: n }, (_, i) => draw(i)).join("");
+    const skyline = (pitch, fill, base, height) =>
+      row(Math.ceil(2900 / pitch), (i) => {
+        const x = i * pitch - 440;
+        const top = base - ((i * 127 + i * i * 43) % height);
+        const w = pitch - 3;
+        return `<g transform="translate(${x} ${top})">
+        <path d="M0 900V0H${w}V900Z M8 0v-10h18v10 M20 0v-38" fill="${fill}" stroke="${fill}" stroke-width="2"/>
+        <path d="M0 0h${w * 0.25}v700H0Z" fill="#ffb27a" opacity=".15"/>
+        <path d="${row(11, (j) => row(4, (k) => ((i * 31 + j * 9 + k * 23 + j * i) % 11 < 4 ? `M${6 + (k * w) / 4} ${10 + j * 16}h${w * 0.1}` : "")))}" stroke="#ffda90" opacity="${pitch < 70 ? 0.36 : 0.75}" stroke-width="6"/>
+      </g>`;
+      });
+    const waterTower = `<path fill="#343050" d="M-47 0h94v-94h-94z M-60-94h120l-60-33z"/><path stroke="#343050" d="M-35 0l-8 115M35 0l8 115M35 0l-78 90M-35 0l78 90M-52 2H52" fill="none" stroke-width="8"/><path stroke="#a45768" stroke-width="5" d="M35-87V-6M-44-62H45M-44-25H45"/>`;
+    return {
+      bg: "#332b57",
+      ambience: false,
+      screen: "",
+      css: `.${p}-sky {position:absolute;left:-440px;top:${floor - 1700}px;width:2900px;height:2900px}`,
+      world: `<svg class="${p}-sky" viewBox="-440 -880 2900 2900">
+        <defs>
+          <linearGradient id="${p}sunset" x2="0" y2="1">
+            <stop stop-color="#131a43"/><stop offset=".42" stop-color="#765089"/><stop offset=".67" stop-color="#e37788"/><stop offset=".87" stop-color="#ffa272"/><stop offset="1" stop-color="#ffe397"/>
+          </linearGradient>
+          <radialGradient id="${p}halo"><stop stop-color="#fff7ab"/><stop offset="1" stop-color="#ffac5e" stop-opacity="0"/></radialGradient>
+          <linearGradient id="${p}tiles" x2="0" y2="1"><stop stop-color="#41395b"/><stop offset=".14" stop-color="#211e3a"/><stop offset="1" stop-color="#171833"/></linearGradient>
+        </defs>
+        <path fill="url(#${p}sunset)" d="M-440-880H2460V680H-440z"/>
+        ${row(100, (i) => `<circle cx="${(i * 199) % 2100}" cy="${((i * 137) % 790) - 490}" r="${0.6 + (i % 3) * 0.45}" fill="#fff6cc"/>`)}
+        <circle cx="979" cy="451" r="387" fill="url(#${p}halo)"/>
+        <circle cx="979" cy="451" r="105" fill="#fff3ba"/>
+        ${row(14, (i) => `<path transform="translate(${((i * 419) % 2400) - 170} ${(i * 67) % 505}) scale(${0.43 + (i % 6) * 0.14})" d="M-160 0Q-135-6-80-6Q-62-37-28-23Q10-77 59-19Q93-25 109-6L179 0Z" fill="#ffdfb2" opacity=".35"/>`)}
+        <g stroke="#653c5a" fill="none" stroke-width="3" stroke-linecap="round">${row(5, (i) => `<path transform="translate(${833 + 32 * i} ${265 + 18 * Math.sin(i)}) scale(.65)" d="M-16-6Q-6-6 0 0Q4-11 16-11"/>`)}</g>
+        ${skyline(46, "#b75a72", 610, 178)}
+        ${skyline(72, "#733f66", 709, 205)}
+        <g transform="translate(624 472)">${waterTower}</g>
+        <g transform="translate(1340 434) scale(.78)">${waterTower}</g>
+        ${skyline(96, "#353052", 755, 165)}
+        <path d="M-400 720H2340M-400 773H2340${row(20, (i) => `M${i * 152 - 331} 715v110`)}" stroke="#211f3b" stroke-width="9"/>
+        <path d="M-400 715H2340" stroke="#ffad78" stroke-width="2"/>
+        <path d="M-440 815H2460V2020H-440Z" fill="url(#${p}tiles)"/>
+        <path d="${row(22, (i) => `M${i * 104 - 100} 820L${i * 365 - 2710} 1700`)} M-400 876H2400M-400 1001H2400" stroke="#15162e" opacity=".5" stroke-width="3"/>
+        <path d="M-440 815H2460" stroke="#d57971" stroke-width="6"/>
+        ${row(
+          4,
+          (j) => `<g transform="translate(${j * 680 - 95} 108)">
+         <path d="M0 0q340 210 680 0" stroke="#2c2341" stroke-width="6" fill="none"/>
+         ${row(9, (i) => `<g transform="translate(${(i * 680) / 9} ${((420 * i) / 9) * (1 - i / 9)})"><path d="M0-3v20" stroke="#2c2341" stroke-width="8"/><circle cy="20" r="38" opacity=".7" fill="url(#${p}halo)"/><circle cy="20" r="8" fill="#fff5b9"/></g>`)}</g>`,
+        )}
+      </svg>`,
+    };
+  }
   const SK_SETS = {
+    "skit-rooftop": rooftop,
     "skit-minimal-ink": illustrated(
       "#f6f3ec",
       "#e8e2d5",

@@ -54,6 +54,8 @@ uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for a
 
 ### Try an editable Series episode
 
+For a complete conversation, choose **Stickman · rooftop** in the Series editor. [Direct shots and pauses](docs/SERIES.md#stickman-20) plans camera changes, gestures and reveals from local storyboard JSON.
+
 Try [Stickman 2.0](docs/SERIES.md#stickman-20) with the **Stickman · notebook** starter. Scrub a pose track, switch the look and preview local choreography. The same editable storyboard works over MCP.
 
 Reels and Series keep background music at the selected level during narration.
@@ -82,6 +84,8 @@ source editions, media credits, captions and checksums for the approved cut.
 Posting stays manual.
 
 ## Series episodes
+
+Before capture, Reel Studio checks the built video in Chrome and stops on serious layout problems. For Series, the check uses the final narration timing. See [Fixing layout](docs/SERIES.md#fixing-layout) for spacing and timing controls.
 
 Open **Gallery** to play six local examples and [remix a recipe](docs/SERIES.md#remix-and-continue-locally). Compare cuts with sound, deliver the selected Full HD version, [record private post results](docs/SERIES.md#private-results) or [share a credited JSON pack](docs/SERIES.md#community-packs) offline.
 
@@ -159,6 +163,8 @@ Direct individual shots, compare camera alternatives, and replace artwork from t
 
 After rendering, download the selected MP4 or use **Create trailer → Automatic · whole scenes** to assemble a shorter cut from complete scenes and their audio.
 
+Series can [encode during capture](docs/SERIES.md#how-long-a-render-takes) and skip a redundant platform encode after verifying the result. If Chrome reports “Unable to capture screenshot”, Reel Studio retries once with one software worker at the same quality. The Balanced music default is 0.33 with a steady level during narration. Explicit episode volumes still apply.
+
 Series creators can compile [versioned channels and multi-pack seasons](docs/SERIES.md#channel-profiles-and-sequels), or make [short, square and localized cuts](docs/SERIES.md#make-editorial-cuts-from-one-master) from the same JSON through Studio, CLI and scoped MCP.
 
 The [Series production review](docs/SERIES.md#production-review) checks pacing, framing, continuity and sources from saved JSON and returns frame evidence in Studio and MCP.
@@ -168,6 +174,7 @@ A finished Series render can be [exported as a local creator bundle](docs/SERIES
 Use **Series** in the browser, `npm run series:render` from the [CLI](docs/CLI.md#series-episodes),
 or the Series tools in an [MCP client](docs/MCP.md). An assistant can write the episode JSON.
 Reel Studio produces the voice, scenes, effects, captions, thumbnail, and MP4 locally.
+Series previews and new renders use [adaptive narration](docs/SERIES.md#adaptive-narration) to break up long passages, add breathing room and slow rushed speech across voices.
 Series and Stickman can also use [optional Cartesia and ElevenLabs voices](docs/SERIES.md#series-voice-providers) for English, Hindi and Hinglish. Review the lines before spending credits. Once speech is cached, rendering runs locally.
 
 See the [Series guide](docs/SERIES.md), [bundled examples](examples/series), and

@@ -40,6 +40,9 @@ export interface TextIssue {
     | "shows-through"
     | "straddles"
     | "text-on-text"
+    | "card-inset"
+    | "card-frame"
+    | "card-overlap"
     | "page-error"
     // the review's heuristics (M8.5)
     | "empty"
@@ -292,6 +295,53 @@ export function planLayoutFixes(
       };
       const num = (f: string) =>
         typeof el[f] === "number" ? (el[f] as number) : undefined;
+      if (issue.kind === "card-frame" || issue.kind === "card-overlap") {
+        skip("adjust the grid's per-card width, height or gap");
+        continue;
+      }
+      if (issue.kind === "card-inset" && issue.box && issue.otherBox) {
+        // Keep the chart or notification in its card. The generic collision
+        // fixer would move it outside the card instead.
+        const box = issue.box,
+          card = issue.otherBox;
+        const width = Math.floor((card.r - card.l - 32) / k);
+        const bounds = fieldBounds(el.type, "w");
+        if (!bounds || width < bounds.min || el.moves) {
+          skip("adjust the element's size or landing position inside its card");
+          continue;
+        }
+        const changes: FieldChange[] = [];
+        if (box.r - box.l > card.r - card.l - 32)
+          changes.push({
+            path: path + ".w",
+            from: num("w"),
+            to: Math.min(width, bounds.max),
+          });
+        const dx = Math.max(
+          card.l + 16 - box.l,
+          Math.min(0, card.r - 16 - box.r),
+        );
+        const dy = Math.max(
+          card.t + 16 - box.t,
+          Math.min(0, card.b - 16 - box.b),
+        );
+        for (const [field, delta] of [
+          ["x", dx],
+          ["y", dy],
+        ] as const) {
+          if (!delta) continue;
+          const range = fieldBounds(el.type, field);
+          if (range)
+            changes.push({
+              path: path + "." + field,
+              from: num(field),
+              to: Math.round(clampTo((num(field) ?? 0) + delta / k, range)),
+            });
+        }
+        if (changes.length)
+          fix("nudge", "leave padding inside the card", changes);
+        continue;
+      }
       /** Make the whole element smaller by `factor`: its width, else its type, else its scale. */
       const shrinkBy = (factor: number, reason: string): boolean => {
         const wb = fieldBounds(el.type, "w");

@@ -5,6 +5,8 @@
  */
 import { execFileSync } from "node:child_process";
 import {
+  accessSync,
+  constants,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -17,6 +19,10 @@ import path from "node:path";
 
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
 import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
+import {
+  SERIES_PLATFORM_PRESETS,
+  type SeriesPlatform,
+} from "@/series/platforms";
 import { writeSeriesProject } from "@/series/project";
 import { monoWav } from "@/series/voice";
 import { mixEpisode, scoreEpisode } from "@/series/score";
@@ -44,12 +50,121 @@ export type SeriesRenderStage =
  * compositor. Measured on a 32-second 1080p clip: capture 163 s → 70 s, with the
  * same frames (45–47 dB PSNR, encoding noise).
  */
-export function seriesProducerEnv(): Record<string, string> {
+export function seriesProducerEnv(
+  host = process.platform,
+): Record<string, string> {
+  const gpu = process.env.PRODUCER_BROWSER_GPU_MODE ?? "auto";
   return {
-    PRODUCER_BROWSER_GPU_MODE: process.env.PRODUCER_BROWSER_GPU_MODE ?? "auto",
+    PRODUCER_BROWSER_GPU_MODE: gpu,
+    // macOS screenshots otherwise queue a second, disk-based encode.
+    // Bound GPU memory contention while leaving CPU-only sizing to HyperFrames.
+    ...(host === "darwin"
+      ? {
+          HF_CAPTURE_PARALLEL_STREAM:
+            process.env.HF_CAPTURE_PARALLEL_STREAM ?? "true",
+          ...(gpu !== "software" && !process.env.PRODUCER_MAX_WORKERS
+            ? { PRODUCER_MAX_WORKERS: "2" }
+            : {}),
+        }
+      : {}),
     PRODUCER_ENABLE_BROWSER_POOL:
       process.env.PRODUCER_ENABLE_BROWSER_POOL ?? "false",
   };
+}
+
+function platformEncoderEnv(
+  platform: SeriesPlatform | undefined,
+): Record<string, string> {
+  if (
+    !platform ||
+    process.platform === "win32" ||
+    process.env.HYPERFRAMES_FFMPEG_PATH
+  )
+    return {};
+  const adapter = path.resolve("scripts/hyperframes-platform-ffmpeg.mjs");
+  try {
+    accessSync(adapter, constants.X_OK);
+  } catch {
+    return {};
+  }
+  return {
+    HYPERFRAMES_FFMPEG_PATH: adapter,
+    REEL_PLATFORM_KBPS: String(SERIES_PLATFORM_PRESETS[platform].videoKbps),
+  };
+}
+
+export function isScreenshotFailure(message?: string | null) {
+  return (
+    !!message &&
+    /Protocol error \(Page\.captureScreenshot\): Unable to capture screenshot\b/i.test(
+      message,
+    )
+  );
+}
+
+/** Retry only the built project, never narration, scoring or a cancelled job. */
+export async function captureSeriesFrames(
+  project: Pick<
+    Parameters<typeof renderHyperframesProjectDir>[0],
+    "projectDir" | "outputPath" | "fps" | "quality"
+  >,
+  options: {
+    platform?: SeriesPlatform;
+    singleWorker?: boolean;
+    signal?: AbortSignal;
+    onProgress?: (progress: SeriesRenderProgress) => void;
+  },
+) {
+  const capture = async (singleWorker: boolean) => {
+    options.signal?.throwIfAborted();
+    const { onProgress } = options;
+    onProgress?.({
+      stage: "prepare",
+      progress: 0,
+      message: singleWorker
+        ? "Preparing frames with one capture worker"
+        : "Preparing frames",
+    });
+    // The producer's normal sizing can choose at least two workers on long
+    // projects. Low-memory mode pins one browser. After a screenshot error,
+    // GPU capture can silently produce white bands even in one browser.
+    const env = singleWorker
+      ? {
+          PRODUCER_LOW_MEMORY_MODE: "true",
+          PRODUCER_BROWSER_GPU_MODE: "software",
+          PRODUCER_ENABLE_BROWSER_POOL: "false",
+        }
+      : seriesProducerEnv();
+    const pageErrors = new Set<string>();
+    const track = renderProgressTracker((p) => onProgress?.(p));
+    await renderHyperframesProjectDir({
+      ...project,
+      env: {
+        ...env,
+        ...(project.quality === "standard" || project.quality === "high"
+          ? platformEncoderEnv(options.platform)
+          : {}),
+      },
+      onProgress: track.percent,
+      onLog: (line) => {
+        const m = /\[Browser:PAGEERROR\]\s*(.*)/.exec(line);
+        if (m?.[1]) pageErrors.add(m[1].trim());
+        track.log(line);
+      },
+    });
+    if (pageErrors.size)
+      throw new Error(
+        `A scene script failed in the browser, so some frames are wrong: ${[...pageErrors].slice(0, 5).join(" | ")}`,
+      );
+  };
+  if (options.singleWorker) return capture(true);
+  try {
+    await capture(false);
+  } catch (error) {
+    if (!(error instanceof Error) || !isScreenshotFailure(error.message))
+      throw error;
+    await capture(true);
+  }
 }
 
 /** Linear size of a preview against 1080p: 1280×720. */
@@ -85,16 +200,8 @@ export interface SeriesRenderProgress {
   /** Frames captured so far and in all, while frames are rendering. */
   frames?: number;
   totalFrames?: number;
-}
-
-/** How many synth calls voicing the episode makes (one take per scene plus one per line). */
-function voiceCalls(episode: SeriesEpisode): number {
-  return episode.scenes.reduce(
-    (n, s) =>
-      n +
-      (s.lines.length ? s.lines.length + (s.data.flow !== false ? 1 : 0) : 0),
-    0,
-  );
+  /** The producer is encoding concurrently with capture. */
+  streaming?: boolean;
 }
 
 export interface BuildSeriesEpisodeInput {
@@ -103,6 +210,8 @@ export interface BuildSeriesEpisodeInput {
   episodeDir: string;
   /** Project folder to write; a temporary one when omitted. */
   projectDir?: string;
+  /** Studio muxes the mastered WAV itself. Standalone projects keep playable audio. */
+  muxAudioSeparately?: boolean;
   /** Voice and score the episode (default); false writes a silent voice-only mix. */
   score?: boolean;
   /** An existing timing and mix instead of voicing (parity checks). */
@@ -138,7 +247,10 @@ export async function buildSeriesEpisode(
   let cues: BuiltSeriesEpisode["cues"];
   if (!timeline) {
     onProgress?.({ stage: "voice", progress: 0, message: "Loading the voice" });
-    const total = Math.max(1, voiceCalls(episode));
+    const total = Math.max(
+      1,
+      episode.scenes.reduce((n, s) => n + s.lines.length, 0),
+    );
     let done = 0;
     const voiced = await voiceSeries(
       episode,
@@ -193,7 +305,7 @@ export async function buildSeriesEpisode(
     timeline,
     episodeDir: input.episodeDir,
     dir,
-    audioPath,
+    audioPath: input.muxAudioSeparately ? undefined : audioPath,
     scale: input.scale,
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
@@ -214,7 +326,9 @@ export interface RenderedSeriesEpisode extends BuiltSeriesEpisode {
 export async function renderSeriesEpisode(
   input: BuildSeriesEpisodeInput & {
     out: string;
+    platform?: SeriesPlatform;
     uploadedThumbnail?: string;
+    singleWorker?: boolean;
     quality?: SeriesRenderQuality;
   },
 ): Promise<RenderedSeriesEpisode> {
@@ -228,33 +342,32 @@ export async function renderSeriesEpisode(
   const frame = seriesQualityFrame(quality);
   const built = await buildSeriesEpisode({
     ...input,
+    muxAudioSeparately: Boolean(input.platform),
     scale: frame.scale !== 1 ? frame.scale : input.scale,
   });
   const { onProgress } = input;
   const out = path.resolve(input.out);
   const aspect = input.aspect ?? input.episode.episode.aspect ?? "16:9";
   mkdirSync(path.dirname(out), { recursive: true });
-  onProgress?.({ stage: "prepare", progress: 0, message: "Preparing frames" });
-  // A scene script that throws still renders (as empty frames), so page errors fail the run.
-  const pageErrors = new Set<string>();
-  const track = renderProgressTracker((p) => onProgress?.(p));
-  await renderHyperframesProjectDir({
-    projectDir: built.projectDir,
-    outputPath: out,
-    quality: frame.encode,
-    fps: frame.fps,
-    onProgress: track.percent,
-    env: seriesProducerEnv(),
-    onLog: (line) => {
-      const m = /\[Browser:PAGEERROR\]\s*(.*)/.exec(line);
-      if (m?.[1]) pageErrors.add(m[1].trim());
-      track.log(line);
+  await captureSeriesFrames(
+    {
+      projectDir: built.projectDir,
+      outputPath: out,
+      quality: frame.encode,
+      fps: frame.fps,
     },
-  });
-  if (pageErrors.size)
-    throw new Error(
-      `A scene script failed in the browser, so some frames are wrong: ${[...pageErrors].slice(0, 5).join(" | ")}`,
-    );
+    {
+      ...input,
+      platform:
+        input.platform &&
+        SERIES_PLATFORM_PRESETS[input.platform].aspect === aspect &&
+        frame.scale === 1 &&
+        (input.scale ?? 1) === 1 &&
+        built.audioPath
+          ? input.platform
+          : undefined,
+    },
+  );
   onProgress?.({ stage: "finish", progress: 0, message: "Finishing" });
   // The producer's own audio pass leaves the mix about 0.9 dB quieter; ship the
   // finished mix itself (already at -16 LUFS, -1.5 dBTP), encoded once.
@@ -263,7 +376,9 @@ export async function renderSeriesEpisode(
     execFileSync("ffmpeg", [
       ...["-v", "error", "-y", "-i", out, "-i", built.audioPath],
       ...["-map", "0:v", "-map", "1:a", "-c:v", "copy"],
-      ...["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"],
+      ...["-c:a", "aac", "-b:a", "192k", "-ar", "48000"],
+      ...(input.platform ? ["-ac", "2"] : []),
+      "-shortest",
       ...["-movflags", "+faststart", muxed],
     ]);
     renameSync(muxed, out);
@@ -307,6 +422,7 @@ export async function renderSeriesEpisode(
 export function renderProgressTracker(emit: (p: SeriesRenderProgress) => void) {
   let frames = 0;
   let total = 0;
+  let streaming = false;
   let stage: SeriesRenderStage = "prepare";
   const send = (next: SeriesRenderStage, progress: number) => {
     // stages only move forward
@@ -317,6 +433,7 @@ export function renderProgressTracker(emit: (p: SeriesRenderProgress) => void) {
     emit({
       stage,
       progress: k,
+      ...(streaming ? { streaming } : {}),
       ...(stage === "render" && total
         ? { frames: Math.round(k * total), totalFrames: total }
         : {}),
@@ -329,6 +446,8 @@ export function renderProgressTracker(emit: (p: SeriesRenderProgress) => void) {
       else send("encode", (pct - 0.8) / 0.2);
     },
     log: (line: string) => {
+      if (line.includes('"phase":"capture_streaming"')) streaming = true;
+      if (line.includes('"phase":"capture_disk"')) streaming = false;
       const done = /"framesCompleted":(\d+)/.exec(line);
       const all = /"totalFrames":(\d+)/.exec(line);
       if (all && +all[1]! > 0) total = +all[1]!;

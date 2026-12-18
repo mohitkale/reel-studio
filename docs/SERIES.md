@@ -420,16 +420,45 @@ sheet of each scene at its lines (`--scenes s03,s04` for some scenes), or
 `--frames <dir>` for the frames themselves. The text check runs on the draft
 project too.
 
+## Adaptive narration
+
+Series previews and new renders apply adaptive pacing to the narrator and cast
+of existing and new episodes. Short lines can flow together. Longer passages
+use separate takes with breathing room at clauses, sentence endings and questions.
+The timeline follows the measured reading, so the same script may run longer.
+Saved videos stay unchanged.
+
+For local Kokoro voices, Studio checks phrases of seven words or more against
+200 words per minute multiplied by the selected speed. It retries a rushed
+phrase once at a lower speed. If the reading is still rushed, Studio slows
+it locally without changing pitch. Saved Cartesia and ElevenLabs audio uses
+the same local tempo adjustment, scaling word timings without new provider calls.
+Explicit gaps, turn pauses and dialogue holds still apply.
+
 ## How long a render takes
 
 The voice is cached per line, so a second render only re-voices the lines that
 changed. Nearly all of a render is capturing frames (30 a second of video); the
 Render tab shows the frames done, the frames per second and the time left.
 
-Frames are drawn with the graphics card when there is one, and each capture
-worker has its own Chrome. On a 32-second clip that halved frame capture against
-software drawing, and S1E02 (5:25 at 1080p) rendered in 14 minutes instead of 29. Set `PRODUCER_BROWSER_GPU_MODE=software` or
-`PRODUCER_ENABLE_BROWSER_POOL=true` to go back.
+Each capture worker has its own Chrome. On macOS, Series defaults to two
+workers in automatic GPU mode and streams screenshots to FFmpeg during
+capture. Set `PRODUCER_MAX_WORKERS` to override the count,
+`PRODUCER_BROWSER_GPU_MODE=software` to force CPU drawing, or
+`HF_CAPTURE_PARALLEL_STREAM=false` to use disk capture with parallel workers.
+
+On macOS and Linux, compatible Standard and High platform renders encode
+directly at the selected platform's bitrate and keyframe interval. Studio
+adds the mastered audio and checks the video and audio streams before it
+skips the separate platform encode. Windows, custom FFmpeg binaries, disk
+capture and unsupported input formats keep the separate conversion step.
+Exporting a different platform from a saved render still uses the converter.
+
+If Chrome reports “Unable to capture screenshot”, Reel Studio restarts frame
+capture from the beginning once with a single software worker. It reuses the
+prepared project and keeps the resolution, frame rate and audio settings.
+If the last non-canceled render failed with that error, **Retry version** starts
+directly in this slower mode and reuses cached voice takes for unchanged lines.
 
 Measured on S1E03 (5:04) on the same machine:
 
@@ -517,6 +546,8 @@ Episode fields:
 - **`voice`** defaults to local Kokoro. For optional cloud speech see [Series voice providers](#series-voice-providers). Local episodes use a Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
   `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
 - **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
+  The Balanced defaults are 0.33 for music and 0.62 for effects. An explicit
+  volume in the episode takes precedence, including zero for silence.
   Music keeps its configured gain during narration in previews and exports.
   `moments` are story beats over the scene moods:
   - `drone`, `riser`, `braam`, `motif` (styles `box`, `broken`, `low`, `big`)
@@ -1716,9 +1747,19 @@ recipes (see Scene recipes); in 9:16 keep a versus side to two points.
 
 ## Stickman 2.0
 
+[See eight exported frames from the rooftop demo](assets/stickman-rooftop-frames.jpg) to compare the opening shot, reaction close-ups and timed prop reveals.
+
+Try [The resignation email](../examples/series/stickman-2/rooftop.json) under **Stickman · rooftop**. Open **Direction and poses** and select **Direct shots and pauses across the conversation** (`pack.directShots`). **Preview compilation** shows why the camera changes. MCP returns the same `storyChoices` from `create_series_episode` with `dryRun: true`. Fetch the starter with `list_options({"workflow":"series","format":"stickman-skit","example":"stick-rooftop"})`.
+
+Use one spoken beat per scene. The local editor starts with both characters, cuts closer for questions and holds on reactions. It returns to the pair at chapter boundaries and after extended close-ups. Dialogue with several lines keeps a shared frame. Pauses use scene lead and tail, so the spoken text stays intact. The editor supports one or two bundled actors. Locked, silent, custom rig, continuity, promo and manually directed beats keep their staging. Set `staging.stick.auto` to false to skip automatic staging per scene. Older boards keep the original timing unless you enable this option.
+
+- For an object reveal, choose a story or enable `pack.autoStories`. The editor times the effect to the matching phrase or a fallback word. The renderer uses word timings when available and otherwise estimates position within the line. Check the voiced preview.
+- For `windfall`, `payday` or `cloud-bill`, use a short currency amount such as `$1` or `$2,000` as the entire headline to animate the amount with a sound cue. Verify that the number agrees with the narration. The editor uses the supplied amount verbatim.
+- A headline containing “phone call”, “voicemail”, “calling back” or “dialing” hands the speaker a phone across consecutive solo lines. A speaker change, a new story, manual direction or a chapter break clears it. These cues use English.
+
 Open the Series storyboard editor and choose **Stickman · notebook**. Expand **Stickman 2.0 · Direction and poses**. Pick Bob, scrub the time slider and drag a wrist or adjust a joint angle. Editing between keys inserts a pose. The previous pose appears in grey. Choose smooth, linear or hold to control the interval to the next key. Select a key by time to change or remove it. The editor uses a neutral skeleton. Use **Preview compilation**, then preview the episode to check the selected character, sound and crop.
 
-[See the eight looks and a reaction close-up](assets/stickman-2-frames.jpg) from one synthetic draft. This contact sheet uses a shared comic caption track. The [individual starters](../examples/series/stickman-2) also set caption treatments. Choose minimal ink, notebook, noir, cartoon, whiteboard, retro TV, neon or paper cutout with `pack.stickLook`. Explicit cast colors and styles, scene sets and manual composition take precedence.
+[See the eight looks and a reaction close-up](assets/stickman-2-frames.jpg) from one synthetic draft. This contact sheet uses a shared comic caption track. The [individual starters](../examples/series/stickman-2) also set caption treatments. Choose minimal ink, notebook, noir, cartoon, whiteboard, retro TV, neon, paper cutout or rooftop with `pack.stickLook`. Explicit cast colors and styles, scene sets and manual composition take precedence.
 
 For MCP, start with `list_options({"workflow":"series","format":"stickman-skit","example":"stick-notebook"})`. Use the returned `storyboard` in `create_series_episode({storyboard,dryRun:true})`. Use `list_options({field:"staging.stick"})` to inspect all 40 stories, tracks and camera options. Use `pack.autoStories` to match English phrases locally. Longer phrases win and the seed resolves ties. `storyChoices` explains selections and misses. An explicit story wins. Automatic choices skip locks, other acting instructions, mapped artwork, handoffs and manual shots. Set `staging.stick.auto` to false to opt out on one scene.
 
@@ -1805,8 +1846,8 @@ shows every style, pose, expression, prop and set.
 (on their name tag), a `style`, a `color`, a Kokoro `voice` (`voiceId`, `speed`)
 and `notes` for the planner (their personality; never shown). A line with `who`
 is spoken in that character's voice; a character without a voice, or a line
-without `who`, uses the episode voice. Lines in a row by one speaker are read as
-one take; a change of speaker leaves a 0.3 s gap (`data.turnGap` changes it).
+without `who`, uses the episode voice. Short lines by one speaker can share a
+take. A change of speaker leaves a 0.3 s gap (`data.turnGap` changes it).
 
 **The cast library.** Save a character once and reuse it in any episode or
 series: on the dashboard's Cast tab, the bookmark button beside a character saves
@@ -1946,6 +1987,24 @@ boxed when the failure is outside an element). To catch text that runs outside i
 build the project and run `npm run series:text-check`, or let the fixer do both.
 
 ### Fixing layout
+
+Before MP4 capture, the worker checks the built project in local Chrome. For
+compose scenes it uses the final line and word timings, sampling entrances,
+exits, movement and regular intervals. Blocking errors include overlapping
+headings, persistent text collisions, severe clipping and overflowing card
+grids. The error names a scene and a time in that scene. The check samples
+frames, so review quick transitions and intentional overlays visually too.
+Regular Reels also check text placement at five points in each scene.
+
+- Set an outgoing element's `out` to the replacement's `in`. The fade finishes
+  on that beat.
+- On a `cards` grid, `w` and `h` describe **one cell**. Allow for the gaps
+  between cells. Each card fits its copy inside its padding. A list keeps its
+  authored width and leaves space between rows.
+- A notification accepts a width `w` in pixels. Allow space on both sides of
+  its landing position. For a chart, leave room below its bars for labels.
+- For a landscape compose scene, `contentScale` from 0.75 to 1 insets the
+  layout as a group while preserving the size of captions and the HUD.
 
 **Fix layout** in the editor, `fix_series_layout` over MCP, `POST
 /api/series-episodes/[id]/layout` and `npm run series:fix -- <episode.json>` build a

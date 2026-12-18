@@ -131,10 +131,17 @@ describe("freeze that pauses the voice (M7.2)", () => {
     expect(Math.abs(voice[mid]!)).toBe(0);
   });
 
-  it("invalidates ducked previews and still distinguishes a pause", () => {
+  it("invalidates ducked and pre-adaptive previews and still distinguishes a pause", () => {
     const key = sceneAudioKey(pilot, pilot.scenes[2]!);
     expect(key).not.toBe("29c08c56c202299e7833");
-    expect(key).toBe("d6308fc5c7df910ce04f");
+    expect(key).not.toBe("d6308fc5c7df910ce04f");
+    const previousMix = {
+      ...pilot,
+      score: { ...pilot.score, musicVolume: 0.42 },
+    };
+    const previousKey = sceneAudioKey(previousMix, pilot.scenes[2]!);
+    expect(previousKey).toBe("1693d49e56cf42c0a48c");
+    expect(key).not.toBe(previousKey);
     expect(sceneAudioKey(paused, paused.scenes[0]!)).not.toBe(
       sceneAudioKey(skitEpisode({}), skitEpisode({}).scenes[0]!),
     );

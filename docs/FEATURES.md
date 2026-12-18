@@ -66,7 +66,7 @@ the full manual tools. REST and MCP availability are recorded under **Reach**.
 
 ### Stickman 2.0 in Series
 
-SER01 includes [pose tracks, local choreography, art direction and animation review](SERIES.md#stickman-20). The existing Series storyboard form and MCP tools share the same starters and compiler.
+SER01 includes [pose tracks, local choreography, conversation editing, art direction and animation review](SERIES.md#stickman-20). The existing Series storyboard form and MCP tools share the same starters and compiler.
 
 ### Cinematic Edits in Series
 

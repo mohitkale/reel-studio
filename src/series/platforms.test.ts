@@ -8,6 +8,47 @@ import {
 } from "./platforms";
 import { TEXT_CHECK_PLATFORMS } from "./text-check.mjs";
 import { SERIES_FRAMES } from "./aspect";
+import { platformStreamArgs, platformVideoArgs } from "./platform-video";
+
+describe("direct platform video", () => {
+  // HyperFrames 0.8.111 streaming FFmpeg arguments.
+  const pipe = (
+    "-f image2pipe -vcodec mjpeg -framerate 30 -i - -r 30 " +
+    "-c:v libx264 -preset medium -crf 18 -bf 0 -x264-params colormatrix=bt709 " +
+    "-colorspace:v bt709 -vf scale=out_color_matrix=bt709 -pix_fmt yuv420p " +
+    "-avoid_negative_ts make_zero -metadata hyperframes_renderer=hyperframes -y out.mp4"
+  ).split(" ");
+  it("uses the same rate control and GOP, retains BT.709 and avoids a time offset", () => {
+    for (const { videoKbps } of Object.values(SERIES_PLATFORM_PRESETS)) {
+      const args = platformStreamArgs(pipe, videoKbps);
+      expect(args.join(" ")).toContain(platformVideoArgs(videoKbps).join(" "));
+      expect(args).toContain("scale=out_color_matrix=bt709");
+      expect(args).toContain("hyperframes_renderer=hyperframes");
+      expect(args).not.toContain("-crf");
+      expect(args).not.toContain("-avoid_negative_ts");
+    }
+  });
+  it("preserves the high encoder preset", () => {
+    const high = pipe.map((x) =>
+      x === "medium" ? "slow" : x === "18" ? "15" : x,
+    );
+    expect(platformStreamArgs(high, 10000).join(" ")).toContain(
+      "-preset slow -r 30 -g 60",
+    );
+  });
+  it("passes other invocations through untouched", () => {
+    for (const args of [
+      ["-version"],
+      ["-i", "mix.wav", "out.aac"],
+      pipe.map((x) => (x === "30" ? "15" : x)),
+      pipe.map((x) => (x === "libx264" ? "hevc" : x)),
+      pipe.map((x) => (x === "bt709" ? "bt2020" : x)),
+      [...pipe.slice(0, -2), "-unknown", "true", ...pipe.slice(-2)],
+    ])
+      expect(platformStreamArgs(args, 10000)).toBe(args);
+    expect(platformStreamArgs(pipe, NaN)).toBe(pipe);
+  });
+});
 
 describe("platform presets (M9.4)", () => {
   it("keeps every platform's words inside its frame, and the text check in step", () => {

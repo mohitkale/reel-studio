@@ -226,6 +226,7 @@ export const STICK_SETS = [
   "skit-retro-tv",
   "skit-neon",
   "skit-paper-cut",
+  "skit-rooftop",
   "office",
   "server-room",
   "coffee-shop",
@@ -2378,6 +2379,8 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("notification"),
+    /** Width of the notification, including its icon and padding. */
+    w: z.number().min(300).max(1800).optional(),
     app: z.string().max(30).optional(),
     title: z.string().min(1).max(60),
     body: z.string().max(80).optional(),
@@ -4139,6 +4142,20 @@ export const elementSchema = z.discriminatedUnion("type", [
      * world layer by default, so it stays on the set's floor when the camera moves.
      */
     type: z.literal("skit"),
+    wardrobe: z.literal("rooftop").optional(),
+    insert: z
+      .strictObject({
+        kind: z.enum(["coin", "receipt"]),
+        label: z
+          .string()
+          .max(10)
+          .regex(/^[$€£]\d{1,3}(?:,\d{3})*(?:\.\d{2})?$/),
+        at: anchorSchema,
+        x: z.number().finite(),
+        y: z.number().finite(),
+        reduced: z.boolean(),
+      })
+      .optional(),
     tracks: tracksSchema.optional(),
     metaphor: z
       .strictObject({
@@ -4381,6 +4398,8 @@ export const elementSchema = z.discriminatedUnion("type", [
 ]);
 
 export const composeSchema = z.object({
+  /** Inset the authored landscape layout as a unit, leaving the HUD and captions full size. */
+  contentScale: z.number().min(0.75).max(1).optional(),
   /**
    * The backdrop: "desk" (a lamp-lit wooden table with a cup and a pen), "dark", "night", "blueprint",
    * "sea", "paper" (light: write dark text on it), "mesh" (soft colour fields), "studio" (a lit

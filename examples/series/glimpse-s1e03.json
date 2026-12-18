@@ -139,6 +139,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#141020",
@@ -817,6 +818,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#121426",
@@ -1809,6 +1811,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "warm",
@@ -2451,7 +2454,7 @@
             "icon": "globe"
           },
           {
-            "x": 160,
+            "x": 185,
             "y": 150,
             "in": {
               "line": 1,
@@ -2492,7 +2495,7 @@
           },
           {
             "x": 300,
-            "y": 470,
+            "y": 390,
             "in": {
               "line": 1,
               "word": "power station",
@@ -2505,7 +2508,7 @@
             "type": "bars",
             "showValues": false,
             "w": 480,
-            "h": 260,
+            "h": 212,
             "barWidth": 70,
             "baseColor": "#2a2e3c",
             "items": [
@@ -2598,7 +2601,7 @@
             }
           },
           {
-            "x": 160,
+            "x": 185,
             "y": 150,
             "in": {
               "line": 2,
@@ -2860,6 +2863,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "violet",
@@ -3036,35 +3040,31 @@
             "pulseColor": "#ffc857",
             "type": "cards",
             "titleColor": "paper",
-            "w": 380,
-            "h": 240,
+            "w": 740,
+            "h": 132,
             "step": 0.35,
             "items": [
               {
                 "title": "{ post · 42 }",
                 "sub": "photo, caption, 3 tags",
                 "kicker": "FOLDER",
-                "color": "sun",
-                "x": 0,
-                "y": 0
+                "color": "sun"
               },
               {
                 "title": "{ story }",
                 "sub": "video, music, stickers",
                 "kicker": "FOLDER",
-                "color": "pink",
-                "x": 180,
-                "y": 100
+                "color": "pink"
               },
               {
                 "title": "{ reel · 7 }",
                 "sub": "clips, effects, 12 tags",
                 "kicker": "FOLDER",
-                "color": "violet",
-                "x": 360,
-                "y": 200
+                "color": "violet"
               }
-            ]
+            ],
+            "cols": 1,
+            "gap": 14
           },
           {
             "x": 1040,
@@ -3634,6 +3634,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "warm",
@@ -3766,7 +3767,7 @@
             ]
           },
           {
-            "x": 170,
+            "x": 1250,
             "y": 290,
             "in": {
               "line": 1,
@@ -3775,15 +3776,6 @@
             },
             "enter": "drop",
             "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "clipped on",
-                  "offset": 0.1
-                },
-                "x": 1250,
-                "dur": 0.7
-              },
               {
                 "at": {
                   "line": 1,
@@ -3811,7 +3803,7 @@
             ]
           },
           {
-            "x": 170,
+            "x": 940,
             "y": 290,
             "in": {
               "line": 1,
@@ -3823,17 +3815,8 @@
               {
                 "at": {
                   "line": 1,
-                  "word": "clipped on",
-                  "offset": 0.6
-                },
-                "x": 940,
-                "dur": 0.7
-              },
-              {
-                "at": {
-                  "line": 1,
                   "word": "one at a time",
-                  "offset": 0.2
+                  "offset": 0.48
                 },
                 "x": 1250,
                 "dur": 0.6
@@ -3864,7 +3847,7 @@
             ]
           },
           {
-            "x": 170,
+            "x": 630,
             "y": 290,
             "in": {
               "line": 1,
@@ -3876,17 +3859,8 @@
               {
                 "at": {
                   "line": 1,
-                  "word": "clipped on",
-                  "offset": 1.1
-                },
-                "x": 630,
-                "dur": 0.7
-              },
-              {
-                "at": {
-                  "line": 1,
                   "word": "one at a time",
-                  "offset": 0.2
+                  "offset": 0.48
                 },
                 "x": 940,
                 "dur": 0.6
@@ -3925,12 +3899,12 @@
             ]
           },
           {
-            "x": 170,
+            "x": 320,
             "y": 290,
             "in": {
               "line": 1,
-              "word": "cooks",
-              "offset": -0.1
+              "word": "clipped on",
+              "offset": 1.08
             },
             "enter": "drop",
             "moves": [
@@ -3938,7 +3912,7 @@
                 "at": {
                   "line": 1,
                   "word": "one at a time",
-                  "offset": 0.2
+                  "offset": 0.48
                 },
                 "x": 630,
                 "dur": 0.6
@@ -4140,6 +4114,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#141020",
@@ -5210,7 +5185,7 @@
             "step": 0.02
           },
           {
-            "x": 780,
+            "x": 350,
             "y": 420,
             "in": {
               "line": 0,
@@ -5219,16 +5194,6 @@
             },
             "enter": "pop",
             "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "staging",
-                  "offset": -0.2
-                },
-                "x": 350,
-                "y": 420,
-                "dur": 0.8
-              },
               {
                 "at": {
                   "line": 2,
@@ -6013,6 +5978,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#141020",
@@ -6354,6 +6320,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d0b16",
@@ -7589,6 +7556,7 @@
       ],
       "data": {},
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e0c18",

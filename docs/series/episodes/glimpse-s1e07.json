@@ -184,6 +184,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 702,
@@ -783,6 +784,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 703,
@@ -1263,6 +1265,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 704,
@@ -2284,6 +2287,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 706,
@@ -2703,6 +2707,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 707,
@@ -3143,6 +3148,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 708,
@@ -3568,6 +3574,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 709,
@@ -4278,6 +4285,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 710,
@@ -4834,6 +4842,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 711,
@@ -5361,6 +5370,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 712,
@@ -5813,7 +5823,7 @@
             "size": 120,
             "color": "gradient",
             "x": 510,
-            "y": 330,
+            "y": 384,
             "countDur": 3,
             "in": {
               "line": 2,
@@ -5937,6 +5947,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 713,
@@ -6774,10 +6785,28 @@
                 "at": {
                   "line": 1,
                   "word": "top",
+                  "offset": -0.39
+                },
+                "opacity": 0,
+                "dur": 0.17
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "top",
                   "offset": -0.2
                 },
                 "y": 370,
-                "dur": 0.9
+                "dur": 0.8
+              },
+              {
+                "at": {
+                  "line": 1,
+                  "word": "top",
+                  "offset": 0.6
+                },
+                "opacity": 1,
+                "dur": 0.24
               }
             ],
             "items": [
@@ -7001,7 +7030,8 @@
               "word": "Year"
             }
           }
-        ]
+        ],
+        "contentScale": 0.91
       }
     },
     {
@@ -7719,6 +7749,7 @@
         }
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 716,

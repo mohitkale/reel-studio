@@ -182,6 +182,7 @@
         [15.4, "pop", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#141020",
@@ -1106,6 +1107,7 @@
         [17, "impact", 0.8]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#140d14",
@@ -1224,11 +1226,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 110,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1256,11 +1258,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 138,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1291,11 +1293,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 420,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1329,11 +1331,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 740,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1361,11 +1363,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 768,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1396,11 +1398,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1050,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1434,11 +1436,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1370,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1466,11 +1468,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1398,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1501,11 +1503,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1680,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1547,11 +1549,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 224,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1581,11 +1583,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 854,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1617,11 +1619,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 960,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1651,11 +1653,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1390,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1691,11 +1693,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1590,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1731,11 +1733,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1720,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1771,11 +1773,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 376,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1824,11 +1826,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1006,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1912,11 +1914,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 330,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1948,11 +1950,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 330,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -1990,11 +1992,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 960,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -2026,11 +2028,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 960,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -2067,11 +2069,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1590,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -2103,11 +2105,11 @@
                 "at": {
                   "line": 3,
                   "word": "versions",
-                  "offset": -0.2
+                  "offset": -0.58
                 },
                 "x": 1590,
                 "opacity": 0.14,
-                "dur": 1.2
+                "dur": 0.55
               },
               {
                 "at": {
@@ -2130,7 +2132,7 @@
             "in": {
               "line": 3,
               "word": "versions",
-              "offset": -0.25
+              "offset": 0.04
             }
           },
           {
@@ -2212,6 +2214,7 @@
         [22, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a0c18",
@@ -2799,6 +2802,7 @@
         [16.45, "pop", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "violet",
@@ -3682,7 +3686,7 @@
             "w": 260,
             "align": "center",
             "x": 1015,
-            "y": 710,
+            "y": 746,
             "text": "IPHONE",
             "in": {
               "line": 0,
@@ -3708,7 +3712,7 @@
             "w": 260,
             "align": "center",
             "x": 1415,
-            "y": 778,
+            "y": 814,
             "text": "ANDROID",
             "in": {
               "line": 0,
@@ -3773,8 +3777,8 @@
             "size": 26,
             "color": "alarm",
             "dot": true,
-            "x": 240,
-            "y": 826,
+            "x": 672,
+            "y": 834,
             "in": {
               "line": 3,
               "word": "break",
@@ -4423,6 +4427,7 @@
         [15.9, "bell", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1a1430",
@@ -5283,6 +5288,7 @@
         [21.95, "bell", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e0c18",
@@ -6287,6 +6293,7 @@
         [20.45, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d0d17",
@@ -6904,6 +6911,7 @@
         [18.4, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "violet",
@@ -7527,6 +7535,7 @@
         [15.4, "flip", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d0c16",
@@ -8200,6 +8209,7 @@
         [19.2, "bell", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "violet",
@@ -9057,7 +9067,7 @@
             "in": {
               "line": 0,
               "at": "end",
-              "offset": 0.35
+              "offset": 0.72
             },
             "moves": [
               {
@@ -9105,7 +9115,7 @@
             "in": {
               "line": 0,
               "at": "end",
-              "offset": 0.35
+              "offset": 0.72
             },
             "moves": [
               {
@@ -10143,6 +10153,7 @@
         [6.45, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e0c18",

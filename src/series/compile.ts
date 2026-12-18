@@ -1,6 +1,13 @@
+import { createSkitEdit } from "./skit-edit";
+import { mixes } from "./audio-direction";
 import { looks } from "./stick-looks";
 import { directStickCamera } from "./stick-camera";
-import { playStory, chooseStory, type StoryChoice } from "./stick-stories";
+import {
+  playStory,
+  chooseStory,
+  storyLine,
+  type StoryChoice,
+} from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
 import { stageReaction } from "./reaction";
@@ -188,6 +195,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     fail("/pack/stickLook", "Choose the stickman-skit pack.");
   if (pack.autoStories && pack.id !== "stickman-skit")
     fail("/pack/autoStories", "Choose the stickman-skit pack.");
+  if (pack.directShots && pack.id !== "stickman-skit")
+    fail("/pack/directShots", "Choose the stickman-skit pack.");
+  const edit = createSkitEdit();
   const storyChoices: StoryChoice[] = [];
   const art = pack.stickLook ? looks[pack.stickLook] : undefined;
   const registered = findSeriesFormat(pack.id);
@@ -651,7 +661,28 @@ export function compileSeries(input: unknown): CompiledSeries {
     const still = pack.motion === "reduced" || !!board.reduceMotion;
     if (stick && pack.id !== "stickman-skit")
       fail(at + "/staging/stick", "Choose the stickman-skit pack.");
+    const autoShot =
+      pack.directShots &&
+      !silent &&
+      !staging?.locked &&
+      !staging?.compose &&
+      !staging?.direction &&
+      !staging?.acting &&
+      !staging?.reaction &&
+      !staging?.rigActions &&
+      !staging?.continuity &&
+      !pack.continuity &&
+      !pack.promo &&
+      !(i === 0 && pack.opening) &&
+      !stick?.camera &&
+      !stick?.cut &&
+      !stick?.tracks &&
+      stick?.auto !== false &&
+      !cast?.some((c) => c.rig) &&
+      !!cast &&
+      cast.length <= 2;
     const directed =
+      autoShot ||
       stick ||
       pack.acting ||
       staging?.acting ||
@@ -841,11 +872,18 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
     if (documentary && pack.documentaryStyle)
       documentaryLook(compose, pack.documentaryStyle);
+    if (look.set === "skit-rooftop" && !staging?.compose) {
+      const stage = compose.elements.find((e) => e.type === "skit");
+      if (stage) stage.wardrobe = "rooftop";
+    }
     const stickCamera =
       !!(stick?.camera || stick?.cut) &&
       !staging?.direction &&
       !staging?.compose;
-    if (stick) {
+    let editBeat: ReturnType<typeof edit.direct> | undefined;
+    if (!autoShot) edit.reset();
+    if (stick || autoShot) {
+      stick ??= {};
       const skit = compose.elements.find((e) => e.type === "skit");
       const path = at + "/staging/stick";
       if (!skit) fail(path, "Include a skit on stage.");
@@ -867,16 +905,44 @@ export function compileSeries(input: unknown): CompiledSeries {
           });
       }
       if (!still && stick.tracks) skit.tracks = stick.tracks;
-      const lead = stick.actor ?? lines[0]?.who ?? skit.cast[0].id;
+      const cueLine =
+        autoShot && stick.story ? storyLine(stick.story, lines) : 0;
+      const lead = stick.actor ?? lines[cueLine]?.who ?? skit.cast[0].id;
       if (!skit.cast.some((c) => c.id === lead))
         fail(path + "/actor", "Choose an onstage actor.");
-      if (stick.story) {
+      if (autoShot) {
+        const style = cast?.find((c) => c.id === lead)?.style ?? "classic";
+        skit.scale = style === "chibi" ? 1.26 : 1.1;
+        editBeat = edit.direct(compose, skit, {
+          text: lines[cueLine].text,
+          line: cueLine,
+          headline: scene.headline,
+          actor: lead,
+          story: stick.story,
+          single: lines.length === 1,
+          last: i === board.scenes.length - 1,
+          duration: scene.durationHint,
+          reset: !!board.chapters?.some((c) => c.startScene === i),
+          reduced: still,
+          height: {
+            classic: 306,
+            round: 290,
+            thick: 298,
+            chibi: 230,
+            robot: 298,
+          }[style],
+        });
+        const choice = storyChoices.at(-1);
+        if (choice?.scene === id) choice.reason += " " + editBeat.reason;
+        else storyChoices.push({ scene: id, reason: editBeat.reason });
+      }
+      if (stick.story && !editBeat?.amount) {
         if (staging?.compose || staging?.reaction || staging?.continuity?.pass)
           fail(
             path + "/story",
             "Keep handoffs, manual scenes and reaction presets on a separate beat.",
           );
-        playStory(skit, stick.story, lead, still);
+        playStory(skit, stick.story, lead, still, editBeat?.at);
       }
       if (stickCamera) directStickCamera(compose, skit, stick, lead, still);
     }
@@ -923,7 +989,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     let direction;
     const camera =
       staging?.direction ??
-      (performance && !stickCamera
+      (performance && !stickCamera && !editBeat
         ? { beat: performance.cameraBeat }
         : undefined);
     if (camera && !silent) {
@@ -978,7 +1044,12 @@ export function compileSeries(input: unknown): CompiledSeries {
     const cut = {
       id,
       slug,
-      chapter: essay?.chapterAt.get(i),
+      ...editBeat?.cut,
+      chapter:
+        essay?.chapterAt.get(i) ??
+        (pack.directShots
+          ? board.chapters?.find((c) => c.startScene === i)?.title
+          : undefined),
       direction,
       evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
@@ -997,7 +1068,7 @@ export function compileSeries(input: unknown): CompiledSeries {
                 2,
             },
           ]
-        : performance?.hold
+        : !editBeat && performance?.hold
           ? [{ line: 0, seconds: performance.hold }]
           : undefined,
       format: "compose",
@@ -1080,8 +1151,9 @@ export function compileSeries(input: unknown): CompiledSeries {
             captions: art
               ? {
                   style: art.caption,
-                  speakers: true,
-                  box: art.caption !== "comic",
+                  ...(pack.stickLook === "rooftop" ? { outline: true } : {}),
+                  speakers: pack.stickLook !== "rooftop",
+                  box: pack.stickLook !== "rooftop" && art.caption !== "comic",
                   color: art.accent,
                 }
               : { style: "comic", speakers: true },
@@ -1104,7 +1176,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     ),
     language: board.language,
     score: {
-      musicVolume: board.music === "none" ? 0 : 0.42,
+      musicVolume: board.music === "none" ? 0 : mixes.Balanced.musicVolume,
       sfxVolume: board.sfx === "off" ? 0 : 0.62,
     },
   });
