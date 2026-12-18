@@ -32,6 +32,33 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+  // Identical channel interpolation to the Studio scrubber. Pose keys take
+  // precedence over speech gestures. Feet stay planted during a walk.
+  function keyedPose(keys, t, walking) {
+    const i = keys.findIndex((k) => k.at > t);
+    const a = keys[i < 0 ? keys.length - 1 : Math.max(0, i - 1)],
+      b = keys[i] || a;
+    const u = a === b ? 0 : (t - a.at) / (b.at - a.at);
+    const q =
+      a.ease === "hold" ? 0 : a.ease === "smooth" ? u * u * (3 - 2 * u) : u;
+    const pose = {};
+    for (const joint of [
+      "aF",
+      "aB",
+      "eF",
+      "eB",
+      "hF",
+      "hB",
+      "kF",
+      "kB",
+      "lean",
+      "head",
+    ]) {
+      if (walking && /^[hk][FB]$/.test(joint)) continue;
+      pose[joint] = lerp(a[joint], b[joint], q);
+    }
+    return pose;
+  }
   // Solve in rig coordinates with angles measured from the down axis.
   function bend(dx, dy, a, b, side) {
     const d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + 0.001, a + b - 0.001);
@@ -1235,6 +1262,8 @@
               head: pose.head + 3 * Math.sin(tr * 9),
             });
           }
+          if (track?.keys)
+            pose = { ...pose, ...keyedPose(track.keys, tr, !!w) };
           const breath = Math.sin(tr * 2.3 + P0.seed * 3) * 2;
           // pointing at a frame point: aim the front arm
           const facing = P0.facingAt(tr);
@@ -1261,7 +1290,7 @@
             hip[0] + up[0] * (tl - 12),
             hip[1] + up[1] * (tl - 12) + breath * 0.4,
           ];
-          if (ev.name === "point" && ev.target) {
+          if (!track?.keys && ev.name === "point" && ev.target) {
             // aim in the character's own frame (it is mirrored when facing left)
             const wx = ((ev.target[0] - x) * fs) / P0.sc - sh[0],
               wy = (ev.target[1] - y) / P0.sc - sh[1];
@@ -1675,7 +1704,7 @@
   // ---------- the stickman backdrops, all on one floor line (o.floor, default 820) ----------
   // the floor below the line; `bg` is its CSS background
   const floorCss = (p, top, bg) =>
-    `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1500 - top}px; background: ${bg}; }`;
+    `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1960 - top}px; background: ${bg}; }`;
   // Each set is built at stage resolution with overscan for tracking shots.
   function illustrated(sky, ground, art, texture = "", lighting = "") {
     return (p, o) => {
@@ -1876,6 +1905,7 @@
   window.COMPOSE_SETS = Object.assign(window.COMPOSE_SETS || {}, SK_SETS);
   // for the planner and tests: the vocabulary a skit understands
   window.STICKMAN = {
+    keyedPose,
     bend,
     stepFeet,
     poses: Object.keys(POSES),

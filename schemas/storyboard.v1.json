@@ -2489,6 +2489,95 @@
                         "items": {
                           "type": "object",
                           "properties": {
+                            "keys": {
+                              "description": "Scene seconds. Degrees for arms a, elbows e, hips h, knees k, front F or back B. Ease governs the next interval.",
+                              "minItems": 1,
+                              "maxItems": 48,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 600
+                                  },
+                                  "ease": {
+                                    "type": "string",
+                                    "enum": [
+                                      "linear",
+                                      "smooth",
+                                      "hold"
+                                    ]
+                                  },
+                                  "aF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "eF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "aB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "eB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "hF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "kF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "hB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "kB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "lean": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  },
+                                  "head": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "ease",
+                                  "aF",
+                                  "eF",
+                                  "aB",
+                                  "eB",
+                                  "hF",
+                                  "kF",
+                                  "hB",
+                                  "kB",
+                                  "lean",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "actor": {
                               "type": "string",
                               "pattern": "^[a-z][a-z0-9-]{0,23}$"

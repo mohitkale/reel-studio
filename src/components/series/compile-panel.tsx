@@ -6,6 +6,7 @@ import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
+import { StickEditor } from "./stick-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
@@ -160,6 +161,17 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <StickEditor
+        input={input}
+        busy={busy}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          setCutInfo("");
+          requestKey.current = undefined;
+        }}
+      />
       <PromoControls
         id={id}
         input={input}

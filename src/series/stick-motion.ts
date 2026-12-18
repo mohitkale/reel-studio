@@ -7,7 +7,64 @@ const point = z.tuple([
   z.number().min(0).max(1920),
   z.number().min(0).max(1080),
 ]);
+export const restAngles = {
+  aF: 18,
+  eF: 10,
+  aB: -18,
+  eB: 5,
+  hF: 12,
+  kF: -5,
+  hB: -6,
+  kB: -9,
+  lean: 0,
+  head: 0,
+};
+export const joints = Object.keys(restAngles) as (keyof typeof restAngles)[];
+const angle = z.number().min(-180).max(180);
+export const poseKey = z.strictObject({
+  at: seconds,
+  ease: z.enum(["linear", "smooth", "hold"]),
+  aF: angle,
+  eF: angle,
+  aB: angle,
+  eB: angle,
+  hF: angle,
+  kF: angle,
+  hB: angle,
+  kB: angle,
+  lean: angle,
+  head: angle,
+});
+export type PoseKey = z.infer<typeof poseKey>;
+export function samplePose(keys: PoseKey[], at: number): PoseKey {
+  const index = keys.findIndex((k) => k.at > at);
+  const a = keys[index < 0 ? keys.length - 1 : Math.max(0, index - 1)] ?? {
+    at: 0,
+    ease: "smooth" as const,
+    ...restAngles,
+  };
+  const b = keys[index] ?? a;
+  const u = b === a ? 0 : (at - a.at) / (b.at - a.at);
+  const q =
+    a.ease === "hold" ? 0 : a.ease === "smooth" ? u * u * (3 - 2 * u) : u;
+  const result = { ...a, at };
+  for (const joint of joints)
+    result[joint] = a[joint] + (b[joint] - a[joint]) * q;
+  return result;
+}
 export const trackSchema = z.strictObject({
+  keys: z
+    .array(poseKey)
+    .min(1)
+    .max(48)
+    .refine(
+      (keys) => keys.every((k, i) => !i || k.at > keys[i - 1].at),
+      "Use increasing key times.",
+    )
+    .optional()
+    .describe(
+      "Scene seconds. Degrees for arms a, elbows e, hips h, knees k, front F or back B. Ease governs the next interval.",
+    ),
   actor,
   gait: z.enum(["careful", "brisk", "bounce"]).optional(),
   walk: z

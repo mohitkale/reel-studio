@@ -45,15 +45,15 @@ export function directStickCamera(
       });
   } else if (mode === "shoulder") {
     const other = typeof partner?.at === "number" ? partner.at : 960;
-    if (partner) partner.scale = (partner.scale ?? 1) * 1.32;
-    compose.camera = [key(x * 0.65 + other * 0.35, y + 50, 1.85)];
+    if (partner) partner.scale = (partner.scale ?? 1) * 1.19;
+    compose.camera = [key(x * 0.55 + other * 0.45, y + 85, 1.52)];
   } else if (mode === "close") {
     compose.camera.push({ ...key(x, y, 3.1), at: 0.48, dur: 0.38 });
   } else {
     const prop = skit.props?.[0];
     const target = plan.focus ?? [prop?.x ?? 960, (prop?.y ?? floor) - 90];
     compose.camera.push({
-      ...key(target[0], target[1], 2.25),
+      ...key(target[0], Math.min(target[1], floor - 176), 1.75),
       at: 0.24,
       dur: 0.48,
     });

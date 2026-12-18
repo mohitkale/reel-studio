@@ -1,3 +1,4 @@
+import { samplePose, restAngles, type PoseKey } from "./stick-motion";
 import { lookNames } from "./stick-looks";
 import { storyIds } from "./stick-stories";
 import { expect, it } from "vitest";
@@ -13,6 +14,11 @@ function sceneWith(stick: unknown) {
 }
 const w = {
   STICKMAN: {} as {
+    keyedPose: (
+      keys: PoseKey[],
+      at: number,
+      walking: boolean,
+    ) => typeof restAngles;
     bend: (...v: number[]) => number[];
     stepFeet: (d: number, l: number, h: number, g: string) => number[][];
   },
@@ -122,4 +128,34 @@ it("explains local matches, keeps locks, manual beats and scene opt-outs", () =>
   expect(compileSeries(b).storyChoices?.[0].story).toBe("fork");
   Object.assign(b.scenes[0].staging, { stick: { auto: false } });
   expect(compileSeries(b).storyChoices?.[0].scene).toBe("s02");
+});
+
+it("scrubs like the renderer through holds, blends, reverse seeks and JSON round trips", () => {
+  for (const ease of ["hold", "linear", "smooth"] as const) {
+    const keys = [
+      { ...restAngles, at: 0, ease },
+      { ...restAngles, aF: 130, at: 2, ease },
+    ];
+    const b = sceneWith({ tracks: [{ actor: "kit", keys }] });
+    const episode = compileSeries(b).episode;
+    expect(compileSeries(JSON.parse(JSON.stringify(episode))).episode).toEqual(
+      episode,
+    );
+    for (const at of [1.7, 2, 0.2, 0, 3]) {
+      const sample = samplePose(keys, at);
+      expect(w.STICKMAN.keyedPose(keys, at, false)).toMatchObject(
+        Object.fromEntries(
+          Object.keys(restAngles).map((k) => [
+            k,
+            sample[k as keyof typeof restAngles],
+          ]),
+        ),
+      );
+    }
+    expect(() =>
+      compileSeries(
+        sceneWith({ tracks: [{ actor: "kit", keys: keys.reverse() }] }),
+      ),
+    ).toThrow("/tracks/0/keys");
+  }
 });
