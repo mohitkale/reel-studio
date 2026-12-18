@@ -32,6 +32,132 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+  // Identical channel interpolation to the Studio scrubber. Pose keys take
+  // precedence over speech gestures. Feet stay planted during a walk.
+  function keyedPose(keys, t, walking) {
+    const i = keys.findIndex((k) => k.at > t);
+    const a = keys[i < 0 ? keys.length - 1 : Math.max(0, i - 1)],
+      b = keys[i] || a;
+    const u = a === b ? 0 : (t - a.at) / (b.at - a.at);
+    const q =
+      a.ease === "hold" ? 0 : a.ease === "smooth" ? u * u * (3 - 2 * u) : u;
+    const pose = {};
+    for (const joint of [
+      "aF",
+      "aB",
+      "eF",
+      "eB",
+      "hF",
+      "hB",
+      "kF",
+      "kB",
+      "lean",
+      "head",
+    ]) {
+      if (walking && /^[hk][FB]$/.test(joint)) continue;
+      pose[joint] = lerp(a[joint], b[joint], q);
+    }
+    return pose;
+  }
+  // Solve in rig coordinates with angles measured from the down axis.
+  function bend(dx, dy, a, b, side) {
+    const d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + 0.001, a + b - 0.001);
+    const angle =
+      Math.atan2(dx, dy) -
+      side * Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+    return [
+      angle / R,
+      (side * Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1))) /
+        R,
+    ];
+  }
+  // Alternate fixed ground contacts. Distance alone determines the result on seek.
+  function stepFeet(distance, length, size, gait) {
+    const steps = Math.max(
+      1,
+      Math.ceil(
+        length /
+          (size *
+            (gait === "careful" ? 0.25 : gait === "bounce" ? 0.36 : 0.42)),
+      ),
+    );
+    const stride = length / steps || 1;
+    const phase = clamp(distance / stride, 0, steps);
+    const i = Math.min(steps - 1, Math.floor(phase)),
+      u = phase - i;
+    const lift =
+      Math.sin(u * Math.PI) *
+      size *
+      (gait === "bounce" ? 0.27 : gait === "careful" ? 0.08 : 0.15);
+    const plant = [i * stride - distance, 0];
+    const swing = [
+      lerp(Math.max(0, i - 1), Math.min(steps, i + 1), u * u * (3 - 2 * u)) *
+        stride -
+        distance,
+      lift,
+    ];
+    return i % 2 ? [plant, swing] : [swing, plant];
+  }
+  // Visual beats are closed, original SVG primitives. All animation uses scene time.
+  function metaphor(m, time, floor) {
+    const t = m.still ? 3 : time;
+    const repeat = (n, draw) =>
+      Array.from({ length: n }, (_, i) => draw(i)).join("");
+    const group = (x, y, body) =>
+      `<g transform="translate(${x} ${y})" stroke-linejoin="round" stroke-width="4" stroke="#20273b">${body}</g>`;
+    switch (m.kind) {
+      case "papers":
+        return group(
+          m.x,
+          floor,
+          repeat(13, (i) => {
+            const k = clamp((t - 0.1 * i) / 0.36);
+            if (!k) return "";
+            return `<g transform="translate(${((i % 3) - 1) * 17} ${-i * 24 - 440 * (1 - k)}) rotate(${i % 2 ? 5 : -4})"><rect x="-82" y="-32" width="164" height="32" rx="5" fill="${i % 2 ? "#f7d58a" : "#fff3dd"}"/><path d="M-48 -17h65m12 0h20" stroke="#886344"/></g>`;
+          }),
+        );
+      case "dominoes":
+        return group(
+          750,
+          floor,
+          repeat(
+            9,
+            (i) =>
+              `<g transform="translate(${i * 46} 0) rotate(${(i === 8 ? 88 : 48) * clamp((t - 0.38 - i * 0.12) / 0.28)})"><rect x="-12" y="-92" width="24" height="92" rx="5" fill="#fff2ca"/><circle cy="-70" r="4"/><circle cy="-22" r="4"/></g>`,
+          ),
+        );
+      case "fork":
+        return group(
+          960,
+          385,
+          [-1, 1]
+            .map(
+              (s, i) =>
+                `<path transform="scale(${s} 1)" d="M0 0v-50l108 -80 -8 -20 75 -5 -28 65 -14 -17L22 -37V0Z" fill="${Math.floor(t * 2) % 2 === i ? "#ffd361" : "#8696b1"}"/>`,
+            )
+            .join(""),
+        );
+      case "debug":
+        return group(
+          960,
+          400,
+          t < 0.84
+            ? '<path d="M-48 0l35 35 62-76" fill="none" stroke="#46e497" stroke-width="16"/>'
+            : '<path d="M-36 -36l72 72m-72 0l72 -72" stroke="#ff596e" stroke-width="18"/>',
+        );
+      case "doors":
+        return group(
+          960,
+          floor,
+          repeat(4, (i) =>
+            t < i * 0.38
+              ? ""
+              : `<g transform="translate(${i * 24} 0) scale(${0.72 ** i})"><rect x="-95" y="-350" width="190" height="350" fill="#263549" stroke="#ffc677" stroke-width="10"/><g stroke="#99effb" fill="#263549" stroke-width="8"><circle cx="-51" cy="-155" r="20"/><path d="M-51 -135v76m-24 55l24 -55 24 55m-48 -84l24 -22 34 -15" fill="none"/></g></g>`,
+          ),
+        );
+    }
+    return "";
+  }
   // ---------- styles: body proportions and how each part is painted ----------
   const STYLES = {
     classic: {
@@ -327,6 +453,23 @@
 
   // ---------- props: SVG drawn with the origin at the bottom centre ----------
   const PROPS = {
+    hourglass: () =>
+      '<path d="M-40 -116H40L30 -84 4 -58 30 -32 40 0H-40L-30 -32 -4 -58 -30 -84Z" fill="#c3eee9" stroke="#2a364b" stroke-width="6"/><path d="M-26 -86H26L0 -55ZM-28 -9H28L0 -37Z" fill="#e79327"/>',
+    envelope: () =>
+      '<rect x="-70" y="-90" width="140" height="90" rx="8" fill="#fff7d9" stroke="#343a55" stroke-width="6"/><path d="M-66 -85L0 -31 66 -85" stroke="#343a55" stroke-width="6" fill="none"/><circle cy="-34" r="12" fill="#d04850"/>',
+    battery: () =>
+      '<rect x="-34" y="-122" width="68" height="122" rx="12" fill="#243551" stroke="#d6e7ed" stroke-width="5"/><path d="M-15 -132h30" stroke="#697582" stroke-width="12"/><path d="M-23 -20h46" stroke="#ff425a" stroke-width="18"/>',
+    books: () =>
+      [0, 1, 2, 3]
+        .map(
+          (i) =>
+            `<rect x="${-70 + (i % 2) * 14}" y="${-32 * (i + 1)}" width="133" height="32" rx="7" fill="#fff8df" stroke="${["#3e5675", "#d26743", "#189c9a", "#9e4e72"][i]}" stroke-width="8"/>`,
+        )
+        .join(""),
+    compass: () =>
+      '<circle cy="-70" r="64" fill="#ffe9be" stroke="#25354b" stroke-width="8"/><path d="M-35 -30l21 -53 49 -27 -21 53Z" fill="#d64c52"/><circle cy="-70" r="10" fill="#25354b"/>',
+    bulb: () =>
+      '<path d="M-18 -25Q-19 -45 -40 -70A48 48 0 1 1 40 -70Q19 -45 18 -25Z" fill="#ffd654" stroke="#5f462c" stroke-width="6"/><path d="M-19 -17h38M-14 -5h28" stroke="#8597a4" stroke-width="9"/>',
     laptop: (
       o,
     ) => `<path d="M-90 0 H90 L76 -14 H-76 Z" fill="#3a4152"/><rect x="-74" y="-118" width="148" height="100" rx="8" fill="#1a2033" stroke="#5c6680" stroke-width="4"/>
@@ -513,7 +656,7 @@
         .join("");
       e.__chars = chars;
       return `<div class="${p}-qsk"><div data-qscene style="position:absolute;inset:0"><svg class="${p}-qsvg" width="1920" height="1080" viewBox="0 0 1920 1080" data-layout-allow-overlap data-layout-allow-overflow>
-          <g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g></svg>${tags}${bubbles}</div>
+          <g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g>${e.metaphor ? "<g data-story></g>" : ""}</svg>${tags}${bubbles}</div>
           <div class="${p}-qfrz" data-frz></div>${labels}</div>`;
     },
     setup: (node, e, c) => {
@@ -833,6 +976,7 @@
       people.forEach((P0) => {
         const n = P0.node;
         P0.parts = {
+          hair: P0.node.querySelector("[data-hair]"),
           flip: n.querySelector("[data-flip]"),
           rot: n.querySelector("[data-rot]"),
           seat: n.querySelector("[data-seat]"),
@@ -1004,6 +1148,8 @@
 
       return (t) => {
         const tr = rigT(t);
+        if (e.metaphor)
+          $("[data-story]").innerHTML = metaphor(e.metaphor, tr, floor);
         const spk = speakerAt(t);
         people.forEach((P0) => {
           const { S, pt, style, col } = P0.ch,
@@ -1058,6 +1204,48 @@
                 eB: legs.eB,
               });
           }
+          const track = e.tracks?.find((m) => m.actor === P0.ch.id);
+          if (track) {
+            pose = { ...pose };
+            if (w && !["fall", "sit", "jump"].includes(ev.name)) {
+              const size = S.thigh + S.shin;
+              const feet = stepFeet(
+                Math.abs(x - w.from) / P0.sc,
+                Math.abs(w.to - w.from) / P0.sc,
+                size,
+                track.gait,
+              );
+              const height =
+                Math.sqrt(
+                  size * size - Math.max(...feet.map((f) => f[0] * f[0])),
+                ) - 2;
+              [pose.hF, pose.kF] = bend(
+                feet[0][0],
+                height - feet[0][1],
+                S.thigh,
+                S.shin,
+                -1,
+              );
+              [pose.hB, pose.kB] = bend(
+                feet[1][0],
+                height - feet[1][1],
+                S.thigh,
+                S.shin,
+                -1,
+              );
+              pose.air = 0;
+              pose.lean +=
+                track.gait === "brisk" ? 6 : track.gait === "careful" ? -4 : 2;
+            }
+            if (track.walk) {
+              const t0 = tr - track.walk.at,
+                t1 = t0 - track.walk.duration;
+              if (t0 < 0 && t0 > -0.22)
+                pose.lean -= 7 * Math.sin((-t0 * Math.PI) / 0.22);
+              if (t1 >= 0 && t1 < 0.3)
+                pose.lean += 6 * Math.sin((t1 * Math.PI) / 0.3);
+            }
+          }
           const talking = spk && spk.live && spk.who === P0.ch.id && t === tr;
           if (
             talking &&
@@ -1074,6 +1262,8 @@
               head: pose.head + 3 * Math.sin(tr * 9),
             });
           }
+          if (track?.keys)
+            pose = { ...pose, ...keyedPose(track.keys, tr, !!w) };
           const breath = Math.sin(tr * 2.3 + P0.seed * 3) * 2;
           // pointing at a frame point: aim the front arm
           const facing = P0.facingAt(tr);
@@ -1100,7 +1290,7 @@
             hip[0] + up[0] * (tl - 12),
             hip[1] + up[1] * (tl - 12) + breath * 0.4,
           ];
-          if (ev.name === "point" && ev.target) {
+          if (!track?.keys && ev.name === "point" && ev.target) {
             // aim in the character's own frame (it is mirrored when facing left)
             const wx = ((ev.target[0] - x) * fs) / P0.sc - sh[0],
               wy = (ev.target[1] - y) / P0.sc - sh[1];
@@ -1110,6 +1300,22 @@
               aF: lerp(pose.aF, aim, k),
               eF: lerp(pose.eF, 0, k),
             });
+          }
+          if (track?.reach) {
+            const { at, duration, target } = track.reach;
+            const u = (tr - at) / duration;
+            if (u >= 0 && u <= 1) {
+              const [a, b] = bend(
+                ((target[0] - x) * fs) / P0.sc - sh[0],
+                (target[1] - y) / P0.sc - sh[1],
+                S.upper,
+                S.fore,
+                1,
+              );
+              const k = ease(clamp(Math.min(u, 1 - u) * 4));
+              pose.aF += (((a - pose.aF + 540) % 360) - 180) * k;
+              pose.eF = lerp(pose.eF, b, k);
+            }
           }
           const elbow = (a) => [
             sh[0] + dir(a, S.upper)[0],
@@ -1161,6 +1367,17 @@
               parts.joints[k].setAttribute("cy", f1(j[1]));
             });
           } else parts.torso.setAttribute("d", seg(hip, neck));
+          if (track) {
+            const sway = w ? Math.sin((tr - w.t0) * 10 - 0.35) * 3 : 0;
+            parts.hair?.setAttribute(
+              "transform",
+              `rotate(${f1(sway)}) scale(${r})`,
+            );
+            parts.garment?.setAttribute(
+              "transform",
+              `rotate(${f1(-sway)} ${f1(neck[0])} ${f1(neck[1])})`,
+            );
+          }
           if (parts.garment) parts.garment.setAttribute("d", seg(hip, neck));
           const hc = [
             neck[0] + up[0] * (S.neck + r),
@@ -1487,8 +1704,83 @@
   // ---------- the stickman backdrops, all on one floor line (o.floor, default 820) ----------
   // the floor below the line; `bg` is its CSS background
   const floorCss = (p, top, bg) =>
-    `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1500 - top}px; background: ${bg}; }`;
+    `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1960 - top}px; background: ${bg}; }`;
+  // Each set is built at stage resolution with overscan for tracking shots.
+  function illustrated(sky, ground, art, texture = "", lighting = "") {
+    return (p, o) => {
+      const floor = o.floor ?? 820;
+      return {
+        bg: sky,
+        ambience: false,
+        screen: "",
+        world: `<div class="${p}-wash"></div><svg width="2720" height="1200" viewBox="-400 -380 2720 1200" style="position:absolute;left:-400px;top:${floor - 1200}px">${art}</svg><div class="${p}-qfl"></div>`,
+        css:
+          floorCss(p, floor, ground) +
+          `.${p}-wash{position:absolute;inset:-900px;background:${texture || sky}} .${p}-qsk [data-char]{filter:${lighting || "none"}}`,
+      };
+    };
+  }
+  const city = (color) =>
+    Array.from({ length: 24 }, (_, i) => {
+      const x = i * 116 - 400,
+        h = 170 + ((i * 137) % 370);
+      return `<rect x="${x}" y="${820 - h}" width="110" height="${h}" fill="${color}"/><path d="M${x + 20} ${850 - h}h14m25 0h14m-73 32h32m15 0h16" stroke="#f6c46f" stroke-width="12" opacity=".5"/>`;
+    }).join("");
   const SK_SETS = {
+    "skit-minimal-ink": illustrated(
+      "#f6f3ec",
+      "#e8e2d5",
+      '<circle cx="1110" cy="244" r="85" fill="#ec8465"/><path d="M-400 750Q300 180 850 530T2300 430" stroke="#303944" stroke-width="5" fill="none"/>',
+    ),
+    "skit-notebook": illustrated(
+      "#fff8df",
+      "#efe7ca",
+      '<path d="M625 -380V820M633 -380V820" stroke="#dd9491" stroke-width="4"/><path d="M860 280l190 -90 -42 120 -46 -42 -43 35 7 -48Z M926 255l124 -65" fill="none" stroke="#597ace" stroke-width="5"/>',
+      "repeating-linear-gradient(#fff9df 0 42px,#bbcee4 42px 45px)",
+    ),
+    "skit-noir": illustrated(
+      "#202639",
+      "#131927",
+      '<circle cx="860" cy="216" r="96" fill="#ffcd87"/>' +
+        city("#101728") +
+        '<path d="M1240 0h130L910 820H440Z" fill="#ffce93" opacity=".12"/>',
+      "linear-gradient(#0c101d 36%,#776052 62%,#11182a)",
+      "drop-shadow(11px 5px 2px #090e18)",
+    ),
+    "skit-cartoon": illustrated(
+      "#95e6f6",
+      "#f8cc61",
+      '<path d="M-400 820V540Q300 300 820 640Q1420 256 2320 680V820" fill="#a8e37b" stroke="#348786" stroke-width="8"/><path d="M750 314Q705 223 810 241Q882 89 972 242Q1080 207 1054 314Z" fill="#fff"/>',
+    ),
+    "skit-whiteboard": illustrated(
+      "#fcfffe",
+      "#dce2e5",
+      '<path d="M755 304q185 -180 405 -10m-60 -80 60 80 -108 4" stroke="#489783" stroke-width="9" fill="none"/><path d="M570 808h112m590 0h90" stroke="#ae486a" stroke-width="20"/>',
+      "radial-gradient(#fff 17%,#b6cbcd 75%)",
+    ),
+    "skit-retro-tv": illustrated(
+      "#302048",
+      "#211637",
+      '<circle cx="960" cy="359" r="174" fill="#ff8660"/>' +
+        city("#362247") +
+        '<path d="M-400 0h2720v820h-2720Z" fill="none" stroke="#edb179" stroke-width="22"/>',
+      "repeating-linear-gradient(#392958 0 5px,#251d3d 5px 8px)",
+      "drop-shadow(-5px 0 #a33467)",
+    ),
+    "skit-neon": illustrated(
+      "#090c27",
+      "repeating-linear-gradient(#100e37 0 36px,#483492 36px 40px)",
+      '<path d="M-400 820L707 238H1213L2320 820M-400 640L720 132H1200L2320 640" stroke="#8855fb" stroke-width="5" fill="none"/><circle cx="960" cy="267" r="72" stroke="#ff5be1" stroke-width="8" fill="none"/>',
+      "radial-gradient(#1c1244,#060921 50%)",
+      "drop-shadow(0 0 9px #4d8ffb)",
+    ),
+    "skit-paper-cut": illustrated(
+      "#ffe0b4",
+      "#ebad7b",
+      '<circle cx="840" cy="268" r="126" fill="#ed965d"/><path d="M-400 820L420 290 964 660 1260 330 2320 820Z" fill="#c89175"/><path d="M-400 820L690 533 1090 719 1710 483 2320 820Z" fill="#f9cba1"/>',
+      "",
+      "drop-shadow(8px 10px 1px #994b453f)",
+    ),
     /** An office at night: a wall, a window on the city and a clock (`window: false`, `clock: false` leave them out). */
     office: (p, o) => {
       const fl = o.floor || 820;
@@ -1613,6 +1905,9 @@
   window.COMPOSE_SETS = Object.assign(window.COMPOSE_SETS || {}, SK_SETS);
   // for the planner and tests: the vocabulary a skit understands
   window.STICKMAN = {
+    keyedPose,
+    bend,
+    stepFeet,
     poses: Object.keys(POSES),
     expressions: Object.keys(EXPR),
     styles: Object.keys(STYLES),

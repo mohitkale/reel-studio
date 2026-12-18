@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "Time's up. Did we ship?",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "minimal-ink",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "deadline",
+      "narration": "Time's up. Did we ship?",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "deadline",
+          "camera": "follow",
+          "tracks": [
+            {
+              "actor": "ana",
+              "walk": {
+                "at": 0.3,
+                "x": 860,
+                "duration": 1
+              },
+              "gait": "brisk"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "Tomorrow counts, right?",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

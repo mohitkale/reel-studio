@@ -1,3 +1,4 @@
+import { tracksSchema } from "../stick-motion";
 import { scienceSchema } from "../science";
 import { cinematicDirection, cinematicLook } from "../cinematic-schema";
 import { dataStorySchema } from "../data-story";
@@ -178,6 +179,12 @@ export const STICK_STYLE_NAMES = [
   "robot",
 ] as const;
 export const STICK_PROPS = [
+  "hourglass",
+  "envelope",
+  "battery",
+  "books",
+  "compass",
+  "bulb",
   "laptop",
   "phone",
   "server",
@@ -211,6 +218,14 @@ export const STICK_SPOTS = [
   "far-right",
 ] as const;
 export const STICK_SETS = [
+  "skit-minimal-ink",
+  "skit-notebook",
+  "skit-noir",
+  "skit-cartoon",
+  "skit-whiteboard",
+  "skit-retro-tv",
+  "skit-neon",
+  "skit-paper-cut",
   "office",
   "server-room",
   "coffee-shop",
@@ -4124,6 +4139,14 @@ export const elementSchema = z.discriminatedUnion("type", [
      * world layer by default, so it stays on the set's floor when the camera moves.
      */
     type: z.literal("skit"),
+    tracks: tracksSchema.optional(),
+    metaphor: z
+      .strictObject({
+        kind: z.enum(["papers", "dominoes", "fork", "debug", "doors"]),
+        x: z.number().min(-400).max(2320),
+        still: z.boolean(),
+      })
+      .optional(),
     closedRest: z.boolean().optional(),
     rigActions: rigCuesSchema.optional(),
     /** The floor line the feet stand on (y, default 820, which the stickman sets share). */
@@ -4517,13 +4540,14 @@ export const composeSchema = z.object({
         at: anchorSchema.optional(),
         zoom: z.number().min(0.3).max(4).default(1),
         focus: z.tuple([z.number(), z.number()]).optional(),
-        dur: z.number().min(0.1).max(10).optional(),
+        dur: z.number().min(0.1).max(30).optional(),
       }),
     )
     .max(12)
     .default([]),
   /** The world point the camera is centred on at zoom 1. */
   steadyCamera: z.boolean().optional(),
+  parallax: z.boolean().optional(),
   cameraAnchor: z.tuple([z.number(), z.number()]).optional(),
   elements: z.array(elementSchema).max(40).default([]),
   fadeIn: z.number().min(0).max(3).optional(),
@@ -4540,6 +4564,7 @@ export const composeSchema = z.object({
       z.enum(TRANSITIONS),
       z.object({
         type: z.enum(TRANSITIONS),
+        continuous: z.boolean().optional(),
         dur: z.number().min(0.1).max(2).optional(),
         color: colorSchema.optional(),
         from: z.number().int().min(0).optional(),

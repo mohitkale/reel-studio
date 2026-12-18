@@ -1,3 +1,6 @@
+import { looks } from "./stick-looks";
+import { directStickCamera } from "./stick-camera";
+import { playStory, chooseStory, type StoryChoice } from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
 import { stageReaction } from "./reaction";
@@ -126,6 +129,7 @@ export interface CompiledSeries {
   episode: SeriesEpisode;
   seed: string | number | null;
   defaults: string[];
+  storyChoices?: StoryChoice[];
   opening?: ReturnType<typeof directOpening>;
   reactions?: ReturnType<typeof stageReaction>[];
   warnings: string[];
@@ -180,6 +184,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...explicit.profile,
     };
   }
+  if (pack.stickLook && pack.id !== "stickman-skit")
+    fail("/pack/stickLook", "Choose the stickman-skit pack.");
+  if (pack.autoStories && pack.id !== "stickman-skit")
+    fail("/pack/autoStories", "Choose the stickman-skit pack.");
+  const storyChoices: StoryChoice[] = [];
+  const art = pack.stickLook ? looks[pack.stickLook] : undefined;
   const registered = findSeriesFormat(pack.id);
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
   const definition =
@@ -315,11 +325,11 @@ export function compileSeries(input: unknown): CompiledSeries {
             { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
             { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
           ]
-        ).map((c) => ({
+        ).map((c, i) => ({
           id: c.id,
           name: c.name,
-          color: c.color,
-          style: "style" in c ? c.style : undefined,
+          color: art ? (pack.cast?.[i]?.color ?? art.colors[i % 2]) : c.color,
+          style: ("style" in c ? c.style : undefined) ?? art?.style,
           appearance: c.appearance,
           rig: c.rig,
           voice: localVoice(c.voiceId, "speed" in c ? c.speed : undefined),
@@ -371,7 +381,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       fail(at + "/staging/key", "Each scene key must be unique.");
     keys.add(slug);
     const look = {
-      set: staging?.set ?? pack.profile?.set ?? definition.look.set ?? "night",
+      set:
+        staging?.set ??
+        (pack.stickLook ? "skit-" + pack.stickLook : pack.profile?.set) ??
+        definition.look.set ??
+        "night",
       accent:
         staging?.accent ??
         pack.profile?.accent ??
@@ -610,7 +624,35 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/evidence",
         "Supply reviewed sources in strict factual mode.",
       );
+    let stick = staging?.stick;
+    if (stick?.story)
+      storyChoices.push({
+        scene: id,
+        story: stick.story,
+        reason: "Selected explicitly.",
+      });
+    else if (stick?.auto ?? pack.autoStories) {
+      const preserve =
+        staging?.locked ||
+        staging?.compose ||
+        staging?.reaction ||
+        staging?.acting ||
+        staging?.continuity?.pass ||
+        staging?.rigActions ||
+        stick?.tracks ||
+        (!i && pack.opening) ||
+        cast?.some((c) => c.rig);
+      const choice: StoryChoice = preserve
+        ? { scene: id, reason: "Kept a locked scene or existing direction." }
+        : chooseStory(id, lines.map((l) => l.text).join(" "), seed);
+      storyChoices.push(choice);
+      if (choice.story) stick = { ...stick, story: choice.story };
+    }
+    const still = pack.motion === "reduced" || !!board.reduceMotion;
+    if (stick && pack.id !== "stickman-skit")
+      fail(at + "/staging/stick", "Choose the stickman-skit pack.");
     const directed =
+      stick ||
       pack.acting ||
       staging?.acting ||
       definition.performance ||
@@ -799,6 +841,45 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
     if (documentary && pack.documentaryStyle)
       documentaryLook(compose, pack.documentaryStyle);
+    const stickCamera =
+      !!(stick?.camera || stick?.cut) &&
+      !staging?.direction &&
+      !staging?.compose;
+    if (stick) {
+      const skit = compose.elements.find((e) => e.type === "skit");
+      const path = at + "/staging/stick";
+      if (!skit) fail(path, "Include a skit on stage.");
+      for (const [j, t] of (stick.tracks ?? []).entries()) {
+        if (
+          !skit.cast.some((c) => c.id === t.actor) ||
+          cast?.find((c) => c.id === t.actor)?.rig
+        )
+          fail(
+            path + "/tracks/" + j + "/actor",
+            "Choose an onstage actor with a bundled rig.",
+          );
+        if (!still && t.walk)
+          (skit.do ??= []).push({
+            who: t.actor,
+            at: t.walk.at,
+            move: t.walk.x,
+            dur: t.walk.duration,
+          });
+      }
+      if (!still && stick.tracks) skit.tracks = stick.tracks;
+      const lead = stick.actor ?? lines[0]?.who ?? skit.cast[0].id;
+      if (!skit.cast.some((c) => c.id === lead))
+        fail(path + "/actor", "Choose an onstage actor.");
+      if (stick.story) {
+        if (staging?.compose || staging?.reaction || staging?.continuity?.pass)
+          fail(
+            path + "/story",
+            "Keep handoffs, manual scenes and reaction presets on a separate beat.",
+          );
+        playStory(skit, stick.story, lead, still);
+      }
+      if (stickCamera) directStickCamera(compose, skit, stick, lead, still);
+    }
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");
       if (!skit) fail(at + "/staging/rigActions", "Choose a skit scene.");
@@ -842,7 +923,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     let direction;
     const camera =
       staging?.direction ??
-      (performance ? { beat: performance.cameraBeat } : undefined);
+      (performance && !stickCamera
+        ? { beat: performance.cameraBeat }
+        : undefined);
     if (camera && !silent) {
       const pointer = at + "/staging/direction";
       try {
@@ -939,7 +1022,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       stageReaction(expanded, staging.reaction, {
         reduced: pack.motion === "reduced" || !!board.reduceMotion,
         manual: !!staging.compose,
-        fixed: !!staging.direction || !!staging.compose,
+        fixed: stickCamera || !!staging.direction || !!staging.compose,
         path,
         fail,
       }),
@@ -993,7 +1076,17 @@ export function compileSeries(input: unknown): CompiledSeries {
       aspect: board.format,
       noCaps: board.captions === "off" ? scenes.map((s) => s.id) : [],
       ...(dialogue || hosted
-        ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
+        ? {
+            captions: art
+              ? {
+                  style: art.caption,
+                  speakers: true,
+                  box: art.caption !== "comic",
+                  color: art.accent,
+                }
+              : { style: "comic", speakers: true },
+            lipSync: "phonemes",
+          }
         : {}),
       ...(profile
         ? {
@@ -1040,6 +1133,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode,
     seed,
     defaults,
+    ...(storyChoices.length ? { storyChoices } : {}),
     ...(take ? { opening: take } : {}),
     ...(reactions.length ? { reactions } : {}),
     warnings: seriesBibliography(episode).issues.map(

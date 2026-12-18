@@ -6,6 +6,8 @@ import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
+import { stickExamples } from "@/series/stick-examples";
+import { StickEditor } from "./stick-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
@@ -42,6 +44,13 @@ export function CompilePanel({
   const requestKey = React.useRef<string | undefined>(undefined);
   async function loadStarter(format: string) {
     if (!format) return;
+    const stick = stickExamples.find((t) => t.id === format);
+    if (stick) {
+      setInput(JSON.stringify(stick.board, null, 2));
+      setReport(undefined);
+      requestKey.current = undefined;
+      return;
+    }
     const promo = Object.entries(promoExamples).find(
       ([key]) => format === "promo-" + key,
     );
@@ -148,6 +157,13 @@ export function CompilePanel({
           onChange={(e) => void loadStarter(e.target.value)}
         >
           <option value="">Choose a pack example or paste JSON</option>
+          <optgroup label="Stickman 2.0">
+            {stickExamples.map((t) => (
+              <option key={t.id} value={t.id}>
+                Stickman · {t.board.pack.stickLook} · {t.board.title}
+              </option>
+            ))}
+          </optgroup>
           {Object.entries(promoExamples).map(([key, board]) => (
             <option key={key} value={"promo-" + key}>
               Promo · {board.title}
@@ -160,6 +176,17 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <StickEditor
+        input={input}
+        busy={busy}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          setCutInfo("");
+          requestKey.current = undefined;
+        }}
+      />
       <PromoControls
         id={id}
         input={input}
@@ -287,6 +314,41 @@ export function CompilePanel({
               </pre>
             </details>
           )}
+          {report.animationReview && (
+            <details className="rounded-md border p-3 text-sm">
+              <summary>
+                Animation review · {report.animationReview.length} findings
+              </summary>
+              {!report.animationReview.length && (
+                <p>No staging risks found in the draft.</p>
+              )}
+              {report.animationReview.map((f, i) => (
+                <div className="mt-2 grid gap-1" key={i}>
+                  <strong>
+                    {f.scene} · {f.rule}
+                  </strong>
+                  <p>
+                    {f.observed} {f.unit} · threshold {f.threshold}
+                  </p>
+                  <code className="break-all">{f.path}</code>
+                  <p>{f.suggestion}</p>
+                </div>
+              ))}
+            </details>
+          )}
+          {report.storyChoices?.length ? (
+            <section className="grid gap-1 rounded-md border p-3 text-sm">
+              <h3 className="font-semibold">Stickman choreography</h3>
+              {report.storyChoices.map((c) => (
+                <p key={c.scene}>
+                  <strong>
+                    {c.scene} · {c.story ?? "Original staging"}
+                  </strong>{" "}
+                  {c.reason}
+                </p>
+              ))}
+            </section>
+          ) : null}
           {report.reactionGuide && (
             <details>
               <summary>Reaction schema and compatible characters</summary>

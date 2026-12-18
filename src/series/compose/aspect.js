@@ -20,11 +20,14 @@
     const blk = root.querySelector(`#${p}-blk`);
     const box = document.createElement("div");
     box.setAttribute("data-aspect-box", F.mode);
+    // Illustrated sets include overscan. Let the outer stage crop the moving
+    // world, so a close shot can use the full height of a portrait frame.
+    const fullHeight = spec.set?.type?.startsWith("skit-");
     const fade =
-      F.mode === "window" && 1080 * F.k < F.h - 1
+      !fullHeight && F.mode === "window" && 1080 * F.k < F.h - 1
         ? "-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);"
         : "";
-    box.style.cssText = `position:absolute;left:${F.x}px;top:${F.y}px;width:1920px;height:1080px;transform:scale(${F.k});transform-origin:0 0;overflow:hidden;${fade}`;
+    box.style.cssText = `position:absolute;left:${F.x}px;top:${F.y}px;width:1920px;height:1080px;transform:scale(${F.k});transform-origin:0 0;overflow:${fullHeight ? "visible" : "hidden"};${fade}`;
     // screen elements (and grid labels) get their own box when the frame says where
     const S = F.screen;
     const onScreen = (el) =>

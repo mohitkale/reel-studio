@@ -1,3 +1,4 @@
+import { stickRisks, stickRules } from "./stick-review";
 import { cueReport } from "./score";
 import { reactionSeconds } from "./reaction";
 import { z } from "zod";
@@ -8,6 +9,7 @@ import { framingPlacement } from "./shot-framing";
 import type { SeriesEpisode, SeriesScene } from "./schema";
 
 const rules = [
+  ...stickRules,
   "opening-delay",
   "opening-budget",
   "music-bed",
@@ -270,6 +272,16 @@ export function productionFindings(
     }
     for (const [j, e] of (s.compose?.elements ?? []).entries()) {
       if (e.type !== "skit") continue;
+      for (const risk of stickRisks(episode, s, e, t.dur)) {
+        add(
+          risk.rule,
+          risk.threshold,
+          risk.observed,
+          risk.unit,
+          "/compose/elements/" + j + risk.field,
+        );
+        findings.at(-1)!.suggestion = risk.suggestion;
+      }
       for (const [k, c] of e.cast.entries()) {
         const h =
           (100 *

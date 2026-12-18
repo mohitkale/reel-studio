@@ -1714,6 +1714,36 @@ recipes (see Scene recipes); in 9:16 keep a versus side to two points.
   its own line after the beats (or at the end of the last line when there is
   none).
 
+## Stickman 2.0
+
+Open the Series storyboard editor and choose **Stickman · notebook**. Expand **Stickman 2.0 · Direction and poses**. Pick Bob, scrub the time slider and drag a wrist or adjust a joint angle. Editing between keys inserts a pose. The previous pose appears in grey. Choose smooth, linear or hold to control the interval to the next key. Select a key by time to change or remove it. The editor uses a neutral skeleton. Use **Preview compilation**, then preview the episode to check the selected character, sound and crop.
+
+[See the eight looks and a reaction close-up](assets/stickman-2-frames.jpg) from one synthetic draft. This contact sheet uses a shared comic caption track. The [individual starters](../examples/series/stickman-2) also set caption treatments. Choose minimal ink, notebook, noir, cartoon, whiteboard, retro TV, neon or paper cutout with `pack.stickLook`. Explicit cast colors and styles, scene sets and manual composition take precedence.
+
+For MCP, start with `list_options({"workflow":"series","format":"stickman-skit","example":"stick-notebook"})`. Use the returned `storyboard` in `create_series_episode({storyboard,dryRun:true})`. Use `list_options({field:"staging.stick"})` to inspect all 40 stories, tracks and camera options. Use `pack.autoStories` to match English phrases locally. Longer phrases win and the seed resolves ties. `storyChoices` explains selections and misses. An explicit story wins. Automatic choices skip locks, other acting instructions, mapped artwork, handoffs and manual shots. Set `staging.stick.auto` to false to opt out on one scene.
+
+For example, put this under `staging.stick` in a scene featuring Ana.
+
+```json
+{
+  "actor": "ana",
+  "story": "deadline",
+  "camera": "follow",
+  "tracks": [
+    {
+      "actor": "ana",
+      "gait": "careful",
+      "walk": { "at": 0.3, "x": 860, "duration": 1 },
+      "reach": { "at": 1.4, "target": [950, 580], "duration": 1 }
+    }
+  ]
+}
+```
+
+Times are local seconds. Positions use the 1920 × 1080 stage before reframing. A track can have one walk, one reach and up to 48 pose keys in increasing time order. Keys use degrees. The front and back arms, elbows, hips and knees use F and B suffixes. The walk controls leg placement, and the reach pins the front hand within arm length. Other keyed joints override speaking gestures. Try the brisk and bounce gaits too. Choose follow, shoulder, close, object or hold for the camera. Set `focus` to an object position or use the first prop. Specify `cut` as cut, whip or zoom-through on the incoming scene. Manual camera direction wins. Reduced motion suppresses the new tracks and moving shots.
+
+**Animation review** and `animationReview` show potential obstructions, unreachable targets, keys outside the draft, poor leg support, static shots, repeated framing, prop ownership and caption conflicts. Brief MCP responses return up to eight findings and the total. These are estimates from the authored poses, paths and draft timings. Review the rendered shot before changing an intentional gag. Saved episode production review also supports overrides. Run `node scripts/series-fixture-studio.mjs verify-stickman.mjs` for the local Studio and scoped MCP comparison.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

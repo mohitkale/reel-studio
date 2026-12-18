@@ -192,6 +192,24 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "autoStories": {
+              "description": "Match English dialogue to local skit stories. Inspect storyChoices in the compile preview.",
+              "type": "boolean"
+            },
+            "stickLook": {
+              "description": "Stickman art direction across the episode. Explicit scene sets and cast overrides win.",
+              "type": "string",
+              "enum": [
+                "minimal-ink",
+                "notebook",
+                "noir",
+                "cartoon",
+                "whiteboard",
+                "retro-tv",
+                "neon",
+                "paper-cut"
+              ]
+            },
             "promo": {
               "description": "A reaction-led demo with editable local steps and an ending.",
               "type": "object",
@@ -2366,6 +2384,310 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "stick": {
+                    "description": "Opt-in Stickman 2.0 direction.",
+                    "type": "object",
+                    "properties": {
+                      "auto": {
+                        "description": "Override pack.autoStories here. Explicit stories always win.",
+                        "type": "boolean"
+                      },
+                      "camera": {
+                        "description": "Track the lead, frame their partner over the shoulder, punch in, follow a prop or hold still.",
+                        "type": "string",
+                        "enum": [
+                          "follow",
+                          "shoulder",
+                          "close",
+                          "object",
+                          "hold"
+                        ]
+                      },
+                      "focus": {
+                        "description": "Object focus on the 1920 × 1080 stage.",
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1920
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1080
+                          }
+                        ],
+                        "additionalItems": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "cut": {
+                        "description": "Transition into the shot.",
+                        "type": "string",
+                        "enum": [
+                          "cut",
+                          "whip",
+                          "zoom-through"
+                        ]
+                      },
+                      "story": {
+                        "description": "Local choreography. Use actor to choose the lead.",
+                        "type": "string",
+                        "enum": [
+                          "workload",
+                          "chain-reaction",
+                          "fork",
+                          "works-here",
+                          "recursive-door",
+                          "outage",
+                          "ship-it",
+                          "access-denied",
+                          "backup",
+                          "data-leak",
+                          "lost-signal",
+                          "bug-hunt",
+                          "overheating",
+                          "all-green",
+                          "patch",
+                          "cloud-bill",
+                          "scaling",
+                          "wrong-turn",
+                          "fresh-start",
+                          "late-again",
+                          "promotion",
+                          "windfall",
+                          "market-crash",
+                          "growth",
+                          "exam",
+                          "breakthrough",
+                          "burnout",
+                          "caffeine",
+                          "patience",
+                          "bad-advice",
+                          "phone-call",
+                          "battery",
+                          "deadline",
+                          "interview",
+                          "traffic",
+                          "storm",
+                          "false-start",
+                          "payday",
+                          "runner-up",
+                          "unexpected-guest"
+                        ]
+                      },
+                      "actor": {
+                        "description": "Lead character ID. Defaults to the first speaker.",
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                      },
+                      "tracks": {
+                        "description": "One motion track per onstage actor. Scene seconds and 1920 × 1080 stage coordinates.",
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "keys": {
+                              "description": "Scene seconds. Degrees for arms a, elbows e, hips h, knees k, front F or back B. Ease governs the next interval.",
+                              "minItems": 1,
+                              "maxItems": 48,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 600,
+                                    "description": "Time from the scene start in seconds."
+                                  },
+                                  "ease": {
+                                    "type": "string",
+                                    "enum": [
+                                      "linear",
+                                      "smooth",
+                                      "hold"
+                                    ],
+                                    "description": "Interpolation from this pose to the next."
+                                  },
+                                  "aF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "eF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "aB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "eB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "hF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "kF": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "hB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "kB": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "lean": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  },
+                                  "head": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180,
+                                    "description": "Joint angle in degrees."
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "ease",
+                                  "aF",
+                                  "eF",
+                                  "aB",
+                                  "eB",
+                                  "hF",
+                                  "kF",
+                                  "hB",
+                                  "kB",
+                                  "lean",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "actor": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                              "description": "Onstage character ID for this track."
+                            },
+                            "gait": {
+                              "description": "Walk stride and foot lift.",
+                              "type": "string",
+                              "enum": [
+                                "careful",
+                                "brisk",
+                                "bounce"
+                              ]
+                            },
+                            "walk": {
+                              "description": "Walk to a stage position.",
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 600,
+                                  "description": "Time from the scene start in seconds."
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1920,
+                                  "description": "Destination on the stage in pixels."
+                                },
+                                "duration": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 30,
+                                  "description": "Walk duration in seconds."
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "x",
+                                "duration"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "reach": {
+                              "description": "Pin the hand to a target then release.",
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 600,
+                                  "description": "Time from the scene start in seconds."
+                                },
+                                "target": {
+                                  "type": "array",
+                                  "items": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1920
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1080
+                                    }
+                                  ],
+                                  "additionalItems": false,
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "Front hand target in stage pixels."
+                                },
+                                "duration": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 30,
+                                  "description": "Reach and return duration in seconds."
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "target",
+                                "duration"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "actor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "reaction": {
                     "description": "Versioned local performance for one actor in a skit.",

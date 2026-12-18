@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "One percent. Plenty of time.",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "retro-tv",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "battery",
+      "narration": "One percent. Plenty of time.",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "battery",
+          "camera": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "Two percent if we don't look.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

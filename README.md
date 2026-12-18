@@ -54,6 +54,8 @@ uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for a
 
 ### Try an editable Series episode
 
+Try [Stickman 2.0](docs/SERIES.md#stickman-20) with the **Stickman · notebook** starter. Scrub a pose track, switch the look and preview local choreography. The same editable storyboard works over MCP.
+
 Reels and Series keep background music at the selected level during narration.
 
 1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.

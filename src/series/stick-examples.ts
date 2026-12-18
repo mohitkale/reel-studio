@@ -1,0 +1,18 @@
+import example0 from "../../examples/series/stickman-2/minimal-ink.json";
+import example1 from "../../examples/series/stickman-2/notebook.json";
+import example2 from "../../examples/series/stickman-2/noir.json";
+import example3 from "../../examples/series/stickman-2/cartoon.json";
+import example4 from "../../examples/series/stickman-2/whiteboard.json";
+import example5 from "../../examples/series/stickman-2/retro-tv.json";
+import example6 from "../../examples/series/stickman-2/neon.json";
+import example7 from "../../examples/series/stickman-2/paper-cut.json";
+export const stickExamples = [
+  { id: "stick-minimal-ink", board: example0 },
+  { id: "stick-notebook", board: example1 },
+  { id: "stick-noir", board: example2 },
+  { id: "stick-cartoon", board: example3 },
+  { id: "stick-whiteboard", board: example4 },
+  { id: "stick-retro-tv", board: example5 },
+  { id: "stick-neon", board: example6 },
+  { id: "stick-paper-cut", board: example7 },
+];

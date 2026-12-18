@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "I studied the wrong chapter.",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "notebook",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "exam",
+      "narration": "I studied the wrong chapter.",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "exam",
+          "camera": "hold",
+          "tracks": [
+            {
+              "actor": "bob",
+              "keys": [
+                {
+                  "at": 0,
+                  "ease": "smooth",
+                  "aF": 24,
+                  "eF": 14,
+                  "aB": -22,
+                  "eB": 2,
+                  "hF": 12,
+                  "kF": -6,
+                  "hB": -9,
+                  "kB": -2,
+                  "lean": 0,
+                  "head": 0
+                },
+                {
+                  "at": 0.65,
+                  "ease": "smooth",
+                  "aF": 90,
+                  "eF": 31,
+                  "aB": -22,
+                  "eB": 2,
+                  "hF": 12,
+                  "kF": -6,
+                  "hB": -9,
+                  "kB": -2,
+                  "lean": 8,
+                  "head": 8
+                },
+                {
+                  "at": 1.45,
+                  "ease": "smooth",
+                  "aF": 117,
+                  "eF": 18,
+                  "aB": -22,
+                  "eB": 2,
+                  "hF": 12,
+                  "kF": -6,
+                  "hB": -9,
+                  "kB": -2,
+                  "lean": 4,
+                  "head": -8
+                },
+                {
+                  "at": 2.2,
+                  "ease": "smooth",
+                  "aF": 27,
+                  "eF": 8,
+                  "aB": -22,
+                  "eB": 2,
+                  "hF": 12,
+                  "kF": -6,
+                  "hB": -9,
+                  "kB": -2,
+                  "lean": 0,
+                  "head": 0
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "Same book, though.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

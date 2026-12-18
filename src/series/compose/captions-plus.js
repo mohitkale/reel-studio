@@ -52,6 +52,17 @@
     if (name && above && !name.classList.contains("cpx-tab")) {
       name.classList.add("cpx-tab");
       name.style.background = col;
+      // A dark ink palette needs a light name even on a cream caption.
+      if (/^#[0-9a-f]{6}$/i.test(col)) {
+        const [r, g, b] = [1, 3, 5].map((i) =>
+          parseInt(col.slice(i, i + 2), 16),
+        );
+        name.style.setProperty(
+          "color",
+          0.2126 * r + 0.7152 * g + 0.0722 * b < 140 ? "#fff" : "#0d1018",
+          "important",
+        );
+      }
     }
     const spans = cap.querySelectorAll(".kw");
     let cur = -1;

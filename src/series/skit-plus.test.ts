@@ -131,9 +131,10 @@ describe("freeze that pauses the voice (M7.2)", () => {
     expect(Math.abs(voice[mid]!)).toBe(0);
   });
 
-  it("keeps the audio key of scenes without a pause", () => {
-    // the key the pilot's third scene had before M7 (ad43a88)
-    expect(sceneAudioKey(pilot, pilot.scenes[2]!)).toBe("29c08c56c202299e7833");
+  it("invalidates ducked previews and still distinguishes a pause", () => {
+    const key = sceneAudioKey(pilot, pilot.scenes[2]!);
+    expect(key).not.toBe("29c08c56c202299e7833");
+    expect(key).toBe("d6308fc5c7df910ce04f");
     expect(sceneAudioKey(paused, paused.scenes[0]!)).not.toBe(
       sceneAudioKey(skitEpisode({}), skitEpisode({}).scenes[0]!),
     );

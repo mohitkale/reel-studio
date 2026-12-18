@@ -56,7 +56,9 @@
           wipe = null;
         // the start of the scene: q runs 0 → 1 over the enter's duration
         if (enter && enter.dur > 0 && t < enter.dur) {
-          const q = ease(Math.min(1, Math.max(0, t / enter.dur)));
+          const q = enter.continuous
+            ? Math.max(0, t / enter.dur)
+            : ease(Math.min(1, Math.max(0, t / enter.dur)));
           const r = 1 - q;
           if (enter.kind === "whip") {
             tf = `translateX(${(r * r * W * 0.7).toFixed(1)}px)`;
@@ -68,14 +70,16 @@
         }
         // the end of the scene: q runs 0 → 1 to the cut
         if (exit && exit.dur > 0 && t > c.DUR - exit.dur) {
-          const q = ease(
-            Math.min(1, Math.max(0, (t - (c.DUR - exit.dur)) / exit.dur)),
+          const u = Math.min(
+            1,
+            Math.max(0, (t - (c.DUR - exit.dur)) / exit.dur),
           );
+          const q = exit.continuous ? u : ease(u);
           if (exit.kind === "whip") {
             tf = `translateX(${(-q * q * W * 0.7).toFixed(1)}px)`;
             blur = q * 28;
           } else if (exit.kind === "zoom-through") {
-            tf = `scale(${(1 + 1.6 * q * q).toFixed(4)})`;
+            tf = `scale(${(1 + (exit.continuous ? 0.7 : 1.6) * q * q).toFixed(4)})`;
             blur = q * 18;
           } else if (exit.kind === "wipe") wipe = (1 - q) * 1.2; // the panel arrives from the right
         }
