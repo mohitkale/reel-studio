@@ -94,6 +94,7 @@ export function withTransition<T extends Spec | null | undefined>(
     else next.fadeIn = spec.fadeIn ?? 0;
     if (MOVING.has(into.type)) {
       enter = { kind: into.type, dur };
+      if (into.continuous) enter.continuous = true;
       if (into.color) enter.color = into.color;
     }
     if (into.type === "match") {
@@ -131,6 +132,7 @@ export function withTransition<T extends Spec | null | undefined>(
     // a match cut is the scene after's to make: this side just cuts
     if (MOVING.has(out.type) && out.type !== "match") {
       exit = { kind: out.type, dur };
+      if (out.continuous) exit.continuous = true;
       if (out.color) exit.color = out.color;
     }
   }

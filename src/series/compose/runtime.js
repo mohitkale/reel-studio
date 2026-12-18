@@ -284,7 +284,7 @@
     const inWorld = (x) =>
       x.e.layer === "world" ||
       (x.e.layer == null && XT()[x.e.type] && XT()[x.e.type].layer === "world");
-    root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${set.world}${layerWorld}${els
+    root.innerHTML = `${set.under || ""}<div id="${p}-world" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">${spec.parallax ? '<div data-depth style="position:absolute;inset:0">' + set.world + layerWorld + "</div>" : set.world + layerWorld}${els
       .filter(inWorld)
       .map(place)
       .join("")}</div>
@@ -349,6 +349,7 @@
       fy: (k.focus || [960, 540])[1],
       dur: k.dur || 1.2,
     }));
+    const depth = spec.parallax ? root.querySelector("[data-depth]") : null;
     const camAnchor = spec.cameraAnchor || [960, 540];
     const shakes = [];
     // a backdrop that changes over time (a night sky turning to dawn) has its own update
@@ -690,6 +691,8 @@
           fy -
           zoom * camAnchor[1] +
           (spec.steadyCamera ? 0 : 4 * Math.cos(t * 0.31));
+      if (depth)
+        depth.style.transform = `translate(${(((960 - fx) * 0.18) / zoom).toFixed(2)}px,0) scale(${(1 - (0.1 * (zoom - 1)) / zoom).toFixed(4)})`;
       world.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
       const pull =
           cam.length > 2 ? tw(t, cam[2].t, cam[2].t + cam[2].dur, E.io3) : 0,

@@ -71,3 +71,27 @@ it("stages forty distinct editable stories", () => {
   });
   expect(new Set(takes).size).toBe(40);
 });
+
+it("holds manual shots and tracks the walker with a moving background", () => {
+  const b = sceneWith({
+    camera: "follow",
+    cut: "whip",
+    tracks: [{ actor: "mina", walk: { at: 0.25, x: 1030, duration: 1.5 } }],
+  });
+  const shot = compileSeries(b).episode.scenes[0].compose!;
+  expect(shot.camera[1]).toMatchObject({ dur: 1.5, at: 0.25 });
+  expect(shot.transition).toMatchObject({ type: "whip", continuous: true });
+  expect(shot.parallax).toBe(true);
+  expect(
+    compileSeries({ ...b, reduceMotion: true }).episode.scenes[0].compose,
+  ).toMatchObject({ transition: "cut", camera: [{ zoom: 1 }] });
+  Object.assign(b.scenes[0].staging, {
+    direction: { beat: "setup", shot: "wide" },
+  });
+  expect(compileSeries(b).episode.scenes[0].compose?.parallax).toBeUndefined();
+  for (const camera of ["object", "hold", "close", "shoulder"])
+    expect(
+      compileSeries(sceneWith({ camera })).episode.scenes[0].compose
+        ?.steadyCamera,
+    ).toBe(true);
+});

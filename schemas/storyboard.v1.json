@@ -2371,6 +2371,44 @@
                     "description": "Opt-in Stickman 2.0 direction.",
                     "type": "object",
                     "properties": {
+                      "camera": {
+                        "description": "Track the lead, frame their partner over the shoulder, punch in, follow a prop or hold still.",
+                        "type": "string",
+                        "enum": [
+                          "follow",
+                          "shoulder",
+                          "close",
+                          "object",
+                          "hold"
+                        ]
+                      },
+                      "focus": {
+                        "description": "Object focus on the 1920 × 1080 stage.",
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1920
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1080
+                          }
+                        ],
+                        "additionalItems": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "cut": {
+                        "type": "string",
+                        "enum": [
+                          "cut",
+                          "whip",
+                          "zoom-through"
+                        ]
+                      },
                       "story": {
                         "description": "Local choreography. Use actor to choose the lead.",
                         "type": "string",

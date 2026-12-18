@@ -34,6 +34,14 @@ export const tracksSchema = z
     "Choose one track per actor.",
   );
 export const stickSchema = z.strictObject({
+  camera: z
+    .enum(["follow", "shoulder", "close", "object", "hold"])
+    .optional()
+    .describe(
+      "Track the lead, frame their partner over the shoulder, punch in, follow a prop or hold still.",
+    ),
+  focus: point.optional().describe("Object focus on the 1920 × 1080 stage."),
+  cut: z.enum(["cut", "whip", "zoom-through"]).optional(),
   story: z
     .enum(storyIds)
     .optional()

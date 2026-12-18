@@ -1,3 +1,4 @@
+import { directStickCamera } from "./stick-camera";
 import { playStory } from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
@@ -805,6 +806,10 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
     if (documentary && pack.documentaryStyle)
       documentaryLook(compose, pack.documentaryStyle);
+    const stickCamera =
+      !!(stick?.camera || stick?.cut) &&
+      !staging?.direction &&
+      !staging?.compose;
     if (stick) {
       const skit = compose.elements.find((e) => e.type === "skit");
       const path = at + "/staging/stick";
@@ -838,6 +843,7 @@ export function compileSeries(input: unknown): CompiledSeries {
           );
         playStory(skit, stick.story, lead, still);
       }
+      if (stickCamera) directStickCamera(compose, skit, stick, lead, still);
     }
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");
@@ -882,7 +888,9 @@ export function compileSeries(input: unknown): CompiledSeries {
     let direction;
     const camera =
       staging?.direction ??
-      (performance ? { beat: performance.cameraBeat } : undefined);
+      (performance && !stickCamera
+        ? { beat: performance.cameraBeat }
+        : undefined);
     if (camera && !silent) {
       const pointer = at + "/staging/direction";
       try {
@@ -979,7 +987,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       stageReaction(expanded, staging.reaction, {
         reduced: pack.motion === "reduced" || !!board.reduceMotion,
         manual: !!staging.compose,
-        fixed: !!staging.direction || !!staging.compose,
+        fixed: stickCamera || !!staging.direction || !!staging.compose,
         path,
         fail,
       }),

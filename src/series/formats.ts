@@ -468,6 +468,20 @@ export function reflowSkit(skit: Skit, view: [number, number]): Skit {
     t ? ([at(t[0]), t[1]] as [number, number]) : undefined;
   return {
     ...skit,
+    ...(skit.metaphor
+      ? { metaphor: { ...skit.metaphor, x: at(skit.metaphor.x) } }
+      : {}),
+    ...(skit.tracks
+      ? {
+          tracks: skit.tracks.map((t) => ({
+            ...t,
+            ...(t.walk ? { walk: { ...t.walk, x: at(t.walk.x) } } : {}),
+            ...(t.reach
+              ? { reach: { ...t.reach, target: target(t.reach.target)! } }
+              : {}),
+          })),
+        }
+      : {}),
     cast: skit.cast.map((c, i) => {
       const t = target(c.target);
       return {
@@ -537,6 +551,30 @@ function composeIn(
         e.type === "skit" ? reflowSkit(e, place.view) : e,
       )
     : spec.elements;
+  // Preserve camera tracking after fitting actors to a narrower stage.
+  const fitted = elements.find((e) => e.type === "skit");
+  const camera =
+    spec.parallax && skitEl && fitted && skitEl !== fitted
+      ? spec.camera.map((k) => {
+          if (!k.focus) return k;
+          const x = 960 + (960 - k.focus[0]) / k.zoom;
+          const i = skitEl.cast.findIndex(
+            (c) => typeof c.at === "number" && Math.abs(c.at - x) < 0.001,
+          );
+          const dest = skitEl.tracks?.find(
+            (t) => t.walk && Math.abs(t.walk.x - x) < 0.001,
+          );
+          const at =
+            i >= 0
+              ? fitted.cast[i]?.at
+              : dest
+                ? fitted.tracks?.find((t) => t.actor === dest.actor)?.walk?.x
+                : undefined;
+          return typeof at === "number"
+            ? { ...k, focus: [960 + (960 - at) * k.zoom, k.focus[1]] }
+            : k;
+        })
+      : spec.camera;
   const frame: StagePlacement = place;
   const { w, h } = SERIES_FRAMES[aspect];
   return `<!doctype html>
@@ -549,7 +587,7 @@ function composeIn(
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
   <div id="${id}-root" data-composition-id="${id}" data-width="${w}" data-height="${h}"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div>${videos}</div>
   <script>
-    COMPOSE(${jsString(id)}, ${jsonScript({ ...spec, elements, frame })});
+    COMPOSE(${jsString(id)}, ${jsonScript({ ...spec, camera, elements, frame })});
   </script>
 </template>
 </body>

@@ -4526,13 +4526,14 @@ export const composeSchema = z.object({
         at: anchorSchema.optional(),
         zoom: z.number().min(0.3).max(4).default(1),
         focus: z.tuple([z.number(), z.number()]).optional(),
-        dur: z.number().min(0.1).max(10).optional(),
+        dur: z.number().min(0.1).max(30).optional(),
       }),
     )
     .max(12)
     .default([]),
   /** The world point the camera is centred on at zoom 1. */
   steadyCamera: z.boolean().optional(),
+  parallax: z.boolean().optional(),
   cameraAnchor: z.tuple([z.number(), z.number()]).optional(),
   elements: z.array(elementSchema).max(40).default([]),
   fadeIn: z.number().min(0).max(3).optional(),
@@ -4549,6 +4550,7 @@ export const composeSchema = z.object({
       z.enum(TRANSITIONS),
       z.object({
         type: z.enum(TRANSITIONS),
+        continuous: z.boolean().optional(),
         dur: z.number().min(0.1).max(2).optional(),
         color: colorSchema.optional(),
         from: z.number().int().min(0).optional(),
