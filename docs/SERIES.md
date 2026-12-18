@@ -1747,6 +1747,8 @@ recipes (see Scene recipes); in 9:16 keep a versus side to two points.
 
 ## Stickman 2.0
 
+[See eight exported frames from the rooftop demo](assets/stickman-rooftop-frames.jpg) to compare the opening shot, reaction close-ups and timed prop reveals.
+
 Try [The resignation email](../examples/series/stickman-2/rooftop.json) under **Stickman · rooftop**. Open **Direction and poses** and select **Direct shots and pauses across the conversation** (`pack.directShots`). **Preview compilation** shows why the camera changes. MCP returns the same `storyChoices` from `create_series_episode` with `dryRun: true`. Fetch the starter with `list_options({"workflow":"series","format":"stickman-skit","example":"stick-rooftop"})`.
 
 Use one spoken beat per scene. The local editor starts with both characters, cuts closer for questions and holds on reactions. It returns to the pair at chapter boundaries and after extended close-ups. Dialogue with several lines keeps a shared frame. Pauses use scene lead and tail, so the spoken text stays intact. The editor supports one or two bundled actors. Locked, silent, custom rig, continuity, promo and manually directed beats keep their staging. Set `staging.stick.auto` to false to skip automatic staging per scene. Older boards keep the original timing unless you enable this option.
