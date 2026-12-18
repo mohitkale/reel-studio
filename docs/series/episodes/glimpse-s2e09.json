@@ -298,6 +298,7 @@
         [14.1, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -704,6 +705,7 @@
         [20.1, "impact", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d1030",
@@ -1123,6 +1125,7 @@
         [20.55, "stamp", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -1519,6 +1522,7 @@
         [25.85, "swoosh-down", 0.8]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -2199,6 +2203,7 @@
         [20.6, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -2433,7 +2438,7 @@
               "word": "I don't know",
               "offset": -0.1
             },
-            "x": 960,
+            "x": 0,
             "y": 600,
             "in": {
               "line": 1,
@@ -2627,6 +2632,7 @@
         [21.2, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d1030",
@@ -3113,6 +3119,7 @@
         [19.9, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b0f26",
@@ -4749,6 +4756,7 @@
         [7.5, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -4987,6 +4995,7 @@
         [10.75, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -5311,7 +5320,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {
@@ -5381,7 +5390,7 @@
             "color": "cyan",
             "size": 15,
             "dot": true,
-            "x": 1890,
+            "x": 1820,
             "y": 740,
             "anchor": "right",
             "in": {

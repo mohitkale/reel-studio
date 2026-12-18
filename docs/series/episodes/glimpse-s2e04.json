@@ -258,6 +258,7 @@
         [20.25, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -862,6 +863,7 @@
         [14.6, "whoosh", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -935,7 +937,7 @@
             "x": 330,
             "y": 270,
             "w": 860,
-            "h": 380,
+            "h": 325,
             "barWidth": 90,
             "max": 90000,
             "showValues": false,
@@ -1386,6 +1388,7 @@
         [19.5, "stamp", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -1814,6 +1817,7 @@
         [16.3, "swoosh-down", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -2150,7 +2154,7 @@
             "x": 300,
             "y": 690,
             "w": 1320,
-            "h": 150,
+            "h": 125,
             "barWidth": 200,
             "max": 32000,
             "showValues": true,
@@ -2383,6 +2387,7 @@
         [21.55, "stamp", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -2849,6 +2854,7 @@
         [22.15, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -3505,7 +3511,8 @@
             "x": 1000,
             "y": 625,
             "in": {
-              "t": 21.5
+              "line": 3,
+              "offset": 2
             }
           },
           {
@@ -3521,18 +3528,21 @@
             "drip": {
               "x": 0.5,
               "at": {
-                "t": 20
+                "line": 3,
+                "offset": 0.45
               },
               "fall": 70
             },
             "plug": {
               "x": 0.5,
               "at": {
-                "t": 22.2
+                "line": 3,
+                "offset": 2.7
               }
             },
             "in": {
-              "t": 19.8
+              "line": 3,
+              "offset": 0.25
             }
           }
         ]
@@ -3570,6 +3580,7 @@
         [18.3, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -3957,7 +3968,7 @@
             "sign": "50 SEATS",
             "riders": [3],
             "road": true,
-            "x": 200,
+            "x": 340,
             "y": 330,
             "in": {
               "line": 2,
@@ -3998,15 +4009,15 @@
             "size": 130,
             "color": "money",
             "align": "left",
-            "x": 640,
+            "x": 720,
             "y": 290,
             "w": 1100,
             "in": {
               "line": 2,
               "word": "right-sizing",
-              "offset": -0.2
+              "offset": 0.3
             },
-            "enter": "slam"
+            "enter": "rise"
           },
           {
             "type": "text",
@@ -4028,7 +4039,7 @@
             "x": 170,
             "y": 712,
             "w": 700,
-            "h": 160,
+            "h": 103,
             "barWidth": 100,
             "max": 100,
             "showValues": true,
@@ -4420,6 +4431,7 @@
         [15.85, "notif", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -4779,6 +4791,7 @@
         [15.45, "cash", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -5280,6 +5293,7 @@
         [9.05, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -5609,6 +5623,7 @@
         [15.35, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -5668,11 +5683,12 @@
               {
                 "at": {
                   "line": 1,
-                  "offset": -0.2
+                  "offset": -0.74
                 },
                 "y": 110,
                 "scale": 0.5,
-                "dur": 0.6
+                "dur": 0.48,
+                "x": 480
               }
             ]
           },
@@ -5691,10 +5707,10 @@
               {
                 "at": {
                   "line": 1,
-                  "offset": -0.2
+                  "offset": -0.74
                 },
                 "y": 210,
-                "dur": 0.6
+                "dur": 0.48
               }
             ]
           },
@@ -6136,6 +6152,7 @@
         [10.85, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {
@@ -6393,6 +6410,7 @@
         [8.6, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "set": {

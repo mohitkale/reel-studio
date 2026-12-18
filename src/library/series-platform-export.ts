@@ -4,8 +4,11 @@
  * `<render>.<platform>.mp4` and `<render>.<platform>.<thumb>.jpg`.
  */
 import { execFile } from "node:child_process";
+import { copyFile } from "node:fs/promises";
 import { promisify } from "node:util";
+import { z } from "zod";
 
+import { platformHandler } from "@/series/platform-video";
 import {
   platformEncodeArgs,
   platformThumbArgs,
@@ -14,6 +17,47 @@ import {
 } from "@/series/platforms";
 
 const run = promisify(execFile);
+
+/** Only accept a verified delivery file from the current render. A disk
+ * fallback or an unsupported encoder still gets the normal platform pass. */
+export async function matchesStreamedPlatform(
+  video: string,
+  platform: SeriesPlatform,
+) {
+  const p = SERIES_PLATFORM_PRESETS[platform];
+  try {
+    const { stdout } = await run(
+      "ffprobe",
+      ["-v", "error", "-show_streams", "-of", "json", video],
+      { timeout: 15_000 },
+    );
+    return z
+      .object({
+        streams: z.tuple([
+          z.object({
+            codec_name: z.literal("h264"),
+            profile: z.literal("High"),
+            width: z.literal(p.w),
+            height: z.literal(p.h),
+            pix_fmt: z.literal("yuv420p"),
+            r_frame_rate: z.literal("30/1"),
+            start_time: z.literal("0.000000"),
+            tags: z.object({
+              handler_name: z.literal(platformHandler(p.videoKbps)),
+            }),
+          }),
+          z.object({
+            codec_name: z.literal("aac"),
+            sample_rate: z.literal("48000"),
+            channels: z.literal(2),
+          }),
+        ]),
+      })
+      .safeParse(JSON.parse(stdout)).success;
+  } catch {
+    return false;
+  }
+}
 
 export interface PlatformExportFiles {
   video: string;
@@ -24,14 +68,25 @@ export async function writePlatformExport(input: {
   video: string;
   outputBase?: string;
   platform: SeriesPlatform;
+  checkStreamedVideo?: boolean;
   /** Where the thumbnails' frame is (0: the thumbnail card). */
   thumbAt: number;
 }): Promise<PlatformExportFiles> {
   const base = input.outputBase ?? input.video.replace(/\.mp4$/i, "");
   const video = `${base}.${input.platform}.mp4`;
-  await run("ffmpeg", platformEncodeArgs(input.platform, input.video, video), {
-    timeout: 30 * 60_000,
-  });
+  if (
+    input.checkStreamedVideo &&
+    (await matchesStreamedPlatform(input.video, input.platform))
+  )
+    await copyFile(input.video, video);
+  else
+    await run(
+      "ffmpeg",
+      platformEncodeArgs(input.platform, input.video, video),
+      {
+        timeout: 30 * 60_000,
+      },
+    );
   const thumbs = [];
   for (const t of SERIES_PLATFORM_PRESETS[input.platform].thumbs) {
     const file = `${base}.${input.platform}.${t.name}.jpg`;

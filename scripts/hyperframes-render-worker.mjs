@@ -11,6 +11,7 @@
  */
 
 import path from "node:path";
+import { verifyRenderLayout } from "./hyperframes-layout.mjs";
 import { pathToFileURL } from "node:url";
 
 const [
@@ -77,6 +78,7 @@ process.once("SIGTERM", () => cancellation.abort());
 process.once("SIGINT", () => cancellation.abort());
 
 try {
+  await verifyRenderLayout(projectDir, cancellation.signal);
   if (mode === "sections") {
     const { renderHyperframesSections } =
       await import("./hyperframes-section-render.ts");

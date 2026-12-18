@@ -187,6 +187,7 @@
         [16.7, "pop", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#100d18",
@@ -247,7 +248,7 @@
             "type": "cards",
             "x": 130,
             "y": 300,
-            "rotate": -3,
+            "rotate": 0,
             "w": 300,
             "h": 392,
             "titleColor": "#4f8cff",
@@ -275,10 +276,10 @@
             "style": "circle",
             "icon": "server",
             "color": "#4f8cff",
-            "size": 42,
-            "x": 196,
-            "y": 470,
-            "rotate": -3,
+            "size": 38,
+            "x": 204,
+            "y": 498,
+            "rotate": 0,
             "in": {
               "line": 0,
               "word": "Servers",
@@ -294,7 +295,7 @@
             "type": "cards",
             "x": 470,
             "y": 300,
-            "rotate": 2.5,
+            "rotate": 0,
             "w": 300,
             "h": 392,
             "titleColor": "cyan",
@@ -322,10 +323,10 @@
             "style": "circle",
             "icon": "backup",
             "color": "cyan",
-            "size": 42,
-            "x": 536,
-            "y": 470,
-            "rotate": 2.5,
+            "size": 38,
+            "x": 544,
+            "y": 498,
+            "rotate": 0,
             "in": {
               "line": 0,
               "word": "database",
@@ -341,7 +342,7 @@
             "type": "cards",
             "x": 810,
             "y": 300,
-            "rotate": -2,
+            "rotate": 0,
             "w": 300,
             "h": 392,
             "titleColor": "gold",
@@ -369,10 +370,10 @@
             "style": "circle",
             "icon": "clock",
             "color": "gold",
-            "size": 42,
-            "x": 876,
-            "y": 470,
-            "rotate": -2,
+            "size": 38,
+            "x": 884,
+            "y": 498,
+            "rotate": 0,
             "in": {
               "line": 0,
               "word": "cache",
@@ -388,7 +389,7 @@
             "type": "cards",
             "x": 1150,
             "y": 300,
-            "rotate": 3,
+            "rotate": 0,
             "w": 300,
             "h": 392,
             "titleColor": "pink",
@@ -416,10 +417,10 @@
             "style": "circle",
             "icon": "order",
             "color": "pink",
-            "size": 42,
-            "x": 1216,
-            "y": 470,
-            "rotate": 3,
+            "size": 38,
+            "x": 1224,
+            "y": 498,
+            "rotate": 0,
             "in": {
               "line": 0,
               "word": "queues",
@@ -435,7 +436,7 @@
             "type": "cards",
             "x": 1490,
             "y": 300,
-            "rotate": -2.5,
+            "rotate": 0,
             "w": 300,
             "h": 392,
             "titleColor": "money",
@@ -463,10 +464,10 @@
             "style": "circle",
             "icon": "refund",
             "color": "money",
-            "size": 42,
-            "x": 1556,
-            "y": 470,
-            "rotate": -2.5,
+            "size": 38,
+            "x": 1564,
+            "y": 498,
+            "rotate": 0,
             "in": {
               "line": 0,
               "word": "pipeline",
@@ -540,9 +541,9 @@
           {
             "type": "bars",
             "x": 336,
-            "y": 440,
+            "y": 394,
             "w": 528,
-            "h": 130,
+            "h": 112,
             "showValues": false,
             "barWidth": 26,
             "step": 0.17,
@@ -617,9 +618,9 @@
           {
             "type": "bars",
             "x": 1056,
-            "y": 440,
+            "y": 394,
             "w": 528,
-            "h": 130,
+            "h": 112,
             "showValues": false,
             "barWidth": 26,
             "step": 0.17,
@@ -708,8 +709,8 @@
             "style": "pill",
             "color": "violet",
             "size": 20,
-            "x": 1520,
-            "y": 420,
+            "x": 1450,
+            "y": 434,
             "in": {
               "line": 1,
               "word": "one big",
@@ -755,9 +756,9 @@
             "size": 52,
             "w": 720,
             "color": "money",
-            "rotate": -3,
-            "x": 250,
-            "y": 680,
+            "rotate": 0,
+            "x": 600,
+            "y": 703,
             "in": {
               "line": 2,
               "word": "Most fast",
@@ -774,7 +775,7 @@
             "icon": "photos",
             "anchor": "center",
             "x": 960,
-            "y": 808,
+            "y": 818,
             "in": {
               "line": 2,
               "word": "Instagram",
@@ -826,6 +827,7 @@
         [17.24, "impact", 0.75]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#151d45",
@@ -1310,9 +1312,9 @@
             "style": "circle",
             "icon": "fingerprint",
             "color": "cyan",
-            "size": 80,
-            "x": 672,
-            "y": 300,
+            "size": 54,
+            "x": 852,
+            "y": 330,
             "in": {
               "line": 2,
               "word": "hardest",
@@ -1326,7 +1328,7 @@
                   "word": "hardest",
                   "offset": 0.1
                 },
-                "scale": 1.8,
+                "scale": 1,
                 "dur": 0.6
               }
             ],
@@ -1339,17 +1341,17 @@
           {
             "type": "title",
             "text": "WHO ARE YOU, REALLY?",
-            "size": 190,
+            "size": 160,
             "highlight": ["REALLY"],
             "accent": "cyan",
             "x": 0,
-            "y": 430,
+            "y": 618,
             "in": {
               "line": 2,
               "word": "Who are you",
               "offset": -0.1
             },
-            "enter": "slam",
+            "enter": "rise",
             "overlay": true
           }
         ],
@@ -1396,6 +1398,7 @@
         [22.4, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#151d45",
@@ -1453,9 +1456,9 @@
           {
             "type": "cards",
             "x": 280,
-            "y": 200,
+            "y": 238,
             "w": 540,
-            "h": 700,
+            "h": 672,
             "in": 0.2,
             "out": {
               "line": 1,
@@ -1476,7 +1479,7 @@
             "size": 24,
             "anchor": "center",
             "x": 550,
-            "y": 800,
+            "y": 814,
             "in": 0.6,
             "out": {
               "line": 1,
@@ -1487,9 +1490,9 @@
           {
             "type": "list",
             "x": 310,
-            "y": 290,
+            "y": 342,
             "w": 480,
-            "gap": 60,
+            "gap": 55,
             "step": 0.25,
             "out": {
               "line": 1,
@@ -1578,7 +1581,7 @@
             "size": 110,
             "color": "money",
             "x": 1000,
-            "y": 180,
+            "y": 218,
             "in": 0.6,
             "countDur": 2.4,
             "out": {
@@ -1596,7 +1599,7 @@
             "step": 0.03,
             "seed": 4,
             "x": 1000,
-            "y": 380,
+            "y": 410,
             "in": 0.8,
             "out": {
               "line": 1,
@@ -1620,7 +1623,7 @@
             "size": 40,
             "color": "gold",
             "x": 1000,
-            "y": 690,
+            "y": 740,
             "w": 700,
             "in": {
               "line": 0,
@@ -1636,9 +1639,9 @@
           {
             "type": "cards",
             "x": 400,
-            "y": 180,
+            "y": 238,
             "w": 800,
-            "h": 660,
+            "h": 614,
             "in": {
               "line": 1,
               "offset": -0.25
@@ -1658,7 +1661,7 @@
           {
             "type": "list",
             "x": 440,
-            "y": 290,
+            "y": 354,
             "w": 700,
             "gap": 104,
             "step": 0.2,
@@ -1715,7 +1718,7 @@
             "y": 330,
             "w": 440,
             "h": 220,
-            "rotate": -8,
+            "rotate": -3,
             "in": {
               "line": 1,
               "word": "already",
@@ -1926,7 +1929,7 @@
             "size": 64,
             "align": "left",
             "w": 1500,
-            "x": 298,
+            "x": 320,
             "y": 140,
             "in": {
               "line": 3,
@@ -2132,6 +2135,7 @@
         [15.1, "notif", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#151d45",
@@ -2296,7 +2300,7 @@
             "font": "hand",
             "size": 38,
             "color": "gold",
-            "x": 1310,
+            "x": 1290,
             "y": 590,
             "w": 520,
             "align": "center",
@@ -2308,7 +2312,8 @@
             "out": {
               "line": 1,
               "offset": -0.2
-            }
+            },
+            "rotate": 0
           },
           {
             "type": "cards",
@@ -2530,7 +2535,7 @@
             "size": 64,
             "align": "left",
             "w": 1500,
-            "x": 325,
+            "x": 352,
             "y": 140,
             "in": {
               "line": 2,
@@ -2667,7 +2672,7 @@
             "style": "pill",
             "color": "alarm",
             "size": 16,
-            "x": 712,
+            "x": 760,
             "y": 600,
             "in": {
               "line": 2,
@@ -2701,8 +2706,8 @@
             "text": "New login? Was it you?",
             "style": "pill",
             "color": "#4f8cff",
-            "size": 18,
-            "x": 1352,
+            "size": 22,
+            "x": 1340,
             "y": 612,
             "in": {
               "line": 2,
@@ -2758,6 +2763,7 @@
         [26.4, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#151d45",
@@ -2783,10 +2789,10 @@
         "elements": [
           {
             "type": "cards",
-            "x": 105,
+            "x": 100,
             "y": 150,
-            "w": 430,
-            "h": 330,
+            "w": 460,
+            "h": 324,
             "items": [
               {
                 "title": "INBOX",
@@ -2799,10 +2805,10 @@
           },
           {
             "type": "cards",
-            "x": 105,
+            "x": 100,
             "y": 500,
-            "w": 430,
-            "h": 330,
+            "w": 460,
+            "h": 324,
             "items": [
               {
                 "title": "SPAM",
@@ -2824,7 +2830,7 @@
             "title": "Welcome to Glimpse!",
             "body": "Your account is ready",
             "when": "now",
-            "x": 980,
+            "x": 1150,
             "y": 400,
             "overlay": true,
             "in": {
@@ -2839,9 +2845,9 @@
                   "word": "spam",
                   "offset": -0.1
                 },
-                "x": 112,
-                "y": 600,
-                "scale": 0.68,
+                "x": 126,
+                "y": 622,
+                "scale": 1,
                 "dur": 0.6
               },
               {
@@ -2850,11 +2856,13 @@
                   "word": "have them",
                   "offset": 0
                 },
-                "x": 112,
-                "y": 250,
-                "dur": 0.7
+                "x": 126,
+                "y": 282,
+                "dur": 0.7,
+                "scale": 1
               }
-            ]
+            ],
+            "w": 408
           },
           {
             "type": "badge",
@@ -2862,8 +2870,8 @@
             "style": "circle",
             "color": "money",
             "size": 12,
-            "x": 470,
-            "y": 230,
+            "x": 464,
+            "y": 390,
             "in": {
               "line": 3,
               "word": "have them",
@@ -3050,10 +3058,10 @@
           },
           {
             "type": "cards",
-            "x": 600,
+            "x": 606,
             "y": 260,
-            "rotate": -3,
-            "w": 390,
+            "rotate": 0,
+            "w": 380,
             "h": 450,
             "titleColor": "cyan",
             "items": [
@@ -3078,10 +3086,10 @@
           },
           {
             "type": "cards",
-            "x": 1010,
+            "x": 1018,
             "y": 260,
-            "rotate": 1,
-            "w": 390,
+            "rotate": 0,
+            "w": 380,
             "h": 450,
             "titleColor": "gold",
             "items": [
@@ -3106,10 +3114,10 @@
           },
           {
             "type": "cards",
-            "x": 1420,
+            "x": 1430,
             "y": 260,
-            "rotate": -2,
-            "w": 390,
+            "rotate": 0,
+            "w": 380,
             "h": 450,
             "titleColor": "pink",
             "items": [
@@ -3139,14 +3147,14 @@
             "icon": "mail",
             "color": "alarm",
             "size": 32,
-            "x": 1080,
-            "y": 520,
+            "x": 1144,
+            "y": 540,
             "in": {
               "line": 1,
               "word": "DKIM",
               "offset": 0.2
             },
-            "rotate": 1,
+            "rotate": 0,
             "pulse": {
               "line": 2,
               "word": "wax seal",
@@ -3161,14 +3169,14 @@
             "icon": "shield",
             "color": "pink",
             "size": 32,
-            "x": 1490,
-            "y": 520,
+            "x": 1556,
+            "y": 540,
             "in": {
               "line": 1,
               "word": "DMARC",
               "offset": 0.2
             },
-            "rotate": -2,
+            "rotate": 0,
             "pulse": {
               "line": 2,
               "word": "rule book",
@@ -3185,13 +3193,13 @@
             "size": 24,
             "anchor": "center",
             "x": 1210,
-            "y": 770,
+            "y": 744,
             "in": {
               "line": 3,
               "word": "twenty twenty four",
               "offset": -0.2
             },
-            "rotate": -1
+            "rotate": 0
           },
           {
             "type": "slam",
@@ -3199,9 +3207,9 @@
             "size": 44,
             "w": 700,
             "color": "alarm",
-            "rotate": -3,
+            "rotate": 0,
             "x": 860,
-            "y": 840,
+            "y": 830,
             "in": {
               "line": 3,
               "word": "Without them",
@@ -3248,6 +3256,7 @@
         [10.05, "cash", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#151d45",
@@ -3513,7 +3522,7 @@
             "size": 38,
             "color": "gold",
             "x": 1360,
-            "y": 600,
+            "y": 652,
             "w": 460,
             "align": "center",
             "rotate": -3,
@@ -3734,6 +3743,7 @@
         [22.9, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1c1748",
@@ -4566,6 +4576,7 @@
         [30.2, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1a1a4a",
@@ -4672,11 +4683,11 @@
           {
             "type": "title",
             "text": "KEEP HUMANS HAPPY",
-            "size": 110,
+            "size": 102,
             "color": "cyan",
             "align": "center",
-            "w": 960,
-            "x": 960,
+            "w": 900,
+            "x": 942,
             "y": 280,
             "in": {
               "line": 0,
@@ -4730,7 +4741,7 @@
             "color": "cyan",
             "align": "left",
             "w": 600,
-            "x": 498,
+            "x": 508,
             "y": 130,
             "in": {
               "line": 1,
@@ -4993,7 +5004,7 @@
             "font": "serif",
             "size": 34,
             "color": "#d9dbe5",
-            "x": 985,
+            "x": 1040,
             "y": 154,
             "w": 700,
             "in": {
@@ -5200,7 +5211,7 @@
             "font": "serif",
             "size": 34,
             "color": "#d9dbe5",
-            "x": 985,
+            "x": 1040,
             "y": 154,
             "w": 700,
             "in": {
@@ -5393,7 +5404,7 @@
             "font": "serif",
             "size": 34,
             "color": "#d9dbe5",
-            "x": 985,
+            "x": 1040,
             "y": 154,
             "w": 700,
             "in": {
@@ -5605,6 +5616,7 @@
         [20.01, "stamp", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#171a4a",
@@ -6111,6 +6123,7 @@
         [16.6, "pop", 0.35]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1d1a46",
@@ -6480,11 +6493,11 @@
           {
             "type": "slam",
             "text": "✕",
-            "size": 240,
-            "w": 300,
+            "size": 92,
+            "w": 180,
             "color": "alarm",
-            "x": 260,
-            "y": 400,
+            "x": 319,
+            "y": 552,
             "in": {
               "line": 2,
               "word": "forget",
@@ -6494,11 +6507,11 @@
           {
             "type": "slam",
             "text": "✕",
-            "size": 240,
-            "w": 300,
+            "size": 92,
+            "w": 180,
             "color": "alarm",
-            "x": 810,
-            "y": 400,
+            "x": 869,
+            "y": 552,
             "in": {
               "line": 2,
               "word": "reuse",
@@ -6511,14 +6524,14 @@
             "style": "pill",
             "color": "alarm",
             "size": 20,
-            "x": 1560,
-            "y": 540,
+            "x": 1520,
+            "y": 568,
             "in": {
               "line": 2,
               "word": "fake website",
               "offset": 0.2
             },
-            "rotate": -8
+            "rotate": 0
           },
           {
             "type": "badge",
@@ -6527,8 +6540,8 @@
             "icon": "key",
             "color": "gold",
             "size": 22,
-            "x": 1440,
-            "y": 560,
+            "x": 1400,
+            "y": 548,
             "in": {
               "line": 2,
               "word": "steal",
@@ -6632,6 +6645,7 @@
         [14.22, "impact", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1b1748",
@@ -7226,6 +7240,7 @@
         [18.4, "swoosh-down", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1a1840",
@@ -7301,12 +7316,13 @@
             "type": "badge",
             "text": " ",
             "style": "circle",
-            "color": "paper",
+            "color": "cyan",
             "size": 18,
             "x": 1700,
             "y": 130,
             "in": 0.3,
-            "overlay": true
+            "overlay": true,
+            "icon": "lock"
           },
           {
             "type": "cards",
@@ -7488,7 +7504,7 @@
             "icon": "lock",
             "color": "cyan",
             "size": 16,
-            "x": 498,
+            "x": 528,
             "y": 490,
             "in": {
               "line": 2,
@@ -7504,7 +7520,7 @@
             "icon": "mail",
             "color": "cyan",
             "size": 16,
-            "x": 498,
+            "x": 528,
             "y": 580,
             "in": {
               "line": 2,
@@ -7520,7 +7536,7 @@
             "icon": "clock",
             "color": "cyan",
             "size": 16,
-            "x": 498,
+            "x": 528,
             "y": 670,
             "in": {
               "line": 2,
@@ -7643,6 +7659,7 @@
         [24.7, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0d0b16",
@@ -7727,9 +7744,9 @@
             "x": 330,
             "y": 290,
             "in": {
-              "line": 1,
-              "word": "Instagram",
-              "offset": -0.2
+              "line": 0,
+              "at": "end",
+              "offset": 0.8
             },
             "out": {
               "line": 2,
@@ -7797,7 +7814,7 @@
             "size": 24,
             "anchor": "center",
             "x": 1460,
-            "y": 300,
+            "y": 324,
             "in": {
               "line": 1,
               "word": "two-factor",
@@ -7812,11 +7829,11 @@
           {
             "type": "title",
             "text": "TWO-FACTOR",
-            "size": 100,
+            "size": 90,
             "color": "gradient",
-            "w": 640,
-            "x": 1140,
-            "y": 380,
+            "w": 584,
+            "x": 1168,
+            "y": 400,
             "in": {
               "line": 1,
               "word": "two-factor",
@@ -7834,9 +7851,9 @@
             "font": "mono",
             "size": 22,
             "color": "#c9ccd8",
-            "x": 1140,
+            "x": 1170,
             "y": 500,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 1,
@@ -7854,9 +7871,9 @@
             "font": "serif",
             "size": 38,
             "color": "paper",
-            "x": 1140,
+            "x": 1170,
             "y": 560,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 1,
@@ -7870,9 +7887,9 @@
           },
           {
             "type": "timeline",
-            "x": 1160,
+            "x": 1190,
             "y": 760,
-            "w": 600,
+            "w": 540,
             "color": "pink",
             "in": {
               "line": 1,
@@ -7977,7 +7994,7 @@
             "size": 24,
             "anchor": "center",
             "x": 1460,
-            "y": 300,
+            "y": 324,
             "in": {
               "line": 2,
               "offset": -0.2
@@ -7991,11 +8008,11 @@
           {
             "type": "title",
             "text": "PLAIN TEXT",
-            "size": 100,
+            "size": 90,
             "color": "gradient",
-            "w": 640,
-            "x": 1140,
-            "y": 380,
+            "w": 584,
+            "x": 1168,
+            "y": 400,
             "in": {
               "line": 2,
               "offset": -0.2
@@ -8012,9 +8029,9 @@
             "font": "mono",
             "size": 22,
             "color": "#c9ccd8",
-            "x": 1140,
+            "x": 1170,
             "y": 500,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 2,
@@ -8031,9 +8048,9 @@
             "font": "serif",
             "size": 38,
             "color": "paper",
-            "x": 1140,
+            "x": 1170,
             "y": 560,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 2,
@@ -8089,7 +8106,7 @@
             "size": 24,
             "anchor": "center",
             "x": 1460,
-            "y": 300,
+            "y": 324,
             "in": {
               "line": 3,
               "offset": -0.2
@@ -8099,11 +8116,11 @@
           {
             "type": "title",
             "text": "NO SIGN OF MISUSE",
-            "size": 100,
+            "size": 90,
             "color": "gradient",
-            "w": 640,
-            "x": 1140,
-            "y": 380,
+            "w": 584,
+            "x": 1168,
+            "y": 400,
             "in": {
               "line": 3,
               "offset": -0.2
@@ -8116,9 +8133,9 @@
             "font": "mono",
             "size": 22,
             "color": "#c9ccd8",
-            "x": 1140,
+            "x": 1170,
             "y": 500,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 3,
@@ -8131,9 +8148,9 @@
             "font": "serif",
             "size": 38,
             "color": "paper",
-            "x": 1140,
+            "x": 1170,
             "y": 560,
-            "w": 640,
+            "w": 580,
             "align": "center",
             "in": {
               "line": 3,
@@ -8282,6 +8299,7 @@
         [10.35, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "blueprint"
         },
@@ -8792,8 +8810,8 @@
             "style": "pill",
             "color": "money",
             "size": 16,
-            "x": 40,
-            "y": 320,
+            "x": 212,
+            "y": 302,
             "layer": "world",
             "in": {
               "line": 1,
@@ -8834,6 +8852,7 @@
         [6.45, "pop", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0e0c18",
@@ -8860,10 +8879,10 @@
           {
             "type": "title",
             "text": "YOUR CALL",
-            "size": 150,
+            "size": 128,
             "color": "gradient",
             "x": 0,
-            "y": 126,
+            "y": 128,
             "in": {
               "line": 0,
               "word": "Your call",
@@ -9018,11 +9037,11 @@
             "type": "text",
             "text": "Like a door with a key and a keypad",
             "font": "serif",
-            "size": 34,
+            "size": 31,
             "color": "#e6e8f0",
-            "x": 255,
+            "x": 281,
             "y": 680,
-            "w": 620,
+            "w": 568,
             "align": "center",
             "in": {
               "line": 0,
@@ -9035,11 +9054,11 @@
             "type": "text",
             "text": "Like a car that only opens with the fob",
             "font": "serif",
-            "size": 34,
+            "size": 31,
             "color": "#e6e8f0",
-            "x": 1020,
+            "x": 1046,
             "y": 680,
-            "w": 620,
+            "w": 568,
             "align": "center",
             "in": {
               "line": 0,
@@ -9053,7 +9072,7 @@
             "text": "VS",
             "style": "circle",
             "size": 25,
-            "x": 897,
+            "x": 898,
             "y": 485,
             "in": {
               "line": 0,
@@ -9098,8 +9117,8 @@
             "color": "#ff9f43",
             "size": 18,
             "dot": true,
-            "x": 96,
-            "y": 740,
+            "x": 270,
+            "y": 192,
             "anchor": "left",
             "in": {
               "line": 1,
@@ -9111,19 +9130,8 @@
               "word": "comments",
               "offset": 2.5
             },
-            "enter": "fade",
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "comments",
-                  "offset": -0.2
-                },
-                "y": 200,
-                "dur": 3.2
-              }
-            ]
+            "enter": "rise",
+            "overlay": true
           },
           {
             "type": "badge",
@@ -9133,9 +9141,9 @@
             "color": "violet",
             "size": 18,
             "dot": true,
-            "x": 1824,
-            "y": 740,
-            "anchor": "right",
+            "x": 1500,
+            "y": 192,
+            "anchor": "left",
             "in": {
               "line": 1,
               "word": "comments",
@@ -9146,19 +9154,8 @@
               "word": "comments",
               "offset": 3
             },
-            "enter": "fade",
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "comments",
-                  "offset": 0.3
-                },
-                "y": 200,
-                "dur": 3.2
-              }
-            ]
+            "enter": "rise",
+            "overlay": true
           },
           {
             "type": "badge",
@@ -9168,8 +9165,8 @@
             "color": "pink",
             "size": 18,
             "dot": true,
-            "x": 96,
-            "y": 740,
+            "x": 480,
+            "y": 192,
             "anchor": "left",
             "in": {
               "line": 1,
@@ -9181,19 +9178,8 @@
               "word": "comments",
               "offset": 3.5
             },
-            "enter": "fade",
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "comments",
-                  "offset": 0.8
-                },
-                "y": 200,
-                "dur": 3.2
-              }
-            ]
+            "enter": "rise",
+            "overlay": true
           },
           {
             "type": "badge",
@@ -9203,9 +9189,9 @@
             "color": "violet",
             "size": 18,
             "dot": true,
-            "x": 1824,
-            "y": 740,
-            "anchor": "right",
+            "x": 1280,
+            "y": 192,
+            "anchor": "left",
             "in": {
               "line": 1,
               "word": "comments",
@@ -9216,19 +9202,8 @@
               "word": "comments",
               "offset": 4
             },
-            "enter": "fade",
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "comments",
-                  "offset": 1.3
-                },
-                "y": 200,
-                "dur": 3.2
-              }
-            ]
+            "enter": "rise",
+            "overlay": true
           },
           {
             "type": "badge",
@@ -9238,8 +9213,8 @@
             "color": "#ff9f43",
             "size": 18,
             "dot": true,
-            "x": 96,
-            "y": 740,
+            "x": 260,
+            "y": 129,
             "anchor": "left",
             "in": {
               "line": 1,
@@ -9251,19 +9226,8 @@
               "word": "comments",
               "offset": 4.5
             },
-            "enter": "fade",
-            "overlay": true,
-            "moves": [
-              {
-                "at": {
-                  "line": 1,
-                  "word": "comments",
-                  "offset": 1.8
-                },
-                "y": 200,
-                "dur": 3.2
-              }
-            ]
+            "enter": "rise",
+            "overlay": true
           }
         ],
         "fadeIn": 0.3,
@@ -9304,6 +9268,7 @@
         [12, "whoosh", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0f2142",

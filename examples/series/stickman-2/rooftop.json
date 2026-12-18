@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 21,
+  "title": "The resignation email",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "rooftop",
+    "directShots": true
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Big news",
+      "narration": "I quit my job this morning.",
+      "staging": {
+        "speaker": "ana"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The app",
+      "narration": "Your app finally made money?",
+      "staging": {
+        "speaker": "bob"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "$1",
+      "narration": "One whole dollar!",
+      "staging": {
+        "speaker": "ana",
+        "stick": {
+          "story": "windfall"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The cost",
+      "narration": "And the cloud bill?",
+      "staging": {
+        "speaker": "bob"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "$2,000",
+      "narration": "Two thousand dollars.",
+      "staging": {
+        "speaker": "ana",
+        "stick": {
+          "story": "cloud-bill"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Phone call",
+      "narration": "Hi, Dave.",
+      "staging": {
+        "speaker": "ana"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Too late",
+      "narration": "Any chance you haven’t read my email yet?",
+      "staging": {
+        "speaker": "ana"
+      }
+    }
+  ]
+}

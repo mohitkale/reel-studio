@@ -306,6 +306,7 @@
         [16.45, "pop", 0.35]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2002,
@@ -1445,6 +1446,7 @@
         [5.55, "whoosh", 0.35]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2004,
@@ -2159,6 +2161,7 @@
         [16.5, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2006,
@@ -2547,6 +2550,7 @@
         [15.42, "cash", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2007,
@@ -2875,6 +2879,7 @@
         [15, "stamp", 0.8]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2008,
@@ -3301,6 +3306,7 @@
         [12.36, "flip", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2009,
@@ -3684,6 +3690,7 @@
         [21.4, "impact", 0.85]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2010,
@@ -4649,7 +4656,8 @@
               "offset": 0
             }
           }
-        ]
+        ],
+        "contentScale": 0.9
       }
     },
     {
@@ -4685,6 +4693,7 @@
         [22.98, "stamp", 0.75]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2013,
@@ -4800,9 +4809,9 @@
           },
           {
             "type": "list",
-            "x": 900,
+            "x": 846,
             "y": 300,
-            "w": 900,
+            "w": 956,
             "gap": 150,
             "out": {
               "line": 2,
@@ -5080,6 +5089,7 @@
         [14.05, "bell", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2014,
@@ -5447,6 +5457,7 @@
         [18.1, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2015,
@@ -5868,6 +5879,7 @@
       },
       "sfx": [[7.88, "impact", 0.65]],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2016,
@@ -6678,6 +6690,7 @@
         [15.1, "whoosh", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 2018,
@@ -7017,7 +7030,8 @@
               "line": 2,
               "at": "end",
               "offset": 0.5
-            }
+            },
+            "w": 710
           },
           {
             "type": "notification",
@@ -7037,7 +7051,8 @@
               "line": 2,
               "at": "end",
               "offset": 0.5
-            }
+            },
+            "w": 680
           },
           {
             "type": "notification",
@@ -7057,7 +7072,8 @@
               "line": 2,
               "at": "end",
               "offset": 0.5
-            }
+            },
+            "w": 650
           },
           {
             "type": "cards",

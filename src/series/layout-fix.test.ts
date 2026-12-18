@@ -67,6 +67,48 @@ const check = (issues: TextIssue[], aspect = "16:9"): TextCheckResult => ({
 });
 
 describe("layout fixes (M8.1)", () => {
+  it("keeps a notification inside its card, with padding on both sides", () => {
+    const ep = episodeSchema.parse({
+      ...raw,
+      scenes: [
+        {
+          ...raw.scenes[0],
+          compose: {
+            elements: [
+              { type: "notification", title: "Welcome", x: 104, y: 250 },
+              {
+                type: "cards",
+                x: 100,
+                y: 150,
+                w: 460,
+                h: 300,
+                items: [{ title: "Inbox" }],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const { fixes } = planLayoutFixes(
+      ep,
+      check([
+        issue({
+          kind: "card-inset",
+          element: 0,
+          other: 1,
+          box: { l: 104, t: 250, r: 864, b: 354 },
+          otherBox: { l: 100, t: 150, r: 560, b: 450 },
+        }),
+      ]),
+    );
+    expect(
+      applyLayoutFixes(ep, fixes).scenes[0]?.compose?.elements[0],
+    ).toMatchObject({
+      x: 116,
+      y: 250,
+      w: 428,
+    });
+  });
   it("reads numeric bounds from the element schema", () => {
     expect(fieldBounds("title", "w")).toEqual({
       min: expect.any(Number),

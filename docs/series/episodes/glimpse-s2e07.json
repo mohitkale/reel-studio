@@ -258,6 +258,7 @@
         [20.15, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -741,6 +742,7 @@
         [15.75, "impact", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -824,7 +826,7 @@
             "y": 230,
             "countDur": 2.2,
             "in": { "line": 0, "word": "Ten million", "offset": -0.3 },
-            "out": { "line": 0, "word": "a letter", "offset": 0.5 },
+            "out": { "line": 0, "word": "a letter", "offset": -0.25 },
             "align": "left"
           },
           {
@@ -1319,6 +1321,7 @@
         [24.7, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -2482,6 +2485,7 @@
         [22.35, "stamp", 0.9]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -2857,6 +2861,7 @@
         [20.4, "bell", 0.7]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -3256,6 +3261,7 @@
         [25.05, "stamp", 0.8]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -3609,6 +3615,7 @@
         [14.57, "cash", 0.85]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1a1c3a",
@@ -3858,6 +3865,7 @@
         [20.2, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4122,6 +4130,7 @@
         [9.4, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -4425,6 +4434,7 @@
         [11.3, "notif", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -4668,9 +4678,9 @@
           },
           {
             "type": "chat-bubbles",
-            "x": 24,
+            "x": 78,
             "y": 200,
-            "w": 1872,
+            "w": 1764,
             "rise": 540,
             "dur": 2.6,
             "items": [

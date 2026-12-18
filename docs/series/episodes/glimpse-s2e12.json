@@ -303,6 +303,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12152f",
@@ -832,6 +833,7 @@
         "pad": 0.8
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#101326",
@@ -1058,6 +1060,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b1230",
@@ -1815,6 +1818,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -2222,6 +2226,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -2752,6 +2757,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -3309,6 +3315,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -3762,6 +3769,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -4225,6 +4233,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0a1630",
@@ -4613,6 +4622,7 @@
         "pad": 0.6
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#12102a",
@@ -5408,6 +5418,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0c1030",
@@ -5500,7 +5511,7 @@
             "in": {
               "line": 1,
               "word": "the orchard",
-              "offset": -0.3
+              "offset": 1.1
             },
             "enter": "rise"
           },
@@ -5516,7 +5527,7 @@
             "in": {
               "line": 1,
               "word": "orchard",
-              "offset": 0.3
+              "offset": 1.55
             }
           },
           {
@@ -5631,6 +5642,7 @@
         "pad": 0.55
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#150f2e",
@@ -6080,6 +6092,7 @@
         "pad": 0.85
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#0b2a3a",
@@ -6815,6 +6828,7 @@
         "pad": 0.5
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "night",
           "tint": "#1b1535",
@@ -7083,9 +7097,9 @@
           },
           {
             "type": "chat-bubbles",
-            "x": 0,
+            "x": 78,
             "y": 740,
-            "w": 1920,
+            "w": 1764,
             "rise": 200,
             "dur": 3,
             "items": [
@@ -7169,6 +7183,7 @@
         "pad": 0.8
       },
       "compose": {
+        "contentScale": 0.88,
         "set": {
           "type": "desk",
           "cup": {
@@ -7295,7 +7310,8 @@
             "out": {
               "line": 2,
               "offset": -0.5
-            }
+            },
+            "w": 680
           },
           {
             "type": "world-map",

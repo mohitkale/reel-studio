@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { mixes } from "@/series/audio-direction";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -1468,10 +1469,14 @@ function EpisodeTab({
             min={0}
             max={2}
             value={
-              typeof score.musicVolume === "number" ? score.musicVolume : 0.42
+              typeof score.musicVolume === "number"
+                ? score.musicVolume
+                : mixes.Balanced.musicVolume
             }
             onChange={(e) =>
-              setScore({ musicVolume: num(e.target.value, 0.42) })
+              setScore({
+                musicVolume: num(e.target.value, mixes.Balanced.musicVolume),
+              })
             }
           />
         </div>

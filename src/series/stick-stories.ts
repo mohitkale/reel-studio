@@ -334,23 +334,44 @@ export const stories = {
 export type StoryId = keyof typeof stories;
 export const storyIds = Object.keys(stories) as [StoryId, ...StoryId[]];
 
+/** Locate the speaker of a matched phrase before picking a lead or a cue. */
+export function storyLine(id: StoryId, lines: { text: string }[]) {
+  return Math.max(
+    0,
+    lines.findIndex(({ text }) => {
+      const normalized = " " + normalize(text) + " ";
+      return stories[id].terms.some((term) =>
+        normalized.includes(" " + normalize(term) + " "),
+      );
+    }),
+  );
+}
+
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 export function playStory(
   skit: Skit,
   id: StoryId,
   actor: string,
   still: boolean,
+  accent?: { line: number; word?: string },
 ) {
   const story = stories[id];
   const lead = skit.cast.find((c) => c.id === actor)!;
   const x = typeof lead.at === "number" ? lead.at : 960;
   const center = x === 960 ? 1120 : 960;
   const props: Prop[] = (skit.props ??= []);
-  const at = 0.84;
+  const at = accent ?? 0.84;
   const prop: Prop = {
     kind: story.prop,
     x: center,
     scale: story.prop === "server" ? 0.65 : 0.82,
-    in: still ? 0 : 0.22,
+    in: still ? 0 : accent ? { ...accent, offset: -0.24 } : 0.22,
   };
   if (!still) prop.fx = [{ type: story.fx, at }];
   if (id === "fork") prop.text = "A  /  B";
@@ -370,13 +391,13 @@ export function playStory(
   const beats: Gesture[] = (skit.do ??= []);
   beats.push({
     who: actor,
-    at: 0.12,
+    at: accent ? { line: accent.line, offset: -0.15 } : 0.12,
     pose: still ? "stand" : story.setup,
     look: center > x ? "right" : "left",
   });
   beats.push({
     who: actor,
-    at: still ? 0 : at + 0.14,
+    at: still ? 0 : accent ? { ...accent, offset: 0.14 } : 0.98,
     pose: still ? "stand" : story.payoff,
     expression: story.expression,
   });
@@ -384,7 +405,7 @@ export function playStory(
   if (other && !still)
     beats.push({
       who: other.id,
-      at: 1.32,
+      at: accent ? { ...accent, offset: 0.28 } : 1.32,
       pose: story.expression === "excited" ? "wave" : "think",
       look: actor,
       expression: story.expression === "excited" ? "happy" : "confused",
@@ -401,11 +422,6 @@ export function chooseStory(
   text: string,
   seed: string | number,
 ): StoryChoice {
-  const normalize = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
   const source = " " + normalize(text) + " ";
   const matches = storyIds
     .flatMap((story) =>

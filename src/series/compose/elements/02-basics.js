@@ -247,15 +247,16 @@
               y = it.y != null ? it.y : row * (ch + gap);
             const accent = h.color(it.color, "#ffc857");
             const pad = it.icon || it.letter ? (e.letterSize || 64) + 42 : 28;
-            return `<div class="${p}-card" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;min-height:${ch}px;padding-left:${pad}px">
+            return `<div class="${p}-card" data-layout-card data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${ch}px;padding-left:${pad}px">
           ${it.letter ? `<div class="${p}-ci" style="background:${accent}${e.letterSize ? `;width:${e.letterSize}px;height:${e.letterSize}px;font-size:${Math.round(e.letterSize * 0.66)}px;border-radius:${Math.round(e.letterSize * 0.28)}px` : ""}">${h.esc(it.letter)}</div>` : it.icon ? `<div class="${p}-ci" style="background:color-mix(in srgb, ${accent} 16%, transparent);color:${accent};border:2px solid ${accent}">${h.icon(it.icon, 36)}</div>` : ""}
           ${it.tag ? `<div class="${p}-ctag mono" style="color:${accent};border:1.5px solid ${accent}">${h.esc(it.tag)}</div>` : ""}
+          <div data-card-copy>
           ${kickRow ? `<div class="mono" style="font-size:20px;line-height:1.2;height:24px;color:#8a90a2;margin-bottom:10px;white-space:nowrap">${it.kicker ? h.esc(it.kicker) : ""}</div>` : ""}
           <div class="${p}-ct bebas" style="${h.ink(it.titleColor || e.titleColor || it.color, "#ffc857")}">${h.esc(it.title)}</div>
           ${it.sub ? `<div class="${p}-cs">${h.esc(it.sub)}</div>` : ""}
           ${it.bullets ? `<ul>${it.bullets.map((b) => `<li><i style="background:${accent}"></i>${h.esc(b)}</li>`).join("")}</ul>` : ""}
           ${it.note ? `<div class="${p}-cn serif">${h.esc(it.note)}</div>` : ""}${it.spark && it.spark.length > 1 ? spark(it.spark, w - 48, Math.round(Math.min(110, ch * 0.32)), accent) : ""}
-          <div class="${p}-cg" style="border-color:${accent};box-shadow:0 0 50px ${accent}"></div></div>`;
+          </div><div class="${p}-cg" style="border-color:${accent};box-shadow:0 0 50px ${accent}"></div></div>`;
           })
           .join("") + stamp
       );
@@ -513,7 +514,7 @@
       .${p}-dsub { position: absolute; width: 260px; text-align: center; font-size: 24px; color: #9fdcf0; opacity: 0; }
       .${p}-dsvg { position: absolute; left: 0; top: 0; overflow: visible; }
       .${p}-dn > .${p}-dt { position: absolute; inset: -1px; border-radius: 8px; background: linear-gradient(135deg, #ff9f43, #ff5c8a 55%, #a78bff); opacity: 0; }
-      .${p}-dn > .${p}-dx { position: relative; display: flex; align-items: center; gap: 12px; }
+      .${p}-dn > .${p}-dx { position: relative; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 12px; }
       .${p}-dn > .${p}-dl { position: absolute; right: -15px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: #061430; border: 2px solid #ffc857; display: flex; align-items: center; justify-content: center; opacity: 0; }
       .${p}-dfl { position: absolute; font-size: 20px; letter-spacing: 0.3em; color: #9beeff; white-space: nowrap; padding: 2px 14px; background: #061430; transform: translateX(-50%); opacity: 0; }
       .${p}-dcy { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -579,7 +580,7 @@
               : bp
                 ? `background:rgba(6,20,48,0.88);border:2px solid ${h.color(n.color, "#22d3ee")};color:#e8fbff;box-shadow:0 0 24px rgba(34,211,238,0.25)`
                 : `background:#151a28;border:2px solid ${h.color(n.color, "#2f3650")};color:#f2f3f7`;
-            return `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${look}${n.display ? `font-size:${n.size || 34}px;padding-top:${cy ? ry * 2 + 4 : 4}px;` : n.size ? `font-size:${n.size}px;` : ""}${skin}">${cy ? cyl(n, W, H) : ""}<i class="${p}-dt"${cy ? ' style="display:none"' : ""}></i><span class="${p}-dx"${n.icon && !n.text.trim() ? ` style="color:${h.color(n.color, bp ? "#22d3ee" : "#f2f3f7")}"` : ""}>${n.icon ? (n.text.trim() ? h.icon(n.icon, 28) : h.icon(n.icon, Math.round(Math.min(n.w || 64, n.h || 64) * 0.72), 1.5)) : ""}${n.text.trim() ? h.esc(n.text) : ""}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || (cy ? W : 200)) / 2 - 130}px;top:${n.y + (cy ? H + 10 : 74)}px">${h.esc(n.sub)}</div>` : ""}`;
+            return `<div class="${p}-dn ${n.display ? "bebas" : n.mono === false ? "" : "mono"}" data-n="${i}" style="left:${n.x}px;top:${n.y}px;${n.w && n.w < 150 ? "padding-inline:6px;" : ""}${look}${n.display ? `font-size:${n.size || 34}px;padding-top:${cy ? ry * 2 + 4 : 4}px;` : n.size ? `font-size:${n.size}px;` : ""}${skin}">${cy ? cyl(n, W, H) : ""}<i class="${p}-dt"${cy ? ' style="display:none"' : ""}></i><span class="${p}-dx"${n.icon && !n.text.trim() ? ` style="color:${h.color(n.color, bp ? "#22d3ee" : "#f2f3f7")}"` : ""}>${n.icon ? (n.text.trim() ? h.icon(n.icon, 28) : h.icon(n.icon, Math.round(Math.min(n.w || 64, n.h || 64) * 0.72), 1.5)) : ""}${n.text.trim() ? h.esc(n.text) : ""}</span>${e.locks ? `<b class="${p}-dl">${lock}</b>` : ""}</div>${n.sub ? `<div class="${p}-dsub serif" data-s="${i}" style="left:${n.x + (n.w || (cy ? W : 200)) / 2 - 130}px;top:${n.y + (cy ? H + 10 : 74)}px">${h.esc(n.sub)}</div>` : ""}`;
           })
           .join("")
       );
@@ -790,32 +791,20 @@
   // Rows of name, explanation and tag: a stack, a feature list, a cost breakdown.
   X.list = {
     css: (p) => `
-      .${p}-li { position: absolute; left: 0; height: 74px; border-radius: 12px; background: rgba(21,26,38,0.92); border: 1.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 22px; padding: 0 24px; white-space: nowrap; opacity: 0; }
-      .${p}-li > i { width: 8px; height: 40px; border-radius: 4px; flex: none; }
-      .${p}-li b { font-size: 44px; font-weight: 400; padding-top: 4px; min-width: 300px; }
-      .${p}-li span { font-size: 26px; color: #c9ccd8; }
-      .${p}-li em { margin-left: auto; font-style: normal; font-size: 20px; }`,
+      .${p}-li { position: absolute; left: 0; height: 74px; border-radius: 12px; background: rgba(21,26,38,0.92); border: 1.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 18px; padding: 0 20px; white-space: nowrap; opacity: 0; }
+      .${p}-li > i { width: 8px; height: min(40px, 70%); border-radius: 4px; flex: none; }
+      .${p}-li b { font-size: min(44px, var(--row-type)); font-weight: 400; padding-top: 4px; min-width: 0; flex: 1 1 40%; }
+      .${p}-li span { min-width: 0; font-size: 26px; color: #c9ccd8; }
+      .${p}-li em { min-width: 0; margin-left: auto; font-style: normal; font-size: 20px; }`,
     markup: (e, p, h) =>
       e.items
         .map(
           (it, i) =>
-            `<div class="${p}-li" data-i="${i}" style="top:${i * (e.gap || 90)}px;width:${e.w || 1300}px"><i style="background:${h.color(it.color, "#4f8cff")}"></i><b class="bebas">${h.esc(it.title)}</b>${it.text ? `<span>${h.esc(it.text)}</span>` : ""}${it.tag ? `<em class="mono" style="color:${h.color(it.color, "#4f8cff")}">${h.esc(it.tag)}</em>` : ""}</div>`,
+            `<div class="${p}-li" data-i="${i}" style="top:${i * (e.gap || 90)}px;height:${Math.min(74, (e.gap || 90) - 10)}px;--row-type:${Math.round((e.gap || 90) * 0.62)}px;width:${e.w || 1300}px"><i style="background:${h.color(it.color, "#4f8cff")}"></i><b class="bebas">${h.esc(it.title)}</b>${it.text ? `<span>${h.esc(it.text)}</span>` : ""}${it.tag ? `<em class="mono" style="color:${h.color(it.color, "#4f8cff")}">${h.esc(it.tag)}</em>` : ""}</div>`,
         )
         .join(""),
     setup: (node, e, c) => {
       const rows = Array.from(node.querySelectorAll(`[data-i]`));
-      // a row never squeezes its tag against the edge: widen every row to the widest content
-      const need = Math.max(
-        ...rows.map((r) => {
-          const w = r.style.width;
-          r.style.width = "max-content";
-          const m = r.offsetWidth;
-          r.style.width = w;
-          return m;
-        }),
-      );
-      if (need > (e.w || 1300))
-        rows.forEach((r) => (r.style.width = `${need + 8}px`));
       const times = e.items.map((it, i) =>
         c.T(it.at, stagger(c, i, e.step != null ? e.step : 0.2)),
       );

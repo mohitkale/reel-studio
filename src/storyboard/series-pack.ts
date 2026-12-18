@@ -152,6 +152,12 @@ export const packSceneSchema = packLookSchema.extend({
 });
 import { promoSchema } from "@/series/promo";
 export const seriesPackSchema = z.strictObject({
+  directShots: z
+    .boolean()
+    .optional()
+    .describe(
+      "Plan shot sizes, reactions, sound and pauses across a Stickman conversation. Preserve locked scenes and explicit direction.",
+    ),
   autoStories: z
     .boolean()
     .optional()

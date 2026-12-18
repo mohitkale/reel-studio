@@ -1,7 +1,7 @@
 import { z } from "zod";
 export const mixes = {
   "Dialogue first": { musicVolume: 0.2, sfxVolume: 0.35 },
-  Balanced: { musicVolume: 0.42, sfxVolume: 0.62 },
+  Balanced: { musicVolume: 0.33, sfxVolume: 0.62 },
   "Narration only": { musicVolume: 0, sfxVolume: 0 },
 };
 export const dictionarySchema = z

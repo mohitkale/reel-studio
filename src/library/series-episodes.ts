@@ -44,6 +44,7 @@ import {
 import { seriesWarnings } from "@/series/warnings";
 import { MEDIA_IMAGE_EXT, MEDIA_VIDEO_EXT } from "@/series/compose/schema";
 import {
+  isScreenshotFailure,
   renderSeriesEpisode,
   type SeriesRenderProgress,
 } from "@/library/series-render";
@@ -391,7 +392,11 @@ const STAGE_SPAN = SERIES_STAGE_SPAN;
 export function seriesAfterCaptureSeconds(
   totalFrames: number,
   quality: string,
+  streaming = false,
 ): number {
+  // Streaming already paid for the video encode. Allow for muxing, assembly,
+  // thumbnails and checks without counting that encode a second time.
+  if (streaming) return FINISH_SECONDS + Math.round(totalFrames * 0.002);
   const perFrame =
     quality === "check" ? 0.0095 : quality === "preview" ? 0.012 : 0.025;
   return Math.round(FINISH_SECONDS + totalFrames * perFrame);
@@ -1595,7 +1600,19 @@ export async function executeSeriesEpisodeJob(
     await fs.mkdir(staging, { recursive: true });
     if (cover && uploadedThumb)
       await fs.copyFile(path.join(dir, cover), uploadedThumb);
+    // A manual retry after a capture failure should start in recovery mode.
+    let singleWorker = false;
+    for (const previous of visibleRenders(meta).reverse()) {
+      if (previous.jobId === job.id) continue;
+      const lastJob = await getProductionJob(previous.jobId);
+      if (!lastJob || lastJob.state === "canceled") continue;
+      singleWorker =
+        lastJob.state === "failed" && isScreenshotFailure(lastJob.error);
+      break;
+    }
     const done = await renderSeriesEpisode({
+      singleWorker,
+      platform: input.platform,
       episode: withStudioCover(
         authoredEpisode,
         uploadedThumb ? path.relative(dir, uploadedThumb) : null,
@@ -1620,6 +1637,7 @@ export async function executeSeriesEpisodeJob(
           afterCaptureSeconds = seriesAfterCaptureSeconds(
             p.totalFrames,
             input.quality,
+            p.streaming,
           );
         writer.push(
           {
@@ -1655,6 +1673,7 @@ export async function executeSeriesEpisodeJob(
         video = (
           await writePlatformExport({
             video: done.video,
+            checkStreamedVideo: true,
             platform: input.platform,
             thumbAt,
           })

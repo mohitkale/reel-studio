@@ -1,3 +1,4 @@
+import rooftop from "../../examples/series/stickman-2/rooftop.json";
 import example0 from "../../examples/series/stickman-2/minimal-ink.json";
 import example1 from "../../examples/series/stickman-2/notebook.json";
 import example2 from "../../examples/series/stickman-2/noir.json";
@@ -7,6 +8,7 @@ import example5 from "../../examples/series/stickman-2/retro-tv.json";
 import example6 from "../../examples/series/stickman-2/neon.json";
 import example7 from "../../examples/series/stickman-2/paper-cut.json";
 export const stickExamples = [
+  { id: "stick-rooftop", board: rooftop },
   { id: "stick-minimal-ink", board: example0 },
   { id: "stick-notebook", board: example1 },
   { id: "stick-noir", board: example2 },

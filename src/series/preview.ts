@@ -142,7 +142,7 @@ export function sceneAudioKey(
     ...(providers.length
       ? { profiles: providers.map((p) => seriesVoiceProfile(p)) }
       : {}),
-    v: 2, // Rebuild cached mixes made with voice-triggered music ducking.
+    v: 3, // Refresh pre-adaptive timing and mixes, retaining cached voice takes.
     format: scene.format,
     lines: scene.lines,
     lead: scene.lead,

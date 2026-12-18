@@ -2,11 +2,9 @@
  * Voice a series episode the way the series does: local Kokoro, one voice, and
  * the timing the scene compositions are written against.
  *
- * Flow (the default): each scene is read in one take so the intonation runs on
- * naturally between lines; line times come from matching the take's pauses to
- * where each line, read on its own, says they should fall. Without flow, each
- * line is its own take, joined with a gap. Takes are cached by text, voice and
- * speed, so re-voicing an edited episode only synthesises the changed scenes.
+ * Short passages can flow across lines. Longer passages use measured line
+ * durations and punctuation-aware pauses. Takes are cached by text, voice
+ * and speed so a new reading can reuse unchanged phrases.
  *
  * Writes the episode timeline (the shape the series kit reads) and one voice
  * track at Kokoro's native 24 kHz.
@@ -26,6 +24,7 @@ import type { SpeechWord } from "@/lib/speech-words";
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
 import { scenePauses } from "./skit-pause";
+import { breathSeconds, narrationPhrases } from "./narration";
 import { envelopeMouth, visemeTrack } from "./visemes";
 
 export const SERIES_VOICE_RATE = 24000;
@@ -264,6 +263,7 @@ export async function voiceEpisode(
   episode: SeriesEpisode,
   tts: Synthesize,
   options: {
+    onLine?: () => void;
     cloudTake?: (
       v: CloudVoice,
       text: string,
@@ -289,7 +289,9 @@ export async function voiceEpisode(
   const synths = new Map<string, Synthesize>();
   let speed: number | undefined;
   const selectedVoice = (who?: string) => {
-    const v = who ? voices.get(who) : undefined;
+    const v =
+      (who ? voices.get(who) : undefined) ??
+      (speed !== undefined ? episode.voice : undefined);
     return v && speed !== undefined && !isCloudVoice(v) ? { ...v, speed } : v;
   };
   /** A line's voice: its speaker's, or the episode's. */
@@ -368,8 +370,15 @@ export async function voiceEpisode(
         end: r3(b),
         ...vis,
       });
-      if (flow && !cloud) {
-        const take = await speak(run.map(([, l]) => say(l)).join(" "));
+      const passage = run.map(([, l]) => say(l)).join(" ");
+      if (
+        flow &&
+        !cloud &&
+        run.length > 1 &&
+        scene.data.gap === undefined &&
+        narrationPhrases(passage).length === 1
+      ) {
+        const take = await speak(passage);
         const d = take.length / SERIES_VOICE_RATE;
         const solo: number[] = [];
         for (const [, line] of run)
@@ -388,11 +397,11 @@ export async function voiceEpisode(
             ),
           );
           if (k < bounds.length) start = bounds[k]![1];
+          options.onLine?.();
         }
         clips.push([cur, take]);
         cur += d;
       } else {
-        const gap = typeof scene.data.gap === "number" ? scene.data.gap : GAP;
         for (const [k, [n, line]] of run.entries()) {
           if (cloud && !options.cloudTake)
             throw new Error("Cloud voice needs a prepared take");
@@ -425,7 +434,14 @@ export async function voiceEpisode(
                 }
               : {}),
           });
+          const gap =
+            typeof scene.data.gap === "number"
+              ? scene.data.gap
+              : flow
+                ? breathSeconds(say(line))
+                : GAP;
           cur += d + (k < run.length - 1 ? gap : 0);
+          options.onLine?.();
         }
       }
     }

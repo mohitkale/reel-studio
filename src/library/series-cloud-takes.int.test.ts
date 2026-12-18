@@ -91,6 +91,26 @@ it("validates all examples, including local and inherited cast overrides, withou
   }
   expect(transport).not.toHaveBeenCalled();
 });
+it.each(["hindi-cartesia", "hindi-elevenlabs"])(
+  "eases rushed %s takes offline and scales the provider word times",
+  async (name) => {
+    const ep = await example(name);
+    ep.scenes[0]!.lines[0]!.text = "आज हम एक साथ इस नई कहानी को समझेंगे";
+    const plan = await check(ep, "studio");
+    await prepare(ep, plan.permit, "studio", reserve);
+    transport.mockClear();
+    const { timeline } = await voiceSeries(ep);
+    const line = timeline.scenes[0]!.lines[0]!;
+    const duration = line.end - line.start;
+    expect(duration).toBeGreaterThan(1.7);
+    expect(line.words![0]!.startSeconds).toBeCloseTo(
+      (0.15 * duration) / 1.5,
+      2,
+    );
+    expect(line.words!.at(-1)!.endSeconds).toBeLessThan(duration);
+    expect(transport).not.toHaveBeenCalled();
+  },
+);
 it.each(["hindi-cartesia", "hindi-elevenlabs", "hinglish-cloud-cast"])(
   "prepares %s once and replays the measured timeline offline",
   async (n) => {

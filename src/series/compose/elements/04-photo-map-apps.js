@@ -424,7 +424,10 @@
             when: e.when,
             icon: e.icon,
             tone: e.tone,
-          }).replace('class="nt', 'style="position:relative" class="nt')
+          }).replace(
+            'class="nt',
+            `style="position:relative;width:${e.w || 760}px" class="nt`,
+          )
         : "",
   };
   X["app-phone"] = {

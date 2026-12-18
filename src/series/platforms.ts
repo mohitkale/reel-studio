@@ -8,6 +8,7 @@
  * plain data here and in docs/SERIES.md ("Platforms").
  */
 import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
+import { platformVideoArgs } from "./platform-video";
 
 export const SERIES_PLATFORMS = [
   "youtube",
@@ -209,15 +210,7 @@ export function platformEncodeArgs(
       "-vf",
       `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1`,
     ],
-    ...["-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p"],
-    ...["-preset", "medium", "-r", "30", "-g", "60"],
-    ...[
-      "-b:v",
-      `${p.videoKbps}k`,
-      "-maxrate",
-      `${Math.round(p.videoKbps * 1.5)}k`,
-    ],
-    ...["-bufsize", `${p.videoKbps * 2}k`],
+    ...platformVideoArgs(p.videoKbps),
     ...["-c:a", "aac", "-b:a", `${p.audioKbps}k`, "-ar", "48000", "-ac", "2"],
     ...["-movflags", "+faststart", out],
   ];

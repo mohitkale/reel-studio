@@ -1,4 +1,5 @@
 import { openingSchema } from "./opening";
+import { mixes } from "./audio-direction";
 import { reactionSchema } from "./reaction";
 import { cinematicTrack } from "./cinematic-track";
 import { cutProvenanceSchema } from "./cut-request";
@@ -352,6 +353,7 @@ export const episodeSchema = z
           tint: z.boolean().optional(),
           /** A dark box behind the captions, so they read on a light set (whiteboard, paper). */
           box: z.boolean().optional(),
+          outline: z.boolean().optional(),
           color: z
             .string()
             .regex(/^#[0-9a-fA-F]{6}$/)
@@ -384,7 +386,11 @@ export const episodeSchema = z
       .object({
         bpm: z.number().min(60).max(180).default(100),
         soundtrack: cinematicTrack.optional(),
-        musicVolume: z.number().min(0).max(2).default(0.42),
+        musicVolume: z
+          .number()
+          .min(0)
+          .max(2)
+          .default(mixes.Balanced.musicVolume),
         sfxVolume: z.number().min(0).max(2).default(0.62),
         moments: z
           .array(
@@ -427,7 +433,7 @@ export const episodeSchema = z
           .max(60)
           .default([]),
       })
-      .default({ bpm: 100, musicVolume: 0.42, sfxVolume: 0.62, moments: [] }),
+      .default({ bpm: 100, ...mixes.Balanced, moments: [] }),
     cut: cutProvenanceSchema.optional(),
     channel: channelRecordSchema.optional(),
     audience: z.literal("preschool").optional(),

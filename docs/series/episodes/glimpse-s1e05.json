@@ -169,6 +169,7 @@
         [16.15, "pop", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 502,
@@ -992,6 +993,7 @@
         [22.45, "bell", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 504,
@@ -1692,6 +1694,7 @@
         [17.3, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 505,
@@ -2384,6 +2387,7 @@
         [19.2, "flip", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 506,
@@ -2796,6 +2800,7 @@
         [22.1, "swoosh-down", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 507,
@@ -2887,7 +2892,7 @@
           },
           {
             "type": "list",
-            "w": 620,
+            "w": 672,
             "gap": 92,
             "x": 1080,
             "y": 290,
@@ -3191,6 +3196,7 @@
         [23.9, "bell", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 508,
@@ -3306,7 +3312,7 @@
             "x": 300,
             "y": 600,
             "w": 560,
-            "h": 240,
+            "h": 215,
             "max": 180,
             "barWidth": 120,
             "showValues": true,
@@ -4034,6 +4040,7 @@
         [15.8, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 509,
@@ -4421,6 +4428,7 @@
         [34.5, "bell", 0.6]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 510,
@@ -5116,6 +5124,7 @@
         [13.85, "stamp", 0.5]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 511,
@@ -5438,6 +5447,7 @@
         [16.2, "bell", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 512,
@@ -5958,6 +5968,7 @@
         [22.7, "pop", 0.4]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 513,
@@ -6399,7 +6410,7 @@
             "x": 160,
             "y": 720,
             "w": 270,
-            "h": 120,
+            "h": 100,
             "max": 100,
             "barWidth": 50,
             "showValues": false,
@@ -6426,7 +6437,7 @@
             "x": 590,
             "y": 720,
             "w": 270,
-            "h": 120,
+            "h": 100,
             "max": 100,
             "barWidth": 50,
             "showValues": false,
@@ -7042,7 +7053,7 @@
             "size": 40,
             "color": "#eafcff",
             "x": 0,
-            "y": 850,
+            "y": 856,
             "w": 1920,
             "align": "center",
             "in": {
@@ -7051,7 +7062,8 @@
             },
             "enter": "rise"
           }
-        ]
+        ],
+        "contentScale": 0.9
       }
     },
     {
@@ -7082,6 +7094,7 @@
         [8.35, "pop", 0.45]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.25,
         "seed": 515,
@@ -7670,6 +7683,7 @@
         [12.7, "impact", 0.55]
       ],
       "compose": {
+        "contentScale": 0.88,
         "fadeIn": 0.3,
         "fadeOut": 0.6,
         "seed": 516,

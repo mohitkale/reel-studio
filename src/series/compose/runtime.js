@@ -356,6 +356,14 @@
     const setUpdate = set.setup ? set.setup(root, { T, tw, E }) : null;
 
     // per-element animators
+    // Fit the whole composition around the centre of the usable area. Apply
+    // this after camera movement, so paths and labels share one coordinate space.
+    const layout = spec.frame ? 1 : spec.contentScale || 1;
+    const inset =
+      layout === 1
+        ? ""
+        : `translate(${960 * (1 - layout)}px,${240 * (1 - layout)}px) scale(${layout}) `;
+    const beats = new Set();
     const anims = els.map((x) => {
       const e = x.e,
         node = root.querySelector(`#${x.id}`);
@@ -364,7 +372,8 @@
           `COMPOSE ${ID}: element ${x.i} (${e.type}) did not mount`,
         );
       const tIn = T(e.in, 0),
-        tOut = e.out ? T(e.out, DUR) : DUR + 1;
+        tOut = e.out != null ? T(e.out, DUR) : DUR + 1;
+      node.dataset.kind = e.type;
       const back = e.back ? T(e.back, null) : null;
       const g = origin(e),
         baseT = `translate(${g.x}px,${g.y}px) rotate(${g.rotate}deg)${e.anchor === "center" ? " translateX(-50%)" : e.anchor === "right" ? " translateX(-100%)" : ""}`;
@@ -377,7 +386,7 @@
           : e.type === "counter"
             ? "pop"
             : e.type === "code"
-              ? "slide"
+              ? "left"
               : "fade");
       const sub = {};
       if (e.type === "note") {
@@ -476,6 +485,22 @@
         scale: m.scale,
         opacity: m.opacity,
       }));
+      // A pure fade to zero at a replacement's entrance is another way
+      // to end a shot. Preserve travel, dimming and standalone fades.
+      for (const m of moves) {
+        if (m.opacity !== 0 || m.x != null || m.y != null || m.scale != null)
+          continue;
+        if (
+          m.t - m.dur >= tIn &&
+          els.some(
+            ({ e: other }) =>
+              other !== e &&
+              other.in != null &&
+              Math.abs(T(other.in, 0) - m.t) < 0.1,
+          )
+        )
+          m.t -= m.dur;
+      }
       if (moves.some((m) => m.scale != null))
         node.style.transformOrigin = "0 0";
       const pulses = (
@@ -483,6 +508,21 @@
       ).map((a) => T(a, 0));
       const glowCol = color(e.pulseColor, "#ff5c8a");
       const bob = e.float ? r() * 6.28 : 0;
+      for (const at of [
+        tIn,
+        tOut,
+        back,
+        ...pulses,
+        ...(Array.isArray(e.items) ? e.items : []).map((item) =>
+          T(item?.at, null),
+        ),
+      ])
+        if (at != null) beats.add(at);
+      for (const m of moves) {
+        beats.add(m.t);
+        beats.add(m.t + m.dur / 2);
+        beats.add(m.t + m.dur);
+      }
 
       return (t) => {
         // visibility: in, out, and an optional return ("back")
@@ -492,12 +532,19 @@
           tIn + (enter === "slam" ? 0.16 : 0.5),
           enter === "slam" ? E.in3 : E.outExpo,
         );
-        const o = tw(t, tOut - 0.1, tOut + 0.5, E.in3);
+        // Out is a deadline. A replacement can occupy this slot on the same beat.
+        const o =
+          t >= tOut ? 1 : tw(t, Math.max(tIn, tOut - 0.22), tOut, E.io3);
         let vis = a * (1 - o);
         if (back != null && t >= back) vis = tw(t, back, back + 0.5, E.outExpo);
         let tf = baseT;
         let mo = 1;
         if (moves.length) {
+          if (e.type === "notification")
+            node.toggleAttribute(
+              "data-moving",
+              moves.some((m) => t > m.t && t < m.t + m.dur),
+            );
           let x = g.x,
             y = g.y,
             sc = 1;
@@ -516,7 +563,8 @@
         pulses.forEach((p0) => {
           pk = Math.max(pk, Math.sin(Math.PI * tw(t, p0, p0 + 0.5, E.lin)));
         });
-        if (pk > 0) tf += ` scale(${(1 + 0.08 * pk).toFixed(4)})`;
+        if (pk > 0 && e.type !== "cards")
+          tf += ` scale(${(1 + 0.08 * pk).toFixed(4)})`;
         node.style.filter =
           pk > 0 ? `drop-shadow(0 0 ${(40 * pk).toFixed(0)}px ${glowCol})` : "";
         if (enter === "slide")
@@ -634,10 +682,52 @@
         () => (fontsIn = true),
         () => (fontsIn = true),
       );
+    root.dataset.layoutBeats = JSON.stringify(
+      [...beats].filter((t) => t >= 0 && t <= DUR),
+    );
+    if (inset) {
+      // Keep the backdrop full bleed. A separate parent avoids changing each
+      // element's transform origin (notably centre-anchored badges and slams).
+      const group = document.createElement("div");
+      group.style.cssText = `position:absolute;inset:0;transform-origin:0 0;transform:${inset}`;
+      root.insertBefore(group, blk);
+      for (const node of root.querySelectorAll(
+        `:scope > .${p}-el, :scope > .${p}-glabel`,
+      ))
+        group.appendChild(node);
+    }
     const fitText = () => {
       // wait for the fonts, and for the scene to be laid out (a hidden scene measures 0)
       if (fitted || !fontsIn || !root.offsetWidth) return;
       fitted = true;
+      for (const code of root.querySelectorAll(`.${p}-lines`)) {
+        // Keep indentation, line numbers and syntax colours on the same scale.
+        const limit =
+          code.parentElement.clientHeight -
+          50 -
+          (code.parentElement.querySelector(`.${p}-ok`) ? 84 : 0);
+        const ratio = Math.min(
+          1,
+          code.clientWidth / code.scrollWidth,
+          limit / code.offsetHeight,
+        );
+        if (ratio < 1) code.style.zoom = String(Math.max(0.65, ratio * 0.96));
+      }
+      for (const card of root.querySelectorAll("[data-layout-card]")) {
+        const copy = card.querySelector("[data-card-copy]");
+        const tag = card.querySelector(`.${p}-ctag`);
+        if (tag)
+          copy.firstElementChild.style.marginRight = `${tag.offsetWidth + 16}px`;
+        // Grid rows must not grow into their neighbours. Keep the icon and
+        // border fixed and fit only the copy, including lists and sparklines.
+        const available =
+          card.clientHeight - 2 * Math.min(26, card.clientHeight * 0.12);
+        if (copy.offsetHeight > available) {
+          const k = Math.max(0.6, available / copy.offsetHeight);
+          copy.style.zoom = String(k);
+          card.style.paddingBlock = `${Math.min(26, card.clientHeight * 0.12)}px`;
+        }
+      }
       root.querySelectorAll("*").forEach((el) => {
         if (
           !el.firstChild ||
@@ -654,6 +744,18 @@
           el.style.fontSize = `${Math.max(size * 0.55, (size * box * 0.94) / need).toFixed(1)}px`;
         }
       });
+      // A shrinking flex item can give its neighbour more room or change
+      // its own share. Recheck the complete row after the first fit pass.
+      for (const row of root.querySelectorAll(`.${p}-li`)) {
+        const labels = [...row.querySelectorAll("b,span,em")];
+        for (let pass = 0; pass < 3; pass++) {
+          if (labels.every((el) => el.scrollWidth <= el.clientWidth + 1)) break;
+          for (const el of labels) {
+            const size = parseFloat(getComputedStyle(el).fontSize);
+            if (size > 16) el.style.fontSize = `${Math.max(16, size * 0.94)}px`;
+          }
+        }
+      }
     };
 
     const hideAt = els.some(({ e }) => e.type === "cinematic")
@@ -693,7 +795,9 @@
           (spec.steadyCamera ? 0 : 4 * Math.cos(t * 0.31));
       if (depth)
         depth.style.transform = `translate(${(((960 - fx) * 0.18) / zoom).toFixed(2)}px,0) scale(${(1 - (0.1 * (zoom - 1)) / zoom).toFixed(4)})`;
-      world.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
+      world.style.transform =
+        inset +
+        `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
       const pull =
           cam.length > 2 ? tw(t, cam[2].t, cam[2].t + cam[2].dur, E.io3) : 0,
         push =

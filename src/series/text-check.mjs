@@ -2,14 +2,14 @@
  * The series text check (plain ESM, so `node scripts/series-text-check.mjs` runs
  * it without a TypeScript loader and the studio imports it too). It loads each
  * compose scene of a built project on its own page (kit, timeline, compose
- * runtime, the scene's template), seeks to each spoken line and every second
- * between, and reports
+ * runtime, the scene's template), seeks to spoken lines, motion beats and
+ * regular intervals, and reports
  *   - text wider than its own box (after the runtime's fit pass),
  *   - text cut by a box that hides overflow,
  *   - text outside a 9:16 or 1:1 frame's safe area,
  *   - text across a diagram's dashed frame,
  *   - text half on another element's box, under a see-through box, or on other text.
- * Only issues seen at two or more sample times are kept (a crossfade is brief).
+ * A title collision is significant even at a single handoff sample.
  *
  * Each issue says which compose element it is about (`element`, the index in the
  * scene's elements after recipes expand) and, where there is one, the element it
@@ -38,7 +38,15 @@ export const TEXT_CHECK_PLATFORMS = {
 };
 
 // Runs in the page: what is wrong with the text on screen right now.
-function inspect(safe) {
+function inspect(safe, id, times) {
+  if (times) {
+    // One browser round trip per scene. Every seek is synchronous and
+    // measurements are discarded before the next animation state.
+    return times.map((t) => {
+      window.__timelines[id].seek(t, false);
+      return { t, issues: inspect(safe) };
+    });
+  }
   const memo = new Map();
   const vis = (el) => {
     if (!el || el.nodeType !== 1) return 1;
@@ -52,11 +60,13 @@ function inspect(safe) {
     return v;
   };
   // the glyphs' own boxes (not the padding a gradient span adds around its words)
+  const measured = new Map();
   const textRect = (el) => {
+    if (measured.has(el)) return measured.get(el);
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let box = null;
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.textContent.trim()) continue;
+      if (!n.textContent.trim() || vis(n.parentElement) <= 0.35) continue;
       const r = document.createRange();
       r.selectNodeContents(n);
       const b = r.getBoundingClientRect();
@@ -70,11 +80,13 @@ function inspect(safe) {
         : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
     }
     box = box || { left: 0, top: 0, right: 0, bottom: 0 };
-    return {
+    const result = {
       ...box,
       width: box.right - box.left,
       height: box.bottom - box.top,
     };
+    measured.set(el, result);
+    return result;
   };
   const area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
   const inter = (a, b) => ({
@@ -86,6 +98,9 @@ function inspect(safe) {
   const texts = all.filter(
     (el) =>
       el.firstChild &&
+      // SVG groups span unrelated labels and whitespace. Only the actual
+      // text nodes have useful collision bounds.
+      (!(el instanceof SVGElement) || el.tagName === "text") &&
       !el.querySelector("div, svg, ul, img, canvas") &&
       el.textContent.trim() &&
       el.tagName !== "STYLE" &&
@@ -199,6 +214,70 @@ function inspect(safe) {
       fontPx: parseFloat(getComputedStyle(t).fontSize),
       ...extra,
     });
+  // A backdrop and a foreground chart/notification are siblings in the
+  // composition. Check the entire painted child, even if marked as an overlay.
+  const cards = stage.querySelectorAll("[data-layout-card]");
+  for (const card of cards) {
+    if (vis(card) < 0.85) continue;
+    const r = card.getBoundingClientRect();
+    const other = owner(card);
+    // A grid's width and height are per cell. Catch rows pushed completely
+    // off the canvas, which a glyph-only check cannot see.
+    if (other?.closest('[id$="c-world"]') || overlay(card)) continue;
+    const spill = Math.max(
+      -r.left,
+      r.right - innerWidth,
+      -r.top,
+      r.bottom - innerHeight,
+    );
+    if (spill > 8)
+      add("card-frame", `Card "${label(card)}" escapes the frame`, card, null, {
+        need: Math.round(spill),
+      });
+    for (const sibling of cards) {
+      if (sibling === card) break;
+      if (vis(sibling) < 0.85 || owner(sibling) !== other) continue;
+      const overlap = inter(r, sibling.getBoundingClientRect());
+      if (overlap.width > 8 && overlap.height > 8)
+        add(
+          "card-overlap",
+          `Cards "${label(sibling)}" and "${label(card)}" overlap`,
+          card,
+          sibling,
+        );
+    }
+  }
+  for (const child of stage.querySelectorAll('.nt, [data-kind="bars"]')) {
+    if (
+      vis(child) < 0.85 ||
+      !owner(child) ||
+      owner(child).hasAttribute("data-moving")
+    )
+      continue;
+    const box = elementRect(owner(child));
+    if (!box) continue;
+    for (const card of cards) {
+      if (vis(card) < 0.85 || card.contains(child)) continue;
+      const r = card.getBoundingClientRect();
+      const cx = (box.l + box.r) / 2,
+        cy = (box.t + box.b) / 2;
+      if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) continue;
+      const spill = Math.max(
+        r.left - box.l,
+        box.r - r.right,
+        r.top - box.t,
+        box.b - r.bottom,
+      );
+      if (spill > -8)
+        add(
+          "card-inset",
+          `${owner(child).dataset.kind === "bars" ? "Bar chart" : "Notification"} needs padding inside card "${label(card)}"`,
+          child,
+          card,
+          { need: Math.ceil(spill + 8), otherBox: rect(r) },
+        );
+    }
+  }
   for (const t of texts) {
     if (
       getComputedStyle(t).whiteSpace === "nowrap" &&
@@ -263,11 +342,14 @@ function inspect(safe) {
       const cs = getComputedStyle(n);
       if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
       const r = n.getBoundingClientRect();
+      // Receipt and checklist rows intentionally move through a vertical
+      // viewport. Their horizontal edges still have to fit.
+      const scrolling =
+        n.hasAttribute("data-rv") || n.querySelector(":scope > [data-rows]");
       const cut = Math.max(
         r.left - tr.left,
         tr.right - r.right,
-        r.top - tr.top,
-        tr.bottom - r.bottom,
+        scrolling ? 0 : Math.max(r.top - tr.top, tr.bottom - r.bottom),
       );
       if (cut > 2) {
         // cut by something outside its element (the stage, a framed column): it should move,
@@ -316,7 +398,7 @@ function inspect(safe) {
           );
       }
     const mine = owner(t);
-    if (overlay(t)) continue;
+    if (overlay(t) && mine?.dataset.kind !== "title") continue;
     for (const b of boxes) {
       // the backdrop's props (pen, cup, steam) belong to no element
       if (
@@ -351,9 +433,18 @@ function inspect(safe) {
         );
     }
     for (const o of texts) {
-      if (o === t || o.contains(t) || t.contains(o) || label(o) <= label(t))
+      if (
+        o === t ||
+        o.contains(t) ||
+        t.contains(o) ||
+        label(o) < label(t) ||
+        (label(o) === label(t) &&
+          !(t.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING))
+      )
         continue;
-      if (owner(o) === mine || overlay(o)) continue;
+      const titlePair =
+        mine?.dataset.kind === "title" && owner(o)?.dataset.kind === "title";
+      if (owner(o) === mine || (overlay(o) && !titlePair)) continue;
       const i = inter(tr, textRect(o));
       if (
         i.width > 4 &&
@@ -365,6 +456,7 @@ function inspect(safe) {
           `text on text: "${label(t)}" / "${label(o)}"`,
           t,
           o,
+          { titlePair },
         );
     }
   }
@@ -560,6 +652,11 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       const times = await page.evaluate((id) => {
         const { DUR, sc, at, end } = window.KIT.scene(id);
         const ts = new Set();
+        const stage = document.getElementById(id + "-stage");
+        for (const beat of JSON.parse(stage?.dataset.layoutBeats ?? "[]")) {
+          for (const offset of [-0.1, 0.1, 0.27])
+            ts.add(+(beat + offset).toFixed(2));
+        }
         sc.lines.forEach((_, n) => {
           ts.add(+(at(n) + 0.6).toFixed(2));
           ts.add(+(end(n) - 0.2).toFixed(2));
@@ -570,30 +667,36 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
           .sort((a, b) => a - b);
       }, s.id);
       const found = new Map();
-      for (const t of times) {
-        await page.evaluate(
-          (id, t) => {
-            window.__timelines[id].seek(t, false);
-          },
-          s.id,
-          t,
-        );
+      const samples = await page.evaluate(
+        inspect,
+        options.safe ?? frame.safe,
+        s.id,
+        times,
+      );
+      for (const { t, issues } of samples) {
         const now = new Map();
-        for (const issue of await page.evaluate(
-          inspect,
-          options.safe ?? frame.safe,
-        ))
-          if (!now.has(issue.message)) now.set(issue.message, issue);
+        for (const issue of issues)
+          now.set(
+            JSON.stringify([
+              issue.kind,
+              issue.element,
+              issue.other,
+              issue.message.replace(/\bby \d+px/, "by Npx"),
+            ]),
+            issue,
+          );
         for (const [message, issue] of now) {
           const f = found.get(message) ?? { ...issue, t, seen: 0 };
           f.seen += 1;
+          if (issue.need > f.need) Object.assign(f, issue, { t });
           found.set(message, f);
         }
       }
       rmSync(file);
       // a crossfade puts two things in one place for a moment; report what lasts
       for (const [message, f] of found)
-        if (f.seen < 2 && f.kind !== "overflow") found.delete(message);
+        if (f.seen < 2 && f.kind !== "overflow" && !f.titlePair)
+          found.delete(message);
       const issues = [...found.values()];
       if (options.review)
         issues.push(

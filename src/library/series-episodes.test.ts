@@ -221,6 +221,7 @@ describe("series render time left", () => {
     // a quarter of S1E02's frames in 5 minutes: 15 more minutes of capture,
     // then encoding and finishing by frame count (258 s for 9,738 frames)
     const after = seriesAfterCaptureSeconds(9738, "standard");
+    expect(seriesAfterCaptureSeconds(9738, "standard", true)).toBe(34);
     expect(after).toBe(258);
     expect(seriesAfterCaptureSeconds(9738, "preview")).toBe(132);
     expect(seriesAfterCaptureSeconds(4568, "check")).toBe(58);
