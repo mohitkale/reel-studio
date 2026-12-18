@@ -105,3 +105,21 @@ it.each(lookNames)("coordinates set, cast and captions for %s", (stickLook) => {
   expect(e.cast?.[0].color).toMatch(/^#/);
   expect(e.episode.captions?.color).toMatch(/^#/);
 });
+
+it("explains local matches, keeps locks, manual beats and scene opt-outs", () => {
+  const b = sceneWith({});
+  Object.assign(b.pack, { autoStories: true });
+  b.scenes[0].narration = "There was one small mistake.";
+  b.scenes[1].narration = "The workload doubled.";
+  const chosen = compileSeries(b);
+  expect(chosen.storyChoices?.map((c) => c.story)).toEqual([
+    "chain-reaction",
+    undefined,
+    undefined,
+  ]);
+  expect(compileSeries(b)).toEqual(chosen);
+  Object.assign(b.scenes[0].staging, { stick: { story: "fork" } });
+  expect(compileSeries(b).storyChoices?.[0].story).toBe("fork");
+  Object.assign(b.scenes[0].staging, { stick: { auto: false } });
+  expect(compileSeries(b).storyChoices?.[0].scene).toBe("s02");
+});

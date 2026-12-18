@@ -287,6 +287,19 @@ export function CompilePanel({
               </pre>
             </details>
           )}
+          {report.storyChoices?.length ? (
+            <section className="grid gap-1 rounded-md border p-3 text-sm">
+              <h3 className="font-semibold">Stickman choreography</h3>
+              {report.storyChoices.map((c) => (
+                <p key={c.scene}>
+                  <strong>
+                    {c.scene} · {c.story ?? "Original staging"}
+                  </strong>{" "}
+                  {c.reason}
+                </p>
+              ))}
+            </section>
+          ) : null}
           {report.reactionGuide && (
             <details>
               <summary>Reaction schema and compatible characters</summary>

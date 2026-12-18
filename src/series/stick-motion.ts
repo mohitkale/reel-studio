@@ -34,6 +34,10 @@ export const tracksSchema = z
     "Choose one track per actor.",
   );
 export const stickSchema = z.strictObject({
+  auto: z
+    .boolean()
+    .optional()
+    .describe("Override pack.autoStories here. Explicit stories always win."),
   camera: z
     .enum(["follow", "shoulder", "close", "object", "hold"])
     .optional()

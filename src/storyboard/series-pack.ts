@@ -152,6 +152,12 @@ export const packSceneSchema = packLookSchema.extend({
 });
 import { promoSchema } from "@/series/promo";
 export const seriesPackSchema = z.strictObject({
+  autoStories: z
+    .boolean()
+    .optional()
+    .describe(
+      "Match English dialogue to local skit stories. Inspect storyChoices in the compile preview.",
+    ),
   stickLook: z
     .enum(lookNames)
     .optional()

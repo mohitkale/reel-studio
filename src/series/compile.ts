@@ -1,6 +1,6 @@
 import { looks } from "./stick-looks";
 import { directStickCamera } from "./stick-camera";
-import { playStory } from "./stick-stories";
+import { playStory, chooseStory, type StoryChoice } from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
 import { stageReaction } from "./reaction";
@@ -129,6 +129,7 @@ export interface CompiledSeries {
   episode: SeriesEpisode;
   seed: string | number | null;
   defaults: string[];
+  storyChoices?: StoryChoice[];
   opening?: ReturnType<typeof directOpening>;
   reactions?: ReturnType<typeof stageReaction>[];
   warnings: string[];
@@ -185,6 +186,9 @@ export function compileSeries(input: unknown): CompiledSeries {
   }
   if (pack.stickLook && pack.id !== "stickman-skit")
     fail("/pack/stickLook", "Choose the stickman-skit pack.");
+  if (pack.autoStories && pack.id !== "stickman-skit")
+    fail("/pack/autoStories", "Choose the stickman-skit pack.");
+  const storyChoices: StoryChoice[] = [];
   const art = pack.stickLook ? looks[pack.stickLook] : undefined;
   const registered = findSeriesFormat(pack.id);
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
@@ -620,7 +624,30 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/evidence",
         "Supply reviewed sources in strict factual mode.",
       );
-    const stick = staging?.stick;
+    let stick = staging?.stick;
+    if (stick?.story)
+      storyChoices.push({
+        scene: id,
+        story: stick.story,
+        reason: "Selected explicitly.",
+      });
+    else if (stick?.auto ?? pack.autoStories) {
+      const preserve =
+        staging?.locked ||
+        staging?.compose ||
+        staging?.reaction ||
+        staging?.acting ||
+        staging?.continuity?.pass ||
+        staging?.rigActions ||
+        stick?.tracks ||
+        (!i && pack.opening) ||
+        cast?.some((c) => c.rig);
+      const choice: StoryChoice = preserve
+        ? { scene: id, reason: "Kept a locked scene or existing direction." }
+        : chooseStory(id, lines.map((l) => l.text).join(" "), seed);
+      storyChoices.push(choice);
+      if (choice.story) stick = { ...stick, story: choice.story };
+    }
     const still = pack.motion === "reduced" || !!board.reduceMotion;
     if (stick && pack.id !== "stickman-skit")
       fail(at + "/staging/stick", "Choose the stickman-skit pack.");
@@ -1106,6 +1133,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode,
     seed,
     defaults,
+    ...(storyChoices.length ? { storyChoices } : {}),
     ...(take ? { opening: take } : {}),
     ...(reactions.length ? { reactions } : {}),
     warnings: seriesBibliography(episode).issues.map(

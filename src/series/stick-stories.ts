@@ -1,3 +1,4 @@
+import { hashSeed } from "@/video/variety";
 import type { ComposeSpec } from "./compose/schema";
 type Skit = Extract<ComposeSpec["elements"][number], { type: "skit" }>;
 type Prop = NonNullable<Skit["props"]>[number];
@@ -388,4 +389,47 @@ export function playStory(
       look: actor,
       expression: story.expression === "excited" ? "happy" : "confused",
     });
+}
+
+export interface StoryChoice {
+  scene: string;
+  story?: StoryId;
+  reason: string;
+}
+export function chooseStory(
+  scene: string,
+  text: string,
+  seed: string | number,
+): StoryChoice {
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const source = " " + normalize(text) + " ";
+  const matches = storyIds
+    .flatMap((story) =>
+      stories[story].terms.flatMap((term) => {
+        const key = normalize(term);
+        if (!source.includes(" " + key + " ")) return [];
+        // Prefer specific phrases. A stable scene seed breaks equally strong ties.
+        return [
+          {
+            story,
+            term,
+            score: key.split(" ").length,
+            tie: hashSeed([seed, scene, story].join("|")),
+          },
+        ];
+      }),
+    )
+    .sort((a, b) => b.score - a.score || b.tie - a.tie);
+  const best = matches[0];
+  return best
+    ? {
+        scene,
+        story: best.story,
+        reason: "Matched “" + best.term + "” in the dialogue.",
+      }
+    : { scene, reason: "No matching phrase. Kept the existing performance." };
 }

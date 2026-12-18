@@ -192,6 +192,10 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "autoStories": {
+              "description": "Match English dialogue to local skit stories. Inspect storyChoices in the compile preview.",
+              "type": "boolean"
+            },
             "stickLook": {
               "description": "Stickman art direction across the episode. Explicit scene sets and cast overrides win.",
               "type": "string",
@@ -2385,6 +2389,10 @@
                     "description": "Opt-in Stickman 2.0 direction.",
                     "type": "object",
                     "properties": {
+                      "auto": {
+                        "description": "Override pack.autoStories here. Explicit stories always win.",
+                        "type": "boolean"
+                      },
                       "camera": {
                         "description": "Track the lead, frame their partner over the shoulder, punch in, follow a prop or hold still.",
                         "type": "string",
