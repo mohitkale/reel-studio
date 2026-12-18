@@ -75,6 +75,9 @@ jobs:
     timeout-minutes: 40
     env:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip # CPU Kokoro does not use CUDA
+      # Both integration and browser tests export videos. Ubuntu's AppArmor
+      # profile allows the system Chrome to start its sandbox for layout checks.
+      REEL_VERIFY_CHROME: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -114,9 +117,6 @@ jobs:
       - name: Feature parity (docs/FEATURES.md matches routes, pages and MCP tools)
         run: npm run test:parity
       - name: Run integration tests
-        env:
-          # Ubuntu's AppArmor profile allows the system Chrome to start its sandbox.
-          REEL_VERIFY_CHROME: ${{ runner.os == 'Linux' && '/usr/bin/google-chrome' || '' }}
         # Limit disk contention between Windows SQLite fixtures. Vitest sets
         # the platform-specific integration test timeout in vitest.config.mts.
         run: npm run test:int -- --maxWorkers=${{ runner.os == 'Windows' && 1 || 2 }}
