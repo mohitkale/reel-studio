@@ -71,6 +71,66 @@
     ];
     return i % 2 ? [plant, swing] : [swing, plant];
   }
+  // Visual beats are closed, original SVG primitives. All animation uses scene time.
+  function metaphor(m, time, floor) {
+    const t = m.still ? 3 : time;
+    const repeat = (n, draw) =>
+      Array.from({ length: n }, (_, i) => draw(i)).join("");
+    const group = (x, y, body) =>
+      `<g transform="translate(${x} ${y})" stroke-linejoin="round" stroke-width="4" stroke="#20273b">${body}</g>`;
+    switch (m.kind) {
+      case "papers":
+        return group(
+          m.x,
+          floor,
+          repeat(13, (i) => {
+            const k = clamp((t - 0.1 * i) / 0.36);
+            if (!k) return "";
+            return `<g transform="translate(${((i % 3) - 1) * 17} ${-i * 24 - 440 * (1 - k)}) rotate(${i % 2 ? 5 : -4})"><rect x="-82" y="-32" width="164" height="32" rx="5" fill="${i % 2 ? "#f7d58a" : "#fff3dd"}"/><path d="M-48 -17h65m12 0h20" stroke="#886344"/></g>`;
+          }),
+        );
+      case "dominoes":
+        return group(
+          750,
+          floor,
+          repeat(
+            9,
+            (i) =>
+              `<g transform="translate(${i * 46} 0) rotate(${(i === 8 ? 88 : 48) * clamp((t - 0.38 - i * 0.12) / 0.28)})"><rect x="-12" y="-92" width="24" height="92" rx="5" fill="#fff2ca"/><circle cy="-70" r="4"/><circle cy="-22" r="4"/></g>`,
+          ),
+        );
+      case "fork":
+        return group(
+          960,
+          385,
+          [-1, 1]
+            .map(
+              (s, i) =>
+                `<path transform="scale(${s} 1)" d="M0 0v-50l108 -80 -8 -20 75 -5 -28 65 -14 -17L22 -37V0Z" fill="${Math.floor(t * 2) % 2 === i ? "#ffd361" : "#8696b1"}"/>`,
+            )
+            .join(""),
+        );
+      case "debug":
+        return group(
+          960,
+          400,
+          t < 0.84
+            ? '<path d="M-48 0l35 35 62-76" fill="none" stroke="#46e497" stroke-width="16"/>'
+            : '<path d="M-36 -36l72 72m-72 0l72 -72" stroke="#ff596e" stroke-width="18"/>',
+        );
+      case "doors":
+        return group(
+          960,
+          floor,
+          repeat(4, (i) =>
+            t < i * 0.38
+              ? ""
+              : `<g transform="translate(${i * 24} 0) scale(${0.72 ** i})"><rect x="-95" y="-350" width="190" height="350" fill="#263549" stroke="#ffc677" stroke-width="10"/><g stroke="#99effb" fill="#263549" stroke-width="8"><circle cx="-51" cy="-155" r="20"/><path d="M-51 -135v76m-24 55l24 -55 24 55m-48 -84l24 -22 34 -15" fill="none"/></g></g>`,
+          ),
+        );
+    }
+    return "";
+  }
   // ---------- styles: body proportions and how each part is painted ----------
   const STYLES = {
     classic: {
@@ -552,7 +612,7 @@
         .join("");
       e.__chars = chars;
       return `<div class="${p}-qsk"><div data-qscene style="position:absolute;inset:0"><svg class="${p}-qsvg" width="1920" height="1080" viewBox="0 0 1920 1080" data-layout-allow-overlap data-layout-allow-overflow>
-          <g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g></svg>${tags}${bubbles}</div>
+          <g data-back>${back}</g>${chars.map(charSvg).join("")}<g data-front>${front}</g>${e.metaphor ? "<g data-story></g>" : ""}</svg>${tags}${bubbles}</div>
           <div class="${p}-qfrz" data-frz></div>${labels}</div>`;
     },
     setup: (node, e, c) => {
@@ -1044,6 +1104,8 @@
 
       return (t) => {
         const tr = rigT(t);
+        if (e.metaphor)
+          $("[data-story]").innerHTML = metaphor(e.metaphor, tr, floor);
         const spk = speakerAt(t);
         people.forEach((P0) => {
           const { S, pt, style, col } = P0.ch,

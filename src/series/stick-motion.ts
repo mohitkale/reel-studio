@@ -1,3 +1,4 @@
+import { storyIds } from "./stick-stories";
 import { z } from "zod";
 
 const seconds = z.number().min(0).max(600);
@@ -33,6 +34,11 @@ export const tracksSchema = z
     "Choose one track per actor.",
   );
 export const stickSchema = z.strictObject({
+  story: z
+    .enum(storyIds)
+    .optional()
+    .describe("Local choreography. Use actor to choose the lead."),
+  actor: actor.optional(),
   tracks: tracksSchema
     .optional()
     .describe(

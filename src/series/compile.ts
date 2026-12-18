@@ -1,3 +1,4 @@
+import { playStory } from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
 import { stageReaction } from "./reaction";
@@ -826,6 +827,17 @@ export function compileSeries(input: unknown): CompiledSeries {
           });
       }
       if (!still && stick.tracks) skit.tracks = stick.tracks;
+      const lead = stick.actor ?? lines[0]?.who ?? skit.cast[0].id;
+      if (!skit.cast.some((c) => c.id === lead))
+        fail(path + "/actor", "Choose an onstage actor.");
+      if (stick.story) {
+        if (staging?.compose || staging?.reaction || staging?.continuity?.pass)
+          fail(
+            path + "/story",
+            "Keep handoffs, manual scenes and reaction presets on a separate beat.",
+          );
+        playStory(skit, stick.story, lead, still);
+      }
     }
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");

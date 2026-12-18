@@ -4126,6 +4126,13 @@ export const elementSchema = z.discriminatedUnion("type", [
      */
     type: z.literal("skit"),
     tracks: tracksSchema.optional(),
+    metaphor: z
+      .strictObject({
+        kind: z.enum(["papers", "dominoes", "fork", "debug", "doors"]),
+        x: z.number().min(-400).max(2320),
+        still: z.boolean(),
+      })
+      .optional(),
     closedRest: z.boolean().optional(),
     rigActions: rigCuesSchema.optional(),
     /** The floor line the feet stand on (y, default 820, which the stickman sets share). */

@@ -1,3 +1,4 @@
+import { storyIds } from "./stick-stories";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -58,4 +59,15 @@ it("expands bounded tracks, rejects missing actors and respects reduced motion",
     expect(() => compileSeries(sceneWith({ tracks }))).toThrow(
       "/staging/stick",
     );
+});
+
+it("stages forty distinct editable stories", () => {
+  const takes = storyIds.map((story) => {
+    const plan = compileSeries(sceneWith({ story })).episode;
+    expect(compileSeries(plan).episode).toEqual(plan);
+    const skit = plan.scenes[0].compose!.elements[0];
+    expect(skit).toHaveProperty("props.0.kind");
+    return JSON.stringify(skit);
+  });
+  expect(new Set(takes).size).toBe(40);
 });
