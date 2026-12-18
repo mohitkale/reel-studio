@@ -49,7 +49,10 @@ vi.mock("node:child_process", () => ({
 vi.mock("sharp", () => ({
   default: (svg: Buffer) => {
     image(svg.toString());
-    return { png: () => ({ toFile: vi.fn() }) };
+    return {
+      resize: () => ({ png: () => ({ toFile: vi.fn() }) }),
+      png: () => ({ toFile: vi.fn() }),
+    };
   },
 }));
 vi.mock("node:fs", () => ({
@@ -89,11 +92,18 @@ it("places the saved thumbnail before an exact range and the custom card after i
   });
   expect(commands).toHaveLength(5);
   expect(commands[0]!.join(" ")).toContain("demo.thumbnail.jpg");
-  expect(commands[1]!.join(" ")).toMatch(/opening.png -t 1.6/);
-  expect(commands[2]!.join(" ")).toMatch(/-ss 3 -i .*demo.mp4 -t 2/);
-  expect(commands[3]!.join(" ")).toMatch(/outro.png -t 4/);
+  expect(commands[1]!.join(" ")).toMatch(/opening.png .*precap.png -t 1.6/);
+  expect(commands[2]!.join(" ")).toMatch(
+    /-ss 3 -i .*demo.mp4 .*precap.png -t 2/,
+  );
+  expect(commands[3]!.join(" ")).toMatch(/outro.png .*precap.png -t 4/);
+  for (const part of commands.slice(1, 4))
+    expect(part.join(" ")).toContain("-c:a flac -sample_fmt s32");
   expect(commands[4]).toContain("concat");
-  expect(image.mock.calls[0]![0]).toContain("@demo");
+  expect(commands[4]).toContain("-xerror");
+  expect(image.mock.calls[0]![0]).toContain("PRECAP");
+  expect(image.mock.calls[1]![0]).toContain("@demo");
+  expect(commands[2]!.join(" ")).toContain("cos(PI*(T+1.600))");
   expect(url).toContain("abcdef123456");
 });
 it("includes the thumbnail duration for automatic cuts, without a default outro", async () => {
@@ -105,14 +115,14 @@ it("includes the thumbnail duration for automatic cuts, without a default outro"
   expect(result.sceneIds).toEqual(["s01"]);
   expect(result.duration).toBe(10);
   expect(commands[1]!.join(" ")).toContain("opening.png");
-  expect(image).not.toHaveBeenCalled();
+  expect(image).toHaveBeenCalledTimes(1);
 });
-it("leaves an unmodified cut from zero on the single encode path", async () => {
+it("marks a cut from zero in one encode", async () => {
   await createSeriesTrailer("episode", "job", {
     start: 0,
     duration: 3,
     aspect: "16:9",
   });
   expect(commands).toHaveLength(1);
-  expect(image).not.toHaveBeenCalled();
+  expect(image).toHaveBeenCalledTimes(1);
 });

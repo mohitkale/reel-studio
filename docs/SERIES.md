@@ -354,10 +354,8 @@ episode from JSON"):
    runs. The filename and size below the player identify the saved MP4. Click the
    filename to open the episode’s renders folder with all versions. The uploaded cover keeps its original format
    alongside the MP4. An episode remembers its uploaded cover for future renders. It replaces the opening thumbnail image or adds an opening thumbnail scene if needed. Both downloads are available in the same row.
-   **Create trailer** defaults to **Automatic · whole scenes**, a 25-second target
-   (or the duration of a shorter render), and the original orientation. It uses
-   the finished render’s saved scene timings to select scenes from across the
-   episode, joins them in story order, and keeps their original audio. The actual
+   **Create trailer** defaults to **Automatic · whole scenes**, a 50-second target
+   (or the duration of a shorter render), and the original orientation. It uses the saved scene names, narration and timing to keep the opening hook and its explanation together. It looks for a reveal or cliffhanger that fits, skipping recaps and requests for comments. Both automatic and manual trailers keep the original scene audio and show a pulsing **PRECAP** badge in the lower right throughout. The actual
    duration depends on where those scenes end. **Exact time range** lets you set
    a start time and precise duration and also works on older renders without a saved timeline. Changing orientation adds padding around
    the full picture. Trailer MP4s appear with the source render and can be downloaded again.
@@ -519,6 +517,7 @@ Episode fields:
 - **`voice`** defaults to local Kokoro. For optional cloud speech see [Series voice providers](#series-voice-providers). Local episodes use a Kokoro voice (`af_heart`, `af_bella`, `am_michael`,
   `am_adam`, `bf_emma`, `bm_george`, …) and a speed from 0.7 to 1.3.
 - **`score`** holds the music. `musicVolume` and `sfxVolume` set the levels.
+  Music keeps its configured gain during narration in previews and exports.
   `moments` are story beats over the scene moods:
   - `drone`, `riser`, `braam`, `motif` (styles `box`, `broken`, `low`, `big`)
     and `groove`.

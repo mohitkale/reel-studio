@@ -428,6 +428,31 @@ describe("series episode store", () => {
     });
     expect(branded.url).not.toBe(url);
     expect((await getSeriesRender(id, jobId)).trailers).toContain(branded.url);
+    // A silent card can leave a valid AAC stream with no samples in the story.
+    const samples = execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-i",
+      path.join(folder, path.basename(branded.url)),
+      "-ss",
+      "1.8",
+      "-t",
+      "0.3",
+      "-vn",
+      "-ac",
+      "1",
+      "-f",
+      "s16le",
+      "pipe:1",
+    ]);
+    expect(samples.length).toBeGreaterThan(24000);
+    expect(
+      new Int16Array(
+        samples.buffer,
+        samples.byteOffset,
+        samples.length / 2,
+      ).some((sample) => Math.abs(sample) > 500),
+    ).toBe(true);
     expect(
       Number(
         execFileSync(
@@ -450,7 +475,7 @@ describe("series episode store", () => {
     expect(existsSync(clip)).toBe(false);
   });
 
-  it("joins complete, nonadjacent scenes from the rendered timeline with their audio", async () => {
+  it("joins the hook and its explanation to a later cliffhanger with audio", async () => {
     const { id } = await createSeriesEpisode({
       name: "Scene test",
       episode: await readSeriesExample("glimpse-elements-demo"),
@@ -490,13 +515,13 @@ describe("series episode store", () => {
         detailJson: JSON.stringify({ video: "renders/" + path.basename(file) }),
       },
     ];
-    const options = { duration: 2.1, aspect: "16:9" as const };
+    const options = { duration: 3.1, aspect: "16:9" as const };
     await expect(createSeriesTrailer(id, jobId, options)).rejects.toThrow(
       /Exact time range/,
     );
     const scenes = Array.from({ length: 4 }, (_, i) => ({
       id: "s0" + i,
-      slug: "part-" + i,
+      slug: ["hook", "explanation", "call", "cliff"][i]!,
       start: i,
       dur: 1,
       lines: [],
@@ -511,8 +536,8 @@ describe("series episode store", () => {
       }),
     );
     const result = await createSeriesTrailer(id, jobId, options);
-    expect(result.sceneIds).toEqual(["s00", "s03"]);
-    expect(result.duration).toBe(2);
+    expect(result.sceneIds).toEqual(["s00", "s01", "s03"]);
+    expect(result.duration).toBe(3);
     const trailer = path.join(folder, path.basename(result.url));
     const info = JSON.parse(
       execFileSync(
@@ -529,7 +554,7 @@ describe("series episode store", () => {
         { encoding: "utf8" },
       ),
     );
-    expect(Number(info.format.duration)).toBeCloseTo(2, 1);
+    expect(Number(info.format.duration)).toBeCloseTo(3, 1);
     expect(
       info.streams.map((s: { codec_name: string }) => s.codec_name),
     ).toEqual(["h264", "aac"]);
@@ -552,7 +577,8 @@ describe("series episode store", () => {
         "pipe:1",
       ]);
     expect(pixel("0.5")[0]).toBeGreaterThan(230);
-    expect(pixel("1.5")[2]).toBeGreaterThan(230);
+    expect(pixel("1.5")[1]).toBeGreaterThan(100);
+    expect(pixel("2.5")[2]).toBeGreaterThan(230);
     expect((await getSeriesRender(id, jobId)).trailers).toContain(result.url);
     await deleteSeriesRender(id, jobId);
     expect(existsSync(trailer)).toBe(false);

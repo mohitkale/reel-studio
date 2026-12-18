@@ -453,7 +453,7 @@ describe("buildHyperframesCompositionHtml", () => {
     expect(html).not.toContain("<video loop");
   });
 
-  it("serializes the shared fade, ducking, and SFX mix contract", () => {
+  it("serializes the shared fade, steady music, and SFX mix contract", () => {
     const html = buildHyperframesCompositionHtml({
       scenes: [
         {
@@ -483,7 +483,7 @@ describe("buildHyperframesCompositionHtml", () => {
     expect(music?.getAttribute("data-loop")).toBe("true");
     expect(html).toContain('data-role="sfx"');
     expect(html).toContain('data-fade-in="11"');
-    expect(html).toContain('"duckRatio":0.35');
+    expect(html).toContain('"duckRatio":1');
     expect(html).toContain('"startFrame":30,"endFrame":90');
   });
 

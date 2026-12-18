@@ -164,7 +164,7 @@ for (const [shape, aspect] of [
           .getByLabel("Target duration (seconds)")
           .inputValue(),
       ),
-    ).toBeCloseTo(Math.min(sourceDuration, 25), 2);
+    ).toBeCloseTo(Math.min(sourceDuration, 50), 2);
     await trailerDialog.getByLabel("Selection").selectOption("range");
     await trailerDialog.getByLabel("Start (seconds)").fill("1");
     await trailerDialog.getByLabel("Duration (seconds)").fill("2");

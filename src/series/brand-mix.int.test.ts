@@ -28,7 +28,12 @@ const tone = (name: string, seconds: number, freq: number, volume = 0.3) => {
 };
 
 /** Mean volume (dB) of a stretch of a file. */
-const volumeAt = (file: string, from: number, length: number): number => {
+const volumeAt = (
+  file: string,
+  from: number,
+  length: number,
+  filter = "",
+): number => {
   const r = spawnSync(
     "ffmpeg",
     [
@@ -39,7 +44,7 @@ const volumeAt = (file: string, from: number, length: number): number => {
       "-i",
       file,
       "-af",
-      "volumedetect",
+      filter + "volumedetect",
       "-f",
       "null",
       "-",
@@ -49,6 +54,25 @@ const volumeAt = (file: string, from: number, length: number): number => {
   const m = /mean_volume: (-?[\d.]+) dB/.exec(r.stderr);
   return m ? Number(m[1]) : -120;
 };
+
+it("keeps the music level steady during and after narration", () => {
+  const out = path.join(dir, "steady.wav");
+  mixEpisode({
+    voice: tone("speech.wav", 1, 200, 0.7),
+    music: tone("bed.wav", 2.8, 3000),
+    sfx: tone("silent.wav", 2.8, 440, 0),
+    out,
+    total: 2.8,
+    musicVolume: 0.42,
+    sfxVolume: 0.62,
+  });
+  // Isolate the music tone from the low-frequency voice fixture.
+  const band = "bandpass=f=3000:width_type=h:w=50,";
+  const during = volumeAt(out, 0.4, 0.5, band);
+  const after = volumeAt(out, 2.2, 0.5, band);
+  expect(after).toBeGreaterThan(-60);
+  expect(Math.abs(during - after)).toBeLessThan(0.5);
+});
 
 it("plays the brand intro at the start and ends the outro with the episode (M9.3)", () => {
   const quiet = (name: string) => tone(name, 6, 440, 0);

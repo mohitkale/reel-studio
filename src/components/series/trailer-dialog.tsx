@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { apiPost } from "@/lib/api-client";
+import { DEFAULT_TRAILER_SECONDS } from "@/series/trailer-scenes";
 import { SERIES_ASPECTS, type SeriesAspect } from "@/series/aspect";
 
 export function TrailerDialog({
@@ -36,7 +37,7 @@ export function TrailerDialog({
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"scenes" | "range">("scenes");
   const [start, setStart] = useState("0");
-  const [duration, setDuration] = useState("25");
+  const [duration, setDuration] = useState(String(DEFAULT_TRAILER_SECONDS));
   const [aspect, setAspect] = useState(original);
   const create = useMutation({
     mutationFn: () =>
@@ -75,7 +76,14 @@ export function TrailerDialog({
           setOutro(initialOutro);
           setMode("scenes");
           setStart("0");
-          setDuration(String(Math.min(seconds ?? 25, 25)));
+          setDuration(
+            String(
+              Math.min(
+                seconds ?? DEFAULT_TRAILER_SECONDS,
+                DEFAULT_TRAILER_SECONDS,
+              ),
+            ),
+          );
           setAspect(original);
         }
         setOpen(next);
@@ -91,9 +99,10 @@ export function TrailerDialog({
         <DialogTitle>Create trailer</DialogTitle>
         <DialogDescription>
           {mode === "scenes"
-            ? "Pick complete scenes from across this render and keep them in story order. The finished trailer may run a little shorter or longer."
+            ? "Start with the hook, keep its explanation together and look for a reveal. Whole scenes may run a little shorter or longer."
             : "Clip one continuous time range from this render."}{" "}
-          The thumbnail opens the trailer. Added cards extend the selection.
+          The thumbnail opens the trailer. A pulsing PRECAP badge stays in the
+          lower right. Added cards extend the selection.
         </DialogDescription>
         <form
           className="grid gap-4"

@@ -54,12 +54,14 @@ uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for a
 
 ### Try an editable Series episode
 
+Reels and Series keep background music at the selected level during narration.
+
 1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.
 2. Under **Start from**, choose the **Myth or fact** example and click **Create**.
 3. Click **Preview** to play the episode. Open **Render**, select **Check (360p, fastest)**,
    and click **Render video**. Keep the Studio terminal open. When it finishes, choose
    **Download MP4** or **Thumbnail**. Click the filename beside the file size to open the episode’s renders folder. Selecting a platform makes its MP4 the playback and clipping source.
-   **Create trailer** picks whole scenes from across this render to fit a target duration. Choose **Exact time range** for a manual cut. Trailers keep the opening thumbnail even when the selection starts later. Both the full render and trailer dialogs offer **Add branded outro**, off by default. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
+   **Create trailer** aims for 50 seconds, keeping the hook and explanation together and favoring a reveal. A pulsing **PRECAP** badge identifies the trailer throughout. Choose **Exact time range** for a manual cut. Trailers keep the opening thumbnail even when the selection starts later. Both the full render and trailer dialogs offer **Add branded outro**, off by default. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 To keep your script, paste it once, select **Use my words**, then **Save and preview**.

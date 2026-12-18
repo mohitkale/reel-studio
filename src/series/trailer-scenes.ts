@@ -1,64 +1,84 @@
+export const DEFAULT_TRAILER_SECONDS = 50;
+
 /** Whole-scene selections use the timings saved with the finished render. */
 export interface TrailerScene {
   id: string;
   start: number;
   dur: number;
   format?: string;
+  slug?: string;
+  text?: string;
+}
+
+const opener = /^(cold(-open)?|hook|teaser|opening)(-|$)/;
+const payoff = /^(cliff(hanger)?|reveal|twist|payoff|finale|result)(-|$)/;
+const housekeeping =
+  /^(recap|previously|credits|call|cta|outro|subscribe|sponsor)(-|$)/;
+
+function interest(scene: TrailerScene) {
+  const text = scene.text ?? "";
+  return (
+    Number(/[?!]/.test(text)) +
+    Number(/\d|\b(thousand|million|billion|percent)\b/i.test(text)) +
+    Number(/\b(but|until|suddenly|instead|except|turns out|only)\b/i.test(text))
+  );
 }
 
 export function pickTrailerScenes(
   scenes: TrailerScene[],
   target: number,
 ): TrailerScene[] {
+  if (!scenes.length) return [];
   const end = scenes.at(-1)!.start + scenes.at(-1)!.dur;
   if (target >= end - 0.1) return scenes;
   const story = scenes.filter(
-    (s) => !["thumb", "sting", "end"].includes(s.format ?? ""),
+    (s) =>
+      !["thumb", "sting", "end"].includes(s.format ?? "") &&
+      !housekeeping.test(s.slug ?? "") &&
+      !/^(previously on|last time on|your call\b|tell me in the comments)/i.test(
+        s.text?.trim() ?? "",
+      ),
   );
   const candidates = story.length ? story : scenes;
-  let best = [candidates[0]!];
-  let bestScore = Infinity;
-  // Try every scene as a starting point. When runtimes are close, prefer
-  // multiple scenes that draw from distant parts of the episode.
-  for (const seed of candidates) {
-    const selected = new Set([seed]);
-    let total = seed.dur;
-    let first = seed.start;
-    let last = seed.start;
-    const score = (length: number, spread: number, count: number) =>
-      Math.abs(length - target) +
-      target * (0.3 * (1 - spread / end) + (count === 1 ? 0.12 : 0));
-    while (true) {
-      const current = score(total, last - first, selected.size);
-      if (current < bestScore) {
-        bestScore = current;
-        best = [...selected];
+  const hook = candidates.findIndex((s) => opener.test(s.slug ?? ""));
+  const start = Math.max(0, hook);
+  const beats = candidates.slice(start);
+  let best = [beats[0]!];
+  let bestScore = -Infinity;
+
+  // Keep the opening and its explanation together. Only jump to a later
+  // scene when the author identified a reveal or cliffhanger.
+  const consider = (
+    run: TrailerScene[],
+    length: number,
+    ending?: TrailerScene,
+  ) => {
+    const last = ending ?? run.at(-1)!;
+    const seconds = length + (ending?.dur ?? 0);
+    const score =
+      -Math.abs(seconds - target) -
+      Math.max(0, seconds - target * 1.1) +
+      Math.min(target, 50) *
+        ((run.length >= 2 ? 0.12 : 0) +
+          (payoff.test(last.slug ?? "") ? 0.14 : 0) +
+          0.025 * interest(last));
+    if (score > bestScore) {
+      bestScore = score;
+      best = ending ? [...run, ending] : [...run];
+    }
+  };
+  let length = 0;
+  const run: TrailerScene[] = [];
+  for (const [i, beat] of beats.entries()) {
+    run.push(beat);
+    length += beat.dur;
+    consider(run, length);
+    if (length >= target) break;
+    if (run.length >= 2) {
+      for (const tail of beats.slice(i + 2)) {
+        if (payoff.test(tail.slug ?? "")) consider(run, length, tail);
       }
-      if (total >= target || selected.size === candidates.length) break;
-      let next: TrailerScene | undefined;
-      let nextScore = Infinity;
-      let bestGap = -1;
-      for (const candidate of candidates) {
-        if (selected.has(candidate)) continue;
-        const spread =
-          Math.max(last, candidate.start) - Math.min(first, candidate.start);
-        const cost = score(total + candidate.dur, spread, selected.size + 1);
-        if (cost > nextScore) continue;
-        const gap = Math.min(
-          ...Array.from(selected, (s) => Math.abs(s.start - candidate.start)),
-        );
-        if (cost < nextScore || gap > bestGap) {
-          next = candidate;
-          nextScore = cost;
-          bestGap = gap;
-        }
-      }
-      if (!next) break;
-      selected.add(next);
-      total += next.dur;
-      first = Math.min(first, next.start);
-      last = Math.max(last, next.start);
     }
   }
-  return best.sort((a, b) => a.start - b.start);
+  return best;
 }

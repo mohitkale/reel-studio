@@ -82,8 +82,7 @@ function RemoteTrackRow({
 }
 
 /**
- * Attach a background music track to the reel. It is mixed under the voiceover
- * and automatically ducked while a scene is being spoken. Upload your own audio
+ * Attach a background music track to the reel. It keeps its level during narration. Upload your own audio
  * (you are responsible for its licensing).
  */
 export function MusicControl({
@@ -148,7 +147,7 @@ export function MusicControl({
   );
 
   // Make the preview reflect the chosen level so you can hear the impact before
-  // committing. (In the actual video the music is ducked further under narration.)
+  // committing.
   const previewVolume = Math.max(0, Math.min(1, musicVolume / 100));
   React.useEffect(() => {
     if (audioRef.current) audioRef.current.volume = previewVolume;
@@ -203,10 +202,7 @@ export function MusicControl({
 
   return (
     <>
-      <HintTooltip
-        label="Add background music — ducked under the voiceover while scenes are spoken"
-        side="bottom"
-      >
+      <HintTooltip label="Add background music" side="bottom">
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
           <Music className="size-3.5" />
           Music
@@ -224,9 +220,8 @@ export function MusicControl({
           <DialogHeader>
             <DialogTitle>Background music</DialogTitle>
             <DialogDescription>
-              Mixed under the voiceover and automatically ducked while a scene
-              is spoken, so narration stays clear. Upload audio you have the
-              rights to use.
+              Music stays at the selected level during narration. Upload audio
+              you have the rights to use.
             </DialogDescription>
           </DialogHeader>
 
@@ -430,8 +425,7 @@ export function MusicControl({
                 }
               />
               <p className="text-muted-foreground text-[11px]">
-                The preview above plays at this level. In the video the music is
-                automatically ducked lower while a scene is being spoken.
+                The preview and video use the same music level.
               </p>
             </div>
 

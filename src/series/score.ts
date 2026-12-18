@@ -3,12 +3,13 @@ import { reactionSeconds } from "./reaction";
  * Score a series episode from its JSON: the series synth (vendored unchanged)
  * plays a bed that follows each scene's mood, the story moments the episode
  * asks for, the series sting and end card, and the scenes' sound effects. The
- * mix puts the voice on top and ducks only the music under it, as the series
- * does. Creator audio can replace the generated bed. All mixing stays local.
+ * music keeps its configured gain during narration. Creator audio can replace
+ * the generated bed. All mixing stays local.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import { pathToFileURL } from "node:url";
 
 import type { SeriesEpisode, SeriesTimeline } from "./schema";
@@ -400,8 +401,8 @@ export async function scoreEpisode(
 }
 
 /**
- * The series mix: voice on top, music ducked under the voice only, sound
- * effects steady, then limited and loudness-normalised (-16 LUFS, -1.5 dBTP).
+ * Mix voice, music and effects at fixed gains, then limit and normalise
+ * the combined audio (-16 LUFS, -1.5 dBTP).
  */
 export function mixEpisode(input: {
   voice: string;
@@ -468,28 +469,62 @@ export function mixEpisode(input: {
   }
   const graph = [
     "[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.7,apad[vo]",
-    "[vo]asplit=2[vo1][vo2]",
     `[1:a]volume=${input.musicVolume}[mus]`,
-    "[mus][vo1]sidechaincompress=threshold=0.025:ratio=6:attack=30:release=420:makeup=1[duck]",
     `[2:a]volume=${input.sfxVolume}[fx]`,
     ...graphExtra,
-    `[duck][fx][vo2]${labels.join("")}amix=inputs=${3 + labels.length}:normalize=0,alimiter=limit=0.89,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:${total}[out]`,
+    `[mus][fx][vo]${labels.join("")}amix=inputs=${3 + labels.length}:normalize=0,atrim=0:${total}`,
   ].join(";");
+  const inputs = [
+    "-i",
+    input.voice,
+    "-i",
+    input.music,
+    "-i",
+    input.sfx,
+    ...extra,
+  ];
+  // A single-pass loudnorm also rides the music as speech starts and stops.
+  // Measure the entire mix first, then apply one constant, peak-safe gain.
+  const measurement = spawnSync(
+    "ffmpeg",
+    [
+      "-nostdin",
+      "-hide_banner",
+      "-nostats",
+      ...inputs,
+      "-filter_complex",
+      graph + ",loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json[out]",
+      "-map",
+      "[out]",
+      "-f",
+      "null",
+      "-",
+    ],
+    { encoding: "utf8" },
+  );
+  if (measurement.error) throw measurement.error;
+  const report = measurement.stderr.match(/\{\s*"input_i"[\s\S]*?\}/);
+  if (measurement.status !== 0 || !report)
+    throw new Error("Could not measure Series audio: " + measurement.stderr);
+  const stats = z
+    .object({ input_i: z.string(), input_tp: z.string() })
+    .parse(JSON.parse(report[0]));
+  const loudness = Number(stats.input_i),
+    peak = Number(stats.input_tp);
+  // Silent or very short clips can report -inf. Never amplify those.
+  const gain = Math.min(
+    Number.isFinite(loudness) ? -16 - loudness : 0,
+    Number.isFinite(peak) ? -1.5 - peak : 0,
+  );
   execFileSync(
     "ffmpeg",
     [
       "-v",
       "error",
       "-y",
-      "-i",
-      input.voice,
-      "-i",
-      input.music,
-      "-i",
-      input.sfx,
-      ...extra,
+      ...inputs,
       "-filter_complex",
-      graph,
+      graph + `,volume=${gain}dB[out]`,
       "-map",
       "[out]",
       "-ar",

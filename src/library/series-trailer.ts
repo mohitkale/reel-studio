@@ -19,6 +19,14 @@ import {
 } from "./series-episodes";
 
 const run = promisify(execFile);
+const precapSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="208" viewBox="0 0 220 52">
+  <rect x="1" y="1" width="218" height="50" rx="25" fill="#090c16" fill-opacity=".94" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+  <circle cx="28" cy="26" r="9" fill="#ff5c76"/>
+  <text x="127" y="36" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="700" font-size="28" letter-spacing="2" fill="white">PRECAP</text>
+</svg>`;
+// FLAC stores s32 as 24-bit audio. Keep silent cards and AAC-derived scenes
+// identical so the concat decoder can read every part with the first header.
+const trailerSampleFormat = "s32";
 export const trailerOptions = z.object({
   outro: outroSchema.optional(),
   mode: z.enum(["scenes", "range"]).optional(),
@@ -90,6 +98,8 @@ function sceneSelection(
   return pickTrailerScenes(
     scenes.map((s) => ({
       id: s.id,
+      slug: s.slug,
+      text: s.lines.map((line) => line.text).join(" "),
       start: s.start,
       dur: s.dur,
       format: formats.get(s.id) ?? (s.slug === "cover" ? "thumb" : undefined),
@@ -168,10 +178,7 @@ export async function createSeriesTrailer(
   );
   const [outW, outH] =
     width * h === height * w ? [width, height] : [w * unit, h * unit];
-  const fit = [
-    "-vf",
-    `scale=${outW}:${outH}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${outW}:${outH}:(ow-iw)/2:(oh-ih)/2,setsar=1`,
-  ];
+  const fit = `scale=${outW}:${outH}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${outW}:${outH}:(ow-iw)/2:(oh-ih)/2,setsar=1`;
   const render = await getSeriesRender(id, jobId);
   const base = seriesArtifactBase(source, render.platform);
   const data = await snapshot(base);
@@ -209,9 +216,15 @@ export async function createSeriesTrailer(
     ranges.reduce((n, r) => n + r.dur, 0) + thumb + (outro ? OUTRO_SECONDS : 0);
   const label = automatic ? `scenes-${duration}s` : `${start}s-${duration}s`;
   const variant =
-    thumb || outro
-      ? "-" + episodeRevision({ thumb, outro, brand }).slice(0, 12)
-      : "";
+    "-" +
+    episodeRevision({
+      precap: 1,
+      scenes: scenes?.map((s) => s.id),
+      thumb,
+      outro,
+      brand,
+      audio: trailerSampleFormat,
+    }).slice(0, 12);
   const clip =
     source.slice(0, -4) + `.trailer-${label}-${w}x${h}${variant}.mp4`;
   const marker = path.join(seriesEpisodeDir(id), "renders", jobId + ".deleted");
@@ -226,7 +239,16 @@ export async function createSeriesTrailer(
         timeout: 30 * 60_000,
       });
     try {
+      const sharp = (await import("sharp")).default;
+      const badge = path.join(folder, "precap.png");
+      const badgeWidth =
+        2 * Math.round((outW * (aspect === "16:9" ? 0.115 : 0.2)) / 2);
+      await sharp(Buffer.from(precapSvg))
+        .resize(badgeWidth)
+        .png()
+        .toFile(badge);
       const parts: string[] = [];
+      let elapsed = 0;
       const multiple = ranges.length > 1 || !!thumb || !!outro;
       // Give still cards and clips identical frame sizes, pixel formats and audio layouts.
       const append = async (
@@ -235,14 +257,29 @@ export async function createSeriesTrailer(
         still = false,
       ) => {
         const part = `part-${parts.length}.mkv`;
+        const videoIndex = still && audio ? 1 : 0;
+        // Use the output clock so that a cut never restarts the pulse.
+        const opacity = `0.84+0.16*cos(PI*(T+${elapsed.toFixed(3)}))`;
+        const filter = [
+          `[${videoIndex}:v:0]${fit}[base]`,
+          `[${videoIndex + 1}:v:0]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(${opacity})'[mark]`,
+          `[base][mark]overlay=x=W-w-W*0.03:y=H-h-H*${aspect === "9:16" ? 0.12 : aspect === "1:1" ? 0.012 : 0.025}:shortest=1[video]`,
+        ].join(";");
         await encode([
           ...inputs,
+          "-loop",
+          "1",
+          "-framerate",
+          fps,
+          "-i",
+          badge,
           "-t",
           String(seconds),
           "-map",
-          still && audio ? "1:v:0" : "0:v:0",
+          "[video]",
           ...(audio ? ["-map", "0:a:0"] : []),
-          ...fit,
+          "-filter_complex",
+          filter,
           "-c:v",
           "libx264",
           "-preset",
@@ -253,11 +290,23 @@ export async function createSeriesTrailer(
           "yuv420p",
           ...(multiple
             ? [
-                ...(audio ? ["-ar", "48000", "-ac", "2", "-c:a", "flac"] : []),
+                ...(audio
+                  ? [
+                      "-ar",
+                      "48000",
+                      "-ac",
+                      "2",
+                      "-c:a",
+                      "flac",
+                      "-sample_fmt",
+                      trailerSampleFormat,
+                    ]
+                  : []),
                 path.join(folder, part),
               ]
             : ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", temp]),
         ]);
+        elapsed += seconds;
         parts.push(part);
       };
       const card = (file: string, seconds: number) =>
@@ -294,7 +343,7 @@ export async function createSeriesTrailer(
         await append(["-ss", String(range.start), "-i", source], range.dur);
       if (outro) {
         const file = path.join(folder, "outro.png");
-        const sharp = (await import("sharp")).default;
+
         await sharp(Buffer.from(outroSvg(outro, aspect, brand)))
           .png()
           .toFile(file);
@@ -309,6 +358,7 @@ export async function createSeriesTrailer(
           parts.map((p) => "file " + p).join("\n") + "\n",
         );
         await encode([
+          "-xerror",
           "-f",
           "concat",
           "-safe",

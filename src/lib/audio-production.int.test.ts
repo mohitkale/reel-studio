@@ -29,7 +29,7 @@ function toneWav(seconds = 0.5, amplitude = 0.08): Buffer {
 }
 
 describe("audio production", () => {
-  it("applies fades and narration ducking through one shared envelope", () => {
+  it("keeps music steady during narration and preserves fades", () => {
     const plan = buildAudioMixPlan({
       fps: 30,
       totalFrames: 300,
@@ -38,7 +38,7 @@ describe("audio production", () => {
     });
     expect(musicVolumeAtFrame(0, plan)).toBe(0);
     expect(musicVolumeAtFrame(30, plan)).toBeCloseTo(0.4);
-    expect(musicVolumeAtFrame(90, plan)).toBeCloseTo(0.14);
+    expect(musicVolumeAtFrame(90, plan)).toBeCloseTo(0.4);
     expect(musicVolumeAtFrame(300, plan)).toBe(0);
     expect(clipVolumeAtFrame(0, 60, 0.5, 6)).toBe(0);
     expect(clipVolumeAtFrame(30, 60, 0.5, 6)).toBe(0.5);

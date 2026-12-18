@@ -285,7 +285,7 @@ a `query`, and rendering. The model never sees these.
   again; a video in a series keeps its look.
 - **Transitions** come from the theme's motion personality (cut, push, wipe, zoom); a showy
   one is always followed by a cut.
-- **Sound**: narration over a bundled music track that ducks under it by about 9 dB, plus
+- **Sound** combines narration with a bundled music track at a steady level, plus
   sound effects unless `sfx` is `"off"`. The finished mix is mastered to about -14 LUFS with
   a -1 dBTP ceiling and measured.
 

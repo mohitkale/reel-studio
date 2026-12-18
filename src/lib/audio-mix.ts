@@ -1,4 +1,4 @@
-export const DEFAULT_MUSIC_DUCK_RATIO = 0.35;
+export const DEFAULT_MUSIC_DUCK_RATIO = 1;
 export const DEFAULT_AUDIO_FADE_SECONDS = 0.35;
 
 export interface AudioActivityRange {

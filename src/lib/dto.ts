@@ -130,7 +130,7 @@ export interface ScriptDTO {
   brandKitId: string | null;
   brandTokens: BrandTokens;
   coverUrl: string | null;
-  /** Optional background music track URL, mixed (ducked) under the voiceover. */
+  /** Optional background music track URL, mixed under the voiceover. */
   musicUrl: string | null;
   /** Background music level, 0-100. */
   musicVolume: number;
