@@ -610,7 +610,12 @@ export function compileSeries(input: unknown): CompiledSeries {
         at + "/staging/evidence",
         "Supply reviewed sources in strict factual mode.",
       );
+    const stick = staging?.stick;
+    const still = pack.motion === "reduced" || !!board.reduceMotion;
+    if (stick && pack.id !== "stickman-skit")
+      fail(at + "/staging/stick", "Choose the stickman-skit pack.");
     const directed =
+      stick ||
       pack.acting ||
       staging?.acting ||
       definition.performance ||
@@ -799,6 +804,29 @@ export function compileSeries(input: unknown): CompiledSeries {
     );
     if (documentary && pack.documentaryStyle)
       documentaryLook(compose, pack.documentaryStyle);
+    if (stick) {
+      const skit = compose.elements.find((e) => e.type === "skit");
+      const path = at + "/staging/stick";
+      if (!skit) fail(path, "Include a skit on stage.");
+      for (const [j, t] of (stick.tracks ?? []).entries()) {
+        if (
+          !skit.cast.some((c) => c.id === t.actor) ||
+          cast?.find((c) => c.id === t.actor)?.rig
+        )
+          fail(
+            path + "/tracks/" + j + "/actor",
+            "Choose an onstage actor with a bundled rig.",
+          );
+        if (!still && t.walk)
+          (skit.do ??= []).push({
+            who: t.actor,
+            at: t.walk.at,
+            move: t.walk.x,
+            dur: t.walk.duration,
+          });
+      }
+      if (!still && stick.tracks) skit.tracks = stick.tracks;
+    }
     if (staging?.rigActions) {
       const skit = compose.elements.find((e) => e.type === "skit");
       if (!skit) fail(at + "/staging/rigActions", "Choose a skit scene.");

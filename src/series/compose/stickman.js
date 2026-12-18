@@ -32,6 +32,45 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+  // Solve in rig coordinates with angles measured from the down axis.
+  function bend(dx, dy, a, b, side) {
+    const d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + 0.001, a + b - 0.001);
+    const angle =
+      Math.atan2(dx, dy) -
+      side * Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+    return [
+      angle / R,
+      (side * Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1))) /
+        R,
+    ];
+  }
+  // Alternate fixed ground contacts. Distance alone determines the result on seek.
+  function stepFeet(distance, length, size, gait) {
+    const steps = Math.max(
+      1,
+      Math.ceil(
+        length /
+          (size *
+            (gait === "careful" ? 0.25 : gait === "bounce" ? 0.36 : 0.42)),
+      ),
+    );
+    const stride = length / steps || 1;
+    const phase = clamp(distance / stride, 0, steps);
+    const i = Math.min(steps - 1, Math.floor(phase)),
+      u = phase - i;
+    const lift =
+      Math.sin(u * Math.PI) *
+      size *
+      (gait === "bounce" ? 0.27 : gait === "careful" ? 0.08 : 0.15);
+    const plant = [i * stride - distance, 0];
+    const swing = [
+      lerp(Math.max(0, i - 1), Math.min(steps, i + 1), u * u * (3 - 2 * u)) *
+        stride -
+        distance,
+      lift,
+    ];
+    return i % 2 ? [plant, swing] : [swing, plant];
+  }
   // ---------- styles: body proportions and how each part is painted ----------
   const STYLES = {
     classic: {
@@ -833,6 +872,7 @@
       people.forEach((P0) => {
         const n = P0.node;
         P0.parts = {
+          hair: P0.node.querySelector("[data-hair]"),
           flip: n.querySelector("[data-flip]"),
           rot: n.querySelector("[data-rot]"),
           seat: n.querySelector("[data-seat]"),
@@ -1058,6 +1098,48 @@
                 eB: legs.eB,
               });
           }
+          const track = e.tracks?.find((m) => m.actor === P0.ch.id);
+          if (track) {
+            pose = { ...pose };
+            if (w && !["fall", "sit", "jump"].includes(ev.name)) {
+              const size = S.thigh + S.shin;
+              const feet = stepFeet(
+                Math.abs(x - w.from) / P0.sc,
+                Math.abs(w.to - w.from) / P0.sc,
+                size,
+                track.gait,
+              );
+              const height =
+                Math.sqrt(
+                  size * size - Math.max(...feet.map((f) => f[0] * f[0])),
+                ) - 2;
+              [pose.hF, pose.kF] = bend(
+                feet[0][0],
+                height - feet[0][1],
+                S.thigh,
+                S.shin,
+                -1,
+              );
+              [pose.hB, pose.kB] = bend(
+                feet[1][0],
+                height - feet[1][1],
+                S.thigh,
+                S.shin,
+                -1,
+              );
+              pose.air = 0;
+              pose.lean +=
+                track.gait === "brisk" ? 6 : track.gait === "careful" ? -4 : 2;
+            }
+            if (track.walk) {
+              const t0 = tr - track.walk.at,
+                t1 = t0 - track.walk.duration;
+              if (t0 < 0 && t0 > -0.22)
+                pose.lean -= 7 * Math.sin((-t0 * Math.PI) / 0.22);
+              if (t1 >= 0 && t1 < 0.3)
+                pose.lean += 6 * Math.sin((t1 * Math.PI) / 0.3);
+            }
+          }
           const talking = spk && spk.live && spk.who === P0.ch.id && t === tr;
           if (
             talking &&
@@ -1111,6 +1193,22 @@
               eF: lerp(pose.eF, 0, k),
             });
           }
+          if (track?.reach) {
+            const { at, duration, target } = track.reach;
+            const u = (tr - at) / duration;
+            if (u >= 0 && u <= 1) {
+              const [a, b] = bend(
+                ((target[0] - x) * fs) / P0.sc - sh[0],
+                (target[1] - y) / P0.sc - sh[1],
+                S.upper,
+                S.fore,
+                1,
+              );
+              const k = ease(clamp(Math.min(u, 1 - u) * 4));
+              pose.aF += (((a - pose.aF + 540) % 360) - 180) * k;
+              pose.eF = lerp(pose.eF, b, k);
+            }
+          }
           const elbow = (a) => [
             sh[0] + dir(a, S.upper)[0],
             sh[1] + dir(a, S.upper)[1],
@@ -1161,6 +1259,17 @@
               parts.joints[k].setAttribute("cy", f1(j[1]));
             });
           } else parts.torso.setAttribute("d", seg(hip, neck));
+          if (track) {
+            const sway = w ? Math.sin((tr - w.t0) * 10 - 0.35) * 3 : 0;
+            parts.hair?.setAttribute(
+              "transform",
+              `rotate(${f1(sway)}) scale(${r})`,
+            );
+            parts.garment?.setAttribute(
+              "transform",
+              `rotate(${f1(-sway)} ${f1(neck[0])} ${f1(neck[1])})`,
+            );
+          }
           if (parts.garment) parts.garment.setAttribute("d", seg(hip, neck));
           const hc = [
             neck[0] + up[0] * (S.neck + r),
@@ -1613,6 +1722,8 @@
   window.COMPOSE_SETS = Object.assign(window.COMPOSE_SETS || {}, SK_SETS);
   // for the planner and tests: the vocabulary a skit understands
   window.STICKMAN = {
+    bend,
+    stepFeet,
     poses: Object.keys(POSES),
     expressions: Object.keys(EXPR),
     styles: Object.keys(STYLES),

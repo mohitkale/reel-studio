@@ -2367,6 +2367,105 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "stick": {
+                    "description": "Opt-in Stickman 2.0 direction.",
+                    "type": "object",
+                    "properties": {
+                      "tracks": {
+                        "description": "One motion track per onstage actor. Scene seconds and 1920 × 1080 stage coordinates.",
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "actor": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                            },
+                            "gait": {
+                              "type": "string",
+                              "enum": [
+                                "careful",
+                                "brisk",
+                                "bounce"
+                              ]
+                            },
+                            "walk": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 600
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1920
+                                },
+                                "duration": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 30
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "x",
+                                "duration"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "reach": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 600
+                                },
+                                "target": {
+                                  "type": "array",
+                                  "items": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1920
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1080
+                                    }
+                                  ],
+                                  "additionalItems": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "duration": {
+                                  "type": "number",
+                                  "minimum": 0.3,
+                                  "maximum": 30
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "target",
+                                "duration"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "actor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "reaction": {
                     "description": "Versioned local performance for one actor in a skit.",
                     "type": "object",

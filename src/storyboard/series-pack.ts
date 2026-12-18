@@ -1,3 +1,4 @@
+import { stickSchema } from "@/series/stick-motion";
 import { openingSchema } from "@/series/opening";
 import { reactionSchema } from "@/series/reaction";
 import { atlasMapSchema } from "@/series/atlas";
@@ -52,6 +53,7 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  stick: stickSchema.optional().describe("Opt-in Stickman 2.0 direction."),
   reaction: reactionSchema
     .optional()
     .describe("Versioned local performance for one actor in a skit."),

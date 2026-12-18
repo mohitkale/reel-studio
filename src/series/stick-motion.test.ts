@@ -1,0 +1,61 @@
+import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { compileSeries } from "./compile";
+import fixture from "../../examples/series/growth/lost-phone.json";
+function sceneWith(stick: unknown) {
+  const b = structuredClone(fixture);
+  Reflect.deleteProperty(b.scenes[0].staging, "reaction");
+  Object.assign(b.scenes[0].staging, { stick });
+  return b;
+}
+const w = {
+  STICKMAN: {} as {
+    bend: (...v: number[]) => number[];
+    stepFeet: (d: number, l: number, h: number, g: string) => number[][];
+  },
+};
+runInNewContext(readFileSync("src/series/compose/stickman.js", "utf8"), {
+  window: w,
+});
+it("keeps feet fixed in world space and clamps two-link reach on arbitrary seeks", () => {
+  const { bend, stepFeet } = w.STICKMAN;
+  const feet = (x: number) => stepFeet(x, 300, 140, "brisk");
+  const first = feet(15);
+  expect(feet(30)[1][0] + 30).toBeCloseTo(first[1][0] + 15);
+  expect(feet(15)).toEqual(first);
+  for (const x of [0, 55, 300]) {
+    const [a, b] = bend(x, 20, 60, 56, 1).map((v) => (v * Math.PI) / 180);
+    expect(
+      Math.hypot(
+        60 * Math.sin(a) + 56 * Math.sin(a + b),
+        60 * Math.cos(a) + 56 * Math.cos(a + b),
+      ),
+    ).toBeCloseTo(Math.min(Math.hypot(x, 20), 116), 2);
+  }
+});
+it("expands bounded tracks, rejects missing actors and respects reduced motion", () => {
+  const track = {
+    actor: "kit",
+    walk: { at: 0.2, x: 950, duration: 1 },
+    reach: { at: 1, target: [985, 566], duration: 1 },
+  };
+  const b = sceneWith({ tracks: [track] });
+  const result = compileSeries(b).episode.scenes[0].compose!.elements[0];
+  expect(result).toMatchObject({
+    tracks: [track],
+    do: expect.arrayContaining([expect.objectContaining({ move: 950 })]),
+  });
+  expect(
+    compileSeries({ ...b, reduceMotion: true }).episode.scenes[0].compose!
+      .elements[0],
+  ).not.toHaveProperty("tracks");
+  for (const tracks of [
+    [track, track],
+    [{ actor: "absent" }],
+    [{ ...track, walk: { ...track.walk, x: -1 } }],
+  ])
+    expect(() => compileSeries(sceneWith({ tracks }))).toThrow(
+      "/staging/stick",
+    );
+});
