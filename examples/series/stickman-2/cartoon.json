@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "Did we just pass that tree again?",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "wrong-turn",
+      "narration": "Did we just pass that tree again?",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "wrong-turn",
+          "camera": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "That's our driveway.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

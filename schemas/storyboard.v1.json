@@ -192,6 +192,20 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "stickLook": {
+              "description": "Stickman art direction across the episode. Explicit scene sets and cast overrides win.",
+              "type": "string",
+              "enum": [
+                "minimal-ink",
+                "notebook",
+                "noir",
+                "cartoon",
+                "whiteboard",
+                "retro-tv",
+                "neon",
+                "paper-cut"
+              ]
+            },
             "promo": {
               "description": "A reaction-led demo with editable local steps and an ending.",
               "type": "object",

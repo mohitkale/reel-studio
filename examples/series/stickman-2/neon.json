@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "It works on my machine.",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "neon",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "works-here",
+      "narration": "It works on my machine.",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "works-here",
+          "camera": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "Then ship your machine.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

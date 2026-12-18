@@ -426,6 +426,23 @@
 
   // ---------- props: SVG drawn with the origin at the bottom centre ----------
   const PROPS = {
+    hourglass: () =>
+      '<path d="M-40 -116H40L30 -84 4 -58 30 -32 40 0H-40L-30 -32 -4 -58 -30 -84Z" fill="#c3eee9" stroke="#2a364b" stroke-width="6"/><path d="M-26 -86H26L0 -55ZM-28 -9H28L0 -37Z" fill="#e79327"/>',
+    envelope: () =>
+      '<rect x="-70" y="-90" width="140" height="90" rx="8" fill="#fff7d9" stroke="#343a55" stroke-width="6"/><path d="M-66 -85L0 -31 66 -85" stroke="#343a55" stroke-width="6" fill="none"/><circle cy="-34" r="12" fill="#d04850"/>',
+    battery: () =>
+      '<rect x="-34" y="-122" width="68" height="122" rx="12" fill="#243551" stroke="#d6e7ed" stroke-width="5"/><path d="M-15 -132h30" stroke="#697582" stroke-width="12"/><path d="M-23 -20h46" stroke="#ff425a" stroke-width="18"/>',
+    books: () =>
+      [0, 1, 2, 3]
+        .map(
+          (i) =>
+            `<rect x="${-70 + (i % 2) * 14}" y="${-32 * (i + 1)}" width="133" height="32" rx="7" fill="#fff8df" stroke="${["#3e5675", "#d26743", "#189c9a", "#9e4e72"][i]}" stroke-width="8"/>`,
+        )
+        .join(""),
+    compass: () =>
+      '<circle cy="-70" r="64" fill="#ffe9be" stroke="#25354b" stroke-width="8"/><path d="M-35 -30l21 -53 49 -27 -21 53Z" fill="#d64c52"/><circle cy="-70" r="10" fill="#25354b"/>',
+    bulb: () =>
+      '<path d="M-18 -25Q-19 -45 -40 -70A48 48 0 1 1 40 -70Q19 -45 18 -25Z" fill="#ffd654" stroke="#5f462c" stroke-width="6"/><path d="M-19 -17h38M-14 -5h28" stroke="#8597a4" stroke-width="9"/>',
     laptop: (
       o,
     ) => `<path d="M-90 0 H90 L76 -14 H-76 Z" fill="#3a4152"/><rect x="-74" y="-118" width="148" height="100" rx="8" fill="#1a2033" stroke="#5c6680" stroke-width="4"/>
@@ -1659,7 +1676,82 @@
   // the floor below the line; `bg` is its CSS background
   const floorCss = (p, top, bg) =>
     `.${p}-qfl { position: absolute; left: -400px; top: ${top}px; width: 2720px; height: ${1500 - top}px; background: ${bg}; }`;
+  // Each set is built at stage resolution with overscan for tracking shots.
+  function illustrated(sky, ground, art, texture = "", lighting = "") {
+    return (p, o) => {
+      const floor = o.floor ?? 820;
+      return {
+        bg: sky,
+        ambience: false,
+        screen: "",
+        world: `<div class="${p}-wash"></div><svg width="2720" height="1200" viewBox="-400 -380 2720 1200" style="position:absolute;left:-400px;top:${floor - 1200}px">${art}</svg><div class="${p}-qfl"></div>`,
+        css:
+          floorCss(p, floor, ground) +
+          `.${p}-wash{position:absolute;inset:-900px;background:${texture || sky}} .${p}-qsk [data-char]{filter:${lighting || "none"}}`,
+      };
+    };
+  }
+  const city = (color) =>
+    Array.from({ length: 24 }, (_, i) => {
+      const x = i * 116 - 400,
+        h = 170 + ((i * 137) % 370);
+      return `<rect x="${x}" y="${820 - h}" width="110" height="${h}" fill="${color}"/><path d="M${x + 20} ${850 - h}h14m25 0h14m-73 32h32m15 0h16" stroke="#f6c46f" stroke-width="12" opacity=".5"/>`;
+    }).join("");
   const SK_SETS = {
+    "skit-minimal-ink": illustrated(
+      "#f6f3ec",
+      "#e8e2d5",
+      '<circle cx="1110" cy="244" r="85" fill="#ec8465"/><path d="M-400 750Q300 180 850 530T2300 430" stroke="#303944" stroke-width="5" fill="none"/>',
+    ),
+    "skit-notebook": illustrated(
+      "#fff8df",
+      "#efe7ca",
+      '<path d="M625 -380V820M633 -380V820" stroke="#dd9491" stroke-width="4"/><path d="M860 280l190 -90 -42 120 -46 -42 -43 35 7 -48Z M926 255l124 -65" fill="none" stroke="#597ace" stroke-width="5"/>',
+      "repeating-linear-gradient(#fff9df 0 42px,#bbcee4 42px 45px)",
+    ),
+    "skit-noir": illustrated(
+      "#202639",
+      "#131927",
+      '<circle cx="860" cy="216" r="96" fill="#ffcd87"/>' +
+        city("#101728") +
+        '<path d="M1240 0h130L910 820H440Z" fill="#ffce93" opacity=".12"/>',
+      "linear-gradient(#0c101d 36%,#776052 62%,#11182a)",
+      "drop-shadow(11px 5px 2px #090e18)",
+    ),
+    "skit-cartoon": illustrated(
+      "#95e6f6",
+      "#f8cc61",
+      '<path d="M-400 820V540Q300 300 820 640Q1420 256 2320 680V820" fill="#a8e37b" stroke="#348786" stroke-width="8"/><path d="M750 314Q705 223 810 241Q882 89 972 242Q1080 207 1054 314Z" fill="#fff"/>',
+    ),
+    "skit-whiteboard": illustrated(
+      "#fcfffe",
+      "#dce2e5",
+      '<path d="M755 304q185 -180 405 -10m-60 -80 60 80 -108 4" stroke="#489783" stroke-width="9" fill="none"/><path d="M570 808h112m590 0h90" stroke="#ae486a" stroke-width="20"/>',
+      "radial-gradient(#fff 17%,#b6cbcd 75%)",
+    ),
+    "skit-retro-tv": illustrated(
+      "#302048",
+      "#211637",
+      '<circle cx="960" cy="359" r="174" fill="#ff8660"/>' +
+        city("#362247") +
+        '<path d="M-400 0h2720v820h-2720Z" fill="none" stroke="#edb179" stroke-width="22"/>',
+      "repeating-linear-gradient(#392958 0 5px,#251d3d 5px 8px)",
+      "drop-shadow(-5px 0 #a33467)",
+    ),
+    "skit-neon": illustrated(
+      "#090c27",
+      "repeating-linear-gradient(#100e37 0 36px,#483492 36px 40px)",
+      '<path d="M-400 820L707 238H1213L2320 820M-400 640L720 132H1200L2320 640" stroke="#8855fb" stroke-width="5" fill="none"/><circle cx="960" cy="267" r="72" stroke="#ff5be1" stroke-width="8" fill="none"/>',
+      "radial-gradient(#1c1244,#060921 50%)",
+      "drop-shadow(0 0 9px #4d8ffb)",
+    ),
+    "skit-paper-cut": illustrated(
+      "#ffe0b4",
+      "#ebad7b",
+      '<circle cx="840" cy="268" r="126" fill="#ed965d"/><path d="M-400 820L420 290 964 660 1260 330 2320 820Z" fill="#c89175"/><path d="M-400 820L690 533 1090 719 1710 483 2320 820Z" fill="#f9cba1"/>',
+      "",
+      "drop-shadow(8px 10px 1px #994b453f)",
+    ),
     /** An office at night: a wall, a window on the city and a clock (`window: false`, `clock: false` leave them out). */
     office: (p, o) => {
       const fl = o.floor || 820;

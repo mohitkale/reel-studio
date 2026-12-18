@@ -1,3 +1,4 @@
+import { lookNames } from "./stick-looks";
 import { storyIds } from "./stick-stories";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -94,4 +95,13 @@ it("holds manual shots and tracks the walker with a moving background", () => {
       compileSeries(sceneWith({ camera })).episode.scenes[0].compose
         ?.steadyCamera,
     ).toBe(true);
+});
+
+it.each(lookNames)("coordinates set, cast and captions for %s", (stickLook) => {
+  const b = sceneWith({});
+  Object.assign(b.pack, { stickLook });
+  const e = compileSeries(b).episode;
+  expect(e.scenes[0].compose!.set.type).toBe("skit-" + stickLook);
+  expect(e.cast?.[0].color).toMatch(/^#/);
+  expect(e.episode.captions?.color).toMatch(/^#/);
 });

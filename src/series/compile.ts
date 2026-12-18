@@ -1,3 +1,4 @@
+import { looks } from "./stick-looks";
 import { directStickCamera } from "./stick-camera";
 import { playStory } from "./stick-stories";
 import { directOpening } from "./opening";
@@ -182,6 +183,9 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...explicit.profile,
     };
   }
+  if (pack.stickLook && pack.id !== "stickman-skit")
+    fail("/pack/stickLook", "Choose the stickman-skit pack.");
+  const art = pack.stickLook ? looks[pack.stickLook] : undefined;
   const registered = findSeriesFormat(pack.id);
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
   const definition =
@@ -317,11 +321,11 @@ export function compileSeries(input: unknown): CompiledSeries {
             { id: "ana", name: "Ana", voiceId: "af_heart", color: "#22d3ee" },
             { id: "bob", name: "Bob", voiceId: "am_michael", color: "#ff9f43" },
           ]
-        ).map((c) => ({
+        ).map((c, i) => ({
           id: c.id,
           name: c.name,
-          color: c.color,
-          style: "style" in c ? c.style : undefined,
+          color: art ? (pack.cast?.[i]?.color ?? art.colors[i % 2]) : c.color,
+          style: ("style" in c ? c.style : undefined) ?? art?.style,
           appearance: c.appearance,
           rig: c.rig,
           voice: localVoice(c.voiceId, "speed" in c ? c.speed : undefined),
@@ -373,7 +377,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       fail(at + "/staging/key", "Each scene key must be unique.");
     keys.add(slug);
     const look = {
-      set: staging?.set ?? pack.profile?.set ?? definition.look.set ?? "night",
+      set:
+        staging?.set ??
+        (pack.stickLook ? "skit-" + pack.stickLook : pack.profile?.set) ??
+        definition.look.set ??
+        "night",
       accent:
         staging?.accent ??
         pack.profile?.accent ??
@@ -1041,7 +1049,17 @@ export function compileSeries(input: unknown): CompiledSeries {
       aspect: board.format,
       noCaps: board.captions === "off" ? scenes.map((s) => s.id) : [],
       ...(dialogue || hosted
-        ? { captions: { style: "comic", speakers: true }, lipSync: "phonemes" }
+        ? {
+            captions: art
+              ? {
+                  style: art.caption,
+                  speakers: true,
+                  box: art.caption !== "comic",
+                  color: art.accent,
+                }
+              : { style: "comic", speakers: true },
+            lipSync: "phonemes",
+          }
         : {}),
       ...(profile
         ? {

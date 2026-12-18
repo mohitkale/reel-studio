@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "The job offer finally arrived.",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "noir",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "interview",
+      "narration": "The job offer finally arrived.",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "interview",
+          "camera": "shoulder"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "It's for the other Bob.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

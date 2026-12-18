@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 24,
+  "title": "I studied the wrong chapter.",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "notebook",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "exam",
+      "narration": "I studied the wrong chapter.",
+      "staging": {
+        "speaker": "ana",
+        "key": "opening",
+        "stick": {
+          "story": "exam",
+          "camera": "hold"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Afterthought",
+      "narration": "Same book, though.",
+      "staging": {
+        "key": "answer",
+        "speaker": "bob",
+        "stick": {
+          "camera": "close",
+          "cut": "cut"
+        }
+      }
+    }
+  ]
+}

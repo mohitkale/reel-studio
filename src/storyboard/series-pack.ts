@@ -1,3 +1,4 @@
+import { lookNames } from "@/series/stick-looks";
 import { stickSchema } from "@/series/stick-motion";
 import { openingSchema } from "@/series/opening";
 import { reactionSchema } from "@/series/reaction";
@@ -151,6 +152,12 @@ export const packSceneSchema = packLookSchema.extend({
 });
 import { promoSchema } from "@/series/promo";
 export const seriesPackSchema = z.strictObject({
+  stickLook: z
+    .enum(lookNames)
+    .optional()
+    .describe(
+      "Stickman art direction across the episode. Explicit scene sets and cast overrides win.",
+    ),
   promo: promoSchema
     .optional()
     .describe("A reaction-led demo with editable local steps and an ending."),

@@ -147,7 +147,7 @@ export const stories = {
   },
   "wrong-turn": {
     terms: ["wrong way", "wrong turn"],
-    prop: "sign",
+    prop: "compass",
     fx: "shake",
     setup: "point",
     payoff: "shrug",
@@ -203,7 +203,7 @@ export const stories = {
   },
   exam: {
     terms: ["exam", "quiz", "homework"],
-    prop: "whiteboard",
+    prop: "books",
     fx: "shake",
     setup: "think",
     payoff: "panic",
@@ -211,7 +211,7 @@ export const stories = {
   },
   breakthrough: {
     terms: ["breakthrough", "solution", "figured it out"],
-    prop: "whiteboard",
+    prop: "bulb",
     fx: "glow",
     setup: "think",
     payoff: "jump",
@@ -259,7 +259,7 @@ export const stories = {
   },
   battery: {
     terms: ["battery", "low power"],
-    prop: "phone",
+    prop: "battery",
     fx: "alarm",
     setup: "type",
     payoff: "facepalm",
@@ -267,7 +267,7 @@ export const stories = {
   },
   deadline: {
     terms: ["deadline", "time is up"],
-    prop: "desk",
+    prop: "hourglass",
     fx: "alarm",
     setup: "sit",
     payoff: "panic",
@@ -275,8 +275,8 @@ export const stories = {
   },
   interview: {
     terms: ["interview", "job offer"],
-    prop: "door",
-    fx: "open",
+    prop: "envelope",
+    fx: "glow",
     setup: "cross",
     payoff: "wave",
     expression: "worried",
@@ -353,14 +353,9 @@ export function playStory(
   };
   if (!still) prop.fx = [{ type: story.fx, at }];
   if (id === "fork") prop.text = "A  /  B";
-  if (id === "wrong-turn") prop.text = "DETOUR";
+
   if (id === "bad-advice") prop.text = "TRUST ME";
-  if (id === "exam" || id === "breakthrough") {
-    prop.lines = [
-      { text: id === "exam" ? "x = ?" : "x = 42", at: still ? 0 : 0.55 },
-    ];
-    prop.scale = 0.54;
-  }
+
   if (id === "works-here")
     props.push({
       kind: "laptop",

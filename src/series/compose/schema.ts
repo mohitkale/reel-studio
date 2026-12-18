@@ -179,6 +179,12 @@ export const STICK_STYLE_NAMES = [
   "robot",
 ] as const;
 export const STICK_PROPS = [
+  "hourglass",
+  "envelope",
+  "battery",
+  "books",
+  "compass",
+  "bulb",
   "laptop",
   "phone",
   "server",
@@ -212,6 +218,14 @@ export const STICK_SPOTS = [
   "far-right",
 ] as const;
 export const STICK_SETS = [
+  "skit-minimal-ink",
+  "skit-notebook",
+  "skit-noir",
+  "skit-cartoon",
+  "skit-whiteboard",
+  "skit-retro-tv",
+  "skit-neon",
+  "skit-paper-cut",
   "office",
   "server-room",
   "coffee-shop",

@@ -1,3 +1,5 @@
+import { lookNames } from "./stick-looks";
+import { compileSeries } from "./compile";
 import { expandSceneRecipes } from "./compose/recipes";
 import { describe, expect, it } from "vitest";
 
@@ -687,7 +689,21 @@ describe("stickman rig", () => {
     const ep = episodeSchema.parse(
       JSON.parse(readFileSync("examples/series/stickman-demo.json", "utf8")),
     );
-    const skits = ep.scenes.flatMap((s) =>
+    const scenes = [
+      ...ep.scenes,
+      ...lookNames.flatMap(
+        (name) =>
+          compileSeries(
+            JSON.parse(
+              readFileSync(
+                "examples/series/stickman-2/" + name + ".json",
+                "utf8",
+              ),
+            ),
+          ).episode.scenes,
+      ),
+    ];
+    const skits = scenes.flatMap((s) =>
       (s.compose?.elements ?? []).flatMap((e) =>
         e.type === "skit" ? [e] : [],
       ),
@@ -722,7 +738,7 @@ describe("stickman rig", () => {
     );
     for (const p of STICK_PROPS)
       expect(props, `no demo prop "${p}"`).toContain(p);
-    const sets = new Set(ep.scenes.map((s) => s.compose?.set.type));
+    const sets = new Set(scenes.map((s) => s.compose?.set.type));
     for (const s of STICK_SETS) expect(sets, `no demo set "${s}"`).toContain(s);
   });
 });
