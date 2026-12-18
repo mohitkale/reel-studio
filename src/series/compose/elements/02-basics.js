@@ -791,18 +791,24 @@
   // Rows of name, explanation and tag: a stack, a feature list, a cost breakdown.
   X.list = {
     css: (p) => `
-      .${p}-li { position: absolute; left: 0; height: 74px; border-radius: 12px; background: rgba(21,26,38,0.92); border: 1.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 18px; padding: 0 20px; white-space: nowrap; opacity: 0; }
+      .${p}-li { position: absolute; left: 0; height: 74px; border-radius: 12px; background: rgba(21,26,38,0.92); border: 1.5px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: min(22px, 4%); padding: 0 24px; white-space: nowrap; opacity: 0; }
       .${p}-li > i { width: 8px; height: min(40px, 70%); border-radius: 4px; flex: none; }
       .${p}-li b { font-size: min(44px, var(--row-type)); font-weight: 400; padding-top: 4px; min-width: 0; flex: 1 1 40%; }
+      .${p}-li b:has(+ span) { flex: 0 1 min(300px, 40%); }
       .${p}-li span { min-width: 0; font-size: 26px; color: #c9ccd8; }
       .${p}-li em { min-width: 0; margin-left: auto; font-style: normal; font-size: 20px; }`,
-    markup: (e, p, h) =>
-      e.items
+    markup: (e, p, h) => {
+      const gap = e.gap || 90;
+      const height = Math.min(74, gap - 10);
+      // Keep compact rows centered in the original slot for scanner overlays.
+      const inset = (Math.min(74, gap) - height) / 2;
+      return e.items
         .map(
           (it, i) =>
-            `<div class="${p}-li" data-i="${i}" style="top:${i * (e.gap || 90)}px;height:${Math.min(74, (e.gap || 90) - 10)}px;--row-type:${Math.round((e.gap || 90) * 0.62)}px;width:${e.w || 1300}px"><i style="background:${h.color(it.color, "#4f8cff")}"></i><b class="bebas">${h.esc(it.title)}</b>${it.text ? `<span>${h.esc(it.text)}</span>` : ""}${it.tag ? `<em class="mono" style="color:${h.color(it.color, "#4f8cff")}">${h.esc(it.tag)}</em>` : ""}</div>`,
+            `<div class="${p}-li" data-i="${i}" style="top:${i * gap + inset}px;height:${height}px;--row-type:${Math.round(gap * 0.62)}px;width:${e.w || 1300}px"><i style="background:${h.color(it.color, "#4f8cff")}"></i><b class="bebas">${h.esc(it.title)}</b>${it.text ? `<span>${h.esc(it.text)}</span>` : ""}${it.tag ? `<em class="mono" style="color:${h.color(it.color, "#4f8cff")}">${h.esc(it.tag)}</em>` : ""}</div>`,
         )
-        .join(""),
+        .join("");
+    },
     setup: (node, e, c) => {
       const rows = Array.from(node.querySelectorAll(`[data-i]`));
       const times = e.items.map((it, i) =>
