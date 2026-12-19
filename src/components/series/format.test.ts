@@ -10,7 +10,8 @@ it("only marks the current fully voiced preview ready and offers retries when st
     .toMatchObject({ retry: true, message: "Narration failed in 1 scene · 0 of 1 scenes voiced" });
   expect(previewAudio([{ state: "ready" }], true, false, false).complete).toBe(false);
   expect(previewAudio([ready], true, false, false).complete).toBe(true);
-  expect(previewAudio([ready], true, false, true).message).toContain("Score ready");
+  expect(previewAudio([ready], true, false, true).message).toBe("Score ready");
+  expect(previewAudio([ready, ready], true, false, false).message).toBe("Narration ready · 2 of 2 scenes voiced");
 });
 
 it("uses the measured pace, labels estimates and tolerates sub-second rounding", () => {

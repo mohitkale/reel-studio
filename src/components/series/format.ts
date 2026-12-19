@@ -14,7 +14,7 @@ export function previewAudio(
   return {
     complete,
     retry: !complete && !busy,
-    message: complete ? kind + " ready · " + progress
+    message: complete ? (musicOnly ? "Score ready" : "Narration ready · " + progress)
       : failed ? kind + " failed in " + failed + (failed === 1 ? " scene" : " scenes") + " · " + progress
       : busy ? kind + " in progress · " + progress
       : kind + " incomplete · " + progress,
