@@ -90,6 +90,14 @@ imagery, dated tables and source review. Creators can remix a story, continue
 a channel or draft a season. The [delivery workflow](GETTING_STARTED.md#plan-and-deliver-a-post)
 checks the approved cut and includes its map credits and source references.
 
+### Script creation and delivery
+
+**Use my script** opens a blank scene editor during setup (CRT01).
+In Series (SER01), a saved script supports **Next episode**, local visual
+suggestions and a profile grid preview. Outline plans show missing work and
+can finish draft visuals together. Render offers one creator bundle action
+with local folder access. Library (PRJ01) links to the latest available MP4.
+
 ## Pro access
 
 The paths take up to two clicks from the expanded Pro sidebar, an open project

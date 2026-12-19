@@ -255,6 +255,16 @@ function portable(
     );
   return value;
 }
+/** Only a web request for a real render may open its existing delivery folder. */
+export async function creatorBundleFolder(id: string, jobId: string) {
+  await seriesRenderFilePath(id, jobId);
+  const root = path.join(seriesEpisodeDir(id), "bundles");
+  const folder = path.join(root, fileName.parse(jobId));
+  if (!(await lstat(root)).isDirectory() || !(await lstat(folder)).isDirectory())
+    throw new ProviderError("Export a creator bundle first.", 404);
+  return folder;
+}
+
 export async function verifyCreatorBundle(folder: string) {
   if (!(await lstat(folder)).isDirectory())
     throw Error("Choose a local creator bundle directory.");

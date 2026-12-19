@@ -122,7 +122,8 @@ export function ScriptPreview({
   );
 }
 
-export function ScriptStart({ next, defaultOpen }: {
+export function ScriptStart({ next, defaultOpen, blank = false }: {
+  blank?: boolean;
   next?: NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
   defaultOpen?: boolean;
 }) {
@@ -130,7 +131,7 @@ export function ScriptStart({ next, defaultOpen }: {
   const [number, setNumber] = useState(next?.number ?? 2);
   const [seconds, setSeconds] = useState(Math.max(1, Math.round(next?.seconds ?? 30)));
   const [text, setText] = useState(
-    next ? "" : "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
+    next || blank ? "" : "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
   );
   const [cards, setCards] = useState<ScriptCard[] | null>(null);
   const [undo, setUndo] = useState<ScriptCard[][]>([]);
@@ -146,9 +147,9 @@ export function ScriptStart({ next, defaultOpen }: {
   }
   return (
     <GuidedStart
-      label={next ? "Next episode" : "Paste my script"}
+      label={next ? "Next episode" : blank ? "Use my script" : "Paste my script"}
       defaultOpen={defaultOpen}
-      initialTitle={next ? "" : "The evening sky"}
+      initialTitle={next || blank ? "" : "The evening sky"}
       initialFormat={next?.format}
       continueScriptFrom={next?.id}
       media={media}

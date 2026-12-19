@@ -186,6 +186,12 @@ export function OnePromptCreate() {
             Use my words
           </Chip>
         </div>
+        {ownWords && (
+          <p className="text-muted-foreground text-sm">
+            Keep every line as narration. For separate on-screen headings,
+            use Paste my script above.
+          </p>
+        )}
         <label htmlFor="one-prompt-input" className="sr-only">
           {ownWords
             ? "Your script"

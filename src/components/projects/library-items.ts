@@ -9,6 +9,7 @@ export interface LibraryItem {
   edited: string;
   href: string | null;
   completed: boolean;
+  downloadUrl?: string | null;
   scenes: number;
   thumbnailUrl?: string | null;
   thumbnailFallbackUrl?: string | null;
@@ -35,6 +36,7 @@ export function libraryItems(
         ? `/${voiceover ? "voiceovers" : "editor"}/${p.firstScriptId}`
         : null,
       completed: Boolean(p.hasExport),
+      downloadUrl: p.latestVideoUrl,
       scenes: p.sceneCount,
       thumbnailUrl: p.thumbnailUrl,
       thumbnailFallbackUrl: p.thumbnailFallbackUrl,
@@ -53,6 +55,7 @@ export function libraryItems(
       edited: ep.updatedAt,
       href: "/series/" + ep.id,
       completed: Boolean(ep.latestVideoUrl),
+      downloadUrl: ep.latestVideoUrl,
       scenes: ep.scenes,
       thumbnailUrl: ep.coverUrl ?? ep.latestThumbnailUrl,
       thumbnailFallbackUrl: ep.coverUrl ? ep.latestThumbnailUrl : undefined,

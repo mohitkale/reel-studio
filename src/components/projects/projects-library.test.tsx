@@ -125,6 +125,7 @@ it("separates exports from narration and keeps archived videos out of active wor
         id: "exported",
         firstScriptId: "final",
         hasExport: true,
+        latestVideoUrl: "/final.mp4",
         status: "draft",
       },
       {
@@ -147,7 +148,8 @@ it("separates exports from narration and keeps archived videos out of active wor
   change("Video status", "draft");
   expect(links()).toEqual(["/editor/script", "/series/same-id"]);
   change("Video status", "completed");
-  expect(links()).toEqual(["/editor/final", "/series/complete"]);
+  expect(links()).toEqual(["/final.mp4", "/editor/final", "/video.mp4", "/series/complete"]);
+  expect(host.querySelectorAll("a[download]")).toHaveLength(2);
   change("Video status", "ready");
   expect(links()).toEqual(["/editor/script"]);
   change("Video status", "archived");

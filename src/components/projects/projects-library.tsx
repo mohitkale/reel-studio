@@ -430,6 +430,13 @@ export function ProjectsLibrary() {
                     )}
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    {item.downloadUrl && (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={item.downloadUrl} download aria-label={`Download MP4 for ${item.name}`}>
+                          Download MP4
+                        </a>
+                      </Button>
+                    )}
                     {item.href ? (
                       <Button asChild size="sm" className="flex-1">
                         <Link

@@ -58,6 +58,21 @@ export function BundleButton({ id, job }: { id: string; job: string }) {
       {info && (
         <div className="break-all" role="status">
           Verified {info.files.length} files in <code>{info.folder}</code>
+          <div className="my-2">
+            <Button variant="outline" size="sm" onClick={() => {
+              fail("");
+              void apiPost(`/api/series-episodes/${id}/renders/${job}`, { action: "open-bundle" })
+                .catch((e: Error) => fail(e.message));
+            }}>Open bundle folder</Button>
+          </div>
+          <details>
+            <summary className="cursor-pointer">Download individual files</summary>
+            <ul>{info.files.map((file) => (
+              <li key={file}>
+                <a className="underline" href={`/media/series/${id}/bundles/${job}/${encodeURIComponent(file)}`} download>{file}</a>
+              </li>
+            ))}</ul>
+          </details>
           {!!info.replacements.length && (
             <p>Supply separately · {info.replacements.join(", ")}</p>
           )}

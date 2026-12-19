@@ -2701,7 +2701,11 @@ The [local SDK transcript and capability matrix](MCP.md#local-series-production-
 
 ### Portable creator bundles
 
-Finish a local render, open its result in Studio and select **Export creator bundle**. The same export is available through `render_series_episode {jobId, bundle: true}`. The returned folder and file list point to local storage. It contains the finished MP4, alternate thumbnails, subtitles in SRT and WebVTT, the transcript, title, description, credits, settings, review and a SHA-256 manifest. Subtitle times come from the finished voice track. Reels exports include cover and profile-grid crops.
+To get the video directly, choose **Library → Completed → Download MP4**.
+For the full set, open **Render** and select **Export creator bundle**.
+Choose **Open bundle folder** or **Download individual files**.
+
+The bundle contains the files for the selected render. The same export is available through `render_series_episode {jobId, bundle: true}`. The returned folder and file list point to local storage. It contains the finished MP4, alternate thumbnails, subtitles in SRT and WebVTT, the transcript, title, description, credits, settings, review and a SHA-256 manifest. Subtitle times come from the finished voice track. Reels exports include cover and profile-grid crops.
 
 `input.json` holds the saved compact source when available, or the original expanded input for a manually authored episode. `episode.json` pins the effective aspect, captions and editable scenes. Open this file in the Series JSON editor or pass it to `save_series_episode`. To verify a copied bundle before importing it as a new episode:
 

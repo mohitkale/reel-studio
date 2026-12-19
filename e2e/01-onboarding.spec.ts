@@ -15,6 +15,12 @@ test("onboarding ends on a playable video with no key", async ({ page }) => {
       name: /Set up Reel Studio.*step 1 of 3/,
     }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Use my script", exact: true }).click();
+  const start = page.getByRole("dialog", { name: "Use my script" });
+  await expect(start.getByLabel("Episode title")).toHaveValue("");
+  await expect(start.getByLabel("Use a blank line between scenes")).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(start).toHaveCount(0);
   await page.getByLabel("Local example").selectOption("0");
   await page
     .getByLabel("Opening line", { exact: true })
