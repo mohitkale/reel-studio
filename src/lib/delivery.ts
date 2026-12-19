@@ -3,8 +3,17 @@ import {
   SERIES_PLATFORM_PRESETS as presets,
   SERIES_PLATFORMS,
 } from "@/series/platforms";
+export const schedulerAccount = z.object({
+  id: z.string().min(1).max(200),
+  name: z.string().min(1).max(300),
+  identifier: z.string().min(1).max(50),
+  profile: z.string().max(300).nullish(),
+});
 export const deliveryAction = z.strictObject({
-  action: z.enum(["check", "package", "handoff"]),
+  action: z.enum(["check", "package", "handoff", "accounts", "schedule"]),
+  account: schedulerAccount.optional(),
+  confirmSchedule: z.literal(true).optional(),
+  discloseAI: z.boolean().optional(),
   id: z.uuid(),
   revision: z.number().int().positive(),
   destination: z.enum(SERIES_PLATFORMS),
@@ -24,6 +33,9 @@ export type DeliveryReport = {
   folder?: string;
   receipt?: string;
   approved: boolean;
+  schedulerEnabled?: boolean;
+  accounts?: z.infer<typeof schedulerAccount>[];
+  scheduled?: { account: string; at: string; postId: string | null };
 };
 export type DeliverySource = {
   aspect: string;

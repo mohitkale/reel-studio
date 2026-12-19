@@ -17,6 +17,10 @@ export function DeliveryPanel({ post }: { post: PlannedPost }) {
   const [destination, select] = useState(post.platform);
   const [rights, confirm] = useState(false);
   const [checked, show] = useState<DeliveryReport>();
+  const [account, choose] = useState("");
+  const [disclose, setDisclose] = useState(false);
+  const [approved, approve] = useState(false);
+  const target = checked?.accounts?.find((a) => a.id === account);
   const request = useMutation({
     mutationFn: (action: DeliveryAction["action"]) =>
       apiPost<DeliveryReport>("/api/delivery", {
@@ -26,9 +30,20 @@ export function DeliveryPanel({ post }: { post: PlannedPost }) {
         destination,
         rights,
         evidence: checked?.evidence,
+        ...(action === "schedule" ? {
+          account: target, confirmSchedule: approved, discloseAI: disclose,
+        } : {}),
       }),
-    onSuccess: (report) => show(report),
-    onError: () => show(undefined),
+    onSuccess: (report) => {
+      show(report);
+      approve(false);
+      choose("");
+    },
+    onError: () => {
+      show(undefined);
+      approve(false);
+      choose("");
+    },
   });
   const busy = request.isPending;
   return (
@@ -151,6 +166,48 @@ export function DeliveryPanel({ post }: { post: PlannedPost }) {
                 Includes a CSV schedule and a versioned JSON file. The scheduler
                 copy stays in the local outbox. No service is contacted.
               </p>
+              {checked.scheduled ? (
+                <p role="status">
+                  Postiz · {checked.scheduled.account} · {checked.scheduled.at} ·{" "}
+                  {checked.scheduled.postId ? "Scheduled · " + checked.scheduled.postId :
+                    "Pending confirmation. Check Postiz before planning another post."}
+                  {" "}Manage any changes in Postiz.
+                </p>
+              ) : !post.posted && destination === post.platform && destination !== "tiktok" && (
+                <details className="rounded border p-3">
+                  <summary>Schedule with Postiz</summary>
+                  {!checked.schedulerEnabled ? <p>Set POSTIZ_API_KEY in .env.local and restart Studio to enable this optional connection.</p> :
+                    <fieldset disabled={busy} className="grid gap-2 pt-2">
+                      <Button variant="outline" type="button" onClick={() => request.mutate("accounts")}>
+                        Load connected accounts from Postiz
+                      </Button>
+                      {checked.accounts?.length === 0 && <p>No active account for this platform. Connect one in Postiz.</p>}
+                      {!!checked.accounts?.length && <>
+                        <label>Publishing account
+                          <NativeSelect value={account} onChange={(e) => { choose(e.target.value); approve(false); }}>
+                            <option value="">Select an account</option>
+                            {checked.accounts.map((a) => <option key={a.id} value={a.id}>
+                              {a.name} · {a.profile ?? a.identifier} · {a.id}
+                            </option>)}
+                          </NativeSelect>
+                        </label>
+                        <p>{post.title} · {post.channel} · {post.local} {post.zone}</p>
+                        <p className="whitespace-pre-wrap">{checked.copy}</p>
+                        {destination !== "linkedin" && <label>
+                          <input type="checkbox" checked={disclose} onChange={(e) => { setDisclose(e.target.checked); approve(false); }} />
+                          {" "}Disclose AI-generated content
+                        </label>}
+                        <label>
+                          <input type="checkbox" checked={approved} disabled={!target || !rights} onChange={(e) => approve(e.target.checked)} />
+                          {" "}I approve uploading this MP4 and copy to Postiz for public posting to {target?.profile || target?.name || "the selected account"} at the time above.
+                        </label>
+                        <Button type="button" disabled={!approved || !rights || !target} onClick={() => request.mutate("schedule")}>
+                          Upload and schedule public post
+                        </Button>
+                      </>}
+                    </fieldset>}
+                </details>
+              )}
               {checked.folder && (
                 <p role="status">
                   Saved to <code className="break-all">{checked.folder}</code>

@@ -81,7 +81,8 @@ add notes at a timestamp and record a decision for that cut. The
 [Post planner](docs/GETTING_STARTED.md#plan-and-deliver-a-post) checks the version
 and campaign before preparing a local posting package. Geo deliveries include
 source editions, media credits, captions and checksums for the approved cut.
-Posting stays manual.
+Posting is manual by default. To schedule an approved public video, see
+[optional Postiz scheduling](docs/GETTING_STARTED.md#optional-postiz-scheduling).
 
 ## Series episodes
 

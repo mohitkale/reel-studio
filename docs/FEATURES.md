@@ -19,6 +19,8 @@ one disappears or when new ones appear without a row here.
   each MCP tool registers with a handler and schema. It does not call the
   handlers; behavior is covered by the tests named in the table.
 
+The Post planner's existing delivery action supports [optional Postiz scheduling](GETTING_STARTED.md#optional-postiz-scheduling) with web-only approval and local receipts. Manual packages and the scheduler outbox stay available.
+
 ## Capabilities
 
 **Mode** records where each capability is available in Studio. **Simple + Pro**
