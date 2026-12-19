@@ -1,0 +1,43 @@
+// @vitest-environment node
+import { expect, it } from "vitest";
+import { insights } from "./series-insights";
+import type { Ledger } from "./series-results";
+
+const id = "ep_1234567890";
+const query = {
+  id, action: "insights", hours: 48, group: "format",
+  sort: "rate", numerator: "signups", denominator: "visits",
+} as const;
+function history(): Ledger {
+  return {
+    version: 1, revision: 5, imports: [], accountDeltas: [],
+    records: Array.from({ length: 6 }, (_, i) => ({
+      title: "Demo", source: "e".repeat(64), duration: 12, key: String(i),
+      revision: "c".repeat(64), changes: { opening: "How?", reaction: i < 3 ? "aha" : "side-eye" },
+      record: {
+        id, version: 1, post: String(i), platform: "Shorts",
+        variant: (i < 3 ? "a" : "b").repeat(64), batch: "d".repeat(64),
+        exportDigest: "e".repeat(64), published: "2026-01-01T00:00:00Z",
+        observed: "2026-01-03T00:00:00Z", hours: 48,
+        metrics: { signups: i < 3 ? 2 : 1, visits: 100 },
+      },
+    })),
+  };
+}
+it("compares combinations inside one source and platform and withholds sparse or tied leads", () => {
+  const v = history();
+  const first = insights(query, v).cohorts[0]!;
+  expect(first.groups.map((g) => g.rate)).toEqual([2, 1]);
+  expect(first.leader?.label).toContain("aha");
+  v.records[0]!.source = "f".repeat(64);
+  expect(insights(query, v).cohorts).toHaveLength(2);
+  expect(insights(query, v).cohorts.some((c) => c.leader)).toBe(false);
+  v.records[0]!.source = "e".repeat(64);
+  v.records[0]!.record.platform = "Reels";
+  expect(insights(query, v).cohorts).toHaveLength(2);
+  v.records[0]!.record.platform = "Shorts";
+  v.records[5]!.record.metrics.signups = 4;
+  expect(insights(query, v).cohorts[0]?.reason).toMatch(/tied/);
+  v.records[0]!.record.hours = 24;
+  expect(insights(query, v).excluded).toHaveLength(1);
+});

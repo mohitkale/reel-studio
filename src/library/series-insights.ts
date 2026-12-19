@@ -8,6 +8,7 @@ export const summaryRequest = z.strictObject({
   id: project,
   hours: z.number().min(1).max(87600),
   group: z.enum([
+    "format",
     "experiment",
     "source",
     "platform",
@@ -48,7 +49,9 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
   });
   const group = (s: Ledger["records"][number]) =>
     String(
-      x.group === "duration"
+      x.group === "format"
+        ? s.record.variant
+        : x.group === "duration"
         ? Math.round(s.duration) + "s"
         : x.group === "source"
           ? s.source
@@ -86,23 +89,51 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
       ],
     };
   }
-  const cohorts = [...new Set(eligible.map((s) => s.record.platform))]
-    .sort()
-    .map((platform) => {
-      const rows = eligible.filter((s) => s.record.platform === platform);
-      const groups = [...new Set(rows.map(group))]
-        .map((name) =>
-          stats(
-            name,
-            rows.filter((s) => group(s) === name),
-          ),
-        )
+  const partitions = new Map<string, Ledger["records"]>();
+  for (const entry of eligible) {
+    const key = JSON.stringify([entry.record.platform, x.group === "format" ? entry.source : null]);
+    const rows = partitions.get(key) ?? [];
+    rows.push(entry);
+    partitions.set(key, rows);
+  }
+  const cohorts = [...partitions.keys()].sort().map((key) => {
+      const rows = partitions.get(key)!;
+      const platform = rows[0]!.record.platform;
+      const source = x.group === "format" ? rows[0]!.source : undefined;
+      const grouped = new Map<string, Ledger["records"]>();
+      for (const entry of rows) {
+        const name = group(entry);
+        const values = grouped.get(name) ?? [];
+        values.push(entry);
+        grouped.set(name, values);
+      }
+      const groups = [...grouped].map(([name, entries]) => {
+          const first = entries[0]!;
+          const label = first.creative || [
+            first.title, first.changes.opening, first.changes.reaction,
+          ].filter(Boolean).join(" · ");
+          return {
+            ...stats(name, entries),
+            format: source ? {
+              label, variant: name, batch: first.record.batch,
+              changes: first.changes,
+            } : undefined,
+          };
+        })
         .sort(
           (a, b) =>
             (b[x.sort] ?? -1) - (a[x.sort] ?? -1) ||
             a.name.localeCompare(b.name),
         );
-      return { platform, groups };
+      const [top, second] = groups;
+      const reason = !source ? undefined
+        : x.sort !== "rate" ? "Sort by rate to identify a leading format."
+        : !second ? "Compare at least two formats."
+        : groups.some((g) => g.sample < 3) ? "Collect at least three posts per format."
+        : top!.rate === second.rate ? "The highest rates are tied."
+        : undefined;
+      return { platform, source, groups, reason,
+        leader: source && !reason ? top?.format : undefined };
     });
   return {
     query: x,

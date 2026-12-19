@@ -394,6 +394,7 @@ function Analysis({
         </label>
         {Object.entries({
           group: [
+            "format",
             "experiment",
             "source",
             "platform",
@@ -422,16 +423,18 @@ function Analysis({
         <>
           <p>{data.formula}</p>
           {data.cohorts.map((c) => (
-            <div key={c.platform}>
+            <div key={c.platform + c.source}>
               <strong>{c.platform}</strong>
+              {c.source && <p>Source {c.source.slice(0, 8)} · {c.reason ?? "Leading observed rate shown first"}</p>}
               {c.groups.map((s) => (
                 <p key={s.name} className="break-all">
-                  {s.name} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
+                  {s.format ? s.format.label + " · " + s.name.slice(0, 8) : s.name} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
                   % · {s.sample} posts · {s.flags.join(", ")}
                 </p>
               ))}
             </div>
           ))}
+          {!data.cohorts.length && <p>No matching measurements. Check your window and metric choices below.</p>}
           <details>
             <summary>
               Raw counts and exclusions ({data.excluded.length})
