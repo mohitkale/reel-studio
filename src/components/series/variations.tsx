@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { CompareCuts } from "./compare-cuts";
+import { CampaignGroups } from "./campaign-factory";
 import type { Batch } from "@/library/series-variation-run";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,14 @@ export function Variations({ id }: { id: string }) {
     <details className="min-w-0 rounded-lg border p-3 text-sm">
       <summary>Variations · plan and compare</summary>
       <fieldset disabled={busy} className="grid min-w-0 gap-3 pt-3">
+        <CampaignGroups key={id} id={id} edit={(value, revision) => {
+          set(value);
+          pinTo(revision);
+          review(undefined);
+          save(undefined);
+          identify("");
+          editor.current?.focus();
+        }} />
         <p>
           Use single for one change per cut, grid for combinations, or rows for
           named changes. Edit opening, reaction, caption, voice, camera or

@@ -1,0 +1,42 @@
+// @vitest-environment node
+import { it, expect, vi } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { campaign, campaignPlan } from "./series-campaign";
+import { variationPlan } from "./series-variations";
+
+const brief = {
+  product: "One Tray", problem: "Lost another note?", first: "Open your inbox.",
+  next: "Drag a note.", benefit: "See your list.", call: "Try it today.",
+  start: "2028-02-28", days: 30,
+};
+it("gives each day a different pairing and honours scoped limits across leap day", () => {
+  const { batches } = campaignPlan(brief, 4);
+  expect(batches).toHaveLength(8);
+  const rows = batches.flatMap((b) => b.rows!);
+  expect(rows[1]?.name).toContain("2028-02-29");
+  expect(new Set(rows.map((r) => JSON.stringify(r.changes))).size).toBe(30);
+});
+it("pins the whole calendar before saving and reopens reviewable batches", async ({ onTestFinished }) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "calendar-"));
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+  vi.stubEnv("REEL_STUDIO_HOME", dir);
+  onTestFinished(async () => {
+    cwd.mockRestore();
+    vi.unstubAllEnvs();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const request = { action: "campaign", brief } as const;
+  const preview = await campaign(request, 10);
+  if (!("accept" in preview)) throw Error();
+  const save = { ...request, accept: preview.accept };
+  await expect(campaign({ ...save, brief: { ...brief, days: 5 } }, 10)).rejects.toThrow(/changed/);
+  const saved = await campaign(save, 10);
+  if (!("id" in saved) || !saved.id) throw Error();
+  const calendar = await campaign({ action: "calendar", id: saved.id }, 10);
+  expect(calendar.batches).toEqual(preview.batches);
+  const { report } = await variationPlan(saved.id, calendar.batches[0]!);
+  expect(report.issues).toEqual([]);
+  expect(report.total).toBe(10);
+}, 30000);
