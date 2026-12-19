@@ -37,6 +37,7 @@ import { initialContinuity, stageContinuity } from "./continuity";
 import { comicElements } from "./comic";
 import { directDialogue } from "./acting";
 import { planBeat } from "./direction";
+import { quickTiming } from "./reel-pace";
 import { composeSchema } from "./compose/schema";
 import { episodeSchema, sceneSchema, type SeriesEpisode } from "./schema";
 
@@ -1053,6 +1054,7 @@ export function compileSeries(input: unknown): CompiledSeries {
       direction,
       evidence: staging?.evidence,
       mediaSlot: staging?.mediaSlot,
+      ...(compose.immediate ? quickTiming : {}),
       ...(comic ? { tail: 1.2 } : {}),
       ...(child ? { tail: pack.childPacing?.readingHold ?? 1.5 } : {}),
       continuity,

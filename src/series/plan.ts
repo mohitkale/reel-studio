@@ -22,6 +22,7 @@ import {
   recipeSchema,
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
+import { quickPace, quickTiming, quickVisual, type ReelPace } from "./reel-pace";
 import { scriptSequel } from "./script-sequel";
 import { outlinePosition } from "./outline-source";
 import {
@@ -85,8 +86,12 @@ const shortScript = seriesScriptSchema.extend({
   scenes: z.array(seriesScriptSchema.shape.scenes.element).min(2).max(30),
 });
 
-export function scriptSchemaFor(base: SeriesEpisode) {
-  return scriptSequel(base) ? shortScript : seriesScriptSchema;
+function compact(base: SeriesEpisode, seconds?: number) {
+  return !!scriptSequel(base) || (!isSkitEpisode(base) && !!seconds && seconds <= 60);
+}
+
+export function scriptSchemaFor(base: SeriesEpisode, seconds?: number) {
+  return compact(base, seconds) ? shortScript : seriesScriptSchema;
 }
 
 /** Words a minute of narration takes in this series (S1E02: 898 words, 5:25). */
@@ -122,6 +127,7 @@ function voiceSamples(base: SeriesEpisode): string {
 
 /** The prompt for step 1. Paste it into any assistant; it replies with the script JSON. */
 export function buildScriptPrompt(input: {
+  pace?: ReelPace;
   outline: SeriesOutline;
   base: SeriesEpisode;
 }): string {
@@ -130,14 +136,16 @@ export function buildScriptPrompt(input: {
   const series = seriesName(base);
   const reel = scriptSequel(base);
   const seconds = outline.seconds ?? (reel ? 30 : 330);
-  if (reel) {
-    const count = Math.max(2, Math.min(30, base.scenes.length));
-    const words = Math.max(2, Math.round((seconds - count * 1.2) * WORDS_PER_SECOND));
+  if (compact(base, seconds)) {
+    const count = Math.max(2, Math.min(30, Math.round(seconds / 7.5), reel ? base.scenes.length : 8));
+    const gap = quickPace(input.pace ?? "auto", seconds) ? quickTiming.tail : 1.2;
+    const words = Math.max(2, Math.round((seconds - count * gap) * WORDS_PER_SECOND));
     return `Write a short reel for ${series} S${season} E${ee}. Reply with one storyboard JSON object.
 ${outline.text}
 
-Previous episode: "${base.episode.mark}". Match its voice and frame (${reel.format}).
-${base.scenes.map((s) => s.lines.map((l) => l.text).join(" ")).join("\n")}
+Previous episode: "${base.episode.mark}". Match its voice and frame (${base.episode.aspect ?? "16:9"}).
+${voiceSamples(base)}
+The following target overrides any other duration in the outline. No separate sting, recap or end card.
 Aim for ${seconds} seconds, about ${words} words across ${count} scenes. Start with a hook, show the idea and finish with a useful takeaway. Each scene needs a fresh slug, headline, spoken lines and a visual brief. Use only supplied facts. Supply two short lines for the cover.
 ${JSON.stringify(z.toJSONSchema(shortScript, { io: "input" }))}`;
   }
@@ -261,6 +269,7 @@ function seriesPresentation({
  * thumbnail card, the sting, every scene as a plain title card, and the end card.
  */
 export function episodeFromScript(input: {
+  pace?: ReelPace;
   script: SeriesScript;
   outline: SeriesOutline;
   base: SeriesEpisode;
@@ -272,6 +281,7 @@ export function episodeFromScript(input: {
   if (isSkitEpisode(base))
     return skitEpisodeFromScript({ script, base, season, ee, series, title });
   const id = (n: number) => `s${String(n).padStart(2, "0")}`;
+  const quick = compact(base, outline.seconds) && quickPace(input.pace ?? "auto", outline.seconds ?? 30);
   const baseThumb = base.scenes.find((s) => s.format === "thumb");
   const baseSting = base.scenes.find((s) => s.format === "sting");
   const baseEnd = base.scenes.find((s) => s.format === "end");
@@ -309,6 +319,7 @@ export function episodeFromScript(input: {
       format: "compose",
       lead: 0.5,
       tail: s.slug.startsWith("cliff") ? 2.2 : 0.7,
+      ...(quick ? quickTiming : {}),
       lines: s.lines,
       mood: s.mood
         ? {
@@ -319,7 +330,7 @@ export function episodeFromScript(input: {
         : undefined,
       sfx: [],
       data: {},
-      compose: roughCutCompose(s, i),
+      compose: { ...roughCutCompose(s, i), ...(quick ? quickVisual : {}) },
     })),
   ];
   const endId = id(script.scenes.length + 2);
@@ -349,6 +360,7 @@ export function episodeFromScript(input: {
       scenes: scenes.slice(2, -1).map((s, i) => ({ ...s, slug: "scene-" + (i + 1) })),
     };
   }
+  const short = script.scenes.length > 0 && compact(base, outline.seconds);
   // the series mark runs from the first scene to the viewer's call
   const callIndex = script.scenes.findIndex((s) => s.slug.startsWith("call"));
   const markTo = id(
@@ -387,7 +399,8 @@ export function episodeFromScript(input: {
       mark: `${series} · S${season} · E${ee} · ${title}`.slice(0, 80),
       markFrom: "s02",
       markTo,
-      noCaps: [endId],
+      noCaps: short ? [] : [endId],
+      ...(short ? { coverHeadline: script.thumb.lines.join(" ").slice(0, 80) } : {}),
       hud,
       ...seriesPresentation(base.episode),
     },
@@ -400,13 +413,13 @@ export function episodeFromScript(input: {
       sfxVolume: base.score.sfxVolume,
       moments: [],
     },
-    scenes,
+    scenes: short ? scenes.slice(2, -1) : scenes,
   };
 }
 
 /** Where the script's scenes start in a planned episode: after the thumbnail card and sting, or a skit's title card. */
-export function scriptStart(base: SeriesEpisode) {
-  return scriptSequel(base) ? 0 : isSkitEpisode(base) ? 1 : 2;
+export function scriptStart(base: SeriesEpisode, seconds?: number) {
+  return compact(base, seconds) ? 0 : isSkitEpisode(base) ? 1 : 2;
 }
 
 /**

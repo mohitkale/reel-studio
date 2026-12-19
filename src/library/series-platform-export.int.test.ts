@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import sharp from "sharp";
 import { compileSeries } from "@/series/compile";
+import { MYSTERY } from "@/series/plan.fixtures";
+import { suggestedVisual } from "@/series/visual-suggestions";
 import { scriptBoard, splitScript } from "@/series/script";
 import { portraitCover } from "@/series/portrait-cover";
 import { writeCreatorBundle } from "./series-creator-bundle";
@@ -17,6 +19,31 @@ import {
   writePlatformExport,
 } from "./series-platform-export";
 
+it.skipIf(process.platform === "win32")("renders the six local brief illustrations", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "brief-scenes-"));
+  try {
+    vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
+    vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
+    const board = scriptBoard("Identity", "16:9", MYSTERY.map(([headline], i) => ({
+      key: "scene-" + (i + 1), headline, narration: headline,
+    })));
+    board.scenes.forEach((scene, i) => {
+      scene.staging.compose = suggestedVisual(scene.headline, scene.narration, i, MYSTERY[i]![1]).compose;
+    });
+    const { episode } = compileSeries(board);
+    const result = await renderSeriesEpisode({
+      episode, timeline: draftTimeline(episode), quality: "check", episodeDir: dir,
+      projectDir: path.join(dir, "project"), out: path.join(dir, "brief.mp4"),
+    });
+    expect(result.contactSheet).toBeTruthy();
+    if (process.env.GITHUB_ACTIONS && process.env.RUNNER_TEMP)
+      copyFileSync(result.contactSheet!, path.join(process.env.RUNNER_TEMP, "brief-frames.jpg"));
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { force: true, recursive: true });
+  }
+}, 120_000);
+
 it.skipIf(process.platform === "win32")(
   "exports the approved cover and both Reels crops with an illustrated script",
   async () => {
@@ -24,14 +51,13 @@ it.skipIf(process.platform === "win32")(
     try {
       vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
       vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
-      const input = scriptBoard("Browser tips", "9:16", splitScript(
-        "Wrong tab?\nClosed a browser tab?\n\n" +
-        "Bring it back\nOn a Mac, press Cmd + Shift + T. On Windows, press Ctrl + Shift + T.\n\n" +
-        "One more time\nRepeat to reopen another.",
+      const mark = "Tiny Browser Tips · S1 · E02 · Find a word fast";
+      const input = scriptBoard(mark, "9:16", splitScript(
+        "Find a word fast\nSearch the browser page.\n\n" +
+        "Find on page\nOn a Mac, press Cmd + F. On Windows, press Ctrl + F.\n\n" +
+        "Skip to the next match\nType the word, then press Enter to jump between matches.",
       ));
       const { episode } = compileSeries(input);
-      const title = "Reopen a closed tab";
-      episode.episode.coverHeadline = title;
       const timeline = draftTimeline(episode);
       const result = await renderSeriesEpisode({
         episode, timeline, quality: "check",
@@ -40,9 +66,14 @@ it.skipIf(process.platform === "win32")(
         out: path.join(dir, "script.mp4"),
       });
       expect(result.contactSheet).toBeTruthy();
-      const artwork = portraitCover(title);
-      expect(artwork).toContain(">Reopen a</text>");
-      expect(artwork).toContain(">closed tab</text>");
+      const opening = path.join(dir, "opening.jpg");
+      execFileSync("ffmpeg", ["-v", "error", "-i", result.video, "-frames:v", "1", "-q:v", "2", opening]);
+      const stats = await sharp(opening).stats();
+      expect(stats.channels[0]!.max).toBeGreaterThan(200);
+      const artwork = portraitCover(mark);
+      expect(artwork).toContain(">Tiny Browser Tips · S1 E02</text>");
+      expect(artwork).toContain(">Find a</text>");
+      expect(artwork).toContain(">word fast</text>");
       const approved = await sharp(Buffer.from(artwork))
         .jpeg({ quality: 94 }).toBuffer();
       expect(readFileSync(result.thumbnail!).equals(approved)).toBe(true);
@@ -58,8 +89,10 @@ it.skipIf(process.platform === "win32")(
         expect(readFileSync(file).equals(expected)).toBe(true);
         if (evidence) copyFileSync(file, path.join(evidence, "script-" + name + ".jpg"));
       }
-      if (evidence)
+      if (evidence) {
+        copyFileSync(opening, path.join(evidence, "opening.jpg"));
         copyFileSync(result.contactSheet!, path.join(evidence, "script-frames.jpg"));
+      }
     } finally {
       vi.unstubAllEnvs();
       rmSync(dir, { force: true, recursive: true });

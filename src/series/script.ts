@@ -1,3 +1,4 @@
+import { quickPace, quickVisual, type ReelPace } from "./reel-pace";
 import { suggestedVisual } from "./visual-suggestions";
 import type { SeriesAspect } from "./aspect";
 
@@ -35,13 +36,21 @@ export function splitScript(text: string): ScriptCard[] {
       return { key: "scene-" + (i + 1), headline, narration };
     });
 }
+export function scriptContext(cards: ScriptCard[]) {
+  return cards.map((card) => card.headline + " " + card.narration).join(" ");
+}
+
 export function scriptBoard(
   title: string,
   format: SeriesAspect,
   cards: ScriptCard[],
+  pace: ReelPace = "auto",
 ) {
   if (cards.length < 2)
     throw Error("Separate at least two scenes with a blank line.");
+  const context = scriptContext(cards);
+  const words = cards.reduce((n, c) => n + c.narration.trim().split(/\s+/).length, 0);
+  const quick = quickPace(pace, words / 2.75 + cards.length * 1.2);
   return {
     version: 1,
     title,
@@ -65,10 +74,12 @@ export function scriptBoard(
         narration,
         staging: {
           key,
-          compose: plain ? {
+          compose: { ...(plain ? {
             set: { type: "blueprint" },
             elements: [{ type: "recipe", recipe: "title-card", title: headline }],
-          } : suggestedVisual(headline, narration, i).compose,
+          } : suggestedVisual(headline, narration, i, "", context).compose),
+            ...(quick ? quickVisual : {}),
+          },
         },
       };
     }),

@@ -15,7 +15,7 @@ import { runSeriesCompile } from "./series-compile";
 import { scriptBoard, splitScript } from "@/series/script";
 import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
-import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
+import { MYSTERY, OUTLINE, SCRIPT } from "@/series/plan.fixtures";
 
 vi.mock("@/library/repositories/production-jobs", () => ({
   enqueueProductionJob: vi.fn(),
@@ -66,10 +66,29 @@ it("continues a short pasted script directly and from an outline", async () => {
   expect(scriptSequel(source)).toMatchObject({ name: "Tips", number: 2 });
   const title = sequelTitle("Tips", 1, 2, "Search");
   const next = await runSeriesCompile({
-    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id,
+    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id, targetSeconds: 15,
   });
   expect(next.episode).toMatchObject({ voice: source.voice, episode: { mark: "Tips · S1 · E02 · Search", captions: { style: "pop" } } });
   expect(scriptSequel(next.episode)?.number).toBe(3);
+  if (!("id" in next)) throw Error("Expected a saved sequel");
+  const second = await store.getSeriesEpisode(next.id);
+  expect(second.continuation).toMatchObject({ targetSeconds: 15, previousId: first.id });
+  const listing = await store.listSeriesEpisodes();
+  const pilot = listing.find((ep) => ep.id === first.id)!;
+  const follow = listing.find((ep) => ep.id === next.id)!;
+  expect(pilot.outline).toMatchObject({ name: "Tips", number: 1, id: follow.outline!.id });
+  const defaults = store.continuationForEpisode({
+    ...second, renders: [], continuation: {
+      ...second.continuation,
+      exportSettings: { quality: "high", platform: "reels", aspect: "9:16" },
+    },
+  }, "9:16");
+  expect(defaults).toMatchObject({ targetSeconds: 15, exportSettings: { quality: "high", platform: "reels" } });
+  expect(store.continuationForEpisode({ ...second, continuation: defaults }, "1:1", 20))
+    .toMatchObject({ targetSeconds: 20, exportSettings: { platform: null, aspect: "1:1" } });
+  const third = await planner.startSeriesPlan({ from: next.id, outline: "# Select the address bar" });
+  expect(third.plan.seconds).toBe(15);
+  expect(third.prompt).toContain("Tips S1 E03");
   expect((await store.getSeriesEpisode(first.id)).json).toEqual(source);
   const plan = await planner.startSeriesPlan({ from: first.id, outline: "# Search" });
   expect(plan.prompt).toContain("Tips S1 E02");
@@ -79,6 +98,33 @@ it("continues a short pasted script directly and from an outline", async () => {
   const result = await planner.applySeriesScript(plan.episode.id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
   expect(result.plan?.scenes).toHaveLength(2);
   expect(result.episode?.stats?.scenes).toBe(2);
+});
+
+it("keeps an explicit short target through reload and accepts two scenes without padding", async () => {
+  const started = await planner.startSeriesPlan({ outline: "# Search (45 seconds)", seconds: 15 });
+  const id = started.episode.id;
+  expect(started.prompt).toContain("Aim for 15 seconds");
+  expect(started.prompt).toContain("across 2 scenes");
+  expect((await planner.getSeriesPlan(id)).plan.seconds).toBe(15);
+  expect((await planner.getSeriesPlan(id)).scriptPrompt).toBe(started.prompt);
+  const result = await planner.applySeriesScript(id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
+  expect(result.episode?.stats?.scenes).toBe(2);
+  expect(result.plan?.scenes[0]?.id).toBe("s02");
+});
+
+it("matches six different briefs, retains the script and reports generic fallbacks", async () => {
+  const { episode: { id } } = await planner.startSeriesPlan({ outline: "# One face, two names" });
+  const script = { ...SCRIPT, scenes: SCRIPT.scenes.map((s, i) => ({
+    ...s, title: MYSTERY[i]![0], visual: MYSTERY[i]![1],
+  })) };
+  const before = await planner.applySeriesScript(id, JSON.stringify(script));
+  const after = await planner.finishSeriesVisuals(id);
+  const scenes = episodeSchema.parse(after.episode?.json).scenes;
+  expect(scenes.map((s) => s.lines)).toEqual(episodeSchema.parse(before.episode?.json).scenes.map((s) => s.lines));
+  expect(after.plan?.scenes.map((s) => s.review)).toEqual(MYSTERY.map(() => false));
+  MYSTERY.forEach(([, , subject], i) => {
+    expect(scenes[i + 2]!.compose!.elements[0]).toMatchObject({ illustration: { subject } });
+  });
 });
 
 it("plans an episode from an outline: script, then each scene's visuals", async () => {
@@ -198,6 +244,8 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   const completed = await planner.finishSeriesVisuals(id);
   expect(completed.plan).toMatchObject({ step: "done", remaining: 0 });
   expect(completed.episode?.planStatus).toBeUndefined();
+  expect(completed.plan?.scenes[0]).toMatchObject({ layout: "Headline", review: true });
+  expect(completed.plan?.scenes.find((s) => s.id === "s05")?.layout).toBe("Custom");
   const after = episodeSchema.parse(completed.episode?.json);
   expect(after.scenes[5]).toEqual(episodeSchema.parse(saved).scenes[5]);
   expect(JSON.stringify(after)).not.toContain("DRAFT ·");

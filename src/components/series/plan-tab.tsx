@@ -160,6 +160,7 @@ export function PlanTab({
     return r;
   };
   const written = plan.scenes.length - plan.remaining;
+  const reviewCount = plan.scenes.filter((scene) => scene.review).length;
   const nextDraft = plan.scenes.find((s) => s.status === "draft");
   return (
     <div className="grid gap-4">
@@ -170,6 +171,7 @@ export function PlanTab({
               1
             </Badge>
             <span className="font-medium">The script</span>
+            {plan.seconds && <Badge variant="outline">Target · {plan.seconds} seconds</Badge>}
             {plan.step !== "script" && (
               <span className="text-muted-foreground flex items-center gap-1 text-xs">
                 <CheckCircle2 className="size-3.5 text-emerald-500" />
@@ -225,7 +227,7 @@ export function PlanTab({
               </Badge>
               <span className="font-medium">Each scene&apos;s visuals</span>
               <span className="text-muted-foreground text-xs">
-                {written} of {plan.scenes.length} written
+                {written} of {plan.scenes.length} saved{reviewCount > 0 && ` · ${reviewCount} suggested for review`}
               </span>
             </div>
             {plan.remaining > 0 && (
@@ -256,14 +258,16 @@ export function PlanTab({
             <ul className="divide-y rounded-lg border">
               {plan.scenes.map((s) => (
                 <li key={s.id} className="grid gap-2 p-3">
+                  <p className="text-muted-foreground text-xs">{s.brief}</p>
                   <div className="flex flex-wrap items-center gap-2">
-                    {s.status === "written" ? (
+                    {s.status === "written" && !s.review ? (
                       <CheckCircle2 className="size-4 text-emerald-500" />
                     ) : (
                       <Circle className="text-muted-foreground size-4" />
                     )}
                     <span className="font-mono text-xs">{s.id}</span>
                     <span className="font-medium">{s.title}</span>
+                    {s.layout && <Badge variant="secondary">{s.layout}{s.review && " · Check against brief"}</Badge>}
                     <span className="text-muted-foreground text-xs">
                       {s.slug}
                     </span>

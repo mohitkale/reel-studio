@@ -28,7 +28,7 @@ export function useSaveStoryboard() {
   const copies = useRef(new WeakMap<File, { id: string; src: string }>());
   async function save(
     build: () => unknown,
-    options?: { starterDefaults?: StarterStyle; continueScriptFrom?: string },
+    options?: { starterDefaults?: StarterStyle; continueScriptFrom?: string; targetSeconds?: number },
     media?: ReadonlyMap<number, File>,
   ) {
     setBusy(true);
@@ -91,6 +91,7 @@ export function GuidedStart({
   initialTitle,
   initialFormat = "9:16",
   continueScriptFrom,
+  targetSeconds,
   media,
   children,
   build,
@@ -100,6 +101,7 @@ export function GuidedStart({
   initialTitle: string;
   initialFormat?: SeriesAspect;
   continueScriptFrom?: string;
+  targetSeconds?: number;
   media?: ReadonlyMap<number, File>;
   children: ReactNode;
   build: (title: string, format: SeriesAspect) => unknown;
@@ -147,8 +149,8 @@ export function GuidedStart({
             </p>
           )}
           <Button
-            disabled={busy || !title.trim()}
-            onClick={() => void save(() => build(title.trim(), format), continueScriptFrom ? { continueScriptFrom } : undefined, media)}
+            disabled={busy || !title.trim() || (targetSeconds !== undefined && (!Number.isInteger(targetSeconds) || targetSeconds < 1 || targetSeconds > 43200))}
+            onClick={() => void save(() => build(title.trim(), format), continueScriptFrom ? { continueScriptFrom, targetSeconds } : undefined, media)}
           >
             {busy ? "Building…" : "Save and preview"}
           </Button>

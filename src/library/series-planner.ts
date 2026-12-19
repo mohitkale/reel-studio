@@ -27,6 +27,7 @@ import {
   episodeFromScript,
   normaliseSceneReply,
   sceneReplySchema,
+  roughCutCompose,
   scriptStart,
   scriptSchemaFor,
   similarScenes,
@@ -41,6 +42,7 @@ import { isSkitEpisode, skitScriptIssues } from "@/series/skit-plan";
 import {
   checkSeriesEpisode,
   episodeRevision,
+  continuationForEpisode,
   createSeriesEpisode,
   getSeriesEpisode,
   readSeriesExample,
@@ -62,6 +64,7 @@ const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 const planSchema = z.object({
   outline: z.string(),
   seconds: z.number().positive().optional(),
+  pace: z.enum(["auto", "quick", "standard"]).optional(),
   /** An episode id or a bundled example id. */
   from: z.string(),
   /** A cast that replaces the base episode's (a new stickman series). */
@@ -77,6 +80,8 @@ const planSchema = z.object({
         title: z.string(),
         brief: z.string(),
         status: z.enum(["draft", "written"]),
+        layout: z.string().optional(),
+        review: z.boolean().optional(),
       }),
     )
     .default({}),
@@ -96,6 +101,8 @@ export interface SeriesPlanView {
     title: string;
     brief: string;
     status: "draft" | "written";
+    layout?: string;
+    review?: boolean;
   }>;
   /** Scenes still showing their title card. */
   remaining: number;
@@ -165,13 +172,15 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
       title: plan.scenes[s.id]!.title,
       brief: plan.scenes[s.id]!.brief,
       status: plan.scenes[s.id]!.status,
+      layout: plan.scenes[s.id]!.layout,
+      review: plan.scenes[s.id]!.review,
     }));
   return {
     step: plan.step,
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
-    seconds: outline.seconds ?? plan.seconds ?? null,
+    seconds: plan.seconds ?? outline.seconds ?? null,
     scenes,
     remaining: scenes.filter((s) => s.status === "draft").length,
   };
@@ -204,6 +213,8 @@ function parseReply(
 /** Start an episode from an outline: a skeleton episode and the plan. */
 export async function startSeriesPlan(input: {
   outline: string;
+  seconds?: number;
+  pace?: Plan["pace"];
   from?: string;
   name?: string;
   /** Characters for a stickman episode; they replace the base episode's cast. */
@@ -216,6 +227,7 @@ export async function startSeriesPlan(input: {
   prompt: string;
 }> {
   const outline = parseSeriesOutline(input.outline);
+  outline.seconds = input.seconds ?? outline.seconds;
   if (!outline.text) throw new ProviderError("The outline is empty", 400);
   const cast = input.cast?.length
     ? z.array(castMemberSchema).max(6).parse(input.cast)
@@ -227,8 +239,9 @@ export async function startSeriesPlan(input: {
     cast,
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
-  if (!outline.seconds && scriptSequel(base) && from.startsWith("ep_")) {
-    const saved = await getSeriesEpisode(from);
+  const saved = from.startsWith("ep_") ? await getSeriesEpisode(from) : undefined;
+  outline.seconds ??= saved?.continuation?.targetSeconds;
+  if (!outline.seconds && scriptSequel(base) && saved) {
     const length = saved.renders.find((r) => r.videoUrl)?.durationSeconds ?? saved.stats?.estimatedSeconds;
     if (length) outline.seconds = Math.max(1, Math.round(length));
   }
@@ -255,10 +268,14 @@ export async function startSeriesPlan(input: {
   });
   const episode = await createSeriesEpisode({
     episode: skeleton,
+    continuation: saved
+      ? continuationForEpisode(saved, base.episode.aspect ?? "16:9", outline.seconds)
+      : { targetSeconds: outline.seconds },
     name: input.name?.trim() || skeleton.episode.mark,
   });
   const plan: Plan = {
     outline: outline.text,
+    pace: input.pace,
     ...(outline.seconds ? { seconds: outline.seconds } : {}),
     from,
     ...(cast ? { cast } : {}),
@@ -273,7 +290,7 @@ export async function startSeriesPlan(input: {
   return {
     episode: { ...episode, planned: true, planStatus: "Needs script" },
     plan: view(plan, skeleton),
-    prompt: buildScriptPrompt({ outline, base }),
+    prompt: buildScriptPrompt({ outline, base, pace: input.pace }),
   };
 }
 
@@ -287,6 +304,7 @@ export async function getSeriesPlan(
   return {
     plan: view(plan, episode.success ? episode.data : base),
     scriptPrompt: buildScriptPrompt({
+      pace: plan.pace,
       outline: { ...parseSeriesOutline(plan.outline), ...(plan.seconds ? { seconds: plan.seconds } : {}) },
       base,
     }),
@@ -308,7 +326,9 @@ export async function applySeriesScript(
       fix: seriesFixRequest(parsed.issues, "script"),
     };
   const base = await planBase(plan);
-  const script = scriptSchemaFor(base).safeParse(parsed.value);
+  const outline = parseSeriesOutline(plan.outline);
+  outline.seconds = plan.seconds ?? outline.seconds;
+  const script = scriptSchemaFor(base, outline.seconds).safeParse(parsed.value);
   if (!script.success) {
     const issues = issuesOf(script.error);
     return {
@@ -331,7 +351,8 @@ export async function applySeriesScript(
   }
   const episode = episodeFromScript({
     script: script.data,
-    outline: parseSeriesOutline(plan.outline),
+    pace: plan.pace,
+    outline,
     base,
   });
   const check = checkSeriesEpisode(episode);
@@ -347,7 +368,7 @@ export async function applySeriesScript(
     step: "visuals",
     scenes: Object.fromEntries(
       script.data.scenes.map((s, i) => [
-        episode.scenes[i + scriptStart(base)]!.id,
+        episode.scenes[i + scriptStart(base, outline.seconds)]!.id,
         { title: s.title, brief: s.visual, status: "draft" as const },
       ]),
     ),
@@ -371,27 +392,34 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
   const episode = episodeSchema.parse(saved.json);
   const raw = z.looseObject({ scenes: z.array(z.record(z.string(), z.unknown())) }).parse(saved.json);
   const statuses = { ...plan.scenes };
+  const context = episode.scenes.flatMap((s) => s.lines.map((line) => line.text)).join(" ");
   for (const [index, scene] of episode.scenes.entries()) {
     const entry = statuses[scene.id];
     if (!entry || entry.status !== "draft") continue;
     const elements = scene.compose?.elements ?? [];
     const draft = elements.some((el) => el.type === "kicker" && el.label.startsWith("DRAFT · "));
+    let layout = "Custom";
+    let review = false;
     // A manual replacement in Scenes is already a finished composition.
     if (draft && scene.compose) {
       const spoken = scene.lines.map((l) => l.text).join(" ");
-      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief);
+      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief, context);
       const brief = entry.brief.length > 180 ? entry.brief.slice(0, 177).trimEnd() + "…" : entry.brief;
       const keep = elements.filter((el) =>
         !(el.type === "kicker" && el.label.startsWith("DRAFT · ")) &&
         !(el.type === "text" && el.text === brief));
-      const plain = keep.length === 1 && keep[0]?.type === "title" && keep[0].text === entry.title;
+      const placeholder = roughCutCompose({ slug: scene.slug, title: entry.title, visual: entry.brief }, index);
+      const plain = JSON.stringify(keep) === JSON.stringify([placeholder.elements[1]]);
       // Keep skit stages, cast blocking and any manually placed elements.
-      const compose = plain && !isSkitEpisode(episode)
-        ? composeSchema.parse(recipe.compose)
-        : { ...scene.compose, elements: keep };
+      let compose = { ...scene.compose, elements: keep };
+      if (plain && !isSkitEpisode(episode)) {
+        compose = composeSchema.parse({ ...scene.compose, elements: recipe.compose.elements });
+        layout = recipe.label;
+        review = recipe.review;
+      }
       raw.scenes[index] = { ...raw.scenes[index], compose };
     }
-    statuses[scene.id] = { ...entry, status: "written" };
+    statuses[scene.id] = { ...entry, status: "written", layout, review };
   }
   const check = checkSeriesEpisode(raw);
   if (!check.ok || !check.episode) return { ok: false, issues: check.issues, warnings: check.warnings };
@@ -527,7 +555,7 @@ export async function applySeriesScene(
     };
   const scenes = {
     ...plan.scenes,
-    [sceneId]: { ...plan.scenes[sceneId]!, status: "written" as const },
+    [sceneId]: { ...plan.scenes[sceneId]!, status: "written" as const, layout: "Custom", review: false },
   };
   const done = Object.values(scenes).every((s) => s.status === "written");
   const nextPlan: Plan = { ...plan, scenes, step: done ? "done" : "visuals" };

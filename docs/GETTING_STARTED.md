@@ -75,6 +75,9 @@ independently of setup.
 
 Already have a script? Choose **Use my script** in setup or **Paste my script**
 on Create to give each scene a separate headline and review suggested visuals.
+Library follows queued and running episode exports automatically. **With narration**
+includes episodes with spoken lines. If an export fails, any previous successful
+download remains available.
 Find the latest MP4 in **Library → Completed** and select **Download MP4**.
 
 To narrate all the text, paste it into **Create**, choose **Use my words**,

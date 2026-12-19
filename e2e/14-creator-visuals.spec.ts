@@ -57,6 +57,27 @@ async function openPilot(page: Page) {
   await close.click();
 }
 
+test("replace the saved browser drawing, preview and undo on a phone", async ({ page }) => {
+  await page.getByRole("button", { name: "Paste my script", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Use a blank line between scenes").fill(
+    "Find a word fast\nSearch the browser page.\n\nNext match\nPress Enter to jump between matches.",
+  );
+  await dialog.getByLabel("Pacing").selectOption("quick");
+  await openPilot(page);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const picker = page.getByRole("group", { name: "Choose a visual" });
+  await expect(picker.getByRole("button", { name: "Page search", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const plain = picker.getByRole("button", { name: "Headline", exact: true });
+  await plain.click();
+  await expect(plain).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Close the preview" }).click();
+  await expect(page.getByLabel("Spoken line 1", { exact: true })).toHaveValue("Search the browser page.");
+  await page.getByRole("button", { name: "Undo edit" }).click();
+  await expect(plain).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+});
+
 test("match local B-roll on a phone, copy only assigned files and undo the whole draft change", async ({
   page,
 }) => {

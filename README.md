@@ -146,10 +146,14 @@ countdowns, explainers, or stickman skits. Edit the narration and visuals scene 
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
 Open **Plan** to finish a script. Select **Finish remaining visuals locally**
-to fill draft scenes in one pass, then revise individual scenes. You can also choose to export
+to illustrate supported briefs in one pass. Review flagged fallbacks before export.
+You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
-headline and profile grid crop before exporting. In a saved script, choose
+headline and profile grid crop before exporting. Numbered covers separate the
+series label from the episode title. In a saved script, choose
 **Next episode** to name the show and carry its timing and style forward.
+New short scripts open on the first beat. Choose **Standard** for longer pauses.
+For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
@@ -216,7 +220,7 @@ Also: **podcasts** with one or two hosts (WAV or chapter-tagged MP3, transcript,
 vertical, square or wide output, captions you can edit, and your own footage and music.
 Each MP4 export comes with a local folder for posting, including both thumbnail
 sizes, caption files, the storyboard, title, description and hashtags.
-Create and Library show frames from your finished videos.
+Create and Library show frames from your finished videos. Library updates episode export status and downloads automatically.
 The result page shows each production step and a draft preview during export.
 After export, edit scenes or choose a different theme on the result page.
 Eligible short videos reuse unchanged render sections when you export a scene edit.

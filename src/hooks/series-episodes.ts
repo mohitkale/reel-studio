@@ -51,6 +51,11 @@ export function useSeriesEpisodes(scoped = true) {
           }
         : result,
     queryKey: ["series-episodes"],
+    refetchOnMount: "always",
+    refetchInterval: (query) =>
+      query.state.data?.episodes.some((episode) =>
+        ["queued", "running", "awaiting_approval"].includes(episode.renderState ?? ""),
+      ) ? 2000 : false,
     queryFn: () =>
       apiGet<{ episodes: SeriesEpisodeSummary[]; examples: SeriesExample[] }>(
         "/api/series-episodes",
@@ -214,7 +219,10 @@ export function useRenderSeriesEpisode(id: string) {
         input,
       ).then((r) => r.render),
     onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: ["series-episode", id] }),
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["series-episode", id] }),
+        qc.invalidateQueries({ queryKey: ["series-episodes"] }),
+      ]),
   });
 }
 
@@ -237,7 +245,10 @@ export function useCancelSeriesRender(id: string) {
     mutationFn: (jobId: string) =>
       apiPost(`/api/production-jobs/${jobId}/cancel`, {}),
     onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: ["series-episode", id] }),
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["series-episode", id] }),
+        qc.invalidateQueries({ queryKey: ["series-episodes"] }),
+      ]),
   });
 }
 
@@ -297,7 +308,7 @@ export function useStartSeriesEpisode() {
 export function useStartSeriesPlan() {
   const update = useEpisodeCache();
   return useMutation({
-    mutationFn: (body: { outline: string; from?: string; name?: string }) =>
+    mutationFn: (body: { outline: string; pace?: import("@/series/reel-pace").ReelPace; seconds?: number; from?: string; name?: string }) =>
       apiPost<{
         episode: SeriesEpisodeDetail;
         plan: SeriesPlanView;

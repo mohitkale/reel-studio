@@ -86,7 +86,19 @@ export const seriesEpisodeJobInputSchema = z.object({
   episode: z.unknown(),
 });
 
+const continuationSchema = z.object({
+  previousId: z.string().regex(SERIES_EPISODE_ID).optional(),
+  targetSeconds: z.number().int().positive().optional(),
+  exportSettings: z.object({
+    quality: seriesQualitySchema,
+    platform: z.enum(SERIES_PLATFORMS).nullable(),
+    aspect: z.enum(SERIES_ASPECTS),
+  }).optional(),
+});
+type Continuation = z.infer<typeof continuationSchema>;
+
 const metaSchema = z.object({
+  continuation: continuationSchema.optional(),
   creationHash: z.string().optional(),
   id: z.string(),
   name: z.string(),
@@ -336,6 +348,7 @@ async function planStatus(id: string) {
 }
 
 export interface SeriesEpisodeSummary {
+  previousId?: string;
   planStatus?: string;
   id: string;
   name: string;
@@ -348,6 +361,8 @@ export interface SeriesEpisodeSummary {
   scenes: number;
   estimatedSeconds: number | null;
   valid: boolean;
+  hasNarration?: boolean;
+  renderState?: string;
   latestVideoUrl: string | null;
   latestThumbnailUrl: string | null;
 }
@@ -784,7 +799,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
     return [];
   }
   const rows = await Promise.all(
-    ids.map(async (id) => {
+    ids.map(async (id): Promise<SeriesEpisodeSummary | null> => {
       try {
         const meta = await readMeta(id);
         const raw = JSON.parse(
@@ -792,9 +807,11 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
         );
         const check = checkSeriesEpisode(raw);
         const show = check.ok ? showSummary(check.episode) : undefined;
+        let renderState: string | undefined;
         let latest: SeriesRenderView | undefined;
         for (const r of [...visibleRenders(meta)].reverse()) {
           const view = await renderView(id, r, meta.cover);
+          renderState ??= view.state;
           if (view.videoUrl) {
             latest = view;
             break;
@@ -813,6 +830,9 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
           scenes: Array.isArray(raw?.scenes) ? raw.scenes.length : 0,
           estimatedSeconds: check.stats?.estimatedSeconds ?? null,
           valid: check.ok,
+          previousId: meta.continuation?.previousId,
+          hasNarration: Boolean(check.stats?.words),
+          renderState,
           latestVideoUrl: latest?.videoUrl ?? null,
           latestThumbnailUrl: latest?.thumbnailUrl ?? null,
         } satisfies SeriesEpisodeSummary;
@@ -821,12 +841,23 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
       }
     }),
   );
-  return rows
-    .filter((r): r is SeriesEpisodeSummary => r !== null)
+  const episodes = rows.filter((r): r is SeriesEpisodeSummary => r !== null)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // A named sequel links its original in the listing only. Never rename or
+  // rewrite the standalone episode, and never override an existing show.
+  const byId = new Map(episodes.map((episode) => [episode.id, episode]));
+  for (const { previousId, outline, valid } of episodes) {
+    if (!previousId || !valid || !outline || outline.number < 2) continue;
+    const original = byId.get(previousId);
+    if (original?.valid && original.outline && !original.outline.number && !original.show)
+      original.outline = { ...outline, number: 1 };
+  }
+  return episodes;
 }
 
 export interface SeriesEpisodeDetail extends SeriesCheck {
+  frame?: SeriesAspect;
+  continuation?: Continuation;
   planStatus?: string;
   outlinePreview?: ReturnType<typeof outlinePreview>;
   id: string;
@@ -861,6 +892,8 @@ export async function getSeriesEpisode(
     updatedAt: meta.updatedAt,
     coverUrl: meta.cover ? seriesMediaUrl(id, meta.cover) : null,
     json,
+    frame: check.episode?.episode.aspect ?? "16:9",
+    continuation: meta.continuation,
     ok: check.ok,
     issues: check.issues,
     warnings: check.warnings,
@@ -905,7 +938,28 @@ export function episodeRequestHash(
   return episodeRevision(active ? [active, requestKey] : requestKey);
 }
 
+/** Copy only reusable settings from the last successful export. */
+export function continuationForEpisode(saved: SeriesEpisodeDetail, aspect: SeriesAspect, seconds?: number): Continuation {
+  const previous = saved.renders.find((render) => render.videoUrl) ?? saved.continuation?.exportSettings;
+  const targetSeconds = seconds ?? saved.continuation?.targetSeconds;
+  const sameFrame = aspect === (saved.frame ?? "16:9");
+  const platform = previous?.platform;
+  const compatible = platform && (!targetSeconds || targetSeconds <= SERIES_PLATFORM_PRESETS[platform].maxSeconds);
+  return {
+    previousId: saved.id,
+    targetSeconds,
+    ...(previous ? {
+      exportSettings: {
+        quality: previous.quality,
+        platform: sameFrame && compatible ? platform ?? null : null,
+        aspect: sameFrame && (!platform || compatible) ? previous.aspect : aspect,
+      },
+    } : {}),
+  };
+}
+
 export async function createSeriesEpisode(input: {
+  continuation?: Continuation;
   episode: unknown;
   name?: string;
   requestKey?: string;
@@ -917,7 +971,7 @@ export async function createSeriesEpisode(input: {
     ? episodeRequestHash(input.requestKey, active)
     : undefined;
   const creationHash = keyHash
-    ? episodeRevision([keyHash, input.episode])
+    ? episodeRevision(input.continuation ? [keyHash, input.episode, input.continuation] : [keyHash, input.episode])
     : undefined;
   const id = "ep_" + (keyHash ?? randomBytes(8).toString("hex")).slice(0, 10);
   const dir = dirOf(id);
@@ -933,6 +987,7 @@ export async function createSeriesEpisode(input: {
       cover: null,
       renders: [],
       creationHash,
+      continuation: input.continuation,
     };
     await fs.writeFile(
       path.join(stage, "episode.json"),

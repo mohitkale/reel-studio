@@ -41,15 +41,31 @@ needs local speech files. Export is a separate action.
   customize titles. In **Create → Use my words**, single line breaks stay
   in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
-  Check the suggested local layout for each scene. A pair of keyboard shortcuts
-  can appear together. Short steps separated by arrows can become a sequence.
+  Check the suggested local layout for each scene. Ambiguous words such as
+  “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
+  can appear together. Browser search tips can show a magnifier and moving
+  match highlights. Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
-  Going back to the raw script resets visual choices.
+  Going back to the raw script resets visual choices. In a saved scene,
+  **Choose a visual** previews a new layout, illustration or plain headline.
+  **Use my media** adds a screenshot or clip behind the headline. Undo
+  restores the earlier layout. Other layers stay in place.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. The new script inherits the frame, local voice, captions and
-  mix. The first reel stays unchanged. A short outline continuation also uses
-  the saved runtime or estimate unless you give a length in the heading.
+  mix. Library and the outline selector group the original with its named
+  sequel without changing the original. The next episode uses your target
+  before the measured runtime or estimate. Render suggests the last successful
+  quality, platform and cut when compatible. You can change them before export.
+  Write `(45 seconds)`, `45s` or `0:45` in the heading or add a `Duration`
+  line. **New episode → An outline → Target seconds** overrides that length.
+  Explainers up to 60 seconds skip separate opening and closing cards.
+  Plan keeps the target when you reopen it. Portrait covers show the episode
+  title in large type and the series name and number on a separate line.
+  **Cover headline** replaces the title. An uploaded cover takes precedence.
+  **Pacing** defaults to Quick for short scripts and short explainer plans.
+  Quick shows the hook immediately and leaves 0.24 seconds after each scene.
+  Standard keeps relaxed entrances and pauses. Saved scenes retain their timing.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,
   holder, last shot and pause. Set a show name to enable **Next episode** in
@@ -301,7 +317,9 @@ chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
    as a title card: the episode already renders as a rough cut.
 2. **Each scene's visuals.** Select **Finish remaining visuals locally** to
    fill draft cards in one pass. This uses the saved script, local templates and
-   topic illustrations. Completed scenes stay in place. Preview the result,
+   brief-specific animations for updates, profile comparisons, lists and questions.
+   **Check against brief** marks broad topic matches and plain headline fallbacks.
+   Completed scenes stay in place. Preview the result,
    then use the scene editor or a prompt for any revision. Each prompt holds that scene's exact lines,
    numbered, its brief, the scenes around it, every element and its fields, this
    guide's compose section and the two finished scenes most like it. The reply

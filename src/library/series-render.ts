@@ -404,7 +404,7 @@ export async function renderSeriesEpisode(
     const sharp = (await import("sharp")).default;
     const { coverHeadline, mark } = input.episode.episode;
     thumbnail = base + ".thumbnail.jpg";
-    await sharp(Buffer.from(portraitCover(coverHeadline || mark)))
+    await sharp(Buffer.from(portraitCover(mark, false, coverHeadline)))
       .jpeg({ quality: 94 }).toFile(thumbnail);
   }
   const contactSheet = writeContactSheet(

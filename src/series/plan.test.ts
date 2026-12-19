@@ -26,6 +26,17 @@ const e1 = episodeSchema.parse(
 );
 
 describe("outline", () => {
+  it.each(["45 seconds", "45s", "45 sec", "45-second", "0:45"])("recognises %s without adding it to the title", (time) => {
+    const outline = parseSeriesOutline("# One face, two names (" + time + ")");
+    expect(outline).toMatchObject({ title: "One face, two names", seconds: 45 });
+    expect(buildScriptPrompt({ outline, base })).toContain("Aim for 45 seconds");
+  });
+
+  it("understands a duration line and ignores unrelated time facts", () => {
+    expect(parseSeriesOutline("# Demo\nDuration: 1 minute and 15 seconds").seconds).toBe(75);
+    expect(parseSeriesOutline("# Demo\nCovers: The clock stopped for 45 seconds.").seconds).toBeUndefined();
+  });
+
   it("reads an EP.md outline", () => {
     const o = parseSeriesOutline(OUTLINE);
     expect(o).toMatchObject({

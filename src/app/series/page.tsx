@@ -18,6 +18,10 @@ import {
   useSeriesEpisodes,
   useStartSeriesPlan,
 } from "@/hooks/series-episodes";
+import { PacePicker } from "@/components/series/script-start";
+import type { ReelPace } from "@/series/reel-pace";
+import { parseSeriesOutline } from "@/series/outline";
+import { Input } from "@/components/ui/input";
 import { outlineShows } from "@/series/outline-source";
 import { LISTING_GRID_6_CARDS } from "@/lib/listing-layout";
 import { Button } from "@/components/ui/button";
@@ -70,18 +74,24 @@ function NewEpisodeDialog() {
     : detail.data?.outlinePreview;
   const image = saved?.coverUrl ?? saved?.latestThumbnailUrl;
   const [text, setText] = React.useState("");
+  const [pace, setPace] = React.useState<ReelPace>("auto");
+  const [duration, setDuration] = React.useState("");
+  const detected = parseSeriesOutline(text).seconds;
+  const invalidDuration = !!duration && (!Number.isInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 43200);
   const fileRef = React.useRef<HTMLInputElement>(null);
   const examples = data?.examples ?? [];
 
   function submit() {
     if (source === "outline") {
-      if (!continues || !preview) return;
+      if (!continues || !preview || invalidDuration) return;
       plan.mutate(
-        { outline: text, from: continues },
+        { outline: text, from: continues, ...(pace !== "auto" ? { pace } : {}), ...(duration ? { seconds: Number(duration) } : {}) },
         {
           onSuccess: ({ episode }) => {
             setOpen(false);
             setText("");
+            setDuration("");
+            setPace("auto");
             toast.success("Planned from the outline", {
               description: "Copy the script prompt on the Plan tab.",
             });
@@ -132,7 +142,7 @@ function NewEpisodeDialog() {
           New episode
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New series episode</DialogTitle>
           <DialogDescription>
@@ -197,6 +207,15 @@ function NewEpisodeDialog() {
                 continues ? "Loading previous episode…" : "Choose a saved episode or explicitly select a bundled example."}
             </p>}
             <div className="grid gap-2">
+              <Label htmlFor="outline-duration">Target seconds (optional)</Label>
+              <Input id="outline-duration" type="number" min={1} max={43200}
+                value={duration} onChange={(e) => setDuration(e.target.value)}
+                placeholder={detected ? String(detected) : "Automatic"} aria-invalid={invalidDuration} />
+              <p className="text-muted-foreground text-xs" role="status">
+                {invalidDuration ? "Enter 1 to 43200 whole seconds." : duration ? "Overrides the outline length." :
+                  detected ? `Detected ${detected} seconds in the outline.` : "Use the previous target or series default."}
+              </p>
+              <PacePicker pace={pace} change={setPace} />
               <Label htmlFor="series-outline">Outline</Label>
               <Textarea
                 id="series-outline"
@@ -257,7 +276,7 @@ function NewEpisodeDialog() {
               disabled={
                 create.isPending ||
                 plan.isPending ||
-                (source === "outline" && (!continues || !preview)) ||
+                (source === "outline" && (!continues || !preview || invalidDuration)) ||
                 ((source === "paste" || source === "outline") && !text.trim())
               }
             >
@@ -347,6 +366,9 @@ export default function SeriesPage() {
                     <h3 className="line-clamp-2 text-sm leading-tight font-medium">
                       {e.name}
                     </h3>
+                    {!!e.outline?.number && (
+                      <p className="text-muted-foreground text-xs">{e.outline.name} · S{e.outline.season} · E{String(e.outline.number).padStart(2, "0")}</p>
+                    )}
                     {e.promoCalendar && <Link className="text-sm underline" href={"/series/" + e.id + "?campaign=1"}>
                       Resume campaign · {e.promoCalendar.start}
                     </Link>}

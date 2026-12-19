@@ -1,7 +1,21 @@
 import { it, expect } from "vitest";
 import { scriptBoard, splitScript } from "./script";
 import { suggestedVisual } from "./visual-suggestions";
+import { draftTimeline } from "./draft";
 import { compileSeries } from "./compile";
+it("starts the hook at frame zero with a short gap and keeps the standard timing available", () => {
+  const cards = splitScript("Find a tab.\n\nOpen the browser.");
+  const quick = compileSeries(scriptBoard("Search", "9:16", cards)).episode;
+  const standard = compileSeries(scriptBoard("Search", "9:16", cards, "standard")).episode;
+  expect(quick.scenes[0]).toMatchObject({ lead: 0, tail: 0.24, compose: { immediate: true, fadeIn: 0 } });
+  const [a, b] = draftTimeline(quick).scenes;
+  expect(a!.lines[0]!.start).toBe(0);
+  expect(b!.lines[0]!.start - a!.lines[0]!.end).toBeCloseTo(0.24);
+  expect(standard.scenes[0]).toMatchObject({ lead: 0.5, tail: 0.7 });
+  expect(standard.scenes[0]!.compose!.immediate).toBeUndefined();
+  expect(standard.scenes.map((s) => s.lines)).toEqual(quick.scenes.map((s) => s.lines));
+});
+
 it("keeps script IDs and exact words when rearranged", () => {
   const cards = splitScript(
     "First\r\nI like green.\r\n\r\nSecond\r\nI prefer blue.",
@@ -55,6 +69,19 @@ it("illustrates the opening and holds both supplied tab shortcuts in one scene",
   cards[1]!.plain = true;
   const plain = compileSeries(scriptBoard("Tips", "1:1", cards));
   expect(plain.episode.scenes[1]!.compose!.elements[0]).toMatchObject({ recipe: "title-card", title: "Reopen it" });
+});
+
+it("uses the surrounding topic only for related language and avoids keyword collisions", () => {
+  const cards = splitScript("Find a word fast\nIn the browser press Command F.\n\nSkip to the next match\nType the word, then press Enter to jump between matches.");
+  const scenes = compileSeries(scriptBoard("Find", "9:16", cards)).episode.scenes;
+  expect(scenes[0]!.compose!.elements[0]).toMatchObject({ title: "Cmd + F" });
+  expect(scenes[1]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "page-match" } });
+  expect(suggestedVisual("Find a word fast", "Search the browser page.", 0).label).toBe("page search");
+  for (const phrase of ["A perfect match", "Read the score", "Five stars", "Pitch the idea", "Table for two"]) {
+    expect(suggestedVisual(phrase, phrase, 1).label).toBe("Headline");
+  }
+  expect(suggestedVisual("Final score", "What a match!", 1, "", "Tennis finals").label).toBe("Illustrated · sports");
+  expect(suggestedVisual("Final score", "What a match!", 1, "", "Tennis app").label).toBe("Headline");
 });
 
 it("respects Unicode, explicit headings and editable fallbacks", () => {

@@ -81,7 +81,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompilePanel } from "./compile-panel";
 import { cn } from "@/lib/utils";
-import { portraitCover } from "@/series/portrait-cover";
+import { coverText, portraitCover } from "@/series/portrait-cover";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -122,6 +122,20 @@ import {
   formatRenderSize,
   steadyEstimate,
 } from "@/components/series/format";
+
+import { visualChoice } from "@/series/visual-choice";
+import { applyRoll, rollTargets } from "@/series/b-roll";
+import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, Search, CircleHelp, Smartphone, ClipboardList, Trophy } from "lucide-react";
+
+const illustrationChoices = [
+  ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
+  ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
+  ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
+  ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
+  ["question", "Question", CircleHelp], ["science", "Science", Rocket],
+  ["food", "Food", CookingPot], ["travel", "Travel", Plane],
+  ["language", "Language", BookOpen], ["sports", "Sports", Trophy],
+] as const;
 
 type Json = Record<string, unknown>;
 type Line = { text: string; say?: string; who?: string };
@@ -410,6 +424,7 @@ const transitionOf = (compose: Json): string => {
 };
 
 function SceneForm({
+  preview,
   reorder,
   scene,
   scenes,
@@ -418,6 +433,7 @@ function SceneForm({
   aspect,
   episodeId,
 }: {
+  preview: () => void;
   /** The saved episode: media uploads go to its folder. */
   episodeId: string;
   reorder: (from: number, to: number | null) => void;
@@ -431,6 +447,17 @@ function SceneForm({
 }) {
   const lines = scene.lines ?? [];
   const headline = sceneHeadline(scene);
+  const position = scenes.indexOf(scene);
+  const choices = headline && visualChoice(scene.compose, headline.index, headline.text,
+    lines.map((l) => l.text).join(" "), position,
+    scenes.flatMap((s) => s.lines?.map((l) => l.text) ?? []).join(" "));
+  const choose = (choice: string, src?: string) => {
+    if (!choices) return;
+    const edited = { ...scene, compose: choices.choose(choice) };
+    const updated = src ? applyRoll({ episode: { aspect }, scenes: [edited] }, new Map([[0, src]])).scenes[0]! : edited;
+    onChange(updated);
+    preview();
+  };
   const missing = missingCueWords(scene);
   const setLine = (i: number, line: Line) =>
     onChange({ ...scene, lines: lines.map((l, j) => (j === i ? line : l)) });
@@ -499,6 +526,31 @@ function SceneForm({
             </p>
           </div>
         ))}
+        {choices && (
+          <fieldset className="grid gap-2 rounded-lg border p-3">
+            <legend className="px-1 text-sm font-medium">Choose a visual</legend>
+            <p className="text-muted-foreground text-xs">
+              Current visual · {choices.current}. Choose a layout to preview it. Undo restores your previous design.
+            </p>
+            <Button size="sm" variant="outline" className="h-auto whitespace-normal"
+              onClick={() => choose("suggested")}>
+              Suggested · {choices.label}
+            </Button>
+            <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
+              {illustrationChoices.map(([key, label, Icon]) => (
+                <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs"
+                  aria-pressed={choices.current === (key === "plain" ? "Headline" : key)}
+                  onClick={() => choose(key)}>
+                  <Icon className="size-5" />{label}
+                </Button>
+              ))}
+            </div>
+            {rollTargets({ scenes: [scene] }).length > 0 && (
+              <AddMediaButton episodeId={episodeId} background
+                onAdded={({ src }) => choose("plain", String(src))} />
+            )}
+          </fieldset>
+        )}
         {sceneAssets(scene.compose).map(({ file, index }) => (
           <AddMediaButton
             key={index + file.src}
@@ -911,6 +963,7 @@ function SceneForm({
 }
 
 function ScenesTab({
+  preview,
   draft,
   setDraft,
   episodeId,
@@ -923,6 +976,7 @@ function ScenesTab({
   draft: Draft;
   setDraft: (d: Draft) => void;
   selectedId: string;
+  preview: () => void;
   onSelect: (id: string) => void;
   issues: { path: string }[];
   checking: boolean;
@@ -1083,6 +1137,7 @@ function ScenesTab({
               }
             />
             <SceneForm
+              preview={() => { onSelect(scene.id); preview(); }}
               reorder={(from, to) => {
                 try {
                   setDraft(editLineOrder(draft, index, from, to));
@@ -1113,12 +1168,14 @@ function ScenesTab({
  * and style in the visuals JSON.
  */
 function AddMediaButton({
+  background,
   episodeId,
   onAdded,
   replace,
 }: {
   episodeId: string;
   replace?: string;
+  background?: boolean;
   onAdded: (element: Record<string, unknown>) => void;
 }) {
   const add = useAddSeriesMedia(episodeId);
@@ -1141,10 +1198,10 @@ function AddMediaButton({
         ) : (
           <ImagePlus className="size-3.5" />
         )}
-        {replace ? "Replace visual" : "Add media"}
+        {background ? "Use my media" : replace ? "Replace visual" : "Add media"}
       </Button>
       <span className="text-muted-foreground text-xs wrap-anywhere">
-        {replace ??
+        {background ? "Use a screenshot or clip behind the headline." : replace ??
           "An image, screenshot, logo or short clip (muted under the voice)."}
       </span>
       <input
@@ -1152,7 +1209,7 @@ function AddMediaButton({
         type="file"
         accept={mediaTypes}
         className="hidden"
-        data-testid={replace ? "replace-visual-input" : "add-media-input"}
+        data-testid={background ? "visual-background-input" : replace ? "replace-visual-input" : "add-media-input"}
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
@@ -1169,7 +1226,7 @@ function AddMediaButton({
                   in: { line: 0 },
                 });
                 toast.success(`Added ${m.src}`, {
-                  description: replace
+                  description: background ? "Preview your new background." : replace
                     ? "Placement and timing preserved."
                     : "Move or style it in the visuals above.",
                 });
@@ -1192,10 +1249,11 @@ function CoverPanel({ episode, draft, setHeadline }: {
 }) {
   const portrait = aspectOf(draft) === "9:16";
   const headline = String(draft.episode?.coverHeadline ?? "");
+  const mark = String(draft.episode?.mark || episode.name);
   const first = draft.scenes[0];
   const authored = first?.format === "thumb" || first?.data?.thumbnail === true;
   const src = episode.coverUrl ?? (portrait && (!authored || headline.trim())
-    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(headline.trim() || String(draft.episode?.mark || episode.name)))
+    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(mark, false, headline))
     : null);
   const cover = useSeriesCover(episode.id);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -1226,7 +1284,7 @@ function CoverPanel({ episode, draft, setHeadline }: {
             <label className="text-sm">
               Cover headline
               <Input value={headline} maxLength={80}
-                placeholder={authored ? "Use opening card" : String(draft.episode?.mark || episode.name)}
+                placeholder={authored ? "Use opening card" : coverText(mark).headline}
                 onChange={(event) => setHeadline(event.target.value || undefined)} />
             </label>
           )}
@@ -2027,11 +2085,17 @@ function RendersTab({
   const [outro, setOutro] = React.useState(initialOutro);
   const [approvedDraft, approveDraft] = React.useState<string>();
   const incomplete = episode.planStatus;
-  const [quality, setQuality] = React.useState<SeriesQuality>("standard");
+  const defaults = episode.renders.find((r) => r.videoUrl) ?? episode.continuation?.exportSettings;
+  const [quality, setQuality] = React.useState<SeriesQuality>(defaults?.quality ?? "standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
-  const [cut, setCut] = React.useState<SeriesAspect | "">("");
+  const [cut, setCut] = React.useState<SeriesAspect | "">(
+    defaults && !defaults.platform && defaults.aspect !== (episode.frame ?? "16:9") ? defaults.aspect : "",
+  );
   // a platform sets the frame, caption style and encode (M9.4)
-  const [platform, setPlatform] = React.useState<SeriesPlatform | "">("");
+  const [platform, setPlatform] = React.useState<SeriesPlatform | "">(
+    defaults?.platform && (episode.stats?.estimatedSeconds ?? 0) <= SERIES_PLATFORM_PRESETS[defaults.platform].maxSeconds
+      ? defaults.platform : "",
+  );
   const own = (
     episode.json as {
       episode?: { aspect?: SeriesAspect; captions?: { style?: string } };
@@ -2342,7 +2406,7 @@ export function EpisodeWorkspace({
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
-          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
+          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={episode.continuation?.targetSeconds ?? latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
           {d && (
             <AutoBroll
               draft={d}
@@ -2577,6 +2641,7 @@ export function EpisodeWorkspace({
         <TabsContent value="scenes" className="mt-4">
           {d ? (
             <ScenesTab
+              preview={() => setPreviewing(true)}
               draft={d}
               setDraft={setDraft}
               episodeId={episode.id}
