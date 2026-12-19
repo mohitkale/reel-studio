@@ -38,7 +38,20 @@
     });
   const question = group("bubble", dot(200, 177, 52, sun) +
     path("M182 157c0-26 43-23 37 2-3 13-19 9-19 28m0 17v1", "none", 10));
+  const browser = () =>
+    rect(37, 59, 326, 236, 22, paper) + rect(37, 59, 326, 52, 17, accent) +
+    dot(65, 85, 7, coral, 4) + dot(89, 85, 7, sun, 4) + dot(113, 85, 7, mint, 4) +
+    rect(143, 73, 193, 24, 12, paper) +
+    path("M69 145h142m-142 34h76m30 0h138M69 213h144m28 0h71M69 247h70m30 0h103", "none", 10);
   const subjects = {
+    "page-search": () => browser() + group("search",
+      path("M274 212l59 59", "none", 34) + path("M274 212l59 59", sun, 19, coral) +
+      dot(231, 169, 66, mint, 10) + path("M190 169h80m-62-19h46m-53 38h60", "none", 9)),
+    "page-match": () => browser() +
+      rect(167, 164, 83, 30, 6, sun) + rect(66, 232, 83, 30, 6, sun) +
+      group("match", rect(167, 164, 83, 30, 6, coral) + path("M181 179h55", "none", 6, paper)) +
+      group("press", rect(261, 225, 117, 85, 15, blue) +
+        path("M348 249v22h-56m15-15-15 15 15 15", "none", 10, paper)),
     updates: () =>
       rect(107, 22, 186, 316, 32, ink) + rect(117, 33, 166, 294, 23, paper) +
       rect(169, 40, 62, 11, 5, ink) + rect(131, 87, 138, 136, 23, accent) +
@@ -258,6 +271,10 @@
   const flip = (t, x) =>
     `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    match: (t) => {
+      const step = progress(t, 0.55);
+      return `translate(${-101 * step} ${68 * step})`;
+    },
     flip1: (t) => flip(t - 0.15, 114),
     flip2: (t) => flip(t - 0.53, 286),
     pause: (t) => `translate(0 ${-85 * (1 - progress(t, 0.35))})`,

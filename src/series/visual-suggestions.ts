@@ -60,11 +60,19 @@ function drawingFor(brief: string) {
 }
 
 export function suggestedVisual(title: string, narration: string, index: number, brief = "", context = "") {
-  const drawing = drawingFor(brief);
-  const subject = drawing ?? illustrationFor([title, narration, brief].join(" "), context);
+  const text = [title, narration, brief].join(" ");
+  const topic = illustrationFor(text, context);
   const accent = ["#79e7d6", "#ffcc69", "#b6b5ff"][index % 3]!;
   const line = narration.trim().replace(/\s+/g, " ");
   const keys = shortcuts(line);
+  const inBrowser = /\b(?:browser|web page|press enter|find on page|(?:command|cmd|control|ctrl)\s*\+?\s*f)\b/i.test(text + " " + context);
+  const search = inBrowser && !keys.length && (!topic || topic === "tech")
+    ? /\b(?:next match|between matches|search results?)\b/i.test(text)
+      ? "page-match"
+      : /\b(?:find|search)\b/i.test(text) ? "page-search" : undefined
+    : undefined;
+  const drawing = drawingFor(brief) ?? search;
+  const subject = drawing ?? topic;
   const pair = keys.length === 2 && keys[0]!.name !== keys[1]!.name && title.length <= 40;
   const points = line.split(/\s*(?:→|;)\s*/);
   const list = points.length >= 2 && points.length <= 5 && points.every((p) => p && p.length <= 22) && title.length <= 50;
@@ -91,7 +99,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
       list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
       subject ? "Illustrated · " + subject : "Headline",
     compose: {
-      set: { type: ["night", "blueprint", "stage"][index % 3]! },
+      set: { type: search ? "night" : ["night", "blueprint", "stage"][index % 3]! },
       transition: index ? "fade" : "cut",
       elements: [{ type: "recipe", accent, ...recipe }],
     },

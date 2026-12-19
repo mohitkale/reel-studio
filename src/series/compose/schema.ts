@@ -426,6 +426,8 @@ const illustrationSchema = z.strictObject({
     "news",
     "craft",
     "updates",
+    "page-search",
+    "page-match",
     "profiles",
     "paused",
     "guest-list",

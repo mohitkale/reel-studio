@@ -75,7 +75,8 @@ it("uses the surrounding topic only for related language and avoids keyword coll
   const cards = splitScript("Find a word fast\nIn the browser press Command F.\n\nSkip to the next match\nType the word, then press Enter to jump between matches.");
   const scenes = compileSeries(scriptBoard("Find", "9:16", cards)).episode.scenes;
   expect(scenes[0]!.compose!.elements[0]).toMatchObject({ title: "Cmd + F" });
-  expect(scenes[1]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tech" } });
+  expect(scenes[1]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "page-match" } });
+  expect(suggestedVisual("Find a word fast", "Search the browser page.", 0).label).toBe("page search");
   for (const phrase of ["A perfect match", "Read the score", "Five stars", "Pitch the idea", "Table for two"]) {
     expect(suggestedVisual(phrase, phrase, 1).label).toBe("Headline");
   }

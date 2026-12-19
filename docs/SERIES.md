@@ -43,7 +43,8 @@ needs local speech files. Export is a separate action.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
-  can appear together. Short steps separated by arrows can become a sequence.
+  can appear together. Browser search tips can show a magnifier and moving
+  match highlights. Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
   Going back to the raw script resets visual choices. In a saved scene,
   **Choose a visual** previews a new layout, illustration or plain headline.

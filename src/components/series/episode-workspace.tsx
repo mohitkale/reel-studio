@@ -129,6 +129,7 @@ import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, 
 
 const illustrationChoices = [
   ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
+  ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
   ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
   ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
   ["question", "Question", CircleHelp], ["science", "Science", Rocket],
