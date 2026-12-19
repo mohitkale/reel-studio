@@ -55,7 +55,10 @@ synthesis. Narration is off by default for the Generate flow.
 
 The launcher supervises the web app and one durable production worker. Do not
 start a second worker for ordinary use. In development, editing source during an
-active render can interrupt that job; retry after the reload.
+active render can interrupt that job. Retry after the reload. When work finishes,
+press Ctrl+C once and wait for the web app and worker to exit. On macOS,
+supervised Series narration runs Kokoro in a separate thread so it can release
+the model when Studio closes.
 
 ## Make a first video
 

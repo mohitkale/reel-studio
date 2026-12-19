@@ -56,7 +56,8 @@ Download the repository or clone it with
    **Settings → Run setup again** brings back the sample.
 
 For [local development](docs/GETTING_STARTED.md#developer-setup), `npm run dev`
-uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
+uses Webpack by default. Press Ctrl+C once to stop Studio and its worker.
+See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 
 ### Try an editable Series episode
 
