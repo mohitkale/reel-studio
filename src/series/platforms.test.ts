@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   SERIES_PLATFORM_PRESETS,
   SERIES_PLATFORMS,
+  portraitCaptionBand,
   seriesPlatformFit,
   withPlatformCaptions,
 } from "./platforms";
@@ -51,6 +52,18 @@ describe("direct platform video", () => {
 });
 
 describe("platform presets (M9.4)", () => {
+  it("keeps a shared portrait master's captions inside every matching platform guide", () => {
+    for (const { aspect, safe } of Object.values(SERIES_PLATFORM_PRESETS)) {
+      if (aspect !== "9:16") continue;
+      const band = portraitCaptionBand();
+      expect(band.l).toBeGreaterThan(safe.l);
+      expect(band.r).toBeLessThan(safe.r);
+      expect(band.t).toBeGreaterThan(safe.t);
+      expect(band.b).toBeLessThan(safe.b);
+      expect(band.b - band.t).toBeGreaterThan(2 * band.font);
+    }
+  });
+
   it("keeps every platform's words inside its frame, and the text check in step", () => {
     for (const id of SERIES_PLATFORMS) {
       const p = SERIES_PLATFORM_PRESETS[id];

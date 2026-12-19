@@ -1,10 +1,13 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 
 import { draftTimeline } from "@/series/draft";
+import { portraitCaptionBand } from "@/series/platforms";
+import { scenePreviewPage } from "@/series/preview";
 import { writeSeriesProject } from "@/series/project";
 import { episodeSchema } from "@/series/schema";
 import { storyboardToReelProps } from "@/production/storyboard-reel";
@@ -48,6 +51,97 @@ function checkSeries(elements: object[]) {
   writeSeriesProject({ episode, timeline, dir, episodeDir: dir });
   return verifyRenderLayout(dir, new AbortController().signal);
 }
+
+it("checks the wrapped caption overlay on a scaled portrait master", async () => {
+  const dir = folder();
+  const episode = episodeSchema.parse({
+    version: 1,
+    kind: "series-episode",
+    series: "glimpse",
+    episode: {
+      mark: "Browser Breaks",
+      aspect: "9:16",
+      captions: { style: "pop" },
+    },
+    scenes: [
+      {
+        id: "s01",
+        slug: "shortcut",
+        format: "compose",
+        lines: [{ text: "On Windows, press Control, Shift, and T together." }],
+        compose: {
+          set: { type: "night" },
+          elements: [{ type: "title", text: "Reopen the tab", y: 180 }],
+        },
+      },
+    ],
+  });
+  const file = writeSeriesProject({
+    episode,
+    timeline: draftTimeline(episode),
+    dir,
+    episodeDir: dir,
+    scale: 1 / 3,
+  });
+  const check = () => verifyRenderLayout(dir, new AbortController().signal);
+  await check();
+  // Break only the root overlay, leaving the scene and platform data intact.
+  const index = readFileSync(file, "utf8");
+  writeFileSync(
+    file,
+    index.replace(
+      "</head>",
+      "<style>#cap-wrap { bottom: 360px }</style></head>",
+    ),
+  );
+  await expect(check()).rejects.toThrow(/s01 .*Caption outside safe area/);
+}, 60000);
+
+it("keeps the fourth quiz answer above the portrait caption band", async () => {
+  const dir = folder();
+  const episode = episodeSchema.parse(
+    JSON.parse(readFileSync("examples/series/quiz-demo.json", "utf8")),
+  );
+  const timeline = draftTimeline(episode);
+  const timing = timeline.scenes[0]!;
+  writeSeriesProject({ episode, timeline, dir, episodeDir: dir });
+  const file = path.join(dir, "preview.html");
+  writeFileSync(
+    file,
+    scenePreviewPage({ episode, sceneId: timing.id, timing, kit: "_kit" }),
+  );
+  const { default: puppeteer } = await import("puppeteer");
+  const browser = await puppeteer.launch({
+    executablePath: process.env.REEL_VERIFY_CHROME,
+    args: ["--allow-file-access-from-files", "--disable-gpu"],
+  });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1080, height: 1920 });
+    await page.goto(pathToFileURL(file).href);
+    for (const line of timing.lines) {
+      const bounds = await page.evaluate(async (t) => {
+        type Preview = { PREVIEW: { seek(t: number): void } };
+        await document.fonts.ready;
+        (window as typeof window & Preview).PREVIEW.seek(t);
+        const answer = document.querySelector<HTMLElement>('[data-qo="3"]')!;
+        const caption = document.getElementById("cap")!;
+        return {
+          visible: Number(getComputedStyle(answer).opacity) > 0,
+          bottom: answer.getBoundingClientRect().bottom,
+          top: caption.getBoundingClientRect().top,
+          text: caption.textContent,
+        };
+      }, line.end - 0.2);
+      expect(bounds.visible).toBe(true);
+      expect(bounds.text).toBeTruthy();
+      expect(bounds.bottom).toBeLessThanOrEqual(portraitCaptionBand().t);
+      expect(bounds.bottom).toBeLessThan(bounds.top);
+    }
+  } finally {
+    await browser.close();
+  }
+}, 60000);
 
 it("clears the old title at an exact voice handoff and blocks a brief collision", async () => {
   const title = { type: "title", text: "First", y: 180, out: { line: 0 } };

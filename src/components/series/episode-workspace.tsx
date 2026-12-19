@@ -433,6 +433,7 @@ function SceneForm({
   onChange,
   cast,
   aspect,
+  noCaps,
   episodeId,
 }: {
   preview: () => void;
@@ -446,6 +447,7 @@ function SceneForm({
   cast: CastDraft[];
   /** The episode's frame: a recipe explodes to the layout it renders in. */
   aspect: SeriesAspect;
+  noCaps: boolean;
 }) {
   const lines = scene.lines ?? [];
   const headline = sceneHeadline(scene);
@@ -936,7 +938,7 @@ function SceneForm({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    const r = explodeRecipes(scene, aspect);
+                    const r = explodeRecipes(scene, aspect, noCaps);
                     if (r.problems.length)
                       toast.error("Fix the recipe first", {
                         description: r.problems.join(" · "),
@@ -1164,6 +1166,7 @@ function ScenesTab({
               scene={scene}
               scenes={scenes}
               cast={castOf(draft)}
+              noCaps={isObject(draft.episode) && Array.isArray(draft.episode.noCaps) && draft.episode.noCaps.includes(scene.id)}
               aspect={aspectOf(draft)}
               episodeId={episodeId}
               onChange={(s) => setDraft(syncGeoScene(draft, index, s))}

@@ -70,6 +70,7 @@ export function withTransition<T extends Spec | null | undefined>(
   spec: T,
   input: {
     scene: SeriesScene;
+    noCaps?: readonly string[];
     prev?: SeriesScene | undefined;
     next?: SeriesScene | undefined;
     aspect: SeriesAspect;
@@ -100,7 +101,7 @@ export function withTransition<T extends Spec | null | undefined>(
     if (into.type === "match") {
       const before =
         input.prev?.format === "compose"
-          ? (expandSceneRecipes(input.prev, input.aspect)?.elements ?? [])
+          ? (expandSceneRecipes(input.prev, input.aspect, input.noCaps)?.elements ?? [])
           : [];
       const pair = matchPair(before, spec.elements, into.from, into.to);
       if (pair) {

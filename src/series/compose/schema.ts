@@ -1994,6 +1994,8 @@ export const elementSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("quiz"),
     w: z.number().min(240).max(1920).optional(),
+    /** Available height above the caption band and optional comment prompt. */
+    h: z.number().min(100).max(1280).optional(),
     size: z.number().min(12).max(80).optional(),
     color: colorSchema.optional(),
     columns: z.union([z.literal(1), z.literal(2)]).optional(),

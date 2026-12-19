@@ -240,6 +240,7 @@ function sceneMarkup(
     mediaUrls,
     ...(media ? { media } : {}),
     ...(rotate ? { rotate } : {}),
+    noCaps: episode.episode.noCaps,
     prev: episode.scenes[i - 1],
     next: episode.scenes[i + 1],
   });

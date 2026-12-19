@@ -6,7 +6,8 @@
  * regular intervals, and reports
  *   - text wider than its own box (after the runtime's fit pass),
  *   - text cut by a box that hides overflow,
- *   - text outside a 9:16 or 1:1 frame's safe area,
+ *   - text outside a 9:16 or 1:1 frame's safe area, and burned-in captions
+ *     outside portrait platform guides (measured on the project root),
  *   - text across a diagram's dashed frame,
  *   - text half on another element's box, under a see-through box, or on other text.
  * A title collision is significant even at a single handoff sample.
@@ -569,12 +570,88 @@ function observe(zone) {
   return { visible, biggest, sig: sig.join("|"), over };
 }
 
-/**
- * Where the captions sit in a 16:9 frame (src/series/project.ts #cap-wrap: one
- * line, 92 px above the bottom). 9:16 and 1:1 keep text inside a safe area above
- * them already.
- */
-export const CAPTION_BAND = { l: 160, r: 1760, t: 930, b: 996 };
+// Runs once on the actual project root. Its timed caption layer is absent
+// from every individual scene template. Measure the wrapped box and the text
+// inside it (a popping word can temporarily extend past the box).
+async function inspectCaptions(guides, only) {
+  const cap = document.getElementById("cap");
+  const stage =
+    document.getElementById("stage") ?? document.getElementById("root");
+  const frame = stage.getBoundingClientRect();
+  const k = frame.width / stage.offsetWidth;
+  const skip = new Set(window.EPISODE?.noCaps ?? []);
+  const animated = ["pop", "karaoke"].includes(window.EPISODE?.captions?.style);
+  const result = {};
+  const range = document.createRange();
+  for (const scene of window.TIMELINE.scenes) {
+    if (skip.has(scene.id) || (only.length && !only.includes(scene.id)))
+      continue;
+    const phrases = scene.lines.flatMap(window.seriesCaptionPhrases);
+    if (!phrases.length) continue;
+    const sample = { issues: [], zones: [] };
+    result[scene.id] = sample;
+    for (const p of phrases) {
+      // Word effects start 20ms before their cue. Step just inside the
+      // animation so a later, settled sample cannot hide a brief overrun.
+      const times = animated
+        ? p.words.map((word) => Math.max(p.s, word.at - 0.019))
+        : [(p.s + p.e) / 2];
+      let zone;
+      for (const time of times) {
+        window.__timelines.main.seek(time, false);
+        if (!cap.textContent) continue;
+        // A silent lead-in means the caption font may only start loading now.
+        let box = cap.getBoundingClientRect();
+        if (document.fonts.status === "loading") {
+          await document.fonts.ready;
+          box = cap.getBoundingClientRect();
+        }
+        range.selectNodeContents(cap);
+        const text = range.getBoundingClientRect();
+        const rect = {
+          l: (Math.min(box.left, text.left) - frame.left) / k,
+          r: (Math.max(box.right, text.right) - frame.left) / k,
+          t: (Math.min(box.top, text.top) - frame.top) / k,
+          b: (Math.max(box.bottom, text.bottom) - frame.top) / k,
+        };
+        zone = zone
+          ? {
+              l: Math.min(zone.l, rect.l),
+              r: Math.max(zone.r, rect.r),
+              t: Math.min(zone.t, rect.t),
+              b: Math.max(zone.b, rect.b),
+            }
+          : rect;
+        for (const g of guides) {
+          const spill = Math.max(
+            g.l - rect.l,
+            rect.r - g.r,
+            g.t - rect.t,
+            rect.b - g.b,
+          );
+          if (spill > 0.5 && !sample.issues.length)
+            sample.issues.push({
+              kind: "caption-outside-safe",
+              message: `Caption outside safe area by ${Math.ceil(spill)}px: "${p.text.slice(0, 52)}"`,
+              t: +(time - scene.start).toFixed(3),
+              seen: 1,
+              element: null,
+              other: null,
+              text: rect,
+              box: g,
+            });
+        }
+      }
+      if (zone)
+        sample.zones.push({
+          start: p.s - scene.start,
+          end: p.e - scene.start,
+          zone,
+        });
+    }
+  }
+  return result;
+}
 
 /**
  * Check a built project. Returns each compose scene's issues (the first sample
@@ -622,6 +699,18 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       "window.__name = function (f) { return f; };",
     );
     await page.setViewport({ width: frame.w, height: frame.h });
+    let captions = {};
+    // Wide and square reserve a separate caption strip below the scene guides.
+    // Measure it for overlap reviews. Only portrait guides cover both layers.
+    if ((aspect === "9:16" || options.review) && index.includes('id="cap-wrap"')) {
+      await page.goto(pathToFileURL(path.join(dir, "index.html")).href);
+      const guides = aspect !== "9:16" ? [] : options.safe
+        ? [options.safe]
+        : Object.values(TEXT_CHECK_PLATFORMS)
+            .filter((p) => p.aspect === aspect)
+            .map((p) => p.safe);
+      captions = await page.evaluate(inspectCaptions, guides, only);
+    }
     for (const s of scenes) {
       const tpl = s.html.slice(
         s.html.indexOf("<template>") + 10,
@@ -697,15 +786,11 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       for (const [message, f] of found)
         if (f.seen < 2 && f.kind !== "overflow" && !f.titlePair)
           found.delete(message);
-      const issues = [...found.values()];
+      const { issues: captionIssues = [], zones = [] } = captions[s.id] ?? {};
+      delete captions[s.id];
+      const issues = [...found.values(), ...captionIssues];
       if (options.review)
-        issues.push(
-          ...(await reviewScene(
-            page,
-            s.id,
-            aspect === "16:9" ? CAPTION_BAND : null,
-          )),
-        );
+        issues.push(...(await reviewScene(page, s.id, zones)));
       for (const e of errors)
         issues.push({
           kind: "page-error",
@@ -744,6 +829,12 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       });
       options.onScene?.(s.id, issues, s.file);
     }
+    // Non-compose scenes still use the project's caption overlay.
+    for (const [id, { issues }] of Object.entries(captions)) {
+      if (!issues.length) continue;
+      out.scenes.push({ id, file: "index.html", issues });
+      options.onScene?.(id, issues, "index.html");
+    }
   } finally {
     await browser.close();
   }
@@ -755,12 +846,8 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
  * nothing on screen for a second or more, nothing moving for more than 2 s,
  * and text on the caption band while a line is spoken.
  */
-async function reviewScene(page, id, zone) {
-  const { DUR, lines } = await page.evaluate((id) => {
-    const { DUR, sc, at, end } = window.KIT.scene(id);
-    return { DUR, lines: sc.lines.map((_, n) => [at(n), end(n)]) };
-  }, id);
-  const speaking = (t) => lines.some(([a, b]) => t >= a && t <= b);
+async function reviewScene(page, id, zones) {
+  const DUR = await page.evaluate((id) => window.KIT.scene(id).DUR, id);
   const samples = [];
   for (let t = 0.75; t < DUR - 0.35; t += 0.5) {
     await page.evaluate(
@@ -770,7 +857,12 @@ async function reviewScene(page, id, zone) {
       id,
       t,
     );
-    samples.push({ t: +t.toFixed(2), ...(await page.evaluate(observe, zone)) });
+    const zone = zones.find((p) => t >= p.start && t < p.end)?.zone;
+    samples.push({
+      t: +t.toFixed(2),
+      zone,
+      ...(await page.evaluate(observe, zone)),
+    });
   }
   const issues = [];
   const span = (from, to) => `${from.toFixed(1)}–${to.toFixed(1)} s`;
@@ -824,10 +916,10 @@ async function reviewScene(page, id, zone) {
   }
   const over = new Map();
   for (const x of samples) {
-    if (!speaking(x.t)) continue;
+    if (!x.zone) continue;
     for (const o of x.over) {
       const key = `${o.element}|${o.text}`;
-      const f = over.get(key) ?? { ...o, t: x.t, seen: 0 };
+      const f = over.get(key) ?? { ...o, t: x.t, seen: 0, top: x.zone.t };
       f.seen += 1;
       over.set(key, f);
     }
@@ -844,7 +936,7 @@ async function reviewScene(page, id, zone) {
         k: o.k,
         // up until its bottom clears the caption band
         dx: 0,
-        dy: zone.t - 12 - o.rect.b,
+        dy: o.top - 12 - o.rect.b,
         t: o.t,
         seen: o.seen,
       });

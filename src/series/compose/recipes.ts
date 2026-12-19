@@ -27,6 +27,7 @@ export type PlacedElement = z.input<typeof elementSchema>;
 export interface Ctx {
   /** The scene's spoken lines (count). */
   lines: number;
+  captions: boolean;
   layout: 1 | 2;
   accent: Color;
   in?: Anchor;
@@ -1371,19 +1372,20 @@ export function recipeLayout(
  */
 export function expandRecipe(
   recipe: RecipeElement,
-  scene: { id: string; lines: number },
+  scene: { id: string; lines: number; noCaps?: boolean },
   index = 0,
   aspect: SeriesAspect = "16:9",
 ): PlacedElement[] {
   const ctx: Ctx = {
     lines: scene.lines,
+    captions: scene.lines > 0 && !scene.noCaps,
     layout: recipeLayout(recipe, scene.id, index),
     accent: recipe.accent ?? "sun",
     ...(recipe.in !== undefined ? { in: recipe.in } : {}),
     ...(recipe.out !== undefined ? { out: recipe.out } : {}),
   };
   if (recipe.recipe === "title-card" && recipe.illustration) {
-    const b = frameBox(aspect);
+    const b = frameBox(aspect, ctx.captions);
     return [
       timed(
         {
@@ -1437,20 +1439,22 @@ export function hasRecipes(scene: SceneLike): boolean {
 export function expandSceneRecipes<C extends { elements?: unknown[] }>(
   scene: SceneLike & { compose?: C | null },
   aspect: SeriesAspect = "16:9",
+  noCaps: readonly string[] = [],
 ): C | null | undefined {
   if (!scene.compose || !hasRecipes(scene)) return scene.compose;
+  const hidden = noCaps.includes(scene.id);
   let k = 0;
   const elements = (scene.compose.elements ?? []).flatMap((e) =>
     (e as { type?: unknown }).type === "recipe"
       ? expandRecipe(
           e as RecipeElement,
-          { id: scene.id, lines: scene.lines.length },
+          { id: scene.id, lines: scene.lines.length, noCaps: hidden },
           k++,
           aspect,
         )
       : [e],
   );
-  const b = frameBox(aspect);
+  const b = frameBox(aspect, scene.lines.length > 0 && !hidden);
   return {
     ...scene.compose,
     elements: elements.map((e) => {
@@ -1485,6 +1489,7 @@ export function explodeRecipes(
     compose?: unknown;
   },
   aspect: SeriesAspect = "16:9",
+  noCaps = false,
 ): { compose: unknown; exploded: number; problems: string[] } {
   const compose = scene.compose as { elements?: unknown[] } | undefined;
   if (!compose || !Array.isArray(compose.elements))
@@ -1503,7 +1508,7 @@ export function explodeRecipes(
     }
     return expandRecipe(
       parsed.data,
-      { id: scene.id, lines: scene.lines?.length ?? 0 },
+      { id: scene.id, lines: scene.lines?.length ?? 0, noCaps },
       exploded++,
       aspect,
     );

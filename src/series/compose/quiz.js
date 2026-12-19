@@ -36,6 +36,8 @@
       .${p}-qzk { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.5em; letter-spacing: 0.18em; padding: 0.35em 0.8em; border-radius: 2em; margin-bottom: 0.6em; }
       .${p}-qze { font-size: 2.2em; letter-spacing: 0.12em; line-height: 1.2; }
       .${p}-qzo { position: relative; display: grid; gap: 0.45em; margin-top: 0.8em; }
+      .${p}-qz[data-compact] .${p}-qzo { gap: 0.25em; margin-top: 0.4em; }
+      .${p}-qz[data-compact] .${p}-qzb { padding-block: 0.3em; }
       .${p}-qzb { position: relative; display: flex; align-items: center; gap: 0.6em; padding: 0.55em 0.75em; border-radius: 0.55em; background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16); overflow: hidden; }
       .${p}-qzf { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
       .${p}-qzl { position: relative; flex: none; width: 1.6em; height: 1.6em; border-radius: 0.4em; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8em; background: rgba(255,255,255,0.14); }
@@ -110,6 +112,25 @@
         num = node.querySelector("[data-qn]"),
         sn = node.querySelector("[data-qsn]");
       const wyr = e.variant === "wyr";
+      if (e.h) {
+        // Hidden answers already occupy their rows. Fit once for the entire
+        // countdown and reveal, tightening spacing before reducing type.
+        const quiz = node.querySelector(`.${c.p}-qz`);
+        const size = parseFloat(quiz.style.fontSize);
+        const fit = () => {
+          quiz.style.fontSize = size + "px";
+          quiz.removeAttribute("data-compact");
+          if (quiz.offsetHeight <= e.h) return;
+          quiz.setAttribute("data-compact", "");
+          let px = size;
+          while (quiz.offsetHeight > e.h && px > 12) {
+            px = Math.max(12, Math.floor((px * e.h) / quiz.offsetHeight));
+            quiz.style.fontSize = px + "px";
+          }
+        };
+        fit();
+        document.fonts.ready.then(fit);
+      }
       return (t) => {
         boxes.forEach((b) => {
           const k = c.tw(t, b.t, b.t + 0.35, c.E.outBack);

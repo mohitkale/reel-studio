@@ -15,6 +15,7 @@ export function blockingLayoutIssues(scenes) {
       .filter(
         (i) =>
           i.kind === "page-error" ||
+          i.kind === "caption-outside-safe" ||
           (i.kind === "overflow" && i.need > 6) ||
           (i.kind === "clipped" && !i.outer && i.need > 8) ||
           (i.kind === "card-inset" && i.need > 8) ||

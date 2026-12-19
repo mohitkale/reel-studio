@@ -17,7 +17,7 @@ export type SeriesAspect = (typeof SERIES_ASPECTS)[number];
 export interface SeriesFrame {
   w: number;
   h: number;
-  /** Where words stay: inside x l–r and y t–b (captions sit below b). */
+  /** Scene text area. Portrait captions share this area. Wide and square use a separate strip below. */
   safe: { l: number; r: number; t: number; b: number };
   /**
    * Recipes lay out on a smaller canvas scaled up by k, so the elements' own
@@ -34,7 +34,7 @@ export const SERIES_FRAMES: Record<SeriesAspect, SeriesFrame> = {
     canvas: { w: 1920, h: 1080, k: 1 },
   },
   // Shorts and Reels cover the top ~220 px (title, account) and the bottom
-  // ~420 px (buttons, description); the captions sit just above that.
+  // ~420 px (buttons, description). Platform presets refine these bounds.
   "9:16": {
     w: 1080,
     h: 1920,

@@ -4,6 +4,7 @@
  * 16:9 layouts (recipes.ts); layout 1 and 2 still differ so neighbours vary.
  */
 import { SERIES_FRAMES, type SeriesAspect } from "../aspect";
+import { recipeBottom } from "../platforms";
 import {
   EM,
   beats,
@@ -974,7 +975,7 @@ export function expandRecipeColumn(
     w: Math.round((f.safe.r - f.safe.l) / k),
     cx: Math.round((f.safe.l + f.safe.r) / 2 / k),
     t: Math.round(f.safe.t / k),
-    b: Math.round(f.safe.b / k),
+    b: recipeBottom(aspect, ctx.captions),
     big: aspect === "9:16" ? 120 : 96,
     s: 1,
     over: 1,

@@ -2,12 +2,13 @@ import type { EditorialTreatment } from "./editorial-schema";
 /**
  * Recipes of the format packs (chat story, quiz, countdown, race, ...): each is
  * laid out by one function for every frame, from the frame's safe box. In 16:9
- * that is stage pixels (x 160–1760, y 90–900); in 9:16 and 1:1 it is the
+ * that is stage pixels; in 9:16 and 1:1 it is the
  * frame's canvas (the scene lays out natively, see formats.ts). Most packs
  * lean on one element of their own (messenger, quiz, race, ...) that fills a
  * box, so the recipe only picks the box, the type size and the heading.
  */
 import { SERIES_FRAMES, type SeriesAspect } from "../aspect";
+import { recipeBottom } from "../platforms";
 import {
   EM,
   beats,
@@ -39,13 +40,13 @@ export interface Box {
   wide: boolean;
 }
 
-export function frameBox(aspect: SeriesAspect): Box {
+export function frameBox(aspect: SeriesAspect, captions = true): Box {
   const f = SERIES_FRAMES[aspect];
   const k = f.canvas.k;
   const l = Math.round(f.safe.l / k),
     r = Math.round(f.safe.r / k),
     t = Math.round(f.safe.t / k),
-    b = Math.round(f.safe.b / k);
+    b = recipeBottom(aspect, captions);
   return {
     aspect,
     l,
@@ -258,6 +259,7 @@ function quiz(r: Of<"quiz">, ctx: Ctx, B: Box): PlacedElement[] {
   const fields = own(r, ["comment", "commentAt", "accent"]);
   const size = B.wide ? 58 : B.aspect === "9:16" ? 40 : 34;
   const w = B.wide ? 1440 : B.w;
+  const y = B.t + (B.wide ? 140 : 70);
   const revealAt =
     r.revealAt ?? (ctx.lines >= 2 ? { line: ctx.lines - 1 } : undefined);
   const els: PlacedElement[] = [
@@ -268,8 +270,11 @@ function quiz(r: Of<"quiz">, ctx: Ctx, B: Box): PlacedElement[] {
         ...(revealAt !== undefined ? { revealAt } : {}),
         ...(accent ? { color: accent } : {}),
         x: B.cx - Math.round(w / 2),
-        y: B.t + (B.wide ? 140 : 70),
+        y,
         w,
+        ...(B.aspect === "9:16" && ctx.captions
+          ? { h: B.b - y - (comment ? 92 : 0) }
+          : {}),
         size,
         ...(B.wide && (r.options?.length ?? 2) === 4 ? { columns: 2 } : {}),
         enter: "rise",
@@ -1510,5 +1515,5 @@ export function expandPackRecipe(
     c: Ctx,
     b: Box,
   ) => PlacedElement[];
-  return fn(recipe, ctx, frameBox(aspect));
+  return fn(recipe, ctx, frameBox(aspect, ctx.captions));
 }

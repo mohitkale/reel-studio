@@ -597,8 +597,11 @@ Episode fields:
   colour; `"box": true`
   sets them on a dark box so they read on a light set (whiteboard, paper). Word times
   share a phrase's time by characters, as word anchors do. On the dashboard:
-  Episode, **Captions** and **Speaker names**. Captions stay in the frame's caption band (9:16 and
-  1:1 included).
+  Episode, **Captions** and **Speaker names**. In portrait, preview and export
+  reserve the lower part of the area shared by Reels, Shorts and TikTok when
+  captions are visible. The layout check measures the timed overlay,
+  including wrapped and animated words.
+  If a custom caption crosses a guide, shorten the line or split it in two.
 - **`lipSync`** (optional) sets how a skit's mouths move: `"letters"` (the
   default) reads them from the line's text; `"phonemes"` reads them from the
   phonemes Kokoro speaks and the take's own pauses, so the lips close on m, b
@@ -1077,9 +1080,10 @@ frame:
   their whole 16:9 stage at the frame's width, centred on the safe area, with
   its top and bottom edges faded into the backdrop. `compose.reframe`
   (`scale`, `focus: [x, y]`) zooms in on part of a scene instead.
-- **Furniture.** In 9:16 the captions wrap to two lines in a band above the
+- **Furniture.** In 9:16 the layout reserves three caption lines above the
   platform's buttons, and the series mark and HUD sit under the top bar. The
-  letterbox is not drawn.
+  letterbox is not drawn. Square and widescreen layouts keep a dedicated
+  caption strip below the scene text area.
 
 The safe area, where words stay, is x 90–990 and y 250–1400 in 9:16, and
 x 80–1000 and y 110–860 in 1:1. `series:text-check` reports text outside it
