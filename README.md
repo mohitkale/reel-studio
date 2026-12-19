@@ -145,7 +145,8 @@ Plan an episode from an outline, or start with a format for quizzes, chat storie
 countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
-Open **Plan** to finish a script. Select **Finish remaining visuals locally**
+In **Plan**, paste your own paragraphs and choose **Use this script**, or
+copy the prompt into a writing assistant. Select **Finish remaining visuals locally**
 to illustrate supported briefs in one pass, including browser address bar tips. Review repeated drawings and change the illustration layout before export.
 You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover

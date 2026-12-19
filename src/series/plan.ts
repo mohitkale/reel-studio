@@ -23,6 +23,7 @@ import {
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
 import { quickPace, quickTiming, quickVisual, type ReelPace } from "./reel-pace";
+import { splitScript, scriptHeadline } from "./script";
 import { scriptSequel } from "./script-sequel";
 import { outlinePosition } from "./outline-source";
 import {
@@ -85,6 +86,39 @@ export type SeriesScript = z.infer<typeof seriesScriptSchema>;
 const shortScript = seriesScriptSchema.extend({
   scenes: z.array(seriesScriptSchema.shape.scenes.element).min(2).max(30),
 });
+
+// Manual narration can be shorter than the writing prompt, even for a long show.
+export const manualScriptSchema = shortScript.extend({
+  thumb: z.object({ lines: z.array(z.string().min(1).max(24)).min(1).max(3) }),
+});
+
+export function manualScript(text: string, title: string, base: SeriesEpisode) {
+  const rows: string[] = [];
+  for (const word of title.trim().split(/\s+/)) {
+    const last = rows.at(-1);
+    if (last && last.length + word.length < 24) rows[rows.length - 1] += " " + word;
+    else if (rows.length < 3) rows.push(word.slice(0, 24));
+  }
+  const skit = isSkitEpisode(base);
+  const blocks = text.trim().split(/\r?\n\s*\n/);
+  const scenes = splitScript(text).map((card, i) => {
+    const raw = blocks[i]!.trim().split(/\r?\n/);
+    const lines = skit ? raw.map((line) => {
+      const [name, ...rest] = line.split(":");
+      const key = name!.trim().toLowerCase();
+      const speaker = base.cast?.find((c) => [c.id, c.name].some((s) => s.toLowerCase() === key));
+      return { who: speaker?.id, text: rest.join(":").trim() };
+    }) : [{ text: card.narration }];
+    const heading = skit ? scriptHeadline(lines[0]!.text, i) : card.headline;
+    const caption = heading.length <= 48 || (!skit && raw.length > 1) ? heading : "Scene " + (i + 1);
+    const spoken = lines.map((line) => line.text).join(" ");
+    return {
+      slug: "beat-" + (i + 1), title: caption, lines,
+      visual: (caption + " " + spoken).slice(0, 700),
+    };
+  });
+  return { thumb: { lines: rows }, scenes };
+}
 
 function compact(base: SeriesEpisode, seconds?: number) {
   return !!scriptSequel(base) || (!isSkitEpisode(base) && !!seconds && seconds <= 60);

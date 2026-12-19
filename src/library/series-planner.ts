@@ -30,6 +30,8 @@ import {
   roughCutCompose,
   scriptStart,
   scriptSchemaFor,
+  manualScript,
+  manualScriptSchema,
   similarScenes,
 } from "@/series/plan";
 import {
@@ -89,6 +91,7 @@ const planSchema = z.object({
 type Plan = z.infer<typeof planSchema>;
 
 export interface SeriesPlanView {
+  speakers?: string[];
   step: Plan["step"];
   from: string;
   outline: string;
@@ -177,6 +180,7 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
     }));
   return {
     step: plan.step,
+    speakers: isSkitEpisode(episode) ? episode.cast?.map((c) => c.name) : undefined,
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
@@ -315,9 +319,14 @@ export async function getSeriesPlan(
 export async function applySeriesScript(
   id: string,
   reply: string,
+  format: "reply" | "plain" = "reply",
 ): Promise<SeriesPlanResult> {
   const plan = await readPlan(id);
-  const parsed = parseReply(reply);
+  const base = await planBase(plan);
+  const outline = parseSeriesOutline(plan.outline);
+  outline.seconds = plan.seconds ?? outline.seconds;
+  const manual = format === "plain" ? manualScript(reply, outline.title, base) : undefined;
+  const parsed = manual ? { ok: true as const, value: manual } : parseReply(reply);
   if (!parsed.ok)
     return {
       ok: false,
@@ -325,11 +334,18 @@ export async function applySeriesScript(
       warnings: [],
       fix: seriesFixRequest(parsed.issues, "script"),
     };
-  const base = await planBase(plan);
-  const outline = parseSeriesOutline(plan.outline);
-  outline.seconds = plan.seconds ?? outline.seconds;
-  const script = scriptSchemaFor(base, outline.seconds).safeParse(parsed.value);
+  const schema = format === "plain" ? manualScriptSchema : scriptSchemaFor(base, outline.seconds);
+  const script = schema.safeParse(parsed.value);
   if (!script.success) {
+    if (manual) {
+      const index = script.error.issues[0]?.path[1];
+      return { ok: false, warnings: [], issues: [{
+        path: typeof index === "number" ? "Scene " + (index + 1) : "Script",
+        message: manual.scenes.length < 2 || manual.scenes.length > 30
+          ? "Separate 2 to 30 scenes with blank lines."
+          : "Use a headline of up to 48 characters and up to eight lines of 600 characters each.",
+      }] };
+    }
     const issues = issuesOf(script.error);
     return {
       ok: false,

@@ -312,8 +312,13 @@ numbered episode by season and episode, then by edit time for matching numbers.
 Check the thumbnail when available, voice, style, counters, end card and open
 question. Choose an earlier source under **Continues from** or select a bundled
 example explicitly. Paste the outline. The episode opens on its
-**Plan** tab, which writes it in two steps. Each is a prompt to copy into any
-chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
+**Plan** tab. Write or paste two to thirty paragraphs in **Plain script**,
+separated by blank lines. Use one paragraph per scene. Put an optional short
+headline on its own first line. For skits, prefix each line with a cast
+name and a colon. Select **Use this script**, then **Finish remaining visuals
+locally**. The script uses the same saved voice and series settings.
+
+To write with a chat assistant instead, use the two prompts below.
 
 1. **The script.** The prompt holds your outline, the previous episode's
    narration as a sample of the voice, its scene order and the target length

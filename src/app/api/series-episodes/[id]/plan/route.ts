@@ -36,6 +36,7 @@ export async function POST(req: Request, context: Context) {
     const { id } = await context.params;
     const body = parseClientInput(
       z.union([
+        z.strictObject({ plainScript: z.string().trim().min(1).max(400_000) }),
         z.strictObject({ finishVisuals: z.literal(true) }),
         z.object({ script: z.string().min(1).max(400_000) }),
       ]),
@@ -43,6 +44,7 @@ export async function POST(req: Request, context: Context) {
     );
     return NextResponse.json("finishVisuals" in body
       ? await finishSeriesVisuals(id)
+      : "plainScript" in body ? await applySeriesScript(id, body.plainScript, "plain")
       : await applySeriesScript(id, body.script));
   } catch (error) {
     return errorResponse(error);

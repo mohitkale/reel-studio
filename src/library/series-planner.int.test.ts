@@ -106,6 +106,25 @@ it("continues a short pasted script directly and from an outline", async () => {
   expect(result.episode?.stats?.scenes).toBe(2);
 });
 
+it("takes ordinary paragraphs through Plan and finishes locally with the saved show", async () => {
+  const { episode, plan } = await planner.startSeriesPlan({ outline: "# New address (15 seconds)" });
+  const bad = await planner.applySeriesScript(episode.id, "Just one scene", "plain");
+  expect(bad.issues[0]?.message).toContain("blank lines");
+  expect((await planner.getSeriesPlan(episode.id)).plan).toEqual(plan);
+  const applied = await planner.applySeriesScript(episode.id,
+    "Skip the mouse\nJump to the address bar.\n\nThe address is selected. Type a new one.", "plain");
+  expect(applied.plan?.remaining).toBe(2);
+  const done = await planner.finishSeriesVisuals(episode.id);
+  expect(done.plan?.remaining).toBe(0);
+  expect(done.episode?.continuation?.targetSeconds).toBe(15);
+  const saved = episodeSchema.parse(done.episode?.json);
+  expect(saved.voice).toEqual(episodeSchema.parse(episode.json).voice);
+  expect(saved.scenes.map((s) => s.lines[0]?.text)).toEqual([
+    "Jump to the address bar.", "The address is selected. Type a new one.",
+  ]);
+  expect(saved.scenes[1]?.compose?.elements[0]).toMatchObject({ illustration: { subject: "address-entry" } });
+});
+
 it("keeps an explicit short target through reload and accepts two scenes without padding", async () => {
   const started = await planner.startSeriesPlan({ outline: "# Search (45 seconds)", seconds: 15 });
   const id = started.episode.id;
