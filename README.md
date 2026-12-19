@@ -32,6 +32,10 @@ Click a poster to play the GIF. Open its episode JSON in **Series** to remix the
 | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.jpg" width="220" alt="Three stickman characters act out script, voice, and motion in Tiny Studio"></a> | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.jpg" width="220" alt="A robot host reveals Jupiter as the answer in Bot Quiz"></a> |
 | **Tiny Studio** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.json)                                                                                    | **Bot Quiz** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.json)                                                                   |
 
+## Plan a campaign
+
+Open **Pro → Gallery → Campaign Factory** to [turn one brief into up to 30 days of promos](docs/SERIES.md#campaign-factory). Reuse your own credited footage, compare previews, and use measured visits, downloads or signups to draft the next variations. Posting requires separate approval.
+
 ## Try it
 
 Use **Node 24 LTS** (24.15 or newer), **FFmpeg**, **FFprobe** and **Chrome**.
@@ -81,7 +85,8 @@ add notes at a timestamp and record a decision for that cut. The
 [Post planner](docs/GETTING_STARTED.md#plan-and-deliver-a-post) checks the version
 and campaign before preparing a local posting package. Geo deliveries include
 source editions, media credits, captions and checksums for the approved cut.
-Posting stays manual.
+Posting is manual by default. To schedule an approved public video, see
+[optional Postiz scheduling](docs/GETTING_STARTED.md#optional-postiz-scheduling).
 
 ## Series episodes
 

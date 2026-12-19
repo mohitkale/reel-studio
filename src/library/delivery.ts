@@ -1,4 +1,5 @@
 import { handoff, schedulerFiles } from "./scheduler";
+import { accounts, receiptFor, schedule } from "./postiz";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -349,8 +350,30 @@ export async function deliver(action: DeliveryAction): Promise<DeliveryReport> {
     files: names,
     notices: notes,
     copy,
+    schedulerEnabled: Boolean(process.env.POSTIZ_API_KEY?.trim()),
+    scheduled: process.env.POSTIZ_API_KEY?.trim() ? receiptFor(post.id) : undefined,
   };
   if (action.action === "check") return result;
+  if (action.action === "accounts" || action.action === "schedule") {
+    if (post.posted || post.platform !== action.destination || !ok ||
+        action.evidence !== evidence || Date.parse(post.at) <= Date.now())
+      return fail("Select an unposted future slot, match the destination and recheck the exact cut.");
+    if (action.action === "accounts")
+      return { ...result, accounts: await accounts(post.platform) };
+    if (!action.confirmSchedule || !action.rights || !action.account)
+      return fail("Review the account, rights, copy and time before scheduling.");
+    const recheck = async () => {
+      const latest = await deliver({ ...action, action: "check" });
+      if (latest.evidence !== evidence || latest.notices.some((n) => n.blocking) ||
+          !savedPosts().some((p) => p.id === post.id && p.revision === post.revision && !p.posted))
+        fail("The approved delivery changed. Check it again.");
+    };
+    return {
+      ...result,
+      scheduled: await schedule(post, action.account, copy, evidence, cut.video,
+        action.discloseAI === true, recheck),
+    };
+  }
   if (!action.rights || !ok || action.evidence !== evidence)
     return fail(
       "Check the cut again, resolve blockers and confirm media rights.",

@@ -388,7 +388,7 @@ campaign before choosing **Plan post**. If a time falls in a skipped or
 repeated hour, pick a different minute. Switch between the list and
 **Calendar view**, filter campaigns or reschedule. Check missing or
 revised drafts, unreviewed work and duplicate slots. Planning never posts.
-Use **Mark as posted** only after posting manually.
+Use **Mark as posted** only after confirming publication.
 
 To deliver a rendered version, expand **Prepare delivery** on its post.
 Choose the destination, run **Check delivery**, resolve blockers and review
@@ -414,7 +414,12 @@ Discard obsolete schedules in your downstream tool before using a new one.
 
 The adapter receives a stable key and returns a receipt after a local
 write. The JSON records the cut, UTC instant, original timezone and a
-manual action. No service reads this folder automatically. A future live
-integration would need a separate choice of provider, account and access
-scope, explicit approval of the destination, cut, copy and time, and a
-verified publishing receipt. This version makes no such requests.
+manual action. No service reads this folder automatically.
+
+### Optional Postiz scheduling
+
+To use [Postiz Cloud](https://docs.postiz.com/public-api/posts/create), connect a channel there, set `POSTIZ_API_KEY` in the server's `.env.local` and restart Studio. Leave it empty for offline work. The key stays on the server. Scheduling is available only in the web app for Instagram Reels, YouTube including Shorts, and LinkedIn. Use manual delivery for TikTok or files over 256 MiB.
+
+Choose a future slot and run **Check delivery**. Resolve blockers and verify the media rights. Under **Schedule with Postiz**, load the connected accounts. This contacts Postiz. Select the exact account, review the public copy, disclosure options and time, then approve **Upload and schedule public post**. The server sends the selected MP4, copy, settings and schedule to Postiz. Leave more than a minute after upload. Scheduling can publish a real public post.
+
+Check delivery again to see the stored scheduling receipt. Verify publication separately. Changing the local calendar cannot change a remote post. Manage edits and cancellations in Postiz. If confirmation fails, check the remote calendar before creating a new slot. Studio blocks another submission from that slot to prevent duplicates. An upload may remain in Postiz if scheduling fails.

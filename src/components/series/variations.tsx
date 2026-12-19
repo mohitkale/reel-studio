@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { CompareCuts } from "./compare-cuts";
+import { CampaignGroups } from "./campaign-factory";
 import type { Batch } from "@/library/series-variation-run";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function Variations({ id }: { id: string }) {
   }
   const [batch, save] = React.useState<Batch>(),
     [code, identify] = React.useState("");
-  function manage(operation: string, variants?: string[]) {
+  function manage(operation: string, variants?: string[], selected?: string) {
     void run(async () => {
       const b = await growth<Batch>({
         action: "batch",
@@ -44,7 +45,7 @@ export function Variations({ id }: { id: string }) {
         variants,
         ...(operation === "start"
           ? { spec: plan?.spec, revision: plan?.revision, batch: plan?.accept }
-          : { batch: code || localStorage.getItem("cuts-" + id) }),
+          : { batch: selected || code || localStorage.getItem("cuts-" + id) }),
       });
       save(b);
       identify(b.batch);
@@ -55,6 +56,14 @@ export function Variations({ id }: { id: string }) {
     <details className="min-w-0 rounded-lg border p-3 text-sm">
       <summary>Variations · plan and compare</summary>
       <fieldset disabled={busy} className="grid min-w-0 gap-3 pt-3">
+        <CampaignGroups key={id} id={id} edit={(value, revision) => {
+          set(value);
+          pinTo(revision);
+          review(undefined);
+          save(undefined);
+          identify("");
+          editor.current?.focus();
+        }} />
         <p>
           Use single for one change per cut, grid for combinations, or rows for
           named changes. Edit opening, reaction, caption, voice, camera or
@@ -126,9 +135,15 @@ export function Variations({ id }: { id: string }) {
           </>
         )}
         {plan?.accept && (
-          <Button onClick={() => manage("start")}>
-            Render approved previews
-          </Button>
+          <>
+            <Button onClick={() => manage("start")}>
+              Render approved previews
+            </Button>
+            <Button type="button" variant="outline"
+              onClick={() => manage("status", undefined, plan.accept ?? undefined)}>
+              Reopen this group if already rendered
+            </Button>
+          </>
         )}
         <Input
           aria-label="Batch digest"

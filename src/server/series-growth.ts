@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { footage, shelfRequest } from "@/library/reaction-shelf";
+import { campaignRequest, calendarRequest, campaign } from "@/library/series-campaign";
 import { remix, remixRequest } from "@/library/series-remix";
 import { planRequest, variationPlan } from "@/library/series-variations";
 import { authorize, authorizeRead, authorizeRequest } from "./auth";
@@ -8,6 +10,8 @@ import { catalogRequest, managePacks } from "@/library/community-catalog";
 import { inspectRequest, inspectPack } from "@/library/community-pack";
 import {
   summaryRequest,
+  replicateRequest,
+  replicate,
   followRequest,
   insights,
   followUp,
@@ -24,12 +28,16 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
+  shelfRequest,
+  campaignRequest,
+  calendarRequest,
   remixRequest,
   planRequest,
   authorRequest,
   catalogRequest,
   inspectRequest,
   summaryRequest,
+  replicateRequest,
   followRequest,
   importRequest,
   resultsRequest,
@@ -51,6 +59,15 @@ export async function growthAction(req: Request, raw: unknown) {
       ? auth.token.record.maxBatchSize
       : 12;
   if (x.action === "schema") return z.toJSONSchema(actions);
+  if (x.action === "footage") {
+    if (x.task.operation !== "search") authorize(req);
+    if (x.task.operation === "use") authorizeRequest(req, "artifacts:read");
+    return footage(x);
+  }
+  if (x.action === "campaign" || x.action === "calendar") {
+    if (x.action === "campaign" && x.accept) authorize(req);
+    return campaign(x, cap);
+  }
   if (x.action === "plan")
     return (await variationPlan(x.id, x.spec, x.revision, cap)).report;
   if (x.action === "author") {
@@ -66,6 +83,7 @@ export async function growthAction(req: Request, raw: unknown) {
   }
   if (x.action === "inspectPack") return inspectPack(x.file);
   if (x.action === "insights") return insights(x);
+  if (x.action === "replicate") return replicate(x, cap);
   if (x.action === "follow") return followUp(x, cap);
   if (x.action === "import") {
     if (x.accept) authorize(req);

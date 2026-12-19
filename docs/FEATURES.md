@@ -19,7 +19,11 @@ one disappears or when new ones appear without a row here.
   each MCP tool registers with a handler and schema. It does not call the
   handlers; behavior is covered by the tests named in the table.
 
+The Post planner's existing delivery action supports [optional Postiz scheduling](GETTING_STARTED.md#optional-postiz-scheduling) with web-only approval and local receipts. Manual packages and the scheduler outbox stay available.
+
 ## Capabilities
+
+`GAL01` and `SER01` include [Campaign Factory](SERIES.md#campaign-factory), searchable credited footage, conversion entry, format comparisons and draft replication through Gallery, the Series storyboard and the existing `create_series_episode` growth actions. `PRD01` includes optional web-only scheduling through the existing delivery route.
 
 **Mode** records where each capability is available in Studio. **Simple + Pro**
 includes shared features and local services used in either mode. **Pro** marks

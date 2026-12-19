@@ -55,12 +55,31 @@ type Choice = z.infer<typeof preference>;
 function preferenceKey(id: string, batch: string) {
   return "choice:" + scopeKey(id) + batch;
 }
+// Only retain a short description of the rendered input in the private ledger.
+function creativeLabel(input: unknown) {
+  const parsed = z.object({
+    title: z.string(),
+    scenes: z.array(z.object({
+      narration: z.string().optional(),
+      staging: z.object({ reaction: z.object({ id: z.string() }).optional() }).optional(),
+    })),
+    pack: z.object({
+      promo: z.object({
+        demo: z.array(z.object({ label: z.string() })),
+      }).optional(),
+    }).optional(),
+  }).safeParse(input);
+  if (!parsed.success) return;
+  const { title, scenes, pack } = parsed.data;
+  return [title, scenes[0]?.narration, scenes[0]?.staging?.reaction?.id,
+    pack?.promo?.demo.map((s) => s.label).join(" → ")].filter(Boolean).join(" · ").slice(0, 500);
+}
 async function playback(row: BatchRow) {
   if (!row.video || !row.episode || !row.job)
-    return { ...row, beats: [], captions: [] };
+    return { ...row, creative: undefined, beats: [], captions: [] };
   const file = await seriesRenderFilePath(row.episode, row.job);
-  const { timeline } = z
-    .object({ timeline: timelineSchema })
+  const { timeline, input } = z
+    .object({ timeline: timelineSchema, input: z.unknown().optional() })
     .parse(
       JSON.parse(
         await readFile(seriesArtifactBase(file, null) + ".remix.json", "utf8"),
@@ -68,6 +87,7 @@ async function playback(row: BatchRow) {
     );
   return {
     ...row,
+    creative: creativeLabel(input),
     duration: timeline.total,
     beats: timeline.scenes.map((s) => s.start),
     captions: timeline.scenes.flatMap((s) =>

@@ -123,7 +123,7 @@ changes; string/snapshot tests alone cannot prove readability or motion.
 tests; documentation-only PRs skip the code steps). The full Linux and Windows
 gate with integration tests and a build runs on `main`, nightly, and on PRs
 that touch risky paths or carry the `ci:full` label. Full video matrices are
-manual. See [agent rules](AGENTS.md#before-pushing).
+manual. See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions
 

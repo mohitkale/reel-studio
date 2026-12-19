@@ -259,8 +259,9 @@ function Planner() {
     </div>
   );
 }
-function Slot({
+export function Slot({
   post,
+  pinned,
   source,
   cuts,
   busy,
@@ -268,6 +269,7 @@ function Slot({
   cancel,
 }: {
   post?: PlannedPost;
+  pinned?: { cut: string; date?: string };
   source?: PlanWork;
   cuts: PlanView["cuts"];
   busy: boolean;
@@ -282,6 +284,7 @@ function Slot({
         e.preventDefault();
         const form = Object.fromEntries(new FormData(e.currentTarget));
         const cut = cuts.find((c) => c.cut === form.cut);
+        if (pinned && cut?.cut !== pinned.cut) return;
         submit(
           post
             ? {
@@ -311,10 +314,10 @@ function Slot({
       {(post || source) && (
         <label>
           Version
-          <NativeSelect name="cut">
-            <option value="">
+          <NativeSelect name="cut" defaultValue={pinned?.cut}>
+            {!pinned && <option value="">
               {post ? "Keep scheduled version" : "Current draft"}
-            </option>
+            </option>}
             {cuts.map((c) => (
               <option key={c.cut} value={c.cut}>
                 {c.approved ? "Approved" : "Rendered"} · {c.label} ·{" "}
@@ -350,7 +353,7 @@ function Slot({
           type="datetime-local"
           min="2000-01-01T00:00"
           required
-          defaultValue={post?.local}
+          defaultValue={post?.local ?? (pinned?.date ? pinned.date + "T12:00" : undefined)}
         />
       </label>
       <label>

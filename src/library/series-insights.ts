@@ -8,6 +8,7 @@ export const summaryRequest = z.strictObject({
   id: project,
   hours: z.number().min(1).max(87600),
   group: z.enum([
+    "format",
     "experiment",
     "source",
     "platform",
@@ -18,11 +19,14 @@ export const summaryRequest = z.strictObject({
     "variant",
   ]),
   sort: z.enum(["rate", "views", "impressions", "sample"]),
-  denominator: z.enum(["views", "impressions"]),
+  numerator: z.enum(["clicks", "visits", "downloads", "signups", "attributedStars"]).optional(),
+  denominator: z.enum(["views", "impressions", "clicks", "visits", "downloads"]),
   platform: z.string().max(120).optional(),
 });
 type Query = z.infer<typeof summaryRequest>;
 export function insights(x: Query, v: Ledger = resultStore(x.id)) {
+  const numerator = x.numerator ?? "clicks";
+  if (numerator === x.denominator) conflict("Choose two different metrics.");
   const excluded: { key: string; reason: string }[] = [];
   const eligible = v.records.filter((s) => {
     const r = s.record;
@@ -33,8 +37,8 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
             Date.parse(r.observed) - Date.parse(r.published) !==
               x.hours * 3600000
           ? "Incomplete or different window"
-          : r.metrics.clicks === undefined
-            ? "Unknown clicks"
+          : r.metrics[numerator] === undefined
+            ? "Unknown " + numerator
             : r.metrics[x.denominator] === undefined
               ? "Unknown " + x.denominator
               : r.metrics[x.denominator] === 0
@@ -45,7 +49,9 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
   });
   const group = (s: Ledger["records"][number]) =>
     String(
-      x.group === "duration"
+      x.group === "format"
+        ? s.record.variant
+        : x.group === "duration"
         ? Math.round(s.duration) + "s"
         : x.group === "source"
           ? s.source
@@ -56,21 +62,22 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
             : (s.changes[x.group] ?? "Source setting"),
     );
   function stats(name: string, rows: Ledger["records"]) {
-    function sum(k: "views" | "impressions" | "clicks") {
+    function sum(k: keyof Ledger["records"][number]["record"]["metrics"]) {
       const measured = rows.flatMap((s) => s.record.metrics[k] ?? []);
       return measured.length ? measured.reduce((a, b) => a + b, 0) : null;
     }
     const denominator = sum(x.denominator),
-      clicks = sum("clicks");
+      conversions = sum(numerator);
     return {
       name,
       sample: rows.length,
-      clicks,
+      clicks: sum("clicks"),
+      conversions,
       denominator,
       views: sum("views"),
       impressions: sum("impressions"),
       rate:
-        denominator && clicks !== null ? (100 * clicks) / denominator : null,
+        denominator && conversions !== null ? (100 * conversions) / denominator : null,
       flags: [
         ...(rows.length < 3 ? ["Sparse sample"] : []),
         ...(rows.some((s) => Object.keys(s.changes).length > 1)
@@ -82,29 +89,57 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
       ],
     };
   }
-  const cohorts = [...new Set(eligible.map((s) => s.record.platform))]
-    .sort()
-    .map((platform) => {
-      const rows = eligible.filter((s) => s.record.platform === platform);
-      const groups = [...new Set(rows.map(group))]
-        .map((name) =>
-          stats(
-            name,
-            rows.filter((s) => group(s) === name),
-          ),
-        )
+  const partitions = new Map<string, Ledger["records"]>();
+  for (const entry of eligible) {
+    const key = JSON.stringify([entry.record.platform, x.group === "format" ? entry.source : null]);
+    const rows = partitions.get(key) ?? [];
+    rows.push(entry);
+    partitions.set(key, rows);
+  }
+  const cohorts = [...partitions.keys()].sort().map((key) => {
+      const rows = partitions.get(key)!;
+      const platform = rows[0]!.record.platform;
+      const source = x.group === "format" ? rows[0]!.source : undefined;
+      const grouped = new Map<string, Ledger["records"]>();
+      for (const entry of rows) {
+        const name = group(entry);
+        const values = grouped.get(name) ?? [];
+        values.push(entry);
+        grouped.set(name, values);
+      }
+      const groups = [...grouped].map(([name, entries]) => {
+          const first = entries[0]!;
+          const label = first.creative || [
+            first.title, first.changes.opening, first.changes.reaction,
+          ].filter(Boolean).join(" · ");
+          return {
+            ...stats(name, entries),
+            format: source ? {
+              label, variant: name, batch: first.record.batch,
+              changes: first.changes,
+            } : undefined,
+          };
+        })
         .sort(
           (a, b) =>
             (b[x.sort] ?? -1) - (a[x.sort] ?? -1) ||
             a.name.localeCompare(b.name),
         );
-      return { platform, groups };
+      const [top, second] = groups;
+      const reason = !source ? undefined
+        : x.sort !== "rate" ? "Sort by rate to identify a leading format."
+        : !second ? "Compare at least two formats."
+        : groups.some((g) => g.sample < 3) ? "Collect at least three posts per format."
+        : top!.rate === second.rate ? "The highest rates are tied."
+        : undefined;
+      return { platform, source, groups, reason,
+        leader: source && !reason ? top?.format : undefined };
     });
   return {
     query: x,
     revision: v.revision,
     formula:
-      "100 × sum(clicks) / sum(" +
+      "100 × sum(" + numerator + ") / sum(" +
       x.denominator +
       "). Observations only. No causal inference.",
     total: stats("All eligible", eligible),
@@ -141,4 +176,62 @@ export async function followUp(x: z.infer<typeof followRequest>, cap: number) {
   if (report.control !== x.variant)
     conflict("Restore the original assets and source before continuing.");
   return report;
+}
+
+export const replicateRequest = z.strictObject({
+  action: z.literal("replicate"),
+  query: summaryRequest,
+  revision: z.number().int().nonnegative(),
+  platform: z.string().min(1).max(120),
+  source: digest,
+  variant: digest,
+  factor: z.enum(["reaction", "camera", "voice"]),
+});
+type Replicate = z.infer<typeof replicateRequest>;
+
+export function verifiedLeader(x: Replicate, ledger: Ledger) {
+  const report = insights(x.query, ledger);
+  const cohort = report.cohorts.find((c) =>
+    c.platform === x.platform && c.source === x.source,
+  );
+  if (report.revision !== x.revision || cohort?.leader?.variant !== x.variant)
+    conflict("Results changed or there is no clear leader. Compare formats again.");
+  return cohort.leader;
+}
+
+export async function replicate(x: Replicate, cap: number) {
+  const { id } = x.query;
+  const leader = verifiedLeader(x, resultStore(id));
+  if (cap < 2) conflict("Allow a batch of at least two to compare a new take.");
+  const options = {
+    reaction: ["double-take", "aha", "closer-look", "side-eye"],
+    camera: ["medium", "detail", "wide"],
+    voice: [0.9, 1, 1.15],
+  }[x.factor];
+  const choices = options.filter((v) => v !== leader.changes[x.factor]);
+  const draft = (values: (string | number)[]) =>
+    followUp(followRequest.parse({
+      action: "follow", id, batch: leader.batch, variant: leader.variant,
+      axes: { [x.factor]: values },
+    }), cap);
+  // The original may have inherited a setting from the source. Omit any
+  // candidate that compiles to the same cut, including inherited defaults.
+  const unique: (string | number)[] = [];
+  const seen = new Set([leader.variant]);
+  for (const choice of choices) {
+    const result = await draft([choice]);
+    const candidate = result.rows[1];
+    if (!candidate && result.issues.length) conflict(result.issues.join(" "));
+    if (candidate && !seen.has(candidate.variant)) {
+      unique.push(choice);
+      seen.add(candidate.variant);
+    }
+    if (unique.length === Math.min(cap - 1, 3)) break;
+  }
+  if (!unique.length) conflict("Choose a different factor to make a distinct edit.");
+  const plan = await draft(unique);
+  if (plan.issues.length || plan.revision !== x.source)
+    conflict(plan.issues.join(" ") || "Restore the original source and try again.");
+  verifiedLeader(x, resultStore(id));
+  return plan;
 }

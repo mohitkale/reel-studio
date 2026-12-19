@@ -11,6 +11,10 @@ export const metrics = z.strictObject({
   views: count,
   impressions: count,
   clicks: count,
+  visits: count,
+  downloads: count,
+  signups: count,
+  attributedStars: count,
   reactions: count,
   shares: count,
   comments: count,
@@ -74,6 +78,7 @@ const stored = z.object({
   revision: digest,
   title: z.string(),
   changes: z.record(z.string(), z.unknown()),
+  creative: z.string().max(500).optional(),
   duration: z.number(),
   source: digest,
 });
@@ -159,6 +164,7 @@ export function linkedResult(id: string, r: Observation, view: Comparison) {
     title: row.name,
     duration: row.duration,
     changes: row.changes,
+    creative: view.rows.find((c) => c.variant === r.variant)?.creative,
   };
 }
 export async function results(x: z.infer<typeof resultsRequest>) {

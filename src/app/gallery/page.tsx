@@ -5,6 +5,7 @@ import { Activity, Film, Headphones, Sparkles } from "lucide-react";
 
 import { CreationWizard } from "@/components/projects/creation-wizard";
 import { Community } from "@/components/series/community";
+import { CampaignFactory } from "@/components/series/campaign-factory";
 import { RecipeGallery } from "@/components/series/recipe-gallery";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +59,7 @@ export default function GalleryPage() {
         }
       />
 
+      <CampaignFactory />
       <RecipeGallery />
       <Community />
       <section className="space-y-4" aria-labelledby="gallery-video-heading">
