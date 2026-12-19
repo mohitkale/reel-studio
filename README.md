@@ -84,6 +84,7 @@ Paste your script and choose **Use my words**. Choose whether to speak every lin
 or keep separate headlines silent. Check **Spoken opening** before **Save and preview**.
 After adding or renaming scenes, save and choose **Next episode** to continue the show.
 Portrait Series previews and exports keep burned-in captions inside the Reels, Shorts and TikTok guides.
+Parallel exports keep each scene’s artwork within its own time on screen.
 See [two browser tips](docs/assets/browser-breaks.jpg) with illustrated actions and labeled shortcuts.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client

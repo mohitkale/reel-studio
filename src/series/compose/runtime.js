@@ -765,7 +765,8 @@
       : DUR - 0.01;
     const draw = (t) => {
       fitText();
-      root.style.visibility = t >= hideAt ? "hidden" : "visible";
+      // draw(0) also runs for future scenes. Respect the timed host above us.
+      root.style.visibility = t >= hideAt ? "hidden" : "";
       // camera: ease between keyframes, a slow breathing drift, and a shake on each stamp
       let zoom = 1,
         fx = camAnchor[0],

@@ -675,6 +675,10 @@ thumbnail. When the episode has no thumbnail card, one is added for the cover.
 
 ### Compose scenes
 
+Each exported frame uses the scene at that point in the episode. A label or
+illustration in a later scene stays hidden until its scene starts, even when
+Studio captures adjacent frames in parallel.
+
 ```json
 "compose": {
   "set": { "type": "night", "tint": "violet", "grid": true },
