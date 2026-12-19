@@ -302,7 +302,9 @@ chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
    as a title card: the episode already renders as a rough cut.
 2. **Each scene's visuals.** Select **Finish remaining visuals locally** to
    fill draft cards in one pass. This uses the saved script, local templates and
-   topic illustrations. Completed scenes stay in place. Preview the result,
+   brief-specific animations for updates, profile comparisons, lists and questions.
+   **Check against brief** marks broad topic matches and plain headline fallbacks.
+   Completed scenes stay in place. Preview the result,
    then use the scene editor or a prompt for any revision. Each prompt holds that scene's exact lines,
    numbered, its brief, the scenes around it, every element and its fields, this
    guide's compose section and the two finished scenes most like it. The reply

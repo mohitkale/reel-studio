@@ -146,7 +146,8 @@ countdowns, explainers, or stickman skits. Edit the narration and visuals scene 
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
 Open **Plan** to finish a script. Select **Finish remaining visuals locally**
-to fill draft scenes in one pass, then revise individual scenes. You can also choose to export
+to illustrate supported briefs in one pass. Review flagged fallbacks before export.
+You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
 headline and profile grid crop before exporting. In a saved script, choose
 **Next episode** to name the show and carry its timing and style forward.

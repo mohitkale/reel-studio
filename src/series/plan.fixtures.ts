@@ -12,6 +12,15 @@ Hidden letter: **E** (s07, fridge magnet)
 | Deploys backend code 30–50 times a day | Instagram Engineering (2016) |
 Glimpse numbers are illustrative.`;
 
+export const MYSTERY = [
+  ["Update ready", "Show a phone with a row of small update dots. Light them up one by one.", "updates"],
+  ["One face, two names", "Two profile cards turn over to reveal identical faces.", "profiles"],
+  ["Pause both accounts", "Freeze the two profiles side by side and add a pause symbol.", "paused"],
+  ["Check the guest list", "A signup list highlights the two addresses belonging to the same tester.", "guest-list"],
+  ["Your call", "Put a question mark between the profile picture and the guest list.", "identity-check"],
+  ["A third profile", "A third card slides out from behind the matching pair.", "reveal"],
+] as const;
+
 export const SCRIPT: SeriesScript = {
   thumb: {
     lines: ["ONE TAP", "TEN SERVERS"],

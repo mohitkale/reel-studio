@@ -19,7 +19,41 @@
   const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
   const glint = (x, y, r = 28) =>
     `<g transform="translate(${x} ${y}) scale(${r / 30})">${path("M0 -32 Q3 -4 28 0 Q4 3 0 32 Q-3 3 -28 0 Q-3 -4 0 -32Z", paper, 4)}</g>`;
+  // Anonymous people and list rows deliberately carry no generated names or addresses.
+  const profile = (x, y, color) =>
+    `<g transform="translate(${x} ${y})">` +
+    rect(0, 0, 142, 194, 20, paper) + rect(12, 12, 118, 118, 14, color) +
+    path("M29 119q42-76 84 0Z", blue) + dot(71, 57, 29, sun) +
+    path("M43 52q3-46 55-20l4 21-16-11-17 11-5-10Z", ink) +
+    path("M60 59v1m21-1v1M65 72q7 5 13 0", "none", 4) +
+    path("M27 151h85m-85 20h48") + "</g>";
+  const ledger = (x, y, width) =>
+    rect(x, y, width, 215, 18, paper) +
+    repeat(4, (i) => {
+      const top = y + 18 + 48 * i;
+      const row = rect(x + 12, top, width - 24, 34, 9, i % 2 ? accent : paper) +
+        dot(x + 30, top + 17, 6, i % 2 ? coral : blue, 4) +
+        path(`M${x + 50} ${top + 17}h${width - 82}`, "none", 5);
+      return i % 2 ? group(i === 1 ? "row1" : "row2", row) : row;
+    });
+  const question = group("bubble", dot(200, 177, 52, sun) +
+    path("M182 157c0-26 43-23 37 2-3 13-19 9-19 28m0 17v1", "none", 10));
   const subjects = {
+    updates: () =>
+      rect(107, 22, 186, 316, 32, ink) + rect(117, 33, 166, 294, 23, paper) +
+      rect(169, 40, 62, 11, 5, ink) + rect(131, 87, 138, 136, 23, accent) +
+      path("M200 184v-62m-29 26 29-29 29 29M163 198h74", "none", 11) +
+      repeat(4, (i) => group("light" + i, dot(149 + 34 * i, 258, 11, mint, 5))) +
+      path("M173 313h54"),
+    profiles: () => group("flip1", profile(43, 83, mint)) + group("flip2", profile(215, 83, mint)),
+    paused: () => profile(43, 83, blue) + profile(215, 83, blue) +
+      group("pause", dot(200, 181, 51, coral) + path("M186 161v40m28-40v40", "none", 13, paper)),
+    "guest-list": () => ledger(64, 70, 272) +
+      group("search", path("M266 227l55 55", "none", 26) + dot(236, 196, 55, "none", 13)),
+    "identity-check": () => profile(24, 80, mint) + ledger(238, 70, 140) + question,
+    reveal: () => group("third", profile(129, 27, coral)) +
+      profile(44, 134, mint) + profile(214, 134, mint),
+    question: () => `<g transform="translate(-190 -148) scale(1.95)">${question}</g>`,
     tech: () =>
       repeat(5, (i) => {
         const a = 106 + i * 37;
@@ -220,7 +254,16 @@
       ),
   };
 
+  const progress = (t, start) => Math.min(1, Math.max(0, (t - start) * 3));
+  const flip = (t, x) =>
+    `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    flip1: (t) => flip(t - 0.15, 114),
+    flip2: (t) => flip(t - 0.53, 286),
+    pause: (t) => `translate(0 ${-85 * (1 - progress(t, 0.35))})`,
+    third: (t) => `translate(0 ${106 * (1 - progress(t, 0.6))})`,
+    row1: (t) => `translate(${12 * progress(t, 0.25)} 0)`,
+    row2: (t) => `translate(${12 * progress(t, 0.6)} 0)`,
     cursor: (t) => `translate(${Math.sin(t * 4) * 8} 0)`,
     spark: (t) => `translate(0 ${6 * Math.sin(t * 4)})`,
     steam: (t) => `translate(${Math.sin(t * 7) * 6} ${-10 * Math.sin(t * 4)})`,
@@ -314,8 +357,13 @@
         figure.style.transform = `translateY(${(1 - entry) * e.h * 0.09}px) scale(${0.83 + 0.17 * entry})`;
         rule.style.transform = `scaleX(${entry})`;
         copy.style.transform = `translateY(${(1 - entry) * e.h * 0.035}px)`;
-        for (const part of parts)
-          part.setAttribute("transform", motion[part.dataset.part](t));
+        for (const part of parts) {
+          const key = part.dataset.part;
+          const time = e.illustration.still ? 2 : t;
+          if (key.startsWith("light"))
+            part.style.opacity = String(0.15 + 0.85 * progress(time, Number(key.slice(5)) * 0.28));
+          else part.setAttribute("transform", motion[key](time));
+        }
       };
     },
   };

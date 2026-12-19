@@ -27,6 +27,7 @@ import {
   episodeFromScript,
   normaliseSceneReply,
   sceneReplySchema,
+  roughCutCompose,
   scriptStart,
   scriptSchemaFor,
   similarScenes,
@@ -77,6 +78,8 @@ const planSchema = z.object({
         title: z.string(),
         brief: z.string(),
         status: z.enum(["draft", "written"]),
+        layout: z.string().optional(),
+        review: z.boolean().optional(),
       }),
     )
     .default({}),
@@ -96,6 +99,8 @@ export interface SeriesPlanView {
     title: string;
     brief: string;
     status: "draft" | "written";
+    layout?: string;
+    review?: boolean;
   }>;
   /** Scenes still showing their title card. */
   remaining: number;
@@ -165,6 +170,8 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
       title: plan.scenes[s.id]!.title,
       brief: plan.scenes[s.id]!.brief,
       status: plan.scenes[s.id]!.status,
+      layout: plan.scenes[s.id]!.layout,
+      review: plan.scenes[s.id]!.review,
     }));
   return {
     step: plan.step,
@@ -377,6 +384,8 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
     if (!entry || entry.status !== "draft") continue;
     const elements = scene.compose?.elements ?? [];
     const draft = elements.some((el) => el.type === "kicker" && el.label.startsWith("DRAFT · "));
+    let layout = "Custom";
+    let review = false;
     // A manual replacement in Scenes is already a finished composition.
     if (draft && scene.compose) {
       const spoken = scene.lines.map((l) => l.text).join(" ");
@@ -385,14 +394,18 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
       const keep = elements.filter((el) =>
         !(el.type === "kicker" && el.label.startsWith("DRAFT · ")) &&
         !(el.type === "text" && el.text === brief));
-      const plain = keep.length === 1 && keep[0]?.type === "title" && keep[0].text === entry.title;
+      const placeholder = roughCutCompose({ slug: scene.slug, title: entry.title, visual: entry.brief }, index);
+      const plain = JSON.stringify(keep) === JSON.stringify([placeholder.elements[1]]);
       // Keep skit stages, cast blocking and any manually placed elements.
-      const compose = plain && !isSkitEpisode(episode)
-        ? composeSchema.parse(recipe.compose)
-        : { ...scene.compose, elements: keep };
+      let compose = { ...scene.compose, elements: keep };
+      if (plain && !isSkitEpisode(episode)) {
+        compose = composeSchema.parse({ ...scene.compose, elements: recipe.compose.elements });
+        layout = recipe.label;
+        review = recipe.review;
+      }
       raw.scenes[index] = { ...raw.scenes[index], compose };
     }
-    statuses[scene.id] = { ...entry, status: "written" };
+    statuses[scene.id] = { ...entry, status: "written", layout, review };
   }
   const check = checkSeriesEpisode(raw);
   if (!check.ok || !check.episode) return { ok: false, issues: check.issues, warnings: check.warnings };
@@ -528,7 +541,7 @@ export async function applySeriesScene(
     };
   const scenes = {
     ...plan.scenes,
-    [sceneId]: { ...plan.scenes[sceneId]!, status: "written" as const },
+    [sceneId]: { ...plan.scenes[sceneId]!, status: "written" as const, layout: "Custom", review: false },
   };
   const done = Object.values(scenes).every((s) => s.status === "written");
   const nextPlan: Plan = { ...plan, scenes, step: done ? "done" : "visuals" };

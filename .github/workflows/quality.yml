@@ -126,6 +126,7 @@ jobs:
         with:
           name: script-reel-frames
           path: |
+            ${{ runner.temp }}/brief-frames.jpg
             ${{ runner.temp }}/script-frames.jpg
             ${{ runner.temp }}/script-cover.jpg
             ${{ runner.temp }}/script-grid.jpg

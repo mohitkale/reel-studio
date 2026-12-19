@@ -15,7 +15,7 @@ import { runSeriesCompile } from "./series-compile";
 import { scriptBoard, splitScript } from "@/series/script";
 import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
-import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
+import { MYSTERY, OUTLINE, SCRIPT } from "@/series/plan.fixtures";
 
 vi.mock("@/library/repositories/production-jobs", () => ({
   enqueueProductionJob: vi.fn(),
@@ -79,6 +79,21 @@ it("continues a short pasted script directly and from an outline", async () => {
   const result = await planner.applySeriesScript(plan.episode.id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
   expect(result.plan?.scenes).toHaveLength(2);
   expect(result.episode?.stats?.scenes).toBe(2);
+});
+
+it("matches six different briefs, retains the script and reports generic fallbacks", async () => {
+  const { episode: { id } } = await planner.startSeriesPlan({ outline: "# One face, two names" });
+  const script = { ...SCRIPT, scenes: SCRIPT.scenes.map((s, i) => ({
+    ...s, title: MYSTERY[i]![0], visual: MYSTERY[i]![1],
+  })) };
+  const before = await planner.applySeriesScript(id, JSON.stringify(script));
+  const after = await planner.finishSeriesVisuals(id);
+  const scenes = episodeSchema.parse(after.episode?.json).scenes;
+  expect(scenes.map((s) => s.lines)).toEqual(episodeSchema.parse(before.episode?.json).scenes.map((s) => s.lines));
+  expect(after.plan?.scenes.map((s) => s.review)).toEqual(MYSTERY.map(() => false));
+  MYSTERY.forEach(([, , subject], i) => {
+    expect(scenes[i + 2]!.compose!.elements[0]).toMatchObject({ illustration: { subject } });
+  });
 });
 
 it("plans an episode from an outline: script, then each scene's visuals", async () => {
@@ -198,6 +213,8 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   const completed = await planner.finishSeriesVisuals(id);
   expect(completed.plan).toMatchObject({ step: "done", remaining: 0 });
   expect(completed.episode?.planStatus).toBeUndefined();
+  expect(completed.plan?.scenes[0]).toMatchObject({ layout: "Headline", review: true });
+  expect(completed.plan?.scenes.find((s) => s.id === "s05")?.layout).toBe("Custom");
   const after = episodeSchema.parse(completed.episode?.json);
   expect(after.scenes[5]).toEqual(episodeSchema.parse(saved).scenes[5]);
   expect(JSON.stringify(after)).not.toContain("DRAFT ·");

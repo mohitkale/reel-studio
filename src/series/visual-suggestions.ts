@@ -42,8 +42,26 @@ function shortcuts(text: string) {
   });
 }
 
+/** Recognise the requested action before looking for a broad topic. */
+function drawingFor(brief: string) {
+  if (/\b(?:phone|mobile|screen)\b/i.test(brief) && /\b(?:dots?|updates?|loading)\b/i.test(brief))
+    return "updates";
+  if (/\bthird (?:card|profile|account)\b/i.test(brief) && /\b(?:pair|match\w*|behind|reveal)\b/i.test(brief))
+    return "reveal";
+  const people = /\b(?:profiles?|avatars?|accounts?|faces?)\b/i.test(brief);
+  const list = /\b(?:signup|sign-up|guest|address|email|contact) list\b/i.test(brief);
+  if (people && list && /\bquestion\b/i.test(brief)) return "identity-check";
+  if (list) return "guest-list";
+  if (people && /\b(?:two|pair|side by side|both)\b/i.test(brief)) {
+    if (/\b(?:pause|freeze|suspend)\b/i.test(brief)) return "paused";
+    if (/\b(?:identical|matching|same|duplicate)\b/i.test(brief)) return "profiles";
+  }
+  if (/\bquestion mark\b/i.test(brief)) return "question";
+}
+
 export function suggestedVisual(title: string, narration: string, index: number, brief = "", context = "") {
-  const subject = illustrationFor([title, narration, brief].join(" "), context);
+  const drawing = drawingFor(brief);
+  const subject = drawing ?? illustrationFor([title, narration, brief].join(" "), context);
   const accent = ["#79e7d6", "#ffcc69", "#b6b5ff"][index % 3]!;
   const line = narration.trim().replace(/\s+/g, " ");
   const keys = shortcuts(line);
@@ -54,7 +72,9 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const definition = line.match(/^(.{1,28}?)\s+(?:means|stands for)\s+(.{1,120})$/i);
   const meaning = definition && definition[1]!.toLowerCase() === title.trim().toLowerCase()
     ? definition[2] : undefined;
-  const recipe = pair
+  const recipe = drawing
+    ? { recipe: "title-card", title, illustration: { subject: drawing } }
+    : pair
     ? { recipe: "versus", left: keys[0]!.side, right: keys[1]!.side, verdict: title }
     : keys.length === 1
     ? { recipe: "title-card", title: keys[0]!.keys, sub: title }
@@ -66,7 +86,8 @@ export function suggestedVisual(title: string, narration: string, index: number,
     ? { recipe: "title-card", title, illustration: { subject } }
     : { recipe: "title-card", title };
   return {
-    label: pair || keys.length === 1 ? keys.map((key) => key.keys).join(" / ") :
+    review: !drawing && recipe.recipe === "title-card" && keys.length !== 1,
+    label: drawing ? drawing.replaceAll("-", " ") : pair || keys.length === 1 ? keys.map((key) => key.keys).join(" / ") :
       list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
       subject ? "Illustrated · " + subject : "Headline",
     compose: {

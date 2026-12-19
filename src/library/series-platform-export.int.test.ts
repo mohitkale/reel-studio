@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import sharp from "sharp";
 import { compileSeries } from "@/series/compile";
+import { MYSTERY } from "@/series/plan.fixtures";
+import { suggestedVisual } from "@/series/visual-suggestions";
 import { scriptBoard, splitScript } from "@/series/script";
 import { portraitCover } from "@/series/portrait-cover";
 import { writeCreatorBundle } from "./series-creator-bundle";
@@ -16,6 +18,31 @@ import {
   matchesStreamedPlatform,
   writePlatformExport,
 } from "./series-platform-export";
+
+it.skipIf(process.platform === "win32")("renders the six local brief illustrations", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "brief-scenes-"));
+  try {
+    vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
+    vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
+    const board = scriptBoard("Identity", "16:9", MYSTERY.map(([headline], i) => ({
+      key: "scene-" + (i + 1), headline, narration: headline,
+    })));
+    board.scenes.forEach((scene, i) => {
+      scene.staging.compose = suggestedVisual(scene.headline, scene.narration, i, MYSTERY[i]![1]).compose;
+    });
+    const { episode } = compileSeries(board);
+    const result = await renderSeriesEpisode({
+      episode, timeline: draftTimeline(episode), quality: "check", episodeDir: dir,
+      projectDir: path.join(dir, "project"), out: path.join(dir, "brief.mp4"),
+    });
+    expect(result.contactSheet).toBeTruthy();
+    if (process.env.GITHUB_ACTIONS && process.env.RUNNER_TEMP)
+      copyFileSync(result.contactSheet!, path.join(process.env.RUNNER_TEMP, "brief-frames.jpg"));
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { force: true, recursive: true });
+  }
+}, 120_000);
 
 it.skipIf(process.platform === "win32")(
   "exports the approved cover and both Reels crops with an illustrated script",
