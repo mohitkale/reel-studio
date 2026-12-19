@@ -43,8 +43,8 @@ During a rebuild, Studio keeps the last complete route manifest available so
 video and image requests can continue while another page compiles.
 Open `http://localhost:3000`. Setup creates missing `.env.local` settings, safely
 migrates recognized databases and seeds examples; it never overwrites existing
-configuration. Kokoro downloads and caches its model weights on first speech
-synthesis. Narration is off by default for the Generate flow.
+configuration. For Series narration, download Kokoro in setup or run
+`npm run voice:download` once. Narration is off by default for the Generate flow.
 
 | Command                           | Purpose                                   |
 | --------------------------------- | ----------------------------------------- |
@@ -70,6 +70,12 @@ plays the storyboard with text and timing. For the rendered version choose
 **Export sample MP4**. Keep Studio open, play the result, then download it.
 Search **Library** for your opening line. You can also reopen the draft
 under **Recent videos** on Create.
+
+For narration, choose **Continue → Download the voice**. Studio downloads
+about 92 MB from Hugging Face and verifies the model before using it.
+Play a sample to hear the local voice. Choose **Back → Use my script** to
+create a voiced episode. If you opened the editor before the download
+finished, retry the preview after setup. No restart is required.
 
 Choose **Continue** to configure optional voice and writer settings, or
 **Skip setup** to go straight to Create. Return via **Settings → Run setup again**. The sample and manual storyboard paths work offline after setup.

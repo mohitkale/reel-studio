@@ -4,6 +4,7 @@ import type { ClientWork } from "../src/lib/client-work";
 import type { PlanView } from "../src/lib/post-plan";
 import type { DeliveryReport } from "../src/lib/delivery";
 import type { ReviewState } from "../src/lib/cut-review";
+import { makeSilentWav } from "../src/lib/wav";
 import { downloadMp4, expectPlayableVideo } from "./helpers";
 
 // Journey 1: a clean install, first-run setup, and a playable first video with no AI.
@@ -38,11 +39,49 @@ test("onboarding ends on a playable video with no key", async ({ page }) => {
     Date.now() - started,
   );
   await expect(player).toContainText("Microphones listen first");
+  // Simulate an empty model cache and the confirmed download. Only this step
+  // uses the fixture, so the later sample export reads the real local status.
+  let cached = false;
+  await page.route("**/api/voice-model", (route) => {
+    if (route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toEqual({ confirm: true });
+      cached = true;
+      return route.fulfill({
+        status: 202,
+        json: { job: { state: "downloading" } },
+      });
+    }
+    return route.fulfill({
+      json: {
+        cached,
+        approxBytes: 92_000_000,
+        job: { state: cached ? "done" : "idle" },
+      },
+    });
+  });
+  await page.route("**/api/voice-preview", (route) =>
+    route.fulfill({ json: { audioUrl: "/media/setup-sample.wav" } }),
+  );
+  await page.route("**/media/setup-sample.wav", (route) =>
+    route.fulfill({ contentType: "audio/wav", body: makeSilentWav(0.1) }),
+  );
   await page.getByRole("button", { name: "Continue", exact: true }).click();
 
   await expect(
     page.getByRole("heading", { name: /step 2 of 3/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Download the voice" }).click();
+  const sample = page.waitForRequest("**/api/voice-preview");
+  const wav = page.waitForResponse("**/media/setup-sample.wav");
+  await page.getByRole("button", { name: "Play sample of Emma" }).click();
+  expect((await sample).postDataJSON()).toEqual({
+    providerId: "kokoro-server",
+    voiceId: "bf_emma",
+  });
+  expect((await wav).ok()).toBe(true);
+  await page.unroute("**/api/voice-model");
+  await page.unroute("**/api/voice-preview");
+  await page.unroute("**/media/setup-sample.wav");
   await page
     .getByRole("button", { name: /Continue \(or skip the voice\)/ })
     .click();

@@ -46,7 +46,9 @@ Download the repository or clone it with
    **Start Reel Studio.cmd** (Windows). On Linux run `node scripts/launcher.mjs`.
    Review the setup prompts and keep the window open. Installation may
    require a download. The browser opens when the local app is ready.
-2. In **Your first video**, choose **Use my script** to start with your own
+2. For local narration, choose **Continue → Download the voice** in setup.
+   Play a sample, then choose **Back**. You can also skip the download.
+   In **Your first video**, choose **Use my script** to start with your own
    words. **Save and preview** completes setup. To try a sample, pick a **Local example**, replace **Opening line**
    and choose **Play preview**. The captioned storyboard works offline after
    setup without a voice model, account or API key.
