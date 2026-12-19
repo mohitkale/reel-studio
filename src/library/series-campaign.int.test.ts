@@ -18,6 +18,20 @@ it("gives each day a different pairing and honours scoped limits across leap day
   expect(rows[1]?.name).toContain("2028-02-29");
   expect(new Set(rows.map((r) => JSON.stringify(r.changes))).size).toBe(30);
 });
+it("alternates two renderable cuts across at least six dates with only one factor changing", () => {
+  const test = { factor: "opening", alternate: "Forgot something?", reaction: "aha",
+    hours: 48, metric: "signups/visits" } as const;
+  const input = { ...brief, days: 6, test };
+  const { days, batches } = campaignPlan(input, 10);
+  expect(days.map((d) => d.name[0])).toEqual(["A", "B", "A", "B", "A", "B"]);
+  expect(batches[0]?.rows).toHaveLength(2);
+  expect(new Set(days.map((d) => d.changes.reaction)).size).toBe(1);
+  expect(() => campaignPlan(input, 1)).toThrow(/six/);
+  expect(() => campaignPlan({ ...input, days: 5 }, 10)).toThrow(/six/);
+  expect(() => campaignPlan({ ...input, problem: test.alternate }, 10)).toThrow(/different/);
+  const other = campaignPlan({ ...input, test: { ...test, factor: "reaction", otherReaction: "side-eye" } }, 10);
+  expect(other.days[1]?.changes).toEqual({ opening: brief.problem, reaction: "side-eye" });
+});
 it("pins the whole calendar before saving and reopens reviewable batches", async ({ onTestFinished }) => {
   const dir = await mkdtemp(path.join(tmpdir(), "calendar-"));
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);

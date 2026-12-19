@@ -22,16 +22,21 @@ export const summaryRequest = z.strictObject({
   numerator: z.enum(["clicks", "visits", "downloads", "signups", "attributedStars"]).optional(),
   denominator: z.enum(["views", "impressions", "clicks", "visits", "downloads"]),
   platform: z.string().max(120).optional(),
+  pair: z.tuple([digest, digest]).optional(),
 });
 type Query = z.infer<typeof summaryRequest>;
 export function insights(x: Query, v: Ledger = resultStore(x.id)) {
   const numerator = x.numerator ?? "clicks";
   if (numerator === x.denominator) conflict("Choose two different metrics.");
+  if (x.pair && (x.group !== "format" || x.pair[0] === x.pair[1]))
+    conflict("Compare two different cuts by format.");
   const excluded: { key: string; reason: string }[] = [];
   const eligible = v.records.filter((s) => {
     const r = s.record;
     const reason =
-      x.platform && x.platform !== r.platform
+      x.pair && !x.pair.includes(r.variant)
+        ? "Outside this test"
+        : x.platform && x.platform !== r.platform
         ? "Different platform"
         : r.hours !== x.hours ||
             Date.parse(r.observed) - Date.parse(r.published) !==
@@ -80,7 +85,7 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
         denominator && conversions !== null ? (100 * conversions) / denominator : null,
       flags: [
         ...(rows.length < 3 ? ["Sparse sample"] : []),
-        ...(rows.some((s) => Object.keys(s.changes).length > 1)
+        ...(!x.pair && rows.some((s) => Object.keys(s.changes).length > 1)
           ? ["Multiple changed variables"]
           : []),
         ...(new Set(rows.map((r) => r.record.platform)).size > 1
@@ -126,13 +131,17 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
             a.name.localeCompare(b.name),
         );
       const [top, second] = groups;
+      const remaining = x.pair?.map((variant, i) => ({
+        option: i ? "B" : "A",
+        needed: Math.max(0, 3 - (groups.find((g) => g.name === variant)?.sample ?? 0)),
+      }));
       const reason = !source ? undefined
         : x.sort !== "rate" ? "Sort by rate to identify a leading format."
         : !second ? "Compare at least two formats."
         : groups.some((g) => g.sample < 3) ? "Collect at least three posts per format."
         : top!.rate === second.rate ? "The highest rates are tied."
         : undefined;
-      return { platform, source, groups, reason,
+      return { platform, source, groups, reason, remaining,
         leader: source && !reason ? top?.format : undefined };
     });
   return {

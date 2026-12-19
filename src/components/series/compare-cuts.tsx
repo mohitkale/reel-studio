@@ -243,6 +243,7 @@ export function CompareCuts({
       {view && (
         <Results
           key={view.revision}
+          test={view.test && { ...view.test, pair: view.rows.map((row) => row.variant) }}
           onDraft={onDraft}
           id={id}
           batch={batch}

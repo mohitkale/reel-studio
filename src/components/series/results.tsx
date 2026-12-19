@@ -16,13 +16,16 @@ export function download(name: string, value: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+type Test = import("@/library/series-campaign").CampaignTest & { pair: string[] };
 type Draft = (value: string, revision: string) => void;
 export function Results({
   id,
   batch,
   clips,
+  test,
   onDraft,
 }: {
+  test?: Test;
   onDraft: Draft;
   id: string;
   batch: string;
@@ -72,6 +75,7 @@ export function Results({
             Export results JSON
           </Button>
           <Analysis
+            test={test}
             key={clip?.variant + "-" + data.revision}
             onDraft={onDraft}
             id={id}
@@ -142,7 +146,7 @@ export function Results({
                   <p>Enter cumulative counts at the end of the window. Only include stars directly attributed to this post.</p>
                   <label>Post ID<Input name="post" required maxLength={120} /></label>
                   <label>Published in UTC<Input type="datetime-local" name="published" required /></label>
-                  <label>Hours after publication<Input type="number" name="hours" min="1" max="87600" defaultValue="48" required /></label>
+                  <label>Hours after publication<Input type="number" name="hours" min="1" max="87600" defaultValue={test?.hours ?? 48} required /></label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {Object.entries({
                       impressions: "Impressions", views: "Views", clicks: "Clicks",
@@ -350,8 +354,10 @@ function Analysis({
   id,
   batch,
   variant,
+  test,
   onDraft,
 }: {
+  test?: Test;
   onDraft: Draft;
   id: string;
   batch: string;
@@ -364,6 +370,7 @@ function Analysis({
       issues: string[];
     }>(),
     [error, tell] = React.useState(""),
+    [paired, limitToTest] = React.useState(Boolean(test)),
     [factor, chooseFactor] = React.useState("reaction"),
     [drafting, wait] = React.useState(false),
     [axis, change] = React.useState('{"opening":["Where did my note go?"]}');
@@ -383,6 +390,7 @@ function Analysis({
                 action: "insights",
                 id,
                 ...fields,
+                ...(paired && test ? { pair: test.pair, group: "format" } : {}),
                 hours: Number(fields.hours),
               }),
             );
@@ -391,9 +399,12 @@ function Analysis({
           }
         }}
       >
+        {test && <label>
+          <input type="checkbox" checked={paired} onChange={(e) => limitToTest(e.target.checked)} /> Compare only A and B in this {test.factor} test
+        </label>}
         <label>
           First hours
-          <Input type="number" name="hours" min="1" defaultValue="48" />
+          <Input type="number" name="hours" min="1" defaultValue={test?.hours ?? 48} />
         </label>
         {Object.entries({
           group: [
@@ -413,7 +424,9 @@ function Analysis({
         }).map(([k, options]) => (
           <label key={k}>
             {k}
-            <NativeSelect name={k}>
+            <NativeSelect name={k} disabled={paired && k === "group"}
+              defaultValue={k === "numerator" ? test?.metric.split("/")[0] :
+                k === "denominator" ? test?.metric.split("/")[1] : undefined}>
               {options.map((v) => (
                 <option key={v}>{v}</option>
               ))}
@@ -438,6 +451,7 @@ function Analysis({
             <div key={c.platform + c.source}>
               <strong>{c.platform}</strong>
               {c.source && <p>Source {c.source.slice(0, 8)} · {c.reason ?? "Leading observed rate shown first"}</p>}
+              {c.remaining && <p>Posts still needed · {c.remaining.map((r) => r.option + " " + r.needed).join(" · ")}</p>}
               {c.groups.map((s) => (
                 <p key={s.name} className="break-all">
                   {s.format ? s.format.label + " · " + s.name.slice(0, 8) : s.name} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
@@ -465,7 +479,7 @@ function Analysis({
               )}
             </div>
           ))}
-          {!data.cohorts.length && <p>No matching measurements. Check your window and metric choices below.</p>}
+          {!data.cohorts.length && <p>No matching measurements. {paired && "Collect 3 posts for A and 3 for B on the same platform."} Check the measurement window and missing counts.</p>}
           <details>
             <summary>
               Raw counts and exclusions ({data.excluded.length})

@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { performances } from "@/series/reaction";
 import { Input } from "@/components/ui/input";
 import type { campaign } from "@/library/series-campaign";
 import { growth, show } from "./remix";
@@ -17,6 +19,8 @@ const fields = {
 };
 
 export function CampaignFactory() {
+  const [mode, changeMode] = useState("explore");
+  const testing = mode !== "explore";
   const [plan, setPlan] = useState<Reply>();
   const [busy, wait] = useState(false);
   const [error, tell] = useState("");
@@ -30,13 +34,17 @@ export function CampaignFactory() {
         onChange={() => { setPlan(undefined); tell(""); }}
         onSubmit={async (event) => {
           event.preventDefault();
-          const values = Object.fromEntries(new FormData(event.currentTarget));
+          const { alternate, reaction, otherReaction, metric, hours, ...values } =
+            Object.fromEntries(new FormData(event.currentTarget));
+          const test = testing
+            ? { factor: mode, alternate, reaction, otherReaction, metric, hours: Number(hours) }
+            : undefined;
           wait(true);
           tell("");
           try {
             setPlan(await growth<Reply>({
               action: "campaign",
-              brief: { ...values, days: Number(values.days) },
+              brief: { ...values, days: Number(values.days), test },
               accept: plan && "accept" in plan ? plan.accept : undefined,
             }));
           } catch (e) {
@@ -47,22 +55,49 @@ export function CampaignFactory() {
         }}
       >
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+          <label className="sm:col-span-2">What do you want to learn?
+            <NativeSelect value={mode} onChange={(e) => changeMode(e.target.value)}>
+              <option value="explore">Explore different openings and reactions</option>
+              <option value="opening">Test two opening lines</option>
+              <option value="reaction">Test two animated reactions</option>
+            </NativeSelect>
+          </label>
+          <p className="text-muted-foreground text-sm sm:col-span-2">
+            {testing
+              ? "Keep the demo, voice and call to action fixed. Alternate A and B on one platform. Measure at least 3 posts per option over the same window, 6 posts total. The result shows an observed lead, not proof of cause."
+              : "Each day gets a different combination. Choose a test to measure one change at a time."}
+          </p>
           {Object.entries(fields).map(([key, [label, sample]]) => (
             <label key={key}>{label}
               <Input required name={key} placeholder={sample} maxLength={key === "product" ? 26 : 60} />
             </label>
           ))}
           <label>Start date<Input required type="date" name="start" /></label>
-          <label>Days<Input required type="number" name="days" min="1" max="30" defaultValue="30" /></label>
-          {plan && <div className="max-h-64 overflow-auto rounded-lg border p-3 text-sm sm:col-span-2">
-            {plan.batches.map((b, i) => (
-              <div key={i} className="mb-2">
-                <strong>Group {i + 1}</strong>
-                {b.rows?.map((row) => <p key={row.name}>
-                  {row.name.slice(0, 10)} · {row.changes.opening} · {row.changes.reaction}
-                </p>)}
-              </div>
+          <label>Days<Input key={mode} required type="number" name="days" min={testing ? 6 : 1} max="30" defaultValue={testing ? 6 : 30} /></label>
+          {testing && <>
+            {mode === "opening" && <label>Opening B (the question above is A)
+              <Input name="alternate" required maxLength={60} />
+            </label>}
+            {["reaction", ...(mode === "reaction" ? ["otherReaction"] : [])].map((key, i) => (
+              <label key={key}>{mode === "opening" ? "Fixed animated reaction" : "Reaction " + (i ? "B" : "A")}
+                <NativeSelect name={key} defaultValue={i ? "aha" : "desk-sigh"}>
+                  {performances.map((r) => <option key={r.id} value={r.id}>{r.intent} · {r.id}</option>)}
+                </NativeSelect>
+              </label>
             ))}
+            <label>Success measure
+              <NativeSelect name="metric">
+                <option value="signups/visits">Signups per visit</option>
+                <option value="clicks/views">Clicks per view</option>
+                <option value="downloads/visits">Downloads per visit</option>
+              </NativeSelect>
+            </label>
+            <label>Hours after each post<Input type="number" name="hours" min="1" max="87600" defaultValue="48" required /></label>
+          </>}
+          {plan && <div className="max-h-64 overflow-auto rounded-lg border p-3 text-sm sm:col-span-2">
+            {plan.days.map((row) => <p key={row.date}>
+              {row.date} · {testing && row.name + " · "}{row.changes.opening} · {row.changes.reaction}
+            </p>)}
             {"warnings" in plan && plan.warnings.map((w) => <p key={w}>{w}</p>)}
           </div>}
           {plan && "id" in plan && plan.id ? (

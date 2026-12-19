@@ -10,6 +10,7 @@ import {
   type SeriesRenderAccess,
 } from "./series-episodes";
 import { localRecord } from "./client-work";
+import { campaignPlan, savedBrief } from "./series-campaign";
 import { digest, project } from "./series-remix";
 import {
   conflict,
@@ -118,8 +119,12 @@ export async function comparison({
         } as BatchRow)
       : undefined;
   if (delivery) await refreshRow(delivery);
+  const brief = savedBrief(id);
+  const test = brief?.test && hash(campaignPlan(brief, 2).batches[0]) === hash(m.spec)
+    ? brief.test : undefined;
   return {
     ...m,
+    test,
     rows,
     preferred,
     preferenceRevision: hash(preferred),
