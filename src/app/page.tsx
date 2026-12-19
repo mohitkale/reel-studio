@@ -2,7 +2,9 @@
 import { Channels, CreatorStarts } from "@/components/series/creator-starts";
 
 import Link from "next/link";
-import { FileText, Film, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { CampaignFactory } from "@/components/series/campaign-factory";
+import { FileText, Film, Megaphone, Sparkles } from "lucide-react";
 import { useSeriesEpisodes } from "@/hooks/series-episodes";
 import { ScriptStart } from "@/components/series/script-start";
 
@@ -21,6 +23,7 @@ export default function CreatePage() {
   const { mode, ready } = useUiMode();
 
   const { data } = useSeriesEpisodes();
+  const [promote, toggle] = useState(false);
   return (
     <div className="space-y-8">
       <Onboarding />
@@ -34,7 +37,7 @@ export default function CreatePage() {
             Continue working
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <a
             href="#one-prompt-input"
             className="bg-card hover:border-primary flex items-center gap-3 rounded-xl border p-4 focus-visible:ring-2"
@@ -68,7 +71,27 @@ export default function CreatePage() {
               </span>
             </span>
           </Link>
+          <button type="button" aria-expanded={promote}
+            onClick={() => toggle(!promote)}
+            className="bg-card hover:border-primary flex items-center gap-3 rounded-xl border p-4 text-left focus-visible:ring-2">
+            <Megaphone className="text-primary size-5 shrink-0" aria-hidden />
+            <span>
+              <strong>Promote a product</strong>
+              <span className="text-muted-foreground block text-sm">Plan posts or test two cuts</span>
+            </span>
+          </button>
         </div>
+        <div hidden={!promote}><CampaignFactory expanded /></div>
+        {data?.episodes.some((ep) => ep.promoCalendar) && (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <strong>Resume a campaign</strong>
+            {data.episodes.map((ep) => ep.promoCalendar && (
+              <Link key={ep.id} className="underline" href={"/series/" + ep.id + "?campaign=1"}>
+                {ep.promoCalendar.product} · {ep.promoCalendar.start}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <CreatorStarts showScript={false} />
           <Link href="/series" className="text-sm underline">

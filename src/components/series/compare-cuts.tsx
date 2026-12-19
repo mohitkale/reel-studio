@@ -15,13 +15,19 @@ export function CompareCuts({
   id,
   batch,
   onDraft,
+  initial,
+  startIndex,
+  date,
 }: {
+  initial?: View;
+  startIndex?: number;
+  date?: string;
   id: string;
   batch: string;
   onDraft: (value: string, revision: string) => void;
 }) {
-  const [view, update] = React.useState<View>(),
-    [index, choose] = React.useState(1),
+  const [view, update] = React.useState<View | undefined>(initial),
+    [index, choose] = React.useState(startIndex ?? 1),
     [reason, note] = React.useState(""),
     [message, tell] = React.useState(""),
     [audio, focus] = React.useState(-1),
@@ -50,7 +56,7 @@ export function CompareCuts({
             }),
       });
       update(next);
-      if (next.rows.length === 1) choose(0);
+      if (index >= next.rows.length) choose(0);
     } catch (e) {
       tell(String(e));
     } finally {
@@ -109,6 +115,7 @@ export function CompareCuts({
                   <>
                     <video
                       className="max-h-96 w-full bg-black"
+                      poster={row.thumbnail}
                       aria-label={i ? "Candidate preview" : "Baseline preview"}
                       ref={(v) => {
                         players.current[i] = v;
@@ -226,6 +233,7 @@ export function CompareCuts({
                       job={view.delivery.job}
                       fingerprint={view.delivery.sha256}
                       name={view.delivery.name}
+                      plannedDate={view.rows[startIndex ?? -1]?.variant === view.delivery.variant ? date : undefined}
                     />
                   )}
                   <Button onClick={() => void request("deliver", "bundle")}>
@@ -243,12 +251,14 @@ export function CompareCuts({
       {view && (
         <Results
           key={view.revision}
+          test={view.test && { ...view.test, pair: view.rows.map((row) => row.variant) }}
           onDraft={onDraft}
           id={id}
           batch={batch}
+          fullHD={view.deliveries}
           clips={[
             ...view.rows,
-            ...(view.delivery ? [view.delivery] : []),
+            ...view.deliveries,
           ].filter((r) => r.video)}
         />
       )}
@@ -257,7 +267,8 @@ export function CompareCuts({
   );
 }
 
-export function PlanDelivery({ episode, job, fingerprint, name }: {
+export function PlanDelivery({ episode, job, fingerprint, name, plannedDate }: {
+  plannedDate?: string;
   episode: string; job: string; fingerprint: string; name: string;
 }) {
   const [view, set] = React.useState<PlanView>();
@@ -268,7 +279,7 @@ export function PlanDelivery({ episode, job, fingerprint, name }: {
   const cut = key + ":" + job;
   const source = view?.works.find((w) => w.key === key);
   const match = view?.cuts.find((v) => v.cut === cut && v.fingerprint === fingerprint);
-  const date = name.match(/^(\d{4}-\d{2}-\d{2}) · /)?.[1];
+  const date = plannedDate ?? name.match(/^(\d{4}-\d{2}-\d{2}) · /)?.[1];
   async function run(input?: unknown) {
     tell("");
     wait(true);
@@ -292,7 +303,7 @@ export function PlanDelivery({ episode, job, fingerprint, name }: {
     <div className="grid gap-2">
       {source && match ? (
         <>
-          <p>{name} · {fingerprint.slice(0, 8)} · Check the local time. Planning does not publish.</p>
+          <p>{name} · Full HD · Check the local time. Planning does not publish.</p>
           <Slot
             source={source}
             cuts={[match]}

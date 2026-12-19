@@ -24,6 +24,7 @@ async function watch(id, batch) {
     await page
       .getByText("Variations · plan and compare", { exact: true })
       .click();
+    await page.getByText("Advanced · open by batch digest").click();
     await page.getByLabel("Batch digest").fill(batch);
     await button("Open or refresh batch");
     await button("Compare or refresh cuts");

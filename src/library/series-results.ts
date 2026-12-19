@@ -149,7 +149,7 @@ export function validatePost(v: Ledger, r: Observation) {
 export function linkedResult(id: string, r: Observation, view: Comparison) {
   if (id !== r.id || view.id !== id || view.batch !== r.batch)
     conflict("/id Match the active project and batch.");
-  const row = [...view.rows, view.delivery].find(
+  const row = [...view.rows, ...(view.deliveries ?? [view.delivery])].find(
     (s) => s?.variant === r.variant && s.sha256 === r.exportDigest && s.video,
   );
   if (!row || !row.duration)

@@ -4,6 +4,7 @@
  * renders made from it. Renders run as durable `series_episode` production jobs
  * on the worker, through the same path as `npm run series:render`.
  */
+import { outlineShow, outlinePreview } from "@/series/outline-source";
 import { communityPin } from "@/series/community-pin";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -316,6 +317,8 @@ export interface SeriesEpisodeSummary {
   id: string;
   name: string;
   show?: ShowSummary;
+  outline?: ReturnType<typeof outlineShow>;
+  promoCalendar?: { product: string; start: string };
   createdAt: string;
   updatedAt: string;
   coverUrl: string | null;
@@ -778,6 +781,8 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
           id,
           name: meta.name,
           ...(show ? { show } : {}),
+          ...(check.episode && !raw.cut && !raw.authoring?.variation
+            ? { outline: outlineShow(check.episode) } : {}),
           createdAt: meta.createdAt,
           updatedAt: meta.updatedAt,
           coverUrl: meta.cover ? seriesMediaUrl(id, meta.cover) : null,
@@ -798,6 +803,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
 }
 
 export interface SeriesEpisodeDetail extends SeriesCheck {
+  outlinePreview?: ReturnType<typeof outlinePreview>;
   id: string;
   name: string;
   createdAt: string;
@@ -835,6 +841,7 @@ export async function getSeriesEpisode(
     warnings: check.warnings,
     stats: check.stats,
     renders,
+    ...(check.episode ? { outlinePreview: outlinePreview(check.episode) } : {}),
     planned: existsSync(path.join(dirOf(id), "plan.json")),
   };
 }
@@ -1803,6 +1810,7 @@ export async function executeSeriesEpisodeJob(
 const EXAMPLES_DIR = () => path.join(process.cwd(), "examples", "series");
 
 export interface SeriesExample {
+  outlinePreview?: ReturnType<typeof outlinePreview>;
   id: string;
   name: string;
   scenes: number;
@@ -1825,8 +1833,10 @@ export async function listSeriesExamples(): Promise<SeriesExample[]> {
           await fs.readFile(path.join(EXAMPLES_DIR(), f), "utf8"),
         );
         if (json?.kind !== "series-episode") return null;
+        const sample = /^glimpse-s\d+e\d+\.json$/.test(f) ? episodeSchema.safeParse(json).data : undefined;
         return {
           id: f.replace(/\.json$/, ""),
+          ...(sample ? { outlinePreview: outlinePreview(sample) } : {}),
           name: nameOf(json, f),
           scenes: Array.isArray(json.scenes) ? json.scenes.length : 0,
         };

@@ -1,5 +1,5 @@
 import { planAction } from "@/lib/post-plan";
-import { changePost, planView } from "@/library/post-plan";
+import { changePost, planView, resultSlots } from "@/library/post-plan";
 import { requireWeb } from "@/server/auth";
 import {
   errorResponse,
@@ -13,8 +13,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   try {
     requireWeb(req);
+    const query = new URL(req.url).searchParams;
     return Response.json(
-      await planView(new URL(req.url).searchParams.get("key")),
+      query.get("results") === "1" ? resultSlots() : await planView(query.get("key")),
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {

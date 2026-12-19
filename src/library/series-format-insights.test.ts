@@ -41,6 +41,21 @@ it("compares combinations inside one source and platform and withholds sparse or
   v.records[0]!.record.hours = 24;
   expect(insights(query, v).excluded).toHaveLength(1);
 });
+it("isolates the chosen test from unrelated drafts and counts missing observations per option", () => {
+  const v = history();
+  const pair: [string, string] = ["a".repeat(64), "b".repeat(64)];
+  const extra = structuredClone(v.records[0]!);
+  extra.record.variant = "c".repeat(64);
+  v.records.push(extra);
+  expect(insights(query, v).cohorts[0]?.leader).toBeUndefined();
+  const result = insights({ ...query, pair }, v);
+  expect(result.cohorts[0]?.leader?.variant).toBe(pair[0]);
+  expect(result.excluded[0]?.reason).toMatch(/Outside/);
+  v.records.splice(3, 3);
+  const incomplete = insights({ ...query, pair }, v).cohorts[0]!;
+  expect(incomplete.remaining?.map((r) => r.needed)).toEqual([0, 3]);
+  expect(incomplete.leader).toBeUndefined();
+});
 it("recomputes the lead and refuses stale edits, changed metrics and runner-up substitutions", () => {
   const v = history();
   const request = {

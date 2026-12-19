@@ -122,7 +122,7 @@ export function PromoControls({
       <legend className="px-1 font-semibold">Reaction promo</legend>
       {!board.pack.opening && first.staging.reaction && (
         <label>
-          Opening reaction
+          Opening reaction · Animated preset
           <NativeSelect
             value={first.staging.reaction.id}
             onChange={(e) => {
@@ -191,7 +191,7 @@ export function PromoControls({
                 tell("");
               }}
             >
-              <option value={p.opening}>Opening reaction</option>
+              <option value={p.opening}>Opening reaction · Recorded footage</option>
               {p.demo.map((d) => (
                 <option key={d.scene} value={d.scene}>
                   {d.label}

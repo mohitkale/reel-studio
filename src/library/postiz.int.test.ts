@@ -48,6 +48,9 @@ it("checks the account and bytes and never repeats a successful or uncertain sub
   await expect(send({ ...post, at: "2000-01-01T00:00:00Z" })).rejects.toThrow(/future/);
   expect(uploads).toBe(0);
   expect(await send()).toEqual(await send());
+  expect(receiptFor(post.id)).toMatchObject({
+    cut: post.cut, fingerprint: post.fingerprint, platform: post.platform, account: "Studio",
+  });
   expect(submissions).toHaveLength(1);
   expect(submissions[0]).toMatchObject({
     type: "schedule", date: post.at, posts: [{ integration: { id: "channel" },

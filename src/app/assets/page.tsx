@@ -1,4 +1,5 @@
 "use client";
+import { AssetReaction } from "@/components/series/reaction-shelf";
 import { AssetUsage } from "@/components/assets/asset-usage";
 import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/ui/query-error";
@@ -123,6 +124,7 @@ function AssetCard({
           {asset.type}
         </Badge>
         <AssetUsage id={asset.id} />
+        {asset.type === "video" && <AssetReaction assetId={asset.id} />}
       </div>
     </div>
   );

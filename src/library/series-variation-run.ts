@@ -47,6 +47,7 @@ const item = z.object({
   video: z.string().optional(),
   sha256: digest.optional(),
   sheet: z.string().optional(),
+  thumbnail: z.string().optional(),
   duration: z.number().optional(),
 });
 const manifest = z.object({
@@ -96,6 +97,17 @@ export function loadBatch(id: string, batch: string) {
     throw new ProviderError("Unknown batch in this project.", 404);
   return value;
 }
+function groupKey(key: string, revision: string, spec: Batch["spec"]) {
+  return "variation-group:" + key + hash([revision, spec]);
+}
+
+export function savedGroup(id: string, revision: string, spec: Batch["spec"]) {
+  const pointer = localRecord(groupKey(scopeKey(id), revision, spec), digest.nullable(), null);
+  if (!pointer) return;
+  const group = loadBatch(id, pointer);
+  if (group.revision === revision && hash(group.spec) === hash(spec)) return group;
+}
+
 function persist(value: Batch, key: string) {
   if (scopeKey(value.id) !== key)
     conflict("Switch back to the original campaign.");
@@ -136,6 +148,7 @@ export async function refreshRow(row: BatchRow) {
       row.sha256 = actual;
       row.video = r.videoUrl ?? undefined;
       row.sheet = r.contactSheetUrl ?? undefined;
+      row.thumbnail = r.thumbnailUrl ?? undefined;
       row.duration = r.durationSeconds ?? r.seconds ?? undefined;
     }
   } catch {
@@ -143,6 +156,7 @@ export async function refreshRow(row: BatchRow) {
     row.error = "Output missing or changed. Restore or retry this variant.";
     delete row.video;
     delete row.sheet;
+    delete row.thumbnail;
   }
 }
 export async function status(batch: Batch) {
@@ -226,6 +240,7 @@ export async function runBatch(x: Request, access: SeriesRenderAccess = {}) {
     if (operation === "start" && m.cancelled) return m;
     m.cancelled = false;
     persist(m, key);
+    localRecord(groupKey(key, revision, spec), digest, batch, () => batch);
     for (const row of m.rows) {
       if (
         row.state !== "pending" &&

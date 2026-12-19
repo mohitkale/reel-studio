@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { localRecord, readClientWork } from "./client-work";
+import { receiptFor } from "./postiz";
 import { getCutReview } from "./cut-review";
 import { prisma } from "./db";
 import { listProjects } from "./repositories/projects";
@@ -14,12 +15,29 @@ import {
   type PlanView,
   type PlanCut,
   type PlannedPost,
+  type ResultSlot,
 } from "@/lib/post-plan";
 import { ProviderError } from "@/providers/voice/types";
 
 export function savedPosts(change?: (posts: PlannedPost[]) => PlannedPost[]) {
   return localRecord("post-plan-v1", z.array(postSchema), [], change);
 }
+export function resultSlots(): ResultSlot[] {
+  const work = readClientWork();
+  return savedPosts().flatMap((post) => {
+    const { id, cut, fingerprint, at, platform, local, zone } = post;
+    if (!cut || !fingerprint || post.campaign !== work.active ||
+      (work.links[post.key] ?? null) !== work.active || !cut.startsWith("episode:")) return [];
+    const receipt = receiptFor(id);
+    const scheduled = receipt?.postId && receipt.cut === cut && receipt.fingerprint === fingerprint &&
+      receipt.at === at && receipt.platform === platform;
+    return [{
+      id, cut, fingerprint, at, platform, local, zone,
+      scheduled: Boolean(scheduled), account: scheduled ? receipt.account : post.channel,
+    }];
+  });
+}
+
 async function sources() {
   const work = readClientWork();
   const [projects, episodes] = await Promise.all([

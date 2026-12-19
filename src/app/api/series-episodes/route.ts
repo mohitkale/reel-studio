@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { savedBrief } from "@/library/series-campaign";
 import { authorize, authorizeRead } from "@/server/auth";
 import {
   errorResponse,
@@ -40,7 +41,11 @@ export async function GET(req: Request) {
       listSeriesEpisodes(),
       listSeriesExamples(),
     ]);
-    return NextResponse.json({ episodes, examples });
+    const summaries = episodes.map((episode) => {
+      const brief = savedBrief(episode.id);
+      return brief ? { ...episode, promoCalendar: { product: brief.product, start: brief.start } } : episode;
+    });
+    return NextResponse.json({ episodes: summaries, examples });
   } catch (error) {
     return errorResponse(error);
   }

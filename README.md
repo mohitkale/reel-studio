@@ -34,7 +34,7 @@ Click a poster to play the GIF. Open its episode JSON in **Series** to remix the
 
 ## Plan a campaign
 
-Open **Pro → Gallery → Campaign Factory** to [turn one brief into up to 30 days of promos](docs/SERIES.md#campaign-factory). Reuse your own credited footage, compare previews, and use measured visits, downloads or signups to draft the next variations. Posting requires separate approval.
+From **Create → Promote a product**, [plan up to 30 days](docs/SERIES.md#campaign-factory) or test two openings or reactions. Resume a dated group, preview credited recordings from Assets and record results in local time. Posting requires separate approval. For a recurring show, **Series → New episode** previews the latest saved episode before you draft.
 
 ## Try it
 

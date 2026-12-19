@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, mkdir, copyFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { footage, shelfRequest } from "./reaction-shelf";
+import { assetReactionRequest, footage, reactionPreview, shelfRequest } from "./reaction-shelf";
 import { inspectPromoFile } from "./series-promo-media";
 import { runSeriesCompile } from "./series-compile";
 import { seriesEpisodeDir } from "./series-episodes";
@@ -34,17 +34,27 @@ it("requires permission, isolates copies, detects changed bytes and retires futu
   await footage(shelfRequest.parse({ action, id: first.id, task: { ...task, rights: true } }));
   const id = second.id;
   const search = await footage({ action, id, task: { operation: "search", query: "kit SUR" } });
-  expect(search).toMatchObject({ total: 1 });
+  expect(search).toMatchObject({ total: 1, items: [{ inUse: false }] });
+  expect(reactionPreview(sha256).type).toBe("video/mp4");
+  expect(assetReactionRequest.safeParse({
+    action: "reactionAsset", workspace: null, assetId: "asset",
+    persona: "Kit", emotion: "Surprise", credit: "Synthetic", rights: false,
+  }).success).toBe(false);
   const use = { action, id, task: { operation: "use", sha256 } } as const;
   const result = await footage(use);
-  if (!result.pin) throw Error();
+  if (!("pin" in result) || !result.pin) throw Error("Expected a reusable clip.");
   expect(result.pin.sha256).toBe(sha256);
   const stored = path.join(dir, "reaction-clips", result.pin.file);
   await writeFile(stored, "invalid");
   await expect(footage(use)).rejects.toThrow(/invalid media signature/);
   await copyFile(replacement, stored);
   await expect(footage(use)).rejects.toThrow(/changed/);
+  expect(() => reactionPreview(sha256)).toThrow(/changed/);
   await footage({ action, id, task: { operation: "retire", sha256 } });
   await expect(footage(use)).rejects.toThrow(/Refresh/);
+  expect(() => reactionPreview(sha256)).toThrow(/active/);
+  const retired = await footage({ action, id, task: { operation: "search", query: "", includeRetired: true } });
+  expect(retired).toMatchObject({ total: 1, items: [{ retired: expect.any(String) }] });
+  expect(await footage({ action, id, task: { operation: "search", query: "" } })).toMatchObject({ total: 0 });
   expect(inspectPromoFile(seriesEpisodeDir(id), result.pin.file).sha256).toBe(sha256);
 }, 30000);

@@ -7,6 +7,7 @@ import { ProviderError } from "@/providers/voice/types";
 import { localRecord } from "./client-work";
 
 const receipt = z.object({
+  cut: z.string().nullish(), fingerprint: z.string().nullish(), platform: z.string().optional(),
   evidence: z.string(), integration: z.string(), account: z.string(),
   at: z.string(), postId: z.string().nullable(), discloseAI: z.boolean(),
 }).nullable();
@@ -105,6 +106,7 @@ export async function schedule(
   future();
   // Reserve before dispatch. Never repeat an ambiguous submission after a crash.
   const pending = {
+    cut: post.cut, fingerprint: post.fingerprint, platform: post.platform,
     evidence, integration: account.id, account: account.profile || account.name,
     at: post.at, postId: null, discloseAI,
   };

@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { footage, shelfRequest } from "@/library/reaction-shelf";
+import { boardRequest, campaignBoard } from "@/library/campaign-board";
+import { assetReactionRequest, importReactionAsset, footage, shelfRequest } from "@/library/reaction-shelf";
 import { campaignRequest, calendarRequest, campaign } from "@/library/series-campaign";
 import { remix, remixRequest } from "@/library/series-remix";
 import { planRequest, variationPlan } from "@/library/series-variations";
-import { authorize, authorizeRead, authorizeRequest } from "./auth";
+import { authorize, authorizeRead, authorizeRequest, requireWeb } from "./auth";
 import { parseClientInput } from "./api-helpers";
 import { authorRequest, authorPack } from "@/library/community-author";
 import { catalogRequest, managePacks } from "@/library/community-catalog";
@@ -28,7 +29,9 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
+  boardRequest,
   shelfRequest,
+  assetReactionRequest,
   campaignRequest,
   calendarRequest,
   remixRequest,
@@ -58,7 +61,12 @@ export async function growthAction(req: Request, raw: unknown) {
     auth.origin === "mcp" && auth.token.kind === "named"
       ? auth.token.record.maxBatchSize
       : 12;
+  if (x.action === "campaignBoard") return campaignBoard(x.id, cap);
   if (x.action === "schema") return z.toJSONSchema(actions);
+  if (x.action === "reactionAsset") {
+    requireWeb(req);
+    return importReactionAsset(x);
+  }
   if (x.action === "footage") {
     if (x.task.operation !== "search") authorize(req);
     if (x.task.operation === "use") authorizeRequest(req, "artifacts:read");
