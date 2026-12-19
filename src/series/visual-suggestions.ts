@@ -87,8 +87,10 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const definition = line.match(/^(.{1,28}?)\s+(?:means|stands for)\s+(.{1,120})$/i);
   const meaning = definition && definition[1]!.toLowerCase() === title.trim().toLowerCase()
     ? definition[2] : undefined;
+  const framing = [undefined, "reverse", "focus"][index % 3];
+  const illustration = { subject, ...(framing ? { framing } : {}) };
   const recipe = drawing
-    ? { recipe: "title-card", title, illustration: { subject: drawing } }
+    ? { recipe: "title-card", title, illustration }
     : pair
     ? { recipe: "versus", left: keys[0]!.side, right: keys[1]!.side, verdict: title }
     : keys.length === 1
@@ -98,7 +100,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
     : meaning && title.length <= 28
     ? { recipe: "definition", term: title, meaning }
     : subject
-    ? { recipe: "title-card", title, illustration: { subject } }
+    ? { recipe: "title-card", title, illustration }
     : { recipe: "title-card", title };
   return {
     review: !drawing && recipe.recipe === "title-card" && keys.length !== 1,

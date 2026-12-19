@@ -75,7 +75,9 @@ function framing(scene: SeriesScene) {
       scene.format,
       scene.compose?.camera,
       scene.compose?.elements.map((e) =>
-        e.type === "recipe" ? e.recipe : e.type,
+        e.type === "recipe" && e.recipe === "title-card" && e.illustration
+          ? ["illustrated", e.illustration.framing ?? "standard"]
+          : e.type === "recipe" ? e.recipe : e.type,
       ),
     ])
   );

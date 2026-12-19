@@ -51,7 +51,9 @@ needs local speech files. Export is a separate action.
   Going back to the raw script resets visual choices. In a saved scene,
   **Choose a visual** previews a new layout, illustration or plain headline.
   **Use my media** adds a screenshot or clip behind the headline. Undo
-  restores the earlier layout. Other layers stay in place.
+  restores the earlier layout. Other layers stay in place. Studio varies
+  illustrated layouts across scenes. Select a repeat warning to open that
+  scene and change **Illustration layout**, choose another drawing or add media.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. The new script inherits the frame, local voice, captions and

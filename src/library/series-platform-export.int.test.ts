@@ -55,7 +55,9 @@ it.skipIf(process.platform === "win32")(
       const input = scriptBoard(mark, "9:16", splitScript(
         "Find a word fast\nSearch the browser page.\n\n" +
         "Find on page\nOn a Mac, press Cmd + F. On Windows, press Ctrl + F.\n\n" +
-        "Skip to the next match\nType the word, then press Enter to jump between matches.",
+        "Skip to the next match\nType the word, then press Enter to jump between matches.\n\n" +
+        "Skip the mouse\nJump to the address bar.\n\n" +
+        "Type and go\nThe address is selected. Type a new one.",
       ));
       const { episode } = compileSeries(input);
       const timeline = draftTimeline(episode);

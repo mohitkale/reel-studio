@@ -1,6 +1,25 @@
 import { expect, it } from "vitest";
 import { composeSchema } from "./compose/schema";
-import { visualChoice } from "./visual-choice";
+import { compileSeries } from "./compile";
+import { scriptBoard, splitScript } from "./script";
+import { productionFindings } from "./production-review";
+import { visualChoice, repeatedArt } from "./visual-choice";
+
+it("changes composition, keeps the drawing and identifies repeated subjects and layouts", () => {
+  const cards = splitScript("Make coffee.\n\nWatch the train.\n\nOpen a browser.");
+  const { episode } = compileSeries(scriptBoard("Tour", "16:9", cards));
+  const scenes = episode.scenes;
+  expect(repeatedArt(scenes)).toEqual([]);
+  expect(productionFindings(episode).filter((f) => f.rule === "episode-framing")).toEqual([]);
+  for (const [i, scene] of scenes.entries()) {
+    const pick = visualChoice(scene.compose, 0, "Tour", "", i, "")!;
+    expect(pick.framing).toBe(["standard", "reverse", "focus"][i]);
+    scene.compose = composeSchema.parse(pick.reframe("standard"));
+  }
+  expect(repeatedArt(scenes)).toMatchObject([{ index: 2 }]);
+  expect(productionFindings(episode).some((f) => f.rule === "episode-framing")).toBe(true);
+  expect(repeatedArt([scenes[0]!, scenes[1]!, scenes[0]!])[0]?.message).toContain("scene 1");
+});
 
 it("swaps a saved illustration without rewriting cues, other layers or the undo source", () => {
   const before = composeSchema.parse({

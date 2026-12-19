@@ -123,7 +123,7 @@ import {
   steadyEstimate,
 } from "@/components/series/format";
 
-import { visualChoice } from "@/series/visual-choice";
+import { visualChoice, repeatedArt } from "@/series/visual-choice";
 import { applyRoll, rollTargets } from "@/series/b-roll";
 import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, Search, CircleHelp, Smartphone, ClipboardList, Trophy } from "lucide-react";
 
@@ -531,12 +531,25 @@ function SceneForm({
           <fieldset className="grid gap-2 rounded-lg border p-3">
             <legend className="px-1 text-sm font-medium">Choose a visual</legend>
             <p className="text-muted-foreground text-xs">
-              Current visual · {choices.current}. Choose a layout to preview it. Undo restores your previous design.
+              Current visual · {choices.current?.replaceAll("-", " ")}. Choose a layout to preview it. Undo restores your previous design.
             </p>
             <Button size="sm" variant="outline" className="h-auto whitespace-normal"
               onClick={() => choose("suggested")}>
               Suggested · {choices.label}
             </Button>
+            {choices.framing && (
+              <label className="grid gap-1 text-sm">Illustration layout
+                <select className="bg-background rounded-md border p-2" value={choices.framing}
+                  onChange={(event) => {
+                    onChange({ ...scene, compose: choices.reframe(event.target.value) });
+                    preview();
+                  }}>
+                  <option value="standard">Standard</option>
+                  <option value="reverse">Swap sides</option>
+                  <option value="focus">Larger illustration</option>
+                </select>
+              </label>
+            )}
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
               {illustrationChoices.map(([key, label, Icon]) => (
                 <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs"
@@ -2544,6 +2557,12 @@ export function EpisodeWorkspace({
               {result.issues.length} issue(s)
             </span>
           )}
+          {d && repeatedArt(d.scenes).map(({ index, message }) => (
+            <Button key={index} variant="outline" size="sm" className="h-auto whitespace-normal"
+              onClick={() => { setSelected(d.scenes[index]!.id); setTab("scenes"); }}>
+              {message} · Review scene {index + 1}
+            </Button>
+          ))}
           {result.stats && (
             <span className="text-muted-foreground">
               {result.stats.scenes} scenes · {result.stats.lines} lines ·{" "}

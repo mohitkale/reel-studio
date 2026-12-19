@@ -331,9 +331,17 @@
  .${p}-opener.tall {grid-template-rows:50% 50%;text-align:center}
  .${p}-opener.tall article {align-items:center}
  .${p}-opener.tall i {transform-origin:center}
+ .${p}-opener.wide.reverse {grid-template-columns:45% 55%}
+ .${p}-opener.wide.reverse figure {grid-area:1/1}
+ .${p}-opener.wide.reverse article {grid-area:1/2;padding-left:.6em}
+ .${p}-opener.wide.focus {grid-template-columns:40% 60%}
+ .${p}-opener.wide.focus article {align-items:center;text-align:center}
+ .${p}-opener.tall.reverse figure {grid-area:2/1}
+ .${p}-opener.tall.reverse article {grid-area:1/1}
+ .${p}-opener.tall.focus {grid-template-rows:61% 39%}
  `,
     markup: (e, p, h) => {
-      const { subject, episode } = e.illustration;
+      const { subject, episode, framing } = e.illustration;
       const wide = e.w > e.h * 1.4;
       const unit = Math.round(
         Math.min(e.w / (wide ? 30 : 18), e.h / (wide ? 14 : 22)),
@@ -347,7 +355,7 @@
       const badge = episode
         ? `<span>EP ${String(episode).padStart(2, "0")}</span>`
         : "";
-      return `<div class="${p}-opener ${wide ? "wide" : "tall"}" data-opener="${subject}" style="width:${e.w}px;height:${e.h}px;--ink:${luma > 150 ? ink : paper};--accent:${tone};font-size:${unit}px;--headline:${Math.round(unit * (wide ? 3.45 : 2.75))}px">
+      return `<div class="${p}-opener ${wide ? "wide" : "tall"}${framing ? " " + framing : ""}" data-opener="${subject}" style="width:${e.w}px;height:${e.h}px;--ink:${luma > 150 ? ink : paper};--accent:${tone};font-size:${unit}px;--headline:${Math.round(unit * (wide ? 3.45 : 2.75))}px">
  <figure><svg aria-hidden="true" viewBox="0 0 400 360" stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
  <circle cx="200" cy="180" r="154" fill="${accent}" stroke="none" opacity=".16"/>
  <circle cx="200" cy="180" r="167" fill="none" stroke="${accent}" opacity=".75" stroke-width="2" stroke-dasharray="1 13"/>
@@ -362,7 +370,7 @@
         rule = node.querySelector("i"),
         heading = node.querySelector("h1");
       const parts = Array.from(node.querySelectorAll("[data-part]"));
-      const limit = e.h * (e.w > e.h * 1.4 ? 0.94 : 0.49);
+      const limit = e.h * (e.w > e.h * 1.4 ? 0.94 : e.illustration.framing === "focus" ? 0.38 : 0.49);
       // Refit when fonts are ready so the first frame and a seek use the same metrics.
       const fit = () => {
         heading.style.fontSize = "";
