@@ -428,6 +428,8 @@ const illustrationSchema = z.strictObject({
     "updates",
     "page-search",
     "page-match",
+    "address-bar",
+    "address-entry",
     "profiles",
     "paused",
     "guest-list",

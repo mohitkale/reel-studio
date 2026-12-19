@@ -130,6 +130,7 @@ import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, 
 const illustrationChoices = [
   ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
   ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
+  ["address-bar", "Address bar", Monitor], ["address-entry", "Enter address", Monitor],
   ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
   ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
   ["question", "Question", CircleHelp], ["science", "Science", Rocket],

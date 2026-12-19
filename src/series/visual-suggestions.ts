@@ -71,7 +71,14 @@ export function suggestedVisual(title: string, narration: string, index: number,
       ? "page-match"
       : /\b(?:find|search)\b/i.test(text) ? "page-search" : undefined
     : undefined;
-  const drawing = drawingFor(brief) ?? search;
+  const bar = /\b(?:address|url|location) bar\b/i;
+  const address = !keys.length && (!topic || topic === "tech") && bar.test(text + " " + context)
+    ? /\b(?:type|paste|enter|replace|selected|highlighted)\b/i.test(text) &&
+      /\b(?:address|url|link|new one|web site|website)\b/i.test(text)
+      ? "address-entry"
+      : bar.test(text) ? "address-bar" : undefined
+    : undefined;
+  const drawing = drawingFor(brief) ?? address ?? search;
   const subject = drawing ?? topic;
   const pair = keys.length === 2 && keys[0]!.name !== keys[1]!.name && title.length <= 40;
   const points = line.split(/\s*(?:→|;)\s*/);
@@ -99,7 +106,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
       list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
       subject ? "Illustrated · " + subject : "Headline",
     compose: {
-      set: { type: search ? "night" : ["night", "blueprint", "stage"][index % 3]! },
+      set: { type: search || address ? "night" : ["night", "blueprint", "stage"][index % 3]! },
       transition: index ? "fade" : "cut",
       elements: [{ type: "recipe", accent, ...recipe }],
     },

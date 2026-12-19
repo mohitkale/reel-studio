@@ -44,7 +44,9 @@ needs local speech files. Export is a separate action.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
   can appear together. Browser search tips can show a magnifier and moving
-  match highlights. Short steps separated by arrows can become a sequence.
+  match highlights. Address bar tips can show a pointer and typed selection.
+  Choose **Address bar** or **Enter address** to set either drawing manually.
+  Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
   Going back to the raw script resets visual choices. In a saved scene,
   **Choose a visual** previews a new layout, illustration or plain headline.

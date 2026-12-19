@@ -44,6 +44,15 @@
     rect(143, 73, 193, 24, 12, paper) +
     path("M69 145h142m-142 34h76m30 0h138M69 213h144m28 0h71M69 247h70m30 0h103", "none", 10);
   const subjects = {
+    "address-bar": () => browser() +
+      path("M161 85h62m14 0h32", "none", 6) +
+      group("pointer", path("M284 92l9 76 19-18 18 30 18-11-19-30 24-6Z", sun)),
+    "address-entry": () => browser() +
+      rect(144, 72, 194, 26, 12, blue) +
+      group("typing", path("M159 85h129", "none", 7, paper)) +
+      group("caret", path("M301 77v16", "none", 5, paper)) +
+      group("press", rect(253, 195, 116, 91, 16, mint) +
+        path("M339 218v28h-57m18-17-18 17 18 17", "none", 11)),
     "page-search": () => browser() + group("search",
       path("M274 212l59 59", "none", 34) + path("M274 212l59 59", sun, 19, coral) +
       dot(231, 169, 66, mint, 10) + path("M190 169h80m-62-19h46m-53 38h60", "none", 9)),
@@ -271,6 +280,9 @@
   const flip = (t, x) =>
     `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    pointer: (t) => `translate(${-23 * (1 - progress(t, 0.25))} ${53 * (1 - progress(t, 0.25))})`,
+    typing: (t) => `translate(159 0) scale(${0.08 + 0.92 * progress(t / 3, 0.15)} 1) translate(-159 0)`,
+    caret: (t) => `translate(${-119 * (1 - progress(t / 3, 0.15))} 0)`,
     match: (t) => {
       const step = progress(t, 0.55);
       return `translate(${-101 * step} ${68 * step})`;
