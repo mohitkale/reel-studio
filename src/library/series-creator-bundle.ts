@@ -13,8 +13,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { portraitCover } from "@/series/portrait-cover";
+import { renderCover, writeCoverCrop } from "./series-platform-export";
 import sharp from "sharp";
 import { z } from "zod";
 import { buildCaptions } from "@/lib/captions";
@@ -30,7 +30,7 @@ import {
   timelineSchema,
   type SeriesEpisode,
 } from "@/series/schema";
-import { SERIES_PLATFORM_PRESETS, platformThumbArgs } from "@/series/platforms";
+import { SERIES_PLATFORM_PRESETS } from "@/series/platforms";
 import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesRender,
@@ -555,21 +555,19 @@ export async function writeCreatorBundle(
       await writeFile(path.join(temp, f), v, { signal });
     await copyFile(video, path.join(temp, basename + ".mp4"));
     signal?.throwIfAborted();
-    for (const [i, t] of options.entries()) {
-      const at = Math.min(
-        data.timeline.total - 0.05,
-        data.timeline.total * (i === options.length - 1 ? 0.72 : 0.32),
-      );
-      await promisify(execFile)(
-        "ffmpeg",
-        platformThumbArgs(
-          t,
-          video,
-          path.join(temp, basename + "." + t.name + ".jpg"),
-          Math.max(0, at),
-        ),
-        { signal, timeout: 30000 },
-      );
+    const cover = renderCover(seriesArtifactBase(video, data.platform));
+    const headline = episode.episode.coverHeadline || episode.episode.mark;
+    for (const t of options) {
+      signal?.throwIfAborted();
+      const alt = t.name === "alternative";
+      const targetFile = path.join(temp, basename + "." + t.name + ".jpg");
+      if (cover && !alt) await writeCoverCrop(cover, t, targetFile);
+      else {
+        // Fit the complete fallback title on wide exports as well.
+        await sharp(Buffer.from(portraitCover(headline, alt)))
+          .resize(t.w, t.h, { fit: t.h >= t.w ? "cover" : "contain", background: alt ? "#371c31" : "#0a2047" })
+          .jpeg({ quality: 92 }).toFile(targetFile);
+      }
     }
     const sums: Record<string, string> = {};
     for (const f of (await readdir(temp)).sort())

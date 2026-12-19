@@ -79,6 +79,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompilePanel } from "./compile-panel";
+import { cn } from "@/lib/utils";
+import { portraitCover } from "@/series/portrait-cover";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -1182,18 +1184,29 @@ function AddMediaButton({
   );
 }
 
-function CoverPanel({ episode }: { episode: SeriesEpisodeDetail }) {
+function CoverPanel({ episode, draft, setHeadline }: {
+  episode: SeriesEpisodeDetail;
+  draft: Draft;
+  setHeadline: (v: string | undefined) => void;
+}) {
+  const portrait = aspectOf(draft) === "9:16";
+  const headline = String(draft.episode?.coverHeadline ?? "");
+  const first = draft.scenes[0];
+  const authored = first?.format === "thumb" || first?.data?.thumbnail === true;
+  const src = episode.coverUrl ?? (portrait && (!authored || headline.trim())
+    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(headline.trim() || String(draft.episode?.mark || episode.name)))
+    : null);
   const cover = useSeriesCover(episode.id);
   const fileRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className="grid gap-2">
       <Label>Cover image (optional)</Label>
       <div className="flex gap-3">
-        <div className="bg-muted flex aspect-video w-48 shrink-0 items-center justify-center overflow-hidden rounded-lg border">
-          {episode.coverUrl ? (
+        <div className={cn("bg-muted flex shrink-0 items-center justify-center overflow-hidden rounded-lg border", portrait ? "aspect-[9/16] w-24" : "aspect-video w-48")}>
+          {src ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={episode.coverUrl}
+              src={src}
               alt="Cover"
               className="h-full w-full object-cover"
             />
@@ -1205,9 +1218,24 @@ function CoverPanel({ episode }: { episode: SeriesEpisodeDetail }) {
         </div>
         <div className="flex flex-col gap-2">
           <p className="text-muted-foreground max-w-sm text-xs">
-            Your own 16:9 image (1920×1080) replaces the thumbnail card as the
-            video&apos;s first frame and its exported thumbnail.
+            Upload a cover in the video’s frame shape to use it as the first frame and thumbnail.
+            {portrait && " The profile grid uses the center 3:4 crop."}
           </p>
+          {portrait && !episode.coverUrl && (
+            <label className="text-sm">
+              Cover headline
+              <Input value={headline} maxLength={80}
+                placeholder={authored ? "Use opening card" : String(draft.episode?.mark || episode.name)}
+                onChange={(event) => setHeadline(event.target.value || undefined)} />
+            </label>
+          )}
+          {portrait && src && (
+            <figure className="text-xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="Profile grid crop" className="aspect-[3/4] w-20 rounded object-cover" />
+              <figcaption>Profile grid</figcaption>
+            </figure>
+          )}
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -1280,7 +1308,7 @@ function EpisodeTab({
     setDraft({ ...draft, score: { ...score, ...patch } });
   return (
     <div className="grid gap-5">
-      <CoverPanel episode={episode} />
+      <CoverPanel episode={episode} draft={draft} setHeadline={(coverHeadline) => setEp({ coverHeadline })} />
       <SpeechDirection
         scenes={draft.scenes}
         onMix={setScore}

@@ -314,6 +314,10 @@ episode from JSON"):
      without losing the selected scene.
    - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
      counters, music moments and an optional cover image.
+     For 9:16, preview the profile grid crop and edit **Cover headline**.
+     An uploaded image takes priority over the title. Without an upload,
+     an opening thumbnail card is kept unless you enter a headline.
+     Render and the creator bundle use the same saved cover.
    - **Cast** (stickman skits): each character's name, style, colour, voice and
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.

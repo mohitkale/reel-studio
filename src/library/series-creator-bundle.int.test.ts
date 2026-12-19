@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
+import sharp from "sharp";
+import { portraitCover } from "@/series/portrait-cover";
+import { writeCoverCrop } from "./series-platform-export";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -62,6 +65,24 @@ function fixtureVideo(seconds: number) {
   ]);
   return video;
 }
+it("packages the saved portrait cover and grid crop without sampling transitions", async () => {
+  const video = fixtureVideo(1);
+  const title = portraitCover("Tabs <tips> & shortcuts");
+  expect(title).toContain("&lt;tips&gt;");
+  const cover = path.join(root, "source.thumbnail.jpg");
+  await sharp(Buffer.from(title)).jpeg().toFile(cover);
+  const episode = { ...ep, episode: { ...ep.episode, aspect: "9:16" } };
+  await writeCreatorBundle(root, "portrait", video, {
+    ...snapshot, episode, platform: "reels",
+  });
+  for (const [name, h] of [["cover", 1920], ["grid", 1440]] as const) {
+    const direct = path.join(root, name + ".jpg");
+    await writeCoverCrop(cover, { w: 1080, h }, direct);
+    const bundled = await readFile(path.join(root, "portrait", "reels." + name + ".jpg"));
+    expect(bundled.equals(await readFile(direct))).toBe(true);
+    expect((await sharp(bundled).stats()).channels[0]!.max).toBeGreaterThan(200);
+  }
+});
 it("delivers a replayable generated promo with credits and subtitles", async () => {
   const input = promoExamples.solution,
     episode = compileSeries(input).episode,
