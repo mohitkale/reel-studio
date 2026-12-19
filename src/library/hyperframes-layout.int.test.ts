@@ -97,6 +97,87 @@ it("checks the wrapped caption overlay on a scaled portrait master", async () =>
   await expect(check()).rejects.toThrow(/s01 .*Caption outside safe area/);
 }, 60000);
 
+it("isolates Series scenes across interleaved capture starts and reverse seeks", async () => {
+  const dir = folder();
+  const episode = episodeSchema.parse({
+    version: 1,
+    kind: "series-episode",
+    series: "glimpse",
+    episode: { mark: "Browser Breaks", aspect: "9:16" },
+    scenes: ["s01", "s02", "s03"].map((id) => ({
+      id,
+      slug: id,
+      format: "compose",
+      hold: 2,
+      lines: [{ text: id }],
+      compose: {
+        set: { type: "night" },
+        transition: id === "s02" ? "wipe" : "cut",
+        elements: [{ type: "title", text: id, y: 180 }],
+      },
+    })),
+  });
+  const file = writeSeriesProject({
+    episode,
+    timeline: draftTimeline(episode),
+    dir,
+    episodeDir: dir,
+    scale: 1 / 3,
+  });
+  const { default: puppeteer } = await import("puppeteer");
+  const browser = await puppeteer.launch({
+    executablePath: process.env.REEL_VERIFY_CHROME,
+    args: ["--allow-file-access-from-files", "--disable-gpu"],
+  });
+  try {
+    for (const first of [0, 1 / 30]) {
+      const page = await browser.newPage();
+      await page.goto(pathToFileURL(file).href);
+      const visible = await page.evaluate((start) => {
+        type Clock = {
+          __timelines: { main: { seek(t: number, suppress: boolean): void } };
+        };
+        const { main } = (window as typeof window & Clock).__timelines;
+        const hosts = document.querySelectorAll<HTMLElement>(
+          "[data-composition-src]",
+        );
+        const probes = Array.from(hosts, (host) => {
+          // A future scene draws at local time zero and can override its
+          // host's visibility:hidden with an explicitly visible descendant.
+          host.style.visibility = "hidden";
+          const label = document.createElement("span");
+          label.style.visibility = "visible";
+          label.textContent = host.id;
+          return host.appendChild(label);
+        });
+        return [start, 1.99, 2, 4, 2.5, 0].map((t, i) => {
+          // Check frame zero before the worker has made its first seek.
+          if (i || t) main.seek(t, false);
+          return probes
+            .filter((label) =>
+              label.checkVisibility({
+                opacityProperty: true,
+                visibilityProperty: true,
+              }),
+            )
+            .map((label) => label.textContent);
+        });
+      }, first);
+      expect(visible).toEqual([
+        ["s01"],
+        ["s01"],
+        ["s02"],
+        ["s03"],
+        ["s02"],
+        ["s01"],
+      ]);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}, 60000);
+
 it("keeps the fourth quiz answer above the portrait caption band", async () => {
   const dir = folder();
   const episode = episodeSchema.parse(

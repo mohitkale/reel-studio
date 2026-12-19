@@ -143,6 +143,14 @@ function VoiceStep() {
   const queryClient = useQueryClient();
   const [error, setError] = React.useState<string>();
   const [playing, setPlaying] = React.useState<string>();
+  const sample = React.useRef<HTMLAudioElement | null>(null);
+  React.useEffect(
+    () => () => {
+      sample.current?.pause();
+      sample.current = null;
+    },
+    [],
+  );
   const status = useQuery({
     queryKey: ["voice-model"],
     queryFn: () => apiGet<VoiceModelStatus>("/api/voice-model"),
@@ -170,13 +178,18 @@ function VoiceStep() {
 
   async function play(voiceId: string) {
     setError(undefined);
+    sample.current?.pause();
+    const audio = new Audio();
+    sample.current = audio;
     setPlaying(voiceId);
     try {
       const result = await apiPost<{ audioUrl: string }>("/api/voice-preview", {
-        providerId: "kokoro",
+        providerId: "kokoro-server",
         voiceId,
       });
-      await new Audio(result.audioUrl).play();
+      if (sample.current !== audio) return;
+      audio.src = result.audioUrl;
+      await audio.play();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not play the sample");
     } finally {

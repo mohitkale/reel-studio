@@ -16,7 +16,8 @@ import {
   splitPhonemes,
   type Synthesize,
 } from "@/series/voice";
-import { voiceModelCacheDir } from "@/library/voice-model";
+import { getVoiceModelStatus } from "@/library/voice-model";
+import { KOKORO_MODEL_ID } from "@/providers/voice/kokoro";
 
 type KokoroGenerate = (
   text: string,
@@ -90,16 +91,18 @@ export async function seriesSynth(
   )
     return (text) => threadedTake(text, voiceId, speed, frozenIpa);
   kokoro ??= (async () => {
-    const { KokoroTTS } = await import("kokoro-js");
+    const { cached, location } = await getVoiceModelStatus();
+    const fp32 = existsSync(path.join(location, "onnx", "model.onnx"));
+    if (!cached && !fp32)
+      throw new Error(
+        "Download the voice in Studio setup or run npm run voice:download, then retry the preview.",
+      );
     const { env } = await import("@huggingface/transformers");
     env.allowRemoteModels = false;
-    const fp32 = existsSync(
-      path.join(await voiceModelCacheDir(), "onnx", "model.onnx"),
-    );
-    const tts = await KokoroTTS.from_pretrained(
-      "onnx-community/Kokoro-82M-v1.0-ONNX",
-      { dtype: fp32 ? "fp32" : "q8" },
-    );
+    const { KokoroTTS } = await import("kokoro-js");
+    const tts = await KokoroTTS.from_pretrained(KOKORO_MODEL_ID, {
+      dtype: fp32 ? "fp32" : "q8",
+    });
     const { phonemize } = await import("phonemizer");
     // The speaker and speed come per call; this holds only the loaded model.
     const generate: KokoroGenerate = async (text, voice, rate, frozenIpa) => {
@@ -129,7 +132,11 @@ export async function seriesSynth(
         await tts.model.dispose();
       },
     };
-  })();
+  })().catch((error: unknown) => {
+    // A preview can start before the first download finishes. Retry in place.
+    kokoro = undefined;
+    throw error;
+  });
   const { generate, precision } = await kokoro;
   return cachedSynth(
     (text) => generate(text, voiceId, speed, frozenIpa),

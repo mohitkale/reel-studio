@@ -46,7 +46,9 @@ Download the repository or clone it with
    **Start Reel Studio.cmd** (Windows). On Linux run `node scripts/launcher.mjs`.
    Review the setup prompts and keep the window open. Installation may
    require a download. The browser opens when the local app is ready.
-2. In **Your first video**, choose **Use my script** to start with your own
+2. For local narration, choose **Continue → Download the voice** in setup.
+   Play a sample, then choose **Back**. You can also skip the download.
+   In **Your first video**, choose **Use my script** to start with your own
    words. **Save and preview** completes setup. To try a sample, pick a **Local example**, replace **Opening line**
    and choose **Play preview**. The captioned storyboard works offline after
    setup without a voice model, account or API key.
@@ -56,7 +58,8 @@ Download the repository or clone it with
    **Settings → Run setup again** brings back the sample.
 
 For [local development](docs/GETTING_STARTED.md#developer-setup), `npm run dev`
-uses Webpack by default. Press Ctrl+C once to stop Studio and its worker.
+uses Webpack and keeps media routes available during recompilation.
+Press Ctrl+C once to stop Studio and its worker.
 See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 
 ### Try an editable Series episode
@@ -66,6 +69,8 @@ For a complete conversation, choose **Stickman · rooftop** in the Series editor
 Try [Stickman 2.0](docs/SERIES.md#stickman-20) with the **Stickman · notebook** starter. Scrub a pose track, switch the look and preview local choreography. The same editable storyboard works over MCP.
 
 Reels and Series keep background music at the selected level during narration.
+Series previews and exports target −16 LUFS. A brief sound effect or loud
+syllable no longer turns down the entire episode.
 
 1. Open [Series in your local Studio](http://localhost:3000/series) and choose **New episode**.
 2. Under **Start from**, choose the **Myth or fact** example and click **Create**.
@@ -79,6 +84,7 @@ Paste your script and choose **Use my words**. Choose whether to speak every lin
 or keep separate headlines silent. Check **Spoken opening** before **Save and preview**.
 After adding or renaming scenes, save and choose **Next episode** to continue the show.
 Portrait Series previews and exports keep burned-in captions inside the Reels, Shorts and TikTok guides.
+Parallel exports keep each scene’s artwork within its own time on screen.
 See [two browser tips](docs/assets/browser-breaks.jpg) with illustrated actions and labeled shortcuts.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client

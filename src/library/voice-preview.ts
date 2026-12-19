@@ -1,10 +1,47 @@
 import { createHash } from "node:crypto";
+import path from "node:path";
 
+import { createInferenceGate, KokoroQueueFull } from "@/lib/kokoro-chunks";
 import { getProvider } from "@/providers/voice/registry";
 import { ProviderError, type ProviderId } from "@/providers/voice/types";
 import { getAssetStore } from "@/library/storage";
 
 export const VOICE_PREVIEW_TEXT = "Hi, how are you doing today?";
+
+// A setup sample must use the installed model. Isolate Transformers' offline
+// setting and the native ONNX session, which can abort on macOS at Next shutdown.
+const sampleGate = createInferenceGate();
+async function localSample(voiceId: string): Promise<Buffer> {
+  try {
+    return await sampleGate(async () => {
+      // Run the installed script with tsx. Turbopack rewrites a static Worker
+      // import into a bundled loader that relies on __dirname in an ESM route.
+      const { Worker } = process.getBuiltinModule("node:worker_threads");
+      const worker = new Worker(
+        path.join(process.cwd(), "scripts", "kokoro-preview-worker.ts"),
+        {
+          execArgv: ["--import", "tsx"],
+          workerData: { voiceId, text: VOICE_PREVIEW_TEXT },
+        },
+      );
+      try {
+        return await new Promise<Buffer>((resolve, reject) => {
+          worker.once("message", (wav: Uint8Array) => resolve(Buffer.from(wav)));
+          worker.once("error", reject);
+          worker.once("exit", () => reject(new Error("Voice preview stopped")));
+        });
+      } finally {
+        await worker.terminate();
+      }
+    });
+  } catch (error) {
+    throw new ProviderError(
+      error instanceof Error ? error.message : "Could not make the voice sample",
+      error instanceof KokoroQueueFull ? 503 : 502,
+      "kokoro-server",
+    );
+  }
+}
 
 function previewKey(
   providerId: string,
@@ -71,12 +108,21 @@ export async function getOrCreateVoicePreview(input: {
     );
   }
 
-  const result = await provider.synth({
-    voiceId: input.voiceId,
-    modelId: input.modelId,
-    text,
-    ...(input.raw ? { rawText: true } : {}),
-  });
-  await store.put(key, result.wav);
+  const defaultKokoroSample =
+    input.providerId === "kokoro-server" &&
+    text === VOICE_PREVIEW_TEXT &&
+    !input.modelId &&
+    !input.raw;
+  const wav = defaultKokoroSample
+    ? await localSample(input.voiceId)
+    : (
+        await provider.synth({
+          voiceId: input.voiceId,
+          modelId: input.modelId,
+          text,
+          ...(input.raw ? { rawText: true } : {}),
+        })
+      ).wav;
+  await store.put(key, wav);
   return { audioUrl: store.url(key), cached: false };
 }

@@ -142,7 +142,7 @@ export function sceneAudioKey(
     ...(providers.length
       ? { profiles: providers.map((p) => seriesVoiceProfile(p)) }
       : {}),
-    v: 3, // Refresh pre-adaptive timing and mixes, retaining cached voice takes.
+    v: 4, // Refresh peak-limited mixes while retaining cached voice takes.
     format: scene.format,
     lines: scene.lines,
     lead: scene.lead,

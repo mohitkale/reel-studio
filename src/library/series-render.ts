@@ -370,7 +370,7 @@ export async function renderSeriesEpisode(
   );
   onProgress?.({ stage: "finish", progress: 0, message: "Finishing" });
   // The producer's own audio pass leaves the mix about 0.9 dB quieter; ship the
-  // finished mix itself (already at -16 LUFS, -1.5 dBTP), encoded once.
+  // finished mix itself, with headroom for a single AAC encode.
   if (built.audioPath && existsSync(built.audioPath)) {
     const muxed = `${out}.mux.mp4`;
     execFileSync("ffmpeg", [

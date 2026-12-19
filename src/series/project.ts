@@ -710,6 +710,9 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
 <html lang="en">
   <head>
 ${seriesPageHead({ W, H, aspect, addons, brand: episode.brand, devanagari: episodeUsesDevanagari(episode) })}
+    <style>
+      #root [data-series-inactive] { opacity: 0 !important; pointer-events: none; }
+    </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}"${scale !== 1 ? ` style="width: ${W}px; height: ${H}px"><div id="stage" style="position: absolute; left: 0; top: 0; width: ${frame.w}px; height: ${frame.h}px; transform: scale(${scale}); transform-origin: 0 0">` : ">"}
@@ -723,6 +726,23 @@ ${mounts}
 ${scale !== 1 ? "      </div>\n" : ""}${audio}    </div>
     <script>
 ${seriesRootScript(cfg)}
+      // Capture workers can seek straight into different frames. Hide each
+      // inactive host as a group, even if a nested label sets visibility:visible.
+      // Keep it in the layout so text measurements don't depend on seek order.
+      (() => {
+        const main = window.__timelines.main;
+        const { scenes, total } = window.TIMELINE;
+        const mounts = scenes.map(scene => document.getElementById(scene.id));
+        const sync = () => {
+          const time = main.time();
+          mounts.forEach((mount, index) => {
+            const end = scenes[index + 1]?.start ?? total;
+            mount.toggleAttribute("data-series-inactive", time < scenes[index].start || time >= end);
+          });
+        };
+        main.eventCallback("onUpdate", sync);
+        sync();
+      })();
     </script>
   </body>
 </html>
