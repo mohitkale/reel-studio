@@ -54,6 +54,21 @@ export const postSchema = slot.extend({
   posted: z.iso.datetime().nullable(),
 });
 export type PlannedPost = z.infer<typeof postSchema>;
+export type ResultSlot = Pick<PlannedPost, "id" | "cut" | "fingerprint" | "local" | "zone" | "platform" | "at"> & {
+  account: string;
+  scheduled: boolean;
+};
+
+export function matchedSlots(
+  posts: ResultSlot[],
+  clips: { episode?: string; job?: string; sha256?: string }[],
+) {
+  return posts.flatMap((post) => {
+    const index = clips.findIndex((c) => c.episode && c.job && c.sha256 &&
+      post.cut === "episode:" + c.episode + ":" + c.job && post.fingerprint === c.sha256);
+    return index < 0 ? [] : [{ ...post, index }];
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
 export type PlanWork = {
   key: string;
   title: string;

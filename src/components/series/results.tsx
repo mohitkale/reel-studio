@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { matchedSlots, slotInstant, type ResultSlot } from "@/lib/post-plan";
+import { apiGet } from "@/lib/api-client";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ export function Results({
   id,
   batch,
   clips,
+  fullHD,
   test,
   onDraft,
 }: {
@@ -30,14 +33,36 @@ export function Results({
   id: string;
   batch: string;
   clips: BatchRow[];
+  fullHD: BatchRow[];
 }) {
+  const corrections = React.useRef<HTMLDetailsElement>(null);
   const [data, load] = React.useState<Ledger>(),
     [text, set] = React.useState(""),
     [error, tell] = React.useState(""),
     [platform, platformFor] = React.useState("X"),
     [key, edit] = React.useState(""),
+    [posts, list] = React.useState<ResultSlot[]>([]),
+    [slotId, pick] = React.useState(""),
     [index, select] = React.useState(0);
-  const clip = clips[index];
+  const slots = matchedSlots(posts, clips);
+  const slot = slots.find((r) => r.id === slotId);
+  const clip = clips[slot?.index ?? index];
+  const zone = slot?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const caption = (c: BatchRow) => [
+    fullHD.some((v) => v.episode === c.episode && v.job === c.job) ? "Full HD" : "Preview",
+    c.name, c.changes.opening, c.changes.reaction,
+  ].filter(Boolean).join(" · ");
+  async function loadResults() {
+    await send("read");
+    try {
+      list(await apiGet<ResultSlot[]>("/api/post-plan?results=1"));
+      pick("");
+    } catch {
+      list([]);
+      pick("");
+      tell("Planner unavailable. Choose the exact file manually.");
+    }
+  }
   async function send(operation: string, remove?: string, record?: unknown) {
     try {
       tell("");
@@ -63,17 +88,13 @@ export function Results({
     <details className="grid min-w-0 gap-2 rounded border p-3">
       <summary>Private post results</summary>
       <p>
-        Keep unknown metrics absent. Use zero only when measured. Times need a
-        zone.
+        Leave unknown counts blank. Use zero only when measured.
       </p>
-      <Button variant="outline" onClick={() => void send("read")}>
+      <Button variant="outline" onClick={() => void loadResults()}>
         Load results
       </Button>
       {data && (
         <>
-          <Button variant="outline" onClick={() => void send("export")}>
-            Export results JSON
-          </Button>
           <Analysis
             test={test}
             key={clip?.variant + "-" + data.revision}
@@ -82,11 +103,30 @@ export function Results({
             batch={batch}
             variant={clip?.variant}
           />
-          <ImportRows id={id} batch={batch} reload={() => void send("read")} />
+          {slots.length > 0 && <label>Find a planned post
+            <NativeSelect value={slotId} onChange={(e) => {
+              const next = slots.find((s) => s.id === e.target.value);
+              pick(e.target.value);
+              if (next) {
+                select(next.index);
+                platformFor(next.platform);
+              }
+              set("");
+              edit("");
+            }}>
+              <option value="">Choose a planned post or select a cut below</option>
+              {slots.map((s) => <option value={s.id} key={s.id}>
+                {s.local.replace("T", " ")} · {s.zone} · {s.account} · {s.platform} · {caption(clips[s.index]!)}
+              </option>)}
+            </NativeSelect>
+          </label>}
+          {slot && <p>{slot.scheduled ? "Scheduled via Postiz" : "Planned locally"} · {slot.account} · {slot.local.replace("T", " ")} {slot.zone}.
+            Confirm actual publication on the platform.</p>}
           <label>
             Posted cut
             <NativeSelect
-              value={index}
+              value={slot?.index ?? index}
+              disabled={Boolean(slot)}
               onChange={(e) => {
                 select(Number(e.target.value));
                 set("");
@@ -95,7 +135,7 @@ export function Results({
             >
               {clips.map((c, i) => (
                 <option key={i} value={i}>
-                  {c.name} · {c.sha256?.slice(0, 8)}
+                  {caption(c)}
                 </option>
               ))}
             </NativeSelect>
@@ -107,6 +147,7 @@ export function Results({
                 muted
                 preload="metadata"
                 className="max-h-52"
+                poster={clip.thumbnail}
                 src={clip.video}
                 aria-label="Posted cut"
               />
@@ -114,18 +155,21 @@ export function Results({
                 Platform
                 <Input
                   value={platform}
+                  readOnly={Boolean(slot)}
                   onChange={(e) => platformFor(e.target.value)}
                 />
               </label>
-              <details key={clip.sha256 + "-" + data.revision}>
+              <details key={slotId + "-" + clip.job + "-" + data.revision}>
                 <summary>Record conversions</summary>
                 <form className="grid gap-2" onSubmit={(event) => {
                   event.preventDefault();
                   const fields = new FormData(event.currentTarget);
                   const hours = Number(fields.get("hours"));
-                  const published = new Date(String(fields.get("published")) + "Z");
-                  if (!Number.isFinite(published.getTime())) {
-                    tell("Enter the UTC publication time.");
+                  let published: Date;
+                  try {
+                    published = new Date(slotInstant(String(fields.get("published")), zone));
+                  } catch (e) {
+                    tell(String(e));
                     return;
                   }
                   const counts = Object.fromEntries(
@@ -138,14 +182,15 @@ export function Results({
                     return;
                   }
                   void send("create", undefined, {
-                    version: 1, id, batch, platform, variant: clip.variant, exportDigest: clip.sha256,
+                    version: 1, id, batch, platform: slot?.platform ?? platform,
+                    label: slot?.account.slice(0, 120), variant: clip.variant, exportDigest: clip.sha256,
                     post: fields.get("post"), hours, published: published.toISOString(),
                     observed: new Date(end).toISOString(), metrics: counts,
                   });
                 }}>
                   <p>Enter cumulative counts at the end of the window. Only include stars directly attributed to this post.</p>
-                  <label>Post ID<Input name="post" required maxLength={120} /></label>
-                  <label>Published in UTC<Input type="datetime-local" name="published" required /></label>
+                  <label>Public post link or unique post ID<Input name="post" required maxLength={120} /></label>
+                  <label>Actual publication time · {zone}<Input type="datetime-local" name="published" required /></label>
                   <label>Hours after publication<Input type="number" name="hours" min="1" max="87600" defaultValue={test?.hours ?? 48} required /></label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {Object.entries({
@@ -159,6 +204,14 @@ export function Results({
                   <Button type="submit">Save measured counts</Button>
                 </form>
               </details>
+            </>
+          )}
+          <details ref={corrections} className="space-y-2">
+            <summary>Advanced · file IDs, imports and corrections</summary>
+            <ImportRows id={id} batch={batch} reload={() => void send("read")} />
+            <Button variant="outline" onClick={() => void send("export")}>Export results JSON</Button>
+            {clip && (<>
+              <p className="break-all">Export · {clip.sha256}</p>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -212,18 +265,25 @@ export function Results({
               </Button>
             </>
           )}
+          <p>Account changes · {JSON.stringify(data.accountDeltas)}</p>
+          </details>
           {data.records.map((s) => (
             <div key={s.key} className="border-t py-2 break-words">
               <strong>
-                {s.record.platform} · {s.record.post}
+                {s.record.platform} · {s.record.label} · {new Date(s.record.published).toLocaleString()}
               </strong>
               <p>
-                {s.title} · {s.record.observed} · {s.duration}s
+                {s.creative ?? s.title} · {s.record.hours} hours · {s.duration}s
               </p>
-              <p>{JSON.stringify(s.record.metrics)}</p>
+              <p>{Object.entries(s.record.metrics).map(([name, value]) => name + " " + value).join(" · ")}</p>
+              <details>
+                <summary>Advanced · review or correct post</summary>
+                <p>{s.record.post}</p>
               <Button
                 variant="outline"
                 onClick={() => {
+                  const panel = corrections.current;
+                  if (panel) { panel.open = true; panel.scrollIntoView({ block: "nearest" }); }
                   set(show(s.record));
                   edit(s.key);
                 }}
@@ -239,9 +299,9 @@ export function Results({
               >
                 Remove
               </Button>
+              </details>
             </div>
           ))}
-          <p>Account changes · {JSON.stringify(data.accountDeltas)}</p>
         </>
       )}
       {error && <p role="alert">{error}</p>}
@@ -370,6 +430,7 @@ function Analysis({
       issues: string[];
     }>(),
     [error, tell] = React.useState(""),
+    [metric, chooseMetric] = React.useState<string>(test?.metric ?? "signups/visits"),
     [paired, limitToTest] = React.useState(Boolean(test)),
     [factor, chooseFactor] = React.useState("reaction"),
     [drafting, wait] = React.useState(false),
@@ -389,7 +450,10 @@ function Analysis({
               await growth<ReturnType<typeof insights>>({
                 action: "insights",
                 id,
+                group: "format",
+                sort: "rate",
                 ...fields,
+                ...(metric === "custom" ? {} : { numerator: metric.split("/")[0], denominator: metric.split("/")[1] }),
                 ...(paired && test ? { pair: test.pair, group: "format" } : {}),
                 hours: Number(fields.hours),
               }),
@@ -406,7 +470,17 @@ function Analysis({
           First hours
           <Input type="number" name="hours" min="1" defaultValue={test?.hours ?? 48} />
         </label>
-        {Object.entries({
+        <label>Success measure
+          <NativeSelect value={metric} onChange={(e) => chooseMetric(e.target.value)}>
+            <option value="signups/visits">Signups per visit</option>
+            <option value="clicks/views">Clicks per view</option>
+            <option value="downloads/visits">Downloads per visit</option>
+            <option value="custom">Choose other metrics</option>
+          </NativeSelect>
+        </label>
+        <details open={metric === "custom"}>
+          <summary>Advanced · grouping, metrics and sort order</summary>
+          {Object.entries({
           group: [
             "format",
             "experiment",
@@ -421,7 +495,7 @@ function Analysis({
           numerator: ["clicks", "visits", "downloads", "signups", "attributedStars"],
           denominator: ["impressions", "views", "clicks", "visits", "downloads"],
           sort: ["rate", "views", "impressions", "sample"],
-        }).map(([k, options]) => (
+        }).filter(([k]) => metric === "custom" || (k !== "numerator" && k !== "denominator")).map(([k, options]) => (
           <label key={k}>
             {k}
             <NativeSelect name={k} disabled={paired && k === "group"}
@@ -433,6 +507,7 @@ function Analysis({
             </NativeSelect>
           </label>
         ))}
+        </details>
         <Button type="submit">Compare results</Button>
       </form>
       {data && (
@@ -447,14 +522,15 @@ function Analysis({
               </NativeSelect>
             </label>
           )}
-          {data.cohorts.map((c) => (
+          {data.cohorts.map((c, i) => (
             <div key={c.platform + c.source}>
               <strong>{c.platform}</strong>
-              {c.source && <p>Source {c.source.slice(0, 8)} · {c.reason ?? "Leading observed rate shown first"}</p>}
+              {c.source && <p>Source {i + 1} · {c.reason ?? "Leading observed rate shown first"}</p>}
               {c.remaining && <p>Posts still needed · {c.remaining.map((r) => r.option + " " + r.needed).join(" · ")}</p>}
               {c.groups.map((s) => (
                 <p key={s.name} className="break-all">
-                  {s.format ? s.format.label + " · " + s.name.slice(0, 8) : s.name} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
+                  {data.query.pair && (data.query.pair[0] === s.name ? "A · " : "B · ")}
+                  {s.format?.label ?? (["variant", "source"].includes(data.query.group) ? "Group " + (c.groups.indexOf(s) + 1) : s.name)} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
                   % · {s.sample} posts · {s.flags.join(", ")}
                 </p>
               ))}
@@ -486,13 +562,15 @@ function Analysis({
             </summary>
             <pre className="break-all whitespace-pre-wrap">{show(data)}</pre>
           </details>
+          <details><summary>Advanced · export comparison</summary>
           <Button onClick={() => download("insights.json", show(data))}>
             Save comparison JSON
-          </Button>
+          </Button></details>
         </>
       )}
       {variant && (
-        <>
+        <details>
+          <summary>Advanced · custom follow-up JSON</summary>
           <label>
             One factor against the posted cut
             <Textarea
@@ -532,7 +610,7 @@ function Analysis({
               </Button>
             </>
           )}
-        </>
+        </details>
       )}
       {error && <p role="alert">{error}</p>}
     </details>

@@ -115,6 +115,7 @@ export function CompareCuts({
                   <>
                     <video
                       className="max-h-96 w-full bg-black"
+                      poster={row.thumbnail}
                       aria-label={i ? "Candidate preview" : "Baseline preview"}
                       ref={(v) => {
                         players.current[i] = v;
@@ -254,6 +255,7 @@ export function CompareCuts({
           onDraft={onDraft}
           id={id}
           batch={batch}
+          fullHD={view.deliveries}
           clips={[
             ...view.rows,
             ...view.deliveries,
@@ -301,7 +303,7 @@ export function PlanDelivery({ episode, job, fingerprint, name, plannedDate }: {
     <div className="grid gap-2">
       {source && match ? (
         <>
-          <p>{name} · {fingerprint.slice(0, 8)} · Check the local time. Planning does not publish.</p>
+          <p>{name} · Full HD · Check the local time. Planning does not publish.</p>
           <Slot
             source={source}
             cuts={[match]}

@@ -14,8 +14,10 @@ export function Variations({ id, initial }: {
   initial?: { plan?: Plan; view?: import("@/library/series-comparison").Comparison; index: number; date: string };
 }) {
   const loaded = initial?.plan ?? initial?.view;
-  const editor = React.useRef<HTMLTextAreaElement>(null);
+  const editor = React.useRef<HTMLButtonElement>(null);
   const [pin, pinTo] = React.useState<string | undefined>(loaded?.revision);
+  const [manual, setManual] = React.useState(!initial);
+  const [opening, editOpening] = React.useState("Still losing notes?");
   const [text, set] = React.useState(
     show(loaded?.spec ?? {
       version: 1,
@@ -61,6 +63,7 @@ export function Variations({ id, initial }: {
       <summary>Variations · plan and compare</summary>
       <fieldset disabled={busy} className="grid min-w-0 gap-3 pt-3">
         {!initial && <CampaignGroups key={id} id={id} edit={(value, revision) => {
+          setManual(false);
           set(value);
           pinTo(revision);
           review(undefined);
@@ -68,22 +71,33 @@ export function Variations({ id, initial }: {
           identify("");
           editor.current?.focus();
         }} />}
+        {manual && <label>Try a second opening against the original
+          <Input value={opening} maxLength={120} onChange={(e) => {
+            editOpening(e.target.value);
+            set(show({ version: 1, limit: 5, mode: "single", axes: { opening: [e.target.value] } }));
+            review(undefined);
+          }} />
+        </label>}
+        <details className="space-y-2">
+          <summary>Advanced · edit variation JSON</summary>
         <p>
           Use single for one change per cut, grid for combinations, or rows for
           named changes. Edit opening, reaction, caption, voice, camera or
           aspect.
         </p>
         <Textarea
-          ref={editor}
           aria-label="Variation plan"
           value={text}
           rows={8}
           onChange={(e) => {
+            setManual(false);
             set(e.target.value);
             review(undefined);
           }}
         />
+        </details>
         <Button
+          ref={editor}
           variant="outline"
           onClick={() =>
             void run(async () => {
@@ -149,6 +163,8 @@ export function Variations({ id, initial }: {
             </Button>
           </>
         )}
+        <details>
+          <summary>Advanced · open by batch digest</summary>
         <Input
           aria-label="Batch digest"
           placeholder="Batch digest or last opened"
@@ -158,6 +174,7 @@ export function Variations({ id, initial }: {
             save(undefined);
           }}
         />
+        </details>
         <Button variant="outline" onClick={() => manage("status")}>
           Open or refresh batch
         </Button>
@@ -177,6 +194,7 @@ export function Variations({ id, initial }: {
               date={initial?.date}
               onDraft={(value, revision) => {
                 review(undefined);
+                setManual(false);
                 set(value);
                 pinTo(revision);
                 editor.current?.focus();

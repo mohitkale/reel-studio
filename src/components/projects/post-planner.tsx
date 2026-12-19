@@ -320,8 +320,8 @@ export function Slot({
             </option>}
             {cuts.map((c) => (
               <option key={c.cut} value={c.cut}>
-                {c.approved ? "Approved" : "Rendered"} · {c.label} ·{" "}
-                {c.cut.slice(-6)}
+                {c.approved ? "Approved" : "Rendered"} · {c.label}
+                {!pinned && " · " + c.cut.slice(-6)}
               </option>
             ))}
           </NativeSelect>

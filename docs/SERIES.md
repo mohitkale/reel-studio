@@ -274,8 +274,11 @@ Cliffhanger: 10,000 overnight sign-ups, 9,000 are bots.
 ```
 
 Only the title line is needed; free text works too. On **Series**, choose
-**New episode → An outline**, paste it and pick the episode it continues from
-(its voice, HUD counters, end card and style carry on). The episode opens on its
+**New episode → An outline**. Pick a show. Studio selects its latest valid
+numbered episode by season and episode, then by edit time for matching numbers.
+Check the thumbnail when available, voice, style, counters, end card and open
+question. Choose an earlier source under **Continues from** or select a bundled
+example explicitly. Paste the outline. The episode opens on its
 **Plan** tab, which writes it in two steps. Each is a prompt to copy into any
 chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
 
@@ -2833,11 +2836,16 @@ In **Series → New episode → Compact storyboard JSON**, choose a promo, edit 
 
 ## Campaign Factory
 
-In **Pro → Gallery → Campaign Factory**, enter a product, a question, two demo steps, the result, a call to action and a start date. Preview 1–30 days. Six opening lines rotate against five animated reactions. The body stays fixed. Dates are suggestions. **Save editable campaign** creates one illustrated promo. Repeating the same approved brief in that workspace reopens the same episode.
+Choose **Create → Promote a product** or **Pro → Gallery → Campaign Factory**. Enter a product, a question, two demo steps, the result, a call to action and a start date.
 
-In the saved **Storyboard**, add your own screen recording if needed. Under **Reaction promo → Replace footage → Opening reaction**, import a video and expand **UGC reaction library**. Record an alias, emotion, credit and terms. Confirm permission for storage, reuse and likeness. Studio trusts this confirmation. It stores the full recording including any audio under the Studio home. Search the active campaign or solo library by those fields. **Use in opening** copies the verified clip into this episode, muted. Check trim, framing, audio and credit before applying. Retiring a clip removes it from future searches and leaves the stored media and existing edits intact.
+- **Explore** rotates six opening lines against five animated reactions over 1–30 days. Each pairing appears once.
+- **Test** varies an opening line or animated reaction. Hold the other setting, demo, voice and call to action fixed. Pick the rate and hours to measure. Preview 6–30 dates alternating A and B. Render two distinct cuts and plan separate posts. Collect at least three measured posts per option on one platform over equal windows. The comparison counts only those two versions by default and shows how many observations are missing.
 
-Open **Variations → Load campaign**, choose a group and review the planned hooks. A group replaces the current variation draft. Preview and approve each group separately. Groups contain up to ten cuts or the lower token limit. Use the [variation controls](#variation-plans) to review renders and select final cuts. Preview the same group again to reopen existing work.
+**Save editable campaign** opens the first group for review. Use **Resume a campaign** on Create or the campaign link in Series to return. Select a date to see the opening and latest cut. After reviewing a cut, **Refresh calendar** and use **Next unreviewed**. Dates are suggestions. Repeating the same approved brief in that workspace reopens the same episode.
+
+In the saved **Storyboard**, add your own screen recording if needed. Under **Reaction promo → Replace footage → Opening reaction**, import a video and expand **UGC reaction library**. Alternatively choose **Add to reaction library** on an MP4 or WebM video in **Assets**. Record an alias, emotion, credit and terms. Confirm permission for storage, reuse and likeness. Studio trusts this confirmation. It stores the full recording including any audio under the Studio home. Search the active campaign or solo library by those fields. Set the in and out points and choose **Preview muted** to audition a recording without changing the draft. **Use in opening** copies the verified clip into this episode, muted. Check trim, framing, audio and credit before applying. Retiring a clip blocks future reuse from the shelf. **Include retired clips** shows its status. Studio keeps the stored media and existing edits intact.
+
+From the original Storyboard editor, open **Variations → Load campaign**, choose a group and review the planned hooks. A group replaces the current variation draft. Preview and approve each group separately. Groups contain up to ten cuts or the lower token limit. Use the [variation controls](#variation-plans) to review renders and select final cuts. Preview the same group again to reopen existing work.
 
 After rendering the preferred version, choose **Plan this Full HD cut**. Studio checks the exact file and suggests noon on the planned date. Confirm the channel, platform, time and timezone before saving locally. Review the entry separately in [Post planner](GETTING_STARTED.md#plan-and-deliver-a-post). Generating drafts never creates a live schedule.
 
@@ -2889,7 +2897,7 @@ In MCP use growth `{action:"compare",id,batch}`. To choose, send action choose w
 
 ### Private results
 
-Open a comparison and load **Private post results**. Pick the exact posted file by digest, enter the platform and post identifier and fill the observation JSON with zoned publication and observation times. Use separate post IDs for reposts and a new observation time for each snapshot. Omit unmeasured metrics. Save star and fork changes separately. Only the local project ledger contains observations, outside the editable video and creator bundle.
+Open a comparison and load **Private post results**. Choose a planned post by date, account and opening or select a file manually. The planner matches both render and file fingerprint. Studio shows the account from a matching confirmed Postiz receipt when available and otherwise uses the planned channel. Check the thumbnail and video. Use **Advanced** for file identifiers, raw imports, corrections and JSON. Use separate post IDs for reposts and a new observation time for each snapshot. Omit unmeasured metrics. Save star and fork changes separately. Only the local project ledger contains observations, outside the editable video and creator bundle.
 
 MCP growth action results uses id and operation read or export. For create include record and the current ledger revision, starting at zero. For correct also pass the key. Remove takes the key and revision. Account accepts a separate delta with platform, observed, stars and forks. Reload before correcting a stale revision.
 
@@ -2903,9 +2911,9 @@ To draft without submitting, send `{action:"follow",id,batch,variant,axes:{openi
 
 ### Compare formats and conversions
 
-Under **Private post results → Load results**, select the exact posted file and platform. Choose **Record conversions**. Supply the post ID, publication time in UTC and totals measured at the end of a completed window. CSV and JSON also accept `visits`, `downloads`, `signups` and `attributedStars`. Bring counts from your analytics. Include only stars attributed to that post. Record account-wide changes separately. Empty counts are unknown and measured zeros are included.
+Under **Private post results → Load results**, select the exact posted file and platform. Choose **Record conversions**. Supply the public post link or unique ID, actual publication time in the displayed timezone and totals measured at the end of a completed window. A scheduled time is only a reference. Studio flags ambiguous clock changes. CSV and JSON also accept `visits`, `downloads`, `signups` and `attributedStars`. Bring counts from your analytics. Include only stars attributed to that post. Record account-wide changes separately. Empty counts are unknown and measured zeros are included.
 
-In **Compare windows and plan a follow-up**, choose **format**, sort by rate and pick the two metrics. For example, 4 signups from 100 visits and 2 from 50 give 6 / 150, or 4%. Each source revision and platform is separate. Each group represents the same compiled cut, including its opening, reaction, demo and other settings. A leading rate requires two or more formats, at least three posts each, a positive denominator and no tie for the lead. These are descriptive results. The comparison cannot isolate a cause or guarantee future performance.
+In **Compare windows and plan a follow-up**, choose **Signups per visit** or another rate. Advanced options control grouping and sorting. For example, 4 signups from 100 visits and 2 from 50 give 6 / 150, or 4%. Each source revision and platform is separate. Each group represents the same compiled cut, including its opening, reaction, demo and other settings. A leading rate requires two or more formats, at least three posts each, a positive denominator and no tie for the lead. These are descriptive results. The comparison cannot isolate a cause or guarantee future performance.
 
 Choose reaction, camera or voice speed and **Draft variations from leader**. The leading cut stays as the control. Review up to three alternatives in Variations. Only the existing approval step starts a render. If the source, media or results change, compare again.
 
