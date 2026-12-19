@@ -59,7 +59,9 @@ needs local speech files. Export is a separate action.
   Write `(45 seconds)`, `45s` or `0:45` in the heading or add a `Duration`
   line. **New episode → An outline → Target seconds** overrides that length.
   Explainers up to 60 seconds skip separate opening and closing cards.
-  Plan keeps the target when you reopen it.
+  Plan keeps the target when you reopen it. Portrait covers show the episode
+  title in large type and the series name and number on a separate line.
+  **Cover headline** replaces the title. An uploaded cover takes precedence.
   **Pacing** defaults to Quick for short scripts and short explainer plans.
   Quick shows the hook immediately and leaves 0.24 seconds after each scene.
   Standard keeps relaxed entrances and pauses. Saved scenes retain their timing.

@@ -81,7 +81,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompilePanel } from "./compile-panel";
 import { cn } from "@/lib/utils";
-import { portraitCover } from "@/series/portrait-cover";
+import { coverText, portraitCover } from "@/series/portrait-cover";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -1248,10 +1248,11 @@ function CoverPanel({ episode, draft, setHeadline }: {
 }) {
   const portrait = aspectOf(draft) === "9:16";
   const headline = String(draft.episode?.coverHeadline ?? "");
+  const mark = String(draft.episode?.mark || episode.name);
   const first = draft.scenes[0];
   const authored = first?.format === "thumb" || first?.data?.thumbnail === true;
   const src = episode.coverUrl ?? (portrait && (!authored || headline.trim())
-    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(headline.trim() || String(draft.episode?.mark || episode.name)))
+    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(mark, false, headline))
     : null);
   const cover = useSeriesCover(episode.id);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -1282,7 +1283,7 @@ function CoverPanel({ episode, draft, setHeadline }: {
             <label className="text-sm">
               Cover headline
               <Input value={headline} maxLength={80}
-                placeholder={authored ? "Use opening card" : String(draft.episode?.mark || episode.name)}
+                placeholder={authored ? "Use opening card" : coverText(mark).headline}
                 onChange={(event) => setHeadline(event.target.value || undefined)} />
             </label>
           )}

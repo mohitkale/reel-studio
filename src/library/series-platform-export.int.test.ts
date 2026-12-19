@@ -51,14 +51,13 @@ it.skipIf(process.platform === "win32")(
     try {
       vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
       vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
-      const input = scriptBoard("Browser tips", "9:16", splitScript(
+      const mark = "Tiny Browser Tips · S1 · E02 · Find a word fast";
+      const input = scriptBoard(mark, "9:16", splitScript(
         "Find a word fast\nSearch the browser page.\n\n" +
         "Find on page\nOn a Mac, press Cmd + F. On Windows, press Ctrl + F.\n\n" +
         "Skip to the next match\nType the word, then press Enter to jump between matches.",
       ));
       const { episode } = compileSeries(input);
-      const title = "Reopen a closed tab";
-      episode.episode.coverHeadline = title;
       const timeline = draftTimeline(episode);
       const result = await renderSeriesEpisode({
         episode, timeline, quality: "check",
@@ -71,9 +70,10 @@ it.skipIf(process.platform === "win32")(
       execFileSync("ffmpeg", ["-v", "error", "-i", result.video, "-frames:v", "1", "-q:v", "2", opening]);
       const stats = await sharp(opening).stats();
       expect(stats.channels[0]!.max).toBeGreaterThan(200);
-      const artwork = portraitCover(title);
-      expect(artwork).toContain(">Reopen a</text>");
-      expect(artwork).toContain(">closed tab</text>");
+      const artwork = portraitCover(mark);
+      expect(artwork).toContain(">Tiny Browser Tips · S1 E02</text>");
+      expect(artwork).toContain(">Find a</text>");
+      expect(artwork).toContain(">word fast</text>");
       const approved = await sharp(Buffer.from(artwork))
         .jpeg({ quality: 94 }).toBuffer();
       expect(readFileSync(result.thumbnail!).equals(approved)).toBe(true);

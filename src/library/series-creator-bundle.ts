@@ -568,7 +568,6 @@ export async function writeCreatorBundle(
     await copyFile(video, path.join(temp, basename + ".mp4"));
     signal?.throwIfAborted();
     const cover = renderCover(seriesArtifactBase(video, data.platform));
-    const headline = episode.episode.coverHeadline || episode.episode.mark;
     const aspect = render?.aspect ?? (data.platform
       ? SERIES_PLATFORM_PRESETS[data.platform].aspect
       : episode.episode.aspect ?? "16:9");
@@ -583,7 +582,7 @@ export async function writeCreatorBundle(
           ? "contain" : "cover";
         await writeCoverCrop(cover, t, targetFile, fit);
       } else if (aspect === "9:16") {
-        await sharp(Buffer.from(portraitCover(headline, alt)))
+        await sharp(Buffer.from(portraitCover(episode.episode.mark, alt, episode.episode.coverHeadline)))
           .resize(t.w, t.h, {
             fit: t.h >= t.w ? "cover" : "contain",
             background: alt ? "#371c31" : "#0a2047",
