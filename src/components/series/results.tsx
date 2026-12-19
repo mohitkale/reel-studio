@@ -364,12 +364,15 @@ function Analysis({
       issues: string[];
     }>(),
     [error, tell] = React.useState(""),
+    [factor, chooseFactor] = React.useState("reaction"),
+    [drafting, wait] = React.useState(false),
     [axis, change] = React.useState('{"opening":["Where did my note go?"]}');
   return (
     <details className="space-y-2">
       <summary>Compare windows and plan a follow-up</summary>
       <form
         className="grid gap-2"
+        onChange={() => { display(undefined); plan(undefined); }}
         onSubmit={async (e) => {
           e.preventDefault();
           const fields = Object.fromEntries(new FormData(e.currentTarget));
@@ -422,6 +425,15 @@ function Analysis({
       {data && (
         <>
           <p>{data.formula}</p>
+          {data.cohorts.some((c) => c.leader) && (
+            <label>Keep the leading cut and change only
+              <NativeSelect disabled={drafting} value={factor} onChange={(e) => chooseFactor(e.target.value)}>
+                <option value="reaction">Reaction</option>
+                <option value="camera">Camera</option>
+                <option value="voice">Voice speed</option>
+              </NativeSelect>
+            </label>
+          )}
           {data.cohorts.map((c) => (
             <div key={c.platform + c.source}>
               <strong>{c.platform}</strong>
@@ -432,6 +444,25 @@ function Analysis({
                   % · {s.sample} posts · {s.flags.join(", ")}
                 </p>
               ))}
+              {c.leader && (
+                <Button disabled={drafting} type="button" onClick={async () => {
+                  tell("");
+                  wait(true);
+                  try {
+                    const next = await growth<NonNullable<typeof spec>>({
+                      action: "replicate", query: data.query, revision: data.revision,
+                      platform: c.platform, source: c.source, variant: c.leader?.variant, factor,
+                    });
+                    onDraft(show(next.spec), next.revision);
+                  } catch (e) {
+                    tell(String(e));
+                  } finally {
+                    wait(false);
+                  }
+                }}>
+                  {drafting ? "Preparing draft…" : "Draft variations from leader"}
+                </Button>
+              )}
             </div>
           ))}
           {!data.cohorts.length && <p>No matching measurements. Check your window and metric choices below.</p>}

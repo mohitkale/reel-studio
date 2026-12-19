@@ -2831,6 +2831,36 @@ MP4 and WebM clips are limited to 100 MiB and 120 seconds. Still images are limi
 
 In **Series → New episode → Compact storyboard JSON**, choose a promo, edit the reaction and final message, then choose **Preview compilation** and **Save episode**. Open **Storyboard** in the saved workspace. Import a replacement, check the credit, crop, trim and sound, and preview compilation again. Choose **Watch promo** and enable sound. Apply compilation only after checking the preview. **Cancel promo edits** returns to the saved source. An import adds a file to the episode but does not change the cut until you apply. The visual and JSON editors remain available. Export a draft and use the creator bundle for the [remix materials](MCP.md#reaction-promo-over-stdio).
 
+## Campaign Factory
+
+In **Pro → Gallery → Campaign Factory**, enter a product, a question, two demo steps, the result, a call to action and a start date. Preview 1–30 days. Six opening lines rotate against five animated reactions. The body stays fixed. Dates are suggestions. **Save editable campaign** creates one illustrated promo. Repeating the same approved brief in that workspace reopens the same episode.
+
+In the saved **Storyboard**, add your own screen recording if needed. Under **Reaction promo → Replace footage → Opening reaction**, import a video and expand **UGC reaction library**. Record an alias, emotion, credit and terms. Confirm permission for storage, reuse and likeness. Studio trusts this confirmation. It stores the full recording including any audio under the Studio home. Search the active campaign or solo library by those fields. **Use in opening** copies the verified clip into this episode, muted. Check trim, framing, audio and credit before applying. Retiring a clip removes it from future searches and leaves the stored media and existing edits intact.
+
+Open **Variations → Load campaign**, choose a group and review the planned hooks. A group replaces the current variation draft. Preview and approve each group separately. Groups contain up to ten cuts or the lower token limit. Use the [variation controls](#variation-plans) to review renders and select final cuts. Choose each finished version separately in [Post planner](GETTING_STARTED.md#plan-and-deliver-a-post). No calendar entry or post is sent when generating drafts.
+
+From MCP call `create_series_episode` with this input. To save, send it again with the returned `accept` inside `growth`. Read the saved plan with `growth: {action:"calendar",id}` and use each returned batch as a variation spec.
+
+```json
+{
+  "growth": {
+    "action": "campaign",
+    "brief": {
+      "product": "One Tray",
+      "problem": "Where did I put that task?",
+      "first": "Open your inbox.",
+      "next": "Drag a note to Today.",
+      "benefit": "See all your tasks in one place.",
+      "call": "Try it with one note.",
+      "start": "2028-02-28",
+      "days": 30
+    }
+  }
+}
+```
+
+Use `growth: {action:"footage",id,task:{operation:"search",query:"surprise",offset:0}}`. Each page has up to 20 results. Save with operation `save`, imported file, sha256, persona, emotion, credit and confirmed rights. Use or retire with operation `use` or `retire` and sha256. Using a clip also needs `artifacts:read`. Review the returned pin and credit before adding them to the promo. See `growth: {action:"schema"}` for all fields.
+
 ## Recipe gallery
 
 Open **Gallery → Find a format**. Combine intent, aspect and sound. Choose a title to view its transcript and required inputs. The six [featured examples](assets/recipe-previews.jpg) play on the local machine with sound off. Select a beat or line to jump to the actual cut. Other formats show a poster and estimated beats where available. Download the source, copy the MCP prompt or choose **Use this format**. Browsing and downloading create no episodes.
@@ -2868,6 +2898,16 @@ For a new post map each 1-based row explicitly, e.g. `[{row:1,variant,exportDige
 Choose **Compare windows and plan a follow-up**. In MCP use growth `{action:"insights",id,hours:48,group:"opening",sort:"rate",denominator:"impressions"}`. Rank within platforms and the exact window since publication. Click rate is 100 × total clicks divided by total impressions or total views across rows with measured clicks and positive denominators. Ten clicks from 200 impressions and 12 from 400 give 5% and 3%, or 3.67% together. Exclusions retain reasons. Fewer than three posts is sparse. Mixed treatments and platforms limit interpretation. This is descriptive, separate from the creator's preference.
 
 To draft without submitting, send `{action:"follow",id,batch,variant,axes:{opening:["What changed?"]}}`. Edit the returned spec and preview again before approving.
+
+### Compare formats and conversions
+
+Under **Private post results → Load results**, select the exact posted file and platform. Choose **Record conversions**. Supply the post ID, publication time in UTC and totals measured at the end of a completed window. CSV and JSON also accept `visits`, `downloads`, `signups` and `attributedStars`. Bring counts from your analytics. Include only stars attributed to that post. Record account-wide changes separately. Empty counts are unknown and measured zeros are included.
+
+In **Compare windows and plan a follow-up**, choose **format**, sort by rate and pick the two metrics. For example, 4 signups from 100 visits and 2 from 50 give 6 / 150, or 4%. Each source revision and platform is separate. Each group represents the same compiled cut, including its opening, reaction, demo and other settings. A leading rate requires two or more formats, at least three posts each, a positive denominator and no tie for the lead. These are descriptive results. The comparison cannot isolate a cause or guarantee future performance.
+
+Choose reaction, camera or voice speed and **Draft variations from leader**. The leading cut stays as the control. Review up to three alternatives in Variations. Only the existing approval step starts a render. If the source, media or results change, compare again.
+
+With MCP use `growth: {action:"insights",id,hours:48,group:"format",sort:"rate",numerator:"signups",denominator:"visits"}`. From a cohort with a leader, pass the returned query, ledger revision, platform, source and leader variant into `growth: {action:"replicate",query,revision,platform,source,variant,factor:"reaction"}`. Review the plan like any other batch.
 
 ### Community packs
 

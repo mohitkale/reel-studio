@@ -10,6 +10,8 @@ import { catalogRequest, managePacks } from "@/library/community-catalog";
 import { inspectRequest, inspectPack } from "@/library/community-pack";
 import {
   summaryRequest,
+  replicateRequest,
+  replicate,
   followRequest,
   insights,
   followUp,
@@ -35,6 +37,7 @@ const actions = z.discriminatedUnion("action", [
   catalogRequest,
   inspectRequest,
   summaryRequest,
+  replicateRequest,
   followRequest,
   importRequest,
   resultsRequest,
@@ -80,6 +83,7 @@ export async function growthAction(req: Request, raw: unknown) {
   }
   if (x.action === "inspectPack") return inspectPack(x.file);
   if (x.action === "insights") return insights(x);
+  if (x.action === "replicate") return replicate(x, cap);
   if (x.action === "follow") return followUp(x, cap);
   if (x.action === "import") {
     if (x.accept) authorize(req);

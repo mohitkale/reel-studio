@@ -32,6 +32,10 @@ Click a poster to play the GIF. Open its episode JSON in **Series** to remix the
 | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.jpg" width="220" alt="Three stickman characters act out script, voice, and motion in Tiny Studio"></a> | <a href="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.gif"><img src="https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.jpg" width="220" alt="A robot host reveals Jupiter as the answer in Bot Quiz"></a> |
 | **Tiny Studio** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-tiny-studio.json)                                                                                    | **Bot Quiz** · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.mp4) · [JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.json)                                                                   |
 
+## Plan a campaign
+
+Open **Pro → Gallery → Campaign Factory** to [turn one brief into up to 30 days of promos](docs/SERIES.md#campaign-factory). Reuse your own credited footage, compare previews, and use measured visits, downloads or signups to draft the next variations. Posting requires separate approval.
+
 ## Try it
 
 Use **Node 24 LTS** (24.15 or newer), **FFmpeg**, **FFprobe** and **Chrome**.

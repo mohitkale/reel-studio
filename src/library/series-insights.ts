@@ -177,3 +177,61 @@ export async function followUp(x: z.infer<typeof followRequest>, cap: number) {
     conflict("Restore the original assets and source before continuing.");
   return report;
 }
+
+export const replicateRequest = z.strictObject({
+  action: z.literal("replicate"),
+  query: summaryRequest,
+  revision: z.number().int().nonnegative(),
+  platform: z.string().min(1).max(120),
+  source: digest,
+  variant: digest,
+  factor: z.enum(["reaction", "camera", "voice"]),
+});
+type Replicate = z.infer<typeof replicateRequest>;
+
+export function verifiedLeader(x: Replicate, ledger: Ledger) {
+  const report = insights(x.query, ledger);
+  const cohort = report.cohorts.find((c) =>
+    c.platform === x.platform && c.source === x.source,
+  );
+  if (report.revision !== x.revision || cohort?.leader?.variant !== x.variant)
+    conflict("Results changed or there is no clear leader. Compare formats again.");
+  return cohort.leader;
+}
+
+export async function replicate(x: Replicate, cap: number) {
+  const { id } = x.query;
+  const leader = verifiedLeader(x, resultStore(id));
+  if (cap < 2) conflict("Allow a batch of at least two to compare a new take.");
+  const options = {
+    reaction: ["double-take", "aha", "closer-look", "side-eye"],
+    camera: ["medium", "detail", "wide"],
+    voice: [0.9, 1, 1.15],
+  }[x.factor];
+  const choices = options.filter((v) => v !== leader.changes[x.factor]);
+  const draft = (values: (string | number)[]) =>
+    followUp(followRequest.parse({
+      action: "follow", id, batch: leader.batch, variant: leader.variant,
+      axes: { [x.factor]: values },
+    }), cap);
+  // The original may have inherited a setting from the source. Omit any
+  // candidate that compiles to the same cut, including inherited defaults.
+  const unique: (string | number)[] = [];
+  const seen = new Set([leader.variant]);
+  for (const choice of choices) {
+    const result = await draft([choice]);
+    const candidate = result.rows[1];
+    if (!candidate && result.issues.length) conflict(result.issues.join(" "));
+    if (candidate && !seen.has(candidate.variant)) {
+      unique.push(choice);
+      seen.add(candidate.variant);
+    }
+    if (unique.length === Math.min(cap - 1, 3)) break;
+  }
+  if (!unique.length) conflict("Choose a different factor to make a distinct edit.");
+  const plan = await draft(unique);
+  if (plan.issues.length || plan.revision !== x.source)
+    conflict(plan.issues.join(" ") || "Restore the original source and try again.");
+  verifiedLeader(x, resultStore(id));
+  return plan;
+}

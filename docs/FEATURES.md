@@ -23,6 +23,8 @@ The Post planner's existing delivery action supports [optional Postiz scheduling
 
 ## Capabilities
 
+`GAL01` and `SER01` include [Campaign Factory](SERIES.md#campaign-factory), searchable credited footage, conversion entry, format comparisons and draft replication through Gallery, the Series storyboard and the existing `create_series_episode` growth actions. `PRD01` includes optional web-only scheduling through the existing delivery route.
+
 **Mode** records where each capability is available in Studio. **Simple + Pro**
 includes shared features and local services used in either mode. **Pro** marks
 the full manual tools. REST and MCP availability are recorded under **Reach**.

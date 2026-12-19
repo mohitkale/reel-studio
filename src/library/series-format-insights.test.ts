@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { insights } from "./series-insights";
+import { insights, verifiedLeader } from "./series-insights";
 import type { Ledger } from "./series-results";
 
 const id = "ep_1234567890";
@@ -40,4 +40,16 @@ it("compares combinations inside one source and platform and withholds sparse or
   expect(insights(query, v).cohorts[0]?.reason).toMatch(/tied/);
   v.records[0]!.record.hours = 24;
   expect(insights(query, v).excluded).toHaveLength(1);
+});
+it("recomputes the lead and refuses stale edits, changed metrics and runner-up substitutions", () => {
+  const v = history();
+  const request = {
+    action: "replicate", query, revision: 5, platform: "Shorts",
+    source: "e".repeat(64), variant: "a".repeat(64), factor: "reaction",
+  } as const;
+  expect(verifiedLeader(request, v).changes.reaction).toBe("aha");
+  expect(() => verifiedLeader({ ...request, revision: 4 }, v)).toThrow(/again/);
+  expect(() => verifiedLeader({ ...request, variant: "b".repeat(64) }, v)).toThrow(/again/);
+  v.records[0]!.record.metrics.signups = undefined;
+  expect(() => verifiedLeader(request, v)).toThrow(/again/);
 });
