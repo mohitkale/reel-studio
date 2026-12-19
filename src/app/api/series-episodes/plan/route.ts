@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     const body = parseClientInput(
       z.object({
         outline: z.string().min(1).max(20_000),
+        seconds: z.number().int().positive().max(43200).optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),
         from: z.string().max(80).optional(),
         name: z.string().max(120).optional(),

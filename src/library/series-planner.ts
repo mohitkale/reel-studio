@@ -178,7 +178,7 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
-    seconds: outline.seconds ?? plan.seconds ?? null,
+    seconds: plan.seconds ?? outline.seconds ?? null,
     scenes,
     remaining: scenes.filter((s) => s.status === "draft").length,
   };
@@ -211,6 +211,7 @@ function parseReply(
 /** Start an episode from an outline: a skeleton episode and the plan. */
 export async function startSeriesPlan(input: {
   outline: string;
+  seconds?: number;
   from?: string;
   name?: string;
   /** Characters for a stickman episode; they replace the base episode's cast. */
@@ -223,6 +224,7 @@ export async function startSeriesPlan(input: {
   prompt: string;
 }> {
   const outline = parseSeriesOutline(input.outline);
+  outline.seconds = input.seconds ?? outline.seconds;
   if (!outline.text) throw new ProviderError("The outline is empty", 400);
   const cast = input.cast?.length
     ? z.array(castMemberSchema).max(6).parse(input.cast)
@@ -315,7 +317,9 @@ export async function applySeriesScript(
       fix: seriesFixRequest(parsed.issues, "script"),
     };
   const base = await planBase(plan);
-  const script = scriptSchemaFor(base).safeParse(parsed.value);
+  const outline = parseSeriesOutline(plan.outline);
+  outline.seconds = plan.seconds ?? outline.seconds;
+  const script = scriptSchemaFor(base, outline.seconds).safeParse(parsed.value);
   if (!script.success) {
     const issues = issuesOf(script.error);
     return {
@@ -338,7 +342,7 @@ export async function applySeriesScript(
   }
   const episode = episodeFromScript({
     script: script.data,
-    outline: parseSeriesOutline(plan.outline),
+    outline,
     base,
   });
   const check = checkSeriesEpisode(episode);
@@ -354,7 +358,7 @@ export async function applySeriesScript(
     step: "visuals",
     scenes: Object.fromEntries(
       script.data.scenes.map((s, i) => [
-        episode.scenes[i + scriptStart(base)]!.id,
+        episode.scenes[i + scriptStart(base, outline.seconds)]!.id,
         { title: s.title, brief: s.visual, status: "draft" as const },
       ]),
     ),

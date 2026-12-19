@@ -9,6 +9,8 @@ Library tracks episode export status, narration and the latest available downloa
 
 The Series scene editor previews local visual replacements, headlines and media.
 
+New episode and the outline planning API accept a target in seconds.
+
 ## Rules
 
 - Every capability has one disposition: **keep as is**, **keep and simplify the

@@ -81,6 +81,18 @@ it("continues a short pasted script directly and from an outline", async () => {
   expect(result.episode?.stats?.scenes).toBe(2);
 });
 
+it("keeps an explicit short target through reload and accepts two scenes without padding", async () => {
+  const started = await planner.startSeriesPlan({ outline: "# Search (45 seconds)", seconds: 15 });
+  const id = started.episode.id;
+  expect(started.prompt).toContain("Aim for 15 seconds");
+  expect(started.prompt).toContain("across 2 scenes");
+  expect((await planner.getSeriesPlan(id)).plan.seconds).toBe(15);
+  expect((await planner.getSeriesPlan(id)).scriptPrompt).toBe(started.prompt);
+  const result = await planner.applySeriesScript(id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
+  expect(result.episode?.stats?.scenes).toBe(2);
+  expect(result.plan?.scenes[0]?.id).toBe("s02");
+});
+
 it("matches six different briefs, retains the script and reports generic fallbacks", async () => {
   const { episode: { id } } = await planner.startSeriesPlan({ outline: "# One face, two names" });
   const script = { ...SCRIPT, scenes: SCRIPT.scenes.map((s, i) => ({

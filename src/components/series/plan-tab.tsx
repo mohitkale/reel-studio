@@ -171,6 +171,7 @@ export function PlanTab({
               1
             </Badge>
             <span className="font-medium">The script</span>
+            {plan.seconds && <Badge variant="outline">Target · {plan.seconds} seconds</Badge>}
             {plan.step !== "script" && (
               <span className="text-muted-foreground flex items-center gap-1 text-xs">
                 <CheckCircle2 className="size-3.5 text-emerald-500" />
