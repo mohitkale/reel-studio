@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { showSummary } from "@/series/continue-channels";
 import { useSeriesEpisode } from "@/hooks/series-episodes";
+import { CampaignBoard } from "@/components/series/campaign-board";
 import { EpisodeWorkspace } from "@/components/series/episode-workspace";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,9 @@ export default function SeriesEpisodePage({
           </Link>
         )}
       </nav>
+      {query.get("campaign") === "1" && (
+        <CampaignBoard key={id} id={id} updated={episode.updatedAt} />
+      )}
       <EpisodeWorkspace
         key={episode.id}
         episode={episode}

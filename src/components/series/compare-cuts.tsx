@@ -15,13 +15,19 @@ export function CompareCuts({
   id,
   batch,
   onDraft,
+  initial,
+  startIndex,
+  date,
 }: {
+  initial?: View;
+  startIndex?: number;
+  date?: string;
   id: string;
   batch: string;
   onDraft: (value: string, revision: string) => void;
 }) {
-  const [view, update] = React.useState<View>(),
-    [index, choose] = React.useState(1),
+  const [view, update] = React.useState<View | undefined>(initial),
+    [index, choose] = React.useState(startIndex ?? 1),
     [reason, note] = React.useState(""),
     [message, tell] = React.useState(""),
     [audio, focus] = React.useState(-1),
@@ -50,7 +56,7 @@ export function CompareCuts({
             }),
       });
       update(next);
-      if (next.rows.length === 1) choose(0);
+      if (index >= next.rows.length) choose(0);
     } catch (e) {
       tell(String(e));
     } finally {
@@ -226,6 +232,7 @@ export function CompareCuts({
                       job={view.delivery.job}
                       fingerprint={view.delivery.sha256}
                       name={view.delivery.name}
+                      plannedDate={view.rows[startIndex ?? -1]?.variant === view.delivery.variant ? date : undefined}
                     />
                   )}
                   <Button onClick={() => void request("deliver", "bundle")}>
@@ -249,7 +256,7 @@ export function CompareCuts({
           batch={batch}
           clips={[
             ...view.rows,
-            ...(view.delivery ? [view.delivery] : []),
+            ...view.deliveries,
           ].filter((r) => r.video)}
         />
       )}
@@ -258,7 +265,8 @@ export function CompareCuts({
   );
 }
 
-export function PlanDelivery({ episode, job, fingerprint, name }: {
+export function PlanDelivery({ episode, job, fingerprint, name, plannedDate }: {
+  plannedDate?: string;
   episode: string; job: string; fingerprint: string; name: string;
 }) {
   const [view, set] = React.useState<PlanView>();
@@ -269,7 +277,7 @@ export function PlanDelivery({ episode, job, fingerprint, name }: {
   const cut = key + ":" + job;
   const source = view?.works.find((w) => w.key === key);
   const match = view?.cuts.find((v) => v.cut === cut && v.fingerprint === fingerprint);
-  const date = name.match(/^(\d{4}-\d{2}-\d{2}) · /)?.[1];
+  const date = plannedDate ?? name.match(/^(\d{4}-\d{2}-\d{2}) · /)?.[1];
   async function run(input?: unknown) {
     tell("");
     wait(true);

@@ -3,6 +3,7 @@ import { it, expect, vi } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
+import { campaignBoard } from "./campaign-board";
 import { campaign, campaignPlan } from "./series-campaign";
 import { variationPlan } from "./series-variations";
 
@@ -50,6 +51,10 @@ it("pins the whole calendar before saving and reopens reviewable batches", async
   if (!("id" in saved) || !saved.id) throw Error();
   const calendar = await campaign({ action: "calendar", id: saved.id }, 10);
   expect(calendar.batches).toEqual(preview.batches);
+  const board = await campaignBoard(saved.id, 10);
+  expect(board.days[10]).toMatchObject({ group: 1, cut: 0, date: "2028-03-09" });
+  expect(board.days.every((d) => !d.latest)).toBe(true);
+  expect(board.groups[0]?.spec).toEqual(calendar.batches[0]);
   const { report } = await variationPlan(saved.id, calendar.batches[0]!);
   expect(report.issues).toEqual([]);
   expect(report.total).toBe(10);

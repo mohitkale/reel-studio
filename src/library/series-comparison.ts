@@ -45,13 +45,14 @@ export const deliverRequest = z.strictObject({
   ...exact,
   operation: z.enum(["render", "bundle"]),
 });
-const preference = z.object({
+const selection = z.object({
   variant: digest,
   sha256: digest,
   reason: z.string().optional(),
   job: z.string().optional(),
   attempt: z.number(),
 });
+const preference = selection.extend({ previous: z.array(selection).max(12).optional() });
 type Choice = z.infer<typeof preference>;
 function preferenceKey(id: string, batch: string) {
   return "choice:" + scopeKey(id) + batch;
@@ -74,6 +75,10 @@ function creativeLabel(input: unknown) {
   const { title, scenes, pack } = parsed.data;
   return [title, scenes[0]?.narration, scenes[0]?.staging?.reaction?.id,
     pack?.promo?.demo.map((s) => s.label).join(" → ")].filter(Boolean).join(" · ").slice(0, 500);
+}
+export function reviewedCuts(id: string, batch: string): Choice[] {
+  const selected = localRecord(preferenceKey(id, batch), preference.nullable(), null);
+  return selected ? [selected, ...(selected.previous ?? [])] : [];
 }
 async function playback(row: BatchRow) {
   if (!row.video || !row.episode || !row.job)
@@ -101,24 +106,20 @@ export async function comparison({
   batch,
 }: z.infer<typeof compareRequest>) {
   const m = await status(loadBatch(id, batch));
-  const preferred = localRecord(
-    preferenceKey(id, batch),
-    preference.nullable(),
-    null,
-  );
+  const [preferred = null, ...previous] = reviewedCuts(id, batch);
   const rows = await Promise.all(m.rows.map(playback));
-  const selected = rows.find((r) => r.variant === preferred?.variant);
-  const delivery =
-    preferred?.job && selected
-      ? ({
-          ...selected,
-          job: preferred.job,
-          sha256: undefined,
-          video: undefined,
-          sheet: undefined,
-        } as BatchRow)
-      : undefined;
-  if (delivery) await refreshRow(delivery);
+  const deliveries: BatchRow[] = [];
+  for (const choice of preferred ? [preferred, ...previous] : []) {
+    const selected = rows.find((r) => r.variant === choice.variant && r.sha256 === choice.sha256);
+    if (!selected || !choice.job) continue;
+    const copy: BatchRow = {
+      ...selected, job: choice.job, sha256: undefined, video: undefined,
+      sheet: undefined, thumbnail: undefined,
+    };
+    await refreshRow(copy);
+    deliveries.push(copy);
+  }
+  const delivery = deliveries.find((r) => r.variant === preferred?.variant);
   const brief = savedBrief(id);
   const test = brief?.test && hash(campaignPlan(brief, 2).batches[0]) === hash(m.spec)
     ? brief.test : undefined;
@@ -129,6 +130,7 @@ export async function comparison({
     preferred,
     preferenceRevision: hash(preferred),
     delivery,
+    deliveries,
   };
 }
 export type Comparison = Awaited<ReturnType<typeof comparison>>;
@@ -153,14 +155,15 @@ export async function selectCut(
       view.preferred?.variant === variant && view.preferred.sha256 === sha256;
     let choice: Choice;
     let bundle;
-    if (x.action === "choose")
+    if (x.action === "choose") {
+      const reviewed = view.preferred ? [view.preferred, ...(view.preferred.previous ?? [])] : [];
+      const restored = reviewed.find((c) => c.variant === variant && c.sha256 === sha256);
       choice = {
-        ...(same && view.preferred ? view.preferred : { attempt: 0 }),
-        variant,
-        sha256,
-        reason: x.reason,
+        ...(restored ?? { attempt: 0 }),
+        variant, sha256, reason: x.reason,
+        previous: reviewed.filter((c) => c.variant !== variant).map((c) => selection.parse(c)),
       };
-    else {
+    } else {
       if (!same || !view.preferred)
         conflict("Select this exact preview before delivery.");
       choice = view.preferred;

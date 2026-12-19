@@ -316,6 +316,7 @@ export interface SeriesEpisodeSummary {
   id: string;
   name: string;
   show?: ShowSummary;
+  promoCalendar?: { product: string; start: string };
   createdAt: string;
   updatedAt: string;
   coverUrl: string | null;

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { performances } from "@/series/reaction";
@@ -18,14 +20,16 @@ const fields = {
   call: ["Call to action", "Start with one task."],
 };
 
-export function CampaignFactory() {
+export function CampaignFactory({ expanded = false }: { expanded?: boolean }) {
+  const router = useRouter();
+  const cache = useQueryClient();
   const [mode, changeMode] = useState("explore");
   const testing = mode !== "explore";
   const [plan, setPlan] = useState<Reply>();
   const [busy, wait] = useState(false);
   const [error, tell] = useState("");
   return (
-    <details className="rounded-xl border p-4">
+    <details open={expanded} className="rounded-xl border p-4">
       <summary className="cursor-pointer text-lg font-semibold">Campaign Factory</summary>
       <p className="my-3 text-sm">Turn one brief into up to 30 days of vertical promos.
         Start with an illustrated demo and add your recording in Storyboard.
@@ -42,11 +46,16 @@ export function CampaignFactory() {
           wait(true);
           tell("");
           try {
-            setPlan(await growth<Reply>({
+            const response = await growth<Reply>({
               action: "campaign",
               brief: { ...values, days: Number(values.days), test },
               accept: plan && "accept" in plan ? plan.accept : undefined,
-            }));
+            });
+            setPlan(response);
+            if ("id" in response && response.id) {
+              void cache.invalidateQueries({ queryKey: ["series-episodes"] });
+              router.push("/series/" + response.id + "?campaign=1");
+            }
           } catch (e) {
             tell(String(e));
           } finally {
@@ -101,8 +110,8 @@ export function CampaignFactory() {
             {"warnings" in plan && plan.warnings.map((w) => <p key={w}>{w}</p>)}
           </div>}
           {plan && "id" in plan && plan.id ? (
-            <Link className="underline sm:col-span-2" href={"/series/" + plan.id}>
-              Open saved promo → Storyboard → Variations → Load campaign
+            <Link className="underline sm:col-span-2" href={"/series/" + plan.id + "?campaign=1"}>
+              Open saved campaign
             </Link>
           ) : <Button type="submit">{busy ? "Preparing…" : plan ? "Save editable campaign" : "Preview calendar"}</Button>}
         </fieldset>

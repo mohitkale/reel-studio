@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boardRequest, campaignBoard } from "@/library/campaign-board";
 import { footage, shelfRequest } from "@/library/reaction-shelf";
 import { campaignRequest, calendarRequest, campaign } from "@/library/series-campaign";
 import { remix, remixRequest } from "@/library/series-remix";
@@ -28,6 +29,7 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
+  boardRequest,
   shelfRequest,
   campaignRequest,
   calendarRequest,
@@ -58,6 +60,7 @@ export async function growthAction(req: Request, raw: unknown) {
     auth.origin === "mcp" && auth.token.kind === "named"
       ? auth.token.record.maxBatchSize
       : 12;
+  if (x.action === "campaignBoard") return campaignBoard(x.id, cap);
   if (x.action === "schema") return z.toJSONSchema(actions);
   if (x.action === "footage") {
     if (x.task.operation !== "search") authorize(req);

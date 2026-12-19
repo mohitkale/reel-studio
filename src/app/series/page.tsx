@@ -325,6 +325,9 @@ export default function SeriesPage() {
                     <h3 className="line-clamp-2 text-sm leading-tight font-medium">
                       {e.name}
                     </h3>
+                    {e.promoCalendar && <Link className="text-sm underline" href={"/series/" + e.id + "?campaign=1"}>
+                      Resume campaign · {e.promoCalendar.start}
+                    </Link>}
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       {e.valid ? (
                         <Badge variant="secondary" className="text-[10px]">
