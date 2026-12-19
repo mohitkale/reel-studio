@@ -17,6 +17,8 @@ import { resolveSeriesTrack } from "./series-soundtrack";
 import { shotTimeline } from "@/series/direction";
 import { geographyPlan } from "@/series/geo-plan";
 import { draftTimeline } from "@/series/draft";
+import { scriptSequel } from "@/series/script-sequel";
+import { isCloudVoice } from "@/series/voice-selection";
 import { episodeSchema } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
 import {
@@ -92,6 +94,22 @@ export async function runSeriesCompile(
   if (previous && !input.dryRun && !input.revision)
     problem("/revision", "Supply the revision returned by the dry run.");
   const { episode } = compiled;
+  if (input.continueScriptFrom) {
+    const saved = await getSeriesEpisode(input.continueScriptFrom);
+    if (input.id || !scriptSequel(saved.json) || !scriptSequel(episode))
+      problem("/continueScriptFrom", "Start a fresh episode from a saved script.");
+    const base = episodeSchema.parse(saved.json);
+    // Only carry presentation. No old media, paid voice, narration or scene IDs.
+    if (!isCloudVoice(base.voice)) episode.voice = base.voice;
+    episode.episode.captions = base.episode.captions;
+    episode.episode.rotate = base.episode.rotate;
+    episode.episode.letterbox = base.episode.letterbox;
+    if (base.scenes.every((scene) => base.episode.noCaps.includes(scene.id)))
+      episode.episode.noCaps = episode.scenes.map((scene) => scene.id);
+    episode.score.musicVolume = base.score.musicVolume;
+    episode.score.sfxVolume = base.score.sfxVolume;
+    episode.score.bpm = base.score.bpm;
+  }
   const lockSet = new Set(input.lockedScenes ?? metadata?.lockedScenes ?? []);
   const { scenes: sourceScenes } = z
     .object({

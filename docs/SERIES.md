@@ -41,6 +41,11 @@ needs local speech files. Export is a separate action.
   customize titles. In **Create → Use my words**, single line breaks stay
   in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
+  In a saved script, choose **Next episode**. Confirm the show name, episode
+  number and target seconds. The word budget is a guide. Your words determine
+  actual timing. The new script inherits the frame, local voice, captions and
+  mix. The first reel stays unchanged. A short outline continuation also uses
+  the saved runtime or estimate unless you give a length in the heading.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,
   holder, last shot and pause. Set a show name to enable **Next episode** in

@@ -22,6 +22,7 @@ import {
   recipeSchema,
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
+import { scriptSequel } from "./script-sequel";
 import { outlinePosition } from "./outline-source";
 import {
   buildSkitScriptPrompt,
@@ -80,11 +81,20 @@ export const seriesScriptSchema = z.object({
     .max(30),
 });
 export type SeriesScript = z.infer<typeof seriesScriptSchema>;
+const shortScript = seriesScriptSchema.extend({
+  scenes: z.array(seriesScriptSchema.shape.scenes.element).min(2).max(30),
+});
+
+export function scriptSchemaFor(base: SeriesEpisode) {
+  return scriptSequel(base) ? shortScript : seriesScriptSchema;
+}
 
 /** Words a minute of narration takes in this series (S1E02: 898 words, 5:25). */
 const WORDS_PER_SECOND = 2.75;
 
 function seriesName(base: SeriesEpisode): string {
+  const reel = scriptSequel(base);
+  if (reel) return reel.name;
   return base.episode.mark.split(/\s*·|\s+S\d+\s*E\d+/i)[0]?.trim() || "Glimpse";
 }
 
@@ -92,7 +102,7 @@ function seriesName(base: SeriesEpisode): string {
 export function episodeCode(outline: SeriesOutline, base: SeriesEpisode) {
   const prev = outlinePosition(base.episode.mark);
   const season = outline.season ?? prev?.season ?? 1;
-  const number = outline.number ?? (base.channel?.continuation.number ?? prev?.number ?? 0) + 1;
+  const number = outline.number ?? (base.channel?.continuation.number ?? prev?.number ?? (scriptSequel(base) ? 1 : 0)) + 1;
   return { season, number, ee: String(number).padStart(2, "0") };
 }
 
@@ -118,7 +128,19 @@ export function buildScriptPrompt(input: {
   const { outline, base } = input;
   const { season, number, ee } = episodeCode(outline, base);
   const series = seriesName(base);
-  const seconds = outline.seconds ?? 330;
+  const reel = scriptSequel(base);
+  const seconds = outline.seconds ?? (reel ? 30 : 330);
+  if (reel) {
+    const count = Math.max(2, Math.min(30, base.scenes.length));
+    const words = Math.max(2, Math.round((seconds - count * 1.2) * WORDS_PER_SECOND));
+    return `Write a short reel for ${series} S${season} E${ee}. Reply with one storyboard JSON object.
+${outline.text}
+
+Previous episode: "${base.episode.mark}". Match its voice and frame (${reel.format}).
+${base.scenes.map((s) => s.lines.map((l) => l.text).join(" ")).join("\n")}
+Aim for ${seconds} seconds, about ${words} words across ${count} scenes. Start with a hook, show the idea and finish with a useful takeaway. Each scene needs a fresh slug, headline, spoken lines and a visual brief. Use only supplied facts. Supply two short lines for the cover.
+${JSON.stringify(z.toJSONSchema(shortScript, { io: "input" }))}`;
+  }
   const target = Math.round(seconds * WORDS_PER_SECOND);
   const hud = base.episode.hud.map((h) => {
     const last = h.keys[h.keys.length - 1];
@@ -312,6 +334,21 @@ export function episodeFromScript(input: {
     data: baseEnd?.data ?? {},
   });
 
+  // A short script needs no additional sting, recap or end-card time.
+  if (script.scenes.length && scriptSequel(base)) {
+    return {
+      version: 1, kind: "series-episode", series: base.series,
+      episode: {
+        ...seriesPresentation(base.episode),
+        mark: `${series} · S${season} · E${ee} · ${title}`.slice(0, 80),
+        coverHeadline: script.thumb.lines.join(" ").slice(0, 80),
+        noCaps: [], hud: [],
+      },
+      voice: base.voice,
+      score: { bpm: base.score.bpm, musicVolume: base.score.musicVolume, sfxVolume: base.score.sfxVolume, moments: [] },
+      scenes: scenes.slice(2, -1).map((s, i) => ({ ...s, slug: "scene-" + (i + 1) })),
+    };
+  }
   // the series mark runs from the first scene to the viewer's call
   const callIndex = script.scenes.findIndex((s) => s.slug.startsWith("call"));
   const markTo = id(
@@ -368,8 +405,8 @@ export function episodeFromScript(input: {
 }
 
 /** Where the script's scenes start in a planned episode: after the thumbnail card and sting, or a skit's title card. */
-export function scriptStart(base: Pick<SeriesEpisode, "series" | "cast">) {
-  return isSkitEpisode(base) ? 1 : 2;
+export function scriptStart(base: SeriesEpisode) {
+  return scriptSequel(base) ? 0 : isSkitEpisode(base) ? 1 : 2;
 }
 
 /**

@@ -14,6 +14,7 @@ import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { scriptSequel } from "@/series/script-sequel";
 import { extractJson } from "@/lib/paste-storyboard";
 import type { SeriesAspect } from "@/series/aspect";
 import { ProviderError } from "@/providers/voice/types";
@@ -25,7 +26,7 @@ import {
   normaliseSceneReply,
   sceneReplySchema,
   scriptStart,
-  seriesScriptSchema,
+  scriptSchemaFor,
   similarScenes,
 } from "@/series/plan";
 import {
@@ -57,6 +58,7 @@ const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 
 const planSchema = z.object({
   outline: z.string(),
+  seconds: z.number().positive().optional(),
   /** An episode id or a bundled example id. */
   from: z.string(),
   /** A cast that replaces the base episode's (a new stickman series). */
@@ -166,7 +168,7 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
-    seconds: outline.seconds ?? null,
+    seconds: outline.seconds ?? plan.seconds ?? null,
     scenes,
     remaining: scenes.filter((s) => s.status === "draft").length,
   };
@@ -222,6 +224,11 @@ export async function startSeriesPlan(input: {
     cast,
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
+  if (!outline.seconds && scriptSequel(base) && from.startsWith("ep_")) {
+    const saved = await getSeriesEpisode(from);
+    const length = saved.renders.find((r) => r.videoUrl)?.durationSeconds ?? saved.stats?.estimatedSeconds;
+    if (length) outline.seconds = Math.max(1, Math.round(length));
+  }
   // until the script arrives: the thumbnail card, the sting and the end card
   const skeleton = episodeFromScript({
     script: {
@@ -249,6 +256,7 @@ export async function startSeriesPlan(input: {
   });
   const plan: Plan = {
     outline: outline.text,
+    ...(outline.seconds ? { seconds: outline.seconds } : {}),
     from,
     ...(cast ? { cast } : {}),
     ...(input.aspect ? { aspect: input.aspect } : {}),
@@ -276,7 +284,7 @@ export async function getSeriesPlan(
   return {
     plan: view(plan, episode.success ? episode.data : base),
     scriptPrompt: buildScriptPrompt({
-      outline: parseSeriesOutline(plan.outline),
+      outline: { ...parseSeriesOutline(plan.outline), ...(plan.seconds ? { seconds: plan.seconds } : {}) },
       base,
     }),
   };
@@ -296,7 +304,8 @@ export async function applySeriesScript(
       warnings: [],
       fix: seriesFixRequest(parsed.issues, "script"),
     };
-  const script = seriesScriptSchema.safeParse(parsed.value);
+  const base = await planBase(plan);
+  const script = scriptSchemaFor(base).safeParse(parsed.value);
   if (!script.success) {
     const issues = issuesOf(script.error);
     return {
@@ -306,7 +315,6 @@ export async function applySeriesScript(
       fix: seriesFixRequest(issues, "script"),
     };
   }
-  const base = await planBase(plan);
   // a skit's lines all need a speaker from the cast
   if (isSkitEpisode(base)) {
     const issues = skitScriptIssues(script.data, base.cast ?? []);

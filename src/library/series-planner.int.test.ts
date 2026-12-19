@@ -11,6 +11,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import fixture from "../../examples/series/continuations/second-cup.json";
+import { runSeriesCompile } from "./series-compile";
+import { scriptBoard, splitScript } from "@/series/script";
+import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
 import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
 
@@ -50,6 +53,32 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   rmSync(dir, { recursive: true, force: true });
+});
+
+it("continues a short pasted script directly and from an outline", async () => {
+  const cards = splitScript("One\nFind a tab.\n\nTwo\nOpen it.");
+  const first = await runSeriesCompile({ storyboard: scriptBoard("Tips — Tabs", "9:16", cards) });
+  if (!("id" in first)) throw Error("Expected a saved reel");
+  const source = episodeSchema.parse(first.episode);
+  source.voice = { voiceId: "af_bella", speed: 1.1 };
+  source.episode.captions = { style: "pop" };
+  await store.updateSeriesEpisode(first.id, { episode: source });
+  expect(scriptSequel(source)).toMatchObject({ name: "Tips", number: 2 });
+  const title = sequelTitle("Tips", 1, 2, "Search");
+  const next = await runSeriesCompile({
+    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id,
+  });
+  expect(next.episode).toMatchObject({ voice: source.voice, episode: { mark: "Tips · S1 · E02 · Search", captions: { style: "pop" } } });
+  expect(scriptSequel(next.episode)?.number).toBe(3);
+  expect((await store.getSeriesEpisode(first.id)).json).toEqual(source);
+  const plan = await planner.startSeriesPlan({ from: first.id, outline: "# Search" });
+  expect(plan.prompt).toContain("Tips S1 E02");
+  expect(plan.prompt).not.toContain("908 words");
+  expect(plan.plan.seconds).toBeLessThan(30);
+  expect((await planner.getSeriesPlan(plan.episode.id)).scriptPrompt).toBe(plan.prompt);
+  const result = await planner.applySeriesScript(plan.episode.id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
+  expect(result.plan?.scenes).toHaveLength(2);
+  expect(result.episode?.stats?.scenes).toBe(2);
 });
 
 it("plans an episode from an outline: script, then each scene's visuals", async () => {

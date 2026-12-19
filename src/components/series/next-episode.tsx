@@ -1,4 +1,6 @@
 "use client";
+import { scriptSequel } from "@/series/script-sequel";
+import { ScriptStart } from "./script-start";
 import { starterContinuation } from "@/series/continue-channels";
 import { geoContinuation } from "@/series/geo-channel";
 import { ChannelStarters } from "./channel-starters";
@@ -15,9 +17,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 export function NextEpisode({
   saved,
+  sourceId,
+  seconds,
   defaultOpen,
 }: {
   saved: unknown;
+  sourceId?: string;
+  seconds?: number;
   defaultOpen?: boolean;
 }) {
   const [script, setScript] = useState(""),
@@ -51,7 +57,12 @@ export function NextEpisode({
   const next = starterContinuation(saved);
   if (next) return <ChannelStarters next={next} defaultOpen={defaultOpen} />;
   const pin = continuationFor(saved);
-  if (!pin) return null;
+  if (!pin) {
+    const script = scriptSequel(saved);
+    return sourceId && script ? (
+      <ScriptStart next={{ ...script, id: sourceId, seconds: seconds ?? 30 }} defaultOpen={defaultOpen} />
+    ) : null;
+  }
   const { channel, aspect } = pin;
   const { profile, continuation } = channel;
   return (

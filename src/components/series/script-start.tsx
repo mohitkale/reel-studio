@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { sequelTitle, type scriptSequel } from "@/series/script-sequel";
 import { scriptBoard, splitScript, type ScriptCard } from "@/series/script";
 import type { SeriesAspect } from "@/series/aspect";
 import { scriptParagraphs, splitForPreview } from "@/lib/one-prompt";
@@ -115,9 +116,15 @@ export function ScriptPreview({
   );
 }
 
-export function ScriptStart() {
+export function ScriptStart({ next, defaultOpen }: {
+  next?: NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
+  defaultOpen?: boolean;
+}) {
+  const [name, setName] = useState(next?.name.slice(0, 40) ?? "");
+  const [number, setNumber] = useState(next?.number ?? 2);
+  const [seconds, setSeconds] = useState(Math.max(1, Math.round(next?.seconds ?? 30)));
   const [text, setText] = useState(
-    "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
+    next ? "" : "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
   );
   const [cards, setCards] = useState<ScriptCard[] | null>(null);
   const [undo, setUndo] = useState<ScriptCard[][]>([]);
@@ -127,12 +134,27 @@ export function ScriptStart() {
   }
   return (
     <GuidedStart
-      label="Paste my script"
-      initialTitle="The evening sky"
+      label={next ? "Next episode" : "Paste my script"}
+      defaultOpen={defaultOpen}
+      initialTitle={next ? "" : "The evening sky"}
+      initialFormat={next?.format}
+      continueScriptFrom={next?.id}
       build={(title, format) =>
-        scriptBoard(title, format, cards ?? splitScript(text))
+        scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, cards ?? splitScript(text))
       }
     >
+      {next && (
+        <>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label>Show name<Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>
+            <label>Episode number<Input type="number" min={1} max={999} value={number || ""} onChange={(e) => setNumber(Number(e.target.value))} /></label>
+            <label>Target seconds<Input type="number" min={1} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
+          </div>
+          <p>Season {next.season} · {next.voice} · Saved captions and mix.
+            Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * 1.2) * 2.75))} words.
+            The script sets the final duration. The original stays unchanged.</p>
+        </>
+      )}
       {!cards ? (
         <>
           <label>

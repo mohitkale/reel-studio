@@ -2342,7 +2342,7 @@ export function EpisodeWorkspace({
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
-          {!dirty && <NextEpisode saved={draft} defaultOpen={startNext} />}
+          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
           {d && (
             <AutoBroll
               draft={d}

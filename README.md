@@ -145,7 +145,8 @@ preview them with Kokoro voice, and export vertical, square, or widescreen video
 The episode is a single JSON file you can reuse for the next cut.
 Open **Plan** to finish a script or draft visuals. You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
-headline and profile grid crop before exporting.
+headline and profile grid crop before exporting. In a saved script, choose
+**Next episode** to name the show and carry its timing and style forward.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
