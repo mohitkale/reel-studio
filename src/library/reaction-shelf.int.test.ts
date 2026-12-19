@@ -42,7 +42,7 @@ it("requires permission, isolates copies, detects changed bytes and retires futu
   }).success).toBe(false);
   const use = { action, id, task: { operation: "use", sha256 } } as const;
   const result = await footage(use);
-  if (!result.pin) throw Error();
+  if (!("pin" in result) || !result.pin) throw Error("Expected a reusable clip.");
   expect(result.pin.sha256).toBe(sha256);
   const stored = path.join(dir, "reaction-clips", result.pin.file);
   await writeFile(stored, "invalid");

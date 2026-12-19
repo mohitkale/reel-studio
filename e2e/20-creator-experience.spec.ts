@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("Create saves and reopens three dates without rendering or editing JSON", async ({ page }) => {
   await page.request.post("/api/ui-mode", { data: { mode: "simple", onboarded: true } });
-  await page.goto("/");
+  await Promise.all([page.waitForResponse("**/api/ui-mode"), page.goto("/")]);
   await page.getByRole("button", { name: /Promote a product/ }).click();
   const form = page.locator("form").filter({ hasText: "Preview calendar" });
   for (const [key, value] of Object.entries({
