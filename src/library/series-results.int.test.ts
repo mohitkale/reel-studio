@@ -118,6 +118,21 @@ it("previews Unicode, imports once, corrects explicitly and escapes CSV", async 
   const report = insights(q);
   expect(report.cohorts.map((c) => c.groups[0]?.rate).sort()).toEqual([3, 5]);
   expect(report.total.rate).toBeCloseTo(2200 / 600);
+  const funnel = {
+    ...v,
+    records: v.records.map((s, i) => ({
+      ...s, record: { ...s.record, metrics: {
+        visits: 50, signups: i ? 0 : 5, downloads: i ? undefined : 10,
+        attributedStars: 2,
+      } },
+    })),
+  };
+  const conversion = { ...q, numerator: "signups", denominator: "visits" } as const;
+  expect(insights(conversion, funnel).total).toMatchObject({ sample: 2, rate: 5 });
+  expect(insights({ ...conversion, numerator: "downloads" }, funnel).total)
+    .toMatchObject({ sample: 1, rate: 20 });
+  expect(csv(funnel)).toContain("attributedStars");
+  expect(observation.safeParse({ ...sample, metrics: { signups: -1 } }).success).toBe(false);
   const one = v.records[0]!;
   const extras = [
     { ...one, record: { ...one.record, hours: 24 } },

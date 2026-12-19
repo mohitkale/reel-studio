@@ -35,7 +35,7 @@ export function Results({
     [key, edit] = React.useState(""),
     [index, select] = React.useState(0);
   const clip = clips[index];
-  async function send(operation: string, remove?: string) {
+  async function send(operation: string, remove?: string, record?: unknown) {
     try {
       tell("");
       const next = await growth<Ledger>({
@@ -45,7 +45,7 @@ export function Results({
         key: remove || (key === "account" ? undefined : key) || undefined,
         revision: data?.revision,
         ...(["create", "correct", "account"].includes(operation)
-          ? { [operation === "account" ? "delta" : "record"]: JSON.parse(text) }
+          ? { [operation === "account" ? "delta" : "record"]: record ?? JSON.parse(text) }
           : {}),
       });
       load(next);
@@ -72,7 +72,7 @@ export function Results({
             Export results JSON
           </Button>
           <Analysis
-            key={clip?.variant}
+            key={clip?.variant + "-" + data.revision}
             onDraft={onDraft}
             id={id}
             batch={batch}
@@ -113,6 +113,48 @@ export function Results({
                   onChange={(e) => platformFor(e.target.value)}
                 />
               </label>
+              <details key={clip.sha256 + "-" + data.revision}>
+                <summary>Record conversions</summary>
+                <form className="grid gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const fields = new FormData(event.currentTarget);
+                  const hours = Number(fields.get("hours"));
+                  const published = new Date(String(fields.get("published")) + "Z");
+                  if (!Number.isFinite(published.getTime())) {
+                    tell("Enter the UTC publication time.");
+                    return;
+                  }
+                  const counts = Object.fromEntries(
+                    Array.from(fields).filter(([name, value]) => name.startsWith("metric-") && value !== "")
+                      .map(([name, value]) => [name.slice(7), Number(value)]),
+                  );
+                  const end = published.getTime() + hours * 3600000;
+                  if (!Object.keys(counts).length || end > Date.now()) {
+                    tell("Enter a measured count for a completed window.");
+                    return;
+                  }
+                  void send("create", undefined, {
+                    version: 1, id, batch, platform, variant: clip.variant, exportDigest: clip.sha256,
+                    post: fields.get("post"), hours, published: published.toISOString(),
+                    observed: new Date(end).toISOString(), metrics: counts,
+                  });
+                }}>
+                  <p>Enter cumulative counts at the end of the window. Only include stars directly attributed to this post.</p>
+                  <label>Post ID<Input name="post" required maxLength={120} /></label>
+                  <label>Published in UTC<Input type="datetime-local" name="published" required /></label>
+                  <label>Hours after publication<Input type="number" name="hours" min="1" max="87600" defaultValue="48" required /></label>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Object.entries({
+                      impressions: "Impressions", views: "Views", clicks: "Clicks",
+                      visits: "Visits", downloads: "Downloads", signups: "Signups",
+                      attributedStars: "Attributed GitHub stars",
+                    }).map(([name, label]) => (
+                      <label key={name}>{label}<Input name={"metric-" + name} type="number" min="0" step="1" placeholder="Unknown" /></label>
+                    ))}
+                  </div>
+                  <Button type="submit">Save measured counts</Button>
+                </form>
+              </details>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -361,7 +403,8 @@ function Analysis({
             "duration",
             "variant",
           ],
-          denominator: ["impressions", "views"],
+          numerator: ["clicks", "visits", "downloads", "signups", "attributedStars"],
+          denominator: ["impressions", "views", "clicks", "visits", "downloads"],
           sort: ["rate", "views", "impressions", "sample"],
         }).map(([k, options]) => (
           <label key={k}>
@@ -383,7 +426,7 @@ function Analysis({
               <strong>{c.platform}</strong>
               {c.groups.map((s) => (
                 <p key={s.name} className="break-all">
-                  {s.name} · {s.clicks} / {s.denominator} · {s.rate?.toFixed(2)}
+                  {s.name} · {s.conversions} / {s.denominator} · {s.rate?.toFixed(2)}
                   % · {s.sample} posts · {s.flags.join(", ")}
                 </p>
               ))}

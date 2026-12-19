@@ -18,11 +18,14 @@ export const summaryRequest = z.strictObject({
     "variant",
   ]),
   sort: z.enum(["rate", "views", "impressions", "sample"]),
-  denominator: z.enum(["views", "impressions"]),
+  numerator: z.enum(["clicks", "visits", "downloads", "signups", "attributedStars"]).optional(),
+  denominator: z.enum(["views", "impressions", "clicks", "visits", "downloads"]),
   platform: z.string().max(120).optional(),
 });
 type Query = z.infer<typeof summaryRequest>;
 export function insights(x: Query, v: Ledger = resultStore(x.id)) {
+  const numerator = x.numerator ?? "clicks";
+  if (numerator === x.denominator) conflict("Choose two different metrics.");
   const excluded: { key: string; reason: string }[] = [];
   const eligible = v.records.filter((s) => {
     const r = s.record;
@@ -33,8 +36,8 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
             Date.parse(r.observed) - Date.parse(r.published) !==
               x.hours * 3600000
           ? "Incomplete or different window"
-          : r.metrics.clicks === undefined
-            ? "Unknown clicks"
+          : r.metrics[numerator] === undefined
+            ? "Unknown " + numerator
             : r.metrics[x.denominator] === undefined
               ? "Unknown " + x.denominator
               : r.metrics[x.denominator] === 0
@@ -56,21 +59,22 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
             : (s.changes[x.group] ?? "Source setting"),
     );
   function stats(name: string, rows: Ledger["records"]) {
-    function sum(k: "views" | "impressions" | "clicks") {
+    function sum(k: keyof Ledger["records"][number]["record"]["metrics"]) {
       const measured = rows.flatMap((s) => s.record.metrics[k] ?? []);
       return measured.length ? measured.reduce((a, b) => a + b, 0) : null;
     }
     const denominator = sum(x.denominator),
-      clicks = sum("clicks");
+      conversions = sum(numerator);
     return {
       name,
       sample: rows.length,
-      clicks,
+      clicks: sum("clicks"),
+      conversions,
       denominator,
       views: sum("views"),
       impressions: sum("impressions"),
       rate:
-        denominator && clicks !== null ? (100 * clicks) / denominator : null,
+        denominator && conversions !== null ? (100 * conversions) / denominator : null,
       flags: [
         ...(rows.length < 3 ? ["Sparse sample"] : []),
         ...(rows.some((s) => Object.keys(s.changes).length > 1)
@@ -104,7 +108,7 @@ export function insights(x: Query, v: Ledger = resultStore(x.id)) {
     query: x,
     revision: v.revision,
     formula:
-      "100 × sum(clicks) / sum(" +
+      "100 × sum(" + numerator + ") / sum(" +
       x.denominator +
       "). Observations only. No causal inference.",
     total: stats("All eligible", eligible),
