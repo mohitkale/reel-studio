@@ -45,8 +45,13 @@ needs local speech files. Export is a separate action.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
-  can appear together. Browser search tips can show a magnifier and moving
-  match highlights. Address bar tips can show a pointer and typed selection.
+  can appear together with Windows and Mac labels when the script names them.
+  Browser tips can show a tab closing and returning, or a short search term
+  highlighted on the page. Choose **Close tab**, **Restore tab** or
+  **Highlight matches** to set the drawing by hand.
+  See [frames from two narrated browser tips](assets/browser-breaks.jpg).
+  The dashed line marks the lower Reels text limit.
+  Address bar tips can show a pointer and typed selection.
   Choose **Address bar** or **Enter address** to set either drawing manually.
   Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.

@@ -366,7 +366,7 @@ function twoColumns(
   a: Side,
   b: Side,
   colors: [Color, Color],
-  kickers: [string, string],
+  kickers: [string, string] | null,
   middle: "vs" | "arrow",
   verdict: string | undefined,
   verdictAt: Anchor | undefined,
@@ -386,7 +386,7 @@ function twoColumns(
       {
         type: "title",
         text: s.title,
-        kicker: kickers[i],
+        ...(kickers ? { kicker: kickers[i] } : {}),
         kickerColor: colors[i],
         color: colors[i],
         x,
@@ -397,7 +397,7 @@ function twoColumns(
         enter: i ? "rise" : "left",
       },
     ];
-    let y = top + 44 + size * 0.95 + 26;
+    let y = top + (kickers ? 44 : 0) + size * 0.95 + 26;
     if (s.sub) {
       els.push({
         type: "text",
@@ -480,6 +480,13 @@ function twoColumns(
   return out;
 }
 
+/** Shortcut subtitles already identify the alternatives by platform. */
+export function comparisonTags(r: Of<"versus">): [string, string] | null {
+  return [r.left, r.right].every((s) =>
+    /^(Ctrl|Cmd) \+ /.test(s.title) && /^(Windows|macOS|Mac)$/i.test(s.sub ?? ""),
+  ) ? null : ["OPTION A", "OPTION B"];
+}
+
 function versus(r: Of<"versus">, ctx: Ctx): PlacedElement[] {
   const colors: [Color, Color] = [ctx.accent, second(ctx.accent)];
   return ctx.layout === 1
@@ -498,7 +505,7 @@ function versus(r: Of<"versus">, ctx: Ctx): PlacedElement[] {
         r.left,
         r.right,
         colors,
-        ["OPTION A", "OPTION B"],
+        comparisonTags(r),
         "vs",
         r.verdict,
         r.verdictAt,

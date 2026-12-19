@@ -8,6 +8,7 @@ import { recipeBottom } from "../platforms";
 import {
   EM,
   beats,
+  comparisonTags,
   fit,
   second,
   timed,
@@ -343,7 +344,7 @@ function twoSides(
   a: Side,
   b: Side,
   colors: [Color, Color],
-  tags: [string, string],
+  tags: [string, string] | null,
   middle: "vs" | "arrow",
   verdict: string | undefined,
   verdictAt: Anchor | undefined,
@@ -361,13 +362,13 @@ function twoSides(
             ...(s.sub ? { sub: s.sub } : {}),
             ...(s.icon ? { icon: s.icon } : {}),
             ...(s.points?.length ? { bullets: s.points } : {}),
-            ...(tagged ? { tag: tags[i] } : {}),
+            ...(tagged && tags ? { tag: tags[i] } : {}),
             color: colors[i],
           }),
         ]
       : [
           title(c, s.title, beat, {
-            kicker: tags[i],
+            kicker: tags?.[i],
             kickerColor: colors[i],
             color: colors[i],
             max: Math.round(c.big * (head ? 0.5 : 0.62)),
@@ -377,7 +378,7 @@ function twoSides(
           ...(s.sub
             ? [
                 words(c, s.sub, beat, {
-                  max: 33,
+                  max: tags ? 33 : 48,
                   lines: 2,
                   ownAt: s.at,
                   gap: 16,
@@ -481,7 +482,7 @@ function versus(r: Of<"versus">, c: Col): PlacedElement[] {
     r.left,
     r.right,
     [c.ctx.accent, second(c.ctx.accent)],
-    ["OPTION A", "OPTION B"],
+    comparisonTags(r),
     "vs",
     r.verdict,
     r.verdictAt,

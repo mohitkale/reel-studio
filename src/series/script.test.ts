@@ -50,7 +50,7 @@ it("illustrates the opening and holds both supplied tab shortcuts in one scene",
   const cards = splitScript("Wrong tab?\nYou closed the tab you needed.\n\nReopen it\nOn a Mac, press Command, Shift and T. On Windows, press Control, Shift and T.\n\nTry it twice\nPress it again.");
   const board = scriptBoard("Tabs", "9:16", cards);
   const episode = compileSeries(board).episode;
-  expect(episode.scenes[0]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tech" } });
+  expect(episode.scenes[0]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tab-close" } });
   expect(episode.scenes[1]!.compose!.elements[0]).toMatchObject({
     recipe: "versus",
     left: { title: "Cmd + Shift + T", sub: "Mac" },

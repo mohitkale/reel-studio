@@ -130,7 +130,9 @@ import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, 
 
 const illustrationChoices = [
   ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
-  ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
+  ["tab-close", "Close tab", Monitor], ["tab-restore", "Restore tab", Monitor],
+  ["page-search", "Page search", Search], ["page-highlight", "Highlight matches", Search],
+  ["page-match", "Next match", Monitor],
   ["address-bar", "Address bar", Monitor], ["address-entry", "Enter address", Monitor],
   ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
   ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
@@ -555,7 +557,7 @@ function SceneForm({
             )}
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
               {illustrationChoices.map(([key, label, Icon]) => (
-                <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs"
+                <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs whitespace-normal"
                   aria-pressed={choices.current === (key === "plain" ? "Headline" : key)}
                   onClick={() => choose(key)}>
                   <Icon className="size-5" />{label}

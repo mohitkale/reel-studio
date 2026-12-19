@@ -32,14 +32,40 @@ function shortcuts(text: string) {
   const found = text.matchAll(/\b(command|cmd|control|ctrl)(?:\s*[, +]\s*(?:and\s+)?(shift|option|alt))?\s*[, +]\s*(?:and\s+)?([a-z0-9])\b/gi);
   return [...found].map((match) => {
     const [, first, modifier, key] = match;
-    // Only label a platform named immediately before this exact shortcut.
-    const platform = text.slice(0, match.index).match(/\b(macOS|Mac|Windows)[,:]?\s+(?:press\s+)?$/i)?.[1];
+    // Bind each platform to its own shortcut, even when both share one sentence.
+    const platform = text.slice(match.index + match[0].length).match(/^\s+on\s+(?:a\s+)?(macOS|Mac|Windows)\b/i)?.[1] ??
+      text.slice(0, match.index).match(/\b(macOS|Mac|Windows)[,:]?\s+(?:(?:press|use)\s+)?$/i)?.[1];
     const command = /^c(?:ommand|md)$/i.test(first!);
     const name = command ? "Cmd" : "Ctrl";
     const extra = modifier && modifier[0]!.toUpperCase() + modifier.slice(1).toLowerCase();
     const keys = [name, extra, key!.toUpperCase()].filter(Boolean).join(" + ");
     return { name, keys, side: { title: keys, ...(platform ? { sub: platform } : {}) } };
   });
+}
+
+function tabAction(text: string, context: string) {
+  if (!/\btabs?\b/i.test(text) || /\b(?:bar|guitar|restaurant) tabs?\b/i.test(text)) return;
+  const script = text + " " + context;
+  if (!/\bbrowser\b/i.test(script) &&
+    !shortcuts(script).some(({ keys }) => keys.endsWith(" + Shift + T"))) return;
+  if (/\b(?:reopen(?:ing|ed)?|restore[sd]?|restoring|bring(?:ing)? (?:\w+ ){0,3}back)\b/i.test(text))
+    return "tab-restore";
+  if (/\b(?:close[ds]?|closing|lost)\b/i.test(text)) return "tab-close";
+}
+
+/** Only repeat an explicit, complete example word from narration. */
+export function searchWord(line: string) {
+  return line.match(/\b(?:type|enter) (?:a |the )?(?:word|term) (?:like|such as) ([\p{L}\p{N}]{1,12})(?=[.,!?;:](?:\s|$)|$)/iu)?.[1] ??
+    line.match(/\b(?:type|enter) (?:(?:the )?(?:word|term) )?["“'‘]([\p{L}\p{N}]{1,12})["”'’]/iu)?.[1];
+}
+
+function searchAction(text: string, context: string, query?: string) {
+  const script = text + " " + context;
+  if (!/\b(?:browser|web page|press enter|find on page|(?:command|cmd|control|ctrl)\s*\+?\s*f)\b/i.test(script)) return;
+  if (/\b(?:next match|between matches|search results?)\b/i.test(text)) return "page-match";
+  if (/\bhighlight(?:s|ed|ing)? (?:each |all |the )?match(?:es)?\b/i.test(text) ||
+    (query && /\b(?:find|search)\b/i.test(script))) return "page-highlight";
+  if (/\b(?:find|search)\b/i.test(text)) return "page-search";
 }
 
 /** Recognise the requested action before looking for a broad topic. */
@@ -65,12 +91,9 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const accent = ["#79e7d6", "#ffcc69", "#b6b5ff"][index % 3]!;
   const line = narration.trim().replace(/\s+/g, " ");
   const keys = shortcuts(line);
-  const inBrowser = /\b(?:browser|web page|press enter|find on page|(?:command|cmd|control|ctrl)\s*\+?\s*f)\b/i.test(text + " " + context);
-  const search = inBrowser && !keys.length && (!topic || topic === "tech")
-    ? /\b(?:next match|between matches|search results?)\b/i.test(text)
-      ? "page-match"
-      : /\b(?:find|search)\b/i.test(text) ? "page-search" : undefined
-    : undefined;
+  const tab = !keys.length && topic === "tech" ? tabAction(text, context) : undefined;
+  const query = searchWord(line);
+  const search = !keys.length && (!topic || topic === "tech") ? searchAction(text, context, query) : undefined;
   const bar = /\b(?:address|url|location) bar\b/i;
   const address = !keys.length && (!topic || topic === "tech") && bar.test(text + " " + context)
     ? /\b(?:type|paste|enter|replace|selected|highlighted)\b/i.test(text) &&
@@ -78,7 +101,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
       ? "address-entry"
       : bar.test(text) ? "address-bar" : undefined
     : undefined;
-  const drawing = drawingFor(brief) ?? address ?? search;
+  const drawing = drawingFor(brief) ?? tab ?? address ?? search;
   const subject = drawing ?? topic;
   const pair = keys.length === 2 && keys[0]!.name !== keys[1]!.name && title.length <= 40;
   const points = line.split(/\s*(?:→|;)\s*/);
@@ -87,14 +110,20 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const definition = line.match(/^(.{1,28}?)\s+(?:means|stands for)\s+(.{1,120})$/i);
   const meaning = definition && definition[1]!.toLowerCase() === title.trim().toLowerCase()
     ? definition[2] : undefined;
-  const framing = [undefined, "reverse", "focus"][index % 3];
-  const illustration = { subject, ...(framing ? { framing } : {}) };
+  const framing = subject === "tab-restore" ? "focus" : [undefined, "reverse", "focus"][index % 3];
+  const illustration = {
+    subject,
+    ...(framing ? { framing } : {}),
+    ...(subject === "page-highlight" && query ? { query } : {}),
+  };
+  const platform = keys[0]?.side.sub;
   const recipe = drawing
     ? { recipe: "title-card", title, illustration }
     : pair
     ? { recipe: "versus", left: keys[0]!.side, right: keys[1]!.side, verdict: title }
     : keys.length === 1
-    ? { recipe: "title-card", title: keys[0]!.keys, sub: title }
+    ? { recipe: "title-card", title: keys[0]!.keys, sub: title,
+      ...(platform && !title.toLowerCase().includes(platform.toLowerCase()) ? { kicker: platform } : {}) }
     : list
     ? { recipe: "steps", title, steps: points.map((point) => ({ title: point })) }
     : meaning && title.length <= 28
@@ -108,7 +137,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
       list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
       subject ? "Illustrated · " + subject : "Headline",
     compose: {
-      set: { type: search || address ? "night" : ["night", "blueprint", "stage"][index % 3]! },
+      set: { type: tab || search || address ? "night" : ["night", "blueprint", "stage"][index % 3]! },
       transition: index ? "fade" : "cut",
       elements: [{ type: "recipe", accent, ...recipe }],
     },
