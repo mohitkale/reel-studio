@@ -38,9 +38,18 @@ it("illustrates the opening and holds both supplied tab shortcuts in one scene",
   const episode = compileSeries(board).episode;
   expect(episode.scenes[0]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tech" } });
   expect(episode.scenes[1]!.compose!.elements[0]).toMatchObject({
-    recipe: "versus", left: { title: "Cmd + Shift + T" }, right: { title: "Ctrl + Shift + T" },
+    recipe: "versus",
+    left: { title: "Cmd + Shift + T", sub: "Mac" },
+    right: { title: "Ctrl + Shift + T", sub: "Windows" },
   });
   expect(episode.scenes.map((scene) => scene.lines[0]!.text)).toEqual(cards.map((card) => card.narration));
+  expect(episode.scenes[2]!.compose!.elements[0]).toMatchObject({
+    recipe: "title-card", title: "Try it twice",
+  });
+  expect(suggestedVisual("API", "API stands for Application Programming Interface.", 1)
+    .compose.elements[0]).toMatchObject({
+    recipe: "definition", term: "API", meaning: "Application Programming Interface.",
+  });
   expect(suggestedVisual("A shortcut", "Control your time", 1).label).not.toContain("Ctrl +");
   expect(suggestedVisual("Try this", "Open → Select → Save", 1).label).toBe("Step by step");
   cards[1]!.plain = true;

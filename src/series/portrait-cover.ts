@@ -2,11 +2,22 @@
  * Keep the SVG entirely local. Only escaped text can come from the episode. */
 export function portraitCover(title: string, alternative = false) {
   const words = (title.trim() || "Untitled").split(/\s+/u);
-  const lines: string[] = [];
-  for (const word of words) {
-    const last = lines.at(-1);
-    if (last && (last + " " + word).length <= 15) lines[lines.length - 1] += " " + word;
-    else lines.push(word);
+  function wrap(limit: number) {
+    const lines: string[] = [];
+    for (const word of words) {
+      const last = lines.at(-1);
+      if (last && (last + " " + word).length <= limit) lines[lines.length - 1] += " " + word;
+      else lines.push(word);
+    }
+    return lines;
+  }
+  // Minimise the longest line without adding rows. This keeps the type
+  // large on the profile grid when the final word would sit on its own.
+  let lines = wrap(15);
+  for (let width = 14; width > 0; width--) {
+    const candidate = wrap(width);
+    if (candidate.length > lines.length) break;
+    lines = candidate;
   }
   const size = Math.min(132, Math.floor(900 / Math.max(...lines.map((s) => s.length)) / 1.1), Math.floor(830 / lines.length));
   const top = 960 - (lines.length - 1) * size * 0.6;

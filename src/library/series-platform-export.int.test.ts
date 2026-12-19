@@ -26,7 +26,7 @@ it.skipIf(process.platform === "win32")(
       vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
       const input = scriptBoard("Browser tips", "9:16", splitScript(
         "Wrong tab?\nClosed a browser tab?\n\n" +
-        "Bring it back\nCmd + Shift + T or Ctrl + Shift + T.\n\n" +
+        "Bring it back\nOn a Mac, press Cmd + Shift + T. On Windows, press Ctrl + Shift + T.\n\n" +
         "One more time\nRepeat to reopen another.",
       ));
       const { episode } = compileSeries(input);
@@ -40,7 +40,10 @@ it.skipIf(process.platform === "win32")(
         out: path.join(dir, "script.mp4"),
       });
       expect(result.contactSheet).toBeTruthy();
-      const approved = await sharp(Buffer.from(portraitCover(title)))
+      const artwork = portraitCover(title);
+      expect(artwork).toContain(">Reopen a</text>");
+      expect(artwork).toContain(">closed tab</text>");
+      const approved = await sharp(Buffer.from(artwork))
         .jpeg({ quality: 94 }).toBuffer();
       expect(readFileSync(result.thumbnail!).equals(approved)).toBe(true);
       await writeCreatorBundle(dir, "delivery", result.video, {

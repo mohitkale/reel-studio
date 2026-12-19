@@ -17,11 +17,15 @@ function illustrationFor(text: string) {
 /** Parse literal key combinations, never infer a shortcut from a topic. */
 function shortcuts(text: string) {
   const found = text.matchAll(/\b(command|cmd|control|ctrl)(?:\s*[, +]\s*(?:and\s+)?(shift|option|alt))?\s*[, +]\s*(?:and\s+)?([a-z0-9])\b/gi);
-  return [...found].map(([, first, modifier, key]) => {
+  return [...found].map((match) => {
+    const [, first, modifier, key] = match;
+    // Only label a platform named immediately before this exact shortcut.
+    const platform = text.slice(0, match.index).match(/\b(macOS|Mac|Windows)[,:]?\s+(?:press\s+)?$/i)?.[1];
     const command = /^c(?:ommand|md)$/i.test(first!);
     const name = command ? "Cmd" : "Ctrl";
     const extra = modifier && modifier[0]!.toUpperCase() + modifier.slice(1).toLowerCase();
-    return { name, keys: [name, extra, key!.toUpperCase()].filter(Boolean).join(" + ") };
+    const keys = [name, extra, key!.toUpperCase()].filter(Boolean).join(" + ");
+    return { name, keys, side: { title: keys, ...(platform ? { sub: platform } : {}) } };
   });
 }
 
@@ -33,21 +37,25 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const pair = keys.length === 2 && keys[0]!.name !== keys[1]!.name && title.length <= 40;
   const points = line.split(/\s*(?:→|;)\s*/);
   const list = points.length >= 2 && points.length <= 5 && points.every((p) => p && p.length <= 22) && title.length <= 50;
+  // Only show a definition when the creator defines the supplied headline.
+  const definition = line.match(/^(.{1,28}?)\s+(?:means|stands for)\s+(.{1,120})$/i);
+  const meaning = definition && definition[1]!.toLowerCase() === title.trim().toLowerCase()
+    ? definition[2] : undefined;
   const recipe = pair
-    ? { recipe: "versus", left: { title: keys[0]!.keys }, right: { title: keys[1]!.keys }, verdict: title }
+    ? { recipe: "versus", left: keys[0]!.side, right: keys[1]!.side, verdict: title }
     : keys.length === 1
     ? { recipe: "title-card", title: keys[0]!.keys, sub: title }
     : list
     ? { recipe: "steps", title, steps: points.map((point) => ({ title: point })) }
+    : meaning && title.length <= 28
+    ? { recipe: "definition", term: title, meaning }
     : subject
     ? { recipe: "title-card", title, illustration: { subject } }
-    : index > 0 && title.length <= 28 && line && line.length <= 120 && line !== title
-      ? { recipe: "definition", term: title, meaning: line }
-      : { recipe: "title-card", title };
+    : { recipe: "title-card", title };
   return {
     label: pair || keys.length === 1 ? keys.map((key) => key.keys).join(" / ") :
-      list ? "Step by step" : subject ? "Illustrated · " + subject :
-      recipe.recipe === "definition" ? "Key idea" : "Headline",
+      list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
+      subject ? "Illustrated · " + subject : "Headline",
     compose: {
       set: { type: ["night", "blueprint", "stage"][index % 3]! },
       transition: index ? "fade" : "cut",
