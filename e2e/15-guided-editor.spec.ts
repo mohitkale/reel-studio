@@ -117,6 +117,8 @@ test("quick edits preserve manual settings and recover from a failed preview", a
   page,
 }) => {
   const episode = await studio(page, "9:16");
+  await expect(page.getByText(/Narration incomplete · 0 of/)).toBeVisible();
+  await expect(page.getByText("Ready to render")).toHaveCount(0);
   const saved = structuredClone(episode.json);
   const headline = page.getByLabel("On-screen headline");
   const spoken = page.getByLabel("Spoken line 1");

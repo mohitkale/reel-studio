@@ -377,7 +377,9 @@ episode from JSON"):
    Change **On-screen headline** independently of **Spoken line** where the
    layout supports it. Replace the visual, play the updated scene and use
    **Undo edit** or **Redo edit** to compare. If preview fails, use **Retry
-   preview**. The draft stays in the editor. Save before leaving the page.
+   preview**. Preview reports narration progress separately from draft
+   validation. If a scene fails, retry once the remaining scenes have finished.
+   Render prepares its own audio. The draft stays in the editor. Save before leaving the page.
 
    In **Scene direction**, choose **Compare three shots**. Inspect the local
    previews, then pick a framing and optionally lock it for recompilation.

@@ -1,3 +1,26 @@
+export function previewAudio(
+  scenes: readonly { state: string; audio?: string }[],
+  current: boolean,
+  busy: boolean,
+  musicOnly: boolean,
+) {
+  const kind = musicOnly ? "Score" : "Narration";
+  if (!current || !scenes.length)
+    return { complete: false, retry: false, message: kind + " pending" };
+  const ready = scenes.filter((s) => s.state === "ready" && s.audio).length;
+  const failed = scenes.filter((s) => s.state === "error").length;
+  const progress = ready + " of " + scenes.length + (musicOnly ? " scenes mixed" : " scenes voiced");
+  const complete = ready === scenes.length;
+  return {
+    complete,
+    retry: !complete && !busy,
+    message: complete ? kind + " ready · " + progress
+      : failed ? kind + " failed in " + failed + (failed === 1 ? " scene" : " scenes") + " · " + progress
+      : busy ? kind + " in progress · " + progress
+      : kind + " incomplete · " + progress,
+  };
+}
+
 /** Editing guidance only. Never stretch the voice or trim a line automatically. */
 export function durationAdvice(target: number, seconds: number, source: "Estimate" | "Voiced preview" | "Export", words?: number) {
   const gap = Math.round((target - seconds) * 10) / 10;

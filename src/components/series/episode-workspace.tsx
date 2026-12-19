@@ -2575,7 +2575,11 @@ export function EpisodeWorkspace({
                   (v.provider === "cartesia" || v.provider === "elevenlabs"),
               )
                 ? "Valid episode JSON · review cloud speech before render"
-                : "Ready to render"}
+                : activeRender
+                  ? "Export " + activeRender.state.replaceAll("_", " ")
+                  : draft !== debounced || check.isPending
+                    ? "Checking the draft…"
+                    : "Draft valid · Render prepares audio separately"}
             </span>
           ) : (
             <span className="text-destructive flex items-center gap-1.5">

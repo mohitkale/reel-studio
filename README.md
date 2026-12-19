@@ -157,7 +157,8 @@ series label from the episode title. In a saved script, choose
 and the latest settings, with an option to reuse an earlier style.
 New short scripts open on the first beat. Choose **Standard** for longer pauses.
 For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
-Preview compares the spoken duration with that target and suggests edits.
+Preview reports narration progress, compares spoken duration with the target
+and suggests edits. Render prepares its audio independently.
 Check the viewer question, cliffhanger and starting counters before planning
 the next episode.
 
