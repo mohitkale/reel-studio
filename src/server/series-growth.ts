@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { footage, shelfRequest } from "@/library/reaction-shelf";
 import { campaignRequest, calendarRequest, campaign } from "@/library/series-campaign";
 import { remix, remixRequest } from "@/library/series-remix";
 import { planRequest, variationPlan } from "@/library/series-variations";
@@ -25,6 +26,7 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
+  shelfRequest,
   campaignRequest,
   calendarRequest,
   remixRequest,
@@ -54,6 +56,11 @@ export async function growthAction(req: Request, raw: unknown) {
       ? auth.token.record.maxBatchSize
       : 12;
   if (x.action === "schema") return z.toJSONSchema(actions);
+  if (x.action === "footage") {
+    if (x.task.operation !== "search") authorize(req);
+    if (x.task.operation === "use") authorizeRequest(req, "artifacts:read");
+    return footage(x);
+  }
   if (x.action === "campaign" || x.action === "calendar") {
     if (x.action === "campaign" && x.accept) authorize(req);
     return campaign(x, cap);

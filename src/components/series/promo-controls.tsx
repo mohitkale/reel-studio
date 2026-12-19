@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SeriesPreviewPlayer } from "./preview-player";
+import { ReactionShelf } from "./reaction-shelf";
 import type { runSeriesCompile } from "@/library/series-compile";
 
 const source = z.looseObject({
@@ -210,6 +211,15 @@ export function PromoControls({
               }}
             />
           </label>
+          {scene === p.opening && (
+            <ReactionShelf
+              key={id + (clip?.sha256 ?? "")}
+              id={id}
+              scene={scene}
+              clip={clip}
+              replace={replace}
+            />
+          )}
           {clip && (
             <>
               <p className="break-all">
