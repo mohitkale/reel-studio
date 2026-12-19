@@ -151,7 +151,8 @@ You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
 headline and profile grid crop before exporting. Numbered covers separate the
 series label from the episode title. In a saved script, choose
-**Next episode** to name the show and carry its timing and style forward.
+**Next episode** to name the show. Reopening a pilot suggests the next number
+and the latest settings, with an option to reuse an earlier style.
 New short scripts open on the first beat. Choose **Standard** for longer pauses.
 For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
 

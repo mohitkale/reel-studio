@@ -41,6 +41,23 @@ export function outlineShows(rows: SeriesEpisodeSummary[]) {
     b.episodes[0]!.updatedAt.localeCompare(a.episodes[0]!.updatedAt));
 }
 
+/** Keep numbering tied to the show even if the creator borrows an older style. */
+export function scriptSources(rows: SeriesEpisodeSummary[], id: string) {
+  const group = outlineShows(rows).find((g) =>
+    g.id !== "other" && g.episodes.some((row) => row.id === id),
+  );
+  if (!group) return [];
+  const latest = group.episodes[0]!.outline!;
+  return group.episodes.flatMap((row) =>
+    row.script && row.outline?.season === latest.season
+      ? [{
+          ...row.script, id: row.id, label: row.name,
+          name: latest.name, season: latest.season, number: latest.number + 1,
+        }]
+      : [],
+  );
+}
+
 export function outlinePreview(ep: SeriesEpisode) {
   const last = (prefix: string) => ep.scenes.filter((s) => s.slug.startsWith(prefix))
     .flatMap((s) => s.lines.map((l) => l.text));

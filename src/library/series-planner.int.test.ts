@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import fixture from "../../examples/series/continuations/second-cup.json";
 import { runSeriesCompile } from "./series-compile";
 import { scriptBoard, splitScript } from "@/series/script";
+import { scriptSources } from "@/series/outline-source";
 import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
 import { MYSTERY, OUTLINE, SCRIPT } from "@/series/plan.fixtures";
@@ -77,6 +78,11 @@ it("continues a short pasted script directly and from an outline", async () => {
   const pilot = listing.find((ep) => ep.id === first.id)!;
   const follow = listing.find((ep) => ep.id === next.id)!;
   expect(pilot.outline).toMatchObject({ name: "Tips", number: 1, id: follow.outline!.id });
+  expect(scriptSources([pilot, follow], pilot.id)).toMatchObject([
+    { id: second.id, name: "Tips", number: 3, seconds: 15 },
+    { id: first.id, name: "Tips", number: 3 },
+  ]);
+  expect(scriptSources([follow, pilot], second.id)[0]?.id).toBe(second.id);
   const defaults = store.continuationForEpisode({
     ...second, renders: [], continuation: {
       ...second.continuation,

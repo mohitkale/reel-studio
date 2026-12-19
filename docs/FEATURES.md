@@ -103,7 +103,8 @@ checks the approved cut and includes its map credits and source references.
 ### Script creation and delivery
 
 **Use my script** opens a blank scene editor during setup (CRT01).
-In Series (SER01), a saved script supports **Next episode**, local visual
+In Series (SER01), a saved script supports **Next episode** with the latest show number
+and a choice of source settings, local visual
 suggestions and a profile grid preview. Outline plans show missing work and
 can finish draft visuals together. Render offers one creator bundle action
 with local folder access. Library (PRJ01) links to the latest available MP4.

@@ -1,4 +1,6 @@
 "use client";
+import { useSeriesEpisodes } from "@/hooks/series-episodes";
+import { scriptSources } from "@/series/outline-source";
 import { scriptSequel } from "@/series/script-sequel";
 import { ScriptStart } from "./script-start";
 import { starterContinuation } from "@/series/continue-channels";
@@ -15,6 +17,17 @@ import { continuationFor, sequelBoard } from "@/series/skit-show";
 import { GuidedStart } from "./guided-start";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+function ScriptNext({ current, defaultOpen }: {
+  current: NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
+  defaultOpen?: boolean;
+}) {
+  const { data, isPending, isFetchedAfterMount, isError, refetch } = useSeriesEpisodes();
+  if (isPending || !isFetchedAfterMount) return <Button disabled>Finding latest episode…</Button>;
+  if (isError) return <Button onClick={() => void refetch()}>Retry loading next episode</Button>;
+  const sources = scriptSources(data.episodes, current.id);
+  return <ScriptStart next={sources[0] ?? current} sources={sources} defaultOpen={defaultOpen} />;
+}
+
 export function NextEpisode({
   saved,
   sourceId,
@@ -60,7 +73,7 @@ export function NextEpisode({
   if (!pin) {
     const script = scriptSequel(saved);
     return sourceId && script ? (
-      <ScriptStart next={{ ...script, id: sourceId, seconds: seconds ?? 30 }} defaultOpen={defaultOpen} />
+      <ScriptNext current={{ ...script, id: sourceId, seconds: seconds ?? 30 }} defaultOpen={defaultOpen} />
     ) : null;
   }
   const { channel, aspect } = pin;

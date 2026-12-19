@@ -139,12 +139,17 @@ export function ScriptPreview({
   );
 }
 
-export function ScriptStart({ next, defaultOpen, blank = false }: {
+type ScriptSource = NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
+
+export function ScriptStart({
+  sources = [], next, defaultOpen, blank = false }: {
   blank?: boolean;
-  next?: NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
+  next?: ScriptSource;
+  sources?: (ScriptSource & { label: string })[];
   defaultOpen?: boolean;
 }) {
   const [pace, setPace] = useState<ReelPace>("auto");
+  const [source, setSource] = useState(next);
   const [name, setName] = useState(next?.name.slice(0, 40) ?? "");
   const [number, setNumber] = useState(next?.number ?? 2);
   const [seconds, setSeconds] = useState(Math.max(1, Math.round(next?.seconds ?? 30)));
@@ -168,8 +173,8 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
       label={next ? "Next episode" : blank ? "Use my script" : "Paste my script"}
       defaultOpen={defaultOpen}
       initialTitle={next || blank ? "" : "The evening sky"}
-      initialFormat={next?.format}
-      continueScriptFrom={next?.id}
+      initialFormat={source?.format}
+      continueScriptFrom={source?.id}
       targetSeconds={next ? seconds : undefined}
       media={media}
       build={(title, format) =>
@@ -179,12 +184,28 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
       <PacePicker pace={pace} change={setPace} />
       {next && (
         <>
+          {sources.length > 1 && (
+            <label className="grid min-w-0 gap-1">Use settings from
+              <select className="bg-background w-full min-w-0 rounded-md border p-2"
+                value={source?.id} onChange={(event) => {
+                  const selected = sources.find((entry) => entry.id === event.target.value);
+                  if (selected) {
+                    setSource(selected);
+                    setSeconds(Math.max(1, Math.round(selected.seconds)));
+                  }
+                }}>
+                {sources.map((entry, i) => (
+                  <option key={entry.id} value={entry.id}>{i === 0 ? "Latest · " : ""}{entry.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="grid gap-2 sm:grid-cols-3">
             <label>Show name<Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>
             <label>Episode number<Input type="number" min={1} max={999} value={number || ""} onChange={(e) => setNumber(Number(e.target.value))} /></label>
             <label>Target seconds<Input type="number" min={1} max={43200} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
           </div>
-          <p>Season {next.season} · {next.voice} · Saved captions and mix.
+          <p>Season {next.season} · {source?.voice} · Saved captions and mix.
             Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * (quickPace(pace, seconds) ? quickTiming.tail : 1.2)) * 2.75))} words.
             The script sets the final duration. The original stays unchanged.</p>
         </>

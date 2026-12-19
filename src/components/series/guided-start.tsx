@@ -107,7 +107,8 @@ export function GuidedStart({
   build: (title: string, format: SeriesAspect) => unknown;
 }) {
   const [title, setTitle] = useState(initialTitle),
-    [format, setFormat] = useState<SeriesAspect>(initialFormat);
+    [override, setOverride] = useState<{ source?: string; format: SeriesAspect }>();
+  const format = override && override.source === continueScriptFrom ? override.format : initialFormat;
   const { save, busy, error } = useSaveStoryboard();
   return (
     <Dialog defaultOpen={defaultOpen}>
@@ -134,7 +135,7 @@ export function GuidedStart({
               Frame
               <NativeSelect
                 value={format}
-                onChange={(e) => setFormat(e.target.value as SeriesAspect)}
+                onChange={(e) => setOverride({ source: continueScriptFrom, format: e.target.value as SeriesAspect })}
               >
                 {SERIES_ASPECTS.map((f) => (
                   <option key={f}>{f}</option>
