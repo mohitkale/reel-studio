@@ -195,6 +195,15 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(status.plan.scenes.find((s) => s.id === "s05")!.status).toBe(
     "written",
   );
+  const completed = await planner.finishSeriesVisuals(id);
+  expect(completed.plan).toMatchObject({ step: "done", remaining: 0 });
+  expect(completed.episode?.planStatus).toBeUndefined();
+  const after = episodeSchema.parse(completed.episode?.json);
+  expect(after.scenes[5]).toEqual(episodeSchema.parse(saved).scenes[5]);
+  expect(JSON.stringify(after)).not.toContain("DRAFT ·");
+  expect(after.scenes[2]?.compose?.elements[0]?.type).toBe("recipe");
+  const revised = await planner.applySeriesScene(id, "s05", JSON.stringify(compose("fridge")));
+  expect(revised.ok).toBe(true);
   await expect(planner.seriesScenePrompt(id, "s00")).rejects.toThrow(
     "s00 is not one of the planned scenes",
   );

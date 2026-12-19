@@ -7,7 +7,7 @@ import {
   parseClientInput,
   readRequestJson,
 } from "@/server/api-helpers";
-import { applySeriesScript, getSeriesPlan } from "@/library/series-planner";
+import { applySeriesScript, finishSeriesVisuals, getSeriesPlan } from "@/library/series-planner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,11 +34,16 @@ export async function POST(req: Request, context: Context) {
   try {
     authorize(req);
     const { id } = await context.params;
-    const { script } = parseClientInput(
-      z.object({ script: z.string().min(1).max(400_000) }),
+    const body = parseClientInput(
+      z.union([
+        z.strictObject({ finishVisuals: z.literal(true) }),
+        z.object({ script: z.string().min(1).max(400_000) }),
+      ]),
       await readRequestJson(req),
     );
-    return NextResponse.json(await applySeriesScript(id, script));
+    return NextResponse.json("finishVisuals" in body
+      ? await finishSeriesVisuals(id)
+      : await applySeriesScript(id, body.script));
   } catch (error) {
     return errorResponse(error);
   }

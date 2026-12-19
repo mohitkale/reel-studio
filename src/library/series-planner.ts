@@ -14,6 +14,8 @@ import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { suggestedVisual } from "@/series/visual-suggestions";
+import { composeSchema } from "@/series/compose/schema";
 import { scriptSequel } from "@/series/script-sequel";
 import { extractJson } from "@/lib/paste-storyboard";
 import type { SeriesAspect } from "@/series/aspect";
@@ -38,6 +40,7 @@ import {
 import { isSkitEpisode, skitScriptIssues } from "@/series/skit-plan";
 import {
   checkSeriesEpisode,
+  episodeRevision,
   createSeriesEpisode,
   getSeriesEpisode,
   readSeriesExample,
@@ -357,6 +360,47 @@ export async function applySeriesScript(
     warnings: check.warnings,
     episode: await getSeriesEpisode(id),
     plan: view(next, episode),
+  };
+}
+
+/** Build placeholders, validate the entire result and save it once. */
+export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult> {
+  const plan = await readPlan(id);
+  if (plan.step === "script") throw new ProviderError("Apply a script first.", 409);
+  const saved = await getSeriesEpisode(id);
+  const episode = episodeSchema.parse(saved.json);
+  const raw = z.looseObject({ scenes: z.array(z.record(z.string(), z.unknown())) }).parse(saved.json);
+  const statuses = { ...plan.scenes };
+  for (const [index, scene] of episode.scenes.entries()) {
+    const entry = statuses[scene.id];
+    if (!entry || entry.status !== "draft") continue;
+    const elements = scene.compose?.elements ?? [];
+    const draft = elements.some((el) => el.type === "kicker" && el.label.startsWith("DRAFT · "));
+    // A manual replacement in Scenes is already a finished composition.
+    if (draft && scene.compose) {
+      const spoken = scene.lines.map((l) => l.text).join(" ");
+      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief);
+      const brief = entry.brief.length > 180 ? entry.brief.slice(0, 177).trimEnd() + "…" : entry.brief;
+      const keep = elements.filter((el) =>
+        !(el.type === "kicker" && el.label.startsWith("DRAFT · ")) &&
+        !(el.type === "text" && el.text === brief));
+      const plain = keep.length === 1 && keep[0]?.type === "title" && keep[0].text === entry.title;
+      // Keep skit stages, cast blocking and any manually placed elements.
+      const compose = plain && !isSkitEpisode(episode)
+        ? composeSchema.parse(recipe.compose)
+        : { ...scene.compose, elements: keep };
+      raw.scenes[index] = { ...raw.scenes[index], compose };
+    }
+    statuses[scene.id] = { ...entry, status: "written" };
+  }
+  const check = checkSeriesEpisode(raw);
+  if (!check.ok || !check.episode) return { ok: false, issues: check.issues, warnings: check.warnings };
+  const next: Plan = { ...plan, scenes: statuses, step: "done" };
+  await updateSeriesEpisode(id, { episode: raw, revision: episodeRevision(saved.json) });
+  await writePlan(id, next);
+  return {
+    ok: true, issues: [], warnings: check.warnings,
+    episode: await getSeriesEpisode(id), plan: view(next, check.episode),
   };
 }
 

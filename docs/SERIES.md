@@ -295,7 +295,10 @@ chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
    on-screen title and a visual brief. The studio adds the thumbnail card, the
    sting, the end card, the series mark and the counters, and shows each scene
    as a title card: the episode already renders as a rough cut.
-2. **Each scene's visuals.** Each prompt holds that scene's exact lines,
+2. **Each scene's visuals.** Select **Finish remaining visuals locally** to
+   fill draft cards in one pass. This uses the saved script, local templates and
+   topic illustrations. Completed scenes stay in place. Preview the result,
+   then use the scene editor or a prompt for any revision. Each prompt holds that scene's exact lines,
    numbered, its brief, the scenes around it, every element and its fields, this
    guide's compose section and the two finished scenes most like it. The reply
    is the scene's `compose` JSON and its sound cues.

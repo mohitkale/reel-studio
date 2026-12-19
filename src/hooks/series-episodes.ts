@@ -312,8 +312,10 @@ export function useApplySeriesPlan(id: string) {
   const update = useEpisodeCache();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { reply: string; sceneId?: string }) =>
-      body.sceneId
+    mutationFn: (body: { reply: string; sceneId?: string } | { finishVisuals: true }) =>
+      "finishVisuals" in body
+        ? apiPost<SeriesPlanResult>(`/api/series-episodes/${id}/plan`, body)
+        : body.sceneId
         ? apiPost<SeriesPlanResult>(
             `/api/series-episodes/${id}/plan/${body.sceneId}`,
             { reply: body.reply },
