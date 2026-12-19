@@ -36,31 +36,26 @@ Reel Studio is a local-first content factory for short videos and podcasts. **An
 - `main` is the only long-lived branch. Branch from fresh `main` as `feature|fix|chore|docs/<issue>-<slug>`; never name branches after a tool or agent; never push to `main`.
 - The PR body starts with `Closes #<issue>` and ticks each **Done when** line with real evidence (command output, measurement, link). Say plainly what is not done.
 - Wait for the `gate` check, squash-merge, delete the branch, `git pull --ff-only` on `main`, then start the next issue. Add the `ci:full` label when behavior could differ on Windows or the change touches `prisma/`, `scripts/`, `src/library/`, `src/server/`, `vendor/`, workflows or package manifests.
-- Batching (maintainer decision, 2026-11-13): finish a whole milestone on one branch, one commit per issue, then open one PR that starts with a `Closes #<n>` line per issue, ticks every issue's **Done when** lines, and runs the long checks (full tests, real renders, CI) once. Stop early only to ask the maintainer a question. Small unrelated fixes still get their own PR.
+- Batching (maintainer decision, 2026-11-13): finish a whole milestone on one branch, one commit per issue, then open one PR that starts with a `Closes #<n>` line per issue and ticks every issue's **Done when** lines using GitHub Actions results where available. Stop early only to ask the maintainer a question. Small unrelated fixes still get their own PR.
 - Fix failed checks on the same branch. Respect required reviews; report blockers instead of working around them.
 
-## Keep the loop fast (maintainer request, 2026-11-14)
+## Local work and GitHub CI
 
-Most delay comes from checks, not coding. While iterating, run only the fast loop: one scene or one example (`npm run examples:lint-frames -- --only <name>`), and the unit tests of the files you changed. Run the full frame check, the whole test suite and CI once per PR. Run a real render only when the export path changed, for one example, at draft quality. Do not run the golden-set render (`examples:render`, about 70 minutes) or `release:matrix` unless the maintainer asks or a release needs them. Windows runs only in CI. Say beforehand when a step will take more than 15 minutes.
+**GitHub Actions runs the full checks.** No local test run is required before committing, pushing, opening a PR or merging. This also applies to follow-up fixes. Review the diff and let the existing pre-commit hook scan staged changes for secrets.
 
-## Before pushing
-
-Run what matches the change, not everything every time:
-
-- Docs only: `npx prettier --check` on changed files, links and commands, `npm run security:scan`.
-- Code: `npm run typecheck`, `npm run lint`, `npm run test:unit` (or a file path), `npm run security:scan`.
-- Integration (`*.int.test.ts`: SQLite, filesystem, FFmpeg, workers): `npm run test:int -- --maxWorkers=2`.
-- Rendering, security, jobs, database, dependencies: also run the real export, browser, migration or cancellation scenario.
-- Adding or changing a page, route or MCP tool: update `docs/FEATURES.md`, run `npm run test:parity`.
-- Add regression tests for changed behavior; keep paid providers and model downloads opt-in, use fixtures.
+- While developing, use a focused local check only when it helps diagnose a specific problem or the maintainer requests it. Do not repeat passing checks or start a server or render just to duplicate CI. For docs-only and CI-only edits, review the diff and push when authorized.
+- Leave formatting, links, type checking, lint, full test suites, parity, builds, browser journeys, platform checks and visual comparisons to GitHub Actions. Use `ci:full` when the PR needs the full Quality workflow. Windows runs only in CI.
+- Check the latest PR commit on GitHub. Use CI logs and artifacts to diagnose failures, push fixes on the same branch and let CI verify them. Never bypass required checks or reviews.
+- Keep adding regression tests for changed behavior. Use fixtures and keep paid providers and model downloads opt-in. Update `docs/FEATURES.md` when adding or changing a page, route or MCP tool.
+- Reserve the full frame sweep, golden-set render (`examples:render`) and `release:matrix` for explicit maintainer requests or releases that need them. Say beforehand when a step will take more than 15 minutes.
 
 ## Visual changes
 
-Judge them by actual exported frames, never by string or snapshot tests. Attach a contact sheet of real frames (synthetic demo content only) to the PR.
+Judge visual changes using actual exported frames. Reuse relevant CI artifacts or existing exports from the current changes. Attach a contact sheet of real frames (synthetic demo content only) to the PR. If suitable frames are unavailable, flag the missing evidence instead of starting an unrequested local render.
 
 ## Secrets and environment
 
-- Never commit keys, tokens, `.env.local` values, private media or personal paths. `.env.example` holds placeholders. `npm run security:scan` must pass.
+- Never commit keys, tokens, `.env.local` values, private media or personal paths. `.env.example` holds placeholders. Keep the staged secret scan enabled. The full `npm run security:scan` must pass in CI.
 - Node 24 LTS (minimum 24.15), FFmpeg and Chrome are required. Ask before installing software, changing machine settings or deleting data; reuse installed tools.
 - Ask the maintainer before renaming the repo, publishing to npm, or posting publicly.
 
