@@ -1,5 +1,6 @@
 import { quickPace, quickVisual, type ReelPace } from "./reel-pace";
 import { suggestedVisual } from "./visual-suggestions";
+import type { ScriptInput } from "./script-sequel";
 import type { SeriesAspect } from "./aspect";
 
 export type ScriptCard = { key: string; headline: string; narration: string; plain?: boolean };
@@ -22,15 +23,16 @@ export function scriptHeadline(narration: string, index: number) {
   return sentence;
 }
 
-export function splitScript(text: string): ScriptCard[] {
+export function splitScript(text: string, mode: ScriptInput = "headlines"): ScriptCard[] {
   return text
     .trim()
     .split(/\r?\n\s*\n/)
     .filter(Boolean)
     .map((part, i) => {
       const [first, ...lines] = part.trim().split(/\r?\n/);
-      const narration = lines.length ? lines.join(" ").trim() : first.trim();
-      const headline = lines.length
+      const separate = mode === "headlines" && lines.length > 0;
+      const narration = separate ? lines.join(" ").trim() : part.trim();
+      const headline = separate
         ? first.trim()
         : scriptHeadline(narration, i);
       return { key: "scene-" + (i + 1), headline, narration };

@@ -96,13 +96,14 @@ export async function runSeriesCompile(
     problem("/revision", "Supply the revision returned by the dry run.");
   const { episode } = compiled;
   if (isScriptBoard(input.storyboard))
-    episode.episode.scriptInput = old?.episode.scriptInput ?? "headlines";
+    episode.episode.scriptInput = input.scriptInput ?? old?.episode.scriptInput ?? "headlines";
   let continuation: ReturnType<typeof continuationForEpisode> | undefined;
   if (input.continueScriptFrom) {
     const saved = await getSeriesEpisode(input.continueScriptFrom);
     if (input.id || !scriptSequel(saved.json) || !scriptSequel(episode))
       problem("/continueScriptFrom", "Start a fresh episode from a saved script.");
     const base = episodeSchema.parse(saved.json);
+    episode.episode.scriptInput = input.scriptInput ?? base.episode.scriptInput ?? "headlines";
     continuation = continuationForEpisode(saved, episode.episode.aspect ?? "16:9", input.targetSeconds);
     // Only carry presentation. No old media, paid voice, narration or scene IDs.
     if (!isCloudVoice(base.voice)) episode.voice = base.voice;

@@ -19,6 +19,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import type { ScriptInput } from "@/series/script-sequel";
+
 export function useSaveStoryboard() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -28,7 +30,7 @@ export function useSaveStoryboard() {
   const copies = useRef(new WeakMap<File, { id: string; src: string }>());
   async function save(
     build: () => unknown,
-    options?: { starterDefaults?: StarterStyle; continueScriptFrom?: string; targetSeconds?: number },
+    options?: { scriptInput?: ScriptInput; starterDefaults?: StarterStyle; continueScriptFrom?: string; targetSeconds?: number },
     media?: ReadonlyMap<number, File>,
   ) {
     setBusy(true);
@@ -91,6 +93,7 @@ export function GuidedStart({
   initialTitle,
   initialFormat = "9:16",
   continueScriptFrom,
+  scriptInput,
   targetSeconds,
   media,
   children,
@@ -101,6 +104,7 @@ export function GuidedStart({
   initialTitle: string;
   initialFormat?: SeriesAspect;
   continueScriptFrom?: string;
+  scriptInput?: ScriptInput;
   targetSeconds?: number;
   media?: ReadonlyMap<number, File>;
   children: ReactNode;
@@ -151,7 +155,7 @@ export function GuidedStart({
           )}
           <Button
             disabled={busy || !title.trim() || (targetSeconds !== undefined && (!Number.isInteger(targetSeconds) || targetSeconds < 1 || targetSeconds > 43200))}
-            onClick={() => void save(() => build(title.trim(), format), continueScriptFrom ? { continueScriptFrom, targetSeconds } : undefined, media)}
+            onClick={() => void save(() => build(title.trim(), format), { scriptInput, continueScriptFrom, targetSeconds }, media)}
           >
             {busy ? "Building…" : "Save and preview"}
           </Button>

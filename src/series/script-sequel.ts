@@ -4,6 +4,7 @@ import { outlinePosition } from "./outline-source";
 import { seriesVoiceSchema, isCloudVoice } from "./voice-selection";
 
 export const scriptInputSchema = z.enum(["headlines", "narration"]);
+export type ScriptInput = z.infer<typeof scriptInputSchema>;
 const scriptKey = /^scene-\d+$/;
 // Older guided scripts retain their original storyboard even after manual edits.
 const scriptBoardSource = z.object({

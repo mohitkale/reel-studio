@@ -147,6 +147,7 @@ it.each([57, 150, 151])(
     expect(mocks.post).toHaveBeenCalledTimes(1);
     expect(mocks.post).toHaveBeenCalledWith("/api/series-episodes/start", {
       requestKey: expect.any(String),
+      scriptInput: "narration",
       storyboard: expect.objectContaining({
         format: "1:1",
         scenes: parts.map((narration) =>

@@ -13,11 +13,11 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ json: { episodes: [], examples: [] } }),
   );
   await page.route("**/api/series-episodes/start", async (route) => {
-    const { storyboard, requestKey } = route.request().postDataJSON();
+    const { storyboard, requestKey, scriptInput } = route.request().postDataJSON();
     expect(requestKey).toBeTruthy();
     expect(storyboard).toHaveProperty("scenes");
     const dry = await route.fetch({
-      postData: { storyboard, dryRun: true },
+      postData: { storyboard, scriptInput, dryRun: true },
       timeout: 90000,
     });
     expect(dry.ok(), await dry.text()).toBeTruthy();
@@ -56,6 +56,25 @@ async function openPilot(page: Page) {
   await expect(close).toBeVisible({ timeout: 90000 });
   await close.click();
 }
+
+test("preview silent headlines or speak every line and keep that choice for sequels", async ({ page }) => {
+  await page.getByRole("button", { name: "Paste my script", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const script = dialog.getByLabel("Use a blank line between scenes");
+  const text = "Stop scrolling.\nFind a word.\n\nOpen Find.\nType it.";
+  await script.fill(text);
+  const opening = dialog.getByRole("paragraph").filter({ hasText: "Spoken opening" });
+  await expect(opening).toHaveText("Spoken opening · Find a word.");
+  await dialog.getByLabel("Script format").selectOption("narration");
+  await expect(opening).toHaveText("Spoken opening · Stop scrolling. Find a word.");
+  await dialog.getByRole("button", { name: "Edit scenes" }).click();
+  await dialog.getByLabel("Scene 1 headline").fill("Search");
+  await dialog.getByRole("button", { name: "Back to script" }).click();
+  await expect(script).toHaveValue(text);
+  await openPilot(page);
+  await page.getByRole("button", { name: "Next episode", exact: true }).click();
+  await expect(dialog.getByLabel("Script format")).toHaveValue("narration");
+});
 
 test("replace the saved browser drawing, preview and undo on a phone", async ({ page }) => {
   await page.getByRole("button", { name: "Paste my script", exact: true }).click();

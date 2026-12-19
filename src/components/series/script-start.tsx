@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { quickPace, quickTiming, type ReelPace } from "@/series/reel-pace";
 import { suggestedVisual } from "@/series/visual-suggestions";
-import { sequelTitle, type scriptSequel } from "@/series/script-sequel";
+import { sequelTitle, type ScriptInput, type scriptSequel } from "@/series/script-sequel";
 import { scriptBoard, scriptContext, splitScript, type ScriptCard } from "@/series/script";
 import type { SeriesAspect } from "@/series/aspect";
-import { scriptParagraphs, splitForPreview } from "@/lib/one-prompt";
+import { splitForPreview } from "@/lib/one-prompt";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,41 @@ export function PacePicker({ pace, change }: { pace: ReelPace; change: (value: R
         <option value="standard">Standard · relaxed entrances and pauses</option>
       </select>
     </label>
+  );
+}
+
+function ScriptFormat({ mode, change, cards }: {
+  mode: ScriptInput;
+  change: (mode: ScriptInput) => void;
+  cards: ScriptCard[];
+}) {
+  return (
+    <div className="grid min-w-0 gap-2 text-sm">
+      <label className="grid min-w-0 gap-1">
+        Script format
+        <select className="bg-background w-full min-w-0 rounded-md border p-2" value={mode}
+          onChange={(event) => change(event.target.value as ScriptInput)}>
+          <option value="narration">Speak every line</option>
+          <option value="headlines">Separate headlines and narration</option>
+        </select>
+      </label>
+      <p className="text-muted-foreground">
+        {mode === "narration"
+          ? "Every line is spoken. Edit the on-screen headlines separately."
+          : "In each scene, the first line is a silent headline. A single line on its own is always spoken."}
+      </p>
+      {cards.length > 0 && (
+        <p className="break-words whitespace-pre-line"><strong>Spoken opening</strong>{" · "}{cards[0].narration}</p>
+      )}
+      {cards.length > 1 && (
+        <details>
+          <summary className="cursor-pointer">Review all spoken lines</summary>
+          <ol className="list-decimal space-y-1 pl-5">
+            {cards.map((card) => <li key={card.key} className="break-words whitespace-pre-line">{card.narration}</li>)}
+          </ol>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -45,7 +80,8 @@ export function ScriptPreview({
   const [titles, setTitles] = useState<
     Record<string, { source: string; title: string }>
   >({});
-  const cards = scriptParagraphs(text).map((card) => {
+  const [mode, setMode] = useState<ScriptInput>("narration");
+  const cards = splitScript(text, mode).map((card) => {
     const edit = titles[card.key];
     return edit?.source === card.narration
       ? { ...card, headline: edit.title }
@@ -55,6 +91,7 @@ export function ScriptPreview({
   const needsSplit = cards.length < 2 || tooLong;
   const canSplit =
     !isLink &&
+    mode === "narration" &&
     needsSplit &&
     cards.some(
       (card) =>
@@ -63,6 +100,7 @@ export function ScriptPreview({
     );
   return (
     <div className="space-y-3 text-sm">
+      {!isLink && <ScriptFormat mode={mode} change={setMode} cards={cards} />}
       <p aria-live="polite">
         {isLink
           ? "Paste the words you want to narrate, or choose Use a writer to work from a link."
@@ -130,7 +168,10 @@ export function ScriptPreview({
           cards.some((c) => !c.headline.trim() || c.headline.length > 60)
         }
         onClick={() =>
-          void save(() => scriptBoard(cards[0].headline, format, cards.map((c) => ({ ...c, plain })), pace))
+          void save(
+            () => scriptBoard(cards[0].headline, format, cards.map((c) => ({ ...c, plain })), pace),
+            { scriptInput: mode },
+          )
         }
       >
         {busy ? "Building…" : "Save and preview"}
@@ -157,6 +198,13 @@ export function ScriptStart({
     next || blank ? "" : "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
   );
   const [cards, setCards] = useState<ScriptCard[] | null>(null);
+  const [mode, setMode] = useState<ScriptInput>(next?.scriptInput ?? "headlines");
+  const [edited, setEdited] = useState<ScriptCard[]>([]);
+  const parsed = cards ?? splitScript(text, mode).map((card, i) =>
+    mode === "narration" && edited[i]?.narration === card.narration
+      ? { ...card, headline: edited[i].headline }
+      : card,
+  );
   const [undo, setUndo] = useState<ScriptCard[][]>([]);
   const [files, setFiles] = useState(new Map<string, File>());
   const media = new Map<number, File>();
@@ -175,10 +223,11 @@ export function ScriptStart({
       initialTitle={next || blank ? "" : "The evening sky"}
       initialFormat={source?.format}
       continueScriptFrom={source?.id}
+      scriptInput={mode}
       targetSeconds={next ? seconds : undefined}
       media={media}
       build={(title, format) =>
-        scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, cards ?? splitScript(text), pace)
+        scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, parsed, pace)
       }
     >
       <PacePicker pace={pace} change={setPace} />
@@ -191,6 +240,7 @@ export function ScriptStart({
                   const selected = sources.find((entry) => entry.id === event.target.value);
                   if (selected) {
                     setSource(selected);
+                    if (!text.trim() && !cards) setMode(selected.scriptInput);
                     setSeconds(Math.max(1, Math.round(selected.seconds)));
                   }
                 }}>
@@ -206,29 +256,28 @@ export function ScriptStart({
             <label>Target seconds<Input type="number" min={1} max={43200} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
           </div>
           <p>Season {next.season} · {source?.voice} · Saved captions and mix.
-            Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * (quickPace(pace, seconds) ? quickTiming.tail : 1.2)) * 2.75))} words.
+            Aim for about {Math.max(1, Math.round((seconds - parsed.length * (quickPace(pace, seconds) ? quickTiming.tail : 1.2)) * 2.75))} words.
             The script sets the final duration. The original stays unchanged.</p>
         </>
       )}
       {!cards ? (
         <>
           <label>
-            Use a blank line between scenes. Put a headline above the narration
-            or use a complete opening sentence. Edit scenes to customize longer
-            titles.
+            Use a blank line between scenes.
             <Textarea
               rows={8}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
           </label>
+          <ScriptFormat mode={mode} change={setMode} cards={parsed} />
           <p className="text-muted-foreground text-xs">
             Studio suggests local visuals from your words. Edit scenes to review
             each layout, use plain titles or add your own screenshot.
           </p>
           <Button
             variant="outline"
-            onClick={() => change(splitScript(text))}
+            onClick={() => change(parsed)}
             disabled={!text.trim()}
           >
             Edit scenes
@@ -240,9 +289,10 @@ export function ScriptStart({
             <Button
               variant="outline"
               onClick={() => {
+                setEdited(cards);
                 setText(
                   cards
-                    .map((c) => c.headline + "\n" + c.narration)
+                    .map((c) => mode === "narration" ? c.narration : c.headline + "\n" + c.narration)
                     .join("\n\n"),
                 );
                 setCards(null);
@@ -263,6 +313,7 @@ export function ScriptStart({
               Undo
             </Button>
           </div>
+          <p>Only the narration is spoken. Headlines appear on screen.</p>
           {cards.map((card, i) => (
             <div key={card.key} className="grid gap-2 rounded-lg border p-3">
               <label>

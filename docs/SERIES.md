@@ -36,10 +36,12 @@ needs local speech files. Export is a separate action.
   and choose **Use sample**, or fill the fields yourself. Switching format
   keeps each draft in memory on the current page.
 - **Paste my script** takes two or more paragraphs separated by a blank line.
-  Put a headline above the narration or use a complete opening sentence.
-  Long sentences get a neutral scene number. Choose **Edit scenes** to
-  customize titles. In **Create → Use my words**, single line breaks stay
-  in the narration and **Review scene headlines** edits only the titles.
+  **Separate headlines and narration** treats the first line of a multiline
+  paragraph as a silent title. A single-line paragraph is always spoken.
+  **Speak every line** keeps the whole paragraph in the narration. This is
+  the default in **Create → Use my words**. Check **Spoken opening** or
+  **Review all spoken lines** before saving. **Next episode** remembers the
+  format. Long sentences get a neutral scene number you can edit.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts

@@ -88,6 +88,23 @@ it("keeps edited scripts eligible for sequels after save and reopen", async () =
   expect(scriptSequel({ ...legacy, authoring: { ...legacy.authoring, variation: {} } })).toBeUndefined();
 });
 
+it("remembers the spoken lines mode for saved scripts and sequels", async () => {
+  const text = "Stop scrolling.\nSearch the page.\n\nNext match\nPress Enter.";
+  const cards = splitScript(text, "narration");
+  expect(cards.map((card) => card.narration)).toEqual(text.split("\n\n"));
+  expect(splitScript(text, "headlines").map((card) => card.narration))
+    .toEqual(["Search the page.", "Press Enter."]);
+  const storyboard = scriptBoard("Find", "9:16", cards);
+  const first = await runSeriesCompile({ storyboard, scriptInput: "narration" });
+  if (!("id" in first)) throw Error("Expected a saved reel");
+  const next = await runSeriesCompile({ storyboard, continueScriptFrom: first.id });
+  expect(scriptSequel(next.episode)?.scriptInput).toBe("narration");
+  const override = await runSeriesCompile({
+    storyboard, continueScriptFrom: first.id, scriptInput: "headlines", dryRun: true,
+  });
+  expect(scriptSequel(override.episode)?.scriptInput).toBe("headlines");
+});
+
 it("continues a short pasted script directly and from an outline", async () => {
   const cards = splitScript("One\nFind a tab.\n\nTwo\nOpen it.");
   const first = await runSeriesCompile({ storyboard: scriptBoard("Tips — Tabs", "9:16", cards) });

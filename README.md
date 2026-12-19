@@ -74,7 +74,8 @@ Reels and Series keep background music at the selected level during narration.
    **Create trailer** aims for 50 seconds, keeping the hook and explanation together and favoring a reveal. A pulsing **PRECAP** badge identifies the trailer throughout. Choose **Exact time range** for a manual cut. Trailers keep the opening thumbnail even when the selection starts later. Both the full render and trailer dialogs offer **Add branded outro**, off by default. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
-To keep your script, paste it once, select **Use my words**, then **Save and preview**.
+Paste your script and choose **Use my words**. Choose whether to speak every line
+or keep separate headlines silent. Check **Spoken opening** before **Save and preview**.
 After adding or renaming scenes, save and choose **Next episode** to continue the show.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client
