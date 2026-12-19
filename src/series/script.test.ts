@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { scriptBoard, splitScript } from "./script";
+import { suggestedVisual } from "./visual-suggestions";
 import { compileSeries } from "./compile";
 it("keeps script IDs and exact words when rearranged", () => {
   const cards = splitScript(
@@ -31,6 +32,22 @@ it("uses a complete thought without altering the spoken text", () => {
     ),
   ).toEqual(text.split("\n\n"));
 });
+it("illustrates the opening and holds both supplied tab shortcuts in one scene", () => {
+  const cards = splitScript("Wrong tab?\nYou closed the tab you needed.\n\nReopen it\nOn a Mac, press Command, Shift and T. On Windows, press Control, Shift and T.\n\nTry it twice\nPress it again.");
+  const board = scriptBoard("Tabs", "9:16", cards);
+  const episode = compileSeries(board).episode;
+  expect(episode.scenes[0]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tech" } });
+  expect(episode.scenes[1]!.compose!.elements[0]).toMatchObject({
+    recipe: "versus", left: { title: "Cmd + Shift + T" }, right: { title: "Ctrl + Shift + T" },
+  });
+  expect(episode.scenes.map((scene) => scene.lines[0]!.text)).toEqual(cards.map((card) => card.narration));
+  expect(suggestedVisual("A shortcut", "Control your time", 1).label).not.toContain("Ctrl +");
+  expect(suggestedVisual("Try this", "Open → Select → Save", 1).label).toBe("Step by step");
+  cards[1]!.plain = true;
+  const plain = compileSeries(scriptBoard("Tips", "1:1", cards));
+  expect(plain.episode.scenes[1]!.compose!.elements[0]).toMatchObject({ recipe: "title-card", title: "Reopen it" });
+});
+
 it("respects Unicode, explicit headings and editable fallbacks", () => {
   const script =
     "🌱 Bright leaves!\n\nA headline\nNarration stays intact.\n\n" +

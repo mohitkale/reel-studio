@@ -46,7 +46,11 @@ export function sceneHeadline(scene: SceneSummary) {
         ? ["text"]
         : el.recipe === "stat"
           ? ["kicker"]
-          : ["headline", "title"];
+          : el.recipe === "definition"
+            ? ["term"]
+            : el.recipe === "versus"
+              ? ["verdict"]
+              : ["headline", "title"];
     for (const field of candidates) {
       const text = el[field];
       if (typeof text === "string") return { index, field, text };

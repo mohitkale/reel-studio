@@ -91,6 +91,7 @@ export function GuidedStart({
   initialTitle,
   initialFormat = "9:16",
   continueScriptFrom,
+  media,
   children,
   build,
 }: {
@@ -99,6 +100,7 @@ export function GuidedStart({
   initialTitle: string;
   initialFormat?: SeriesAspect;
   continueScriptFrom?: string;
+  media?: ReadonlyMap<number, File>;
   children: ReactNode;
   build: (title: string, format: SeriesAspect) => unknown;
 }) {
@@ -146,7 +148,7 @@ export function GuidedStart({
           )}
           <Button
             disabled={busy || !title.trim()}
-            onClick={() => void save(() => build(title.trim(), format), continueScriptFrom ? { continueScriptFrom } : undefined)}
+            onClick={() => void save(() => build(title.trim(), format), continueScriptFrom ? { continueScriptFrom } : undefined, media)}
           >
             {busy ? "Building…" : "Save and preview"}
           </Button>

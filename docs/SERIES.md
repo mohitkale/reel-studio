@@ -41,6 +41,10 @@ needs local speech files. Export is a separate action.
   customize titles. In **Create → Use my words**, single line breaks stay
   in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
+  Check the suggested local layout for each scene. A pair of keyboard shortcuts
+  can appear together. Short steps separated by arrows can become a sequence.
+  Choose **Use plain headline** or add a screenshot or clip as background.
+  Going back to the raw script resets visual choices.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. The new script inherits the frame, local voice, captions and
