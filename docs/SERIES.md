@@ -56,7 +56,10 @@ needs local speech files. Export is a separate action.
   scene and change **Illustration layout**, choose another drawing or add media.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
-  actual timing. The new script inherits the frame, local voice, captions and
+  actual timing. **Preview** switches from an estimate to voiced timing once
+  every scene has audio. Compare it with the target and use the suggested
+  word count to add or trim narration. The export shows the final difference,
+  including any branded outro. The new script inherits the frame, local voice, captions and
   mix. Library and the outline selector group the original with its named
   sequel without changing the original. Even from the pilot, the newest episode
   sets the next number. **Use settings from** can copy an older episode’s

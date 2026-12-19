@@ -1,3 +1,14 @@
+/** Editing guidance only. Never stretch the voice or trim a line automatically. */
+export function durationAdvice(target: number, seconds: number, source: "Estimate" | "Voiced preview" | "Export", words?: number) {
+  const gap = Math.round((target - seconds) * 10) / 10;
+  const label = "Target " + target + "s · " + source + " " + seconds.toFixed(1) + "s";
+  if (Math.abs(gap) < 0.5) return label + " · On target";
+  const rate = words && seconds > 0 ? words / seconds : 2.75;
+  const count = Math.max(1, Math.round(Math.abs(gap) * rate));
+  const change = gap > 0 ? "short · Add" : "over · Trim";
+  return label + " · " + Math.abs(gap) + "s " + change + " about " + count + (count === 1 ? " word" : " words");
+}
+
 /** "5:23" for 323 seconds. */
 export function formatSeconds(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));

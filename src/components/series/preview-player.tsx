@@ -18,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiGet, apiPost } from "@/lib/api-client";
 import type { SeriesAspect } from "@/series/aspect";
+import { durationAdvice } from "./format";
 import { cn } from "@/lib/utils";
 
 interface PreviewScene {
@@ -56,6 +57,8 @@ const fmt = (s: number) =>
 const writes = new Map<string, Promise<void>>();
 
 export function SeriesPreviewPlayer({
+  targetSeconds,
+  words,
   episodeId,
   draft,
   selectedId,
@@ -66,6 +69,8 @@ export function SeriesPreviewPlayer({
   startMuted = false,
 }: {
   episodeId: string;
+  targetSeconds?: number;
+  words?: number;
   draft: unknown;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -435,6 +440,12 @@ export function SeriesPreviewPlayer({
             </Button>
           </div>
         </div>
+        {targetSeconds && !musicOnly && !error && draft === applied && view?.ok && !view.issues.length && scenes.length > 0 && (
+          <p className="text-sm">
+            {durationAdvice(targetSeconds, scenes.reduce((sum, s) => sum + s.dur, 0),
+              scenes.every((s) => s.state === "ready" && s.audio) ? "Voiced preview" : "Estimate", words)}
+          </p>
+        )}
         {(error || (view && view.issues.length > 0)) && (
           <p className="text-destructive text-xs" role="alert">
             {error ??

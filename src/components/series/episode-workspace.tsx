@@ -117,6 +117,7 @@ import {
   type CastDraft,
 } from "@/components/series/cast-tab";
 import {
+  durationAdvice,
   formatLeft,
   formatSeconds,
   formatRenderSize,
@@ -1824,6 +1825,7 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
 }
 
 function RenderRow({
+  targetSeconds,
   episodeId,
   render,
   version,
@@ -1833,6 +1835,7 @@ function RenderRow({
   onRetry,
 }: {
   episodeId: string;
+  targetSeconds?: number;
   render: SeriesRenderView;
   retryDisabled: boolean;
   onRetry: () => void;
@@ -1925,6 +1928,12 @@ function RenderRow({
             </Button>
           )}
         </div>
+        {targetSeconds && render.videoUrl && (mediaDuration ?? render.durationSeconds) != null && (
+          <p className="text-sm">
+            {durationAdvice(targetSeconds, mediaDuration ?? render.durationSeconds!, "Export")}
+            {render.outro && " · Includes the branded outro"}
+          </p>
+        )}
         {active && <RenderProgress render={render} />}
         {render.error && (
           <p className="text-destructive text-xs break-words">{render.error}</p>
@@ -2296,6 +2305,7 @@ function RendersTab({
           key={r.jobId}
           episodeId={episode.id}
           render={r}
+          targetSeconds={episode.continuation?.targetSeconds}
           version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
@@ -2491,6 +2501,8 @@ export function EpisodeWorkspace({
 
       {previewing && (
         <SeriesPreviewPlayer
+          targetSeconds={episode.continuation?.targetSeconds}
+          words={result.stats?.words}
           episodeId={episode.id}
           musicOnly={
             !!readDirection(d) ||
@@ -2569,6 +2581,12 @@ export function EpisodeWorkspace({
               {result.stats.words} words · {result.stats.elements} visual
               elements · about {formatSeconds(result.stats.estimatedSeconds)}
             </span>
+          )}
+          {!previewing && episode.continuation?.targetSeconds && result.stats && result.stats.words > 0 && !episode.planStatus?.startsWith("Needs script") && (
+            <p className="w-full text-sm">
+              {durationAdvice(episode.continuation.targetSeconds, result.stats.estimatedSeconds, "Estimate", result.stats.words)}
+              {" · "}Open Preview to measure the narration.
+            </p>
           )}
           {!result.ok && (
             <ul className="text-destructive w-full list-disc space-y-0.5 pl-5 text-xs">
