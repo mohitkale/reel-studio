@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+
+import { atomicDevManifests } from "./scripts/atomic-dev-manifests";
 
 const nextConfig: NextConfig = {
   // The browser tests build into their own folder so they never touch a running dev server.
@@ -45,4 +48,16 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  // Even a no-op Webpack override disables Next's default production build worker.
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return nextConfig;
+  return {
+    ...nextConfig,
+    // The default launcher uses Turbopack, which already writes atomically.
+    turbopack: {},
+    webpack(config) {
+      config.plugins.push(atomicDevManifests);
+      return config;
+    },
+  };
+}

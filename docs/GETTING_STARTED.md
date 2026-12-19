@@ -39,6 +39,8 @@ npm run dev
 ```
 
 `npm run dev` uses Webpack to avoid a Turbopack reload loop in the Series editor.
+During a rebuild, Studio keeps the last complete route manifest available so
+video and image requests can continue while another page compiles.
 Open `http://localhost:3000`. Setup creates missing `.env.local` settings, safely
 migrates recognized databases and seeds examples; it never overwrites existing
 configuration. Kokoro downloads and caches its model weights on first speech
