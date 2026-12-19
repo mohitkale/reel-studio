@@ -45,7 +45,10 @@ needs local speech files. Export is a separate action.
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
   can appear together. Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
-  Going back to the raw script resets visual choices.
+  Going back to the raw script resets visual choices. In a saved scene,
+  **Choose a visual** previews a new layout, illustration or plain headline.
+  **Use my media** adds a screenshot or clip behind the headline. Undo
+  restores the earlier layout. Other layers stay in place.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. The new script inherits the frame, local voice, captions and

@@ -7,6 +7,8 @@ one disappears or when new ones appear without a row here.
 
 Library tracks episode export status, narration and the latest available download.
 
+The Series scene editor previews local visual replacements, headlines and media.
+
 ## Rules
 
 - Every capability has one disposition: **keep as is**, **keep and simplify the

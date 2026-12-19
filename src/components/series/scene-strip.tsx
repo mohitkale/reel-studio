@@ -46,6 +46,8 @@ export function sceneHeadline(scene: SceneSummary) {
         ? ["text"]
         : el.recipe === "stat"
           ? ["kicker"]
+          : el.recipe === "title-card" && typeof el.sub === "string" && /^(?:Cmd|Ctrl) \+ /.test(String(el.title))
+            ? ["sub"]
           : el.recipe === "definition"
             ? ["term"]
             : el.recipe === "versus"
