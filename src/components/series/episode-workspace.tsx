@@ -52,6 +52,7 @@ import { GeoSceneMaps } from "./geo-scene-maps";
 import { GeoSourceReview } from "./geo-source-review";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
+import { starterContinuation } from "@/series/continue-channels";
 import { NextEpisode } from "./next-episode";
 import { MakeCut, BundleButton } from "./creator-output";
 import { repairCue } from "@/series/cue-repair";
@@ -1302,8 +1303,19 @@ function EpisodeTab({
   const score = isObject(draft.score) ? draft.score : {};
   const setEp = (patch: Json) =>
     setDraft({ ...draft, episode: { ...ep, ...patch } });
-  const setVoice = (patch: Json) =>
-    setDraft({ ...draft, voice: { ...voice, ...patch } });
+  const starter = starterContinuation(draft);
+  const authoring = isObject(draft.authoring) ? draft.authoring : undefined;
+  const defaults = starter?.style;
+  const setVoice = (next: Json, future = false) => {
+    if (!defaults || !authoring) {
+      setDraft({ ...draft, voice: next });
+      return;
+    }
+    const starterDefaults = future
+      ? { ...defaults, voiceId: next.voiceId, speed: next.speed ?? 1.04 }
+      : defaults;
+    setDraft({ ...draft, voice: next, authoring: { ...authoring, starterDefaults } });
+  };
   const setScore = (patch: Json) =>
     setDraft({ ...draft, score: { ...score, ...patch } });
   return (
@@ -1458,6 +1470,20 @@ function EpisodeTab({
           </NativeSelect>
         </div>
       </div>
+      {defaults && authoring && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>Future episodes · {defaults.voiceId} · {defaults.speed}×</span>
+          {!starter?.replacementFor &&
+            (voice.voiceId !== defaults.voiceId || (voice.speed ?? 1.04) !== defaults.speed) && (
+              <>
+                <span>Voice changes apply to this episode only.</span>
+                <Button variant="outline" size="sm" onClick={() => setVoice(voice, true)}>
+                  Use this voice and speed for future episodes
+                </Button>
+              </>
+            )}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-5">
         <div className="sm:col-span-2">
           <ProviderVoiceField
@@ -1472,7 +1498,7 @@ function EpisodeTab({
               } as DraftVoice
             }
             onChange={(v) =>
-              setDraft({ ...draft, voice: v ?? { voiceId: "af_heart" } })
+              setVoice(v ?? { voiceId: "af_heart" })
             }
           />
         </div>
@@ -1485,7 +1511,7 @@ function EpisodeTab({
             min={0.7}
             max={1.3}
             value={typeof voice.speed === "number" ? voice.speed : 1.04}
-            onChange={(e) => setVoice({ speed: num(e.target.value, 1.04) })}
+            onChange={(e) => setVoice({ ...voice, speed: num(e.target.value, 1.04) })}
           />
         </div>
         <div className="grid gap-1.5">
