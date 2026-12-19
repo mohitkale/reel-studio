@@ -65,6 +65,18 @@ function fixtureVideo(seconds: number) {
   ]);
   return video;
 }
+it("ships the same primary YouTube frame as Render and keeps alternative artwork", async () => {
+  const video = fixtureVideo(timeline.total);
+  const thumb = await sharp({ create: { width: 1280, height: 720, channels: 3, background: "#0a2047" } }).jpeg().toBuffer();
+  await writeFile(path.join(root, "source.youtube.thumb.jpg"), thumb);
+  await writeCreatorBundle(root, "landscape", video, {
+    ...snapshot, episode: { ...ep, episode: { ...ep.episode, aspect: "16:9" } }, platform: "youtube",
+  });
+  const folder = path.join(root, "landscape");
+  expect((await readFile(path.join(folder, "youtube.thumb.jpg"))).equals(thumb)).toBe(true);
+  expect((await readFile(path.join(folder, "youtube.alternative.jpg"))).equals(thumb)).toBe(false);
+});
+
 it("packages the saved portrait cover and grid crop without sampling transitions", async () => {
   const video = fixtureVideo(1);
   const title = portraitCover("Tabs <tips> & shortcuts");

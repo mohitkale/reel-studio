@@ -150,7 +150,8 @@ copy the prompt into a writing assistant. Select **Finish remaining visuals loca
 to illustrate supported briefs in one pass, including browser address bar tips. Review repeated drawings and change the illustration layout before export.
 You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
-headline and profile grid crop before exporting. Numbered covers separate the
+headline and profile grid crop before exporting. On YouTube, pick a scene or
+set a headline for the render and creator bundle. Numbered covers separate the
 series label from the episode title. In a saved script, choose
 **Next episode** to name the show. Reopening a pilot suggests the next number
 and the latest settings, with an option to reuse an earlier style.

@@ -31,11 +31,18 @@ it.skipIf(process.platform === "win32")("renders the six local brief illustratio
       scene.staging.compose = suggestedVisual(scene.headline, scene.narration, i, MYSTERY[i]![1]).compose;
     });
     const { episode } = compileSeries(board);
+    episode.episode.coverScene = episode.scenes[1]!.id;
+    episode.episode.coverHeadline = "One face, two names";
     const result = await renderSeriesEpisode({
       episode, timeline: draftTimeline(episode), quality: "check", episodeDir: dir,
       projectDir: path.join(dir, "project"), out: path.join(dir, "brief.mp4"),
     });
     expect(result.contactSheet).toBeTruthy();
+    const selected = result.timeline.scenes[1]!;
+    const frame = path.join(dir, "selected.jpg");
+    execFileSync("ffmpeg", ["-v", "error", "-ss", (selected.start + selected.dur / 2).toFixed(3),
+      "-i", result.video, "-frames:v", "1", "-vf", "scale=1280:720", "-q:v", "2", frame]);
+    expect(readFileSync(result.thumbnail!).equals(readFileSync(frame))).toBe(true);
     if (process.env.GITHUB_ACTIONS && process.env.RUNNER_TEMP)
       copyFileSync(result.contactSheet!, path.join(process.env.RUNNER_TEMP, "brief-frames.jpg"));
   } finally {

@@ -363,7 +363,10 @@ episode from JSON"):
      For 9:16, preview the profile grid crop and edit **Cover headline**.
      An uploaded image takes priority over the title. Without an upload,
      an opening thumbnail card is kept unless you enter a headline.
-     Render and the creator bundle use the same saved cover.
+     For 16:9, use **Thumbnail source** to pick a still from a scene or
+     enter a cover headline. A selected scene includes its visible captions.
+     Uploaded artwork takes precedence. Render and the creator bundle use the
+     same saved cover. The bundle also keeps an alternative.
    - **Cast** (stickman skits): each character's name, style, colour, voice and
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.

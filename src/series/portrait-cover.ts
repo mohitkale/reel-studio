@@ -7,6 +7,31 @@ export function coverText(mark: string, custom?: string) {
   };
 }
 
+const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+export function landscapeCover(mark: string, custom: string) {
+  const { headline, label } = coverText(mark, custom);
+  const lines: string[] = [];
+  for (const word of headline.split(/\s+/u)) {
+    const last = lines.at(-1);
+    if (last && last.length + word.length < 20) lines[lines.length - 1] += " " + word;
+    else lines.push(word);
+  }
+  const size = Math.floor(Math.min(116, 490 / lines.length, 1010 / Math.max(...lines.map((s) => s.length))));
+  const top = 390 - (lines.length - 1) * size * 0.56;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+    <rect width="1280" height="720" fill="#0a2047"/>
+    <g fill="none" stroke="#77e8d1" stroke-width="4" opacity=".24">
+      <circle cx="1170" cy="84" r="270"/><circle cx="1170" cy="84" r="350"/>
+    </g>
+    <rect x="80" y="69" width="12" height="36" rx="6" fill="#77e8d1"/>
+    <g font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold">
+      <text x="114" y="98" fill="#fff" font-size="${Math.min(34, Math.floor(960 / Math.max(1, label.length)))}">${escape(label)}</text>
+      ${lines.map((s, i) => `<text x="80" y="${top + size * (0.3 + i * 1.12)}" font-size="${size}" fill="${i === lines.length - 1 ? "#77e8d1" : "#fff"}">${escape(s)}</text>`).join("")}
+    </g>
+  </svg>`;
+}
+
 /** A title inside the shared safe area of a 9:16 cover and 3:4 grid crop.
  * Keep the SVG entirely local. Only escaped text can come from the episode. */
 export function portraitCover(mark: string, alternative = false, custom?: string) {
@@ -32,7 +57,6 @@ export function portraitCover(mark: string, alternative = false, custom?: string
   const size = Math.min(132, Math.floor(900 / Math.max(...lines.map((s) => s.length)) / 1.1), Math.floor(830 / lines.length));
   const top = (label ? 1030 : 960) - (lines.length - 1) * size * 0.6;
   const labelSize = Math.min(44, Math.floor(900 / Math.max(1, label.length) / 1.1));
-  const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const accent = alternative ? "#ffbb84" : "#77e8d1";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
     <rect width="1080" height="1920" fill="${alternative ? "#371c31" : "#0a2047"}"/>
