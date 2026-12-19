@@ -75,6 +75,9 @@ independently of setup.
 
 Already have a script? Choose **Use my script** in setup or **Paste my script**
 on Create to give each scene a separate headline and review suggested visuals.
+A successful **Save and preview** finishes setup in your current mode. Closing
+the form or correcting a failed save leaves setup available. To revisit the
+walkthrough, choose **Settings → Run setup again**.
 Library follows queued and running episode exports automatically. **With narration**
 includes episodes with spoken lines. If an export fails, any previous successful
 download remains available.

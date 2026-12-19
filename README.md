@@ -47,7 +47,7 @@ Download the repository or clone it with
    Review the setup prompts and keep the window open. Installation may
    require a download. The browser opens when the local app is ready.
 2. In **Your first video**, choose **Use my script** to start with your own
-   words. To try a sample, pick a **Local example**, replace **Opening line**
+   words. **Save and preview** completes setup. To try a sample, pick a **Local example**, replace **Opening line**
    and choose **Play preview**. The captioned storyboard works offline after
    setup without a voice model, account or API key.
 3. Choose **Export sample MP4**. Download the draft on the result page. In

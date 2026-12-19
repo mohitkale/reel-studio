@@ -57,6 +57,45 @@ async function openPilot(page: Page) {
   await close.click();
 }
 
+test("only a successful script finishes setup and the creator can replay it", async ({ page }) => {
+  const setup = page.getByRole("heading", { name: /Set up Reel Studio.*step 1 of 3/ });
+  const ui = await (await page.request.get("/api/ui-mode")).json();
+  let needsOnboarding = true;
+  await page.route("**/api/ui-mode", async (route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON();
+      if (body.onboarded !== undefined) needsOnboarding = !body.onboarded;
+    }
+    await route.fulfill({ json: { ...ui, needsOnboarding } });
+  });
+  await page.goto("/");
+  const own = page.getByRole("button", { name: "Use my script", exact: true });
+  await own.click();
+  await page.keyboard.press("Escape");
+  await expect(setup).toBeVisible();
+  await own.click();
+  const dialog = page.getByRole("dialog", { name: "Use my script" });
+  await dialog.getByLabel("Episode title").fill("Browser tips");
+  const script = dialog.getByLabel("Use a blank line between scenes");
+  await script.fill("One line.");
+  await dialog.getByRole("button", { name: "Save and preview" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("at least two scenes");
+  expect(needsOnboarding).toBe(true);
+  await script.fill("Open Find.\n\nType a word.");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await openPilot(page);
+  expect(needsOnboarding).toBe(false);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "What do you want to make?" })).toBeVisible();
+  await expect(setup).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "What do you want to make?" })).toBeVisible();
+  await expect(setup).toHaveCount(0);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Run setup again" }).click();
+  await expect(setup).toBeVisible();
+});
+
 test("preview silent headlines or speak every line and keep that choice for sequels", async ({ page }) => {
   await page.getByRole("button", { name: "Paste my script", exact: true }).click();
   const dialog = page.getByRole("dialog");

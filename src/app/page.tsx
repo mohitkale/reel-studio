@@ -8,6 +8,7 @@ import { FileText, Film, Megaphone, Sparkles } from "lucide-react";
 import { useSeriesEpisodes } from "@/hooks/series-episodes";
 import { ScriptStart } from "@/components/series/script-start";
 
+import { useMounted } from "@/hooks/use-mounted";
 import { useUiMode } from "@/hooks/ui-mode";
 import { CreationHub } from "@/components/studio/creation-hub";
 import { OnePromptCreate } from "@/components/studio/one-prompt-create";
@@ -22,11 +23,15 @@ import { ExamplesStrip } from "@/components/studio/example-previews";
 export default function CreatePage() {
   const { mode, ready } = useUiMode();
 
-  const { data } = useSeriesEpisodes();
+  // The shell can populate the query cache before this page hydrates.
+  const mounted = useMounted();
+  const simple = mounted && ready && mode === "simple";
+  const episodes = useSeriesEpisodes();
+  const data = mounted ? episodes.data : undefined;
   const [promote, toggle] = useState(false);
   return (
     <div className="space-y-8">
-      <Onboarding />
+      {mounted && <Onboarding />}
       <section className="space-y-4" aria-label="Create without a writer">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-semibold">Start a video</h2>
@@ -108,7 +113,7 @@ export default function CreatePage() {
           </Link>
         </div>
       </section>
-      {ready && mode === "simple" && <RecentVideos />}
+      {simple && <RecentVideos />}
       <Channels episodes={data?.episodes ?? []} />
       <OnePromptCreate />
       <p className="text-muted-foreground text-sm">
@@ -130,7 +135,7 @@ export default function CreatePage() {
         .
       </p>
       <ExamplesStrip />
-      {ready && mode === "simple" ? (
+      {simple ? (
         <>
           <p className="text-muted-foreground text-sm">
             Your finished videos are in the{" "}

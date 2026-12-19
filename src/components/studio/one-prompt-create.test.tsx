@@ -30,6 +30,8 @@ vi.mock("@/hooks/ai", () => ({
 }));
 vi.mock("@/lib/api-client", () => ({ apiPost: mocks.post }));
 vi.mock("@/hooks/ui-mode", () => ({
+  useUiState: () => ({ data: { needsOnboarding: false } }),
+  useSetUiMode: () => ({}),
   useReviewFields: () => (mocks.review ? { review: true } : {}),
   useAutomation: () => ({
     research: true,
