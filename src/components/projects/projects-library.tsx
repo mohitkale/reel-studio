@@ -247,7 +247,7 @@ function VideoTitle({ item }: { item: LibraryItem }) {
     <div className="min-w-0 space-y-1">
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <Badge variant="secondary">{item.type}</Badge>
-        {item.completed ? "Completed" : "Draft"}
+        {item.renderLabel ?? (item.completed ? "Completed" : "Draft")}
       </div>
       <h3 className="line-clamp-2 text-sm leading-tight font-medium wrap-anywhere">
         {item.name}
@@ -433,7 +433,7 @@ export function ProjectsLibrary() {
                     {item.downloadUrl && (
                       <Button asChild variant="outline" size="sm">
                         <a href={item.downloadUrl} download aria-label={`Download MP4 for ${item.name}`}>
-                          Download MP4
+                          {item.renderLabel ? "Download previous MP4" : "Download MP4"}
                         </a>
                       </Button>
                     )}

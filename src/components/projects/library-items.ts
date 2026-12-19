@@ -9,6 +9,8 @@ export interface LibraryItem {
   edited: string;
   href: string | null;
   completed: boolean;
+  hasNarration?: boolean;
+  renderLabel?: string;
   downloadUrl?: string | null;
   scenes: number;
   thumbnailUrl?: string | null;
@@ -17,6 +19,14 @@ export interface LibraryItem {
   episodeNumber?: number;
   project: ProjectDTO | null;
 }
+
+const renderLabels: Record<string, string> = {
+  queued: "Queued",
+  awaiting_approval: "Awaiting approval",
+  running: "Rendering",
+  canceled: "Export canceled",
+  failed: "Export failed",
+};
 
 export function libraryItems(
   projects: ProjectDTO[] = [],
@@ -55,6 +65,8 @@ export function libraryItems(
       edited: ep.updatedAt,
       href: "/series/" + ep.id,
       completed: Boolean(ep.latestVideoUrl),
+      hasNarration: ep.hasNarration,
+      renderLabel: renderLabels[ep.renderState ?? ""],
       downloadUrl: ep.latestVideoUrl,
       scenes: ep.scenes,
       thumbnailUrl: ep.coverUrl ?? ep.latestThumbnailUrl,
@@ -87,8 +99,8 @@ export function filterLibrary(
   return items.filter(
     (item) =>
       Boolean(item.project?.archivedAt) === (status === "archived") &&
-      (status !== "ready" || item.project?.status === "ready") &&
-      (status !== "draft" || !item.completed) &&
+      (status !== "ready" || item.hasNarration || item.project?.status === "ready") &&
+      (status !== "draft" || (!item.completed && !item.renderLabel)) &&
       (status !== "completed" || item.completed) &&
       (!group || item.group?.value === group) &&
       (item.name.toLocaleLowerCase().includes(query) ||

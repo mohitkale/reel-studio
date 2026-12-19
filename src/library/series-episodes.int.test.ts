@@ -614,6 +614,9 @@ describe("series episode store", () => {
       videoUrl: null,
     });
 
+    expect((await listSeriesEpisodes())[0]).toMatchObject({
+      hasNarration: true, renderState: "running", latestVideoUrl: null,
+    });
     // A finished render links its files only when they are really there.
     mkdirSync(path.join(dir, "media", "series", id, "renders"), {
       recursive: true,
@@ -643,7 +646,7 @@ describe("series episode store", () => {
       durationSeconds: 44.1,
     });
     const [summary] = await listSeriesEpisodes();
-    expect(summary?.latestVideoUrl).toBe(done.videoUrl);
+    expect(summary).toMatchObject({ renderState: "succeeded", latestVideoUrl: done.videoUrl });
     // The finished render no longer blocks a new one.
     await expect(submitSeriesRender(id)).resolves.toMatchObject({
       state: "queued",

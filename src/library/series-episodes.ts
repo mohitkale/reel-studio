@@ -348,6 +348,8 @@ export interface SeriesEpisodeSummary {
   scenes: number;
   estimatedSeconds: number | null;
   valid: boolean;
+  hasNarration?: boolean;
+  renderState?: string;
   latestVideoUrl: string | null;
   latestThumbnailUrl: string | null;
 }
@@ -784,7 +786,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
     return [];
   }
   const rows = await Promise.all(
-    ids.map(async (id) => {
+    ids.map(async (id): Promise<SeriesEpisodeSummary | null> => {
       try {
         const meta = await readMeta(id);
         const raw = JSON.parse(
@@ -792,9 +794,11 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
         );
         const check = checkSeriesEpisode(raw);
         const show = check.ok ? showSummary(check.episode) : undefined;
+        let renderState: string | undefined;
         let latest: SeriesRenderView | undefined;
         for (const r of [...visibleRenders(meta)].reverse()) {
           const view = await renderView(id, r, meta.cover);
+          renderState ??= view.state;
           if (view.videoUrl) {
             latest = view;
             break;
@@ -813,6 +817,8 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
           scenes: Array.isArray(raw?.scenes) ? raw.scenes.length : 0,
           estimatedSeconds: check.stats?.estimatedSeconds ?? null,
           valid: check.ok,
+          hasNarration: Boolean(check.stats?.words),
+          renderState,
           latestVideoUrl: latest?.videoUrl ?? null,
           latestThumbnailUrl: latest?.thumbnailUrl ?? null,
         } satisfies SeriesEpisodeSummary;

@@ -216,7 +216,7 @@ Also: **podcasts** with one or two hosts (WAV or chapter-tagged MP3, transcript,
 vertical, square or wide output, captions you can edit, and your own footage and music.
 Each MP4 export comes with a local folder for posting, including both thumbnail
 sizes, caption files, the storyboard, title, description and hashtags.
-Create and Library show frames from your finished videos.
+Create and Library show frames from your finished videos. Library updates episode export status and downloads automatically.
 The result page shows each production step and a draft preview during export.
 After export, edit scenes or choose a different theme on the result page.
 Eligible short videos reuse unchanged render sections when you export a scene edit.

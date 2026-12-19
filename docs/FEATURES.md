@@ -5,6 +5,8 @@ works today is removed**. This table is the guard: every page, REST handler, MCP
 tool and MCP resource below exists in code, and `npm run test:parity` fails when
 one disappears or when new ones appear without a row here.
 
+Library tracks episode export status, narration and the latest available download.
+
 ## Rules
 
 - Every capability has one disposition: **keep as is**, **keep and simplify the
