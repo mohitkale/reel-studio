@@ -75,6 +75,7 @@ Reels and Series keep background music at the selected level during narration.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
 To keep your script, paste it once, select **Use my words**, then **Save and preview**.
+After adding or renaming scenes, save and choose **Next episode** to continue the show.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client
 setup, and Windows testing.

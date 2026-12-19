@@ -819,7 +819,8 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
             break;
           }
         }
-        const script = check.ok ? scriptSequel(check.episode) : undefined;
+        // Raw authoring metadata identifies edited legacy scripts and excludes variations.
+        const script = check.ok ? scriptSequel(raw) : undefined;
         return {
           id,
           name: meta.name,

@@ -54,7 +54,8 @@ needs local speech files. Export is a separate action.
   restores the earlier layout. Other layers stay in place. Studio varies
   illustrated layouts across scenes. Select a repeat warning to open that
   scene and change **Illustration layout**, choose another drawing or add media.
-  In a saved script, choose **Next episode**. Confirm the show name, episode
+  In a saved script, choose **Next episode**. You can add or rename scenes
+  and save them before continuing. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. **Preview** switches from an estimate to voiced timing once
   every scene has audio. Compare it with the target and use the suggested

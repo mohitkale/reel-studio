@@ -3,23 +3,47 @@ import { SERIES_ASPECTS } from "./aspect";
 import { outlinePosition } from "./outline-source";
 import { seriesVoiceSchema, isCloudVoice } from "./voice-selection";
 
+export const scriptInputSchema = z.enum(["headlines", "narration"]);
+const scriptKey = /^scene-\d+$/;
+// Older guided scripts retain their original storyboard even after manual edits.
+const scriptBoardSource = z.object({
+  pack: z.object({ id: z.literal("recipe-explainer") }),
+  scenes: z.array(z.object({
+    staging: z.object({ key: z.string().regex(scriptKey) }),
+  })).min(2),
+});
+
+export function isScriptBoard(board: unknown) {
+  return scriptBoardSource.safeParse(board).success;
+}
+
 const source = z.object({
-  episode: z.object({ mark: z.string(), aspect: z.enum(SERIES_ASPECTS).default("16:9") }),
+  episode: z.object({
+    mark: z.string(),
+    aspect: z.enum(SERIES_ASPECTS).default("16:9"),
+    scriptInput: scriptInputSchema.optional(),
+  }),
   voice: seriesVoiceSchema,
-  scenes: z.array(z.object({ slug: z.string().regex(/^scene-\d+$/), format: z.literal("compose") })).min(2),
+  scenes: z.array(z.object({ slug: z.string(), format: z.string() })).min(1),
   channel: z.undefined().optional(),
   cut: z.undefined().optional(),
-  authoring: z.object({ variation: z.undefined().optional() }).optional(),
+  authoring: z.object({ variation: z.undefined().optional(), source: z.unknown().optional() }).optional(),
 });
 
 /** Script reels are unnumbered until the creator names a show. */
 export function scriptSequel(raw: unknown) {
   const parsed = source.safeParse(raw);
   if (!parsed.success) return;
-  const { episode, voice } = parsed.data;
+  const { episode, voice, scenes, authoring } = parsed.data;
+  // Only unmarked, pre-metadata scripts need the original naming convention.
+  if (!episode.scriptInput && !isScriptBoard(authoring?.source)) {
+    if (scenes.length < 2 || scenes.some((s) => s.format !== "compose" || !scriptKey.test(s.slug)))
+      return;
+  }
   const prev = outlinePosition(episode.mark);
   const name = episode.mark.split(/\s+·|\s+S\d+\s*E\d+|\s+—\s+/i)[0]!.trim();
   return {
+    scriptInput: episode.scriptInput ?? "headlines",
     name, format: episode.aspect, season: prev?.season ?? 1,
     number: (prev?.number ?? 1) + 1,
     voice: isCloudVoice(voice) ? "Local Heart (choose cloud speech separately)" : voice.voiceId,

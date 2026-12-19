@@ -17,7 +17,7 @@ import { resolveSeriesTrack } from "./series-soundtrack";
 import { shotTimeline } from "@/series/direction";
 import { geographyPlan } from "@/series/geo-plan";
 import { draftTimeline } from "@/series/draft";
-import { scriptSequel } from "@/series/script-sequel";
+import { isScriptBoard, scriptSequel } from "@/series/script-sequel";
 import { isCloudVoice } from "@/series/voice-selection";
 import { episodeSchema } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
@@ -95,6 +95,8 @@ export async function runSeriesCompile(
   if (previous && !input.dryRun && !input.revision)
     problem("/revision", "Supply the revision returned by the dry run.");
   const { episode } = compiled;
+  if (isScriptBoard(input.storyboard))
+    episode.episode.scriptInput = old?.episode.scriptInput ?? "headlines";
   let continuation: ReturnType<typeof continuationForEpisode> | undefined;
   if (input.continueScriptFrom) {
     const saved = await getSeriesEpisode(input.continueScriptFrom);

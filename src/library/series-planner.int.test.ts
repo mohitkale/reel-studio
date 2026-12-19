@@ -56,6 +56,38 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+it("keeps edited scripts eligible for sequels after save and reopen", async () => {
+  const cards = splitScript("Find a tab.\n\nOpen it.");
+  const storyboard = scriptBoard("Tab tips", "9:16", cards);
+  const first = await runSeriesCompile({ storyboard });
+  if (!("id" in first)) throw Error("Expected a saved reel");
+  const edited = episodeSchema.parse(first.episode);
+  expect(edited.episode.scriptInput).toBe("headlines");
+  edited.voice = { voiceId: "af_bella", speed: 1 };
+  edited.scenes[0]!.slug = "hook";
+  edited.scenes.push({ ...edited.scenes[1]!, id: "s03", slug: "new-scene" });
+  await store.updateSeriesEpisode(first.id, { episode: edited });
+  const reopened = await store.getSeriesEpisode(first.id);
+  expect(reopened.ok).toBe(true);
+  expect(scriptSequel(reopened.json)).toMatchObject({ number: 2, voice: "af_bella" });
+
+  // Before the explicit input flag, the editor still saved the original board.
+  delete edited.episode.scriptInput;
+  expect(scriptSequel(edited)).toBeUndefined();
+  const legacy = { ...edited, authoring: { source: storyboard, lockedScenes: [] } };
+  await store.updateSeriesEpisode(first.id, { episode: legacy });
+  const next = await runSeriesCompile({
+    storyboard: scriptBoard(sequelTitle("Tab tips", 1, 2, "Find"), "9:16", cards),
+    continueScriptFrom: first.id,
+  });
+  expect(next.episode).toMatchObject({ voice: edited.voice });
+  expect(scriptSources(await store.listSeriesEpisodes(), first.id)).toMatchObject([
+    { number: 3, voice: "af_bella" }, { id: first.id, number: 3 },
+  ]);
+  expect(scriptSequel({ ...legacy, cut: {} })).toBeUndefined();
+  expect(scriptSequel({ ...legacy, authoring: { ...legacy.authoring, variation: {} } })).toBeUndefined();
+});
+
 it("continues a short pasted script directly and from an outline", async () => {
   const cards = splitScript("One\nFind a tab.\n\nTwo\nOpen it.");
   const first = await runSeriesCompile({ storyboard: scriptBoard("Tips — Tabs", "9:16", cards) });
