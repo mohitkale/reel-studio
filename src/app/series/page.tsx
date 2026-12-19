@@ -14,9 +14,11 @@ import { toast } from "sonner";
 import {
   useCreateSeriesEpisode,
   useDeleteSeriesEpisode,
+  useSeriesEpisode,
   useSeriesEpisodes,
   useStartSeriesPlan,
 } from "@/hooks/series-episodes";
+import { outlineShows } from "@/series/outline-source";
 import { LISTING_GRID_6_CARDS } from "@/lib/listing-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,14 +54,28 @@ function NewEpisodeDialog() {
   const create = useCreateSeriesEpisode();
   const plan = useStartSeriesPlan();
   const [open, setOpen] = React.useState(false);
-  const [continues, setContinues] = React.useState("glimpse-s1e03");
-  const [source, setSource] = React.useState<"paste" | string>("paste");
+  const [showId, chooseShow] = React.useState("");
+  const [previous, choosePrevious] = React.useState("");
+  const [source, setSource] = React.useState("outline");
+  const shows = outlineShows(data?.episodes ?? []);
+  const sample = showId === "examples";
+  const selected = sample ? undefined : shows.find((s) => s.id === showId) ?? (!showId ? shows[0] : undefined);
+  const choices = sample ? data?.examples.filter((e) => /^glimpse-s\d+e\d+$/.test(e.id)) ?? []
+    : selected?.episodes ?? [];
+  const continues = choices.find((e) => e.id === previous)?.id ??
+    (!previous && selected && selected.id !== "other" ? selected.episodes[0]?.id : "") ?? "";
+  const saved = selected?.episodes.find((e) => e.id === continues);
+  const detail = useSeriesEpisode(open && source === "outline" && saved ? saved.id : "");
+  const preview = sample ? data?.examples.find((e) => e.id === continues)?.outlinePreview
+    : detail.data?.outlinePreview;
+  const image = saved?.coverUrl ?? saved?.latestThumbnailUrl;
   const [text, setText] = React.useState("");
   const fileRef = React.useRef<HTMLInputElement>(null);
   const examples = data?.examples ?? [];
 
   function submit() {
     if (source === "outline") {
+      if (!continues || !preview) return;
       plan.mutate(
         { outline: text, from: continues },
         {
@@ -120,9 +136,7 @@ function NewEpisodeDialog() {
         <DialogHeader>
           <DialogTitle>New series episode</DialogTitle>
           <DialogDescription>
-            An episode is one JSON file: scenes, narration, visuals, music and
-            sound effects. Write it from an outline with any chat assistant,
-            paste or upload yours, or start from an example.
+            Continue a saved show from an outline, bring your own script or explore an example.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
@@ -147,47 +161,54 @@ function NewEpisodeDialog() {
         {source === "compact" && <CompilePanel />}
         {source === "outline" && (
           <div className="grid gap-3">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label>Show
+                <NativeSelect value={sample ? "examples" : selected?.id ?? ""}
+                  onChange={(e) => { chooseShow(e.target.value); choosePrevious(""); }}>
+                  {!selected && !sample && <option value="">Choose a show</option>}
+                  {shows.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  <option value="examples">Bundled Glimpse examples</option>
+                </NativeSelect>
+              </label>
+              <label>Continues from
+                <NativeSelect id="series-continues" value={continues} onChange={(e) => choosePrevious(e.target.value)}>
+                  <option value="">Choose an episode</option>
+                  {choices.map((e, i) => <option key={e.id} value={e.id}>
+                    {sample ? "Example · " : !i && selected?.id !== "other" ? "Latest · " : ""}{e.name}
+                  </option>)}
+                </NativeSelect>
+              </label>
+            </div>
+            {preview ? <div className="bg-muted flex gap-3 rounded-lg p-3 text-sm">
+              {image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={image} className="h-20 w-24 rounded object-contain" alt="" />
+              )}
+              <div className="min-w-0 break-words">
+                <strong>{preview.mark}</strong>
+                <p>Voice · {preview.voice}</p>
+                {preview.cast && <p>Cast · {preview.cast}</p>}
+                <p>{preview.style}{preview.end && " · End card"}</p>
+                {preview.counters && <p>Counters · {preview.counters}</p>}
+                <p>Open thread · {preview.question || "No question saved"}</p>
+              </div>
+            </div> : <p role="status" className="text-sm">
+              {detail.error ? "Could not load this episode. Choose another source." :
+                continues ? "Loading previous episode…" : "Choose a saved episode or explicitly select a bundled example."}
+            </p>}
             <div className="grid gap-2">
               <Label htmlFor="series-outline">Outline</Label>
               <Textarea
                 id="series-outline"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={
-                  "# S1E03 · The Engine Room · 5:30\nCovers: what happens in one tap, APIs (a waiter), caches (the fridge)...\nYour call: ship small every day, or one big release a month?\nCliffhanger: 10,000 sign-ups overnight, 9,000 are bots."
-                }
+                placeholder={"# Who is real?\nCovers: how the team checks new accounts\nCliffhanger: a familiar face returns."}
                 className="h-48 text-sm"
               />
               <p className="text-muted-foreground text-xs">
                 A title line, then what it covers, the viewer&apos;s question,
                 the cliffhanger and any real facts with sources. Free text works
                 too.
-              </p>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="series-continues">Continues from</Label>
-              <NativeSelect
-                id="series-continues"
-                value={continues}
-                onChange={(e) => setContinues(e.target.value)}
-              >
-                {(data?.episodes ?? [])
-                  .filter((e) => e.valid)
-                  .map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.name}
-                    </option>
-                  ))}
-                {examples
-                  .filter((ex) => /^glimpse-s\d+e\d+$/.test(ex.id))
-                  .map((ex) => (
-                    <option key={ex.id} value={ex.id}>
-                      Example: {ex.name}
-                    </option>
-                  ))}
-              </NativeSelect>
-              <p className="text-muted-foreground text-xs">
-                Its voice, counters, end card and style carry on.
               </p>
             </div>
           </div>
@@ -236,6 +257,7 @@ function NewEpisodeDialog() {
               disabled={
                 create.isPending ||
                 plan.isPending ||
+                (source === "outline" && (!continues || !preview)) ||
                 ((source === "paste" || source === "outline") && !text.trim())
               }
             >

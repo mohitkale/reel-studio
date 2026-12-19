@@ -22,6 +22,7 @@ import {
   recipeSchema,
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
+import { outlinePosition } from "./outline-source";
 import {
   buildSkitScriptPrompt,
   castLines,
@@ -84,14 +85,14 @@ export type SeriesScript = z.infer<typeof seriesScriptSchema>;
 const WORDS_PER_SECOND = 2.75;
 
 function seriesName(base: SeriesEpisode): string {
-  return base.episode.mark.split(" · ")[0]?.trim() || "Glimpse";
+  return base.episode.mark.split(/\s*·|\s+S\d+\s*E\d+/i)[0]?.trim() || "Glimpse";
 }
 
 /** S, E and the title of the new episode: from the outline, or one after the base. */
 export function episodeCode(outline: SeriesOutline, base: SeriesEpisode) {
-  const prev = /S(\d+)\s*·\s*E(\d+)/.exec(base.episode.mark);
-  const season = outline.season ?? (prev ? +prev[1]! : 1);
-  const number = outline.number ?? (prev ? +prev[2]! + 1 : 1);
+  const prev = outlinePosition(base.episode.mark);
+  const season = outline.season ?? prev?.season ?? 1;
+  const number = outline.number ?? (base.channel?.continuation.number ?? prev?.number ?? 0) + 1;
   return { season, number, ee: String(number).padStart(2, "0") };
 }
 
