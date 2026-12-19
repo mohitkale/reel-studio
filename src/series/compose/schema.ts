@@ -4576,6 +4576,8 @@ export const composeSchema = z.object({
   parallax: z.boolean().optional(),
   cameraAnchor: z.tuple([z.number(), z.number()]).optional(),
   elements: z.array(elementSchema).max(40).default([]),
+  /** Display elements cued at the opening immediately. Later cues still animate. */
+  immediate: z.boolean().optional(),
   fadeIn: z.number().min(0).max(3).optional(),
   fadeOut: z.number().min(0).max(3).optional(),
   /**

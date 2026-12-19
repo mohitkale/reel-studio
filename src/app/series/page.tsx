@@ -18,6 +18,8 @@ import {
   useSeriesEpisodes,
   useStartSeriesPlan,
 } from "@/hooks/series-episodes";
+import { PacePicker } from "@/components/series/script-start";
+import type { ReelPace } from "@/series/reel-pace";
 import { parseSeriesOutline } from "@/series/outline";
 import { Input } from "@/components/ui/input";
 import { outlineShows } from "@/series/outline-source";
@@ -72,6 +74,7 @@ function NewEpisodeDialog() {
     : detail.data?.outlinePreview;
   const image = saved?.coverUrl ?? saved?.latestThumbnailUrl;
   const [text, setText] = React.useState("");
+  const [pace, setPace] = React.useState<ReelPace>("auto");
   const [duration, setDuration] = React.useState("");
   const detected = parseSeriesOutline(text).seconds;
   const invalidDuration = !!duration && (!Number.isInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 43200);
@@ -82,12 +85,13 @@ function NewEpisodeDialog() {
     if (source === "outline") {
       if (!continues || !preview || invalidDuration) return;
       plan.mutate(
-        { outline: text, from: continues, ...(duration ? { seconds: Number(duration) } : {}) },
+        { outline: text, from: continues, ...(pace !== "auto" ? { pace } : {}), ...(duration ? { seconds: Number(duration) } : {}) },
         {
           onSuccess: ({ episode }) => {
             setOpen(false);
             setText("");
             setDuration("");
+            setPace("auto");
             toast.success("Planned from the outline", {
               description: "Copy the script prompt on the Plan tab.",
             });
@@ -211,6 +215,7 @@ function NewEpisodeDialog() {
                 {invalidDuration ? "Enter 1 to 43200 whole seconds." : duration ? "Overrides the outline length." :
                   detected ? `Detected ${detected} seconds in the outline.` : "Use the previous target or series default."}
               </p>
+              <PacePicker pace={pace} change={setPace} />
               <Label htmlFor="series-outline">Outline</Label>
               <Textarea
                 id="series-outline"

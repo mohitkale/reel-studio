@@ -151,6 +151,7 @@ You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
 headline and profile grid crop before exporting. In a saved script, choose
 **Next episode** to name the show and carry its timing and style forward.
+New short scripts open on the first beat. Choose **Standard** for longer pauses.
 For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.

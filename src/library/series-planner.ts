@@ -64,6 +64,7 @@ const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 const planSchema = z.object({
   outline: z.string(),
   seconds: z.number().positive().optional(),
+  pace: z.enum(["auto", "quick", "standard"]).optional(),
   /** An episode id or a bundled example id. */
   from: z.string(),
   /** A cast that replaces the base episode's (a new stickman series). */
@@ -213,6 +214,7 @@ function parseReply(
 export async function startSeriesPlan(input: {
   outline: string;
   seconds?: number;
+  pace?: Plan["pace"];
   from?: string;
   name?: string;
   /** Characters for a stickman episode; they replace the base episode's cast. */
@@ -273,6 +275,7 @@ export async function startSeriesPlan(input: {
   });
   const plan: Plan = {
     outline: outline.text,
+    pace: input.pace,
     ...(outline.seconds ? { seconds: outline.seconds } : {}),
     from,
     ...(cast ? { cast } : {}),
@@ -287,7 +290,7 @@ export async function startSeriesPlan(input: {
   return {
     episode: { ...episode, planned: true, planStatus: "Needs script" },
     plan: view(plan, skeleton),
-    prompt: buildScriptPrompt({ outline, base }),
+    prompt: buildScriptPrompt({ outline, base, pace: input.pace }),
   };
 }
 
@@ -301,6 +304,7 @@ export async function getSeriesPlan(
   return {
     plan: view(plan, episode.success ? episode.data : base),
     scriptPrompt: buildScriptPrompt({
+      pace: plan.pace,
       outline: { ...parseSeriesOutline(plan.outline), ...(plan.seconds ? { seconds: plan.seconds } : {}) },
       base,
     }),
@@ -347,6 +351,7 @@ export async function applySeriesScript(
   }
   const episode = episodeFromScript({
     script: script.data,
+    pace: plan.pace,
     outline,
     base,
   });

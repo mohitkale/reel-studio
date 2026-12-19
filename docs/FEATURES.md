@@ -13,6 +13,8 @@ New episode and the outline planning API accept a target in seconds.
 
 Script sequels link the original to the show and inherit timing and export preferences.
 
+Script creation and short outline plans offer quick and standard pacing.
+
 ## Rules
 
 - Every capability has one disposition: **keep as is**, **keep and simplify the

@@ -22,6 +22,7 @@ import {
   recipeSchema,
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
+import { quickPace, quickTiming, quickVisual, type ReelPace } from "./reel-pace";
 import { scriptSequel } from "./script-sequel";
 import { outlinePosition } from "./outline-source";
 import {
@@ -126,6 +127,7 @@ function voiceSamples(base: SeriesEpisode): string {
 
 /** The prompt for step 1. Paste it into any assistant; it replies with the script JSON. */
 export function buildScriptPrompt(input: {
+  pace?: ReelPace;
   outline: SeriesOutline;
   base: SeriesEpisode;
 }): string {
@@ -136,7 +138,8 @@ export function buildScriptPrompt(input: {
   const seconds = outline.seconds ?? (reel ? 30 : 330);
   if (compact(base, seconds)) {
     const count = Math.max(2, Math.min(30, Math.round(seconds / 7.5), reel ? base.scenes.length : 8));
-    const words = Math.max(2, Math.round((seconds - count * 1.2) * WORDS_PER_SECOND));
+    const gap = quickPace(input.pace ?? "auto", seconds) ? quickTiming.tail : 1.2;
+    const words = Math.max(2, Math.round((seconds - count * gap) * WORDS_PER_SECOND));
     return `Write a short reel for ${series} S${season} E${ee}. Reply with one storyboard JSON object.
 ${outline.text}
 
@@ -266,6 +269,7 @@ function seriesPresentation({
  * thumbnail card, the sting, every scene as a plain title card, and the end card.
  */
 export function episodeFromScript(input: {
+  pace?: ReelPace;
   script: SeriesScript;
   outline: SeriesOutline;
   base: SeriesEpisode;
@@ -277,6 +281,7 @@ export function episodeFromScript(input: {
   if (isSkitEpisode(base))
     return skitEpisodeFromScript({ script, base, season, ee, series, title });
   const id = (n: number) => `s${String(n).padStart(2, "0")}`;
+  const quick = compact(base, outline.seconds) && quickPace(input.pace ?? "auto", outline.seconds ?? 30);
   const baseThumb = base.scenes.find((s) => s.format === "thumb");
   const baseSting = base.scenes.find((s) => s.format === "sting");
   const baseEnd = base.scenes.find((s) => s.format === "end");
@@ -314,6 +319,7 @@ export function episodeFromScript(input: {
       format: "compose",
       lead: 0.5,
       tail: s.slug.startsWith("cliff") ? 2.2 : 0.7,
+      ...(quick ? quickTiming : {}),
       lines: s.lines,
       mood: s.mood
         ? {
@@ -324,7 +330,7 @@ export function episodeFromScript(input: {
         : undefined,
       sfx: [],
       data: {},
-      compose: roughCutCompose(s, i),
+      compose: { ...roughCutCompose(s, i), ...(quick ? quickVisual : {}) },
     })),
   ];
   const endId = id(script.scenes.length + 2);

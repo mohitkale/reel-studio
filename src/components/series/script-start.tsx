@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { quickPace, quickTiming, type ReelPace } from "@/series/reel-pace";
 import { suggestedVisual } from "@/series/visual-suggestions";
 import { sequelTitle, type scriptSequel } from "@/series/script-sequel";
 import { scriptBoard, scriptContext, splitScript, type ScriptCard } from "@/series/script";
@@ -9,6 +10,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { GuidedStart, useSaveStoryboard } from "./guided-start";
+
+export function PacePicker({ pace, change }: { pace: ReelPace; change: (value: ReelPace) => void }) {
+  return (
+    <label className="grid gap-1 text-sm">
+      Pacing
+      <select className="bg-background rounded-md border p-2" value={pace}
+        onChange={(e) => change(e.target.value as ReelPace)}>
+        <option value="auto">Automatic · quick for short reels</option>
+        <option value="quick">Quick · immediate hook, short pauses</option>
+        <option value="standard">Standard · relaxed entrances and pauses</option>
+      </select>
+    </label>
+  );
+}
 
 /** Use the main Create box directly so switching paths never needs a second paste. */
 export function ScriptPreview({
@@ -25,6 +40,7 @@ export function ScriptPreview({
   saveState: ReturnType<typeof useSaveStoryboard>;
 }) {
   const { save, busy, error } = saveState;
+  const [pace, setPace] = useState<ReelPace>("auto");
   const [plain, setPlain] = useState(false);
   const [titles, setTitles] = useState<
     Record<string, { source: string; title: string }>
@@ -86,6 +102,7 @@ export function ScriptPreview({
           ))}
         </details>
       )}
+      {!needsSplit && <PacePicker pace={pace} change={setPace} />}
       {canSplit && (
         <Button
           variant="outline"
@@ -113,7 +130,7 @@ export function ScriptPreview({
           cards.some((c) => !c.headline.trim() || c.headline.length > 60)
         }
         onClick={() =>
-          void save(() => scriptBoard(cards[0].headline, format, cards.map((c) => ({ ...c, plain }))))
+          void save(() => scriptBoard(cards[0].headline, format, cards.map((c) => ({ ...c, plain })), pace))
         }
       >
         {busy ? "Building…" : "Save and preview"}
@@ -127,6 +144,7 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
   next?: NonNullable<ReturnType<typeof scriptSequel>> & { id: string; seconds: number };
   defaultOpen?: boolean;
 }) {
+  const [pace, setPace] = useState<ReelPace>("auto");
   const [name, setName] = useState(next?.name.slice(0, 40) ?? "");
   const [number, setNumber] = useState(next?.number ?? 2);
   const [seconds, setSeconds] = useState(Math.max(1, Math.round(next?.seconds ?? 30)));
@@ -155,9 +173,10 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
       targetSeconds={next ? seconds : undefined}
       media={media}
       build={(title, format) =>
-        scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, cards ?? splitScript(text))
+        scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, cards ?? splitScript(text), pace)
       }
     >
+      <PacePicker pace={pace} change={setPace} />
       {next && (
         <>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -166,7 +185,7 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
             <label>Target seconds<Input type="number" min={1} max={43200} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
           </div>
           <p>Season {next.season} · {next.voice} · Saved captions and mix.
-            Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * 1.2) * 2.75))} words.
+            Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * (quickPace(pace, seconds) ? quickTiming.tail : 1.2)) * 2.75))} words.
             The script sets the final duration. The original stays unchanged.</p>
         </>
       )}

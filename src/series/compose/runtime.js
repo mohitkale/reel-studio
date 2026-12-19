@@ -532,6 +532,8 @@
           tIn + (enter === "slam" ? 0.16 : 0.5),
           enter === "slam" ? E.in3 : E.outExpo,
         );
+        // Quick reels open on the actual first beat, including at a seek to zero.
+        if (spec.immediate && tIn <= 0.001) a = 1;
         // Out is a deadline. A replacement can occupy this slot on the same beat.
         const o =
           t >= tOut ? 1 : tw(t, Math.max(tIn, tOut - 0.22), tOut, E.io3);

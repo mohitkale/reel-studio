@@ -1,7 +1,21 @@
 import { it, expect } from "vitest";
 import { scriptBoard, splitScript } from "./script";
 import { suggestedVisual } from "./visual-suggestions";
+import { draftTimeline } from "./draft";
 import { compileSeries } from "./compile";
+it("starts the hook at frame zero with a short gap and keeps the standard timing available", () => {
+  const cards = splitScript("Find a tab.\n\nOpen the browser.");
+  const quick = compileSeries(scriptBoard("Search", "9:16", cards)).episode;
+  const standard = compileSeries(scriptBoard("Search", "9:16", cards, "standard")).episode;
+  expect(quick.scenes[0]).toMatchObject({ lead: 0, tail: 0.24, compose: { immediate: true, fadeIn: 0 } });
+  const [a, b] = draftTimeline(quick).scenes;
+  expect(a!.lines[0]!.start).toBe(0);
+  expect(b!.lines[0]!.start - a!.lines[0]!.end).toBeCloseTo(0.24);
+  expect(standard.scenes[0]).toMatchObject({ lead: 0.5, tail: 0.7 });
+  expect(standard.scenes[0]!.compose!.immediate).toBeUndefined();
+  expect(standard.scenes.map((s) => s.lines)).toEqual(quick.scenes.map((s) => s.lines));
+});
+
 it("keeps script IDs and exact words when rearranged", () => {
   const cards = splitScript(
     "First\r\nI like green.\r\n\r\nSecond\r\nI prefer blue.",

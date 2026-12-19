@@ -52,9 +52,9 @@ it.skipIf(process.platform === "win32")(
       vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
       vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
       const input = scriptBoard("Browser tips", "9:16", splitScript(
-        "Wrong tab?\nClosed a browser tab?\n\n" +
-        "Bring it back\nOn a Mac, press Cmd + Shift + T. On Windows, press Ctrl + Shift + T.\n\n" +
-        "One more time\nRepeat to reopen another.",
+        "Find a word fast\nSearch the browser page.\n\n" +
+        "Find on page\nOn a Mac, press Cmd + F. On Windows, press Ctrl + F.\n\n" +
+        "Skip to the next match\nType the word, then press Enter to jump between matches.",
       ));
       const { episode } = compileSeries(input);
       const title = "Reopen a closed tab";
@@ -67,6 +67,10 @@ it.skipIf(process.platform === "win32")(
         out: path.join(dir, "script.mp4"),
       });
       expect(result.contactSheet).toBeTruthy();
+      const opening = path.join(dir, "opening.jpg");
+      execFileSync("ffmpeg", ["-v", "error", "-i", result.video, "-frames:v", "1", "-q:v", "2", opening]);
+      const stats = await sharp(opening).stats();
+      expect(stats.channels[0]!.max).toBeGreaterThan(200);
       const artwork = portraitCover(title);
       expect(artwork).toContain(">Reopen a</text>");
       expect(artwork).toContain(">closed tab</text>");
@@ -85,8 +89,10 @@ it.skipIf(process.platform === "win32")(
         expect(readFileSync(file).equals(expected)).toBe(true);
         if (evidence) copyFileSync(file, path.join(evidence, "script-" + name + ".jpg"));
       }
-      if (evidence)
+      if (evidence) {
+        copyFileSync(opening, path.join(evidence, "opening.jpg"));
         copyFileSync(result.contactSheet!, path.join(evidence, "script-frames.jpg"));
+      }
     } finally {
       vi.unstubAllEnvs();
       rmSync(dir, { force: true, recursive: true });

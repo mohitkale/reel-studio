@@ -60,6 +60,9 @@ needs local speech files. Export is a separate action.
   line. **New episode → An outline → Target seconds** overrides that length.
   Explainers up to 60 seconds skip separate opening and closing cards.
   Plan keeps the target when you reopen it.
+  **Pacing** defaults to Quick for short scripts and short explainer plans.
+  Quick shows the hook immediately and leaves 0.24 seconds after each scene.
+  Standard keeps relaxed entrances and pauses. Saved scenes retain their timing.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,
   holder, last shot and pause. Set a show name to enable **Next episode** in
