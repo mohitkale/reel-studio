@@ -13,6 +13,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { portraitCover } from "@/series/portrait-cover";
 import { renderCover, writeCoverCrop } from "./series-platform-export";
 import sharp from "sharp";
@@ -30,7 +32,7 @@ import {
   timelineSchema,
   type SeriesEpisode,
 } from "@/series/schema";
-import { SERIES_PLATFORM_PRESETS } from "@/series/platforms";
+import { SERIES_PLATFORM_PRESETS, platformThumbArgs } from "@/series/platforms";
 import { ProviderError } from "@/providers/voice/types";
 import {
   getSeriesRender,
@@ -567,16 +569,33 @@ export async function writeCreatorBundle(
     signal?.throwIfAborted();
     const cover = renderCover(seriesArtifactBase(video, data.platform));
     const headline = episode.episode.coverHeadline || episode.episode.mark;
+    const aspect = render?.aspect ?? (data.platform
+      ? SERIES_PLATFORM_PRESETS[data.platform].aspect
+      : episode.episode.aspect ?? "16:9");
     for (const t of options) {
       signal?.throwIfAborted();
       const alt = t.name === "alternative";
       const targetFile = path.join(temp, basename + "." + t.name + ".jpg");
-      if (cover && !alt) await writeCoverCrop(cover, t, targetFile);
-      else {
-        // Fit the complete fallback title on wide exports as well.
+      if (cover && !alt) {
+        // The generic bundle includes both orientations. Preserve the complete
+        // cover on a different canvas, but use the platform's true grid crop.
+        const fit = !data.platform && (t.w > t.h ? "16:9" : "9:16") !== aspect
+          ? "contain" : "cover";
+        await writeCoverCrop(cover, t, targetFile, fit);
+      } else if (aspect === "9:16") {
         await sharp(Buffer.from(portraitCover(headline, alt)))
-          .resize(t.w, t.h, { fit: t.h >= t.w ? "cover" : "contain", background: alt ? "#371c31" : "#0a2047" })
+          .resize(t.w, t.h, {
+            fit: t.h >= t.w ? "cover" : "contain",
+            background: alt ? "#371c31" : "#0a2047",
+          })
           .jpeg({ quality: 92 }).toFile(targetFile);
+      } else {
+        // Preserve frame-based alternatives for landscape and square videos.
+        const at = Math.min(data.timeline.total - 0.05, data.timeline.total * (alt ? 0.72 : 0.32));
+        await promisify(execFile)(
+          "ffmpeg", platformThumbArgs(t, video, targetFile, Math.max(0, at)),
+          { signal, timeout: 30000 },
+        );
       }
     }
     const sums: Record<string, string> = {};

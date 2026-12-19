@@ -71,9 +71,10 @@ export async function writeCoverCrop(
   source: string | Buffer,
   size: { w: number; h: number },
   file: string,
+  fit: "cover" | "contain" = "cover",
 ) {
   const sharp = (await import("sharp")).default;
-  await sharp(source).rotate().resize(size.w, size.h, { fit: "cover" })
+  await sharp(source).rotate().resize(size.w, size.h, { fit })
     .jpeg({ quality: 92 }).toFile(file);
 }
 
