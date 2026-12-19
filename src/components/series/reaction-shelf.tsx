@@ -59,7 +59,7 @@ export function AssetReaction({ assetId }: { assetId: string }) {
 }
 
 type Trim = { start: number; end: number };
-function Audition({ row, useClip }: { row: Item; useClip: (trim: Trim) => void }) {
+function Audition({ row, onApply }: { row: Item; onApply: (trim: Trim) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [start, from] = useState(0);
   const [end, to] = useState(row.pin.duration);
@@ -92,7 +92,7 @@ function Audition({ row, useClip }: { row: Item; useClip: (trim: Trim) => void }
           void player.play().catch(() => tell("Could not play this clip."));
         }}>Preview muted</Button>
         <Button type="button" variant="outline" onClick={() => video.current?.pause()}>Pause</Button>
-        <Button type="button" disabled={!valid || !!error} onClick={() => useClip({ start, end })}>Use in opening</Button>
+        <Button type="button" disabled={!valid || !!error} onClick={() => onApply({ start, end })}>Use in opening</Button>
       </div>
       {error && <p role="alert">{error}</p>}
     </div>
@@ -164,7 +164,7 @@ export function ReactionShelf({ id, scene, clip, replace }: {
             {row.inUse && " · In use in this episode"}
             {clip?.sha256 === row.pin.sha256 && !clip.fallback && " · In this draft"}</p>
           {!row.retired && <>
-            <Audition row={row} useClip={(trim) => void run("use", row.pin.sha256, 0, trim)} />
+            <Audition row={row} onApply={(trim) => void run("use", row.pin.sha256, 0, trim)} />
             <Button type="button" variant="ghost" onClick={() => void run("retire", row.pin.sha256)}>Retire from library</Button>
           </>}
         </div>)}
