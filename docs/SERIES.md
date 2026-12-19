@@ -626,6 +626,10 @@ Episode fields:
   The Balanced defaults are 0.33 for music and 0.62 for effects. An explicit
   volume in the episode takes precedence, including zero for silence.
   Music keeps its configured gain during narration in previews and exports.
+  Studio targets −16 LUFS for each preview scene and for the complete episode
+  at export. It limits brief peaks in the combined mix at −2 dBTP to leave
+  room for AAC encoding. A loud syllable or sound effect can then play
+  without lowering the whole episode. Previously exported files stay unchanged.
   `moments` are story beats over the scene moods:
   - `drone`, `riser`, `braam`, `motif` (styles `box`, `broken`, `low`, `big`)
     and `groove`.

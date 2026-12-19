@@ -400,10 +400,11 @@ export async function scoreEpisode(
   };
 }
 
-/**
- * Mix voice, music and effects at fixed gains, then limit and normalise
- * the combined audio (-16 LUFS, -1.5 dBTP).
- */
+const TARGET_LUFS = -16;
+// Leave half a decibel of headroom for AAC reconstruction above the WAV.
+const MIX_PEAK_DB = -2;
+
+/** Mix voice, music and effects at fixed gains, then master the combined audio. */
 export function mixEpisode(input: {
   voice: string;
   music: string;
@@ -484,7 +485,7 @@ export function mixEpisode(input: {
     ...extra,
   ];
   // A single-pass loudnorm also rides the music as speech starts and stops.
-  // Measure the entire mix first, then apply one constant, peak-safe gain.
+  // Measure the entire mix first, then apply one constant gain.
   const measurement = spawnSync(
     "ffmpeg",
     [
@@ -493,7 +494,8 @@ export function mixEpisode(input: {
       "-nostats",
       ...inputs,
       "-filter_complex",
-      graph + ",loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json[out]",
+      graph +
+        `,loudnorm=I=${TARGET_LUFS}:TP=${MIX_PEAK_DB}:LRA=11:print_format=json[out]`,
       "-map",
       "[out]",
       "-f",
@@ -512,29 +514,50 @@ export function mixEpisode(input: {
   const loudness = Number(stats.input_i),
     peak = Number(stats.input_tp);
   // Silent or very short clips can report -inf. Never amplify those.
-  const gain = Math.min(
-    Number.isFinite(loudness) ? -16 - loudness : 0,
-    Number.isFinite(peak) ? -1.5 - peak : 0,
-  );
-  execFileSync(
-    "ffmpeg",
-    [
-      "-v",
-      "error",
-      "-y",
-      ...inputs,
-      "-filter_complex",
-      graph + `,volume=${gain}dB[out]`,
-      "-map",
-      "[out]",
-      "-ar",
-      "44100",
-      "-ac",
-      "2",
-      input.out,
-    ],
-    { stdio: "inherit" },
-  );
+  const measurable = Number.isFinite(loudness) && Number.isFinite(peak);
+  const gain = measurable
+    ? TARGET_LUFS - loudness
+    : Number.isFinite(peak)
+      ? Math.min(0, MIX_PEAK_DB - peak)
+      : 0;
+  // A single consonant or effect must not turn down an entire episode.
+  // Limit just the oversampled peaks, disable automatic makeup gain and
+  // compensate for lookahead so speech stays aligned with the captions.
+  const limiter =
+    measurable && peak + gain > MIX_PEAK_DB
+      ? `,aresample=192000,alimiter=limit=${10 ** (MIX_PEAK_DB / 20)}:level=false:latency=true,aresample=44100,ebur128=framelog=quiet`
+      : "";
+  const writeMix = (db: number) => {
+    const result = spawnSync(
+      "ffmpeg",
+      [
+        "-nostdin",
+        "-hide_banner",
+        "-nostats",
+        "-y",
+        ...inputs,
+        "-filter_complex",
+        graph + `,volume=${db}dB${limiter}[out]`,
+        "-map",
+        "[out]",
+        "-ar",
+        "44100",
+        "-ac",
+        "2",
+        input.out,
+      ],
+      { encoding: "utf8" },
+    );
+    if (result.error) throw result.error;
+    if (result.status !== 0)
+      throw new Error("Could not mix Series audio: " + result.stderr);
+    return Number(result.stderr.match(/I:\s+(-?[\d.]+) LUFS/)?.[1]);
+  };
+  // Dense peaks can bring the measured mix below target. Correct once from
+  // the original tracks with the same ceiling, never boosting gated silence.
+  const after = writeMix(gain);
+  if (limiter && after > -70 && after < TARGET_LUFS - 0.3)
+    writeMix(gain + Math.min(3, TARGET_LUFS - after));
 }
 
 /** A file's length in seconds (0 when ffprobe cannot read it). */
