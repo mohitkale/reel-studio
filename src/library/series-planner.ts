@@ -257,8 +257,10 @@ export async function startSeriesPlan(input: {
     scenes: {},
   };
   await writePlan(episode.id, plan);
+  // The episode was read before plan.json existed. The first navigation
+  // uses this response directly, including the tab selected on mount.
   return {
-    episode,
+    episode: { ...episode, planned: true },
     plan: view(plan, skeleton),
     prompt: buildScriptPrompt({ outline, base }),
   };

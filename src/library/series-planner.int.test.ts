@@ -60,6 +60,7 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   const id = started.episode.id;
   expect(started.episode).toMatchObject({
     name: "Glimpse · S1 · E03 · The Engine Room",
+    planned: true,
     ok: true,
   });
   expect(started.plan).toMatchObject({
@@ -175,6 +176,8 @@ it("continues from a saved episode and refuses one that was not planned", async 
     outline: "# S1E02 · Three Apps\nCovers: native and cross-platform apps.",
     from: prev.id,
   });
+  expect(started.episode.planned).toBe(true);
+  expect((await planner.getSeriesPlan(started.episode.id)).plan.step).toBe("script");
   expect(started.prompt).toContain(
     'Previous episode: "Glimpse · S1 · E01 · The Napkin"',
   );
