@@ -11,6 +11,7 @@ import storyboard from "../../examples/series/growth/promo-solution.json";
 
 it("requires permission, isolates copies, detects changed bytes and retires future use", async ({ onTestFinished }) => {
   const source = path.resolve("public/recipe-previews/promo-reveal.mp4");
+  const replacement = path.resolve("public/recipe-previews/promo-solution.mp4");
   const dir = await mkdtemp(path.join(tmpdir(), "shelf-"));
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
   vi.stubEnv("REEL_STUDIO_HOME", dir);
@@ -38,7 +39,10 @@ it("requires permission, isolates copies, detects changed bytes and retires futu
   const result = await footage(use);
   if (!result.pin) throw Error();
   expect(result.pin.sha256).toBe(sha256);
-  await writeFile(path.join(dir, "reaction-clips", result.pin.file), "changed");
+  const stored = path.join(dir, "reaction-clips", result.pin.file);
+  await writeFile(stored, "invalid");
+  await expect(footage(use)).rejects.toThrow(/invalid media signature/);
+  await copyFile(replacement, stored);
   await expect(footage(use)).rejects.toThrow(/changed/);
   await footage({ action, id, task: { operation: "retire", sha256 } });
   await expect(footage(use)).rejects.toThrow(/Refresh/);
