@@ -371,6 +371,7 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
   const episode = episodeSchema.parse(saved.json);
   const raw = z.looseObject({ scenes: z.array(z.record(z.string(), z.unknown())) }).parse(saved.json);
   const statuses = { ...plan.scenes };
+  const context = episode.scenes.flatMap((s) => s.lines.map((line) => line.text)).join(" ");
   for (const [index, scene] of episode.scenes.entries()) {
     const entry = statuses[scene.id];
     if (!entry || entry.status !== "draft") continue;
@@ -379,7 +380,7 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
     // A manual replacement in Scenes is already a finished composition.
     if (draft && scene.compose) {
       const spoken = scene.lines.map((l) => l.text).join(" ");
-      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief);
+      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief, context);
       const brief = entry.brief.length > 180 ? entry.brief.slice(0, 177).trimEnd() + "…" : entry.brief;
       const keep = elements.filter((el) =>
         !(el.type === "kicker" && el.label.startsWith("DRAFT · ")) &&

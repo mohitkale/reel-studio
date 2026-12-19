@@ -57,6 +57,18 @@ it("illustrates the opening and holds both supplied tab shortcuts in one scene",
   expect(plain.episode.scenes[1]!.compose!.elements[0]).toMatchObject({ recipe: "title-card", title: "Reopen it" });
 });
 
+it("uses the surrounding topic only for related language and avoids keyword collisions", () => {
+  const cards = splitScript("Find a word fast\nIn the browser press Command F.\n\nSkip to the next match\nType the word, then press Enter to jump between matches.");
+  const scenes = compileSeries(scriptBoard("Find", "9:16", cards)).episode.scenes;
+  expect(scenes[0]!.compose!.elements[0]).toMatchObject({ title: "Cmd + F" });
+  expect(scenes[1]!.compose!.elements[0]).toMatchObject({ illustration: { subject: "tech" } });
+  for (const phrase of ["A perfect match", "Read the score", "Five stars", "Pitch the idea", "Table for two"]) {
+    expect(suggestedVisual(phrase, phrase, 1).label).toBe("Headline");
+  }
+  expect(suggestedVisual("Final score", "What a match!", 1, "", "Tennis finals").label).toBe("Illustrated · sports");
+  expect(suggestedVisual("Final score", "What a match!", 1, "", "Tennis app").label).toBe("Headline");
+});
+
 it("respects Unicode, explicit headings and editable fallbacks", () => {
   const script =
     "🌱 Bright leaves!\n\nA headline\nNarration stays intact.\n\n" +

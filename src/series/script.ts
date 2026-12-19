@@ -35,6 +35,10 @@ export function splitScript(text: string): ScriptCard[] {
       return { key: "scene-" + (i + 1), headline, narration };
     });
 }
+export function scriptContext(cards: ScriptCard[]) {
+  return cards.map((card) => card.headline + " " + card.narration).join(" ");
+}
+
 export function scriptBoard(
   title: string,
   format: SeriesAspect,
@@ -42,6 +46,7 @@ export function scriptBoard(
 ) {
   if (cards.length < 2)
     throw Error("Separate at least two scenes with a blank line.");
+  const context = scriptContext(cards);
   return {
     version: 1,
     title,
@@ -68,7 +73,7 @@ export function scriptBoard(
           compose: plain ? {
             set: { type: "blueprint" },
             elements: [{ type: "recipe", recipe: "title-card", title: headline }],
-          } : suggestedVisual(headline, narration, i).compose,
+          } : suggestedVisual(headline, narration, i, "", context).compose,
         },
       };
     }),

@@ -1,17 +1,30 @@
 /** Local recipes only show words supplied by the creator. A brief can guide
  * the illustration choice without appearing on screen as instructions. */
-function illustrationFor(text: string) {
+function illustrationFor(text: string, context: string) {
   const topics = [
-    ["tech", /\b(app|software|api|code|website|server|browser|keyboard|shortcut|tabs?|computer|signups?|database|cache|phone)\b/i],
+    ["tech", /\b(app|software|api|code|website|server|browser|keyboard|shortcut|tabs?|computer|address bar|web page|press enter|signups?|database|cache|phone)\b/i],
     ["food", /\b(recipe|kitchen|food|cook|coffee|bake|bread|flour)\b/i],
-    ["science", /\b(science|moon|earth|planet|atom|experiment|physics|gravity|stars?)\b/i],
+    ["science", /\b(science|moon|earth|planet|atom|experiment|physics|gravity|astronomy)\b/i],
     ["travel", /\b(train|flight|hotel|journey|trip|travel|airport)\b/i],
     ["business", /\b(cost|price|budget|revenue|sales|money|profit)\b/i],
-    ["sports", /\b(sport|cricket|football|match|score)\b/i],
+    ["sports", /\b(sports?|cricket|football|soccer|stadium|goalkeeper|basketball|tennis)\b/i],
     ["language", /\b(phrase|meaning|grammar|vocabulary|translation)\b/i],
     ["craft", /\b(craft|wood|repair|paint|knit|sew)\b/i],
   ] as const;
-  return topics.find(([, pattern]) => pattern.test(text))?.[0];
+  // Independent evidence wins. Ambiguous nouns alone should never switch domains.
+  const hits = topics.filter(([, pattern]) => pattern.test(text));
+  if (hits.length === 1) return hits[0]![0];
+  if (hits.length > 1) return;
+  const related = [
+    ["sports", /\b(match(?:es)?|score|pitch|league table)\b/i],
+    ["science", /\bstars?\b/i],
+    ["tech", /\b(find|search|matches|keys?|click|scroll)\b/i],
+  ] as const;
+  const domains = topics.filter(([, pattern]) => pattern.test(context));
+  if (domains.length !== 1) return;
+  return related.find(([domain, cue]) =>
+    domains[0]![0] === domain && cue.test(text),
+  )?.[0];
 }
 
 /** Parse literal key combinations, never infer a shortcut from a topic. */
@@ -29,8 +42,8 @@ function shortcuts(text: string) {
   });
 }
 
-export function suggestedVisual(title: string, narration: string, index: number, brief = "") {
-  const subject = illustrationFor([title, narration, brief].join(" "));
+export function suggestedVisual(title: string, narration: string, index: number, brief = "", context = "") {
+  const subject = illustrationFor([title, narration, brief].join(" "), context);
   const accent = ["#79e7d6", "#ffcc69", "#b6b5ff"][index % 3]!;
   const line = narration.trim().replace(/\s+/g, " ");
   const keys = shortcuts(line);

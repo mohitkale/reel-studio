@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { suggestedVisual } from "@/series/visual-suggestions";
 import { sequelTitle, type scriptSequel } from "@/series/script-sequel";
-import { scriptBoard, splitScript, type ScriptCard } from "@/series/script";
+import { scriptBoard, scriptContext, splitScript, type ScriptCard } from "@/series/script";
 import type { SeriesAspect } from "@/series/aspect";
 import { scriptParagraphs, splitForPreview } from "@/lib/one-prompt";
 import { Textarea } from "@/components/ui/textarea";
@@ -251,7 +251,7 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
                 />
               </label>
               <span className="text-muted-foreground text-xs">
-                Suggested · {suggestedVisual(card.headline, card.narration, i).label}
+                Suggested · {suggestedVisual(card.headline, card.narration, i, "", scriptContext(cards)).label}
               </span>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={!!card.plain}
