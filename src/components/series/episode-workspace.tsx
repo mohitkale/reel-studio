@@ -1971,6 +1971,8 @@ function RendersTab({
   saveFirst: () => Promise<boolean>;
 }) {
   const [outro, setOutro] = React.useState(initialOutro);
+  const [approvedDraft, approveDraft] = React.useState<string>();
+  const incomplete = episode.planStatus;
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
   const [cut, setCut] = React.useState<SeriesAspect | "">("");
@@ -2002,6 +2004,7 @@ function RendersTab({
         SERIES_PLATFORM_PRESETS[target].maxSeconds,
     );
   const blocked =
+    (!!incomplete && approvedDraft !== incomplete) ||
     render.isPending ||
     checking ||
     busy ||
@@ -2034,6 +2037,16 @@ function RendersTab({
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          {incomplete && (
+            <label className="flex w-full items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={approvedDraft === incomplete}
+                onChange={(event) => approveDraft(event.target.checked ? incomplete : undefined)}
+              />
+              {incomplete}. Export this unfinished rough cut anyway
+            </label>
+          )}
           <ExportSummary
             original={original}
             cut={cut}
@@ -2105,7 +2118,7 @@ function RendersTab({
             onClick={() => queue()}
           >
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
-            {dirty ? "Save and render" : "Render video"}
+            {incomplete ? "Render rough cut" : dirty ? "Save and render" : "Render video"}
           </Button>
           <div role="status" className="text-sm">
             {readiness.isIdle &&
@@ -2389,7 +2402,12 @@ export function EpisodeWorkspace({
 
       <Card>
         <CardContent className="flex flex-wrap items-start gap-x-6 gap-y-2 p-3 text-sm">
-          {result.ok ? (
+          {result.ok && episode.planStatus ? (
+            <Button variant="outline" size="sm" onClick={() => setTab("plan")}>
+              <AlertTriangle className="size-4" />
+              {episode.planStatus} · Continue in Plan
+            </Button>
+          ) : result.ok ? (
             <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="size-4" />
               {d &&

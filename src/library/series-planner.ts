@@ -260,7 +260,7 @@ export async function startSeriesPlan(input: {
   // The episode was read before plan.json existed. The first navigation
   // uses this response directly, including the tab selected on mount.
   return {
-    episode: { ...episode, planned: true },
+    episode: { ...episode, planned: true, planStatus: "Needs script" },
     plan: view(plan, skeleton),
     prompt: buildScriptPrompt({ outline, base }),
   };
@@ -341,13 +341,13 @@ export async function applySeriesScript(
       ]),
     ),
   };
-  const saved = await updateSeriesEpisode(id, { episode });
+  await updateSeriesEpisode(id, { episode });
   await writePlan(id, next);
   return {
     ok: true,
     issues: [],
     warnings: check.warnings,
-    episode: saved,
+    episode: await getSeriesEpisode(id),
     plan: view(next, episode),
   };
 }
@@ -479,14 +479,14 @@ export async function applySeriesScene(
   };
   const done = Object.values(scenes).every((s) => s.status === "written");
   const nextPlan: Plan = { ...plan, scenes, step: done ? "done" : "visuals" };
-  const saved = await updateSeriesEpisode(id, { episode: next });
+  await updateSeriesEpisode(id, { episode: next });
   await writePlan(id, nextPlan);
   const warnings = check.warnings.filter(mine);
   return {
     ok: true,
     issues: [],
     warnings,
-    episode: saved,
+    episode: await getSeriesEpisode(id),
     plan: view(nextPlan, episodeSchema.parse(next)),
     ...(warnings.length ? { fix: seriesFixRequest(warnings, "scene") } : {}),
   };

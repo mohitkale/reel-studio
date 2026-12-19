@@ -293,6 +293,11 @@ chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
    guide's compose section and the two finished scenes most like it. The reply
    is the scene's `compose` JSON and its sound cues.
 
+**Needs script** means the outline only has framing scenes. **Rough cut**
+counts the draft visuals still to finish. Select the status to return to Plan.
+Preview works throughout. To export before finishing, confirm the unfinished
+rough cut in Render.
+
 A reply with problems is not applied: the tab lists them with their JSON paths
 and **Copy fix request** gives you a message to paste back. Over MCP,
 `plan_series_episode` runs the same steps for Claude.

@@ -143,6 +143,8 @@ Plan an episode from an outline, or start with a format for quizzes, chat storie
 countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
+Open **Plan** to finish a script or draft visuals. You can also choose to export
+an unfinished rough cut for feedback.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 

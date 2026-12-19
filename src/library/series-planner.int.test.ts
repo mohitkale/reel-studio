@@ -61,6 +61,7 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(started.episode).toMatchObject({
     name: "Glimpse · S1 · E03 · The Engine Room",
     planned: true,
+    planStatus: "Needs script",
     ok: true,
   });
   expect(started.plan).toMatchObject({
@@ -92,6 +93,8 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(scripted.ok).toBe(true);
   expect(scripted.episode).toMatchObject({ ok: true, stats: { scenes: 9 } });
   expect(scripted.plan).toMatchObject({ step: "visuals", remaining: 6 });
+  expect(scripted.episode?.planStatus).toBe("Rough cut · 6 draft visuals");
+  expect((await store.listSeriesEpisodes())[0]?.planStatus).toBe(scripted.episode?.planStatus);
   expect(scripted.plan!.scenes[0]).toMatchObject({
     id: "s02",
     slug: "recap",

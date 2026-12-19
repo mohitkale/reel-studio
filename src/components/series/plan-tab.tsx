@@ -173,7 +173,7 @@ export function PlanTab({
             {plan.step !== "script" && (
               <span className="text-muted-foreground flex items-center gap-1 text-xs">
                 <CheckCircle2 className="size-3.5 text-emerald-500" />
-                {plan.scenes.length} scenes voiced
+                {plan.scenes.length} scenes scripted
               </span>
             )}
           </div>
