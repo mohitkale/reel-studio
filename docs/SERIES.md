@@ -36,15 +36,22 @@ needs local speech files. Export is a separate action.
   and choose **Use sample**, or fill the fields yourself. Switching format
   keeps each draft in memory on the current page.
 - **Paste my script** takes two or more paragraphs separated by a blank line.
-  Put a headline above the narration or use a complete opening sentence.
-  Long sentences get a neutral scene number. Choose **Edit scenes** to
-  customize titles. In **Create → Use my words**, single line breaks stay
-  in the narration and **Review scene headlines** edits only the titles.
+  **Separate headlines and narration** treats the first line of a multiline
+  paragraph as a silent title. A single-line paragraph is always spoken.
+  **Speak every line** keeps the whole paragraph in the narration. This is
+  the default in **Create → Use my words**. Check **Spoken opening** or
+  **Review all spoken lines** before saving. **Next episode** remembers the
+  format. Long sentences get a neutral scene number you can edit.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
-  can appear together. Browser search tips can show a magnifier and moving
-  match highlights. Address bar tips can show a pointer and typed selection.
+  can appear together with Windows and Mac labels when the script names them.
+  Browser tips can show a tab closing and returning, or a short search term
+  highlighted on the page. Choose **Close tab**, **Restore tab** or
+  **Highlight matches** to set the drawing by hand.
+  See [frames from two narrated browser tips](assets/browser-breaks.jpg).
+  The dashed line marks the lower Reels text limit.
+  Address bar tips can show a pointer and typed selection.
   Choose **Address bar** or **Enter address** to set either drawing manually.
   Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
@@ -54,7 +61,8 @@ needs local speech files. Export is a separate action.
   restores the earlier layout. Other layers stay in place. Studio varies
   illustrated layouts across scenes. Select a repeat warning to open that
   scene and change **Illustration layout**, choose another drawing or add media.
-  In a saved script, choose **Next episode**. Confirm the show name, episode
+  In a saved script, choose **Next episode**. You can add or rename scenes
+  and save them before continuing. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. **Preview** switches from an estimate to voiced timing once
   every scene has audio. Compare it with the target and use the suggested
@@ -594,8 +602,11 @@ Episode fields:
   colour; `"box": true`
   sets them on a dark box so they read on a light set (whiteboard, paper). Word times
   share a phrase's time by characters, as word anchors do. On the dashboard:
-  Episode, **Captions** and **Speaker names**. Captions stay in the frame's caption band (9:16 and
-  1:1 included).
+  Episode, **Captions** and **Speaker names**. In portrait, preview and export
+  reserve the lower part of the area shared by Reels, Shorts and TikTok when
+  captions are visible. The layout check measures the timed overlay,
+  including wrapped and animated words.
+  If a custom caption crosses a guide, shorten the line or split it in two.
 - **`lipSync`** (optional) sets how a skit's mouths move: `"letters"` (the
   default) reads them from the line's text; `"phonemes"` reads them from the
   phonemes Kokoro speaks and the take's own pauses, so the lips close on m, b
@@ -1074,9 +1085,10 @@ frame:
   their whole 16:9 stage at the frame's width, centred on the safe area, with
   its top and bottom edges faded into the backdrop. `compose.reframe`
   (`scale`, `focus: [x, y]`) zooms in on part of a scene instead.
-- **Furniture.** In 9:16 the captions wrap to two lines in a band above the
+- **Furniture.** In 9:16 the layout reserves three caption lines above the
   platform's buttons, and the series mark and HUD sit under the top bar. The
-  letterbox is not drawn.
+  letterbox is not drawn. Square and widescreen layouts keep a dedicated
+  caption strip below the scene text area.
 
 The safe area, where words stay, is x 90–990 and y 250–1400 in 9:16, and
 x 80–1000 and y 110–860 in 1:1. `series:text-check` reports text outside it

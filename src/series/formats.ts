@@ -292,6 +292,7 @@ function thumb(scene: SeriesScene): string {
  */
 /** Where a build finds the files `media` elements show (a URL prefix). */
 export interface ComposeOptions {
+  noCaps?: readonly string[];
   brand?: SeriesBrand;
   mediaUrls?: Record<string, string>;
   /** Default "assets/media/": the project's copies (project.ts). */
@@ -521,8 +522,8 @@ function composeIn(
   const id = scene.id;
   const { spec: full, videos } = withMedia(
     withTransition(
-      withLook(expandSceneRecipes(scene, aspect), id, opts.rotate),
-      { scene, prev: opts.prev, next: opts.next, aspect },
+      withLook(expandSceneRecipes(scene, aspect, opts.noCaps), id, opts.rotate),
+      { scene, prev: opts.prev, next: opts.next, aspect, noCaps: opts.noCaps },
     ),
     id,
     opts,

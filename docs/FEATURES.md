@@ -103,6 +103,8 @@ checks the approved cut and includes its map credits and source references.
 ### Script creation and delivery
 
 **Use my script** opens a blank scene editor during setup (CRT01).
+Script entry previews spoken lines. The storyboard start request stores the chosen
+script format for **Next episode** (SER01).
 In Series (SER01), a saved script supports **Next episode** with the latest show number
 and a choice of source settings, local visual
 suggestions and a profile grid preview. Outline plans keep editable continuity notes,

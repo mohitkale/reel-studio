@@ -1,7 +1,10 @@
 // @vitest-environment node
+import { execFile, fork } from "node:child_process";
+import { once } from "node:events";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
   supervise,
@@ -40,6 +43,86 @@ describe("server listener", () => {
 });
 
 describe("process supervision", () => {
+  it.skipIf(process.platform !== "darwin")(
+    "exits cleanly after a local Series take when Next calls process.exit",
+    async ({ skip }) => {
+      const { getVoiceModelStatus } = await import("./voice-model");
+      if (!(await getVoiceModelStatus()).cached)
+        return skip("Requires an installed local Kokoro model");
+      const dir = await mkdtemp(path.join(tmpdir(), "reel-voice-exit-"));
+      try {
+        await promisify(execFile)(
+          process.execPath,
+          [
+            "--import",
+            "tsx",
+            "--eval",
+            `const { seriesSynth } = require("./src/library/series-voice.ts");
+             seriesSynth("af_heart", 1)
+               .then(synth => synth("A short test."))
+               .then(samples => process.exit(samples.length ? 0 : 1));`,
+          ],
+          {
+            env: {
+              ...process.env,
+              REEL_SUPERVISED_WORKER: "1",
+              REEL_SERIES_LOCAL_TAKE_DIR: dir,
+            },
+            timeout: 15_000,
+          },
+        );
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it("stops a worker whose supervisor disconnected during startup", async () => {
+    const command = productionWorkerCommand();
+    const child = fork(command.at(-1)!, [], {
+      execArgv: command.slice(1, -1),
+      // An unsafe fetch port keeps this probe out of the real job queue.
+      env: { ...process.env, REEL_WORKER_BASE_URL: "http://127.0.0.1:1" },
+      timeout: process.platform === "win32" ? 50_000 : 15_000,
+      killSignal: "SIGKILL",
+    });
+    const exited = once(child, "exit");
+    child.disconnect();
+    expect(await exited).toEqual([0, null]);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "asks the detached web server to stop when the supervisor disappears",
+    async () => {
+      const dir = await mkdtemp(path.join(tmpdir(), "reel-web-"));
+      const file = path.join(dir, "events");
+      const child = fork(
+        "scripts/fixtures/supervisor-child.mjs",
+        ["web", file],
+        {
+          execArgv: ["--import", "./scripts/supervised-web.mjs"],
+          detached: true,
+          timeout: 10_000,
+          killSignal: "SIGKILL",
+        },
+      );
+      const exited = once(child, "exit");
+      try {
+        await expect
+          .poll(() => readFile(file, "utf8"), { timeout: 5000 })
+          .toContain(":start");
+        child.disconnect();
+        expect(await exited).toEqual([0, null]);
+        expect(await readFile(file, "utf8")).toContain(":stop");
+      } finally {
+        if (child.exitCode === null && child.signalCode === null)
+          child.kill("SIGKILL");
+        await exited;
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("reloads imported TypeScript renderer changes in development", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "reel-worker-watch-"));
     const file = path.join(dir, "events");

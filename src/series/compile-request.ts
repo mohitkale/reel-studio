@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { scriptInputSchema } from "./script-sequel";
 import { starterStyleSchema } from "./channel-starters";
 
 export const compileRequestSchema = z.strictObject({
   storyboard: z.record(z.string(), z.unknown()),
   dryRun: z.boolean().optional(),
   targetSeconds: z.number().int().positive().max(43200).optional(),
+  scriptInput: scriptInputSchema.optional(),
   continueScriptFrom: z.string().regex(/^ep_[a-z0-9]{10}$/).optional(),
   requestKey: z.string().min(1).max(120).optional(),
   /** Only for an episode with a temporary starter style override. */

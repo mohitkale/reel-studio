@@ -36,6 +36,7 @@ export interface TextIssue {
     | "overflow"
     | "clipped"
     | "outside-safe"
+    | "caption-outside-safe"
     | "crosses-frame"
     | "shows-through"
     | "straddles"

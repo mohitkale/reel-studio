@@ -130,7 +130,9 @@ import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, 
 
 const illustrationChoices = [
   ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
-  ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
+  ["tab-close", "Close tab", Monitor], ["tab-restore", "Restore tab", Monitor],
+  ["page-search", "Page search", Search], ["page-highlight", "Highlight matches", Search],
+  ["page-match", "Next match", Monitor],
   ["address-bar", "Address bar", Monitor], ["address-entry", "Enter address", Monitor],
   ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
   ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
@@ -433,6 +435,7 @@ function SceneForm({
   onChange,
   cast,
   aspect,
+  noCaps,
   episodeId,
 }: {
   preview: () => void;
@@ -446,6 +449,7 @@ function SceneForm({
   cast: CastDraft[];
   /** The episode's frame: a recipe explodes to the layout it renders in. */
   aspect: SeriesAspect;
+  noCaps: boolean;
 }) {
   const lines = scene.lines ?? [];
   const headline = sceneHeadline(scene);
@@ -553,7 +557,7 @@ function SceneForm({
             )}
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
               {illustrationChoices.map(([key, label, Icon]) => (
-                <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs"
+                <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs whitespace-normal"
                   aria-pressed={choices.current === (key === "plain" ? "Headline" : key)}
                   onClick={() => choose(key)}>
                   <Icon className="size-5" />{label}
@@ -936,7 +940,7 @@ function SceneForm({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    const r = explodeRecipes(scene, aspect);
+                    const r = explodeRecipes(scene, aspect, noCaps);
                     if (r.problems.length)
                       toast.error("Fix the recipe first", {
                         description: r.problems.join(" · "),
@@ -1164,6 +1168,7 @@ function ScenesTab({
               scene={scene}
               scenes={scenes}
               cast={castOf(draft)}
+              noCaps={isObject(draft.episode) && Array.isArray(draft.episode.noCaps) && draft.episode.noCaps.includes(scene.id)}
               aspect={aspectOf(draft)}
               episodeId={episodeId}
               onChange={(s) => setDraft(syncGeoScene(draft, index, s))}

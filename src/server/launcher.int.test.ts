@@ -31,6 +31,7 @@ beforeEach(() => {
   for (const script of [
     "launcher",
     "supervise",
+    "supervised-web",
     "process-tree",
     "database-url",
   ]) {

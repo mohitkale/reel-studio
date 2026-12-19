@@ -55,7 +55,10 @@ synthesis. Narration is off by default for the Generate flow.
 
 The launcher supervises the web app and one durable production worker. Do not
 start a second worker for ordinary use. In development, editing source during an
-active render can interrupt that job; retry after the reload.
+active render can interrupt that job. Retry after the reload. When work finishes,
+press Ctrl+C once and wait for the web app and worker to exit. On macOS,
+supervised Series narration runs Kokoro in a separate thread so it can release
+the model when Studio closes.
 
 ## Make a first video
 
@@ -75,6 +78,9 @@ independently of setup.
 
 Already have a script? Choose **Use my script** in setup or **Paste my script**
 on Create to give each scene a separate headline and review suggested visuals.
+A successful **Save and preview** finishes setup in your current mode. Closing
+the form or correcting a failed save leaves setup available. To revisit the
+walkthrough, choose **Settings → Run setup again**.
 Library follows queued and running episode exports automatically. **With narration**
 includes episodes with spoken lines. If an export fails, any previous successful
 download remains available.

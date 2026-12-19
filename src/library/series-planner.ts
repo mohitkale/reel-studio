@@ -171,6 +171,8 @@ async function loadBase(from: string): Promise<SeriesEpisode> {
       `"${from}" is not a valid episode to continue from`,
       400,
     );
+  const script = scriptSequel(raw);
+  if (script) parsed.data.episode.scriptInput = script.scriptInput;
   return parsed.data;
 }
 

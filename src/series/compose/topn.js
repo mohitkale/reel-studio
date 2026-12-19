@@ -79,10 +79,15 @@
         ),
       );
       const badge = `<div style="position:relative;flex:none;width:${B}px;height:${B}px">${rays}${conf}<div class="${p}-xrkb" data-rb style="left:0;top:0;width:${B}px;height:${B}px;font-size:${Math.round(B * 0.54)}px;background:${col}"><small>#</small>${n}</div></div>`;
-      const head = wide
-        ? `<div style="display:flex;align-items:center;justify-content:space-between;width:100%">${badge}${icon}</div>`
+      // A captioned portrait can leave a nearly square box. Keep the icon
+      // with the rank there so its floating animation stays above the copy.
+      const beside = wide || (!!icon && H <= W && B + iconPx + size <= W);
+      const row = wide ? "justify-content:space-between" : "justify-content:center;gap:1em";
+      const head = beside
+        ? `<div style="display:flex;align-items:center;${row};width:100%">${badge}${icon}</div>`
         : badge;
-      const main = `<div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:${wide ? "center" : "flex-start"};align-items:${wide ? "flex-start" : "center"};text-align:${wide ? "left" : "center"};gap:${(size * 0.45).toFixed(0)}px">${head}<div class="${p}-xrkt" data-rt style="position:relative;width:100%;font-size:${titleSize}px;color:${final ? GOLD : "#fff"};margin-top:${(size * 0.3).toFixed(0)}px">${h.esc(title)}</div>${e.text ? `<div class="${p}-xrkx" data-rx style="position:relative;font-size:${Math.round(size * (wide ? 0.92 : 1))}px">${h.esc(e.text)}</div>` : ""}${wide ? "" : `<div style="margin-top:${size * 0.4}px">${icon}</div>`}</div>`;
+      const footer = icon && !beside ? `<div style="margin-top:${size * 0.4}px">${icon}</div>` : "";
+      const main = `<div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:${wide ? "center" : "flex-start"};align-items:${wide ? "flex-start" : "center"};text-align:${wide ? "left" : "center"};gap:${(size * 0.45).toFixed(0)}px">${head}<div class="${p}-xrkt" data-rt style="position:relative;width:100%;font-size:${titleSize}px;color:${final ? GOLD : "#fff"};margin-top:${(size * 0.3).toFixed(0)}px">${h.esc(title)}</div>${e.text ? `<div class="${p}-xrkx" data-rx style="position:relative;font-size:${Math.round(size * (wide ? 0.92 : 1))}px">${h.esc(e.text)}</div>` : ""}${footer}</div>`;
       return `<div class="${p}-xrk" style="width:${W}px;height:${H}px;font-size:${size}px;display:flex;flex-direction:${wide ? "row" : "column"};${wide ? `gap:${size}px` : ""}">${ladder}${main}</div>`;
     },
     setup: (node, e, c) => {

@@ -1,4 +1,4 @@
-import { scriptHeadline } from "@/series/script";
+import { splitScript } from "@/series/script";
 
 /**
  * The one-prompt home screen's logic (roadmap U1): what a typed entry means and
@@ -40,18 +40,7 @@ export function classifyEntry(text: string): EntryKind {
 
 /** Plain prose has no headline syntax. Keep every line in the narration. */
 export function scriptParagraphs(text: string) {
-  return text
-    .trim()
-    .split(/\r?\n\s*\n/)
-    .filter(Boolean)
-    .map((part, i) => {
-      const narration = part.trim();
-      return {
-        key: "scene-" + (i + 1),
-        headline: scriptHeadline(narration, i),
-        narration,
-      };
-    });
+  return splitScript(text, "narration");
 }
 
 /** Make the proposed breaks editable. Prefer sentences, then whole words. */

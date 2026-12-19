@@ -188,8 +188,7 @@ export function OnePromptCreate() {
         </div>
         {ownWords && (
           <p className="text-muted-foreground text-sm">
-            Keep every line as narration. For separate on-screen headings,
-            use Paste my script above.
+            Leave a blank line between scenes. Check the spoken opening below.
           </p>
         )}
         <label htmlFor="one-prompt-input" className="sr-only">

@@ -268,9 +268,11 @@ async function launch() {
       );
     const port = await availablePort(preferred);
     process.env.PORT = String(port);
-    runner = startStudio("dev", ["--hostname", host, "--port", String(port)]);
-    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-      process.once(signal, stop);
+    runner = startStudio(
+      "dev",
+      ["--hostname", host, "--port", String(port)],
+      () => abort.abort(),
+    );
     runner.done.then(() => abort.abort());
     console.log(
       "Starting Studio. Keep this window open. Press Ctrl+C or type q and Return here to stop.",

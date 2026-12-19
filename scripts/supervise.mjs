@@ -199,10 +199,7 @@ export function supervise({
     const startedAt = Date.now();
     const child = spawn(command[0], command.slice(1), {
       env,
-      stdio:
-        name === "worker"
-          ? ["inherit", "inherit", "inherit", "ipc"]
-          : "inherit",
+      stdio: ["inherit", "inherit", "inherit", "ipc"],
       detached: process.platform !== "win32",
     });
     children.add(child);
@@ -247,7 +244,7 @@ export function supervise({
 }
 
 /** Share the same web process, worker, discovery and teardown with the desktop launcher. */
-export function startStudio(mode, flags = []) {
+export function startStudio(mode, flags = [], onStop = () => {}) {
   if (!["dev", "start"].includes(mode))
     throw new Error("Expected dev or start");
   process.env.NODE_ENV ??= mode === "dev" ? "development" : "production";
@@ -291,6 +288,8 @@ export function startStudio(mode, flags = []) {
   const runner = supervise({
     web: [
       process.execPath,
+      "--import",
+      "./scripts/supervised-web.mjs",
       require.resolve("next/dist/bin/next"),
       mode,
       ...nextServerFlags(flags),
@@ -304,7 +303,16 @@ export function startStudio(mode, flags = []) {
       REEL_WORKER_BASE_URL: `http://127.0.0.1:${port}`,
     },
   });
+  // npm may forward a terminal interrupt that the shell already delivered.
+  // Keep the handlers installed until both detached trees have really stopped.
+  const stop = () => {
+    onStop();
+    runner.stop();
+  };
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+  for (const signal of signals) process.on(signal, stop);
   runner.done.then(() => {
+    for (const signal of signals) process.off(signal, stop);
     process.removeListener("exit", forgetInfo);
     forgetInfo();
   });
@@ -316,7 +324,5 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   const runner = startStudio(process.argv[2], process.argv.slice(3));
-  process.once("SIGINT", () => runner.stop());
-  process.once("SIGTERM", () => runner.stop());
   process.exitCode = await runner.done;
 }

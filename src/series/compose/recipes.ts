@@ -27,6 +27,7 @@ export type PlacedElement = z.input<typeof elementSchema>;
 export interface Ctx {
   /** The scene's spoken lines (count). */
   lines: number;
+  captions: boolean;
   layout: 1 | 2;
   accent: Color;
   in?: Anchor;
@@ -365,7 +366,7 @@ function twoColumns(
   a: Side,
   b: Side,
   colors: [Color, Color],
-  kickers: [string, string],
+  kickers: [string, string] | null,
   middle: "vs" | "arrow",
   verdict: string | undefined,
   verdictAt: Anchor | undefined,
@@ -385,7 +386,7 @@ function twoColumns(
       {
         type: "title",
         text: s.title,
-        kicker: kickers[i],
+        ...(kickers ? { kicker: kickers[i] } : {}),
         kickerColor: colors[i],
         color: colors[i],
         x,
@@ -396,7 +397,7 @@ function twoColumns(
         enter: i ? "rise" : "left",
       },
     ];
-    let y = top + 44 + size * 0.95 + 26;
+    let y = top + (kickers ? 44 : 0) + size * 0.95 + 26;
     if (s.sub) {
       els.push({
         type: "text",
@@ -479,6 +480,13 @@ function twoColumns(
   return out;
 }
 
+/** Shortcut subtitles already identify the alternatives by platform. */
+export function comparisonTags(r: Of<"versus">): [string, string] | null {
+  return [r.left, r.right].every((s) =>
+    /^(Ctrl|Cmd) \+ /.test(s.title) && /^(Windows|macOS|Mac)$/i.test(s.sub ?? ""),
+  ) ? null : ["OPTION A", "OPTION B"];
+}
+
 function versus(r: Of<"versus">, ctx: Ctx): PlacedElement[] {
   const colors: [Color, Color] = [ctx.accent, second(ctx.accent)];
   return ctx.layout === 1
@@ -497,7 +505,7 @@ function versus(r: Of<"versus">, ctx: Ctx): PlacedElement[] {
         r.left,
         r.right,
         colors,
-        ["OPTION A", "OPTION B"],
+        comparisonTags(r),
         "vs",
         r.verdict,
         r.verdictAt,
@@ -1371,19 +1379,20 @@ export function recipeLayout(
  */
 export function expandRecipe(
   recipe: RecipeElement,
-  scene: { id: string; lines: number },
+  scene: { id: string; lines: number; noCaps?: boolean },
   index = 0,
   aspect: SeriesAspect = "16:9",
 ): PlacedElement[] {
   const ctx: Ctx = {
     lines: scene.lines,
+    captions: scene.lines > 0 && !scene.noCaps,
     layout: recipeLayout(recipe, scene.id, index),
     accent: recipe.accent ?? "sun",
     ...(recipe.in !== undefined ? { in: recipe.in } : {}),
     ...(recipe.out !== undefined ? { out: recipe.out } : {}),
   };
   if (recipe.recipe === "title-card" && recipe.illustration) {
-    const b = frameBox(aspect);
+    const b = frameBox(aspect, ctx.captions);
     return [
       timed(
         {
@@ -1437,20 +1446,22 @@ export function hasRecipes(scene: SceneLike): boolean {
 export function expandSceneRecipes<C extends { elements?: unknown[] }>(
   scene: SceneLike & { compose?: C | null },
   aspect: SeriesAspect = "16:9",
+  noCaps: readonly string[] = [],
 ): C | null | undefined {
   if (!scene.compose || !hasRecipes(scene)) return scene.compose;
+  const hidden = noCaps.includes(scene.id);
   let k = 0;
   const elements = (scene.compose.elements ?? []).flatMap((e) =>
     (e as { type?: unknown }).type === "recipe"
       ? expandRecipe(
           e as RecipeElement,
-          { id: scene.id, lines: scene.lines.length },
+          { id: scene.id, lines: scene.lines.length, noCaps: hidden },
           k++,
           aspect,
         )
       : [e],
   );
-  const b = frameBox(aspect);
+  const b = frameBox(aspect, scene.lines.length > 0 && !hidden);
   return {
     ...scene.compose,
     elements: elements.map((e) => {
@@ -1485,6 +1496,7 @@ export function explodeRecipes(
     compose?: unknown;
   },
   aspect: SeriesAspect = "16:9",
+  noCaps = false,
 ): { compose: unknown; exploded: number; problems: string[] } {
   const compose = scene.compose as { elements?: unknown[] } | undefined;
   if (!compose || !Array.isArray(compose.elements))
@@ -1503,7 +1515,7 @@ export function explodeRecipes(
     }
     return expandRecipe(
       parsed.data,
-      { id: scene.id, lines: scene.lines?.length ?? 0 },
+      { id: scene.id, lines: scene.lines?.length ?? 0, noCaps },
       exploded++,
       aspect,
     );

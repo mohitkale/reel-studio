@@ -4,9 +4,11 @@
  * 16:9 layouts (recipes.ts); layout 1 and 2 still differ so neighbours vary.
  */
 import { SERIES_FRAMES, type SeriesAspect } from "../aspect";
+import { recipeBottom } from "../platforms";
 import {
   EM,
   beats,
+  comparisonTags,
   fit,
   second,
   timed,
@@ -342,7 +344,7 @@ function twoSides(
   a: Side,
   b: Side,
   colors: [Color, Color],
-  tags: [string, string],
+  tags: [string, string] | null,
   middle: "vs" | "arrow",
   verdict: string | undefined,
   verdictAt: Anchor | undefined,
@@ -360,13 +362,13 @@ function twoSides(
             ...(s.sub ? { sub: s.sub } : {}),
             ...(s.icon ? { icon: s.icon } : {}),
             ...(s.points?.length ? { bullets: s.points } : {}),
-            ...(tagged ? { tag: tags[i] } : {}),
+            ...(tagged && tags ? { tag: tags[i] } : {}),
             color: colors[i],
           }),
         ]
       : [
           title(c, s.title, beat, {
-            kicker: tags[i],
+            kicker: tags?.[i],
             kickerColor: colors[i],
             color: colors[i],
             max: Math.round(c.big * (head ? 0.5 : 0.62)),
@@ -376,7 +378,7 @@ function twoSides(
           ...(s.sub
             ? [
                 words(c, s.sub, beat, {
-                  max: 33,
+                  max: tags ? 33 : 48,
                   lines: 2,
                   ownAt: s.at,
                   gap: 16,
@@ -480,7 +482,7 @@ function versus(r: Of<"versus">, c: Col): PlacedElement[] {
     r.left,
     r.right,
     [c.ctx.accent, second(c.ctx.accent)],
-    ["OPTION A", "OPTION B"],
+    comparisonTags(r),
     "vs",
     r.verdict,
     r.verdictAt,
@@ -974,7 +976,7 @@ export function expandRecipeColumn(
     w: Math.round((f.safe.r - f.safe.l) / k),
     cx: Math.round((f.safe.l + f.safe.r) / 2 / k),
     t: Math.round(f.safe.t / k),
-    b: Math.round(f.safe.b / k),
+    b: recipeBottom(aspect, ctx.captions),
     big: aspect === "9:16" ? 120 : 96,
     s: 1,
     over: 1,

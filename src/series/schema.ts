@@ -1,4 +1,5 @@
 import { openingSchema } from "./opening";
+import { scriptInputSchema } from "./script-sequel";
 import { mixes } from "./audio-direction";
 import { reactionSchema } from "./reaction";
 import { cinematicTrack } from "./cinematic-track";
@@ -322,6 +323,8 @@ export const episodeSchema = z
     episode: z.object({
       /** The series mark shown top left, for example "Glimpse · S1 · E01 · The Napkin". */
       mark: z.string().min(1).max(80),
+      /** Saved script origin survives changes to individual scenes and their names. */
+      scriptInput: scriptInputSchema.optional(),
       coverHeadline: z.string().trim().min(1).max(80).optional(),
       coverScene: sceneId.optional(),
       markFrom: sceneId.optional(),

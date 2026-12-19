@@ -7,6 +7,7 @@
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { isMainThread, MessageChannel, Worker } from "node:worker_threads";
 
 import {
   cachedSynth,
@@ -32,6 +33,44 @@ let kokoro:
     }>
   | undefined;
 
+// Next calls process.exit() on shutdown. On macOS the native ONNX session
+// can then abort while releasing a mutex, even after model.dispose(). A Node
+// worker gives it its own teardown and keeps one model warm across requests.
+let voiceThread: Worker | undefined;
+function threadedTake(
+  text: string,
+  voiceId: string,
+  speed: number,
+  frozenIpa: boolean,
+): Promise<Float32Array> {
+  if (!voiceThread) {
+    const thread = new Worker(
+      path.join(process.cwd(), "scripts", "series-voice-worker.ts"),
+      { execArgv: ["--import", "tsx"] },
+    );
+    thread.once("error", (error) => console.error("[series-voice]", error));
+    thread.once("exit", () => {
+      if (voiceThread === thread) voiceThread = undefined;
+    });
+    thread.unref();
+    voiceThread = thread;
+  }
+  const { port1, port2 } = new MessageChannel();
+  // Each reply port keeps the process alive only while its take is pending.
+  voiceThread.postMessage({ text, voiceId, speed, frozenIpa, port: port2 }, [
+    port2,
+  ]);
+  return new Promise((resolve, reject) => {
+    const closed = () => reject(new Error("Series voice worker exited"));
+    port1.once("close", closed);
+    port1.once("message", (result: Float32Array | Error) => {
+      port1.off("close", closed);
+      if (result instanceof Error) reject(result);
+      else resolve(result);
+    });
+  });
+}
+
 /** The phonemes Kokoro reads for a text (for phoneme lip sync), as the voice phonemizes it. */
 export async function seriesPhonemes(text: string): Promise<string> {
   const { phonemize } = await import("phonemizer");
@@ -44,6 +83,12 @@ export async function seriesSynth(
   speed: number,
   frozenIpa = false,
 ): Promise<Synthesize> {
+  if (
+    process.platform === "darwin" &&
+    process.env.REEL_SUPERVISED_WORKER === "1" &&
+    isMainThread
+  )
+    return (text) => threadedTake(text, voiceId, speed, frozenIpa);
   kokoro ??= (async () => {
     const { KokoroTTS } = await import("kokoro-js");
     const { env } = await import("@huggingface/transformers");
@@ -94,8 +139,11 @@ export async function seriesSynth(
   );
 }
 
-/** Standalone CLI teardown. The Studio process keeps its shared model loaded. */
+/** Release the shared model after the last take in a worker or CLI run. */
 export async function closeSeriesVoice() {
+  const thread = voiceThread;
+  voiceThread = undefined;
+  if (thread) await thread.terminate();
   const instance = kokoro;
   kokoro = undefined;
   if (instance) await (await instance).dispose();

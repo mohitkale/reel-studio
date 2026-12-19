@@ -385,6 +385,7 @@ export function episodeFromScript(input: {
       version: 1, kind: "series-episode", series: base.series,
       episode: {
         ...seriesPresentation(base.episode),
+        scriptInput: base.episode.scriptInput ?? "headlines",
         mark: `${series} · S${season} · E${ee} · ${title}`.slice(0, 80),
         coverHeadline: script.thumb.lines.join(" ").slice(0, 80),
         noCaps: [], hud: [],

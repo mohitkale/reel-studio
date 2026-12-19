@@ -29,6 +29,24 @@ const recipes = demo.scenes.flatMap((s) =>
 );
 
 describe("scene recipes", () => {
+  it("only reserves portrait caption space when a scene has visible narration", () => {
+    const scene = {
+      id: "s01",
+      lines: [{ text: "Close the tab." }],
+      compose: {
+        elements: [{ type: "recipe", recipe: "title-card", title: "Tabs", illustration: { subject: "tech" } }],
+      },
+    };
+    const visible = expandSceneRecipes(scene, "9:16");
+    const hidden = expandSceneRecipes(scene, "9:16", [scene.id]);
+    expect(hidden).not.toEqual(visible);
+    expect(hidden).toEqual(expandSceneRecipes({ ...scene, lines: [] }, "9:16"));
+    expect(explodeRecipes(scene, "9:16", true).compose).toEqual(hidden);
+    for (const aspect of ["16:9", "1:1"] as const) {
+      expect(expandSceneRecipes(scene, aspect)).toEqual(expandSceneRecipes(scene, aspect, [scene.id]));
+    }
+  });
+
   it("the demo uses every recipe (but the skit, which needs a cast, and the packs', which have their own examples)", () => {
     expect(new Set(recipes.map(({ r }) => r.recipe))).toEqual(
       new Set(

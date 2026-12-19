@@ -47,7 +47,7 @@ Download the repository or clone it with
    Review the setup prompts and keep the window open. Installation may
    require a download. The browser opens when the local app is ready.
 2. In **Your first video**, choose **Use my script** to start with your own
-   words. To try a sample, pick a **Local example**, replace **Opening line**
+   words. **Save and preview** completes setup. To try a sample, pick a **Local example**, replace **Opening line**
    and choose **Play preview**. The captioned storyboard works offline after
    setup without a voice model, account or API key.
 3. Choose **Export sample MP4**. Download the draft on the result page. In
@@ -56,7 +56,8 @@ Download the repository or clone it with
    **Settings → Run setup again** brings back the sample.
 
 For [local development](docs/GETTING_STARTED.md#developer-setup), `npm run dev`
-uses Webpack by default. See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
+uses Webpack by default. Press Ctrl+C once to stop Studio and its worker.
+See the [CLI](docs/CLI.md) and [MCP](docs/MCP.md) for automation.
 
 ### Try an editable Series episode
 
@@ -74,7 +75,11 @@ Reels and Series keep background music at the selected level during narration.
    **Create trailer** aims for 50 seconds, keeping the hook and explanation together and favoring a reveal. A pulsing **PRECAP** badge identifies the trailer throughout. Choose **Exact time range** for a manual cut. Trailers keep the opening thumbnail even when the selection starts later. Both the full render and trailer dialogs offer **Add branded outro**, off by default. **Copy path** copies the MP4 path. **Delete** removes the selected render after confirmation.
 
 Use [Create](http://localhost:3000) for a short video from a topic or an example.
-To keep your script, paste it once, select **Use my words**, then **Save and preview**.
+Paste your script and choose **Use my words**. Choose whether to speak every line
+or keep separate headlines silent. Check **Spoken opening** before **Save and preview**.
+After adding or renaming scenes, save and choose **Next episode** to continue the show.
+Portrait Series previews and exports keep burned-in captions inside the Reels, Shorts and TikTok guides.
+See [two browser tips](docs/assets/browser-breaks.jpg) with illustrated actions and labeled shortcuts.
 The [getting started guide](docs/GETTING_STARTED.md) covers setup and `npm run doctor`.
 The [v1.0 validation record](docs/RELEASE_READINESS.md#historical-v10-readiness-record) covers npm availability, MCP client
 setup, and Windows testing.

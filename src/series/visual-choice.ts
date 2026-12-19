@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { suggestedVisual } from "./visual-suggestions";
+import { searchWord, suggestedVisual } from "./visual-suggestions";
 
 const editable = z.looseObject({
   type: z.literal("recipe"),
@@ -53,8 +53,9 @@ export function visualChoice(raw: unknown, index: number, title: string, spoken:
       return { ...compose, elements: compose.elements.map((el, i) => i === index ? layer : el) };
     },
     choose(choice: string) {
+      const query = choice === "page-highlight" ? searchWord(spoken) : undefined;
       const replacement = choice === "suggested" ? suggested.compose.elements[0] :
-        choice === "plain" ? base : { ...base, illustration: { subject: choice } };
+        choice === "plain" ? base : { ...base, illustration: { subject: choice, ...(query ? { query } : {}) } };
       const layer = { ...replacement, in: start, out, layout, ...(accent ? { accent } : {}) };
       return { ...compose, elements: compose.elements.map((el, i) => i === index ? layer : el) };
     },

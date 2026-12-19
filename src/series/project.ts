@@ -22,6 +22,7 @@ import {
 import path from "node:path";
 
 import { SERIES_FRAMES, type SeriesAspect } from "./aspect";
+import { portraitCaptionBand } from "./platforms";
 import {
   formatComposition,
   isVideoSrc,
@@ -454,14 +455,17 @@ function aspectCss(aspect: SeriesAspect | undefined): string {
   if (!aspect || aspect === "16:9") return "";
   const { w, h } = SERIES_FRAMES[aspect];
   const tall = aspect === "9:16";
+  const { l, r, b, font } = portraitCaptionBand();
   return `      #root { width: ${w}px; height: ${h}px; }
       #grain { width: ${h + 400}px !important; height: ${h + 400}px !important; }
       #bg-g2 { left: ${w - 700}px; top: ${h - 640}px; }
       .lb { display: none; }
       #mark { left: ${tall ? 90 : 56}px; top: ${tall ? 196 : 40}px; }
       #hud { left: ${tall ? 90 : 56}px; right: auto; top: ${tall ? 236 : 76}px; }
-      #cap-wrap { left: ${tall ? 90 : 80}px; right: ${tall ? 90 : 80}px; bottom: ${tall ? 360 : 56}px; align-items: flex-end; }
-      #cap { font-size: ${tall ? 50 : 40}px; line-height: 1.22; white-space: normal; max-width: ${tall ? 900 : 920}px; }
+      #cap-wrap { left: ${tall ? l : 80}px; right: ${tall ? w - r : 80}px; bottom: ${tall ? h - b : 56}px; align-items: flex-end; }
+      #cap { font-size: ${tall ? font : 40}px; line-height: 1.22; white-space: normal; max-width: ${tall ? "100%" : "920px"}; }
+      ${tall ? `#cap { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+      #cap .kw, #cap .kn { max-width: calc(100% - .44em); }` : ""}
 `;
 }
 
@@ -671,6 +675,7 @@ export function writeSeriesProject(input: SeriesProjectInput): string {
         ...(Object.keys(clips).length ? { clips } : {}),
         ...(episode.episode.rotate ? { rotate: episode.episode.rotate } : {}),
         brand: episode.brand,
+        noCaps: episode.episode.noCaps,
         prev: episode.scenes[i - 1],
         next: episode.scenes[i + 1],
       },

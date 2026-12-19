@@ -43,7 +43,42 @@
     dot(65, 85, 7, coral, 4) + dot(89, 85, 7, sun, 4) + dot(113, 85, 7, mint, 4) +
     rect(143, 73, 193, 24, 12, paper) +
     path("M69 145h142m-142 34h76m30 0h138M69 213h144m28 0h71M69 247h70m30 0h103", "none", 10);
+  // Collapse the selected tab and its page together, revealing the other page.
+  const tabs = (restore) =>
+    rect(28, 51, 344, 252, 22, blue) +
+    path("M28 118h17V90q0-18 18-18h110q18 0 18 18v28h181v163q0 22-22 22H50q-22 0-22-22Z", paper) +
+    dot(71, 96, 10, mint, 5) + path("M96 96h37m23-7 14 14m0-14-14 14", "none", 6) +
+    path("M61 146h166m-166 28h96m22 0h76", "none", 10) +
+    rect(60, 205, 82, 67, 10, mint) + path("M166 215h161m-161 26h84m-84 26h128", "none", 9) +
+    path("M281 118v64l22-16 22 16v-64Z", sun) +
+    group(restore ? "restoring" : "closing",
+      path("M28 118h177V90q0-18 18-18h112q18 0 18 18v28h19v163q0 22-22 22H50q-22 0-22-22Z", paper) +
+      dot(231, 96, 10, sun, 5) + path("M255 96h37") +
+      dot(326, 95, 18, coral, 5) + path("M320 89l12 12m0-12-12 12", "none", 5, paper) +
+      rect(57, 142, 286, 104, 12, accent) + dot(277, 172, 18, sun, 5) +
+      path("M68 246l78-84 79 84Z", blue) + path("M145 246l80-63 89 63Z", mint) +
+      path("M64 273h95m23 0h75", "none", 10)) +
+    (restore
+      ? group("undo", dot(319, 263, 55, mint) +
+        path("M298 248h26a19 19 0 1 1 0 38h-11m0-54-17 16 17 16", "none", 11))
+      : group("click", path("M326 95l-38 73 31-4 12 34 21-8-13-34 29-16Z", sun)));
+  const highlightedPage = (query) => {
+    const word = (x, y) => query
+      ? `<text x="${x}" y="${y + 9}" text-anchor="middle" stroke="none" fill="${ink}" font-size="29" textLength="${Math.min(161, query.length * 15)}" lengthAdjust="spacingAndGlyphs" style="text-shadow:none">${query}</text>`
+      : path(`M${x - 52} ${y}h104`, "none", 10);
+    return rect(29, 49, 342, 255, 22, paper) + rect(29, 49, 342, 73, 20, accent) +
+      dot(72, 80, 15, paper) + path("M83 91l13 13", "none", 9) +
+      rect(117, 62, 227, 47, 13, paper) + word(223, 85) +
+      group("revealWord", path("M133 66h196v39H133Z", paper, 0) +
+        path("M133 72v27", "none", 5)) +
+      path("M57 150h134m26 0h120M57 187h80M57 223h72m25 0h184M266 262h72", "none", 9) +
+      group("highlight1", rect(156, 166, 187, 42, 7, sun)) + word(250, 187) +
+      group("highlight2", rect(55, 241, 187, 42, 7, sun)) + word(149, 262);
+  };
   const subjects = {
+    "tab-close": () => tabs(false),
+    "tab-restore": () => tabs(true),
+    "page-highlight": highlightedPage,
     "address-bar": () => browser() +
       path("M161 85h62m14 0h32", "none", 6) +
       group("pointer", path("M284 92l9 76 19-18 18 30 18-11-19-30 24-6Z", sun)),
@@ -280,6 +315,13 @@
   const flip = (t, x) =>
     `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    click: (t) => `translate(${-74 * (1 - progress(t, 0.36))} ${84 * (1 - progress(t, 0.36))})`,
+    closing: (t) => `translate(326 95) scale(${1 - progress(t, 0.72)}) translate(-326 -95)`,
+    restoring: (t) => `translate(326 95) scale(${progress(t, 0.52)}) translate(-326 -95)`,
+    undo: (t) => `rotate(${60 * (1 - progress(t, 0.3))} 319 263)`,
+    revealWord: (t) => `translate(329 0) scale(${1 - progress(t / 2, 0.13)} 1) translate(-329 0)`,
+    highlight1: (t) => `translate(156 0) scale(${progress(t, 0.95)} 1) translate(-156 0)`,
+    highlight2: (t) => `translate(55 0) scale(${progress(t, 1.15)} 1) translate(-55 0)`,
     pointer: (t) => `translate(${-23 * (1 - progress(t, 0.25))} ${53 * (1 - progress(t, 0.25))})`,
     typing: (t) => `translate(159 0) scale(${0.08 + 0.92 * progress(t / 3, 0.15)} 1) translate(-159 0)`,
     caret: (t) => `translate(${-119 * (1 - progress(t / 3, 0.15))} 0)`,
@@ -351,7 +393,7 @@
       const luma =
         ((rgb >> 16) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114) /
         1000;
-      const art = subjects[subject]();
+      const art = subjects[subject](h.esc(e.illustration.query ?? ""));
       const badge = episode
         ? `<span>EP ${String(episode).padStart(2, "0")}</span>`
         : "";

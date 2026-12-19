@@ -125,6 +125,29 @@ export const SERIES_PLATFORM_PRESETS: Record<
   },
 };
 
+/** The same portrait master can be re-exported as Reels, TikTok or Shorts.
+ * Allow room for three lines and the animated word's widest pulse. */
+export function portraitCaptionBand() {
+  const frame = SERIES_FRAMES["9:16"];
+  const guides = Object.values(SERIES_PLATFORM_PRESETS)
+    .filter((p) => p.aspect === "9:16")
+    .map((p) => p.safe);
+  const inset =
+    Math.max(...guides.map((g) => Math.max(g.l, frame.w - g.r))) + 28;
+  const b = Math.min(...guides.map((g) => g.b)) - 16;
+  const font = 50;
+  const t = Math.floor(b - 3 * font * 1.22 - 24);
+  return { l: inset, r: frame.w - inset, t, b, font };
+}
+
+/** Wide and square have a dedicated caption strip below the scene area. */
+export function recipeBottom(aspect: SeriesAspect, captions: boolean) {
+  const { safe, canvas } = SERIES_FRAMES[aspect];
+  return aspect === "9:16" && captions
+    ? Math.floor(portraitCaptionBand().t / canvas.k)
+    : Math.round(safe.b / canvas.k);
+}
+
 export function isSeriesPlatform(v: unknown): v is SeriesPlatform {
   return (SERIES_PLATFORMS as readonly unknown[]).includes(v);
 }

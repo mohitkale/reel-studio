@@ -75,7 +75,9 @@
       const on = i === cur;
       sp.style.color = on ? lit : "";
       sp.style.opacity = i <= cur ? "1" : "0.6";
-      sp.style.transform = on ? "scale(1.06)" : "";
+      sp.style.transform = on
+        ? `scale(${1 + Math.min(0.06, 48 / sp.offsetWidth)})`
+        : "";
     });
   };
   window.seriesCaptionWords = render;

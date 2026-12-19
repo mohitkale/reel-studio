@@ -77,9 +77,12 @@
         const k = Math.max(0, Math.min(1, (t - at + 0.02) / 0.14));
         const on = i === cur;
         sp.style.opacity = i <= cur ? "1" : "0";
+        // Limit growth to 24 frame pixels per side for long words near a rail.
+        const pulse =
+          i <= cur && k < 1 ? Math.min(0.22, 48 / sp.offsetWidth) : 0;
         sp.style.transform =
           i <= cur
-            ? `scale(${(1 + 0.22 * (1 - k) * (1 - k)).toFixed(3)})`
+            ? `scale(${(1 + pulse * (1 - k) * (1 - k)).toFixed(3)})`
             : "scale(0.6)";
         sp.style.color = on && !comic ? lit : ink;
         return;
