@@ -353,7 +353,7 @@ export default function SeriesPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       {e.valid ? (
                         <Badge variant="secondary" className="text-[10px]">
-                          Ready
+                          {e.planStatus ?? "Ready"}
                         </Badge>
                       ) : (
                         <Badge variant="destructive" className="text-[10px]">

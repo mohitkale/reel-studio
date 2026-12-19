@@ -1,6 +1,7 @@
+import { suggestedVisual } from "./visual-suggestions";
 import type { SeriesAspect } from "./aspect";
 
-export type ScriptCard = { key: string; headline: string; narration: string };
+export type ScriptCard = { key: string; headline: string; narration: string; plain?: boolean };
 /** Use a whole thought from the author's words. A neutral label is editable
  * when a sentence cannot fit. Never shorten a word to fill the available space. */
 export function scriptHeadline(narration: string, index: number) {
@@ -46,7 +47,7 @@ export function scriptBoard(
     title,
     format,
     pack: { id: "recipe-explainer", version: 1 },
-    scenes: cards.map(({ key, headline, narration }, i) => {
+    scenes: cards.map(({ key, headline, narration, plain }, i) => {
       if (
         !headline.trim() ||
         headline.length > 60 ||
@@ -62,7 +63,13 @@ export function scriptBoard(
         type: i ? "statement" : "hook",
         headline,
         narration,
-        staging: { key },
+        staging: {
+          key,
+          compose: plain ? {
+            set: { type: "blueprint" },
+            elements: [{ type: "recipe", recipe: "title-card", title: headline }],
+          } : suggestedVisual(headline, narration, i).compose,
+        },
       };
     }),
   };

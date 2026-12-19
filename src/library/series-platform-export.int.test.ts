@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import sharp from "sharp";
+import { compileSeries } from "@/series/compile";
+import { scriptBoard, splitScript } from "@/series/script";
+import { portraitCover } from "@/series/portrait-cover";
+import { writeCreatorBundle } from "./series-creator-bundle";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
@@ -11,6 +16,57 @@ import {
   matchesStreamedPlatform,
   writePlatformExport,
 } from "./series-platform-export";
+
+it.skipIf(process.platform === "win32")(
+  "exports the approved cover and both Reels crops with an illustrated script",
+  async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "series-reel-"));
+    try {
+      vi.stubEnv("PRODUCER_LOW_MEMORY_MODE", "true");
+      vi.stubEnv("PRODUCER_BROWSER_GPU_MODE", "software");
+      const input = scriptBoard("Browser tips", "9:16", splitScript(
+        "Wrong tab?\nClosed a browser tab?\n\n" +
+        "Bring it back\nOn a Mac, press Cmd + Shift + T. On Windows, press Ctrl + Shift + T.\n\n" +
+        "One more time\nRepeat to reopen another.",
+      ));
+      const { episode } = compileSeries(input);
+      const title = "Reopen a closed tab";
+      episode.episode.coverHeadline = title;
+      const timeline = draftTimeline(episode);
+      const result = await renderSeriesEpisode({
+        episode, timeline, quality: "check",
+        episodeDir: dir,
+        projectDir: path.join(dir, "project"),
+        out: path.join(dir, "script.mp4"),
+      });
+      expect(result.contactSheet).toBeTruthy();
+      const artwork = portraitCover(title);
+      expect(artwork).toContain(">Reopen a</text>");
+      expect(artwork).toContain(">closed tab</text>");
+      const approved = await sharp(Buffer.from(artwork))
+        .jpeg({ quality: 94 }).toBuffer();
+      expect(readFileSync(result.thumbnail!).equals(approved)).toBe(true);
+      await writeCreatorBundle(dir, "delivery", result.video, {
+        episode, input, timeline, platform: "reels",
+        quality: "check", credits: [], cover: false,
+      });
+      const evidence = process.env.GITHUB_ACTIONS && process.env.RUNNER_TEMP;
+      for (const [name, height] of [["cover", 1920], ["grid", 1440]] as const) {
+        const file = path.join(dir, "delivery", "reels." + name + ".jpg");
+        const expected = await sharp(approved).resize(1080, height)
+          .jpeg({ quality: 92 }).toBuffer();
+        expect(readFileSync(file).equals(expected)).toBe(true);
+        if (evidence) copyFileSync(file, path.join(evidence, "script-" + name + ".jpg"));
+      }
+      if (evidence)
+        copyFileSync(result.contactSheet!, path.join(evidence, "script-frames.jpg"));
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { force: true, recursive: true });
+    }
+  },
+  120_000,
+);
 
 it.skipIf(process.platform === "win32")(
   "ships the streamed video with its mastered audio and thumbnail without re-encoding",

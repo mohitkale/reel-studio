@@ -51,6 +51,7 @@ import { CORAL_HARBOR_NAME, CORAL_HARBOR_PALETTE } from "@/lib/brand-defaults";
 import { enrichSemanticSequence } from "@/production/semantic-direction";
 import type { VisualTheme } from "@/production/creative-direction";
 import { chapterPlanFromStarts } from "@/production/chapters";
+import { getAssetStore } from "@/library/storage";
 import { getTheme } from "@/video/themes";
 
 function resolveEngine(engine?: VideoEngineId | string | null): VideoEngineId {
@@ -69,7 +70,7 @@ export async function listProjects(): Promise<ProjectDTO[]> {
             where: { status: "done", outputPath: { not: null } },
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             take: 1,
-            select: { id: true, createdAt: true },
+            select: { id: true, createdAt: true, outputPath: true },
           },
           scenes: {
             take: 1,
@@ -116,6 +117,9 @@ export async function listProjects(): Promise<ProjectDTO[]> {
       openingText: p.scripts[0]?.scenes[0]?.text.slice(0, 160) ?? "",
       status: p.scripts.some((s) => s._count.takes > 0) ? "ready" : "draft",
       hasExport: Boolean(latest),
+      ...(latest?.outputPath?.toLowerCase().endsWith(".mp4")
+        ? { latestVideoUrl: getAssetStore().url(latest.outputPath) }
+        : {}),
       updatedAt: new Date(
         p.scripts.reduce(
           (time, s) =>

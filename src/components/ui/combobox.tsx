@@ -34,6 +34,7 @@ export function Combobox({
 }) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
+  const [inline, setInline] = React.useState(false);
   const [pos, setPos] = React.useState<{
     left: number;
     width: number;
@@ -68,6 +69,9 @@ export function Combobox({
         ? { bottom: window.innerHeight - rect.top + GAP }
         : { top: rect.bottom + GAP }),
     });
+    // A modal makes body portals inert. Keep search, focus and option clicks
+    // inside its scroll area, even when the dialog has a CSS transform.
+    setInline(Boolean(triggerRef.current?.closest('[role="dialog"]')));
     setOpen(true);
     setSearch("");
   }
@@ -116,10 +120,10 @@ export function Combobox({
   }
 
   const panel = open && mounted
-    ? createPortal(
+    ? (
         <div
           ref={panelRef}
-          style={{
+          style={inline ? { maxHeight: 240 } : {
             position: "fixed",
             ...(pos.top !== undefined ? { top: pos.top } : {}),
             ...(pos.bottom !== undefined ? { bottom: pos.bottom } : {}),
@@ -139,7 +143,11 @@ export function Combobox({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Escape") setOpen(false);
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }
               }}
             />
           </div>
@@ -167,6 +175,7 @@ export function Combobox({
                     onClick={() => {
                       onChange(o.value);
                       setOpen(false);
+                      triggerRef.current?.focus();
                     }}
                   >
                     <Check
@@ -181,8 +190,7 @@ export function Combobox({
               </div>
             ))}
           </div>
-        </div>,
-        document.body,
+        </div>
       )
     : null;
 
@@ -193,7 +201,8 @@ export function Combobox({
         id={id}
         type="button"
         disabled={disabled}
-        onClick={openPanel}
+        aria-expanded={open}
+        onClick={() => open ? setOpen(false) : openPanel()}
         className={cn(
           "flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 text-sm shadow-sm ring-offset-background transition-colors",
           "hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
@@ -210,7 +219,7 @@ export function Combobox({
           )}
         />
       </button>
-      {panel}
+      {panel && (inline ? panel : createPortal(panel, document.body))}
     </>
   );
 }

@@ -11,6 +11,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import fixture from "../../examples/series/continuations/second-cup.json";
+import { runSeriesCompile } from "./series-compile";
+import { scriptBoard, splitScript } from "@/series/script";
+import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
 import { OUTLINE, SCRIPT } from "@/series/plan.fixtures";
 
@@ -52,6 +55,32 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+it("continues a short pasted script directly and from an outline", async () => {
+  const cards = splitScript("One\nFind a tab.\n\nTwo\nOpen it.");
+  const first = await runSeriesCompile({ storyboard: scriptBoard("Tips — Tabs", "9:16", cards) });
+  if (!("id" in first)) throw Error("Expected a saved reel");
+  const source = episodeSchema.parse(first.episode);
+  source.voice = { voiceId: "af_bella", speed: 1.1 };
+  source.episode.captions = { style: "pop" };
+  await store.updateSeriesEpisode(first.id, { episode: source });
+  expect(scriptSequel(source)).toMatchObject({ name: "Tips", number: 2 });
+  const title = sequelTitle("Tips", 1, 2, "Search");
+  const next = await runSeriesCompile({
+    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id,
+  });
+  expect(next.episode).toMatchObject({ voice: source.voice, episode: { mark: "Tips · S1 · E02 · Search", captions: { style: "pop" } } });
+  expect(scriptSequel(next.episode)?.number).toBe(3);
+  expect((await store.getSeriesEpisode(first.id)).json).toEqual(source);
+  const plan = await planner.startSeriesPlan({ from: first.id, outline: "# Search" });
+  expect(plan.prompt).toContain("Tips S1 E02");
+  expect(plan.prompt).not.toContain("908 words");
+  expect(plan.plan.seconds).toBeLessThan(30);
+  expect((await planner.getSeriesPlan(plan.episode.id)).scriptPrompt).toBe(plan.prompt);
+  const result = await planner.applySeriesScript(plan.episode.id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
+  expect(result.plan?.scenes).toHaveLength(2);
+  expect(result.episode?.stats?.scenes).toBe(2);
+});
+
 it("plans an episode from an outline: script, then each scene's visuals", async () => {
   const started = await planner.startSeriesPlan({
     outline: OUTLINE,
@@ -60,6 +89,8 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   const id = started.episode.id;
   expect(started.episode).toMatchObject({
     name: "Glimpse · S1 · E03 · The Engine Room",
+    planned: true,
+    planStatus: "Needs script",
     ok: true,
   });
   expect(started.plan).toMatchObject({
@@ -91,6 +122,8 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(scripted.ok).toBe(true);
   expect(scripted.episode).toMatchObject({ ok: true, stats: { scenes: 9 } });
   expect(scripted.plan).toMatchObject({ step: "visuals", remaining: 6 });
+  expect(scripted.episode?.planStatus).toBe("Rough cut · 6 draft visuals");
+  expect((await store.listSeriesEpisodes())[0]?.planStatus).toBe(scripted.episode?.planStatus);
   expect(scripted.plan!.scenes[0]).toMatchObject({
     id: "s02",
     slug: "recap",
@@ -162,6 +195,15 @@ it("plans an episode from an outline: script, then each scene's visuals", async 
   expect(status.plan.scenes.find((s) => s.id === "s05")!.status).toBe(
     "written",
   );
+  const completed = await planner.finishSeriesVisuals(id);
+  expect(completed.plan).toMatchObject({ step: "done", remaining: 0 });
+  expect(completed.episode?.planStatus).toBeUndefined();
+  const after = episodeSchema.parse(completed.episode?.json);
+  expect(after.scenes[5]).toEqual(episodeSchema.parse(saved).scenes[5]);
+  expect(JSON.stringify(after)).not.toContain("DRAFT ·");
+  expect(after.scenes[2]?.compose?.elements[0]?.type).toBe("recipe");
+  const revised = await planner.applySeriesScene(id, "s05", JSON.stringify(compose("fridge")));
+  expect(revised.ok).toBe(true);
   await expect(planner.seriesScenePrompt(id, "s00")).rejects.toThrow(
     "s00 is not one of the planned scenes",
   );
@@ -175,6 +217,8 @@ it("continues from a saved episode and refuses one that was not planned", async 
     outline: "# S1E02 · Three Apps\nCovers: native and cross-platform apps.",
     from: prev.id,
   });
+  expect(started.episode.planned).toBe(true);
+  expect((await planner.getSeriesPlan(started.episode.id)).plan.step).toBe("script");
   expect(started.prompt).toContain(
     'Previous episode: "Glimpse · S1 · E01 · The Napkin"',
   );

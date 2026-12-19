@@ -5,6 +5,7 @@
  */
 import { execFile } from "node:child_process";
 import { copyFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { promisify } from "node:util";
 import { z } from "zod";
 
@@ -59,6 +60,24 @@ export async function matchesStreamedPlatform(
   }
 }
 
+/** Always use the render's immutable cover, including an uploaded custom image. */
+export function renderCover(base: string) {
+  return [".jpg", ".jpeg", ".png", ".webp"]
+    .map((ext) => base + ".thumbnail" + ext)
+    .find((file) => existsSync(file));
+}
+
+export async function writeCoverCrop(
+  source: string | Buffer,
+  size: { w: number; h: number },
+  file: string,
+  fit: "cover" | "contain" = "cover",
+) {
+  const sharp = (await import("sharp")).default;
+  await sharp(source).rotate().resize(size.w, size.h, { fit })
+    .jpeg({ quality: 92 }).toFile(file);
+}
+
 export interface PlatformExportFiles {
   video: string;
   thumbs: Array<{ name: string; label: string; file: string }>;
@@ -88,9 +107,11 @@ export async function writePlatformExport(input: {
       },
     );
   const thumbs = [];
+  const cover = renderCover(base);
   for (const t of SERIES_PLATFORM_PRESETS[input.platform].thumbs) {
     const file = `${base}.${input.platform}.${t.name}.jpg`;
-    await run("ffmpeg", platformThumbArgs(t, video, file, input.thumbAt), {
+    if (cover) await writeCoverCrop(cover, t, file);
+    else await run("ffmpeg", platformThumbArgs(t, video, file, input.thumbAt), {
       timeout: 120_000,
     });
     thumbs.push({ name: t.name, label: t.label, file });

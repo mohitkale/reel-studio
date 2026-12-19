@@ -14,6 +14,9 @@ import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
+import { suggestedVisual } from "@/series/visual-suggestions";
+import { composeSchema } from "@/series/compose/schema";
+import { scriptSequel } from "@/series/script-sequel";
 import { extractJson } from "@/lib/paste-storyboard";
 import type { SeriesAspect } from "@/series/aspect";
 import { ProviderError } from "@/providers/voice/types";
@@ -25,7 +28,7 @@ import {
   normaliseSceneReply,
   sceneReplySchema,
   scriptStart,
-  seriesScriptSchema,
+  scriptSchemaFor,
   similarScenes,
 } from "@/series/plan";
 import {
@@ -37,6 +40,7 @@ import {
 import { isSkitEpisode, skitScriptIssues } from "@/series/skit-plan";
 import {
   checkSeriesEpisode,
+  episodeRevision,
   createSeriesEpisode,
   getSeriesEpisode,
   readSeriesExample,
@@ -57,6 +61,7 @@ const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 
 const planSchema = z.object({
   outline: z.string(),
+  seconds: z.number().positive().optional(),
   /** An episode id or a bundled example id. */
   from: z.string(),
   /** A cast that replaces the base episode's (a new stickman series). */
@@ -166,7 +171,7 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
-    seconds: outline.seconds ?? null,
+    seconds: outline.seconds ?? plan.seconds ?? null,
     scenes,
     remaining: scenes.filter((s) => s.status === "draft").length,
   };
@@ -222,6 +227,11 @@ export async function startSeriesPlan(input: {
     cast,
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
+  if (!outline.seconds && scriptSequel(base) && from.startsWith("ep_")) {
+    const saved = await getSeriesEpisode(from);
+    const length = saved.renders.find((r) => r.videoUrl)?.durationSeconds ?? saved.stats?.estimatedSeconds;
+    if (length) outline.seconds = Math.max(1, Math.round(length));
+  }
   // until the script arrives: the thumbnail card, the sting and the end card
   const skeleton = episodeFromScript({
     script: {
@@ -249,6 +259,7 @@ export async function startSeriesPlan(input: {
   });
   const plan: Plan = {
     outline: outline.text,
+    ...(outline.seconds ? { seconds: outline.seconds } : {}),
     from,
     ...(cast ? { cast } : {}),
     ...(input.aspect ? { aspect: input.aspect } : {}),
@@ -257,8 +268,10 @@ export async function startSeriesPlan(input: {
     scenes: {},
   };
   await writePlan(episode.id, plan);
+  // The episode was read before plan.json existed. The first navigation
+  // uses this response directly, including the tab selected on mount.
   return {
-    episode,
+    episode: { ...episode, planned: true, planStatus: "Needs script" },
     plan: view(plan, skeleton),
     prompt: buildScriptPrompt({ outline, base }),
   };
@@ -274,7 +287,7 @@ export async function getSeriesPlan(
   return {
     plan: view(plan, episode.success ? episode.data : base),
     scriptPrompt: buildScriptPrompt({
-      outline: parseSeriesOutline(plan.outline),
+      outline: { ...parseSeriesOutline(plan.outline), ...(plan.seconds ? { seconds: plan.seconds } : {}) },
       base,
     }),
   };
@@ -294,7 +307,8 @@ export async function applySeriesScript(
       warnings: [],
       fix: seriesFixRequest(parsed.issues, "script"),
     };
-  const script = seriesScriptSchema.safeParse(parsed.value);
+  const base = await planBase(plan);
+  const script = scriptSchemaFor(base).safeParse(parsed.value);
   if (!script.success) {
     const issues = issuesOf(script.error);
     return {
@@ -304,7 +318,6 @@ export async function applySeriesScript(
       fix: seriesFixRequest(issues, "script"),
     };
   }
-  const base = await planBase(plan);
   // a skit's lines all need a speaker from the cast
   if (isSkitEpisode(base)) {
     const issues = skitScriptIssues(script.data, base.cast ?? []);
@@ -339,14 +352,55 @@ export async function applySeriesScript(
       ]),
     ),
   };
-  const saved = await updateSeriesEpisode(id, { episode });
+  await updateSeriesEpisode(id, { episode });
   await writePlan(id, next);
   return {
     ok: true,
     issues: [],
     warnings: check.warnings,
-    episode: saved,
+    episode: await getSeriesEpisode(id),
     plan: view(next, episode),
+  };
+}
+
+/** Build placeholders, validate the entire result and save it once. */
+export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult> {
+  const plan = await readPlan(id);
+  if (plan.step === "script") throw new ProviderError("Apply a script first.", 409);
+  const saved = await getSeriesEpisode(id);
+  const episode = episodeSchema.parse(saved.json);
+  const raw = z.looseObject({ scenes: z.array(z.record(z.string(), z.unknown())) }).parse(saved.json);
+  const statuses = { ...plan.scenes };
+  for (const [index, scene] of episode.scenes.entries()) {
+    const entry = statuses[scene.id];
+    if (!entry || entry.status !== "draft") continue;
+    const elements = scene.compose?.elements ?? [];
+    const draft = elements.some((el) => el.type === "kicker" && el.label.startsWith("DRAFT · "));
+    // A manual replacement in Scenes is already a finished composition.
+    if (draft && scene.compose) {
+      const spoken = scene.lines.map((l) => l.text).join(" ");
+      const recipe = suggestedVisual(entry.title, spoken, index, entry.brief);
+      const brief = entry.brief.length > 180 ? entry.brief.slice(0, 177).trimEnd() + "…" : entry.brief;
+      const keep = elements.filter((el) =>
+        !(el.type === "kicker" && el.label.startsWith("DRAFT · ")) &&
+        !(el.type === "text" && el.text === brief));
+      const plain = keep.length === 1 && keep[0]?.type === "title" && keep[0].text === entry.title;
+      // Keep skit stages, cast blocking and any manually placed elements.
+      const compose = plain && !isSkitEpisode(episode)
+        ? composeSchema.parse(recipe.compose)
+        : { ...scene.compose, elements: keep };
+      raw.scenes[index] = { ...raw.scenes[index], compose };
+    }
+    statuses[scene.id] = { ...entry, status: "written" };
+  }
+  const check = checkSeriesEpisode(raw);
+  if (!check.ok || !check.episode) return { ok: false, issues: check.issues, warnings: check.warnings };
+  const next: Plan = { ...plan, scenes: statuses, step: "done" };
+  await updateSeriesEpisode(id, { episode: raw, revision: episodeRevision(saved.json) });
+  await writePlan(id, next);
+  return {
+    ok: true, issues: [], warnings: check.warnings,
+    episode: await getSeriesEpisode(id), plan: view(next, check.episode),
   };
 }
 
@@ -477,14 +531,14 @@ export async function applySeriesScene(
   };
   const done = Object.values(scenes).every((s) => s.status === "written");
   const nextPlan: Plan = { ...plan, scenes, step: done ? "done" : "visuals" };
-  const saved = await updateSeriesEpisode(id, { episode: next });
+  await updateSeriesEpisode(id, { episode: next });
   await writePlan(id, nextPlan);
   const warnings = check.warnings.filter(mine);
   return {
     ok: true,
     issues: [],
     warnings,
-    episode: saved,
+    episode: await getSeriesEpisode(id),
     plan: view(nextPlan, episodeSchema.parse(next)),
     ...(warnings.length ? { fix: seriesFixRequest(warnings, "scene") } : {}),
   };

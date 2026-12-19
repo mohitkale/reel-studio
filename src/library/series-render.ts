@@ -398,6 +398,15 @@ export async function renderSeriesEpisode(
       ...["-vf", `scale=${tile(aspect, 1280)}`, "-q:v", "2", thumbnail],
     ]);
   }
+  if (!input.uploadedThumbnail && aspect === "9:16" &&
+      (!thumbnail || input.episode.episode.coverHeadline)) {
+    const { portraitCover } = await import("@/series/portrait-cover");
+    const sharp = (await import("sharp")).default;
+    const { coverHeadline, mark } = input.episode.episode;
+    thumbnail = base + ".thumbnail.jpg";
+    await sharp(Buffer.from(portraitCover(coverHeadline || mark)))
+      .jpeg({ quality: 94 }).toFile(thumbnail);
+  }
   const contactSheet = writeContactSheet(
     out,
     built.timeline,

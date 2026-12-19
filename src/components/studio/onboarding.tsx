@@ -19,6 +19,7 @@ import { useAIProviders, useLocalAIProviders } from "@/hooks/ai";
 import { useStudioDiagnostics } from "@/hooks/diagnostics";
 import { useSetUiMode, useUiState } from "@/hooks/ui-mode";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { ScriptStart } from "@/components/series/script-start";
 import { firstSamples, firstSample } from "@/lib/first-sample";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -502,6 +503,10 @@ export function Onboarding() {
       </div>
       {step === 0 && (
         <>
+          <div className="bg-muted flex flex-wrap items-center gap-3 rounded-lg p-3">
+            <ScriptStart blank />
+            <span className="text-sm">Already have a script? Go straight to scenes without a writer.</span>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid content-start gap-3 text-sm">
               <label>

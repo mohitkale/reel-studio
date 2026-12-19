@@ -52,6 +52,7 @@ import { GeoSceneMaps } from "./geo-scene-maps";
 import { GeoSourceReview } from "./geo-source-review";
 import { AutoBroll, mediaTypes } from "./auto-b-roll";
 import { SpeechDirection } from "./speech-direction";
+import { starterContinuation } from "@/series/continue-channels";
 import { NextEpisode } from "./next-episode";
 import { MakeCut, BundleButton } from "./creator-output";
 import { repairCue } from "@/series/cue-repair";
@@ -79,6 +80,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompilePanel } from "./compile-panel";
+import { cn } from "@/lib/utils";
+import { portraitCover } from "@/series/portrait-cover";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -1182,18 +1185,29 @@ function AddMediaButton({
   );
 }
 
-function CoverPanel({ episode }: { episode: SeriesEpisodeDetail }) {
+function CoverPanel({ episode, draft, setHeadline }: {
+  episode: SeriesEpisodeDetail;
+  draft: Draft;
+  setHeadline: (v: string | undefined) => void;
+}) {
+  const portrait = aspectOf(draft) === "9:16";
+  const headline = String(draft.episode?.coverHeadline ?? "");
+  const first = draft.scenes[0];
+  const authored = first?.format === "thumb" || first?.data?.thumbnail === true;
+  const src = episode.coverUrl ?? (portrait && (!authored || headline.trim())
+    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(headline.trim() || String(draft.episode?.mark || episode.name)))
+    : null);
   const cover = useSeriesCover(episode.id);
   const fileRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className="grid gap-2">
       <Label>Cover image (optional)</Label>
       <div className="flex gap-3">
-        <div className="bg-muted flex aspect-video w-48 shrink-0 items-center justify-center overflow-hidden rounded-lg border">
-          {episode.coverUrl ? (
+        <div className={cn("bg-muted flex shrink-0 items-center justify-center overflow-hidden rounded-lg border", portrait ? "aspect-[9/16] w-24" : "aspect-video w-48")}>
+          {src ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={episode.coverUrl}
+              src={src}
               alt="Cover"
               className="h-full w-full object-cover"
             />
@@ -1205,9 +1219,24 @@ function CoverPanel({ episode }: { episode: SeriesEpisodeDetail }) {
         </div>
         <div className="flex flex-col gap-2">
           <p className="text-muted-foreground max-w-sm text-xs">
-            Your own 16:9 image (1920×1080) replaces the thumbnail card as the
-            video&apos;s first frame and its exported thumbnail.
+            Upload a cover in the video’s frame shape to use it as the first frame and thumbnail.
+            {portrait && " The profile grid uses the center 3:4 crop."}
           </p>
+          {portrait && !episode.coverUrl && (
+            <label className="text-sm">
+              Cover headline
+              <Input value={headline} maxLength={80}
+                placeholder={authored ? "Use opening card" : String(draft.episode?.mark || episode.name)}
+                onChange={(event) => setHeadline(event.target.value || undefined)} />
+            </label>
+          )}
+          {portrait && src && (
+            <figure className="text-xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="Profile grid crop" className="aspect-[3/4] w-20 rounded object-cover" />
+              <figcaption>Profile grid</figcaption>
+            </figure>
+          )}
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -1274,13 +1303,24 @@ function EpisodeTab({
   const score = isObject(draft.score) ? draft.score : {};
   const setEp = (patch: Json) =>
     setDraft({ ...draft, episode: { ...ep, ...patch } });
-  const setVoice = (patch: Json) =>
-    setDraft({ ...draft, voice: { ...voice, ...patch } });
+  const starter = starterContinuation(draft);
+  const authoring = isObject(draft.authoring) ? draft.authoring : undefined;
+  const defaults = starter?.style;
+  const setVoice = (next: Json, future = false) => {
+    if (!defaults || !authoring) {
+      setDraft({ ...draft, voice: next });
+      return;
+    }
+    const starterDefaults = future
+      ? { ...defaults, voiceId: next.voiceId, speed: next.speed ?? 1.04 }
+      : defaults;
+    setDraft({ ...draft, voice: next, authoring: { ...authoring, starterDefaults } });
+  };
   const setScore = (patch: Json) =>
     setDraft({ ...draft, score: { ...score, ...patch } });
   return (
     <div className="grid gap-5">
-      <CoverPanel episode={episode} />
+      <CoverPanel episode={episode} draft={draft} setHeadline={(coverHeadline) => setEp({ coverHeadline })} />
       <SpeechDirection
         scenes={draft.scenes}
         onMix={setScore}
@@ -1430,6 +1470,20 @@ function EpisodeTab({
           </NativeSelect>
         </div>
       </div>
+      {defaults && authoring && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>Future episodes · {defaults.voiceId} · {defaults.speed}×</span>
+          {!starter?.replacementFor &&
+            (voice.voiceId !== defaults.voiceId || (voice.speed ?? 1.04) !== defaults.speed) && (
+              <>
+                <span>Voice changes apply to this episode only.</span>
+                <Button variant="outline" size="sm" onClick={() => setVoice(voice, true)}>
+                  Use this voice and speed for future episodes
+                </Button>
+              </>
+            )}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-5">
         <div className="sm:col-span-2">
           <ProviderVoiceField
@@ -1444,7 +1498,7 @@ function EpisodeTab({
               } as DraftVoice
             }
             onChange={(v) =>
-              setDraft({ ...draft, voice: v ?? { voiceId: "af_heart" } })
+              setVoice(v ?? { voiceId: "af_heart" })
             }
           />
         </div>
@@ -1457,7 +1511,7 @@ function EpisodeTab({
             min={0.7}
             max={1.3}
             value={typeof voice.speed === "number" ? voice.speed : 1.04}
-            onChange={(e) => setVoice({ speed: num(e.target.value, 1.04) })}
+            onChange={(e) => setVoice({ ...voice, speed: num(e.target.value, 1.04) })}
           />
         </div>
         <div className="grid gap-1.5">
@@ -1971,6 +2025,8 @@ function RendersTab({
   saveFirst: () => Promise<boolean>;
 }) {
   const [outro, setOutro] = React.useState(initialOutro);
+  const [approvedDraft, approveDraft] = React.useState<string>();
+  const incomplete = episode.planStatus;
   const [quality, setQuality] = React.useState<SeriesQuality>("standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
   const [cut, setCut] = React.useState<SeriesAspect | "">("");
@@ -2002,6 +2058,7 @@ function RendersTab({
         SERIES_PLATFORM_PRESETS[target].maxSeconds,
     );
   const blocked =
+    (!!incomplete && approvedDraft !== incomplete) ||
     render.isPending ||
     checking ||
     busy ||
@@ -2034,6 +2091,16 @@ function RendersTab({
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
+          {incomplete && (
+            <label className="flex w-full items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={approvedDraft === incomplete}
+                onChange={(event) => approveDraft(event.target.checked ? incomplete : undefined)}
+              />
+              {incomplete}. Export this unfinished rough cut anyway
+            </label>
+          )}
           <ExportSummary
             original={original}
             cut={cut}
@@ -2105,7 +2172,7 @@ function RendersTab({
             onClick={() => queue()}
           >
             {render.isPending ? <Loader2 className="animate-spin" /> : <Play />}
-            {dirty ? "Save and render" : "Render video"}
+            {incomplete ? "Render rough cut" : dirty ? "Save and render" : "Render video"}
           </Button>
           <div role="status" className="text-sm">
             {readiness.isIdle &&
@@ -2275,7 +2342,7 @@ export function EpisodeWorkspace({
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
-          {!dirty && <NextEpisode saved={draft} defaultOpen={startNext} />}
+          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
           {d && (
             <AutoBroll
               draft={d}
@@ -2389,7 +2456,12 @@ export function EpisodeWorkspace({
 
       <Card>
         <CardContent className="flex flex-wrap items-start gap-x-6 gap-y-2 p-3 text-sm">
-          {result.ok ? (
+          {result.ok && episode.planStatus ? (
+            <Button variant="outline" size="sm" onClick={() => setTab("plan")}>
+              <AlertTriangle className="size-4" />
+              {episode.planStatus} · Continue in Plan
+            </Button>
+          ) : result.ok ? (
             <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="size-4" />
               {d &&

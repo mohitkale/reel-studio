@@ -41,6 +41,15 @@ needs local speech files. Export is a separate action.
   customize titles. In **Create → Use my words**, single line breaks stay
   in the narration and **Review scene headlines** edits only the titles.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.
+  Check the suggested local layout for each scene. A pair of keyboard shortcuts
+  can appear together. Short steps separated by arrows can become a sequence.
+  Choose **Use plain headline** or add a screenshot or clip as background.
+  Going back to the raw script resets visual choices.
+  In a saved script, choose **Next episode**. Confirm the show name, episode
+  number and target seconds. The word budget is a guide. Your words determine
+  actual timing. The new script inherits the frame, local voice, captions and
+  mix. The first reel stays unchanged. A short outline continuation also uses
+  the saved runtime or estimate unless you give a length in the heading.
 - **Stickman skit** accepts two speakers. Write each turn as `Name: dialogue`
   and separate scenes with a blank line. Choose the two voices, location, prop,
   holder, last shot and pause. Set a show name to enable **Next episode** in
@@ -90,6 +99,8 @@ Compare the same scene in three frames using the [skit](assets/series-guided-ski
    Compare the illustrated and classic examples before saving. Changes on
    a sequel apply to that episode. Check **Update channel defaults** to use
    them for future episodes. Earlier episodes keep their saved look.
+   In **Episode, voice & cover**, voice changes affect this episode unless you
+   select **Use this voice and speed for future episodes** before saving.
    Named channels also have a caption style. **Save and preview** creates
    a new editable episode. **MCP prompt** copies a starter request without
    including your draft. See [assistant setup](MCP.md#setup).
@@ -288,10 +299,18 @@ chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
    on-screen title and a visual brief. The studio adds the thumbnail card, the
    sting, the end card, the series mark and the counters, and shows each scene
    as a title card: the episode already renders as a rough cut.
-2. **Each scene's visuals.** Each prompt holds that scene's exact lines,
+2. **Each scene's visuals.** Select **Finish remaining visuals locally** to
+   fill draft cards in one pass. This uses the saved script, local templates and
+   topic illustrations. Completed scenes stay in place. Preview the result,
+   then use the scene editor or a prompt for any revision. Each prompt holds that scene's exact lines,
    numbered, its brief, the scenes around it, every element and its fields, this
    guide's compose section and the two finished scenes most like it. The reply
    is the scene's `compose` JSON and its sound cues.
+
+**Needs script** means the outline only has framing scenes. **Rough cut**
+counts the draft visuals still to finish. Select the status to return to Plan.
+Preview works throughout. To export before finishing, confirm the unfinished
+rough cut in Render.
 
 A reply with problems is not applied: the tab lists them with their JSON paths
 and **Copy fix request** gives you a message to paste back. Over MCP,
@@ -309,6 +328,10 @@ episode from JSON"):
      without losing the selected scene.
    - **Episode, voice & cover**: series mark, voice and speed, volumes, HUD
      counters, music moments and an optional cover image.
+     For 9:16, preview the profile grid crop and edit **Cover headline**.
+     An uploaded image takes priority over the title. Without an upload,
+     an opening thumbnail card is kept unless you enter a headline.
+     Render and the creator bundle use the same saved cover.
    - **Cast** (stickman skits): each character's name, style, colour, voice and
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
@@ -2678,7 +2701,11 @@ The [local SDK transcript and capability matrix](MCP.md#local-series-production-
 
 ### Portable creator bundles
 
-Finish a local render, open its result in Studio and select **Export creator bundle**. The same export is available through `render_series_episode {jobId, bundle: true}`. The returned folder and file list point to local storage. It contains the finished MP4, alternate thumbnails, subtitles in SRT and WebVTT, the transcript, title, description, credits, settings, review and a SHA-256 manifest. Subtitle times come from the finished voice track. Reels exports include cover and profile-grid crops.
+To get the video directly, choose **Library → Completed → Download MP4**.
+For the full set, open **Render** and select **Export creator bundle**.
+Choose **Open bundle folder** or **Download individual files**.
+
+The bundle contains the files for the selected render. The same export is available through `render_series_episode {jobId, bundle: true}`. The returned folder and file list point to local storage. It contains the finished MP4, alternate thumbnails, subtitles in SRT and WebVTT, the transcript, title, description, credits, settings, review and a SHA-256 manifest. Subtitle times come from the finished voice track. Reels exports include cover and profile-grid crops.
 
 `input.json` holds the saved compact source when available, or the original expanded input for a manually authored episode. `episode.json` pins the effective aspect, captions and editable scenes. Open this file in the Series JSON editor or pass it to `save_series_episode`. To verify a copied bundle before importing it as a new episode:
 

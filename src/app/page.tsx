@@ -55,7 +55,7 @@ export default function CreatePage() {
             <div>
               <ScriptStart />
               <span className="text-muted-foreground block text-sm">
-                Keep my words · No AI
+                Edit headlines and scenes · No writer needed
               </span>
             </div>
           </div>

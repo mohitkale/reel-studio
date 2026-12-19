@@ -196,6 +196,7 @@ export interface ProjectDTO {
   status?: "draft" | "ready";
   updatedAt?: string;
   hasExport?: boolean;
+  latestVideoUrl?: string;
   id: string;
   name: string;
   createdAt: string;

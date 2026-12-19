@@ -313,7 +313,30 @@ function nameOf(input: unknown, fallback: string): string {
   return (typeof mark === "string" && mark.trim()) || fallback;
 }
 
+const progressSchema = z.object({
+  step: z.enum(["script", "visuals", "done"]),
+  scenes: z.record(z.string(), z.object({ status: z.enum(["draft", "written"]) })),
+});
+
+// Keep the dashboard and editor in sync without loading the previous episode
+// or building a writer prompt just to display the current plan's progress.
+async function planStatus(id: string) {
+  const file = path.join(dirOf(id), "plan.json");
+  if (!existsSync(file)) return {};
+  try {
+    const plan = progressSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+    if (plan.step === "script") return { planStatus: "Needs script" };
+    const drafts = Object.values(plan.scenes).filter((s) => s.status === "draft");
+    return drafts.length
+      ? { planStatus: `Rough cut · ${drafts.length} draft visual${drafts.length === 1 ? "" : "s"}` }
+      : {};
+  } catch {
+    return { planStatus: "Check the saved plan" };
+  }
+}
+
 export interface SeriesEpisodeSummary {
+  planStatus?: string;
   id: string;
   name: string;
   show?: ShowSummary;
@@ -781,6 +804,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
           id,
           name: meta.name,
           ...(show ? { show } : {}),
+          ...(await planStatus(id)),
           ...(check.episode && !raw.cut && !raw.authoring?.variation
             ? { outline: outlineShow(check.episode) } : {}),
           createdAt: meta.createdAt,
@@ -803,6 +827,7 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
 }
 
 export interface SeriesEpisodeDetail extends SeriesCheck {
+  planStatus?: string;
   outlinePreview?: ReturnType<typeof outlinePreview>;
   id: string;
   name: string;
@@ -843,6 +868,7 @@ export async function getSeriesEpisode(
     renders,
     ...(check.episode ? { outlinePreview: outlinePreview(check.episode) } : {}),
     planned: existsSync(path.join(dirOf(id), "plan.json")),
+    ...(await planStatus(id)),
   };
 }
 

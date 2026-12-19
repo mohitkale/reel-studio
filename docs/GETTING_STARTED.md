@@ -73,7 +73,11 @@ configured writer, which can be local. Fetching online links needs a network
 connection. [CLI](CLI.md), [MCP](MCP.md) and [Series](SERIES.md) are available
 independently of setup.
 
-Already have a script? Paste it into **Create**, choose **Use my words**,
+Already have a script? Choose **Use my script** in setup or **Paste my script**
+on Create to give each scene a separate headline and review suggested visuals.
+Find the latest MP4 in **Library → Completed** and select **Download MP4**.
+
+To narrate all the text, paste it into **Create**, choose **Use my words**,
 and separate scenes with blank lines or choose **Split into scenes** for
 one paragraph. Set the frame and choose **Save and preview**. This uses
 local Series defaults. No writer, research or paid provider is needed.

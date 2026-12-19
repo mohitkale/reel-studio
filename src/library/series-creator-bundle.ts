@@ -15,6 +15,8 @@ import {
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { portraitCover } from "@/series/portrait-cover";
+import { renderCover, writeCoverCrop } from "./series-platform-export";
 import sharp from "sharp";
 import { z } from "zod";
 import { buildCaptions } from "@/lib/captions";
@@ -255,6 +257,16 @@ function portable(
     );
   return value;
 }
+/** Only a web request for a real render may open its existing delivery folder. */
+export async function creatorBundleFolder(id: string, jobId: string) {
+  await seriesRenderFilePath(id, jobId);
+  const root = path.join(seriesEpisodeDir(id), "bundles");
+  const folder = path.join(root, fileName.parse(jobId));
+  if (!(await lstat(root)).isDirectory() || !(await lstat(folder)).isDirectory())
+    throw new ProviderError("Export a creator bundle first.", 404);
+  return folder;
+}
+
 export async function verifyCreatorBundle(folder: string) {
   if (!(await lstat(folder)).isDirectory())
     throw Error("Choose a local creator bundle directory.");
@@ -555,21 +567,36 @@ export async function writeCreatorBundle(
       await writeFile(path.join(temp, f), v, { signal });
     await copyFile(video, path.join(temp, basename + ".mp4"));
     signal?.throwIfAborted();
-    for (const [i, t] of options.entries()) {
-      const at = Math.min(
-        data.timeline.total - 0.05,
-        data.timeline.total * (i === options.length - 1 ? 0.72 : 0.32),
-      );
-      await promisify(execFile)(
-        "ffmpeg",
-        platformThumbArgs(
-          t,
-          video,
-          path.join(temp, basename + "." + t.name + ".jpg"),
-          Math.max(0, at),
-        ),
-        { signal, timeout: 30000 },
-      );
+    const cover = renderCover(seriesArtifactBase(video, data.platform));
+    const headline = episode.episode.coverHeadline || episode.episode.mark;
+    const aspect = render?.aspect ?? (data.platform
+      ? SERIES_PLATFORM_PRESETS[data.platform].aspect
+      : episode.episode.aspect ?? "16:9");
+    for (const t of options) {
+      signal?.throwIfAborted();
+      const alt = t.name === "alternative";
+      const targetFile = path.join(temp, basename + "." + t.name + ".jpg");
+      if (cover && !alt) {
+        // The generic bundle includes both orientations. Preserve the complete
+        // cover on a different canvas, but use the platform's true grid crop.
+        const fit = !data.platform && (t.w > t.h ? "16:9" : "9:16") !== aspect
+          ? "contain" : "cover";
+        await writeCoverCrop(cover, t, targetFile, fit);
+      } else if (aspect === "9:16") {
+        await sharp(Buffer.from(portraitCover(headline, alt)))
+          .resize(t.w, t.h, {
+            fit: t.h >= t.w ? "cover" : "contain",
+            background: alt ? "#371c31" : "#0a2047",
+          })
+          .jpeg({ quality: 92 }).toFile(targetFile);
+      } else {
+        // Preserve frame-based alternatives for landscape and square videos.
+        const at = Math.min(data.timeline.total - 0.05, data.timeline.total * (alt ? 0.72 : 0.32));
+        await promisify(execFile)(
+          "ffmpeg", platformThumbArgs(t, video, targetFile, Math.max(0, at)),
+          { signal, timeout: 30000 },
+        );
+      }
     }
     const sums: Record<string, string> = {};
     for (const f of (await readdir(temp)).sort())

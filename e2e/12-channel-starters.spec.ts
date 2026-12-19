@@ -185,6 +185,11 @@ test("find a food channel, preview it and start its next episode on a phone", as
   await dialog.getByRole("button", { name: "Food & recipes" }).click();
   await dialog.getByLabel("Channel name").fill("Tiny kitchen");
   await dialog.getByText(/Style & voice/).click();
+  const voice = dialog.getByRole("button", { name: "Voice", exact: true });
+  await voice.click();
+  await dialog.getByPlaceholder("Search voices").fill("bella");
+  await dialog.getByRole("button", { name: /Bella .*af_bella/ }).click();
+  await expect(voice).toContainText("af_bella");
   await dialog.getByLabel("Frame").selectOption("1:1");
   await dialog.getByLabel("Captions").selectOption("karaoke");
   await dialog.getByLabel("Music and sound effects").uncheck();
@@ -199,6 +204,7 @@ test("find a food channel, preview it and start its next episode on a phone", as
   await expect(dialog.getByLabel("Title", { exact: true })).toHaveValue("");
   await dialog.getByText(/Style & voice/).click();
   await expect(dialog.getByLabel("Frame")).toHaveValue("1:1");
+  await expect(voice).toContainText("af_bella");
   await expect(dialog.getByLabel("Captions")).toHaveValue("karaoke");
   await expect(dialog.getByLabel("Music and sound effects")).not.toBeChecked();
   await fitsPhone(page);

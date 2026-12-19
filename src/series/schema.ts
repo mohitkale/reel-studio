@@ -322,6 +322,7 @@ export const episodeSchema = z
     episode: z.object({
       /** The series mark shown top left, for example "Glimpse · S1 · E01 · The Napkin". */
       mark: z.string().min(1).max(80),
+      coverHeadline: z.string().trim().min(1).max(80).optional(),
       markFrom: sceneId.optional(),
       markTo: sceneId.optional(),
       noCaps: z.array(sceneId).default([]),

@@ -153,7 +153,7 @@ export function PlanTab({
       </p>
     );
   const { plan, scriptPrompt } = data;
-  const blocked = dirty ? "Save your edits first." : undefined;
+  const blocked = dirty ? "Save your edits first." : apply.isPending ? "Saving…" : undefined;
   const run = async (reply: string, sceneId?: string) => {
     const r = await apply.mutateAsync({ reply, sceneId });
     if (r.ok && r.episode) onApplied(r.episode.json);
@@ -173,7 +173,7 @@ export function PlanTab({
             {plan.step !== "script" && (
               <span className="text-muted-foreground flex items-center gap-1 text-xs">
                 <CheckCircle2 className="size-3.5 text-emerald-500" />
-                {plan.scenes.length} scenes voiced
+                {plan.scenes.length} scenes scripted
               </span>
             )}
           </div>
@@ -228,6 +228,26 @@ export function PlanTab({
                 {written} of {plan.scenes.length} written
               </span>
             </div>
+            {plan.remaining > 0 && (
+              <div className="grid justify-items-start gap-2">
+                <Button disabled={!!blocked} onClick={() => apply.mutate({ finishVisuals: true }, {
+                  onSuccess: (result) => {
+                    if (!result.ok || !result.episode) {
+                      toast.error(result.issues[0]?.message ?? "Review the scene details first.");
+                      return;
+                    }
+                    onApplied(result.episode.json);
+                    toast.success("Visuals saved. Preview the episode or revise an individual scene.");
+                  },
+                  onError: (error) => toast.error(error.message),
+                })}>
+                  <Wand2 /> Finish remaining visuals locally ({plan.remaining})
+                </Button>
+                <p className="text-muted-foreground">
+                  {blocked ?? "Use local layouts for the draft scenes. Keep completed scenes, narration and timing. No writer needed."}
+                </p>
+              </div>
+            )}
             <p className="text-muted-foreground">
               Each prompt holds the scene&apos;s exact lines, its brief, every
               element and two finished scenes like it. Scenes not written yet

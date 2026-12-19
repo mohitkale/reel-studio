@@ -9,6 +9,7 @@ import {
   authorizeRequest,
   requireWeb,
 } from "@/server/auth";
+import { creatorBundleFolder } from "@/library/series-creator-bundle";
 import { createSeriesTrailer, trailerOptions } from "@/library/series-trailer";
 import {
   errorResponse,
@@ -67,6 +68,7 @@ export async function POST(
     const action = parseClientInput(
       z.discriminatedUnion("action", [
         z.object({ action: z.literal("open-folder") }),
+        z.strictObject({ action: z.literal("open-bundle") }),
         trailerOptions.extend({ action: z.literal("trailer") }),
       ]),
       await readRequestJson(req),
@@ -75,7 +77,9 @@ export async function POST(
       return NextResponse.json(
         await createSeriesTrailer(id, jobId, action, req.signal),
       );
-    const folder = await episodeRendersFolder(id, jobId);
+    const folder = action.action === "open-bundle"
+      ? await creatorBundleFolder(id, jobId)
+      : await episodeRendersFolder(id, jobId);
     const opener =
       process.platform === "darwin"
         ? "open"
@@ -91,7 +95,9 @@ export async function POST(
         (error as { code?: number }).code !== 1
       )
         throw new Error(
-          "Could not open the render folder. Use Copy path to locate the file.",
+          action.action === "open-bundle"
+            ? "Could not open the bundle. Use the folder path or download individual files."
+            : "Could not open the render folder. Use Copy path to locate the file.",
         );
     }
     return NextResponse.json({ ok: true });
