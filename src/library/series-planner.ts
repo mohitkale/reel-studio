@@ -42,6 +42,7 @@ import { isSkitEpisode, skitScriptIssues } from "@/series/skit-plan";
 import {
   checkSeriesEpisode,
   episodeRevision,
+  continuationForEpisode,
   createSeriesEpisode,
   getSeriesEpisode,
   readSeriesExample,
@@ -236,8 +237,9 @@ export async function startSeriesPlan(input: {
     cast,
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
-  if (!outline.seconds && scriptSequel(base) && from.startsWith("ep_")) {
-    const saved = await getSeriesEpisode(from);
+  const saved = from.startsWith("ep_") ? await getSeriesEpisode(from) : undefined;
+  outline.seconds ??= saved?.continuation?.targetSeconds;
+  if (!outline.seconds && scriptSequel(base) && saved) {
     const length = saved.renders.find((r) => r.videoUrl)?.durationSeconds ?? saved.stats?.estimatedSeconds;
     if (length) outline.seconds = Math.max(1, Math.round(length));
   }
@@ -264,6 +266,9 @@ export async function startSeriesPlan(input: {
   });
   const episode = await createSeriesEpisode({
     episode: skeleton,
+    continuation: saved
+      ? continuationForEpisode(saved, base.episode.aspect ?? "16:9", outline.seconds)
+      : { targetSeconds: outline.seconds },
     name: input.name?.trim() || skeleton.episode.mark,
   });
   const plan: Plan = {

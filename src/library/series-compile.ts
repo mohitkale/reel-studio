@@ -23,6 +23,7 @@ import { episodeSchema } from "@/series/schema";
 import { ProviderError } from "@/providers/voice/types";
 import {
   checkSeriesEpisode,
+  continuationForEpisode,
   createSeriesEpisode,
   seriesEpisodeDir,
   episodeRevision,
@@ -94,11 +95,13 @@ export async function runSeriesCompile(
   if (previous && !input.dryRun && !input.revision)
     problem("/revision", "Supply the revision returned by the dry run.");
   const { episode } = compiled;
+  let continuation: ReturnType<typeof continuationForEpisode> | undefined;
   if (input.continueScriptFrom) {
     const saved = await getSeriesEpisode(input.continueScriptFrom);
     if (input.id || !scriptSequel(saved.json) || !scriptSequel(episode))
       problem("/continueScriptFrom", "Start a fresh episode from a saved script.");
     const base = episodeSchema.parse(saved.json);
+    continuation = continuationForEpisode(saved, episode.episode.aspect ?? "16:9", input.targetSeconds);
     // Only carry presentation. No old media, paid voice, narration or scene IDs.
     if (!isCloudVoice(base.voice)) episode.voice = base.voice;
     episode.episode.captions = base.episode.captions;
@@ -283,6 +286,7 @@ export async function runSeriesCompile(
     : await createSeriesEpisode({
         episode: expanded,
         requestKey: input.requestKey,
+        continuation,
       });
   return {
     ...report,

@@ -52,8 +52,10 @@ needs local speech files. Export is a separate action.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
   actual timing. The new script inherits the frame, local voice, captions and
-  mix. The first reel stays unchanged. A short outline continuation also uses
-  the saved runtime or estimate unless you give a length in the heading.
+  mix. Library and the outline selector group the original with its named
+  sequel without changing the original. The next episode uses your target
+  before the measured runtime or estimate. Render suggests the last successful
+  quality, platform and cut when compatible. You can change them before export.
   Write `(45 seconds)`, `45s` or `0:45` in the heading or add a `Duration`
   line. **New episode → An outline → Target seconds** overrides that length.
   Explainers up to 60 seconds skip separate opening and closing cards.

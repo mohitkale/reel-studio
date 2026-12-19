@@ -361,6 +361,9 @@ export default function SeriesPage() {
                     <h3 className="line-clamp-2 text-sm leading-tight font-medium">
                       {e.name}
                     </h3>
+                    {!!e.outline?.number && (
+                      <p className="text-muted-foreground text-xs">{e.outline.name} · S{e.outline.season} · E{String(e.outline.number).padStart(2, "0")}</p>
+                    )}
                     {e.promoCalendar && <Link className="text-sm underline" href={"/series/" + e.id + "?campaign=1"}>
                       Resume campaign · {e.promoCalendar.start}
                     </Link>}

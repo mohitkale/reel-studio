@@ -2083,11 +2083,17 @@ function RendersTab({
   const [outro, setOutro] = React.useState(initialOutro);
   const [approvedDraft, approveDraft] = React.useState<string>();
   const incomplete = episode.planStatus;
-  const [quality, setQuality] = React.useState<SeriesQuality>("standard");
+  const defaults = episode.renders.find((r) => r.videoUrl) ?? episode.continuation?.exportSettings;
+  const [quality, setQuality] = React.useState<SeriesQuality>(defaults?.quality ?? "standard");
   // the episode's own frame, or a cut in another one (a 9:16 cut of a 16:9 episode)
-  const [cut, setCut] = React.useState<SeriesAspect | "">("");
+  const [cut, setCut] = React.useState<SeriesAspect | "">(
+    defaults && !defaults.platform && defaults.aspect !== (episode.frame ?? "16:9") ? defaults.aspect : "",
+  );
   // a platform sets the frame, caption style and encode (M9.4)
-  const [platform, setPlatform] = React.useState<SeriesPlatform | "">("");
+  const [platform, setPlatform] = React.useState<SeriesPlatform | "">(
+    defaults?.platform && (episode.stats?.estimatedSeconds ?? 0) <= SERIES_PLATFORM_PRESETS[defaults.platform].maxSeconds
+      ? defaults.platform : "",
+  );
   const own = (
     episode.json as {
       episode?: { aspect?: SeriesAspect; captions?: { style?: string } };
@@ -2398,7 +2404,7 @@ export function EpisodeWorkspace({
           {!dirty && d && Array.isArray(d.scenes) && result.ok && (
             <MakeCut id={episode.id} name={name} scenes={d.scenes} />
           )}
-          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
+          {!dirty && <NextEpisode saved={draft} sourceId={episode.id} seconds={episode.continuation?.targetSeconds ?? latestVideo?.durationSeconds ?? episode.stats?.estimatedSeconds} defaultOpen={startNext} />}
           {d && (
             <AutoBroll
               draft={d}

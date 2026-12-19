@@ -78,8 +78,10 @@ export function libraryItems(
               .filter(Boolean)
               .join(" · "),
           }
-        : undefined,
-      episodeNumber: ep.show?.number,
+        : ep.outline?.number
+          ? { value: "series:" + ep.outline.id, label: "Series · " + ep.outline.name }
+          : undefined,
+      episodeNumber: ep.show?.number ?? (ep.outline?.number || undefined),
       project: null,
     });
   }

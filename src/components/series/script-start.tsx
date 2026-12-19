@@ -152,6 +152,7 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
       initialTitle={next || blank ? "" : "The evening sky"}
       initialFormat={next?.format}
       continueScriptFrom={next?.id}
+      targetSeconds={next ? seconds : undefined}
       media={media}
       build={(title, format) =>
         scriptBoard(next ? sequelTitle(name, next.season, number, title) : title, format, cards ?? splitScript(text))
@@ -162,7 +163,7 @@ export function ScriptStart({ next, defaultOpen, blank = false }: {
           <div className="grid gap-2 sm:grid-cols-3">
             <label>Show name<Input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>
             <label>Episode number<Input type="number" min={1} max={999} value={number || ""} onChange={(e) => setNumber(Number(e.target.value))} /></label>
-            <label>Target seconds<Input type="number" min={1} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
+            <label>Target seconds<Input type="number" min={1} max={43200} value={seconds || ""} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
           </div>
           <p>Season {next.season} · {next.voice} · Saved captions and mix.
             Aim for about {Math.max(1, Math.round((seconds - (cards ?? splitScript(text)).length * 1.2) * 2.75))} words.

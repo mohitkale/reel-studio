@@ -11,6 +11,8 @@ The Series scene editor previews local visual replacements, headlines and media.
 
 New episode and the outline planning API accept a target in seconds.
 
+Script sequels link the original to the show and inherit timing and export preferences.
+
 ## Rules
 
 - Every capability has one disposition: **keep as is**, **keep and simplify the

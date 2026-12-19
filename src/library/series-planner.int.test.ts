@@ -66,10 +66,29 @@ it("continues a short pasted script directly and from an outline", async () => {
   expect(scriptSequel(source)).toMatchObject({ name: "Tips", number: 2 });
   const title = sequelTitle("Tips", 1, 2, "Search");
   const next = await runSeriesCompile({
-    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id,
+    storyboard: scriptBoard(title, "9:16", [...cards].reverse()), continueScriptFrom: first.id, targetSeconds: 15,
   });
   expect(next.episode).toMatchObject({ voice: source.voice, episode: { mark: "Tips · S1 · E02 · Search", captions: { style: "pop" } } });
   expect(scriptSequel(next.episode)?.number).toBe(3);
+  if (!("id" in next)) throw Error("Expected a saved sequel");
+  const second = await store.getSeriesEpisode(next.id);
+  expect(second.continuation).toMatchObject({ targetSeconds: 15, previousId: first.id });
+  const listing = await store.listSeriesEpisodes();
+  const pilot = listing.find((ep) => ep.id === first.id)!;
+  const follow = listing.find((ep) => ep.id === next.id)!;
+  expect(pilot.outline).toMatchObject({ name: "Tips", number: 1, id: follow.outline!.id });
+  const defaults = store.continuationForEpisode({
+    ...second, renders: [], continuation: {
+      ...second.continuation,
+      exportSettings: { quality: "high", platform: "reels", aspect: "9:16" },
+    },
+  }, "9:16");
+  expect(defaults).toMatchObject({ targetSeconds: 15, exportSettings: { quality: "high", platform: "reels" } });
+  expect(store.continuationForEpisode({ ...second, continuation: defaults }, "1:1", 20))
+    .toMatchObject({ targetSeconds: 20, exportSettings: { platform: null, aspect: "1:1" } });
+  const third = await planner.startSeriesPlan({ from: next.id, outline: "# Select the address bar" });
+  expect(third.plan.seconds).toBe(15);
+  expect(third.prompt).toContain("Tips S1 E03");
   expect((await store.getSeriesEpisode(first.id)).json).toEqual(source);
   const plan = await planner.startSeriesPlan({ from: first.id, outline: "# Search" });
   expect(plan.prompt).toContain("Tips S1 E02");

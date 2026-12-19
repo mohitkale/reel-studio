@@ -157,6 +157,16 @@ it("separates exports from narration and keeps archived videos out of active wor
   expect(host.querySelector('[aria-label^="Restore "]')).not.toBeNull();
 });
 
+it("groups a pilot alongside its named sequel in Library", () => {
+  series.mockReturnValue({ data: { episodes: [1, 2].map((number) => ({
+    ...episode, id: "tip" + number, show: undefined,
+    outline: { id: "tips", name: "Browser tips", season: 1, number },
+  })) } });
+  act(() => root.render(<ProjectsLibrary />));
+  expect(host.textContent).toContain("Series · Browser tips · Episode 1");
+  expect(host.textContent).toContain("Series · Browser tips · Episode 2");
+});
+
 it("tracks the newest job while keeping a previous download and matching narration", () => {
   videos.mockReturnValue({ data: [] });
   for (const [renderState, label] of Object.entries({
