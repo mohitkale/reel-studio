@@ -18,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiGet, apiPost } from "@/lib/api-client";
 import type { SeriesAspect } from "@/series/aspect";
+import { durationAdvice, previewAudio } from "./format";
 import { cn } from "@/lib/utils";
 
 interface PreviewScene {
@@ -56,6 +57,8 @@ const fmt = (s: number) =>
 const writes = new Map<string, Promise<void>>();
 
 export function SeriesPreviewPlayer({
+  targetSeconds,
+  words,
   episodeId,
   draft,
   selectedId,
@@ -66,6 +69,8 @@ export function SeriesPreviewPlayer({
   startMuted = false,
 }: {
   episodeId: string;
+  targetSeconds?: number;
+  words?: number;
   draft: unknown;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -365,7 +370,10 @@ export function SeriesPreviewPlayer({
 
   // The current scene and the next one are loaded; the next waits behind.
   const loaded = scenes.filter((_, i) => i === current || i === current + 1);
-  const ready = scenes.filter((s) => s.state === "ready").length;
+  const audioStatus = previewAudio(
+    scenes, draft === applied && !error && !!view?.ok && !view.issues.length,
+    !!view?.busy, musicOnly,
+  );
   const pin = pinOf(scene);
   const voiced = Boolean(pin?.audio);
   const failures =
@@ -390,10 +398,10 @@ export function SeriesPreviewPlayer({
             {error || view?.issues.length
               ? "Preview out of date"
               : draft === applied
-                ? "Preview current"
+                ? <><span>Preview current</span> · Scene layout</>
                 : "Updating preview…"}
           </span>
-          {error && (
+          {(error || audioStatus.retry) && (
             <Button
               variant="outline"
               size="sm"
@@ -402,17 +410,9 @@ export function SeriesPreviewPlayer({
               Retry preview
             </Button>
           )}
-          <span className="text-muted-foreground text-xs">
-            {musicOnly
-              ? voiced
-                ? "Score ready"
-                : "Preparing local score…"
-              : scenes.length
-                ? `${ready} of ${scenes.length} scenes voiced`
-                : "Preparing…"}
-            {!musicOnly &&
-              view?.busy &&
-              " · voicing the rest in the background"}
+          <span className="text-muted-foreground text-xs" role="status">
+            {error || view?.issues.length ? "Preview audio out of date" : audioStatus.message}
+            {audioStatus.complete && !voiced && " · Restart this scene to hear the new audio"}
           </span>
           {view?.busy && <Loader2 className="size-3.5 animate-spin" />}
           <div className="ml-auto flex gap-1">
@@ -435,6 +435,12 @@ export function SeriesPreviewPlayer({
             </Button>
           </div>
         </div>
+        {targetSeconds && !musicOnly && !error && draft === applied && view?.ok && !view.issues.length && scenes.length > 0 && (
+          <p className="text-sm">
+            {durationAdvice(targetSeconds, scenes.reduce((sum, s) => sum + s.dur, 0),
+              audioStatus.complete ? "Voiced preview" : "Estimate", words)}
+          </p>
+        )}
         {(error || (view && view.issues.length > 0)) && (
           <p className="text-destructive text-xs" role="alert">
             {error ??

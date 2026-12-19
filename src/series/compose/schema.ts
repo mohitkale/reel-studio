@@ -428,6 +428,8 @@ const illustrationSchema = z.strictObject({
     "updates",
     "page-search",
     "page-match",
+    "address-bar",
+    "address-entry",
     "profiles",
     "paused",
     "guest-list",
@@ -435,6 +437,7 @@ const illustrationSchema = z.strictObject({
     "reveal",
     "question",
   ]),
+  framing: z.enum(["reverse", "focus"]).optional(),
   still: z.boolean().optional(),
   episode: z.number().int().min(1).max(9999).optional(),
 });

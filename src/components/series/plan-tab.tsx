@@ -17,6 +17,7 @@ import {
   useSeriesPlan,
   type SeriesPlanResult,
 } from "@/hooks/series-episodes";
+import { continuityNote } from "@/series/outline-source";
 import { LayoutPanel } from "@/components/series/layout-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,10 +37,12 @@ async function copy(text: string, what: string) {
 
 /** A reply box: paste the assistant's answer, apply it, see what to fix. */
 function ReplyBox({
+  plain = false,
   label,
   disabled,
   onApply,
 }: {
+  plain?: boolean;
   label: string;
   disabled?: string;
   onApply: (reply: string) => Promise<SeriesPlanResult>;
@@ -73,8 +76,8 @@ function ReplyBox({
       <Textarea
         value={reply}
         onChange={(e) => setReply(e.target.value)}
-        placeholder="Paste the assistant's whole reply here; text around the JSON is fine"
-        className="h-28 font-mono text-xs"
+        placeholder={plain ? "Write or paste the narration for each scene" : "Paste the assistant's whole reply here"}
+        className={plain ? "h-40" : "h-28 font-mono text-xs"}
         spellCheck={false}
         aria-label={label}
       />
@@ -85,12 +88,12 @@ function ReplyBox({
           disabled={busy || !reply.trim() || Boolean(disabled)}
         >
           {busy ? <Loader2 className="animate-spin" /> : <Wand2 />}
-          Apply
+          {plain ? "Use this script" : "Apply"}
         </Button>
         {disabled && (
           <span className="text-muted-foreground text-xs">{disabled}</span>
         )}
-        {result?.fix && (
+        {!plain && result?.fix && (
           <Button
             size="sm"
             variant="outline"
@@ -179,6 +182,28 @@ export function PlanTab({
               </span>
             )}
           </div>
+          {plan.continuity && continuityNote(plan.continuity) && (
+            <details>
+              <summary className="cursor-pointer">Previous episode notes</summary>
+              <p className="whitespace-pre-wrap break-words">{continuityNote(plan.continuity)}</p>
+            </details>
+          )}
+          {(plan.step === "script" || open === "script") && (
+            <div className="grid gap-2">
+              <strong>Write or paste your script</strong>
+              <p>Separate 2 to 30 scenes with blank lines. {plan.speakers?.length
+                ? "Start each line with a speaker’s name and a colon. Cast · " + plan.speakers.join(", ")
+                : "Use one paragraph per scene. For a custom headline, put it on its own first line."}
+                {" "}Then choose Finish remaining visuals locally. No assistant needed.</p>
+              {plan.step !== "script" && <p>Replacing the script replaces all scene edits.</p>}
+              <ReplyBox plain label="Plain script" disabled={blocked} onApply={async (plainScript) => {
+                const r = await apply.mutateAsync({ plainScript });
+                if (r.ok && r.episode) { onApplied(r.episode.json); setOpen(null); }
+                return r;
+              }} />
+            </div>
+          )}
+          <strong>Use a chat assistant</strong>
           <p className="text-muted-foreground">
             The prompt holds your outline, the series voice and the previous
             episode. The reply is every scene&apos;s narration, title and visual

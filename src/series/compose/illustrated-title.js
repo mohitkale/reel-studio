@@ -44,6 +44,15 @@
     rect(143, 73, 193, 24, 12, paper) +
     path("M69 145h142m-142 34h76m30 0h138M69 213h144m28 0h71M69 247h70m30 0h103", "none", 10);
   const subjects = {
+    "address-bar": () => browser() +
+      path("M161 85h62m14 0h32", "none", 6) +
+      group("pointer", path("M284 92l9 76 19-18 18 30 18-11-19-30 24-6Z", sun)),
+    "address-entry": () => browser() +
+      rect(144, 72, 194, 26, 12, blue) +
+      group("typing", path("M159 85h129", "none", 7, paper)) +
+      group("caret", path("M301 77v16", "none", 5, paper)) +
+      group("press", rect(253, 195, 116, 91, 16, mint) +
+        path("M339 218v28h-57m18-17-18 17 18 17", "none", 11)),
     "page-search": () => browser() + group("search",
       path("M274 212l59 59", "none", 34) + path("M274 212l59 59", sun, 19, coral) +
       dot(231, 169, 66, mint, 10) + path("M190 169h80m-62-19h46m-53 38h60", "none", 9)),
@@ -271,6 +280,9 @@
   const flip = (t, x) =>
     `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    pointer: (t) => `translate(${-23 * (1 - progress(t, 0.25))} ${53 * (1 - progress(t, 0.25))})`,
+    typing: (t) => `translate(159 0) scale(${0.08 + 0.92 * progress(t / 3, 0.15)} 1) translate(-159 0)`,
+    caret: (t) => `translate(${-119 * (1 - progress(t / 3, 0.15))} 0)`,
     match: (t) => {
       const step = progress(t, 0.55);
       return `translate(${-101 * step} ${68 * step})`;
@@ -319,9 +331,17 @@
  .${p}-opener.tall {grid-template-rows:50% 50%;text-align:center}
  .${p}-opener.tall article {align-items:center}
  .${p}-opener.tall i {transform-origin:center}
+ .${p}-opener.wide.reverse {grid-template-columns:45% 55%}
+ .${p}-opener.wide.reverse figure {grid-area:1/1}
+ .${p}-opener.wide.reverse article {grid-area:1/2;padding-left:.6em}
+ .${p}-opener.wide.focus {grid-template-columns:40% 60%}
+ .${p}-opener.wide.focus article {align-items:center;text-align:center}
+ .${p}-opener.tall.reverse figure {grid-area:2/1}
+ .${p}-opener.tall.reverse article {grid-area:1/1}
+ .${p}-opener.tall.focus {grid-template-rows:61% 39%}
  `,
     markup: (e, p, h) => {
-      const { subject, episode } = e.illustration;
+      const { subject, episode, framing } = e.illustration;
       const wide = e.w > e.h * 1.4;
       const unit = Math.round(
         Math.min(e.w / (wide ? 30 : 18), e.h / (wide ? 14 : 22)),
@@ -335,7 +355,7 @@
       const badge = episode
         ? `<span>EP ${String(episode).padStart(2, "0")}</span>`
         : "";
-      return `<div class="${p}-opener ${wide ? "wide" : "tall"}" data-opener="${subject}" style="width:${e.w}px;height:${e.h}px;--ink:${luma > 150 ? ink : paper};--accent:${tone};font-size:${unit}px;--headline:${Math.round(unit * (wide ? 3.45 : 2.75))}px">
+      return `<div class="${p}-opener ${wide ? "wide" : "tall"}${framing ? " " + framing : ""}" data-opener="${subject}" style="width:${e.w}px;height:${e.h}px;--ink:${luma > 150 ? ink : paper};--accent:${tone};font-size:${unit}px;--headline:${Math.round(unit * (wide ? 3.45 : 2.75))}px">
  <figure><svg aria-hidden="true" viewBox="0 0 400 360" stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
  <circle cx="200" cy="180" r="154" fill="${accent}" stroke="none" opacity=".16"/>
  <circle cx="200" cy="180" r="167" fill="none" stroke="${accent}" opacity=".75" stroke-width="2" stroke-dasharray="1 13"/>
@@ -350,7 +370,7 @@
         rule = node.querySelector("i"),
         heading = node.querySelector("h1");
       const parts = Array.from(node.querySelectorAll("[data-part]"));
-      const limit = e.h * (e.w > e.h * 1.4 ? 0.94 : 0.49);
+      const limit = e.h * (e.w > e.h * 1.4 ? 0.94 : e.illustration.framing === "focus" ? 0.38 : 0.49);
       // Refit when fonts are ready so the first frame and a seek use the same metrics.
       const fit = () => {
         heading.style.fontSize = "";

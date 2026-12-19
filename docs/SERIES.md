@@ -44,17 +44,26 @@ needs local speech files. Export is a separate action.
   Check the suggested local layout for each scene. Ambiguous words such as
   “match” need supporting context before they trigger an illustration. A pair of keyboard shortcuts
   can appear together. Browser search tips can show a magnifier and moving
-  match highlights. Short steps separated by arrows can become a sequence.
+  match highlights. Address bar tips can show a pointer and typed selection.
+  Choose **Address bar** or **Enter address** to set either drawing manually.
+  Short steps separated by arrows can become a sequence.
   Choose **Use plain headline** or add a screenshot or clip as background.
   Going back to the raw script resets visual choices. In a saved scene,
   **Choose a visual** previews a new layout, illustration or plain headline.
   **Use my media** adds a screenshot or clip behind the headline. Undo
-  restores the earlier layout. Other layers stay in place.
+  restores the earlier layout. Other layers stay in place. Studio varies
+  illustrated layouts across scenes. Select a repeat warning to open that
+  scene and change **Illustration layout**, choose another drawing or add media.
   In a saved script, choose **Next episode**. Confirm the show name, episode
   number and target seconds. The word budget is a guide. Your words determine
-  actual timing. The new script inherits the frame, local voice, captions and
+  actual timing. **Preview** switches from an estimate to voiced timing once
+  every scene has audio. Compare it with the target and use the suggested
+  word count to add or trim narration. The export shows the final difference,
+  including any branded outro. The new script inherits the frame, local voice, captions and
   mix. Library and the outline selector group the original with its named
-  sequel without changing the original. The next episode uses your target
+  sequel without changing the original. Even from the pilot, the newest episode
+  sets the next number. **Use settings from** can copy an older episode’s
+  style while keeping that number. The next episode uses your target
   before the measured runtime or estimate. Render suggests the last successful
   quality, platform and cut when compatible. You can change them before export.
   Write `(45 seconds)`, `45s` or `0:45` in the heading or add a `Duration`
@@ -303,11 +312,19 @@ Cliffhanger: 10,000 overnight sign-ups, 9,000 are bots.
 Only the title line is needed; free text works too. On **Series**, choose
 **New episode → An outline**. Pick a show. Studio selects its latest valid
 numbered episode by season and episode, then by edit time for matching numbers.
-Check the thumbnail when available, voice, style, counters, end card and open
-question. Choose an earlier source under **Continues from** or select a bundled
+Check the thumbnail when available, voice, style and end card. Under
+**Review what carries forward**, confirm or edit the viewer question,
+closing hook and starting counters. **Plan episode** saves these in the new
+plan and writing prompt. Open **Previous episode notes** to revisit them.
+Choose an earlier source under **Continues from** or select a bundled
 example explicitly. Paste the outline. The episode opens on its
-**Plan** tab, which writes it in two steps. Each is a prompt to copy into any
-chat assistant (ChatGPT, Claude, Gemini, a local model) and a box for the reply:
+**Plan** tab. Write or paste two to thirty paragraphs in **Plain script**,
+separated by blank lines. Use one paragraph per scene. Put an optional short
+headline on its own first line. For skits, prefix each line with a cast
+name and a colon. Select **Use this script**, then **Finish remaining visuals
+locally**. The script uses the same saved voice and series settings.
+
+To write with a chat assistant instead, use the two prompts below.
 
 1. **The script.** The prompt holds your outline, the previous episode's
    narration as a sample of the voice, its scene order and the target length
@@ -349,7 +366,10 @@ episode from JSON"):
      For 9:16, preview the profile grid crop and edit **Cover headline**.
      An uploaded image takes priority over the title. Without an upload,
      an opening thumbnail card is kept unless you enter a headline.
-     Render and the creator bundle use the same saved cover.
+     For 16:9, use **Thumbnail source** to pick a still from a scene or
+     enter a cover headline. A selected scene includes its visible captions.
+     Uploaded artwork takes precedence. Render and the creator bundle use the
+     same saved cover. The bundle also keeps an alternative.
    - **Cast** (stickman skits): each character's name, style, colour, voice and
      speed, and personality notes.
    - **JSON**: the whole file, to paste, load or download.
@@ -357,7 +377,9 @@ episode from JSON"):
    Change **On-screen headline** independently of **Spoken line** where the
    layout supports it. Replace the visual, play the updated scene and use
    **Undo edit** or **Redo edit** to compare. If preview fails, use **Retry
-   preview**. The draft stays in the editor. Save before leaving the page.
+   preview**. Preview reports narration progress separately from draft
+   validation. If a scene fails, retry once the remaining scenes have finished.
+   Render prepares its own audio. The draft stays in the editor. Save before leaving the page.
 
    In **Scene direction**, choose **Compare three shots**. Inspect the local
    previews, then pick a framing and optionally lock it for recompilation.

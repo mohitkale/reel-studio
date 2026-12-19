@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import fixture from "../../examples/series/continuations/second-cup.json";
 import { runSeriesCompile } from "./series-compile";
 import { scriptBoard, splitScript } from "@/series/script";
+import { scriptSources } from "@/series/outline-source";
 import { scriptSequel, sequelTitle } from "@/series/script-sequel";
 import { episodeSchema } from "@/series/schema";
 import { MYSTERY, OUTLINE, SCRIPT } from "@/series/plan.fixtures";
@@ -77,6 +78,11 @@ it("continues a short pasted script directly and from an outline", async () => {
   const pilot = listing.find((ep) => ep.id === first.id)!;
   const follow = listing.find((ep) => ep.id === next.id)!;
   expect(pilot.outline).toMatchObject({ name: "Tips", number: 1, id: follow.outline!.id });
+  expect(scriptSources([pilot, follow], pilot.id)).toMatchObject([
+    { id: second.id, name: "Tips", number: 3, seconds: 15 },
+    { id: first.id, name: "Tips", number: 3 },
+  ]);
+  expect(scriptSources([follow, pilot], second.id)[0]?.id).toBe(second.id);
   const defaults = store.continuationForEpisode({
     ...second, renders: [], continuation: {
       ...second.continuation,
@@ -98,6 +104,46 @@ it("continues a short pasted script directly and from an outline", async () => {
   const result = await planner.applySeriesScript(plan.episode.id, JSON.stringify({ ...SCRIPT, scenes: SCRIPT.scenes.slice(0, 2) }));
   expect(result.plan?.scenes).toHaveLength(2);
   expect(result.episode?.stats?.scenes).toBe(2);
+});
+
+it("saves a confirmed cliffhanger separately from the question and starts the next counter", async () => {
+  const source = await planner.startSeriesPlan({ outline: "# One face (15 seconds)" });
+  const scripted = await planner.applySeriesScript(source.episode.id,
+    "Which profile would you check?\n\nThe same face appears on a third profile.", "plain");
+  const story = scripted.episode!.outlinePreview!.continuity;
+  expect(story).toMatchObject({
+    question: "Which profile would you check?", cliffhanger: "The same face appears on a third profile.",
+  });
+  const next = await planner.startSeriesPlan({
+    from: source.episode.id, outline: "# The third account",
+    continuity: { ...story, cliffhanger: "A third account appeared.", counters: [{ label: "DAY", value: 56 }] },
+  });
+  expect(next.prompt).toContain("Viewer question · Which profile would you check?");
+  expect(next.prompt).toContain("Closing hook · A third account appeared.");
+  expect(next.prompt).toContain("DAY · 56");
+  expect((await planner.getSeriesPlan(next.episode.id)).scriptPrompt).toBe(next.prompt);
+  const applied = await planner.applySeriesScript(next.episode.id, "Who is it?\n\nHere is the answer.", "plain");
+  expect(applied.episode?.outlinePreview?.counters).toContain("DAY 56");
+  expect((await store.getSeriesEpisode(source.episode.id)).outlinePreview?.counters).toContain("DAY 55");
+});
+
+it("takes ordinary paragraphs through Plan and finishes locally with the saved show", async () => {
+  const { episode, plan } = await planner.startSeriesPlan({ outline: "# New address (15 seconds)" });
+  const bad = await planner.applySeriesScript(episode.id, "Just one scene", "plain");
+  expect(bad.issues[0]?.message).toContain("blank lines");
+  expect((await planner.getSeriesPlan(episode.id)).plan).toEqual(plan);
+  const applied = await planner.applySeriesScript(episode.id,
+    "Skip the mouse\nJump to the address bar.\n\nThe address is selected. Type a new one.", "plain");
+  expect(applied.plan?.remaining).toBe(2);
+  const done = await planner.finishSeriesVisuals(episode.id);
+  expect(done.plan?.remaining).toBe(0);
+  expect(done.episode?.continuation?.targetSeconds).toBe(15);
+  const saved = episodeSchema.parse(done.episode?.json);
+  expect(saved.voice).toEqual(episodeSchema.parse(episode.json).voice);
+  expect(saved.scenes.map((s) => s.lines[0]?.text)).toEqual([
+    "Jump to the address bar.", "The address is selected. Type a new one.",
+  ]);
+  expect(saved.scenes[1]?.compose?.elements[0]).toMatchObject({ illustration: { subject: "address-entry" } });
 });
 
 it("keeps an explicit short target through reload and accepts two scenes without padding", async () => {

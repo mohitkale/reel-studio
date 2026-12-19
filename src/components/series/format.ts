@@ -1,3 +1,37 @@
+export function previewAudio(
+  scenes: readonly { state: string; audio?: string }[],
+  current: boolean,
+  busy: boolean,
+  musicOnly: boolean,
+) {
+  const kind = musicOnly ? "Score" : "Narration";
+  if (!current || !scenes.length)
+    return { complete: false, retry: false, message: kind + " pending" };
+  const ready = scenes.filter((s) => s.state === "ready" && s.audio).length;
+  const failed = scenes.filter((s) => s.state === "error").length;
+  const progress = ready + " of " + scenes.length + (musicOnly ? " scenes mixed" : " scenes voiced");
+  const complete = ready === scenes.length;
+  return {
+    complete,
+    retry: !complete && !busy,
+    message: complete ? (musicOnly ? "Score ready" : "Narration ready · " + progress)
+      : failed ? kind + " failed in " + failed + (failed === 1 ? " scene" : " scenes") + " · " + progress
+      : busy ? kind + " in progress · " + progress
+      : kind + " incomplete · " + progress,
+  };
+}
+
+/** Editing guidance only. Never stretch the voice or trim a line automatically. */
+export function durationAdvice(target: number, seconds: number, source: "Estimate" | "Voiced preview" | "Export", words?: number) {
+  const gap = Math.round((target - seconds) * 10) / 10;
+  const label = "Target " + target + "s · " + source + " " + seconds.toFixed(1) + "s";
+  if (Math.abs(gap) < 0.5) return label + " · On target";
+  const rate = words && seconds > 0 ? words / seconds : 2.75;
+  const count = Math.max(1, Math.round(Math.abs(gap) * rate));
+  const change = gap > 0 ? "short · Add" : "over · Trim";
+  return label + " · " + Math.abs(gap) + "s " + change + " about " + count + (count === 1 ? " word" : " words");
+}
+
 /** "5:23" for 323 seconds. */
 export function formatSeconds(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));

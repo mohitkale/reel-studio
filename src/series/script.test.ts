@@ -84,6 +84,20 @@ it("uses the surrounding topic only for related language and avoids keyword coll
   expect(suggestedVisual("Final score", "What a match!", 1, "", "Tennis app").label).toBe("Headline");
 });
 
+it("points to the address bar, preserves literal shortcuts and illustrates typing", () => {
+  const cards = splitScript("Skip the mouse\nJump to the address bar.\n\nSelect the address bar\nOn a Mac, press Command L. On Windows, press Control L.\n\nType and go\nThe whole address is selected. Type a new one and press Enter.");
+  const scenes = compileSeries(scriptBoard("Address bar", "9:16", cards)).episode.scenes;
+  expect(scenes.map((s) => s.compose?.elements[0])).toMatchObject([
+    { illustration: { subject: "address-bar" } },
+    { left: { title: "Cmd + L" }, right: { title: "Ctrl + L" } },
+    { illustration: { subject: "address-entry" } },
+  ]);
+  expect(scenes[2]?.compose?.set?.type).toBe("night");
+  expect(suggestedVisual("Mail", "Enter the postal address.", 0).label).toBe("Headline");
+  cards[2]!.plain = true;
+  expect(scriptBoard("Manual", "9:16", cards).scenes[2]?.staging.compose.elements[0]).not.toHaveProperty("illustration");
+});
+
 it("respects Unicode, explicit headings and editable fallbacks", () => {
   const script =
     "🌱 Bright leaves!\n\nA headline\nNarration stays intact.\n\n" +

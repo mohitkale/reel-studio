@@ -575,7 +575,13 @@ export async function writeCreatorBundle(
       signal?.throwIfAborted();
       const alt = t.name === "alternative";
       const targetFile = path.join(temp, basename + "." + t.name + ".jpg");
-      if (cover && !alt) {
+      // A platform thumbnail is pinned to this render, including legacy renders
+      // that sampled a scene without creating a separate title image.
+      const published = data.platform === "youtube" && !alt
+        ? seriesArtifactBase(video, data.platform) + ".youtube.thumb.jpg" : undefined;
+      if (published && (await lstat(published).catch(() => null))?.isFile()) {
+        await copyFile(published, targetFile);
+      } else if (cover && !alt) {
         // The generic bundle includes both orientations. Preserve the complete
         // cover on a different canvas, but use the platform's true grid crop.
         const fit = !data.platform && (t.w > t.h ? "16:9" : "9:16") !== aspect

@@ -4,6 +4,7 @@
  * renders made from it. Renders run as durable `series_episode` production jobs
  * on the worker, through the same path as `npm run series:render`.
  */
+import { scriptSequel } from "@/series/script-sequel";
 import { outlineShow, outlinePreview } from "@/series/outline-source";
 import { communityPin } from "@/series/community-pin";
 import { execFile } from "node:child_process";
@@ -354,6 +355,7 @@ export interface SeriesEpisodeSummary {
   name: string;
   show?: ShowSummary;
   outline?: ReturnType<typeof outlineShow>;
+  script?: NonNullable<ReturnType<typeof scriptSequel>> & { seconds: number };
   promoCalendar?: { product: string; start: string };
   createdAt: string;
   updatedAt: string;
@@ -817,9 +819,14 @@ export async function listSeriesEpisodes(): Promise<SeriesEpisodeSummary[]> {
             break;
           }
         }
+        const script = check.ok ? scriptSequel(check.episode) : undefined;
         return {
           id,
           name: meta.name,
+          script: script && {
+            ...script,
+            seconds: meta.continuation?.targetSeconds ?? latest?.durationSeconds ?? check.stats?.estimatedSeconds ?? 30,
+          },
           ...(show ? { show } : {}),
           ...(await planStatus(id)),
           ...(check.episode && !raw.cut && !raw.authoring?.variation

@@ -71,7 +71,14 @@ export function suggestedVisual(title: string, narration: string, index: number,
       ? "page-match"
       : /\b(?:find|search)\b/i.test(text) ? "page-search" : undefined
     : undefined;
-  const drawing = drawingFor(brief) ?? search;
+  const bar = /\b(?:address|url|location) bar\b/i;
+  const address = !keys.length && (!topic || topic === "tech") && bar.test(text + " " + context)
+    ? /\b(?:type|paste|enter|replace|selected|highlighted)\b/i.test(text) &&
+      /\b(?:address|url|link|new one|web site|website)\b/i.test(text)
+      ? "address-entry"
+      : bar.test(text) ? "address-bar" : undefined
+    : undefined;
+  const drawing = drawingFor(brief) ?? address ?? search;
   const subject = drawing ?? topic;
   const pair = keys.length === 2 && keys[0]!.name !== keys[1]!.name && title.length <= 40;
   const points = line.split(/\s*(?:→|;)\s*/);
@@ -80,8 +87,10 @@ export function suggestedVisual(title: string, narration: string, index: number,
   const definition = line.match(/^(.{1,28}?)\s+(?:means|stands for)\s+(.{1,120})$/i);
   const meaning = definition && definition[1]!.toLowerCase() === title.trim().toLowerCase()
     ? definition[2] : undefined;
+  const framing = [undefined, "reverse", "focus"][index % 3];
+  const illustration = { subject, ...(framing ? { framing } : {}) };
   const recipe = drawing
-    ? { recipe: "title-card", title, illustration: { subject: drawing } }
+    ? { recipe: "title-card", title, illustration }
     : pair
     ? { recipe: "versus", left: keys[0]!.side, right: keys[1]!.side, verdict: title }
     : keys.length === 1
@@ -91,7 +100,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
     : meaning && title.length <= 28
     ? { recipe: "definition", term: title, meaning }
     : subject
-    ? { recipe: "title-card", title, illustration: { subject } }
+    ? { recipe: "title-card", title, illustration }
     : { recipe: "title-card", title };
   return {
     review: !drawing && recipe.recipe === "title-card" && keys.length !== 1,
@@ -99,7 +108,7 @@ export function suggestedVisual(title: string, narration: string, index: number,
       list ? "Step by step" : recipe.recipe === "definition" ? "Definition" :
       subject ? "Illustrated · " + subject : "Headline",
     compose: {
-      set: { type: search ? "night" : ["night", "blueprint", "stage"][index % 3]! },
+      set: { type: search || address ? "night" : ["night", "blueprint", "stage"][index % 3]! },
       transition: index ? "fade" : "cut",
       elements: [{ type: "recipe", accent, ...recipe }],
     },

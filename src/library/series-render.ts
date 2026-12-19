@@ -385,6 +385,22 @@ export async function renderSeriesEpisode(
   }
   const base = out.replace(/\.mp4$/i, "");
   let thumbnail = input.uploadedThumbnail;
+  const { coverHeadline, coverScene, mark } = input.episode.episode;
+  if (!thumbnail && aspect === "16:9") {
+    const selected = built.timeline.scenes.find((s) => s.id === coverScene);
+    if (selected) {
+      thumbnail = base + ".thumbnail.jpg";
+      execFileSync("ffmpeg", [
+        "-v", "error", "-y", "-ss", (selected.start + selected.dur / 2).toFixed(3),
+        "-i", out, "-frames:v", "1", "-vf", "scale=1280:720", "-q:v", "2", thumbnail,
+      ]);
+    } else if (coverHeadline) {
+      const { landscapeCover } = await import("@/series/portrait-cover");
+      const sharp = (await import("sharp")).default;
+      thumbnail = base + ".thumbnail.jpg";
+      await sharp(Buffer.from(landscapeCover(mark, coverHeadline))).jpeg({ quality: 94 }).toFile(thumbnail);
+    }
+  }
   // a thumbnail card, or a compose scene marked as the thumbnail (a stickman title card)
   const first = input.episode.scenes[0];
   if (
@@ -402,7 +418,6 @@ export async function renderSeriesEpisode(
       (!thumbnail || input.episode.episode.coverHeadline)) {
     const { portraitCover } = await import("@/series/portrait-cover");
     const sharp = (await import("sharp")).default;
-    const { coverHeadline, mark } = input.episode.episode;
     thumbnail = base + ".thumbnail.jpg";
     await sharp(Buffer.from(portraitCover(mark, false, coverHeadline)))
       .jpeg({ quality: 94 }).toFile(thumbnail);

@@ -308,7 +308,7 @@ export function useStartSeriesEpisode() {
 export function useStartSeriesPlan() {
   const update = useEpisodeCache();
   return useMutation({
-    mutationFn: (body: { outline: string; pace?: import("@/series/reel-pace").ReelPace; seconds?: number; from?: string; name?: string }) =>
+    mutationFn: (body: { outline: string; continuity?: import("@/series/outline-source").Continuity; pace?: import("@/series/reel-pace").ReelPace; seconds?: number; from?: string; name?: string }) =>
       apiPost<{
         episode: SeriesEpisodeDetail;
         plan: SeriesPlanView;
@@ -323,8 +323,8 @@ export function useApplySeriesPlan(id: string) {
   const update = useEpisodeCache();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { reply: string; sceneId?: string } | { finishVisuals: true }) =>
-      "finishVisuals" in body
+    mutationFn: (body: { reply: string; sceneId?: string } | { finishVisuals: true } | { plainScript: string }) =>
+      "finishVisuals" in body || "plainScript" in body
         ? apiPost<SeriesPlanResult>(`/api/series-episodes/${id}/plan`, body)
         : body.sceneId
         ? apiPost<SeriesPlanResult>(

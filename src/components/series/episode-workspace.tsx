@@ -81,7 +81,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompilePanel } from "./compile-panel";
 import { cn } from "@/lib/utils";
-import { coverText, portraitCover } from "@/series/portrait-cover";
+import { coverText, landscapeCover, portraitCover } from "@/series/portrait-cover";
 import { PlanTab } from "@/components/series/plan-tab";
 import { BrandPanel } from "@/components/series/brand-panel";
 import { LanguageDialog } from "@/components/series/language-dialog";
@@ -117,19 +117,21 @@ import {
   type CastDraft,
 } from "@/components/series/cast-tab";
 import {
+  durationAdvice,
   formatLeft,
   formatSeconds,
   formatRenderSize,
   steadyEstimate,
 } from "@/components/series/format";
 
-import { visualChoice } from "@/series/visual-choice";
+import { visualChoice, repeatedArt } from "@/series/visual-choice";
 import { applyRoll, rollTargets } from "@/series/b-roll";
 import { Text as TextIcon, Monitor, CookingPot, BookOpen, Rocket, Plane, Users, Search, CircleHelp, Smartphone, ClipboardList, Trophy } from "lucide-react";
 
 const illustrationChoices = [
   ["plain", "Headline", TextIcon], ["tech", "Technology", Monitor],
   ["page-search", "Page search", Search], ["page-match", "Next match", Monitor],
+  ["address-bar", "Address bar", Monitor], ["address-entry", "Enter address", Monitor],
   ["updates", "Updates", Smartphone], ["profiles", "Profiles", Users],
   ["guest-list", "Guest list", ClipboardList], ["mystery", "Mystery", Search],
   ["question", "Question", CircleHelp], ["science", "Science", Rocket],
@@ -530,12 +532,25 @@ function SceneForm({
           <fieldset className="grid gap-2 rounded-lg border p-3">
             <legend className="px-1 text-sm font-medium">Choose a visual</legend>
             <p className="text-muted-foreground text-xs">
-              Current visual · {choices.current}. Choose a layout to preview it. Undo restores your previous design.
+              Current visual · {choices.current?.replaceAll("-", " ")}. Choose a layout to preview it. Undo restores your previous design.
             </p>
             <Button size="sm" variant="outline" className="h-auto whitespace-normal"
               onClick={() => choose("suggested")}>
               Suggested · {choices.label}
             </Button>
+            {choices.framing && (
+              <label className="grid gap-1 text-sm">Illustration layout
+                <select className="bg-background rounded-md border p-2" value={choices.framing}
+                  onChange={(event) => {
+                    onChange({ ...scene, compose: choices.reframe(event.target.value) });
+                    preview();
+                  }}>
+                  <option value="standard">Standard</option>
+                  <option value="reverse">Swap sides</option>
+                  <option value="focus">Larger illustration</option>
+                </select>
+              </label>
+            )}
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4">
               {illustrationChoices.map(([key, label, Icon]) => (
                 <Button key={key} variant="outline" className="h-auto flex-col gap-1 px-1 py-2 text-xs"
@@ -1242,25 +1257,29 @@ function AddMediaButton({
   );
 }
 
-function CoverPanel({ episode, draft, setHeadline }: {
+function CoverPanel({ episode, draft, setHeadline, setScene }: {
   episode: SeriesEpisodeDetail;
   draft: Draft;
   setHeadline: (v: string | undefined) => void;
+  setScene: (v: string | undefined) => void;
 }) {
   const portrait = aspectOf(draft) === "9:16";
+  const wide = aspectOf(draft) === "16:9";
+  const scene = wide && draft.scenes.find((s) => s.id === draft.episode?.coverScene);
   const headline = String(draft.episode?.coverHeadline ?? "");
   const mark = String(draft.episode?.mark || episode.name);
   const first = draft.scenes[0];
   const authored = first?.format === "thumb" || first?.data?.thumbnail === true;
-  const src = episode.coverUrl ?? (portrait && (!authored || headline.trim())
-    ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(portraitCover(mark, false, headline))
-    : null);
+  const artwork = portrait && (!authored || headline.trim())
+    ? portraitCover(mark, false, headline)
+    : wide && !scene && headline.trim() ? landscapeCover(mark, headline) : null;
+  const src = episode.coverUrl ?? (artwork ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(artwork) : null);
   const cover = useSeriesCover(episode.id);
   const fileRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className="grid gap-2">
       <Label>Cover image (optional)</Label>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <div className={cn("bg-muted flex shrink-0 items-center justify-center overflow-hidden rounded-lg border", portrait ? "aspect-[9/16] w-24" : "aspect-video w-48")}>
           {src ? (
             /* eslint-disable-next-line @next/next/no-img-element */
@@ -1271,7 +1290,7 @@ function CoverPanel({ episode, draft, setHeadline }: {
             />
           ) : (
             <span className="text-muted-foreground px-2 text-center text-xs">
-              No cover: the episode&apos;s thumbnail card is frame 0
+              {scene ? "Frame from " + scene.slug + " at export" : authored ? "Opening card" : "Automatic thumbnail"}
             </span>
           )}
         </div>
@@ -1280,11 +1299,21 @@ function CoverPanel({ episode, draft, setHeadline }: {
             Upload a cover in the video’s frame shape to use it as the first frame and thumbnail.
             {portrait && " The profile grid uses the center 3:4 crop."}
           </p>
-          {portrait && !episode.coverUrl && (
+          {wide && !episode.coverUrl && (
+            <label className="grid gap-1 text-sm">Thumbnail source
+              <select className="bg-background max-w-full rounded-md border p-2" value={scene ? scene.id : ""}
+                onChange={(event) => setScene(event.target.value || undefined)}>
+                <option value="">Cover headline or automatic</option>
+                {draft.scenes.map((s, i) => <option key={s.id} value={s.id}>Scene {i + 1} · {s.slug}</option>)}
+              </select>
+              {scene && "Uses the middle of this scene, including visible captions."}
+            </label>
+          )}
+          {(portrait || wide) && !scene && !episode.coverUrl && (
             <label className="text-sm">
               Cover headline
               <Input value={headline} maxLength={80}
-                placeholder={authored ? "Use opening card" : coverText(mark).headline}
+                placeholder={authored ? "Use opening card" : wide ? "Automatic frame" : coverText(mark).headline}
                 onChange={(event) => setHeadline(event.target.value || undefined)} />
             </label>
           )}
@@ -1378,7 +1407,7 @@ function EpisodeTab({
     setDraft({ ...draft, score: { ...score, ...patch } });
   return (
     <div className="grid gap-5">
-      <CoverPanel episode={episode} draft={draft} setHeadline={(coverHeadline) => setEp({ coverHeadline })} />
+      <CoverPanel episode={episode} draft={draft} setScene={(coverScene) => setEp({ coverScene })} setHeadline={(coverHeadline) => setEp({ coverHeadline })} />
       <SpeechDirection
         scenes={draft.scenes}
         onMix={setScore}
@@ -1810,6 +1839,7 @@ function RenderProgress({ render }: { render: SeriesRenderView }) {
 }
 
 function RenderRow({
+  targetSeconds,
   episodeId,
   render,
   version,
@@ -1819,6 +1849,7 @@ function RenderRow({
   onRetry,
 }: {
   episodeId: string;
+  targetSeconds?: number;
   render: SeriesRenderView;
   retryDisabled: boolean;
   onRetry: () => void;
@@ -1911,6 +1942,12 @@ function RenderRow({
             </Button>
           )}
         </div>
+        {targetSeconds && render.videoUrl && (mediaDuration ?? render.durationSeconds) != null && (
+          <p className="text-sm">
+            {durationAdvice(targetSeconds, mediaDuration ?? render.durationSeconds!, "Export")}
+            {render.outro && " · Includes the branded outro"}
+          </p>
+        )}
         {active && <RenderProgress render={render} />}
         {render.error && (
           <p className="text-destructive text-xs break-words">{render.error}</p>
@@ -2282,6 +2319,7 @@ function RendersTab({
           key={r.jobId}
           episodeId={episode.id}
           render={r}
+          targetSeconds={episode.continuation?.targetSeconds}
           version={r.version ?? episode.renders.length - i}
           canceling={cancel.isPending}
           onCancel={() => cancel.mutate(r.jobId)}
@@ -2477,6 +2515,8 @@ export function EpisodeWorkspace({
 
       {previewing && (
         <SeriesPreviewPlayer
+          targetSeconds={episode.continuation?.targetSeconds}
+          words={result.stats?.words}
           episodeId={episode.id}
           musicOnly={
             !!readDirection(d) ||
@@ -2535,7 +2575,11 @@ export function EpisodeWorkspace({
                   (v.provider === "cartesia" || v.provider === "elevenlabs"),
               )
                 ? "Valid episode JSON · review cloud speech before render"
-                : "Ready to render"}
+                : activeRender
+                  ? "Export " + activeRender.state.replaceAll("_", " ")
+                  : draft !== debounced || check.isPending
+                    ? "Checking the draft…"
+                    : "Draft valid · Render prepares audio separately"}
             </span>
           ) : (
             <span className="text-destructive flex items-center gap-1.5">
@@ -2543,12 +2587,24 @@ export function EpisodeWorkspace({
               {result.issues.length} issue(s)
             </span>
           )}
+          {d && repeatedArt(d.scenes).map(({ index, message }) => (
+            <Button key={index} variant="outline" size="sm" className="h-auto whitespace-normal"
+              onClick={() => { setSelected(d.scenes[index]!.id); setTab("scenes"); }}>
+              {message} · Review scene {index + 1}
+            </Button>
+          ))}
           {result.stats && (
             <span className="text-muted-foreground">
               {result.stats.scenes} scenes · {result.stats.lines} lines ·{" "}
               {result.stats.words} words · {result.stats.elements} visual
               elements · about {formatSeconds(result.stats.estimatedSeconds)}
             </span>
+          )}
+          {!previewing && episode.continuation?.targetSeconds && result.stats && result.stats.words > 0 && !episode.planStatus?.startsWith("Needs script") && (
+            <p className="w-full text-sm">
+              {durationAdvice(episode.continuation.targetSeconds, result.stats.estimatedSeconds, "Estimate", result.stats.words)}
+              {" · "}Open Preview to measure the narration.
+            </p>
           )}
           {!result.ok && (
             <ul className="text-destructive w-full list-disc space-y-0.5 pl-5 text-xs">

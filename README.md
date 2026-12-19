@@ -145,15 +145,22 @@ Plan an episode from an outline, or start with a format for quizzes, chat storie
 countdowns, explainers, or stickman skits. Edit the narration and visuals scene by scene,
 preview them with Kokoro voice, and export vertical, square, or widescreen video.
 The episode is a single JSON file you can reuse for the next cut.
-Open **Plan** to finish a script. Select **Finish remaining visuals locally**
-to illustrate supported briefs in one pass. Review flagged fallbacks before export.
+In **Plan**, paste your own paragraphs and choose **Use this script**, or
+copy the prompt into a writing assistant. Select **Finish remaining visuals locally**
+to illustrate supported briefs in one pass, including browser address bar tips. Review repeated drawings and change the illustration layout before export.
 You can also choose to export
 an unfinished rough cut for feedback. For portrait videos, review the cover
-headline and profile grid crop before exporting. Numbered covers separate the
+headline and profile grid crop before exporting. On YouTube, pick a scene or
+set a headline for the render and creator bundle. Numbered covers separate the
 series label from the episode title. In a saved script, choose
-**Next episode** to name the show and carry its timing and style forward.
+**Next episode** to name the show. Reopening a pilot suggests the next number
+and the latest settings, with an option to reuse an earlier style.
 New short scripts open on the first beat. Choose **Standard** for longer pauses.
 For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
+Preview reports narration progress, compares spoken duration with the target
+and suggests edits. Render prepares its audio independently.
+Check the viewer question, cliffhanger and starting counters before planning
+the next episode.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
