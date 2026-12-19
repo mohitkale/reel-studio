@@ -17,6 +17,7 @@ import {
   useSeriesPlan,
   type SeriesPlanResult,
 } from "@/hooks/series-episodes";
+import { continuityNote } from "@/series/outline-source";
 import { LayoutPanel } from "@/components/series/layout-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -181,6 +182,12 @@ export function PlanTab({
               </span>
             )}
           </div>
+          {plan.continuity && continuityNote(plan.continuity) && (
+            <details>
+              <summary className="cursor-pointer">Previous episode notes</summary>
+              <p className="whitespace-pre-wrap break-words">{continuityNote(plan.continuity)}</p>
+            </details>
+          )}
           {(plan.step === "script" || open === "script") && (
             <div className="grid gap-2">
               <strong>Write or paste your script</strong>

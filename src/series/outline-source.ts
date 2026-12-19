@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { SeriesEpisode } from "./schema";
 import type { SeriesEpisodeSummary } from "@/library/series-episodes";
 
@@ -58,6 +59,40 @@ export function scriptSources(rows: SeriesEpisodeSummary[], id: string) {
   );
 }
 
+export const continuitySchema = z.object({
+  question: z.string().max(2400),
+  cliffhanger: z.string().max(4800),
+  counters: z.array(z.object({
+    label: z.string().min(1).max(28),
+    value: z.union([z.number(), z.string().max(120)]),
+  })).max(4),
+});
+export type Continuity = z.infer<typeof continuitySchema>;
+
+export function continuityOf(ep: SeriesEpisode): Continuity {
+  const body = ep.scenes.filter((s) => s.format === "compose" && s.lines.length);
+  const calls = body.filter((s) => s.slug.startsWith("call"));
+  const cliffs = body.filter((s) => /^(cliff|reveal)/.test(s.slug));
+  const closing = body.at(-1);
+  const ending = cliffs.length ? cliffs : closing && !calls.includes(closing) ? [closing] : [];
+  const viewer = calls.length ? calls : body.filter((s) => !ending.includes(s));
+  const question = ep.channel?.continuation.questions.join(" ") ||
+    viewer.flatMap((s) => s.lines).reverse().find((l) => /[?？]/.test(l.text))?.text || "";
+  return {
+    question: question.slice(0, 2400),
+    cliffhanger: ending.flatMap((s) => s.lines.map((l) => l.text)).join(" ").slice(-4800),
+    counters: ep.episode.hud.map((h) => ({ label: h.label, value: h.keys.at(-1)?.[1] ?? 0 })),
+  };
+}
+
+export function continuityNote(story: Continuity) {
+  return [
+    story.question && "Viewer question · " + story.question,
+    story.cliffhanger && "Closing hook · " + story.cliffhanger,
+    ...story.counters.map((c) => c.label + " · " + c.value),
+  ].filter(Boolean).join("\n");
+}
+
 export function outlinePreview(ep: SeriesEpisode) {
   const last = (prefix: string) => ep.scenes.filter((s) => s.slug.startsWith(prefix))
     .flatMap((s) => s.lines.map((l) => l.text));
@@ -65,6 +100,7 @@ export function outlinePreview(ep: SeriesEpisode) {
     [...last("call"), ...last("cliff")].reverse().find((s) => s.includes("?")) ||
     last("cliff").join(" ");
   return {
+    continuity: continuityOf(ep),
     mark: ep.episode.mark,
     voice: ep.voice.voiceId + " · " + ep.voice.speed + "×",
     cast: ep.cast?.map((c) => c.name + " · " + (c.voice?.voiceId ?? ep.voice.voiceId)).join(", "),

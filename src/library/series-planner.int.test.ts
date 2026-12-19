@@ -106,6 +106,27 @@ it("continues a short pasted script directly and from an outline", async () => {
   expect(result.episode?.stats?.scenes).toBe(2);
 });
 
+it("saves a confirmed cliffhanger separately from the question and starts the next counter", async () => {
+  const source = await planner.startSeriesPlan({ outline: "# One face (15 seconds)" });
+  const scripted = await planner.applySeriesScript(source.episode.id,
+    "Which profile would you check?\n\nThe same face appears on a third profile.", "plain");
+  const story = scripted.episode!.outlinePreview!.continuity;
+  expect(story).toMatchObject({
+    question: "Which profile would you check?", cliffhanger: "The same face appears on a third profile.",
+  });
+  const next = await planner.startSeriesPlan({
+    from: source.episode.id, outline: "# The third account",
+    continuity: { ...story, cliffhanger: "A third account appeared.", counters: [{ label: "DAY", value: 56 }] },
+  });
+  expect(next.prompt).toContain("Viewer question · Which profile would you check?");
+  expect(next.prompt).toContain("Closing hook · A third account appeared.");
+  expect(next.prompt).toContain("DAY · 56");
+  expect((await planner.getSeriesPlan(next.episode.id)).scriptPrompt).toBe(next.prompt);
+  const applied = await planner.applySeriesScript(next.episode.id, "Who is it?\n\nHere is the answer.", "plain");
+  expect(applied.episode?.outlinePreview?.counters).toContain("DAY 56");
+  expect((await store.getSeriesEpisode(source.episode.id)).outlinePreview?.counters).toContain("DAY 55");
+});
+
 it("takes ordinary paragraphs through Plan and finishes locally with the saved show", async () => {
   const { episode, plan } = await planner.startSeriesPlan({ outline: "# New address (15 seconds)" });
   const bad = await planner.applySeriesScript(episode.id, "Just one scene", "plain");

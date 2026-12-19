@@ -22,7 +22,7 @@ import { PacePicker } from "@/components/series/script-start";
 import type { ReelPace } from "@/series/reel-pace";
 import { parseSeriesOutline } from "@/series/outline";
 import { Input } from "@/components/ui/input";
-import { outlineShows } from "@/series/outline-source";
+import { outlineShows, type Continuity } from "@/series/outline-source";
 import { LISTING_GRID_6_CARDS } from "@/lib/listing-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -72,6 +72,11 @@ function NewEpisodeDialog() {
   const detail = useSeriesEpisode(open && source === "outline" && saved ? saved.id : "");
   const preview = sample ? data?.examples.find((e) => e.id === continues)?.outlinePreview
     : detail.data?.outlinePreview;
+  const [edited, setEdited] = React.useState<{ id: string; story: Continuity }>();
+  const story = edited?.id === continues ? edited.story : preview?.continuity;
+  const revise = (changes: Partial<Continuity>) => {
+    if (story) setEdited({ id: continues, story: { ...story, ...changes } });
+  };
   const image = saved?.coverUrl ?? saved?.latestThumbnailUrl;
   const [text, setText] = React.useState("");
   const [pace, setPace] = React.useState<ReelPace>("auto");
@@ -85,15 +90,16 @@ function NewEpisodeDialog() {
     if (source === "outline") {
       if (!continues || !preview || invalidDuration) return;
       plan.mutate(
-        { outline: text, from: continues, ...(pace !== "auto" ? { pace } : {}), ...(duration ? { seconds: Number(duration) } : {}) },
+        { outline: text, from: continues, continuity: story, ...(pace !== "auto" ? { pace } : {}), ...(duration ? { seconds: Number(duration) } : {}) },
         {
           onSuccess: ({ episode }) => {
             setOpen(false);
             setText("");
+            setEdited(undefined);
             setDuration("");
             setPace("auto");
             toast.success("Planned from the outline", {
-              description: "Copy the script prompt on the Plan tab.",
+              description: "Write your script in Plan or copy the prompt.",
             });
             router.push(`/series/${episode.id}`);
           },
@@ -158,7 +164,7 @@ function NewEpisodeDialog() {
           >
             <option value="compact">Compact storyboard JSON</option>
             <option value="outline">
-              An outline (written with a chat assistant)
+              An outline (write it yourself or use a chat assistant)
             </option>
             <option value="paste">My own JSON (paste or upload)</option>
             {examples.map((ex) => (
@@ -199,8 +205,30 @@ function NewEpisodeDialog() {
                 <p>Voice · {preview.voice}</p>
                 {preview.cast && <p>Cast · {preview.cast}</p>}
                 <p>{preview.style}{preview.end && " · End card"}</p>
-                {preview.counters && <p>Counters · {preview.counters}</p>}
-                <p>Open thread · {preview.question || "No question saved"}</p>
+                {story && <fieldset className="mt-3 grid gap-2">
+                  <legend className="font-medium">Review what carries forward</legend>
+                  <p>These notes are for the new plan. The original stays unchanged.</p>
+                  <label>Viewer question
+                    <Textarea value={story.question} maxLength={2400} rows={2}
+                      onChange={(e) => revise({ question: e.target.value })} />
+                  </label>
+                  <label>Closing hook or cliffhanger
+                    <Textarea value={story.cliffhanger} maxLength={4800} rows={3}
+                      onChange={(e) => revise({ cliffhanger: e.target.value })} />
+                  </label>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {story.counters.map((counter, i) => (
+                      <label key={i}>Starting {counter.label}
+                        <Input maxLength={120} value={counter.value} onChange={(e) => {
+                          const raw = e.target.value;
+                          const value = Number.isFinite(Number(raw)) && String(Number(raw)) === raw ? Number(raw) : raw;
+                          revise({ counters: story.counters.map((c, j) => i === j ? { ...c, value } : c) });
+                        }} />
+                      </label>
+                    ))}
+                  </div>
+                  {edited?.id === continues && <Button variant="outline" size="sm" onClick={() => setEdited(undefined)}>Restore previous details</Button>}
+                </fieldset>}
               </div>
             </div> : <p role="status" className="text-sm">
               {detail.error ? "Could not load this episode. Choose another source." :

@@ -312,8 +312,11 @@ Cliffhanger: 10,000 overnight sign-ups, 9,000 are bots.
 Only the title line is needed; free text works too. On **Series**, choose
 **New episode → An outline**. Pick a show. Studio selects its latest valid
 numbered episode by season and episode, then by edit time for matching numbers.
-Check the thumbnail when available, voice, style, counters, end card and open
-question. Choose an earlier source under **Continues from** or select a bundled
+Check the thumbnail when available, voice, style and end card. Under
+**Review what carries forward**, confirm or edit the viewer question,
+closing hook and starting counters. **Plan episode** saves these in the new
+plan and writing prompt. Open **Previous episode notes** to revisit them.
+Choose an earlier source under **Continues from** or select a bundled
 example explicitly. Paste the outline. The episode opens on its
 **Plan** tab. Write or paste two to thirty paragraphs in **Plain script**,
 separated by blank lines. Use one paragraph per scene. Put an optional short

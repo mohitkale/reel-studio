@@ -13,6 +13,7 @@ import {
   resolveSeriesCast,
   SeriesCastMissing,
 } from "@/library/series-cast";
+import { continuitySchema } from "@/series/outline-source";
 import { SERIES_ASPECTS } from "@/series/aspect";
 import { castMemberSchema } from "@/series/schema";
 
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
     const body = parseClientInput(
       z.object({
         outline: z.string().min(1).max(20_000),
+        continuity: continuitySchema.optional(),
         pace: z.enum(["auto", "quick", "standard"]).optional(),
         seconds: z.number().int().positive().max(43200).optional(),
         aspect: z.enum(SERIES_ASPECTS).optional(),

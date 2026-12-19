@@ -308,7 +308,7 @@ export function useStartSeriesEpisode() {
 export function useStartSeriesPlan() {
   const update = useEpisodeCache();
   return useMutation({
-    mutationFn: (body: { outline: string; pace?: import("@/series/reel-pace").ReelPace; seconds?: number; from?: string; name?: string }) =>
+    mutationFn: (body: { outline: string; continuity?: import("@/series/outline-source").Continuity; pace?: import("@/series/reel-pace").ReelPace; seconds?: number; from?: string; name?: string }) =>
       apiPost<{
         episode: SeriesEpisodeDetail;
         plan: SeriesPlanView;

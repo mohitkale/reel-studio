@@ -20,6 +20,7 @@ import { scriptSequel } from "@/series/script-sequel";
 import { extractJson } from "@/lib/paste-storyboard";
 import type { SeriesAspect } from "@/series/aspect";
 import { ProviderError } from "@/providers/voice/types";
+import { continuitySchema, continuityOf, continuityNote, type Continuity } from "@/series/outline-source";
 import { parseSeriesOutline } from "@/series/outline";
 import {
   buildScenePrompt,
@@ -64,6 +65,7 @@ const SCENE_LIBRARY = ["glimpse-s1e01", "glimpse-s1e02", "glimpse-s1e03"];
 const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 
 const planSchema = z.object({
+  continuity: continuitySchema.optional(),
   outline: z.string(),
   seconds: z.number().positive().optional(),
   pace: z.enum(["auto", "quick", "standard"]).optional(),
@@ -92,6 +94,7 @@ type Plan = z.infer<typeof planSchema>;
 
 export interface SeriesPlanView {
   speakers?: string[];
+  continuity?: Continuity;
   step: Plan["step"];
   from: string;
   outline: string;
@@ -142,8 +145,14 @@ async function writePlan(id: string, plan: Plan): Promise<void> {
 }
 
 /** The episode a plan continues from, with the plan's own cast when it has one. */
-async function planBase(plan: Pick<Plan, "from" | "cast" | "aspect">) {
+async function planBase(plan: Pick<Plan, "from" | "cast" | "aspect" | "continuity">) {
   const loaded = await loadBase(plan.from);
+  // loadBase parses a fresh copy. Set only existing counters on the new plan.
+  for (const h of loaded.episode.hud) {
+    const saved = plan.continuity?.counters.find((c) => c.label === h.label);
+    const key = h.keys.at(-1);
+    if (saved && key) key[1] = saved.value;
+  }
   const base = plan.aspect
     ? { ...loaded, episode: { ...loaded.episode, aspect: plan.aspect } }
     : loaded;
@@ -180,6 +189,7 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
     }));
   return {
     step: plan.step,
+    continuity: plan.continuity,
     speakers: isSkitEpisode(episode) ? episode.cast?.map((c) => c.name) : undefined,
     from: plan.from,
     outline: plan.outline,
@@ -214,8 +224,17 @@ function parseReply(
     : { ok: false, issues: [{ path: "", message: extracted.reason }] };
 }
 
+function planPrompt(plan: Plan, base: SeriesEpisode) {
+  const outline = parseSeriesOutline(plan.outline);
+  outline.seconds = plan.seconds ?? outline.seconds;
+  const note = continuityNote(plan.continuity ?? continuityOf(base));
+  if (note) outline.text += "\n\nConfirmed continuity from the previous episode. Prefer these notes over voice samples.\n" + note;
+  return buildScriptPrompt({ outline, base, pace: plan.pace });
+}
+
 /** Start an episode from an outline: a skeleton episode and the plan. */
 export async function startSeriesPlan(input: {
+  continuity?: Continuity;
   outline: string;
   seconds?: number;
   pace?: Plan["pace"];
@@ -239,6 +258,7 @@ export async function startSeriesPlan(input: {
   const from =
     input.from?.trim() || (cast ? DEFAULT_SKIT_BASE : DEFAULT_PLAN_BASE);
   const base = await planBase({
+    continuity: input.continuity,
     from,
     cast,
     ...(input.aspect ? { aspect: input.aspect } : {}),
@@ -278,6 +298,7 @@ export async function startSeriesPlan(input: {
     name: input.name?.trim() || skeleton.episode.mark,
   });
   const plan: Plan = {
+    continuity: continuitySchema.parse(input.continuity ?? continuityOf(base)),
     outline: outline.text,
     pace: input.pace,
     ...(outline.seconds ? { seconds: outline.seconds } : {}),
@@ -294,7 +315,7 @@ export async function startSeriesPlan(input: {
   return {
     episode: { ...episode, planned: true, planStatus: "Needs script" },
     plan: view(plan, skeleton),
-    prompt: buildScriptPrompt({ outline, base, pace: input.pace }),
+    prompt: planPrompt(plan, base),
   };
 }
 
@@ -307,11 +328,7 @@ export async function getSeriesPlan(
   const base = await planBase(plan);
   return {
     plan: view(plan, episode.success ? episode.data : base),
-    scriptPrompt: buildScriptPrompt({
-      pace: plan.pace,
-      outline: { ...parseSeriesOutline(plan.outline), ...(plan.seconds ? { seconds: plan.seconds } : {}) },
-      base,
-    }),
+    scriptPrompt: planPrompt(plan, base),
   };
 }
 

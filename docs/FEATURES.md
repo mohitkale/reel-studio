@@ -105,7 +105,8 @@ checks the approved cut and includes its map credits and source references.
 **Use my script** opens a blank scene editor during setup (CRT01).
 In Series (SER01), a saved script supports **Next episode** with the latest show number
 and a choice of source settings, local visual
-suggestions and a profile grid preview. Outline plans accept plain scripts or assistant replies, show missing work and
+suggestions and a profile grid preview. Outline plans keep editable continuity notes,
+accept plain scripts or assistant replies, show missing work and
 can finish draft visuals together. Render offers one creator bundle action
 with local folder access. Library (PRJ01) links to the latest available MP4.
 

@@ -30,6 +30,10 @@ it("shows the saved voice, last counter, cliffhanger and correct next episode", 
     voice: "af_heart · 1.04×", question: "So how do we know who is real?",
     counters: "DAY 55, CODEBASES 1", end: true,
   });
+  const story = outlinePreview(base).continuity;
+  expect(story.question).toContain("ship small changes");
+  expect(story.cliffhanger).toContain("Nine thousand of them are bots.");
+  expect(story.cliffhanger).toContain("So how do we know who is real?");
   const source = { ...base, episode: { ...base.episode, mark: "Glimpse S2E09" } };
   expect(episodeCode(parseSeriesOutline("Next time"), source)).toMatchObject({ season: 2, number: 10 });
 });

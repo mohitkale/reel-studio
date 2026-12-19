@@ -158,6 +158,8 @@ and the latest settings, with an option to reuse an earlier style.
 New short scripts open on the first beat. Choose **Standard** for longer pauses.
 For outlines, enter **Target seconds** or put `(45 seconds)` in the heading.
 Preview compares the spoken duration with that target and suggests edits.
+Check the viewer question, cliffhanger and starting counters before planning
+the next episode.
 
 [Compile a skit or factual explainer](docs/SERIES.md#compile-a-compact-storyboard) from a compact, versioned Storyboard v1 file.
 
