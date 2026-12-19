@@ -7,6 +7,8 @@ import { runSeriesCompile } from "./series-compile";
 import { variationSpec, variationPlan } from "./series-variations";
 import { comparison, selectCut } from "./series-comparison";
 import { runBatch } from "./series-variation-run";
+import { replicate } from "./series-insights";
+import { resultStore } from "./series-results";
 import storyboard from "../../examples/series/growth/promo-solution.json";
 import single from "../../examples/series/growth/variations.json";
 const jobs = new Map<
@@ -87,5 +89,32 @@ it("queues once, isolates cancellations and retries only selected failures", asy
   expect(result.rows.map((r) => r.attempt)).toEqual([0, 1, 0]);
   expect(jobs.size).toBe(4);
   await runBatch({ ...x, operation: "resume" });
+  expect(jobs.size).toBe(6);
+  const winner = m.rows[1]!;
+  const ledger = resultStore(id, 0, (previous) => ({
+    ...previous,
+    records: Array.from({ length: 6 }, (_, index) => {
+      const row = index < 3 ? winner : m.rows[0]!;
+      return {
+        key: String(index).repeat(64), revision: m.revision, title: row.name,
+        duration: 12, changes: row.changes, source: m.revision,
+        record: {
+          id, version: 1 as const, batch: m.batch, variant: row.variant,
+          exportDigest: row.variant, platform: "Reels", post: String(index),
+          published: "2026-01-01T00:00:00Z", observed: "2026-01-03T00:00:00Z",
+          hours: 48, metrics: { views: 100, clicks: index < 3 ? 10 : 5 },
+        },
+      };
+    }),
+  }));
+  const next = await replicate({
+    action: "replicate", platform: "Reels", source: m.revision, variant: winner.variant,
+    revision: ledger.revision, factor: "reaction",
+    query: { action: "insights", id, hours: 48, group: "format", sort: "rate", denominator: "views" },
+  }, 3);
+  expect(next.control).toBe(winner.variant);
+  expect(next.rows).toHaveLength(3);
+  expect(next.rows.slice(1).map((row) => row.diff.map((diff) => diff.field)))
+    .toEqual([["reaction"], ["reaction"]]);
   expect(jobs.size).toBe(6);
 }, 30000);

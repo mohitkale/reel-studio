@@ -36,7 +36,7 @@ export function Variations({ id }: { id: string }) {
   }
   const [batch, save] = React.useState<Batch>(),
     [code, identify] = React.useState("");
-  function manage(operation: string, variants?: string[]) {
+  function manage(operation: string, variants?: string[], selected?: string) {
     void run(async () => {
       const b = await growth<Batch>({
         action: "batch",
@@ -45,7 +45,7 @@ export function Variations({ id }: { id: string }) {
         variants,
         ...(operation === "start"
           ? { spec: plan?.spec, revision: plan?.revision, batch: plan?.accept }
-          : { batch: code || localStorage.getItem("cuts-" + id) }),
+          : { batch: selected || code || localStorage.getItem("cuts-" + id) }),
       });
       save(b);
       identify(b.batch);
@@ -135,9 +135,15 @@ export function Variations({ id }: { id: string }) {
           </>
         )}
         {plan?.accept && (
-          <Button onClick={() => manage("start")}>
-            Render approved previews
-          </Button>
+          <>
+            <Button onClick={() => manage("start")}>
+              Render approved previews
+            </Button>
+            <Button type="button" variant="outline"
+              onClick={() => manage("status", undefined, plan.accept ?? undefined)}>
+              Reopen this group if already rendered
+            </Button>
+          </>
         )}
         <Input
           aria-label="Batch digest"

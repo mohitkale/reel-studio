@@ -83,6 +83,7 @@ export function CampaignGroups({ id, edit }: {
 }) {
   const [value, load] = useState<Reply>();
   const [error, tell] = useState("");
+  const revision = value && "revision" in value ? value.revision : undefined;
   return (
     <div className="grid gap-2">
       <Button type="button" variant="outline" onClick={async () => {
@@ -93,10 +94,10 @@ export function CampaignGroups({ id, edit }: {
           tell(String(e));
         }
       }}>Load campaign</Button>
-      {value && "revision" in value && <>
+      {value && revision && <>
         <p>Choose a group to replace the plan below. Review the hooks, then preview variations.</p>
         {value.batches.map((spec, i) => (
-          <Button type="button" key={i} variant="outline" onClick={() => edit(show(spec), value.revision)}>
+          <Button type="button" key={i} variant="outline" onClick={() => edit(show(spec), revision)}>
             Group {i + 1} · {spec.rows?.[0]?.name.slice(0, 10)} · {spec.rows?.length} cuts
           </Button>
         ))}

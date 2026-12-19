@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { growth } from "./remix";
+import Link from "next/link";
+import { Slot } from "@/components/projects/post-planner";
+import { apiGet, apiPost } from "@/lib/api-client";
+import type { PlanView } from "@/lib/post-plan";
 type View = Comparison & { bundle?: { folder: string } };
 export function CompareCuts({
   id,
@@ -215,6 +219,15 @@ export function CompareCuts({
                   <a className="underline" href={view.delivery.video} download>
                     Download MP4
                   </a>
+                  {view.delivery.episode && view.delivery.job && view.delivery.sha256 && (
+                    <PlanDelivery
+                      key={view.delivery.sha256 + view.delivery.job}
+                      episode={view.delivery.episode}
+                      job={view.delivery.job}
+                      fingerprint={view.delivery.sha256}
+                      name={view.delivery.name}
+                    />
+                  )}
                   <Button onClick={() => void request("deliver", "bundle")}>
                     Export creator bundle
                   </Button>
@@ -241,5 +254,63 @@ export function CompareCuts({
       )}
       {message && <p role="alert">{message}</p>}
     </fieldset>
+  );
+}
+
+export function PlanDelivery({ episode, job, fingerprint, name }: {
+  episode: string; job: string; fingerprint: string; name: string;
+}) {
+  const [view, set] = React.useState<PlanView>();
+  const [busy, wait] = React.useState(false);
+  const [saved, done] = React.useState(false);
+  const [error, tell] = React.useState("");
+  const key = "episode:" + episode;
+  const cut = key + ":" + job;
+  const source = view?.works.find((w) => w.key === key);
+  const match = view?.cuts.find((v) => v.cut === cut && v.fingerprint === fingerprint);
+  const date = name.match(/^(\d{4}-\d{2}-\d{2}) · /)?.[1];
+  async function run(input?: unknown) {
+    tell("");
+    wait(true);
+    try {
+      if (input) {
+        await apiPost("/api/post-plan", input);
+        done(true);
+      } else {
+        set(await apiGet<PlanView>("/api/post-plan?key=" + encodeURIComponent(key)));
+      }
+    } catch (e) {
+      tell(String(e));
+    } finally {
+      wait(false);
+    }
+  }
+  if (saved) return (
+    <p role="status">Planned locally. Review delivery in <Link className="underline" href="/library">Library → Post planner</Link>.</p>
+  );
+  return (
+    <div className="grid gap-2">
+      {source && match ? (
+        <>
+          <p>{name} · {fingerprint.slice(0, 8)} · Check the local time. Planning does not publish.</p>
+          <Slot
+            source={source}
+            cuts={[match]}
+            pinned={{ cut, date }}
+            busy={busy}
+            submit={(input) => void run(input)}
+            cancel={() => set(undefined)}
+          />
+        </>
+      ) : (
+        <>
+          {view && <p role="alert">This exact render is unavailable. Refresh the comparison before planning.</p>}
+          <Button type="button" disabled={busy} variant="outline" onClick={() => void run()}>
+            Plan this Full HD cut
+          </Button>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }
