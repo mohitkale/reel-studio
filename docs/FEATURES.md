@@ -7,7 +7,10 @@ one disappears or when new ones appear without a row here.
 
 Library tracks episode export status, narration and the latest available download.
 
-The Series scene editor previews local visual replacements, headlines and media.
+Create and Series offer [five voiced reel starters](SERIES.md#vertical-reels),
+opening comparisons and a blank next episode with saved speaker settings.
+The Series preview includes timing, line audition, caption placement, media
+replacement, framing, cut suggestions and access to MP4 export and download.
 
 New episode and the outline planning API accept a target in seconds.
 

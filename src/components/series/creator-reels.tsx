@@ -13,9 +13,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { uploadSeriesMedia, useCreateSeriesEpisode } from "@/hooks/series-episodes";
 import { useSetUiMode, useUiState } from "@/hooks/ui-mode";
+import type { SeriesEpisodeDetail } from "@/library/series-episodes";
 import { apiPut } from "@/lib/api-client";
 import { SAMPLE_VOICES } from "@/lib/sample-voices";
 import { creatorFormats, creatorReel, creatorStyles, reelExample, reelLines, type CreatorFormat, type ReelInput } from "@/series/creator-reel";
+import { openingChoices } from "@/series/reel-review";
 import { energies, type Energy } from "@/series/creator-montage";
 import { defaultFraming, placeCreatorClip, type ClipFraming } from "@/series/creator-tutorial";
 import { editorRevision } from "@/series/episode-revision";
@@ -67,12 +69,17 @@ function ReelEditor({ initial, saving, setSaving }: {
   const cache = useQueryClient();
   const { data: ui } = useUiState();
   const setup = useSetUiMode();
-  const lines = reelLines(script);
+  const [alternative, write] = useState("");
+  const [useB, selectB] = useState(false);
+  const [a, b] = openingChoices(script, alternative, input.speed);
+  const selected = useB && b.line ? b : a;
+  const lines = reelLines(selected.script);
   const change = (values: Partial<ReelInput>) => {
     setError("");
     setInput({ ...input, ...values });
   };
   const swap = (next: CreatorFormat) => {
+    selectB(false);
     const preset = reelExample(format);
     if (input.script === preset.script && input.title === preset.title)
       setInput({ ...input, format: next, script: reelExample(next).script, title: reelExample(next).title });
@@ -82,7 +89,7 @@ function ReelEditor({ initial, saving, setSaving }: {
     setSaving(true);
     setError("");
     try {
-      const episode = creatorReel(input);
+      const episode = creatorReel({ ...input, script: selected.script });
       const payload = JSON.stringify(episode);
       const entries = episode.scenes.flatMap((scene, i) => {
         const clip = format === "board" ? undefined : clips[i];
@@ -109,7 +116,8 @@ function ReelEditor({ initial, saving, setSaving }: {
           ...episode, scenes,
           episode: { ...episode.episode, noCaps: episode.episode.noCaps.filter((id) => !entries.some(({ scene }) => scene.id === id)) },
         };
-        await apiPut("/api/series-episodes/" + id, { episode: placed, revision: await editorRevision(payload) });
+        const result = await apiPut<{ episode: SeriesEpisodeDetail }>("/api/series-episodes/" + id, { episode: placed, revision: await editorRevision(payload) });
+        cache.setQueryData(["series-episode", id], result.episode);
         await cache.invalidateQueries({ queryKey: ["series-episodes"] });
       }
       if (ui?.needsOnboarding) {
@@ -140,12 +148,23 @@ function ReelEditor({ initial, saving, setSaving }: {
         <label>Reel title<Input value={title} maxLength={80} onChange={(e) => change({ title: e.target.value })} /></label>
         {format === "story" && <label>Credit (optional)<Input maxLength={60} value={input.credit ?? ""} onChange={(e) => change({ credit: e.target.value })} /></label>}
         <label>Script · one beat per line
-          <Textarea rows={6} value={script} onChange={(e) => change({ script: e.target.value })} />
+          <Textarea rows={6} value={script} onChange={(e) => { selectB(false); change({ script: e.target.value }); }} />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span>{lines.length} beats · {lines.length ? "about " + Math.ceil(script.trim().split(/\s+/).length / (2.75 * input.speed) + lines.length * 0.2) + " seconds" : "add your first line"}</span>
-          <Button variant="outline" size="sm" onClick={() => change({ script: script ? "" : reelExample(format).script })}>{script ? "Clear script" : "Use sample"}</Button>
+          <span>{lines.length} beats · {lines.length ? "about " + Math.ceil(selected.script.trim().split(/\s+/).length / (2.75 * input.speed) + lines.length * 0.2) + " seconds" : "add your first line"}</span>
+          <Button variant="outline" size="sm" onClick={() => { selectB(false); change({ script: script ? "" : reelExample(format).script }); }}>{script ? "Clear script" : "Use sample"}</Button>
         </div>
+        {script.trim() && <details className="rounded-lg border p-2">
+          <summary className="cursor-pointer font-medium">Compare your openings · using {selected === a ? "A" : "B"}</summary>
+          <div className="mt-2 grid gap-2">
+            <label>Alternative first line<Input maxLength={360} value={alternative} onChange={(e) => write(e.target.value)} /></label>
+            {[a, b].map((option, i) => <label key={i} className="flex items-baseline gap-2 break-words">
+              <input type="radio" name="hook" checked={selected === option} disabled={!option.line} onChange={() => selectB(!!i)} />
+              <span className="min-w-0">{i ? "B" : "A"} · ~{option.seconds.toFixed(1)}s · {option.line || "Write an alternative above"}</span>
+            </label>)}
+            <p className="text-muted-foreground text-xs">The selected line goes into the saved cut. Your script above stays intact.</p>
+          </div>
+        </details>}
         <div className="grid grid-cols-2 gap-2">
           <label>Lead voice<NativeSelect value={voice} onChange={(e) => change({ voice: e.target.value })}>
             {SAMPLE_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label} · {v.detail}</option>)}

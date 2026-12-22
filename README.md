@@ -6,9 +6,12 @@
 
 **Make short videos, series episodes, and podcasts on your own computer.**
 
-Start with a bundled example, write your own JSON, or draft it with an AI assistant. Reel Studio
-turns that JSON into an editable production. Narrate a lesson, animate a map or cut a silent
-sequence to music, then export an MP4. Podcasts can also be exported as audio.
+Open **Create → Make a reel** to watch a voiced example. Paste a script, pick
+a voice and add your own clips. Try [five short formats](docs/SERIES.md#vertical-reels)
+with no writer account. You can also start from a storyboard, use an AI assistant
+to draft one, animate a map or export a podcast as audio.
+
+[![Frames from six local exports showing a skit, whiteboard, story, montage, tutorial and meme](docs/assets/creator-reels.jpg)](docs/SERIES.md#vertical-reels)
 
 [Quickstart](#try-it) · [Stickman shorts](#stickman-shorts) · [Series episodes](#series-episodes) · [Cinematic Edits](#cinematic-edits) · [Geo Stories](#geo-stories) · [MCP](#use-it-from-your-agent) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 

@@ -21,6 +21,7 @@ import type { SeriesAspect } from "@/series/aspect";
 import type { SeriesPreviewScene as PreviewScene } from "@/library/series-preview";
 import { durationAdvice, previewAudio } from "./format";
 import { PreviewEditor } from "./preview-editor";
+import { reelAdvice } from "@/series/reel-review";
 import { cn } from "@/lib/utils";
 
 export interface PreviewTools {
@@ -78,6 +79,7 @@ export function SeriesPreviewPlayer({
   startMuted?: boolean;
   editor?: Omit<React.ComponentProps<typeof PreviewEditor>, "tools">;
 }) {
+  const advice = React.useMemo(() => editor ? reelAdvice(draft) : [], [draft, editor]);
   const [muted, setMuted] = React.useState(startMuted);
   const [view, setView] = React.useState<PreviewView | null>(null);
   const [pins, setPins] = React.useState<Record<string, Pin>>({});
@@ -537,7 +539,13 @@ export function SeriesPreviewPlayer({
             </span>
           )}
         </div>
-        {editor && <div className="order-last min-w-0 md:order-none"><PreviewEditor key={editor.scene.id} {...editor} tools={tools} /></div>}
+        {editor && <div className="order-last min-w-0 space-y-2 md:order-none">
+          <PreviewEditor key={editor.scene.id} {...editor} tools={tools} />
+          {advice.length > 0 && <details className="rounded-lg border p-2 text-sm">
+            <summary className="cursor-pointer">Before you export · {advice.length} suggestions</summary>
+            <ul className="list-disc space-y-1 p-3">{advice.map((note) => <li key={note}>{note}</li>)}</ul>
+          </details>}
+        </div>}
         <div className="col-span-full flex flex-wrap items-center gap-2">
           <Button
             size="icon"
