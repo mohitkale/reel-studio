@@ -211,7 +211,10 @@ function story(r: Of<"story">, ctx: Ctx, B: Box): PlacedElement[] {
       };
   } else {
     const ch = r.clip ? Math.round(B.h * 0.36) : 0;
-    card = { x: B.l, y: B.t, w: B.w, h: B.h - (ch ? ch + 24 : 0) };
+    // Leave the rooftop runner visible below a portrait post, including mid-jump.
+    const space = B.aspect === "9:16" && !ctx.captions && !r.comments?.length
+      ? Math.round(B.h * 0.26) : 0;
+    card = { x: B.l, y: B.t, w: B.w, h: B.h - (ch ? ch + 24 : space) };
     if (r.clip) clip = { x: B.l, y: B.b - ch, w: B.w, h: ch };
   }
   const size = Math.round(Math.min(card.w / (B.wide ? 30 : 23), 36));

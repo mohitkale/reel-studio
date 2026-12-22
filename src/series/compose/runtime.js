@@ -353,7 +353,7 @@
     const camAnchor = spec.cameraAnchor || [960, 540];
     const shakes = [];
     // a backdrop that changes over time (a night sky turning to dawn) has its own update
-    const setUpdate = set.setup ? set.setup(root, { T, tw, E }) : null;
+    const setUpdate = set.setup ? set.setup(root, { T, tw, E, sceneStart: sc.start }) : null;
 
     // per-element animators
     // Fit the whole composition around the centre of the usable area. Apply
@@ -469,6 +469,7 @@
               lines: sc.lines.map((l, n) => ({
                 n,
                 text: l.text,
+                words: l.words,
                 who: l.who,
                 start: lineAt(n),
                 end: lineEnd(n),

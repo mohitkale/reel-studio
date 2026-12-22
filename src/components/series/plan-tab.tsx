@@ -191,10 +191,19 @@ export function PlanTab({
           {(plan.step === "script" || open === "script") && (
             <div className="grid gap-2">
               <strong>Write or paste your script</strong>
-              <p>Separate 2 to 30 scenes with blank lines. {plan.speakers?.length
+              {plan.storyFormat === "story" ? (
+                <p>Write one post or separate up to 30 scenes with blank lines.
+                  Every line is read aloud. Start a scene with <strong>Update:</strong> or <strong>Comment:</strong> for a new card.
+                  For a silent byline, put <strong>Credit: Your name</strong> on the very first line.</p>
+              ) : plan.storyFormat === "chat" ? (
+                <p>Write one message per line. Start with a name, like <strong>{plan.speakers?.[0] ?? "Mia"}: Are you home?</strong>
+                  {" "}Use a blank line for a new conversation. Each scene fits up to eight messages.
+                  {plan.speakers?.length ? " Cast · " + plan.speakers.join(", ") : ""}</p>
+              ) : <p>Separate 2 to 30 scenes with blank lines. {plan.speakers?.length
                 ? "Start each line with a speaker’s name and a colon. Cast · " + plan.speakers.join(", ")
                 : "Use one paragraph per scene. For a custom headline, put it on its own first line."}
-                {" "}Then choose Finish remaining visuals locally. No assistant needed.</p>
+                {" "}Then choose Finish remaining visuals locally. No assistant needed.</p>}
+              {plan.storyFormat && <p>Choose Use this script, then Finish remaining visuals locally. You can edit the lines in Scenes.</p>}
               {plan.step !== "script" && <p>Replacing the script replaces all scene edits.</p>}
               <ReplyBox plain label="Plain script" disabled={blocked} onApply={async (plainScript) => {
                 const r = await apply.mutateAsync({ plainScript });
@@ -205,11 +214,12 @@ export function PlanTab({
           )}
           <strong>Use a chat assistant</strong>
           <p className="text-muted-foreground">
-            The prompt holds your outline, the series voice and the previous
-            episode. The reply is every scene&apos;s narration, title and visual
-            brief.
+            The prompt includes your outline and any continuity notes. The reply provides
+            each scene&apos;s narration, title and visual brief.
             {plan.step === "script"
-              ? " Once applied, the episode renders as a rough cut: voice, music, captions and a title card per scene."
+              ? plan.storyFormat
+                ? " Applying it builds editable story scenes."
+                : " Once applied, the episode renders as a rough cut: voice, music, captions and a title card per scene."
               : " Applying a new script replaces every scene, including written visuals."}
           </p>
           <div>
@@ -277,8 +287,8 @@ export function PlanTab({
             )}
             <p className="text-muted-foreground">
               Each prompt holds the scene&apos;s exact lines, its brief, every
-              element and two finished scenes like it. Scenes not written yet
-              render as their title card.
+              element and two finished scenes like it.
+              {!plan.storyFormat && " Scenes not written yet render as their title card."}
             </p>
             <ul className="divide-y rounded-lg border">
               {plan.scenes.map((s) => (

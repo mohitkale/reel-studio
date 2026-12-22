@@ -40,6 +40,8 @@ beforeEach(() => {
     "stickman-pilot.json",
     "stickman-demo.json",
     "stickman-two-demo.json",
+    "story-demo.json",
+    "chat-story-demo.json",
   ])
     copyFileSync(
       path.join(repo, "examples", "series", f),
@@ -193,6 +195,67 @@ it("takes ordinary paragraphs through Plan and finishes locally with the saved s
     "Jump to the address bar.", "The address is selected. Type a new one.",
   ]);
   expect(saved.scenes[1]?.compose?.elements[0]).toMatchObject({ illustration: { subject: "address-entry" } });
+});
+
+it("keeps a first-person post, comment and update editable without importing demo spoilers", async () => {
+  const started = await planner.startSeriesPlan({ from: "story-demo", outline: "# A second key" });
+  const id = started.episode.id;
+  expect(started.plan.continuity).toEqual({ question: "", cliffhanger: "", counters: [] });
+  expect(started.prompt).not.toMatch(/airport|broke the build|Demo ·/);
+  const lines = [
+    "I found a key in the pocket of a coat I had borrowed from my roommate.",
+    "It was the same color as mine.",
+    "Comment: Did you ask her?",
+    "Update: She gave me the apartment.",
+  ];
+  const script = "Credit: Casey\n" + lines.slice(0, 2).join("\n") + "\n\n" + lines.slice(2).join("\n\n");
+  const applied = await planner.applySeriesScript(id, script, "plain");
+  expect(applied.issues).toEqual([]);
+  expect(applied.plan?.storyFormat).toBe("story");
+  const draft = episodeSchema.parse(applied.episode?.json);
+  expect(draft.scenes.flatMap((s) => s.lines.map((l) => l.text))).toEqual(lines);
+  draft.scenes[0]!.lines[0]!.text = "I found a key.";
+  await store.updateSeriesEpisode(id, { episode: draft });
+  const done = await planner.finishSeriesVisuals(id);
+  expect(done.plan?.remaining).toBe(0);
+  const saved = episodeSchema.parse(done.episode?.json);
+  expect(saved.episode.noCaps).toEqual(saved.scenes.map((s) => s.id));
+  expect(saved.scenes[0]!.lines[0]!.text).toBe("I found a key.");
+  expect(saved.scenes.map((s) => s.compose?.elements[0])).toMatchObject([
+    { recipe: "story", title: "A second key", credit: "Casey" },
+    { recipe: "story", title: "Reader reply", credit: "Casey" },
+    { recipe: "story", title: "Update", credit: "Casey" },
+  ]);
+  expect(saved.scenes[0]?.compose?.elements[0]).not.toHaveProperty("body");
+  const sequel = await planner.startSeriesPlan({ from: id, outline: "# The lease" });
+  expect(sequel.plan.continuity?.cliffhanger).toBe(lines[3]);
+  const one = await planner.applySeriesScript(sequel.episode.id, "Then I saw the rent.", "plain");
+  expect(one.plan?.scenes).toHaveLength(1);
+  expect(episodeSchema.parse(one.episode?.json).scenes[0]?.compose?.elements[0]).toMatchObject({ recipe: "story" });
+});
+
+it("keeps each chat message and its speaker in the native conversation", async () => {
+  const start = await planner.startSeriesPlan({
+    from: "chat-story-demo", outline: "# My train · 1:30\nCast: Ana (me), Jules (my cousin)",
+  });
+  expect(start.plan.speakers).toEqual(["Ana", "Jules"]);
+  expect(start.prompt).not.toMatch(/cake|fridge|birthday/i);
+  const id = start.episode.id;
+  const apply = await planner.applySeriesScript(id, "Ana: Are you here?\nJules: ETA: five.\n\nJules: Look behind you.", "plain");
+  expect(apply.issues).toEqual([]);
+  const done = await planner.finishSeriesVisuals(id);
+  const saved = episodeSchema.parse(done.episode?.json);
+  const [a, b] = saved.cast!;
+  expect(a!.voice?.voiceId).not.toEqual(b!.voice?.voiceId);
+  expect(saved.scenes.flatMap((s) => s.lines)).toEqual([
+    { who: a!.id, text: "Are you here?" }, { who: b!.id, text: "ETA: five." },
+    { who: b!.id, text: "Look behind you." },
+  ]);
+  expect(done.plan?.scenes.map((s) => s.layout)).toEqual(["Chat", "Chat"]);
+  for (const scene of saved.scenes) {
+    expect(scene.compose?.elements[0]).toMatchObject({ recipe: "chat", me: a!.id, name: "Jules" });
+    expect(scene.compose?.elements[0]).not.toHaveProperty("messages");
+  }
 });
 
 it("keeps an explicit short target through reload and accepts two scenes without padding", async () => {
