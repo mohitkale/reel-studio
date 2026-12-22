@@ -18,19 +18,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiGet, apiPost } from "@/lib/api-client";
 import type { SeriesAspect } from "@/series/aspect";
+import type { SeriesPreviewScene as PreviewScene } from "@/library/series-preview";
 import { durationAdvice, previewAudio } from "./format";
+import { PreviewEditor } from "./preview-editor";
 import { cn } from "@/lib/utils";
 
-interface PreviewScene {
-  lessonSteps?: number[];
-  id: string;
-  slug: string;
-  format: string;
-  state: "draft" | "queued" | "voicing" | "ready" | "error";
-  dur: number;
-  page: string;
-  audio?: string;
-  error?: string;
+export interface PreviewTools {
+  cues: PreviewScene["cues"];
+  canListen: boolean;
+  cue: (index: number, listen?: boolean) => void;
 }
 interface PreviewView {
   ok: boolean;
@@ -40,6 +36,7 @@ interface PreviewView {
 }
 /** What a scene plays with, fixed while it is playing. */
 interface Pin {
+  cues: PreviewScene["cues"];
   lessonSteps?: number[];
   page: string;
   audio?: string;
@@ -67,6 +64,7 @@ export function SeriesPreviewPlayer({
   onClose,
   musicOnly = false,
   startMuted = false,
+  editor,
 }: {
   episodeId: string;
   targetSeconds?: number;
@@ -78,6 +76,7 @@ export function SeriesPreviewPlayer({
   onClose: () => void;
   musicOnly?: boolean;
   startMuted?: boolean;
+  editor?: Omit<React.ComponentProps<typeof PreviewEditor>, "tools">;
 }) {
   const [muted, setMuted] = React.useState(startMuted);
   const [view, setView] = React.useState<PreviewView | null>(null);
@@ -89,6 +88,7 @@ export function SeriesPreviewPlayer({
   const [applied, setApplied] = React.useState<unknown>();
   const [retry, setRetry] = React.useState(0);
   const local = React.useRef(0);
+  const stopAt = React.useRef<number | null>(null);
   const frames = React.useRef(new Map<string, HTMLIFrameElement>());
   const audios = React.useRef(new Map<string, HTMLAudioElement>());
   const player = React.useId();
@@ -150,6 +150,7 @@ export function SeriesPreviewPlayer({
         audio.currentTime = 0;
       });
       local.current = 0;
+      stopAt.current = null;
       playingId.current = selectedId;
     }
   }, [selectedId]);
@@ -160,6 +161,7 @@ export function SeriesPreviewPlayer({
             page: s.page,
             audio: s.audio,
             dur: s.dur,
+            cues: s.cues,
             lessonSteps: s.lessonSteps,
           })
         : undefined,
@@ -180,6 +182,7 @@ export function SeriesPreviewPlayer({
                   page: s.page,
                   audio: s.audio,
                   dur: s.dur,
+                  cues: s.cues,
                   lessonSteps: s.lessonSteps,
                 };
         return out;
@@ -270,6 +273,7 @@ export function SeriesPreviewPlayer({
   const go = React.useCallback(
     (index: number, at = 0, play = playing) => {
       audios.current.forEach((a) => a.pause());
+      stopAt.current = null;
       local.current = at;
       const s = scenes[index];
       if (s) {
@@ -303,7 +307,12 @@ export function SeriesPreviewPlayer({
             local.current += dt;
             void a.play().catch(() => {});
           } else local.current += dt;
-          if (local.current >= pin.dur - 0.02) {
+          if (stopAt.current !== null && local.current >= stopAt.current - 0.02) {
+            a?.pause();
+            local.current = stopAt.current;
+            stopAt.current = null;
+            setPlaying(false);
+          } else if (local.current >= pin.dur - 0.02) {
             if (current < scenes.length - 1) {
               a?.pause();
               go(current + 1, 0, true);
@@ -330,6 +339,7 @@ export function SeriesPreviewPlayer({
   }, [scenes, current, playing, pins, offsets, go]);
 
   const toggle = () => {
+    stopAt.current = null;
     const a = audioOf(scene);
     if (playing) {
       a?.pause();
@@ -376,6 +386,23 @@ export function SeriesPreviewPlayer({
   );
   const pin = pinOf(scene);
   const voiced = Boolean(pin?.audio);
+  const canListen = voiced && draft === applied && !error && !view?.issues.length && !musicOnly;
+  const tools: PreviewTools = {
+    cues: scene?.id === selectedId ? pin?.cues ?? [] : [],
+    canListen,
+    cue(index, listen = false) {
+      if (scene?.id !== selectedId) return;
+      const line = pin?.cues?.[index];
+      const play = Boolean(listen && line && canListen);
+      if (play) {
+        window.dispatchEvent(new CustomEvent("series-play", { detail: player }));
+        setMuted(false);
+      }
+      setPlaying(play);
+      go(current, line ? (play ? line.start : (line.start + line.end) / 2) : 0, play);
+      if (play && line) stopAt.current = line.end;
+    },
+  };
   const failures =
     scene && pin && failed[scene.id]?.page === pin.page
       ? failed[scene.id]!.list
@@ -456,11 +483,12 @@ export function SeriesPreviewPlayer({
             {failures.slice(0, 3).join("; ")}
           </p>
         )}
+        <div className={cn("grid min-w-0 grid-cols-1 items-start gap-3", editor && "md:grid-cols-2")}>
         <div
           className={cn(
             "relative mx-auto w-full overflow-hidden rounded-lg bg-black",
             aspect === "9:16"
-              ? "aspect-[9/16] max-w-[min(22rem,38dvh)]"
+              ? editor ? "aspect-[9/16] max-w-[min(21rem,30dvh)]" : "aspect-[9/16] max-w-[min(22rem,38dvh)]"
               : aspect === "1:1"
                 ? "aspect-square max-w-[min(34rem,65dvh)]"
                 : "aspect-video max-w-[min(56rem,96dvh)]",
@@ -509,7 +537,8 @@ export function SeriesPreviewPlayer({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {editor && <div className="order-last min-w-0 md:order-none"><PreviewEditor key={editor.scene.id} {...editor} tools={tools} /></div>}
+        <div className="col-span-full flex flex-wrap items-center gap-2">
           <Button
             size="icon"
             className="size-9 shrink-0"
@@ -552,20 +581,22 @@ export function SeriesPreviewPlayer({
           />
         </div>
         <div
-          className="flex h-9 gap-0.5 overflow-x-auto p-1"
-          aria-label="Scenes"
+          className="col-span-full flex min-w-0 gap-1 overflow-x-auto p-1"
+          role="group"
+          aria-label="Scene timing"
         >
           {scenes.map((s, i) => (
             <button
               key={s.id}
               type="button"
+              aria-current={i === current ? "step" : undefined}
               title={`${s.id} ${s.slug} · ${s.state === "ready" ? "audio ready" : s.state}`}
               onClick={() => go(i, 0)}
               style={{ flexGrow: Math.max(0.5, pinOf(s)!.dur) }}
               className={cn(
-                "min-w-6 basis-0 truncate rounded px-1 text-left font-mono text-[10px]",
+                "min-w-24 basis-0 truncate rounded px-2 py-1 text-left text-xs tabular-nums",
                 s.state === "ready"
-                  ? "bg-emerald-500/70 text-white"
+                  ? "bg-emerald-700 text-white"
                   : s.state === "voicing"
                     ? "animate-pulse bg-amber-500/70 text-white"
                     : s.state === "error"
@@ -574,9 +605,11 @@ export function SeriesPreviewPlayer({
                 i === current && "ring-primary ring-2",
               )}
             >
-              {s.id}
+              <span className="block font-medium">{i + 1} · {pinOf(s)!.dur.toFixed(1)}s</span>
+              <span className="block text-[11px]">{pinOf(s)!.audio ? "Sound ready" : s.state}</span>
             </button>
           ))}
+        </div>
         </div>
         <p className="text-muted-foreground text-[11px]">
           {musicOnly

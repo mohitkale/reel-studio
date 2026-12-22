@@ -192,6 +192,10 @@ it("plays a draft at once, voices it scene by scene, and re-voices only what is 
   const done = await until(id);
   expect(done.scenes.map((s) => s.state)).toEqual(["ready", "ready", "ready"]);
   const s01 = done.scenes[1]!;
+  expect(s01.cues.length).toBeGreaterThan(0);
+  expect(s01.cues[0]!.end).toBeGreaterThan(s01.cues[0]!.start);
+  expect(s01.cues.at(-1)!.end).toBeLessThanOrEqual(s01.dur);
+  expect(s01.cues).not.toEqual(started.scenes[1]!.cues);
   expect(s01.audio).toMatch(/^\/media\/series\/.+\/mix\.wav$/);
   const wav = path.join(dir, s01.audio!.replace(/^\/media\//, "media/"));
   expect(existsSync(wav)).toBe(true);

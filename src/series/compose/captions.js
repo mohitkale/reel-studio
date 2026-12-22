@@ -26,6 +26,9 @@
     });
   const karaoke = C.style === "karaoke";
   const lit = C.color || "#ffcf57";
+  const wordKey = (w) =>
+    w.normalize("NFKC").toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+  const emphasis = new Set((C.emphasis || []).map(wordKey).filter(Boolean));
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
@@ -43,11 +46,17 @@
   const style = document.createElement("style");
   style.textContent = `
     #cap .kw { display: inline-block; margin: 0 0.22em; transform-origin: 50% 70%; }
-    #cap .kn { display: inline-block; font-weight: 800; margin-right: 0.3em; letter-spacing: 0.02em; }`;
+    #cap .kn { display: inline-block; font-weight: 800; margin-right: 0.3em; letter-spacing: 0.02em; }
+    #cap .keyword { font-weight: 900; color: ${C.style === "comic" ? "#99224c" : lit} !important;
+      text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .09em; }`;
+  if (C.position === "top")
+    style.textContent += "#cap-wrap { top: 16%; bottom: auto; }";
+  if (C.position === "middle")
+    style.textContent += "#cap-wrap { top: 50%; bottom: auto; transform: translateY(-50%); }";
   if (C.outline)
     style.textContent += `
     #cap {font-weight: 800; text-shadow: 0 .075em .03em #211a35,0 0 .26em #211a35; -webkit-text-stroke: .115em #211a35; paint-order: stroke fill; text-wrap:balance}
-    #cap .kw {margin:0 .165em; opacity:1 !important; paint-order:stroke fill;}`;
+    #cap .kw {margin:0 .165em; ${C.style === "pop" ? "" : "opacity:1 !important;"} paint-order:stroke fill;}`;
   document.head.appendChild(style);
 
   let shown = null,
@@ -62,7 +71,7 @@
         (who
           ? `<span class="kn" style="color:${esc(who.color || lit)}">${esc((who.name || ph.who).toUpperCase())}</span>`
           : "") +
-        ph.words.map((x) => `<span class="kw">${esc(x.w)}</span>`).join("");
+        ph.words.map((x) => `<span class="kw${emphasis.has(wordKey(x.w)) ? " keyword" : ""}">${esc(x.w)}</span>`).join("");
       spans = Array.from(cap.querySelectorAll(".kw"));
       shown = ph;
     }

@@ -1,22 +1,24 @@
-import { parentPort, type MessagePort } from "node:worker_threads";
-import { seriesSynth } from "../src/library/series-voice";
+import { z } from "zod";
+import { closeSeriesVoice, seriesSynth } from "../src/library/series-voice";
 
-interface Take {
-  text: string;
-  voiceId: string;
-  speed: number;
-  frozenIpa: boolean;
-  port: MessagePort;
-}
+const request = z.object({
+  text: z.string(),
+  voiceId: z.string(),
+  speed: z.number().positive(),
+  frozenIpa: z.boolean(),
+});
 
-parentPort!.on("message", async (take: Take) => {
-  const { text, voiceId, speed, frozenIpa, port } = take;
+process.once("disconnect", () => {
+  void closeSeriesVoice();
+});
+process.on("message", async (value: unknown) => {
+  let result: Float32Array | string;
   try {
+    const { text, voiceId, speed, frozenIpa } = request.parse(value);
     const synth = await seriesSynth(voiceId, speed, frozenIpa);
-    port.postMessage(await synth(text));
+    result = await synth(text);
   } catch (error) {
-    port.postMessage(error instanceof Error ? error : new Error(String(error)));
-  } finally {
-    port.close();
+    result = error instanceof Error ? error.message : "Could not voice this line.";
   }
+  if (process.connected) process.send?.(result);
 });
