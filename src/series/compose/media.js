@@ -18,7 +18,7 @@
     css: (p) => `
       .${p}-md { position: absolute; left: 0; top: 0; }
       .${p}-mdbox { position: relative; overflow: hidden; background: #0d1018; }
-      .${p}-mdbox > img, .${p}-mdbox > video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 50%; }
+      .${p}-mdbox > img, .${p}-mdbox [data-mdseq] > img, .${p}-mdbox > video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 50%; }
       .${p}-mdbar { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 18px; background: #1b2030; border-radius: 18px 18px 0 0; }
       .${p}-mdbar i { width: 13px; height: 13px; border-radius: 50%; background: #3a4152; }
       .${p}-mdbar i:nth-child(1) { background: #ff5f57; } .${p}-mdbar i:nth-child(2) { background: #febc2e; } .${p}-mdbar i:nth-child(3) { background: #28c840; }
