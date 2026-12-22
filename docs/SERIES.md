@@ -21,6 +21,42 @@ The bundled examples are in `examples/series/`:
   a demo of every stickman style, pose, expression, prop and set (see
   [Stickman skits](#stickman-skits)).
 
+## Vertical reels
+
+Open **Create → Make a reel** or find the same row in **Series**.
+The examples play with sound before the local voice download. Replace the
+sample with your own words, one beat per line. Choose a lead voice and music
+or **Voice only**. A preview can open silently while the local voice loads.
+
+- **Stickman & board** accepts narration or two speakers. For dialogue, put
+  each turn on its own line, such as `Ana: What did I miss?` followed by
+  `Bob: The last train.` Switch to **Use a whiteboard** for a short lesson.
+- **Storytime** reveals a post as it is read. Write a spoiler-free title,
+  include credit when appropriate and use `Comment:` or `Update:` for a turn.
+  Use **Chat story** in the planner for a text conversation.
+- **Motivation** pairs spoken lines with animated shots and music. Try
+  **Drive** for a workout, **Suspense** for mystery or **Build** for a
+  gradual lift. Replace the graphics with footage that shows your story.
+- **Tech & AI** starts with your result. The browser drawings cover common
+  shortcuts. Bring a screen recording to demonstrate a specific tool.
+- **Meme** saves a reaction for the last line. Supply a setup and a payoff
+  or replace an animated shot with your own reaction clip.
+
+Use **Compare your openings** to try a second line without changing the text
+in the script box. Only the selected opening goes into the saved cut. Times
+are estimates until the local voice is ready. Clips replace individual
+visuals, play muted and follow the line number. Review their order after
+editing. **Show all** preserves the whole screenshot. **Fill screen** crops
+to portrait. Set a start time and a freeze point for video.
+
+Choose **Save reel and open preview**. Select a scene in the timing strip.
+Listen to a line, edit its words, highlight keywords or move the captions.
+The preview can flag duplicate speech, generic headlines and a missing
+score. A quiet cut can be intentional. Choose **Export MP4**, review the
+settings, then download the finished file. **Next episode** starts with
+fresh lines and retains the format, local voice, caption style and mix.
+Use the same speaker names to keep the actors' voices when the turn order changes.
+
 ## Guided creation
 
 Open **Create** or **Series**, choose a starting point and edit the example. Select the frame
@@ -35,11 +71,12 @@ needs local speech files. Export is a separate action.
 - **Quiz, countdown, fact or chat** opens the four short forms. Pick a format
   and choose **Use sample**, or fill the fields yourself. Switching format
   keeps each draft in memory on the current page.
-- **Paste my script** takes two or more paragraphs separated by a blank line.
+- **Paste my script** accepts plain lines as separate scenes by default.
+  Use blank lines to group sentences into paragraphs.
   **Separate headlines and narration** treats the first line of a multiline
   paragraph as a silent title. A single-line paragraph is always spoken.
   **Speak every line** keeps the whole paragraph in the narration. This is
-  the default in **Create → Use my words**. Check **Spoken opening** or
+  the default in **Paste my script** and **Create → Use my words**. Check **Spoken opening** or
   **Review all spoken lines** before saving. **Next episode** remembers the
   format. Long sentences get a neutral scene number you can edit.
   **Edit scenes** lets you move, edit and remove scenes and undo changes.

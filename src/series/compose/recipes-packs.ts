@@ -211,7 +211,10 @@ function story(r: Of<"story">, ctx: Ctx, B: Box): PlacedElement[] {
       };
   } else {
     const ch = r.clip ? Math.round(B.h * 0.36) : 0;
-    card = { x: B.l, y: B.t, w: B.w, h: B.h - (ch ? ch + 24 : 0) };
+    // Leave the rooftop runner visible below a portrait post, including mid-jump.
+    const space = B.aspect === "9:16" && !ctx.captions && !r.comments?.length
+      ? Math.round(B.h * 0.26) : 0;
+    card = { x: B.l, y: B.t, w: B.w, h: B.h - (ch ? ch + 24 : space) };
     if (r.clip) clip = { x: B.l, y: B.b - ch, w: B.w, h: ch };
   }
   const size = Math.round(Math.min(card.w / (B.wide ? 30 : 23), 36));
@@ -678,6 +681,11 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
   const at = first(ctx);
   const n = r.steps.length;
   const beat = beats(n, ctx).map((b, i) => r.steps[i]!.at ?? b);
+  // A board cued one line per step needs short strokes. The hand queues its
+  // strokes serially, so a long arrow or icon can push the next label offscreen.
+  const lineCued = r.steps.every(
+    (st, i) => typeof st.at === "object" && st.at.line === i,
+  );
   const W = B.w,
     H = B.h;
   const items: SketchItem[] = [];
@@ -799,6 +807,7 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
         to: [Math.round(to[0]), Math.round(to[1])],
         bend: single ? 0 : sameRow ? (i % 2 ? 0.14 : -0.14) : -0.5 * side,
         at: beat[i]!,
+        ...(lineCued ? { dur: 0.14 } : {}),
       });
     }
     if (st.icon)
@@ -809,6 +818,7 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
         y: s.iy,
         size: icon,
         color,
+        ...(lineCued ? { dur: 0.22 } : {}),
         ...(i ? {} : { at: beat[0]! }),
       });
     items.push({
@@ -818,6 +828,7 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
       y: s.ly,
       size: s.size,
       color: st.icon ? "black" : color,
+      ...(lineCued ? { dur: 0.32 } : {}),
       ...(i || st.icon ? {} : { at: beat[0]! }),
     });
   });
@@ -832,9 +843,10 @@ function whiteboard(r: Of<"whiteboard">, ctx: Ctx, B: Box): PlacedElement[] {
       draw: "circle",
       x: Math.round((x0 + x1) / 2),
       y: Math.round((y0 + y1) / 2),
-      w: Math.round((x1 - x0) * 1.2 + 40),
+      w: Math.round((x1 - x0) * (single ? 1.04 : 1.2) + 40),
       h: Math.round((y1 - y0) * 1.25 + 30),
       color: "red",
+      ...(lineCued ? { dur: 0.25 } : {}),
       ...(r.circleAt
         ? { at: r.circleAt }
         : ctx.lines

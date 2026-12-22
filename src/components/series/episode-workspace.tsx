@@ -40,7 +40,7 @@ import {
 } from "@/hooks/series-episodes";
 import { editorRevision } from "@/series/episode-revision";
 import { editLineOrder, missingCueWords } from "@/series/line-edits";
-import { SceneStrip, sceneLabel, sceneHeadline } from "./scene-strip";
+import { SceneStrip, sceneLabel, sceneHeadline, editSceneHeadline } from "./scene-strip";
 import { useEpisodeHistory } from "./use-episode-history";
 import { sceneAssets, reviseFile } from "@/series/scene-assets";
 import { SceneAssets } from "./scene-assets";
@@ -411,6 +411,9 @@ const plainCaptions = (c: Record<string, unknown>) =>
   !c.speakers &&
   !c.tint &&
   !c.color &&
+  !c.outline &&
+  !c.position &&
+  !c.emphasis &&
   !c.box;
 
 /** The stickman sets a skit scene can stand in (the round-two ones included). */
@@ -478,30 +481,7 @@ function SceneForm({
               id="scene-headline"
               rows={2}
               value={headline.text}
-              onChange={(event) => {
-                const patch = { [headline.field]: event.target.value };
-                if (headline.index < 0) {
-                  onChange({ ...scene, data: { ...scene.data, ...patch } });
-                  return;
-                }
-                const compose = scene.compose;
-                if (!isObject(compose) || !Array.isArray(compose.elements))
-                  return;
-                const elements = compose.elements.map((el, i) =>
-                  i !== headline.index
-                    ? el
-                    : headline.nested
-                      ? {
-                          ...el,
-                          [headline.nested]: {
-                            ...el[headline.nested],
-                            ...patch,
-                          },
-                        }
-                      : { ...el, ...patch },
-                );
-                onChange({ ...scene, compose: { ...compose, elements } });
-              }}
+              onChange={(event) => onChange(editSceneHeadline(scene, event.target.value))}
             />
             <p className="text-muted-foreground text-xs">
               Changing the headline keeps your narration.
@@ -2040,7 +2020,7 @@ function RenderRow({
                 </Button>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Button asChild size="sm" variant="outline" className="px-2">
+                <Button asChild size="sm" className="px-2">
                   <a href={render.videoUrl} download={`${file}.mp4`}>
                     <Download className="size-3.5" />
                     Download MP4
@@ -2068,6 +2048,10 @@ function RenderRow({
                   </Button>
                 )}
               </div>
+              <p className="text-muted-foreground text-xs">
+                To post from your phone, download the MP4. AirDrop it from a Mac,
+                copy it by USB or save it to a synced drive, then open it in your phone’s gallery.
+              </p>
               <Button asChild variant="outline" size="sm">
                 <Link href={"/library#episode-" + episodeId}>
                   Find in Library
@@ -2412,6 +2396,8 @@ export function EpisodeWorkspace({
   const d = asDraft(draft);
   const selectedId =
     d?.scenes.find((s) => s.id === selected)?.id ?? d?.scenes[0]?.id ?? "";
+  const editing = d?.scenes.find((s) => s.id === selectedId);
+  const exportPanel = React.useRef<HTMLDivElement>(null);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -2515,6 +2501,17 @@ export function EpisodeWorkspace({
             {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
             Save
           </Button>
+          <Button onClick={() => {
+            setTab("renders");
+            requestAnimationFrame(() => exportPanel.current?.scrollIntoView({ block: "start" }));
+          }}>
+            <MonitorPlay /> Export MP4
+          </Button>
+          {latestVideo?.videoUrl && (
+            <Button asChild variant="outline">
+              <a href={latestVideo.videoUrl} download><Download /> Download latest MP4</a>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -2530,6 +2527,18 @@ export function EpisodeWorkspace({
           draft={draft}
           selectedId={selectedId}
           onSelect={setSelected}
+          editor={d && editing ? {
+            episodeId: episode.id,
+            scene: editing,
+            settings: d.episode ?? {},
+            onScene: (updated, restoreCaptions) => setDraft({
+              ...d, scenes: d.scenes.map((s) => s === editing ? { ...s, ...updated } : s),
+              ...(restoreCaptions && Array.isArray(d.episode?.noCaps)
+                ? { episode: { ...d.episode, noCaps: d.episode.noCaps.filter((id) => id !== editing.id) } }
+                : {}),
+            }),
+            onSettings: (patch) => setDraft({ ...d, episode: { ...d.episode, ...patch } }),
+          } : undefined}
           aspect={d ? aspectOf(d) : "16:9"}
           onClose={() => setPreviewing(false)}
         />
@@ -2765,7 +2774,11 @@ export function EpisodeWorkspace({
             <JsonTab draft={draft} setDraft={setDraft} name={name} />
           )}
         </TabsContent>
-        <TabsContent value="renders" className="mt-4">
+        <TabsContent value="renders" ref={exportPanel} className="mt-4 scroll-mt-16">
+          <p className="mb-2 text-sm">
+            Export a voiced MP4 below. Choose your settings and render the video.
+            Download the finished file here to transfer it to your phone.
+          </p>
           <RendersTab
             episode={{
               ...episode,

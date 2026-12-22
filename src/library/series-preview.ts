@@ -50,6 +50,8 @@ export type ScenePreviewState =
   "draft" | "queued" | "voicing" | "ready" | "error";
 
 export interface SeriesPreviewScene {
+  /** Scene-local seconds from the same take the preview plays. */
+  cues: { start: number; end: number }[];
   lessonSteps?: number[];
   id: string;
   slug: string;
@@ -157,6 +159,7 @@ async function view(
         format: scene.format,
         state,
         dur,
+        cues: clock.lines.map(({ start, end }) => ({ start, end })),
         ...(lesson ? { lessonSteps: clock.lines.map((l) => l.start) } : {}),
         // reloads only when what the scene shows (or its timing) changes
         page: `/api/series-episodes/${id}/preview/${scene.id}?v=${timing ? key : "draft"}-${looksKey(episode, scene)}`,

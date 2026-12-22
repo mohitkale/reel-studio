@@ -22,6 +22,7 @@ import {
   recipeSchema,
 } from "./compose/schema";
 import type { SeriesOutline } from "./outline";
+import { storyComposition, storyFormat, storyHeading } from "./creator-story";
 import { quickPace, quickTiming, quickVisual, type ReelPace } from "./reel-pace";
 import { splitScript, scriptHeadline } from "./script";
 import { scriptSequel } from "./script-sequel";
@@ -91,6 +92,37 @@ const shortScript = seriesScriptSchema.extend({
 export const manualScriptSchema = shortScript.extend({
   thumb: z.object({ lines: z.array(z.string().min(1).max(24)).min(1).max(3) }),
 });
+export const manualStorySchema = manualScriptSchema.extend({
+  scenes: z.array(seriesScriptSchema.shape.scenes.element).min(1).max(30),
+  credit: z.string().max(60).optional(),
+});
+
+/** Every line is spoken. Only a leading "Credit: Name" and chat speaker labels are metadata. */
+function storyScript(text: string, title: string, base: SeriesEpisode, format: "story" | "chat") {
+  const credit = format === "story" ? /^Credit:[ \t]*([^\r\n]+)(?:\r?\n|$)/i.exec(text) : null;
+  const blocks = text.slice(credit?.[0].length ?? 0).trim().split(/\r?\n\s*\n/).filter(Boolean);
+  const cast = base.cast ?? [];
+  let turn = 0;
+  const scenes = blocks.map((block, i) => {
+    const lines = block.trim().split(/\r?\n/).map((line) => {
+      if (format === "story") return { text: line.trim() };
+      const [name, ...rest] = line.split(":");
+      const key = name!.trim().toLowerCase();
+      const speaker = rest.length > 0 && cast.find((c) =>
+        [c.id, c.name].some((s) => s.toLowerCase() === key));
+      const who = speaker || cast[turn % (cast.length || 1)];
+      turn = who ? cast.indexOf(who) + 1 : turn + 1;
+      return { who: who?.id, text: speaker ? rest.join(":").trim() : line.trim() };
+    });
+    const heading = format === "chat" ? "Conversation " + (i + 1)
+      : storyHeading(lines[0]!.text, i, blocks.length, title.length <= 48 ? title : undefined);
+    return {
+      slug: format + "-" + (i + 1), title: heading, lines,
+      visual: lines.map((line) => line.text).join(" ").slice(0, 700),
+    };
+  });
+  return { credit: credit?.[1]?.trim(), scenes };
+}
 
 export function manualScript(text: string, title: string, base: SeriesEpisode) {
   const rows: string[] = [];
@@ -100,6 +132,8 @@ export function manualScript(text: string, title: string, base: SeriesEpisode) {
     else if (rows.length < 3) rows.push(word.slice(0, 24));
   }
   const skit = isSkitEpisode(base);
+  const format = storyFormat(base);
+  if (format) return { thumb: { lines: rows }, ...storyScript(text.trim(), title, base, format) };
   const blocks = text.trim().split(/\r?\n\s*\n/);
   const scenes = splitScript(text).map((card, i) => {
     const raw = blocks[i]!.trim().split(/\r?\n/);
@@ -121,7 +155,7 @@ export function manualScript(text: string, title: string, base: SeriesEpisode) {
 }
 
 function compact(base: SeriesEpisode, seconds?: number) {
-  return !!scriptSequel(base) || (!isSkitEpisode(base) && !!seconds && seconds <= 60);
+  return !!storyFormat(base) || !!scriptSequel(base) || (!isSkitEpisode(base) && !!seconds && seconds <= 60);
 }
 
 export function scriptSchemaFor(base: SeriesEpisode, seconds?: number) {
@@ -132,6 +166,8 @@ export function scriptSchemaFor(base: SeriesEpisode, seconds?: number) {
 const WORDS_PER_SECOND = 2.75;
 
 function seriesName(base: SeriesEpisode): string {
+  if (base.episode.mark === "Demo · Story narration") return "Storytime";
+  if (base.episode.mark === "Demo · Chat story") return "Chat";
   const reel = scriptSequel(base);
   if (reel) return reel.name;
   return base.episode.mark.split(/\s*·|\s+S\d+\s*E\d+/i)[0]?.trim() || "Glimpse";
@@ -169,7 +205,8 @@ export function buildScriptPrompt(input: {
   const { season, number, ee } = episodeCode(outline, base);
   const series = seriesName(base);
   const reel = scriptSequel(base);
-  const seconds = outline.seconds ?? (reel ? 30 : 330);
+  const format = storyFormat(base);
+  const seconds = outline.seconds ?? (reel || format ? 30 : 330);
   if (compact(base, seconds)) {
     const count = Math.max(2, Math.min(30, Math.round(seconds / 7.5), reel ? base.scenes.length : 8));
     const gap = quickPace(input.pace ?? "auto", seconds) ? quickTiming.tail : 1.2;
@@ -177,8 +214,13 @@ export function buildScriptPrompt(input: {
     return `Write a short reel for ${series} S${season} E${ee}. Reply with one storyboard JSON object.
 ${outline.text}
 
-Previous episode: "${base.episode.mark}". Match its voice and frame (${base.episode.aspect ?? "16:9"}).
-${voiceSamples(base)}
+${format
+  ? format === "chat"
+    ? "Write a text conversation. Give every line a who from this cast: " +
+      base.cast?.map((c) => JSON.stringify(c.id) + ": " + c.name).join(", ")
+    : "Tell a first-person story. Keep headings spoiler-free and save the reveal for the final beat."
+  : `Previous episode: "${base.episode.mark}". Match its voice and frame (${base.episode.aspect ?? "16:9"}).
+${voiceSamples(base)}`}
 The following target overrides any other duration in the outline. No separate sting, recap or end card.
 Aim for ${seconds} seconds, about ${words} words across ${count} scenes. Start with a hook, show the idea and finish with a useful takeaway. Each scene needs a fresh slug, headline, spoken lines and a visual brief. Use only supplied facts. Supply two short lines for the cover.
 ${JSON.stringify(z.toJSONSchema(shortScript, { io: "input" }))}`;
@@ -303,6 +345,7 @@ function seriesPresentation({
  * thumbnail card, the sting, every scene as a plain title card, and the end card.
  */
 export function episodeFromScript(input: {
+  credit?: string;
   pace?: ReelPace;
   script: SeriesScript;
   outline: SeriesOutline;
@@ -316,6 +359,7 @@ export function episodeFromScript(input: {
     return skitEpisodeFromScript({ script, base, season, ee, series, title });
   const id = (n: number) => `s${String(n).padStart(2, "0")}`;
   const quick = compact(base, outline.seconds) && quickPace(input.pace ?? "auto", outline.seconds ?? 30);
+  const format = storyFormat(base);
   const baseThumb = base.scenes.find((s) => s.format === "thumb");
   const baseSting = base.scenes.find((s) => s.format === "sting");
   const baseEnd = base.scenes.find((s) => s.format === "end");
@@ -364,7 +408,12 @@ export function episodeFromScript(input: {
         : undefined,
       sfx: [],
       data: {},
-      compose: { ...roughCutCompose(s, i), ...(quick ? quickVisual : {}) },
+      compose: {
+        ...(format
+          ? storyComposition(format, s.lines[0]!.text, i, script.scenes.length, { title, credit: input.credit }, base.cast)
+          : roughCutCompose(s, i)),
+        ...(quick ? quickVisual : {}),
+      },
     })),
   ];
   const endId = id(script.scenes.length + 2);
@@ -380,7 +429,7 @@ export function episodeFromScript(input: {
   });
 
   // A short script needs no additional sting, recap or end-card time.
-  if (script.scenes.length && scriptSequel(base)) {
+  if (script.scenes.length && !format && scriptSequel(base)) {
     return {
       version: 1, kind: "series-episode", series: base.series,
       episode: {
@@ -432,9 +481,8 @@ export function episodeFromScript(input: {
     series: base.series,
     episode: {
       mark: `${series} · S${season} · E${ee} · ${title}`.slice(0, 80),
-      markFrom: "s02",
-      markTo,
-      noCaps: short ? [] : [endId],
+      ...(!format ? { markFrom: "s02", markTo } : {}),
+      noCaps: short ? (format ? scenes.slice(2, -1).map((s) => s.id) : []) : [endId],
       ...(short ? { coverHeadline: script.thumb.lines.join(" ").slice(0, 80) } : {}),
       hud,
       ...seriesPresentation(base.episode),

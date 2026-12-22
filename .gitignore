@@ -78,5 +78,6 @@ next-env.d.ts
 !docs/assets/examples/*.mp4
 !examples/series/media/*.mp4
 !public/recipe-previews/*.mp4
+!public/creator/*.mp4
 *.thumbnail.jpg
 *.sheet.jpg

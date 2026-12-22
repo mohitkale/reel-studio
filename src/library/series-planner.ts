@@ -17,6 +17,7 @@ import { z } from "zod";
 import { suggestedVisual } from "@/series/visual-suggestions";
 import { composeSchema } from "@/series/compose/schema";
 import { scriptSequel } from "@/series/script-sequel";
+import { storyFormat } from "@/series/creator-story";
 import { extractJson } from "@/lib/paste-storyboard";
 import type { SeriesAspect } from "@/series/aspect";
 import { ProviderError } from "@/providers/voice/types";
@@ -33,6 +34,7 @@ import {
   scriptSchemaFor,
   manualScript,
   manualScriptSchema,
+  manualStorySchema,
   similarScenes,
 } from "@/series/plan";
 import {
@@ -65,13 +67,14 @@ const SCENE_LIBRARY = ["glimpse-s1e01", "glimpse-s1e02", "glimpse-s1e03"];
 const SKIT_LIBRARY = ["stickman-pilot", "stickman-demo"];
 
 const planSchema = z.object({
+  storyFormat: z.enum(["story", "chat"]).optional(),
   continuity: continuitySchema.optional(),
   outline: z.string(),
   seconds: z.number().positive().optional(),
   pace: z.enum(["auto", "quick", "standard"]).optional(),
   /** An episode id or a bundled example id. */
   from: z.string(),
-  /** A cast that replaces the base episode's (a new stickman series). */
+  /** A cast that replaces the base episode's (a new skit or chat). */
   cast: z.array(castMemberSchema).min(1).max(6).optional(),
   /** A frame that replaces the base episode's (M9.1). */
   aspect: z.enum(["16:9", "9:16", "1:1"]).optional(),
@@ -93,6 +96,7 @@ const planSchema = z.object({
 type Plan = z.infer<typeof planSchema>;
 
 export interface SeriesPlanView {
+  storyFormat?: Plan["storyFormat"];
   speakers?: string[];
   continuity?: Continuity;
   step: Plan["step"];
@@ -157,7 +161,7 @@ async function planBase(plan: Pick<Plan, "from" | "cast" | "aspect" | "continuit
     ? { ...loaded, episode: { ...loaded.episode, aspect: plan.aspect } }
     : loaded;
   return plan.cast
-    ? { ...base, series: "stickman" as const, cast: plan.cast }
+    ? { ...base, series: storyFormat(base) === "chat" ? base.series : "stickman" as const, cast: plan.cast }
     : base;
 }
 
@@ -192,7 +196,8 @@ function view(plan: Plan, episode: SeriesEpisode): SeriesPlanView {
   return {
     step: plan.step,
     continuity: plan.continuity,
-    speakers: isSkitEpisode(episode) ? episode.cast?.map((c) => c.name) : undefined,
+    storyFormat: plan.storyFormat,
+    speakers: isSkitEpisode(episode) || plan.storyFormat === "chat" ? episode.cast?.map((c) => c.name) : undefined,
     from: plan.from,
     outline: plan.outline,
     title: outline.title,
@@ -266,6 +271,19 @@ export async function startSeriesPlan(input: {
     ...(input.aspect ? { aspect: input.aspect } : {}),
   });
   const saved = from.startsWith("ep_") ? await getSeriesEpisode(from) : undefined;
+  const format = storyFormat(base);
+  // A bundled example supplies a look and voices, never a previous plot.
+  const freshStory = format && !saved;
+  if (freshStory && format === "chat" && !cast && base.cast?.length) {
+    const names = /^Cast:[ \t]*(.+)$/im.exec(outline.text)?.[1]?.split(",")
+      .map((s) => s.replace(/\s*\(.*?\)\s*$/, "").trim()).filter(Boolean);
+    if (names?.length && names.length <= 6 && names.every((name) => name.length <= 24)) {
+      const voices = base.cast;
+      base.cast = names.map((name, i) => ({
+        ...voices[i % voices.length]!, name, id: "sender-" + (i + 1), notes: undefined,
+      }));
+    }
+  }
   outline.seconds ??= saved?.continuation?.targetSeconds;
   if (!outline.seconds && scriptSequel(base) && saved) {
     const length = saved.renders.find((r) => r.videoUrl)?.durationSeconds ?? saved.stats?.estimatedSeconds;
@@ -300,12 +318,14 @@ export async function startSeriesPlan(input: {
     name: input.name?.trim() || skeleton.episode.mark,
   });
   const plan: Plan = {
-    continuity: continuitySchema.parse(input.continuity ?? continuityOf(base)),
+    continuity: continuitySchema.parse(input.continuity ?? (freshStory
+      ? { question: "", cliffhanger: "", counters: [] } : continuityOf(base))),
+    storyFormat: format,
     outline: outline.text,
     pace: input.pace,
     ...(outline.seconds ? { seconds: outline.seconds } : {}),
     from,
-    ...(cast ? { cast } : {}),
+    ...(format === "chat" ? { cast: base.cast } : cast ? { cast } : {}),
     ...(input.aspect ? { aspect: input.aspect } : {}),
     createdAt: new Date().toISOString(),
     step: "script",
@@ -353,10 +373,19 @@ export async function applySeriesScript(
       warnings: [],
       fix: seriesFixRequest(parsed.issues, "script"),
     };
-  const schema = format === "plain" ? manualScriptSchema : scriptSchemaFor(base, outline.seconds);
+  const story = storyFormat(base);
+  const schema = format === "plain" ? (story ? manualStorySchema : manualScriptSchema) : scriptSchemaFor(base, outline.seconds);
   const script = schema.safeParse(parsed.value);
   if (!script.success) {
     if (manual) {
+      if (story) return {
+        ok: false, warnings: [], issues: [{
+          path: "Script",
+          message: script.error.issues[0]?.path[0] === "credit"
+            ? "Keep the story credit to 60 characters."
+            : "Use 1 to 30 scenes, with a blank line between scenes. Each can have up to eight lines of 600 characters each.",
+        }],
+      };
       const index = script.error.issues[0]?.path[1];
       return { ok: false, warnings: [], issues: [{
         path: typeof index === "number" ? "Scene " + (index + 1) : "Script",
@@ -385,6 +414,7 @@ export async function applySeriesScript(
       };
   }
   const episode = episodeFromScript({
+    credit: "credit" in script.data && typeof script.data.credit === "string" ? script.data.credit : undefined,
     script: script.data,
     pace: plan.pace,
     outline,
@@ -433,7 +463,9 @@ export async function finishSeriesVisuals(id: string): Promise<SeriesPlanResult>
     if (!entry || entry.status !== "draft") continue;
     const elements = scene.compose?.elements ?? [];
     const draft = elements.some((el) => el.type === "kicker" && el.label.startsWith("DRAFT · "));
-    let layout = "Custom";
+    const native = elements.find((el) => el.type === "recipe" &&
+      (el.recipe === "chat" || el.recipe === "story"));
+    let layout = native?.type === "recipe" ? (native.recipe === "chat" ? "Chat" : "Story post") : "Custom";
     let review = false;
     // A manual replacement in Scenes is already a finished composition.
     if (draft && scene.compose) {

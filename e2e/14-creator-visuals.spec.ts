@@ -103,6 +103,8 @@ test("preview silent headlines or speak every line and keep that choice for sequ
   const text = "Stop scrolling.\nFind a word.\n\nOpen Find.\nType it.";
   await script.fill(text);
   const opening = dialog.getByRole("paragraph").filter({ hasText: "Spoken opening" });
+  await expect(opening).toHaveText("Spoken opening · Stop scrolling. Find a word.");
+  await dialog.getByLabel("Script format").selectOption("headlines");
   await expect(opening).toHaveText("Spoken opening · Find a word.");
   await dialog.getByLabel("Script format").selectOption("narration");
   await expect(opening).toHaveText("Spoken opening · Stop scrolling. Find a word.");
@@ -118,6 +120,7 @@ test("preview silent headlines or speak every line and keep that choice for sequ
 test("replace the saved browser drawing, preview and undo on a phone", async ({ page }) => {
   await page.getByRole("button", { name: "Paste my script", exact: true }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Script format").selectOption("headlines");
   await dialog.getByLabel("Use a blank line between scenes").fill(
     "Find a word fast\nSearch the browser page.\n\nNext match\nPress Enter to jump between matches.",
   );

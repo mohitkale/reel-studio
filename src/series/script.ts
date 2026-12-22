@@ -26,7 +26,7 @@ export function scriptHeadline(narration: string, index: number) {
 export function splitScript(text: string, mode: ScriptInput = "headlines"): ScriptCard[] {
   return text
     .trim()
-    .split(/\r?\n\s*\n/)
+    .split(mode === "narration" && !/\r?\n\s*\n/.test(text) ? /\r?\n/ : /\r?\n\s*\n/)
     .filter(Boolean)
     .map((part, i) => {
       const [first, ...lines] = part.trim().split(/\r?\n/);

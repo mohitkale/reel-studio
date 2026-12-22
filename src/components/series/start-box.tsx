@@ -9,7 +9,8 @@ import { useStartSeriesEpisode } from "@/hooks/series-episodes";
 import type { SeriesAspect } from "@/series/aspect";
 import { SERIES_FORMATS, findSeriesFormat } from "@/series/catalog";
 import { SERIES_FORMS, seriesFormsFor, type SeriesForm } from "@/series/forms";
-import { suggestSeriesFormat } from "@/series/start";
+import { shortFormTopic, suggestSeriesFormat } from "@/series/start";
+import { CreatorDialog } from "./creator-reels";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -324,6 +325,7 @@ export function StartBox({
     "" | "check" | "preview" | "draft"
   >("");
   const [formId, setFormId] = React.useState("");
+  const starter = !format ? shortFormTopic(topic) : undefined;
   const suggested = topic.trim() ? suggestSeriesFormat(topic) : "";
   const chosen = findSeriesFormat(format || suggested);
   const forms = chosen ? seriesFormsFor(chosen.id) : [];
@@ -378,6 +380,7 @@ export function StartBox({
           placeholder="A quiz about space, a top 5 of the fastest animals, a chat story where a roommate eats the cake, how a database index works…"
           className="h-16 text-sm"
         />
+        {starter && <CreatorDialog key={starter} format={starter} title={topic.trim().slice(0, 80)} />}
         {chosen && suggestion?.(chosen.id, topic)}
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid gap-1">
@@ -410,7 +413,7 @@ export function StartBox({
               id="start-minutes"
               inputMode="decimal"
               value={minutes}
-              placeholder={chosen ? String(chosen.minutes) : "1"}
+              placeholder={chosen && ["story-narration", "chat-story"].includes(chosen.id) ? "Auto" : chosen ? String(chosen.minutes) : "1"}
               onChange={(e) => setMinutes(e.target.value)}
               className="h-8 w-20 text-xs"
             />

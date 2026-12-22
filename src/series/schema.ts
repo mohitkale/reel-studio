@@ -185,6 +185,12 @@ export const sceneSchema = z
         message: "Hold must be at least one second outside directed edits.",
       });
     scene.compose?.elements.forEach((el, index) => {
+      if (el.type === "media" && el.trimEnd !== undefined && el.trimEnd <= (el.start ?? 0))
+        ctx.addIssue({
+          code: "custom",
+          path: ["compose", "elements", index, "trimEnd"],
+          message: "End the clip after its start.",
+        });
       if (
         el.type !== "geo-map" &&
         !(el.type === "recipe" && el.recipe === "vector-map")
@@ -325,6 +331,10 @@ export const episodeSchema = z
       mark: z.string().min(1).max(80),
       /** Saved script origin survives changes to individual scenes and their names. */
       scriptInput: scriptInputSchema.optional(),
+      creator: z.object({
+        format: z.enum(["stick", "board", "story", "meme", "tutorial", "montage"]),
+        energy: z.enum(["Quiet", "Build", "Drive", "Suspense", "Voice only"]),
+      }).optional(),
       coverHeadline: z.string().trim().min(1).max(80).optional(),
       coverScene: sceneId.optional(),
       markFrom: sceneId.optional(),
@@ -353,6 +363,10 @@ export const episodeSchema = z
       captions: z
         .object({
           style: z.enum(["line", "karaoke", "pop", "comic"]).optional(),
+          /** Bottom keeps the frame's platform-safe caption strip. */
+          position: z.enum(["top", "middle", "bottom"]).optional(),
+          /** Highlight these words on each appearance, independent of the active word. */
+          emphasis: z.array(z.string().trim().min(1).max(60)).max(24).optional(),
           speakers: z.union([z.boolean(), z.literal("above")]).optional(),
           /** Each skit line in its speaker's cast colour. */
           tint: z.boolean().optional(),

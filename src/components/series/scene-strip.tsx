@@ -6,11 +6,11 @@ import { sceneAssets } from "@/series/scene-assets";
 import { cn } from "@/lib/utils";
 import { formatSeconds } from "./format";
 
-type SceneSummary = {
+export type SceneSummary = {
   id: string;
   slug: string;
   format: string;
-  lines?: { text: string; say?: string }[];
+  lines?: { text: string; say?: string; who?: string }[];
   compose?: unknown;
   data?: Record<string, unknown>;
   lead?: number;
@@ -73,6 +73,23 @@ export function sceneLabel(scene: SceneSummary) {
     scene.slug?.replaceAll("-", " ") ||
     "Untitled scene"
   );
+}
+
+/** Edit the original field so preview and advanced edits preserve all other layout choices. */
+export function editSceneHeadline<T extends SceneSummary>(scene: T, text: string): T {
+  const headline = sceneHeadline(scene);
+  if (!headline) return scene;
+  const patch = { [headline.field]: text };
+  if (headline.index < 0) return { ...scene, data: { ...scene.data, ...patch } };
+  const compose = scene.compose;
+  if (!record(compose) || !Array.isArray(compose.elements)) return scene;
+  const elements = compose.elements.map((el, i) => {
+    if (i !== headline.index) return el;
+    return headline.nested
+      ? { ...el, [headline.nested]: { ...el[headline.nested], ...patch } }
+      : { ...el, ...patch };
+  });
+  return { ...scene, compose: { ...compose, elements } };
 }
 
 function seconds(scene: SceneSummary, speed: number) {

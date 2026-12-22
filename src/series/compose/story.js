@@ -108,13 +108,19 @@
       } else
         c.lines.forEach((l) => {
           const ws = l.text.split(/\s+/).filter(Boolean);
+          // A pronunciation override can change the number or order of spoken words.
+          const norm = (w) => w.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+          const aligned = l.words?.length === ws.length &&
+            ws.every((w, i) => norm(w) === norm(l.words[i].text));
           const total = ws.reduce((a, w) => a + w.length + 1, 0);
           let acc = 0;
-          ws.forEach((w) => {
-            words.push({ w, t: l.start + ((l.end - l.start) * acc) / total });
+          ws.forEach((w, i) => {
+            const offset = aligned ? l.words[i].startSeconds : ((l.end - l.start) * acc) / total;
+            words.push({ w, t: l.start + offset });
             acc += w.length + 1;
           });
         });
+      if (e.title === "Update" && /^update:$/i.test(words[0]?.w)) words.shift();
       body.innerHTML = words.map((x) => `<span>${esc(x.w)}</span>`).join(" ");
       const spans = Array.from(body.children);
       // a short body grows to fill its window (a long one keeps its size and scrolls)
@@ -122,6 +128,12 @@
         body.style.fontSize = `${k.toFixed(1)}em`;
         if (body.scrollHeight <= win.clientHeight * 0.92) break;
         body.style.fontSize = "";
+      }
+      // Keep short posts compact. Reserve space for every future word before playback.
+      if (!e.comments?.length && e.w && e.h && body.scrollHeight > 0) {
+        const spare = win.clientHeight - body.scrollHeight - 16;
+        if (spare > 0 && e.w < 800)
+          node.querySelector("[data-card]").style.height = (e.h - spare) + "px";
       }
       const hl = e.highlight !== false;
       const cms = Array.from(node.querySelectorAll("[data-cm]")).map(
@@ -146,7 +158,9 @@
         });
         spans.forEach((sp, i) => {
           sp.style.background = hl && i === cur ? C.mark : "transparent";
-          sp.style.opacity = hl && i > cur ? "0.55" : "1";
+          // Keep the text laid out while withholding the ending, including after a backward seek.
+          // A separately authored body can describe something other than the voice.
+          sp.style.opacity = hl && i > cur ? (e.body ? "0.55" : "0") : "1";
         });
         // the current word (one line under it) stays in view: the body scrolls up
         if (cur >= 0 && body.scrollHeight > win.clientHeight) {
@@ -196,7 +210,7 @@
           ? "linear-gradient(180deg, #ffb38a 0%, #ff7f6b 45%, #b3476d 100%)"
           : `radial-gradient(ellipse 90% 80% at 50% 40%, ${kind === "slime" ? "#2b1a45" : "#262040"} 0%, ${bg} 70%)`,
       ambience: false,
-      setup: (root) => {
+      setup: (root, { sceneStart = 0 } = {}) => {
         const svg = root.querySelector(`[data-sf]`);
         if (!svg) return null;
         const W = root.offsetWidth || 1920,
@@ -365,6 +379,8 @@
             return r ? r.top : null;
           };
           return (t) => {
+            // Continue the run across cuts and random seeks.
+            t += sceneStart;
             const off = t * speed;
             layer.setAttribute(
               "transform",

@@ -482,7 +482,10 @@ export function formatOutline(
   const len = Number.isFinite(m) && m > 0 ? m : format.minutes;
   const mm = Math.floor(len);
   const ss = Math.round((len - mm) * 60);
-  const head = `# ${values.title?.trim() || "New episode"} · ${mm}:${String(ss).padStart(2, "0")}`;
+  const freeLength = (format.id === "story-narration" || format.id === "chat-story") &&
+    !(Number.isFinite(m) && m > 0);
+  const clock = freeLength ? "" : ` · ${mm}:${String(ss).padStart(2, "0")}`;
+  const head = `# ${values.title?.trim() || "New episode"}${clock}`;
   const lines = [head, `Format: ${format.name}.`];
   if (values.topic?.trim()) lines.push(`Covers: ${values.topic.trim()}`);
   if (values.cast?.trim()) lines.push(`Cast: ${values.cast.trim()}`);

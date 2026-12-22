@@ -195,10 +195,10 @@ export function ScriptStart({
   const [number, setNumber] = useState(next?.number ?? 2);
   const [seconds, setSeconds] = useState(Math.max(1, Math.round(next?.seconds ?? 30)));
   const [text, setText] = useState(
-    next || blank ? "" : "The evening sky\nLook up just after the sun goes down.\n\nA first star\nWatch for the first point of light.",
+    next || blank ? "" : "Look up just after the sun goes down.\n\nWatch for the first point of light.",
   );
   const [cards, setCards] = useState<ScriptCard[] | null>(null);
-  const [mode, setMode] = useState<ScriptInput>(next?.scriptInput ?? "headlines");
+  const [mode, setMode] = useState<ScriptInput>(next?.scriptInput ?? "narration");
   const [edited, setEdited] = useState<ScriptCard[]>([]);
   const parsed = cards ?? splitScript(text, mode).map((card, i) =>
     mode === "narration" && edited[i]?.narration === card.narration
