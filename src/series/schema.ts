@@ -331,6 +331,10 @@ export const episodeSchema = z
       mark: z.string().min(1).max(80),
       /** Saved script origin survives changes to individual scenes and their names. */
       scriptInput: scriptInputSchema.optional(),
+      creator: z.object({
+        format: z.enum(["stick", "board", "story", "meme", "tutorial", "montage"]),
+        energy: z.enum(["Quiet", "Build", "Drive", "Suspense", "Voice only"]),
+      }).optional(),
       coverHeadline: z.string().trim().min(1).max(80).optional(),
       coverScene: sceneId.optional(),
       markFrom: sceneId.optional(),

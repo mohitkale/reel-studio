@@ -139,7 +139,7 @@ function ReadyCheck() {
   );
 }
 
-function VoiceStep() {
+export function VoiceStep({ selected }: { selected?: string }) {
   const queryClient = useQueryClient();
   const [error, setError] = React.useState<string>();
   const [playing, setPlaying] = React.useState<string>();
@@ -202,11 +202,11 @@ function VoiceStep() {
       <p className="text-muted-foreground text-sm">
         Narration is made on this computer with the Kokoro voice model (about{" "}
         {data ? Math.round(data.approxBytes / 1e6) : 90} MB, one time). You can
-        skip it: videos are then silent with captions.
+        {selected ? "save a draft before downloading it. Wait for the first sample to load before judging the voice." : "skip it and make a silent video with captions."}
       </p>
       {data?.cached ? (
         <div className="flex flex-wrap gap-2">
-          {SAMPLE_VOICES.slice(0, 3).map((voice) => (
+          {(selected ? SAMPLE_VOICES.filter((v) => v.id === selected) : SAMPLE_VOICES.slice(0, 3)).map((voice) => (
             <Button
               key={voice.id}
               variant="outline"
@@ -427,7 +427,7 @@ function SamplePlayer({ index, line }: { index: number; line: string }) {
   }, [playing, scene, frames.length, duration]);
   return (
     <section aria-label="Captioned storyboard preview" className="grid gap-2">
-      <div className="flex min-h-48 flex-col justify-between gap-3 rounded-lg bg-slate-950 p-5 text-white">
+      <div className={`flex min-h-48 flex-col justify-between gap-3 rounded-lg bg-slate-950 p-5 text-white ${index === 1 ? "mx-auto aspect-[9/16] w-full max-w-56" : ""}`}>
         <span className="text-xs font-semibold text-teal-300">
           STORYBOARD · {scene + 1} / {frames.length} ·{" "}
           {firstSamples[index].format}
@@ -459,7 +459,7 @@ export function Onboarding() {
   const router = useRouter();
   const state = useUiState();
   const setMode = useSetUiMode();
-  const [sample, pick] = React.useState(0);
+  const [sample, pick] = React.useState(1);
   const [lines, edit] = React.useState(() =>
     firstSamples.map((s) => s.scenes[0].headline),
   );

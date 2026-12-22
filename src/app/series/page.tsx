@@ -49,6 +49,7 @@ import { formatSeconds } from "@/components/series/format";
 import { FormatGalleryDialog } from "@/components/series/format-gallery";
 import { GeoGallery } from "@/components/series/geo-gallery";
 import { CompilePanel } from "@/components/series/compile-panel";
+import { CreatorReels } from "@/components/series/creator-reels";
 import { StartBox } from "@/components/series/start-box";
 import { BatchDialog } from "@/components/series/batch-dialog";
 
@@ -346,6 +347,7 @@ export default function SeriesPage() {
         <CreatorStarts />
       </div>
       <Channels episodes={episodes ?? []} />
+      <CreatorReels />
       <StartBox suggestion={manualSuggestion} />
       <GeoGallery />
       {isError && (

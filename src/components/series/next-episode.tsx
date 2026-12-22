@@ -1,6 +1,8 @@
 "use client";
 import { useSeriesEpisodes } from "@/hooks/series-episodes";
 import { scriptSources } from "@/series/outline-source";
+import { CreatorDialog } from "./creator-reels";
+import { nextCreatorReel } from "@/series/creator-reel";
 import { scriptSequel } from "@/series/script-sequel";
 import { ScriptStart } from "./script-start";
 import { starterContinuation } from "@/series/continue-channels";
@@ -42,6 +44,8 @@ export function NextEpisode({
   const [script, setScript] = useState(""),
     [ask, setAsk] = useState(""),
     [resolve, setResolve] = useState<string[]>([]);
+  const creator = nextCreatorReel(saved);
+  if (creator) return <CreatorDialog format={creator.format} next={creator} defaultOpen={defaultOpen} />;
   const geo = geoContinuation(saved);
   if (geo) {
     const origin = geoExamples.find(

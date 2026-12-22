@@ -1,4 +1,5 @@
 "use client";
+import { CreatorReels } from "@/components/series/creator-reels";
 import { Channels, CreatorStarts } from "@/components/series/creator-starts";
 
 import Link from "next/link";
@@ -31,6 +32,7 @@ export default function CreatePage() {
   const [promote, toggle] = useState(false);
   return (
     <div className="space-y-8">
+      <CreatorReels />
       {mounted && <Onboarding />}
       <section className="space-y-4" aria-label="Create without a writer">
         <div className="flex flex-wrap items-center justify-between gap-2">

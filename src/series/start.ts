@@ -15,6 +15,14 @@ export function isGeoTopic(topic: string) {
   );
 }
 
+export function shortFormTopic(topic: string) {
+  if (/\b(memes?|reaction clips?)\b/i.test(topic)) return "meme";
+  if (/\b((?:tech|AI|software|app|chatgpt|coding|browser)[ -](?:demo|walkthrough|tutorial|tips?|shortcuts?)|screen record(?:ing)?s?|keyboard shortcuts?)\b/i.test(topic)) return "tutorial";
+  if (/\b(motivation(?:al)?|workout|fitness montage)\b/i.test(topic) && !/\b(meditation|calm)\b/i.test(topic)) return "montage";
+  if (/\b(reddit|storytime|aita|horror story)\b/i.test(topic)) return "story";
+  if (/\b(whiteboard|stick[ -]?figures?)\b/i.test(topic)) return /\bwhiteboard\b/i.test(topic) ? "board" : "stick";
+}
+
 const RULES: Array<{ format: string; words: RegExp }> = [
   {
     format: "cinematic-edits",
@@ -94,6 +102,11 @@ export function matchedTopicFormat(topic: string) {
     return /weather|change over time|growth|historic/i.test(topic)
       ? "geo-change"
       : "geo-stories";
+  const short = shortFormTopic(topic);
+  if (short) return {
+    meme: "pov", tutorial: "whiteboard", story: "story-narration",
+    board: "whiteboard", stick: "stickman-skit", montage: "calm",
+  }[short];
   const words = topic.replace(/\s+/g, " ");
   return RULES.find((r) => r.words.test(words))?.format;
 }
