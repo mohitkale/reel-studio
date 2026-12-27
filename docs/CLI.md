@@ -2,8 +2,8 @@
 
 `bin/reel-studio.mjs` turns a Storyboard v1 file into an MP4 without opening the app. It is
 for scripts, CI and agents that do not speak MCP, and it makes bug reports reproducible:
-attach the JSON. From a clone, run it as `node bin/reel-studio.mjs …` (the package `bin`
-name is `reel-studio`; publishing it is tracked in the npm package issue).
+attach the JSON. From a clone, run it as `node bin/reel-studio.mjs …` Reel Studio
+isn't published on npm, and the `reel-studio` package there belongs to a different project.
 
 ```bash
 node bin/reel-studio.mjs examples                 # copy the golden storyboards here
@@ -36,8 +36,7 @@ installer, and the voice model. A system FFmpeg is always preferred when present
 when something required is missing.
 
 `npm run cli:verify` runs a shell test of every exit code. Not built yet: starting the engine
-for you when it is not running (the self-starting MCP server issue) and the published
-`npx` entry.
+for you when it is not running (the self-starting MCP server issue).
 
 ## Series episodes
 

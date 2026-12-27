@@ -179,8 +179,8 @@ so plainly (see the claims table in [LAUNCH.md](LAUNCH.md#3-what-we-can-say-and-
 1. `git pull --ff-only` on `main`; wait for the full CI (`ci:full`) green on that commit.
 2. `npm run release:ready` (no `--quick`); attach `.artifacts/release-ready.json` to the release issue.
 3. `npm run showcase`, review the videos, link the review.
-4. On a clean machine of each system: `npx reel-studio@<version>` through the first video
-   (after M1).
-5. `npm run release`, then publish the package and the release with the showcase videos.
+4. On a clean machine of each system: clone the release tag and run the launcher through the
+   first video.
+5. `npm run release`, then publish the release with the showcase videos.
 6. Re-run `npm run demo:assets` and `npm run launch:assets` if the product changed, then follow
    [LAUNCH.md](LAUNCH.md).
