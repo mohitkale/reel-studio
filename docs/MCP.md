@@ -80,8 +80,8 @@ engine that the MCP server started after an idle timeout, and the published `npx
 ## Add it to your client
 
 Every client below runs the same command, `node /path/to/reel-studio/bin/reel-studio.mjs mcp`
-(replace the path with your clone; once the package is published this becomes
-`npx -y reel-studio mcp`). The Codex check used an isolated profile, a fixture
+(replace the path with your clone). Reel Studio isn't published on npm. The `reel-studio`
+package there belongs to a different project, so don't install it for this setup. The Codex check used an isolated profile, a fixture
 token and the installed CLI's app server. It verified discovery of all 24 default
 tools, including the Series tools. It did not run a model or a paid service.
 

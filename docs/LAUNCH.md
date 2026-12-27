@@ -11,7 +11,7 @@ to the post when it goes out.
 
 | Launch                                                                                                                     | Starts when                | Where it stands                                                                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Soft launch**: MCP directories, Show and tell post, one short thread with an agent-made video                            | v0.12 closes               | **Not yet.** Issues M1 to M9 (#110 to #118) are all still open: M1 (publish the npm package) needs the maintainer, and M9 (install guides verified in real clients, #118, #208 to #211) needs the real clients.                                                                  |
+| **Soft launch**: MCP directories, Show and tell post, one short thread with an agent-made video                            | v0.12 closes               | **Not yet.** Issues M1 to M9 (#110 to #118) are all still open: M1 (publish an npm package) is not planned, and M9 (install guides verified in real clients, #118, #208 to #211) needs the real clients.                                                                         |
 | **Main launch**: Show HN (Tue to Thu morning US Eastern), Reddit, X and LinkedIn the same day, Product Hunt the week after | Every v1.0 issue is closed | **Not yet.** Open: L1 (two-person test, clean-machine run), L3 (real-phone check), L4 (fresh-developer test), L5 (this plan), L6 release readiness (#139), L7 proof of the moat (#151, needs a real Ollama run), L8 showcase (#152), F7b social preview and funding file (#161). |
 
 What is ready today: the [website](https://mohitkale.github.io/reel-studio/) (live; Lighthouse mobile 97 to 100),
@@ -51,7 +51,7 @@ Say only what has been checked. This table is the guard rail for every draft bel
 
 | Do not say yet                                               | Why                                                                                                                                                          |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| "`npx reel-studio`" as a way to install                      | Not published (M1). Say "clone and run".                                                                                                                     |
+| "`npx reel-studio`" as a way to install                      | That npm name belongs to another project. Say "clone and run".                                                                                               |
 | "Works with Cursor, Codex, VS Code, Windsurf, Gemini CLI"    | The config shapes come from each client's docs; none was run in the real client yet (#208 to #211). Say "any MCP client; tested with the MCP SDK".           |
 | "Open source" with no qualifier                              | The app is MIT; the runtime includes GSAP (a no-charge but non-OSI licence) and a GPL phonemizer. Say "MIT-licensed app" and link [licensing](LICENSING.md). |
 | A number for how often local models write a valid storyboard | The 10-of-12 target is unmeasured; no real Ollama run yet (#191).                                                                                            |
@@ -248,16 +248,17 @@ Opening paragraph:
 
 ### MCP directories and awesome lists
 
-Submit only after the npm package is published and the install guides are verified in real
-clients (the soft-launch gate). Entries:
+Submit only after the install guides are verified in real clients (the soft-launch gate). There
+is no npm package: the `reel-studio` name belongs to another project, and any future package
+would be `@mohitkale/reel-studio`. Entries:
 
 - Name: `reel-studio`. One line: `Make videos and podcasts from a storyboard, locally: voice, scenes, captions, music and MP4.`
 - Long description: the first paragraph of the README; link the [MCP page](https://mohitkale.github.io/reel-studio/mcp.html).
-- Install: `claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp` (replace with `npx -y reel-studio mcp` once published).
+- Install: `claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp`.
 - Tools: eight core tools (create_video, create_podcast, get_job, list_options, list_videos, open_studio, review_video, revise_video).
-- Where: the official MCP registry (needs the published package), awesome-mcp-servers, mcp.so, PulseMCP, Glama and Smithery. Read each one's submission rules.
+- Where: awesome-mcp-servers, mcp.so, PulseMCP, Glama and Smithery. Read each one's submission rules.
 
-- [ ] Official MCP registry: _link_
+- [ ] Official MCP registry: _link_ (on hold: check what it accepts without a package)
 - [ ] awesome-mcp-servers (pull request): _link_
 - [ ] mcp.so, PulseMCP, Glama, Smithery: _links_
 
