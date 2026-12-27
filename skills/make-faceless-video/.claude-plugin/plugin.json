@@ -1,0 +1,19 @@
+{
+  "name": "reel-studio",
+  "version": "1.0.0",
+  "description": "Turn a topic into a finished faceless video on your own computer: stickman skits, explainers, quizzes and story shorts with voices, captions, a thumbnail and a description.",
+  "author": { "name": "Mohit Kale", "url": "https://github.com/mohitkale" },
+  "homepage": "https://github.com/mohitkale/reel-studio",
+  "repository": "https://github.com/mohitkale/reel-studio",
+  "license": "MIT",
+  "keywords": [
+    "faceless-video",
+    "youtube-shorts",
+    "stickman",
+    "explainer-video",
+    "video-generation",
+    "content-creator",
+    "tiktok",
+    "reels"
+  ]
+}

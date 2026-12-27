@@ -6,6 +6,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- Add the **make-faceless-video** agent skill: one sentence becomes a script, a picture of every scene, a finished video and the text to post it with. It works from the command line, without the app or MCP.
+- Fix `reel-studio schema` losing most of its output when another program reads it.
+
 ## 2.0.0 (2026-12-10)
 
 Reel Studio v2 adds **Series** for making complete episodes from a single JSON file.

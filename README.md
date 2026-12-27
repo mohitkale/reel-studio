@@ -108,6 +108,30 @@ and switch to **Pro** for finer control over individual scenes.
 
 ## Use it from your AI assistant
 
+### One sentence in, a finished video out
+
+The **make-faceless-video** skill teaches a coding agent the whole job. It
+writes the script, shows you a picture of every scene, asks once, then renders
+the video and writes the title, description, hashtags, captions file and a
+thumbnail for stickman videos.
+
+> Make a funny stickman short about why we yawn when others yawn.
+
+![Five frames of a stickman short in which Bob catches Ana's yawn, and its thumbnail with the words Stop yawning at me](docs/assets/agent-skill-yawn.jpg)
+
+<sub>Five frames and the thumbnail from a test of that request. An agent wrote the script and checked the facts. Rendering this 23-second video in 720p took about 90 seconds on an Intel Mac.</sub>
+
+| Your agent                     | Install the skill                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Claude Code                    | `/plugin marketplace add mohitkale/claude-plugins`, then `/plugin install reel-studio@mohitkale-plugins`          |
+| Codex, Cursor and other agents | `npx skills add mohitkale/reel-studio`, or copy `skills/make-faceless-video` into your project's `.agents/skills` |
+
+You also need a copy of Reel Studio from the [quick start](#quick-start). If it isn't
+next to your project, set `REEL_STUDIO_DIR` to its folder. The skill warns you
+when a video repeats your earlier ones, and it never uploads anything.
+
+### Connect the MCP server
+
 Reel Studio includes a Model Context Protocol (MCP) server. A connected
 assistant can draft a storyboard, check it and render a video. The local
 server starts Studio if it isn't already running.
