@@ -68,9 +68,9 @@ const STEPS: Step[] = [
   },
 ];
 const WAITING = [
-  "Clean-machine `npx reel-studio@<version>` on macOS, Linux and Windows (needs the npm package: #110)",
+  "Clean-machine clone and launcher run on macOS, Linux and Windows",
   "Showcase render of the golden set and its review: `npm run showcase` (about 70 minutes; maintainer's call)",
-  "Tag `v<version>` on the verified commit, `npm run release`, publish to npm, publish the release with the showcase videos",
+  "Tag `v<version>` on the verified commit, `npm run release`, publish the release with the showcase videos",
 ];
 
 const results: Array<{

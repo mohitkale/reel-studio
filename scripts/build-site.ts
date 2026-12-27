@@ -484,7 +484,7 @@ function mcpPage(): string {
 <section class="page-head">
   <h1>Use Reel Studio from your agent</h1>
   <p class="lead">Add the server, then ask your agent for a video. The first call finds a studio engine on your computer or starts one in the background. Nothing else to set up, no token, nothing leaves the machine unless you turn a cloud provider on.</p>
-  <p>Replace <code>/path/to/reel-studio</code> with where you cloned the repository. Once the package is published this becomes <code>npx -y reel-studio mcp</code>; it is not published yet.</p>
+  <p>Replace <code>/path/to/reel-studio</code> with where you cloned the repository. Reel Studio isn't published on npm. The <code>reel-studio</code> package there belongs to a different project.</p>
 </section>
 ${blocks}
 <section class="band">
