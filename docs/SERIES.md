@@ -1910,7 +1910,7 @@ Times are local seconds. Positions use the 1920 × 1080 stage before reframing. 
 
 ## Physics and reactions
 
-In the Series storyboard editor choose **Stickman · cartoon · One tiny push**. Open **Physics and reactions**, choose a scene, then change the preset or release time. Set **Off** to remove physics. Pick **Preview compilation** to check the result. Locked scenes stay read-only. For a portrait video without characters, paste [Same drop, different bounce](../examples/series/physics-explainer.json) into the editor.
+In the Series storyboard editor choose **Stickman · cartoon · One tiny push**. Open **Physics and reactions**, choose a scene, then change the preset or release time. Set **Off** to remove physics. Pick **Preview compilation** to check the result. Locked scenes stay read-only. For a portrait video without characters, paste [Same drop, different bounce](../examples/series/storyboards/physics-explainer.json) into the editor.
 
 For MCP use `list_options({"workflow":"series","format":"stickman-skit","example":"stick-physics"})` to load [the four-scene example](../examples/series/stickman-2/physics.json). Or add this field inside a scene’s `staging` object in a `stickman-skit` storyboard.
 

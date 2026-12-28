@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 import skit from "../../examples/series/stickman-2/physics.json";
-import explainer from "../../examples/series/physics-explainer.json";
+import explainer from "../../examples/series/storyboards/physics-explainer.json";
 import old from "../../examples/series/stickman-2/notebook.json";
 import { compileSeries } from "./compile";
 import { formatComposition } from "./formats";

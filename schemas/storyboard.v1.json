@@ -2391,7 +2391,7 @@
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
                   "physics": {
-                    "description": "Local rigid bodies in Stickman or Recipe Explainer. Stickman can react at first contact.",
+                    "description": "Local rigid bodies in Stickman or an explainer. Stickman can react at first contact.",
                     "type": "object",
                     "properties": {
                       "preset": {
@@ -2401,7 +2401,8 @@
                           "dominoes",
                           "strike",
                           "pendulum"
-                        ]
+                        ],
+                        "description": "Drop a ball, tip dominoes, knock down towers or swing a weight."
                       },
                       "at": {
                         "description": "Release time in scene seconds.",
@@ -2410,6 +2411,7 @@
                         "maximum": 30
                       },
                       "gravity": {
+                        "description": "Gravity multiplier, default 1.",
                         "type": "number",
                         "minimum": 0.4,
                         "maximum": 2
@@ -2421,6 +2423,7 @@
                         "maximum": 0.9
                       },
                       "reaction": {
+                        "description": "Optional Stickman response to the first collision. Defaults to none.",
                         "type": "string",
                         "enum": [
                           "none",

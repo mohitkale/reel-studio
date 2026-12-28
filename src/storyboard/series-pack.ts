@@ -56,7 +56,7 @@ export const packLookSchema = z.strictObject({
 });
 export const packSceneSchema = packLookSchema.extend({
   physics: physicsCueSchema.optional().describe(
-    "Local rigid bodies in Stickman or Recipe Explainer. Stickman can react at first contact.",
+    "Local rigid bodies in Stickman or an explainer. Stickman can react at first contact.",
   ),
   stick: stickSchema.optional().describe("Opt-in Stickman 2.0 direction."),
   reaction: reactionSchema
