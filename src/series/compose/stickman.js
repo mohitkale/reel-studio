@@ -73,30 +73,22 @@
   }
   // Alternate fixed ground contacts. Distance alone determines the result on seek.
   function stepFeet(distance, length, size, gait) {
-    const steps = Math.max(
-      1,
-      Math.ceil(
-        length /
-          (size *
-            (gait === "careful" ? 0.25 : gait === "bounce" ? 0.36 : 0.42)),
-      ),
-    );
-    const stride = length / steps || 1;
-    const phase = clamp(distance / stride, 0, steps);
-    const i = Math.min(steps - 1, Math.floor(phase)),
-      u = phase - i;
-    const lift =
-      Math.sin(u * Math.PI) *
-      size *
-      (gait === "bounce" ? 0.27 : gait === "careful" ? 0.08 : 0.15);
-    const plant = [i * stride - distance, 0];
-    const swing = [
-      lerp(Math.max(0, i - 1), Math.min(steps, i + 1), u * u * (3 - 2 * u)) *
-        stride -
-        distance,
-      lift,
-    ];
-    return i % 2 ? [plant, swing] : [swing, plant];
+    const ratio = gait === "careful" ? .25 : gait === "bounce" ? .36 : .42;
+    const steps = Math.max(2,2*Math.ceil(length/(2*size*ratio)));
+    const stride = length/steps || 1;
+    const stance = Math.max(20,size*Math.sin(10*R));
+    const phase = clamp(distance/stride,0,steps);
+    const i = Math.min(steps-1,Math.floor(phase)), u=phase-i;
+    const lift = Math.sin(u*Math.PI)**2*size*
+      (gait === "bounce" ? .24 : gait === "careful" ? .075 : .15);
+    // Adjacent intervals share the exact same two landing marks.
+    // Stop with the same separated stance as the idle pose.
+    const mark = j => j===0 ? -stance : j===steps-1 ? length+stance : (j+.5)*stride;
+    const start = i===0 ? stance : mark(i-1);
+    const end = i===steps-1 ? length-stance : mark(i+1);
+    const plant = [mark(i)-distance,0];
+    const swing = [lerp(start,end,u*u*(3-2*u))-distance,lift];
+    return i%2 ? [plant,swing] : [swing,plant];
   }
   // Visual beats are closed, original SVG primitives. All animation uses scene time.
   function metaphor(m, time, floor) {
@@ -230,13 +222,13 @@
   const P = (o) =>
     Object.assign(
       {
-        aF: 12,
-        eF: 6,
-        aB: -10,
-        eB: 6,
-        hF: 5,
+        aF: 17,
+        eF: -7,
+        aB: -17,
+        eB: 7,
+        hF: 10,
         kF: 0,
-        hB: -5,
+        hB: -10,
         kB: 0,
         lean: 0,
         head: 0,
@@ -1273,61 +1265,32 @@
           const { p: base, ev } = P0.poseAt(tr);
           let pose = base;
           const w = P0.walking(tr);
-          if (w && ev.name !== "fall" && ev.name !== "sit") {
-            const wk = Math.min(
-              clamp((tr - w.t0) / 0.15),
-              clamp((w.t1 - tr) / 0.15),
-            );
-            const cyc = walkCycle(tr - w.t0, w.run ? 14 : 9, w.run);
-            const legs = mix(pose, cyc, wk);
-            pose = Object.assign({}, pose, {
-              hF: legs.hF,
-              kF: legs.kF,
-              hB: legs.hB,
-              kB: legs.kB,
-              lean: legs.lean,
-            });
-            if (ev.name === "stand" || ev.name === "walk" || ev.name === "run")
-              Object.assign(pose, {
-                aF: legs.aF,
-                aB: legs.aB,
-                eF: legs.eF,
-                eB: legs.eB,
-              });
-          }
           const track = e.tracks?.find((m) => m.actor === P0.ch.id);
+          if (w && !["fall","sit","jump"].includes(ev.name) && w.from!==w.to) {
+            const size = S.thigh + S.shin;
+            const feet = stepFeet(
+              Math.abs(x-w.from)/P0.sc,
+              Math.abs(w.to-w.from)/P0.sc,
+              size,track?.gait ?? (w.run ? "bounce" : "brisk"),
+            );
+            const height = Math.min(...feet.map(([dx,lift]) =>
+              Math.sqrt(Math.max(0,size*size-dx*dx))+lift))-.15;
+            pose = {...pose,air:0};
+            [pose.hF,pose.kF] = bend(feet[0][0],height-feet[0][1],S.thigh,S.shin,-1);
+            [pose.hB,pose.kB] = bend(feet[1][0],height-feet[1][1],S.thigh,S.shin,-1);
+            const weight = clamp(Math.min(tr-w.t0,w.t1-tr)/.15);
+            pose.lean += weight*(w.run ? 12 : track?.gait==="careful" ? -2 : 4);
+            if (["stand","walk","run"].includes(ev.name)) {
+              const swing=clamp((feet[1][0]-feet[0][0])/size,-.55,.55);
+              const angle=(w.run?67:48)*swing;
+              pose.aF=lerp(pose.aF,12+angle,weight);
+              pose.aB=lerp(pose.aB,-18-angle,weight);
+              pose.eF=lerp(pose.eF,w.run?60:14,weight);
+              pose.eB=lerp(pose.eB,w.run?48:10,weight);
+            }
+          }
           if (track) {
             pose = { ...pose };
-            if (w && !["fall", "sit", "jump"].includes(ev.name)) {
-              const size = S.thigh + S.shin;
-              const feet = stepFeet(
-                Math.abs(x - w.from) / P0.sc,
-                Math.abs(w.to - w.from) / P0.sc,
-                size,
-                track.gait,
-              );
-              const height =
-                Math.sqrt(
-                  size * size - Math.max(...feet.map((f) => f[0] * f[0])),
-                ) - 2;
-              [pose.hF, pose.kF] = bend(
-                feet[0][0],
-                height - feet[0][1],
-                S.thigh,
-                S.shin,
-                -1,
-              );
-              [pose.hB, pose.kB] = bend(
-                feet[1][0],
-                height - feet[1][1],
-                S.thigh,
-                S.shin,
-                -1,
-              );
-              pose.air = 0;
-              pose.lean +=
-                track.gait === "brisk" ? 6 : track.gait === "careful" ? -4 : 2;
-            }
             if (track.walk) {
               const t0 = tr - track.walk.at,
                 t1 = t0 - track.walk.duration;
@@ -1353,6 +1316,9 @@
               head: pose.head + 3 * Math.sin(tr * 9),
             });
           }
+          // The chibi shoes are wider than the bare stick-figure feet.
+          if (P0.ch.dressed && !w && !track?.keys && ev.name==="stand")
+            pose = { ...pose,hF:13,hB:-13 };
           if (P0.ch.dressed && !track) {
             const onPhone = P0.latest(P0.holds, t).v === "phone";
             if (!w && Math.abs(pose.hF - pose.hB) <= 11)
@@ -1365,8 +1331,7 @@
                 aF: 108,
                 eF: 24,
                 head: pose.head - 6,
-                hF: 12,
-                hB: -11,
+                ...(!w ? {hF: 13,hB: -13} : {}),
               };
             else if (ev.name === "celebrate" || ev.name === "panic")
               pose = {
@@ -1412,10 +1377,12 @@
           const up = [Math.sin(pose.lean * R), -Math.cos(pose.lean * R)];
           const tl = S.torso + breath * 0.5;
           const neck = [hip[0] + up[0] * tl, hip[1] + up[1] * tl];
-          const sh = [
-            hip[0] + up[0] * (tl - 12),
-            hip[1] + up[1] * (tl - 12) + breath * 0.4,
-          ];
+          const width = style==="robot" ? 24 : P0.ch.dressed || P0.ch.appearance?.clothing ? 22 : S.torso*.09;
+          const shoulder = side => {
+            const offset=side==="F"?width:-width;
+            return [neck[0]-up[0]*17-up[1]*offset,neck[1]-up[1]*17+up[0]*offset];
+          };
+          const sh=shoulder("F"), back=shoulder("B");
           if (!track?.keys && ev.name === "point" && ev.target) {
             // aim in the character's own frame (it is mirrored when facing left)
             const wx = ((ev.target[0] - x) * fs) / P0.sc - sh[0],
@@ -1443,12 +1410,12 @@
               pose.eF = lerp(pose.eF, b, k);
             }
           }
-          const elbow = (a) => [
-            sh[0] + dir(a, S.upper)[0],
-            sh[1] + dir(a, S.upper)[1],
+          const elbow = (a, socket=sh) => [
+            socket[0] + dir(a, S.upper)[0],
+            socket[1] + dir(a, S.upper)[1],
           ];
-          const hand = (a, e2) => {
-            const el = elbow(a),
+          const hand = (a, e2, socket=sh) => {
+            const el = elbow(a,socket),
               d = dir(a + e2, S.fore);
             return [el[0] + d[0], el[1] + d[1]];
           };
@@ -1467,12 +1434,12 @@
           );
           L.armB.setAttribute(
             "d",
-            seg(sh, elbow(pose.aB), hand(pose.aB, pose.eB)),
+            seg(back, elbow(pose.aB,back), hand(pose.aB, pose.eB,back)),
           );
           parts.sleeves.forEach((g) => {
             const side = g.dataset.sleeve;
             const d = L["arm" + side].getAttribute("d");
-            const end = hand(pose["a" + side], pose["e" + side]);
+            const end = hand(pose["a" + side], pose["e" + side], shoulder(side));
             g.children[0].setAttribute("d", d);
             g.children[1].setAttribute("d", d);
             g.children[2].setAttribute("cx", end[0]);
@@ -1500,13 +1467,13 @@
             [
               elbow(pose.aF),
               knee(pose.hF),
-              elbow(pose.aB),
+              elbow(pose.aB,back),
               knee(pose.hB),
             ].forEach((j, k) => {
               parts.joints[k].setAttribute("cx", f1(j[0]));
               parts.joints[k].setAttribute("cy", f1(j[1]));
             });
-          } else parts.torso.setAttribute("d", seg(hip, neck));
+          } else parts.torso.setAttribute("d", seg(hip, neck)+" "+seg(back,sh));
           if (track) {
             const sway = w ? Math.sin((tr - w.t0) * 10 - 0.35) * 3 : 0;
             parts.hair?.setAttribute(

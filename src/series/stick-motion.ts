@@ -12,14 +12,14 @@ const point = z.tuple([
   z.number().min(0).max(1080),
 ]);
 export const restAngles = {
-  aF: 18,
-  eF: 10,
-  aB: -18,
-  eB: 5,
-  hF: 12,
-  kF: -5,
-  hB: -6,
-  kB: -9,
+  aF: 17,
+  eF: -7,
+  aB: -17,
+  eB: 7,
+  hF: 10,
+  kF: 0,
+  hB: -10,
+  kB: 0,
   lean: 0,
   head: 0,
 };
