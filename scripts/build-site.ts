@@ -21,6 +21,8 @@ import {
 import path from "node:path";
 
 import { quickstart } from "../src/site/quickstart";
+import { linePreview } from "../src/site/line-preview";
+import { tutorial } from "../src/site/tutorial";
 import { escapeHtml, renderMarkdown } from "../src/site/markdown";
 import { geoGallery } from "./geo-site";
 
@@ -168,12 +170,13 @@ ${args.video ? `<meta property="og:video" content="${e(MEDIA)}/hero.mp4">\n<meta
 <link rel="stylesheet" href="${root}style.css">
 ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetchpriority="high">` : ""}
 </head>
-<body>
+<body class="${args.nav === "home" ? "landing" : "inside"}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="${root}index.html"><span class="logo" aria-hidden="true"></span>Reel Studio</a>
   <nav aria-label="Main">
     ${link("gallery.html", "Gallery", "gallery")}
+    <a href="${root}index.html#tutorial">Tutorial</a>
     ${link("showcase.html", "Showcase", "showcase")}
     ${link("docs/index.html", "Docs", "docs")}
     ${link("mcp.html", "Use with an agent", "mcp")}
@@ -184,7 +187,7 @@ ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetch
 ${args.body}
 </main>
 <footer class="foot">
-  <p>Reel Studio is free software (MIT). It runs on your computer; this site sets no cookies and has no analytics.</p>
+  <p>Reel Studio is free software (MIT). This site has no analytics. YouTube connects only when you choose to watch.</p>
   <p><a href="${REPO}">Source</a> · <a href="${REPO}/issues">Issues</a> · <a href="${root}docs/LICENSING.html">Licensing</a> · <a href="${REPO}/blob/main/SECURITY.md">Security</a></p>
 </footer>
 <script src="${root}site.js" defer></script>
@@ -199,7 +202,7 @@ function codeBlock(code: string, label = "Copy"): string {
 }
 
 function landing(): string {
-  const tiles = GALLERY.slice(0, 6)
+  const tiles = GALLERY.filter(({ name }) => storyboard(name).json.format === "9:16")
     .map(
       ({ name }) =>
         `<a class="tile" href="gallery.html#${name}"><img src="${poster(`gallery-${name}.jpg`, "")}" alt="${e(storyboardTitle(name))}" width="320" height="568" loading="lazy" decoding="async"><span>${e(storyboardTitle(name))}</span></a>`,
@@ -208,27 +211,36 @@ function landing(): string {
   return `
 <section class="hero">
   <div class="hero-text">
-    <h1>Type an idea. Get a finished short video or podcast.</h1>
-    <p class="lead">Free, and on your own computer. An AI model (or you) writes one small JSON file; voice, scenes, captions, music and the MP4 are made locally, the same way every time.</p>
-    <p class="cta"><a class="button" href="#try-it">Try it</a> <a class="button ghost" href="gallery.html">See what it makes</a></p>
+    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3 <span>✦</span> Free &amp; open source</a>
+    <h1>Your script,<br><em>in motion.</em></h1>
+    <p class="lead">Make short videos and podcasts on your computer. Reel Studio adds the voice, animation, captions and music.</p>
+    <p class="cta"><a class="button" href="gallery.html#try">Try without installing <span aria-hidden="true">↗</span></a> <a class="button ghost" href="#tutorial">Watch the guide · 2:07</a></p>
+    <a class="install" href="#try-it">Install for macOS, Windows or Linux ↓</a>
   </div>
+  <div class="demo-reel">
   <video class="hero-video" width="1080" height="640" controls muted loop playsinline preload="none" poster="${poster("hero-poster.jpg", "")}" aria-label="Three videos made by Reel Studio, side by side">
     <source src="${MEDIA}/hero.webm" type="video/webm">
     <source src="${MEDIA}/hero.mp4" type="video/mp4">
   </video>
+  <div class="scene-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
 </section>
 
-<section class="band">
-  <h2>How it works</h2>
-  <img class="diagram" src="assets/how-it-works.svg" width="900" height="250" alt="An idea becomes a storyboard, the only AI step. Voice, scenes, captions and music are then made on your machine and rendered to an MP4.">
-  <p>The storyboard is plain JSON: <a href="docs/STORYBOARD.html">the format is documented</a> and has a JSON Schema. Nothing after it needs a cloud service or a per-video fee.</p>
-</section>
+${tutorial()}
 
-<section class="band">
-  <h2>What it makes</h2>
-  <p>Every video here comes from a short file in <a href="${REPO}/tree/main/examples/storyboards">examples/storyboards</a>.</p>
+<section class="band examples">
+  <p class="eyebrow">Made with Reel Studio</p>
+  <h2>Pick a short to remix</h2>
+  <p>Play a video, download its <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
   <div class="tiles">${tiles}</div>
   <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
+</section>
+
+<section class="band process">
+  <p class="eyebrow">Under the hood</p>
+  <h2>How it works</h2>
+  <img class="diagram" src="assets/how-it-works.svg" width="900" height="250" alt="An idea becomes a storyboard, the only optional AI step. Voice, scenes, captions and music are then made on your machine and rendered to an MP4.">
+  <p>Write <a href="docs/STORYBOARD.html">a JSON storyboard</a> yourself or ask an AI assistant for one. Local production has no per-video fee.</p>
 </section>
 
 ${quickstart(codeBlock)}
@@ -255,15 +267,15 @@ ${quickstart(codeBlock)}
 </section>
 
 <section class="band">
-  <h2>What it is and is not</h2>
-  <p>It makes <strong>motion-graphics videos</strong>: text, charts, quotes, lists and code on animated scenes, with a voice, captions and music. It is free, local and repeatable. It does <strong>not</strong> make talking avatars of real people or generated footage of invented scenes; for those, use a tool built for them. You can still bring your own clips.</p>
+  <h2>What can I animate?</h2>
+  <p>Try a chart, code walkthrough or Stickman skit. Add your own clips, or <a href="docs/SERIES.html#physics-and-reactions">use physics</a> to knock over a tower and make a character jump. Reel Studio makes motion graphics. Talking avatars and AI-generated footage are outside its scope.</p>
 </section>
 
 <section class="band join">
   <h2>Join in</h2>
-  <p>Reel Studio is open source and built in the open. If it is useful to you, a star helps others find it; if you want to change it, fork it.</p>
-  <p class="cta"><a class="button" href="${REPO}">Star on GitHub</a> <a class="button ghost" href="${REPO}/fork">Fork it</a> <a class="button ghost" href="${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Good first issues</a></p>
-  <p>New scene types, themes and example storyboards are each one small folder or file: <a href="docs/CONTRIBUTING_SCENES.html">how to add one</a>. The plan to v1.0 is in the <a href="${REPO}/issues/140">roadmap issue</a>.</p>
+  <p>Build a new scene, share a storyboard or help another creator get started.</p>
+  <p class="cta"><a class="button" href="${REPO}">Star on GitHub</a> <a class="button ghost" href="${REPO}/fork">Fork it</a> <a class="button ghost" href="${REPO}/blob/main/CONTRIBUTING.md">How to contribute</a></p>
+  <p><a href="docs/CONTRIBUTING_SCENES.html">Add a scene or storyboard</a> or see what changed in the <a href="${REPO}/releases/latest">latest release</a>.</p>
 </section>`;
 }
 
@@ -319,8 +331,9 @@ function gallery(): string {
   return `
 <section class="page-head">
   <h1>Gallery</h1>
-  <p class="lead"><a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
+  <p class="lead"><a href="#try">Try a line</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
 </section>
+${linePreview()}
 ${geoGallery(OUT)}
 <h2 id="video-examples">Videos and podcasts</h2>
 <div class="cards">
@@ -603,6 +616,7 @@ function main(): void {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(path.resolve("site"), OUT, { recursive: true });
+  cpSync(path.resolve("src/series/compose/physics.js"), path.join(OUT, "assets/physics.js"));
   cpSync(
     path.resolve("docs/assets/how-it-works.svg"),
     path.join(OUT, "assets/how-it-works.svg"),
@@ -615,7 +629,7 @@ function main(): void {
   write(
     "index.html",
     layout({
-      title: "Reel Studio: type an idea, get a finished short video or podcast",
+      title: "Reel Studio · Make short videos and podcasts locally",
       description:
         "A free, local-first video and podcast factory. An AI model or you writes a small JSON storyboard; voice, scenes, captions, music and the MP4 are made on your own computer.",
       page: "index.html",

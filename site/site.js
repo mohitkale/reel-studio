@@ -29,7 +29,9 @@ if (
   !(navigator.connection && navigator.connection.saveData)
 ) {
   window.addEventListener("load", () => {
-    setTimeout(() => hero.play().catch(() => {}), 1500);
+    setTimeout(() => {
+      if (!document.querySelector(".watch iframe")) hero.play().catch(() => {});
+    }, 1500);
   });
 }
 
@@ -176,5 +178,121 @@ document.querySelectorAll("[data-story]").forEach((card) => {
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
+  });
+});
+
+document.querySelectorAll(".line-preview").forEach((section) => {
+  const renderer = window.COMPOSE_ELEMENTS?.physics;
+  if (!renderer) return;
+  const tracks = JSON.parse(section.querySelector('script[type="application/json"]').textContent);
+  const form = section.querySelector("form");
+  const input = form.querySelector("#opening");
+  const motion = form.querySelector("select");
+  const play = form.querySelector('[type="submit"]');
+  const save = form.querySelector("[data-save]");
+  const player = section.querySelector("[data-player]");
+  const title = player.querySelector("strong");
+  const stage = player.querySelector("[data-objects]");
+  const seek = player.querySelector("input");
+  const clock = player.querySelector("span");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let tick, draw;
+  function pause() {
+    if (tick !== undefined) cancelAnimationFrame(tick);
+    tick = undefined;
+    play.textContent = seek.valueAsNumber >= 5 ? "Replay preview" : "Play preview";
+  }
+  function show(time) {
+    seek.valueAsNumber = time;
+    clock.textContent = time.toFixed(1) + " / 5 s";
+    draw(time);
+    const amount = reduced.matches ? 0 : Math.max(0, 1 - time / 0.4) ** 3;
+    title.style.transform = "translateY(" + amount * 16 + "%)";
+  }
+  function resetLine() {
+    show(0);
+    pause();
+    const line = input.value.trim();
+    title.textContent = line;
+    title.style.fontSize = line.length > 30 ? "4.6cqw" : "5.6cqw";
+    play.disabled = save.disabled = !line;
+  }
+  function resetMotion() {
+    const element = { motion: tracks[motion.value], floor: 906, scale: 1.26 };
+    // Only the renderer's fixed shapes go through HTML. Visitor text is a text node.
+    stage.innerHTML = renderer.markup(element);
+    const svg = stage.querySelector("svg");
+    svg.setAttribute("viewBox", "0 0 1920 1080");
+    draw = renderer.setup(stage, element);
+    resetLine();
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (tick !== undefined) return pause();
+    if (!input.value.trim()) return;
+    stopStory?.();
+    stopStory = pause;
+    const position = seek.valueAsNumber;
+    const start = performance.now() - (position >= 5 ? 0 : position * 1000);
+    play.textContent = "Pause preview";
+    function advance(now) {
+      const time = Math.max(0, Math.min(5, (now - start) / 1000));
+      show(time);
+      if (time >= 5) return pause();
+      tick = requestAnimationFrame(advance);
+    }
+    tick = requestAnimationFrame(advance);
+  });
+  input.addEventListener("input", resetLine);
+  motion.addEventListener("change", resetMotion);
+  seek.addEventListener("input", () => {
+    show(seek.valueAsNumber);
+    pause();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+  save.addEventListener("click", () => {
+    const line = input.value.trim();
+    if (!line) return;
+    const board = {
+      version: 1, title: line, format: "16:9", seed: 24,
+      pack: { id: "recipe-explainer", version: 1 },
+      scenes: [{
+        type: "hook", headline: line, narration: line, durationHint: 5,
+        staging: { physics: { preset: motion.value, at: tracks[motion.value].at } },
+      }],
+    };
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(board, null, 2)], { type: "application/json" }));
+    link.download = "my-opening.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  resetMotion();
+  form.hidden = player.hidden = false;
+});
+
+document.querySelectorAll(".tutorial").forEach((section) => {
+  const player = section.querySelector("[data-embed]");
+  section.querySelectorAll("a[data-start]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      hero?.pause();
+      const url = new URL(player.dataset.embed);
+      url.searchParams.set("start", link.dataset.start);
+      url.searchParams.set("autoplay", "1");
+      url.searchParams.set("playsinline", "1");
+      const frame = document.createElement("iframe");
+      frame.title = "Make your first Short · Reel Studio tutorials";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.src = url.href;
+      player.replaceChildren(frame);
+      frame.focus({ preventScroll: true });
+      player.scrollIntoView({ block: "nearest" });
+    });
   });
 });

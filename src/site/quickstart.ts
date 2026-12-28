@@ -1,6 +1,6 @@
 export function quickstart(codeBlock: (s: string) => string) {
   return `<section class="band" id="try-it">
-  <h2>Try it</h2>
+  <h2>Install Reel Studio</h2>
   <p>Install Node 24 LTS (24.15 or newer), FFmpeg, FFprobe and Chrome. Download or clone the repository.</p>
   ${codeBlock("git clone https://github.com/mohitkale/reel-studio.git\ncd reel-studio")}
   <p>Open <strong>Start Reel Studio.command</strong> on macOS or <strong>Start Reel Studio.cmd</strong> on Windows. On Linux run <code>node scripts/launcher.mjs</code>. Check the setup prompts and leave the window open. Initial downloads take time.</p>

@@ -2,7 +2,7 @@ name: Website
 
 # Builds the project website (site/, docs/ and the example storyboards) and
 # publishes it to GitHub Pages. Pages must be set to "GitHub Actions" as its
-# source in the repository settings. The site has no analytics and sets no cookies.
+# source in the repository settings. YouTube embeds load on demand.
 on:
   push:
     branches: [main]
@@ -11,6 +11,9 @@ on:
       - "docs/**"
       - "examples/storyboards/**"
       - "scripts/build-site.ts"
+      - "scripts/verify-gallery-preview.ts"
+      - "src/video/physics*.ts"
+      - "src/series/compose/physics.js"
       - "src/site/**"
       - ".github/workflows/pages.yml"
   # A pull request only builds the site (and checks its links); it never deploys.
@@ -20,6 +23,9 @@ on:
       - "docs/**"
       - "examples/storyboards/**"
       - "scripts/build-site.ts"
+      - "scripts/verify-gallery-preview.ts"
+      - "src/video/physics*.ts"
+      - "src/series/compose/physics.js"
       - "src/site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -58,6 +64,14 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: npm run site:build -- --poster-dir dist/posters --site-url "${SITE_URL:-https://mohitkale.github.io/reel-studio/}"
+      - name: Check silent gallery playback and storyboard downloads in Chrome
+        run: node --import tsx scripts/verify-gallery-preview.ts
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gallery-preview
+          path: dist/gallery-check
+          if-no-files-found: error
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
