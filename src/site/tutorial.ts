@@ -17,7 +17,7 @@ export function tutorial() {
     <div class="chapters">${chapters.map(([time, label]) =>
       `<a href="${watch}&amp;t=${time}s" data-start="${time}"><span>${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}</span> ${label}</a>`
     ).join("")}</div>
-    <a class="playlist" href="https://www.youtube.com/playlist?list=${playlist}">Reel Studio playlist on YouTube ↗</a>
+    <a class="playlist" href="https://www.youtube.com/playlist?list=${playlist}">Full YouTube playlist ↗</a>
   </div>
   <div>
     <div class="watch" data-embed="https://www.youtube-nocookie.com/embed/${usage}?list=${playlist}">

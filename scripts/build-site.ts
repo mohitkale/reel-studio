@@ -239,8 +239,12 @@ ${tutorial()}
 <section class="band process">
   <p class="eyebrow">Under the hood</p>
   <h2>How it works</h2>
-  <img class="diagram" src="assets/how-it-works.svg" width="900" height="250" alt="An idea becomes a storyboard, the only optional AI step. Voice, scenes, captions and music are then made on your machine and rendered to an MP4.">
-  <p>Write <a href="docs/STORYBOARD.html">a JSON storyboard</a> yourself or ask an AI assistant for one. Local production has no per-video fee.</p>
+  <ol class="steps">
+    <li><h3>Write the story</h3>Paste a script or start with two quiz rows. An AI assistant can also draft your <a href="docs/STORYBOARD.html">storyboard</a>.</li>
+    <li><h3>Direct the scene</h3>Pick a voice, add motion and check your captions. Scrub through the preview to fine-tune the timing.</li>
+    <li><h3>Export locally</h3>Save a vertical, square or widescreen MP4. For podcasts, take the finished audio as MP3 or WAV.</li>
+  </ol>
+  <p><a href="assets/how-it-works.svg">View the production diagram ↗</a></p>
 </section>
 
 ${quickstart(codeBlock)}

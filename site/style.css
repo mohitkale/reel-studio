@@ -679,7 +679,7 @@ summary {
   margin: 0 0.25rem;
 }
 .landing h1 {
-  font-size: clamp(3.1rem, min(8vw, 15vh), 6.1rem);
+  font-size: clamp(2.85rem, 6.3vw, 5.1rem);
   font-weight: 850;
   letter-spacing: -0.077em;
   line-height: 0.99;
@@ -787,9 +787,44 @@ summary {
 .landing .band > p:not(.eyebrow) {
   max-width: 50rem;
 }
-.landing .diagram {
-  display: block;
-  margin: 1.8rem auto;
+.steps {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: #d8cffd;
+  color: #18142e;
+}
+.steps a { color: inherit; }
+.steps li:nth-child(2) { background: #a8f1dc; }
+.steps li:nth-child(3) { background: #ffe580; }
+.steps li::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font: 600 1rem ui-monospace, monospace;
+}
+.steps h3 {
+  margin: 1.4rem 0 0.45rem;
+  letter-spacing: -0.035em;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+@media (min-width: 800px) {
+  .steps { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 959px) {
+  .landing h1 { font-size: clamp(2.75rem, 13vw, 5.35rem); }
+  .landing .code pre { padding-top: 3rem; }
+  .landing .code pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (max-width: 560px) {
+  .top nav { gap: 0.1rem 0.9rem; font-size: 0.875rem; }
+  .line-preview form input { font-size: 1rem; }
 }
 .landing .tiles {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -839,8 +874,8 @@ summary {
 .tutorial .lesson > p:not(.eyebrow) { color: #dfdaed; }
 .tutorial :is(.eyebrow, a) { color: #ffe45c; }
 .chapters {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
   margin-bottom: 1.3rem;
 }
@@ -848,9 +883,12 @@ summary {
   text-decoration: none;
   border-radius: 0.6rem;
   background: #35304c;
-  padding: 0.44rem 0.7rem;
+  padding: 0.6rem;
   font-size: 0.9rem;
   color: #fff;
+}
+@media (max-width: 440px) {
+  .chapters a { font-size: 0.83rem; padding-inline: 0.5rem; }
 }
 .chapters a:hover { background: #5532be; }
 .chapters span { color: #bfb6ff; font-variant-numeric: tabular-nums; }

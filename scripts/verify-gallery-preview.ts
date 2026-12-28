@@ -28,6 +28,12 @@ async function check() {
       await expect(tutorial.locator(".playlist")).toHaveAttribute("href",
         "https://www.youtube.com/playlist?list=PLT835YydSNYk");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      // Scroll the local, lazy-loaded posters into view before recording the full page.
+      for (const poster of await page.locator(".tile img").all()) {
+        await poster.scrollIntoViewIfNeeded();
+        await poster.evaluate(el => (el as HTMLImageElement).decode());
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: "dist/gallery-check/home-" + width + ".jpg", fullPage: true });
       await tutorial.locator('[data-start="94"]').click();
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",
