@@ -144,6 +144,8 @@ project, scene, or take. Simple can link to the same project in the full editor.
 | `GAL01` Production gallery      | Pro sidebar                | **Gallery**                                                                                                                      |
 | `SER01` Series episodes         | Library or Pro sidebar     | **Browse Series & channels** → select an episode                                                                                 |
 
+The public [gallery preview](CONTRIBUTING_SCENES.md#the-website) can save a silent opening as Storyboard v1 for SER01 without a local installation.
+
 ## Pages
 
 Next.js pages under `src/app`.

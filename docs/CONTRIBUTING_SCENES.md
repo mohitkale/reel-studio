@@ -180,8 +180,12 @@ the `demo-assets` release; `npm run demo:assets -- --upload demo-assets` attache
 writes the whole website to `dist/site/` (git-ignored): the landing page, the gallery of the
 twelve example storyboards (each with its video and its JSON), the MCP install page, and every
 guide in `docs/` rendered as HTML by `src/site/markdown.ts`. The build fails on a broken
-internal link or heading. There is no analytics and no cookie; videos and images come from
+internal link or heading. The site has no analytics. Gallery videos and images come from
 `--media-base` (default: the `demo-assets` release).
+
+The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. The page loads the YouTube player only after the visitor selects play or a chapter. Direct links work without JavaScript.
+
+**Try a line** on `gallery.html#try` plays five seconds of silent motion without a server. The site build samples the four Series presets in `src/site/line-preview.ts` and copies the same SVG player used in exports. The visitor’s text stays in the browser. **Save storyboard** creates a compact JSON file for Series. Run `node --import tsx scripts/verify-gallery-preview.ts` after building to check playback and editable downloads with Chrome.
 
 The **Geo Stories** section on `gallery.html#geo-stories` uses local posters,
 captioned previews and editable Storyboard v1 downloads from the six installed

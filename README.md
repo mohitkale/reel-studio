@@ -21,6 +21,8 @@ subscription or API key required for local production.**
 
 ## Quick start
 
+Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally. Follow the [two-minute walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k) or explore the [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
+
 You need [Node.js 24 LTS](https://nodejs.org/) (24.15 or newer), FFmpeg and
 FFprobe on your `PATH`, and Chrome or Chromium.
 
