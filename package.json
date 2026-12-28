@@ -172,7 +172,11 @@
   },
   "overrides": {
     "phonemizer": "$phonemizer",
+    "domutils": "4.1.2",
     "effect": "^3.22.5",
+    "prisma": {
+      "mysql2": "3.27.0"
+    },
     "onnxruntime-node": {
       "tar": "8.0.2"
     }
