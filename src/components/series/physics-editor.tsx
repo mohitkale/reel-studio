@@ -48,9 +48,12 @@ export function PhysicsEditor({ input, busy, onEdit }: {
   const skit = board.pack.id === "stickman-skit";
   const edit = (next?: PhysicsCue) => {
     if (busy || staging?.locked || (conflict && next)) return;
-    if (next) (scene.staging ??= {}).physics = next;
-    else if (scene.staging) delete scene.staging.physics;
-    onEdit(JSON.stringify(board, null, 2));
+    const scenes = board.scenes.map((entry, i) =>
+      i === selected
+        ? { ...entry, staging: { ...entry.staging, physics: next } }
+        : entry,
+    );
+    onEdit(JSON.stringify({ ...board, scenes }, null, 2));
   };
   return (
     <details className="rounded-md border p-3 text-sm">
