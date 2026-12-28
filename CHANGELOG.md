@@ -6,8 +6,49 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 3.0.0 (2026-12-28)
+
 - Add the **make-faceless-video** agent skill: one sentence becomes a script, a picture of every scene, a finished video and the text to post it with. It works from the command line, without the app or MCP.
 - Fix `reel-studio schema` losing most of its output when another program reads it.
+
+### Engine and rendering
+
+- Make and edit voiced reels in five short-form formats ([#547](https://github.com/mohitkale/reel-studio/pull/547))
+- Fix first voice playback, media errors, episode loudness and frame continuity ([#536](https://github.com/mohitkale/reel-studio/pull/536))
+- Keep spoken scripts, captions and series settings intact through voiced exports ([#531](https://github.com/mohitkale/reel-studio/pull/531))
+- Stickman 2.0 · Direct motion, stage visual stories and review skits locally ([#483](https://github.com/mohitkale/reel-studio/pull/483))
+- Creator Growth · Make, remix, compare, learn and share ([#474](https://github.com/mohitkale/reel-studio/pull/474))
+- Creator Growth 1 of 3 · Cast performances and Hook Factory ([#473](https://github.com/mohitkale/reel-studio/pull/473))
+- Direct cinematic shorts from Storyboard v1 and author every content family through MCP ([#449](https://github.com/mohitkale/reel-studio/pull/449))
+- Create, remix and deliver offline Geo Stories for v3.1 ([#439](https://github.com/mohitkale/reel-studio/pull/439))
+- Guide creators from a first draft to client-approved delivery for v3.0 ([#404](https://github.com/mohitkale/reel-studio/pull/404))
+- Complete local production review, creator bundles and v3 readiness (M13–14) ([#366](https://github.com/mohitkale/reel-studio/pull/366))
+- Add local simulations, story packs and resumable seasons (M10–12) ([#365](https://github.com/mohitkale/reel-studio/pull/365))
+- Add sourced editorial essays, interactive lessons and offline documentary geography (M07–09) ([#364](https://github.com/mohitkale/reel-studio/pull/364))
+- Direct original characters and create local preschool stories (M05–06) ([#363](https://github.com/mohitkale/reel-studio/pull/363))
+- Direct Series shots and bind portable local artwork (M03–04) ([#362](https://github.com/mohitkale/reel-studio/pull/362))
+- Preserve Series continuations and compile offline storyboards in Studio and MCP (M01–02) ([#361](https://github.com/mohitkale/reel-studio/pull/361))
+- Add optional Cartesia and ElevenLabs voices to Series and Stickman ([#360](https://github.com/mohitkale/reel-studio/pull/360))
+
+### MCP
+
+- Add a skill that turns one sentence into a finished faceless video ([#550](https://github.com/mohitkale/reel-studio/pull/550))
+
+### Documentation
+
+- docs: showcase Glimpse and the stickman shorts ([#304](https://github.com/mohitkale/reel-studio/pull/304))
+
+### Repository
+
+- Create and continue local faceless channels with illustrated starters, reusable casts, B-roll and MCP ([#369](https://github.com/mohitkale/reel-studio/pull/369))
+
+### Other changes
+
+- Remove the planned npx install from the docs and website ([#549](https://github.com/mohitkale/reel-studio/pull/549))
+- Simplify the README and guide creators through their first export ([#548](https://github.com/mohitkale/reel-studio/pull/548))
+- Improve Series narration, layout checks, Stickman direction and export speed ([#484](https://github.com/mohitkale/reel-studio/pull/484))
+- Fix Series reloads and timing cues, preserve trailer thumbnails and add optional branded outros ([#472](https://github.com/mohitkale/reel-studio/pull/472))
+- Improve Series render downloads and create trailers from complete scenes ([#368](https://github.com/mohitkale/reel-studio/pull/368))
 
 ## 2.0.0 (2026-12-10)
 
