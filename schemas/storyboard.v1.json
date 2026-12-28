@@ -2607,10 +2607,16 @@
                                 "point",
                                 "duck",
                                 "kick",
+                                "push",
                                 "cheer",
                                 "fall",
                                 "dance"
                               ]
+                            },
+                            "contact": {
+                              "description": "Kick or push a moving ball or wheel by ID. The actor lines up at release.",
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$"
                             },
                             "x": {
                               "description": "Starting position from the left on the 1920 pixel stage.",
@@ -2651,7 +2657,7 @@
                               "maximum": 20
                             },
                             "react": {
-                              "description": "Action at the first substantial impact.",
+                              "description": "React to an impact. A stationary fall waits for the prop to hit the actor.",
                               "type": "string",
                               "enum": [
                                 "flinch",

@@ -1983,7 +1983,7 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
       "staging": {
         "speaker": "pip",
         "world": {
-          "actors": [{ "actor": "pip", "x": 220, "action": "kick", "react": "cheer" }],
+          "actors": [{ "actor": "pip", "x": 220, "action": "kick", "contact": "ball", "react": "cheer" }],
           "physics": { "preset": "chain", "at": 0.5 }
         }
       }
@@ -1997,7 +1997,7 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
 | Location | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard. |
 | Cast | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16. |
 | Blocking | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160. |
-| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `cheer`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
+| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
 | Extras | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision. |
 | Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow` or `action`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
 
@@ -2014,8 +2014,23 @@ Matter.js simulates the props locally at 60 steps per simulated second. Position
 carry across cuts in the same location until a new setup, a location change or
 `{"preset":"clear"}`. Each setup holds its last pose after eight seconds of playback.
 Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `fall` or
-`cheer`. Actors and extras are animated separately from the solver. For a kick,
-match the release time to the foot and give the ball its initial velocity.
+`cheer`. In a shot that starts a simulation, a stationary bystander set to
+`flinch` or `fall` responds when a prop hits their collision surface. Other
+reactions use the first substantial impact. The crowd responds in a staggered
+sequence. People walking in opposite directions use separate lanes.
+
+For a physical kick or push, set the actor’s `contact` to a free ball or wheel
+in that shot. Use `ball` with the chain preset or `weight` with the pendulum.
+The actor’s starting mark selects the side. The renderer moves the actor into
+reach and aligns their shoe or palm with the prop at `physics.at`. If you omit
+that time, contact happens halfway through the first striking actor’s movement.
+Use one stationary actor per target and omit `to` for that actor. A quicker
+movement transfers more speed, and heavier props travel more slowly. The strike
+supplies horizontal velocity and spin. Omit `contact` for a free gesture.
+
+The camera leaves room above jumps, and stationary actors near a stage edge
+move inward to leave space for gestures and landings. You can still use
+offstage coordinates for deliberate entrances and exits.
 
 For a custom setup, supply up to 24 bodies and 12 joints. Choose `ball`, `wheel`,
 `crate`, `plank` or `tile`. Use `width` as a diameter for round props, and set

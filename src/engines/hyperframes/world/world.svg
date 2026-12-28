@@ -39,6 +39,7 @@
     <g id="shadows" stroke="none"/>
     <g id="cast"/>
     <g id="apparatus"/>
+    <g id="foreground"/>
     <g id="fx"/>
   </g></g>
   <g id="lesson"/>

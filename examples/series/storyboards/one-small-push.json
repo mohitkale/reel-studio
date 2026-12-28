@@ -65,7 +65,9 @@
             {
               "actor": "kit",
               "x": 219,
-              "react": "duck"
+              "react": "duck",
+              "action": "push",
+              "contact": "weight"
             },
             {
               "actor": "sol",
@@ -95,11 +97,8 @@
           "actors": [
             {
               "actor": "kit",
+              "x": 740,
               "action": "point"
-            },
-            {
-              "actor": "sol",
-              "expression": "gasp"
             }
           ]
         }
@@ -118,11 +117,12 @@
             {
               "actor": "val",
               "x": 284,
-              "action": "point"
+              "action": "push",
+              "contact": "weight"
             },
             {
               "actor": "sol",
-              "x": 1640,
+              "x": 1460,
               "react": "fall"
             }
           ],
@@ -149,10 +149,10 @@
               {
                 "id": "ramp",
                 "shape": "plank",
-                "width": 391,
-                "x": 1121,
-                "y": 765,
-                "angle": -15,
+                "width": 345,
+                "x": 951,
+                "y": 825,
+                "angle": -14,
                 "fixed": true
               },
               {
@@ -160,7 +160,7 @@
                 "shape": "crate",
                 "width": 110,
                 "height": 110,
-                "x": 1391,
+                "x": 1255,
                 "y": 825
               },
               {
@@ -168,7 +168,7 @@
                 "shape": "crate",
                 "width": 110,
                 "height": 110,
-                "x": 1391,
+                "x": 1255,
                 "y": 713
               }
             ],

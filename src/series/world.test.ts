@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import shortcut from "../../examples/series/storyboards/the-shortcut.json";
 import push from "../../examples/series/storyboards/one-small-push.json";
@@ -16,6 +18,66 @@ function fixture(board: unknown) {
 }
 
 describe("illustrated world",()=>{
+  it("plants the support foot and returns to a separated resting stance",()=>{
+    const motion=readFileSync("src/engines/hyperframes/world/movement.js","utf8");
+    const {stridePose,chainJoint}=runInNewContext(motion+"\n;({stridePose,chainJoint})",{
+      clamp:(n:number)=>Math.max(0,Math.min(1,n)),mix:(a:number,b:number,t:number)=>a+(b-a)*t,
+    }) as {
+      stridePose:(p:number,n:number,d:number,run:boolean)=>{progress:number;feet:{x:number;rise:number}[]};
+      chainJoint:(...args:number[])=>number[];
+    };
+    for(const run of [true,false]){
+      const d=run?1030:651;
+      const pose=(p:number)=>stridePose(p,6,d,run);
+      for(const p of [0,1]) expect(pose(p).feet.map(f=>f.x)).toEqual([-61,61]);
+      for(const p of [.13,.23,.37,.62,.81]){
+        const first=pose(p), next=pose(p+.001);
+        const i=first.feet.findIndex(f=>f.rise===0);
+        expect(first.feet[i]!.x+d*first.progress).toBeCloseTo(next.feet[i]!.x+d*next.progress);
+      }
+    }
+    for(const s of [-1,1]){
+      const [knee]=chainJoint(s*32,0,s*61,192,98,.23);
+      expect(Math.abs(knee!-46.5*s)).toBeLessThan(5);
+    }
+  });
+
+  it("aligns palms and toes with the launch surface and waits for a local collision",()=>{
+    const scenes=[fixture(shortcut).plan,fixture(push).plan];
+    const launches=scenes.flatMap(plan=>plan.shots.filter(s=>s.actors.some(a=>a.strike)).map(shot=>{
+      const a=shot.actors.find(a=>a.strike)!;
+      const hit=a.strike!;
+      const sim=plan.tracks[shot.track]!;
+      const prop=sim.props.find(p=>p.id===hit.body)!;
+      const kick=a.action==="kick";
+      const x=a.x+(hit.x+(kick?59:24))*a.scale;
+      const y=880+(hit.y-224+(kick?9:0))*a.scale;
+      expect(Math.hypot(prop.x-x,prop.y-y)).toBeCloseTo(prop.width/2,4);
+      expect(hit.at).toBe(sim.at);
+      expect(plan.sounds.some(s=>s.kind==="impact"&&s.at===hit.at)).toBe(true);
+      const target=shot.actors.find(actor=>actor.guarded)!;
+      const local=shot.impacts.find(h=>h.actor===target.actor)!;
+      expect(local.at).toBeGreaterThan(shot.impacts[0]!.at);
+      expect(Math.abs(local.x-target.x)).toBeLessThan(120);
+      return a.action;
+    }));
+    expect(launches).toEqual(["kick","push","push"]);
+  });
+
+  it("rejects missing or unreachable strike targets and reserves landing space",()=>{
+    const {episode}=fixture(shortcut);
+    const scene=episode.scenes[2]!;
+    const kicker=scene.world!.actors![0]!;
+    scene.world!.actors![1]!.x=1880;
+    const plan=worldPlan(episode,draftTimeline(episode));
+    expect(plan.shots[2]!.actors[1]!.x+440*plan.shots[2]!.actors[1]!.scale).toBeLessThan(1920);
+    kicker.contact="missing";
+    expect(episodeSchema.safeParse(episode).success).toBe(false);
+    kicker.contact="ball";
+    scene.world!.physics={preset:"custom",bodies:[{shape:"ball",id:"ball",x:400,y:60}]};
+    expect(episodeSchema.safeParse(episode).success).toBe(false);
+  });
+
   it("builds original cast designs and locations from portable JSON",()=>{
     const {episode,plan}=fixture(shortcut);
     const lab=fixture(push).plan;

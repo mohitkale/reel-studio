@@ -52,3 +52,41 @@ export const worldPhysics = z.discriminatedUnion("preset",[
 export type WorldPhysics = z.infer<typeof worldPhysics>;
 export type PropBody = z.infer<typeof body>;
 export type PropJoint = z.infer<typeof joint>;
+
+export const ground = 880;
+export const dimensions = {
+  ball: [100,100], wheel: [126,126], plank: [400,38], crate: [120,120], tile: [36,172],
+} as const;
+
+export function layout(cue: WorldPhysics): { bodies: PropBody[]; joints: PropJoint[] } {
+  switch (cue.preset) {
+    case "chain":
+      return {
+        bodies: [
+          {id:"ball", shape:"ball", x:450, y:830, vx:910, spin:540, density:2},
+          ...Array.from({length:10}, (_,i): PropBody => ({
+            id:"tile"+i, shape:"tile", x:710+76*i, y:ground-85-i*4, height:170+i*8,
+          })),
+        ], joints:[],
+      };
+    case "pendulum":
+      return {
+        bodies: [
+          {id:"weight", shape:"wheel", width:150, x:530, y:350, density:4},
+          ...Array.from({length:9}, (_,i): PropBody => ({
+            id:"box"+i, shape:"crate", x:1150+i%3*124, y:820-Math.floor(i/3)*121,
+          })),
+        ], joints:[{body:"weight",x:1040,y:118}],
+      };
+    case "catapult":
+      return {
+        bodies:[
+          {id:"lever",shape:"plank",x:960,y:713,width:690,height:42},
+          {id:"weight",shape:"crate",x:708,y:120,width:160,height:160,density:5},
+          {id:"ball",shape:"ball",x:1220,y:641,bounce:.63},
+        ], joints:[{body:"lever",x:960,y:713,length:0}],
+      };
+    case "custom": return {bodies:cue.bodies,joints:cue.joints ?? []};
+    case "clear": return {bodies:[],joints:[]};
+  }
+}

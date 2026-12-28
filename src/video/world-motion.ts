@@ -1,49 +1,17 @@
 import Matter from "matter-js";
-import type { PropBody, PropJoint, WorldPhysics } from "./world-physics";
+import { ground, dimensions, layout, type WorldPhysics } from "./world-physics";
 
-export const ground = 880;
 const fps = 60;
 const rad = Math.PI / 180;
-const dimensions = {
-  ball: [100,100], wheel: [126,126], plank: [400,38], crate: [120,120], tile: [36,172],
-} as const;
 
-function layout(cue: WorldPhysics): { bodies: PropBody[]; joints: PropJoint[] } {
-  switch (cue.preset) {
-    case "chain":
-      return {
-        bodies: [
-          {id:"ball", shape:"ball", x:450, y:830, vx:910, spin:540, density:2},
-          ...Array.from({length:10}, (_,i): PropBody => ({
-            id:"tile"+i, shape:"tile", x:710+76*i, y:ground-85-i*4, height:170+i*8,
-          })),
-        ], joints:[],
-      };
-    case "pendulum":
-      return {
-        bodies: [
-          {id:"weight", shape:"wheel", width:150, x:530, y:350, density:4},
-          ...Array.from({length:9}, (_,i): PropBody => ({
-            id:"box"+i, shape:"crate", x:1150+i%3*124, y:820-Math.floor(i/3)*121,
-          })),
-        ], joints:[{body:"weight",x:1040,y:118}],
-      };
-    case "catapult":
-      return {
-        bodies:[
-          {id:"lever",shape:"plank",x:960,y:713,width:690,height:42},
-          {id:"weight",shape:"crate",x:708,y:120,width:160,height:160,density:5},
-          {id:"ball",shape:"ball",x:1220,y:641,bounce:.63},
-        ], joints:[{body:"lever",x:960,y:713,length:0}],
-      };
-    case "custom": return {bodies:cue.bodies,joints:cue.joints ?? []};
-    case "clear": return {bodies:[],joints:[]};
-  }
-}
+type ContactOptions = {
+  strikes?: {body:string; velocity:number}[];
+  guards?: {actor:string; x:number; scale:number; until:number}[];
+};
 
 // Bake in stage pixels at a fixed step. No wall clock, callbacks or solver state
 // are needed in a preview, even for a seek into the middle of a chain reaction.
-export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: number) {
+export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: number, options:ContactOptions = {}) {
   const {bodies,joints} = layout(cue);
   const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:true});
   engine.gravity.y = cue.gravity ?? 1.45;
@@ -59,8 +27,13 @@ export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: 
     const body = round ? Matter.Bodies.circle(b.x,b.y,width/2,opt) :
       Matter.Bodies.rectangle(b.x,b.y,width,height,opt);
     if (!b.fixed) {
-      Matter.Body.setVelocity(body,{x:(b.vx ?? 0)/fps,y:(b.vy ?? 0)/fps});
-      Matter.Body.setAngularVelocity(body,(b.spin ?? 0)*rad/fps);
+      // Transfer the striking limb's momentum at release. Heavier bodies
+      // receive less speed. Free releases retain the storyboard velocity.
+      const strike=options.strikes?.find(contact=>contact.body===b.id);
+      const vx=strike ? strike.velocity*26/(26+body.mass) : b.vx ?? 0;
+      const spin=strike && round ? vx/(width/2) : (b.spin ?? 0)*rad;
+      Matter.Body.setVelocity(body,{x:vx/fps,y:(b.vy ?? 0)/fps});
+      Matter.Body.setAngularVelocity(body,spin/fps);
     }
     return {body, art:{...b,width,height}};
   });
@@ -69,7 +42,14 @@ export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: 
     a:index(j.body), b:"other" in j ? index(j.other) : -1,
     x:"x" in j ? j.x : 0, y:"y" in j ? j.y : 0, length:j.length,
   }));
+  // Standing collision surfaces exist until the actor is knocked down
+  // or leaves the shot. They are never part of the rendered prop list.
+  const guards=(options.guards ?? []).map(g=>({
+    ...g, body:Matter.Bodies.rectangle(g.x,ground-182*g.scale,166*g.scale,364*g.scale,
+      {isStatic:true,friction:.32,restitution:.12}), struck:false,
+  }));
   Matter.Composite.add(engine.world, [
+    ...guards.map(g=>g.body),
     ...walls.map(([x,y,w,h])=>Matter.Bodies.rectangle(x,y,w,h,{isStatic:true})),
     ...props.map(p=>p.body),
     ...links.map(j=>Matter.Constraint.create({
@@ -82,7 +62,7 @@ export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: 
   const frame = () => props.flatMap(({body:b})=>[round(b.position.x),round(b.position.y),round(b.angle/rad)]);
   const frames = [frame()];
   const rate = fps*(cue.speed ?? 1);
-  const hits: {tick:number;x:number;y:number;speed:number}[] = [];
+  const hits: {tick:number;x:number;y:number;speed:number;actor?:string}[] = [];
   let tick = 0;
   Matter.Events.on(engine,"collisionStart", event=>{
     for (const {bodyA:a,bodyB:b,collision} of event.pairs) {
@@ -94,12 +74,23 @@ export function bakeWorld(cue: Exclude<WorldPhysics,{preset:"clear"}>, seconds: 
       const speed = Math.round(fps*Math.abs(Matter.Vector.dot(
         Matter.Vector.sub(velocity(a),velocity(b)),collision.normal,
       )));
-      if (speed<175 || tick-(hits.at(-1)?.tick ?? -fps)<rate*.09) continue;
-      hits.push({tick,x:round(p.x),y:round(p.y),speed});
+      const guard=guards.find(g=>g.body===a || g.body===b);
+      if (guard) {
+        if (guard.struck || speed<17) continue;
+        guard.struck=true;
+      } else if (speed<175 || tick-(hits.at(-1)?.tick ?? -fps)<rate*.09) continue;
+      hits.push({tick,x:round(p.x),y:round(p.y),speed,...(guard?{actor:guard.actor}:{})});
     }
   });
   const count = Math.ceil(Math.min(8,Math.max(0,seconds))*rate);
   for (tick=1;tick<=count;tick++) {
+    for (let i=guards.length-1;i>=0;i--) {
+      const g=guards[i]!;
+      if(g.struck || tick/rate>=g.until){
+        Matter.Composite.remove(engine.world,g.body);
+        guards.splice(i,1);
+      }
+    }
     Matter.Engine.update(engine,1000/fps);
     frames.push(frame());
     if (props.every(p=>p.body.isSleeping || p.body.isStatic)) break;

@@ -78,7 +78,7 @@ export function WorldEditor({ input, busy, onEdit }: {
             {actors.map((actor,i)=>(
               <label key={actor.actor}>{board.pack.cast.find(c=>c.id===actor.actor)?.name ?? actor.actor}
                 <NativeSelect value={actor.action ?? ""} onChange={e=>edit({
-                  actors:actors.map((a,j)=>i===j ? {...a,action:blocking.shape.action.parse(e.target.value || undefined)} : a),
+                  actors:actors.map((a,j)=>i===j ? {...a,contact:undefined,action:blocking.shape.action.parse(e.target.value || undefined)} : a),
                 })}>
                   <option value="">Automatic</option>
                   {moves.map(v=><option key={v}>{v}</option>)}
@@ -89,6 +89,7 @@ export function WorldEditor({ input, busy, onEdit }: {
               <p className="sm:col-span-2">Custom physics · Edit the bodies and joints in the JSON below.</p> :
               <label>Physics
                 <NativeSelect value={beat.physics?.preset ?? ""} onChange={e=>edit({
+                  actors:beat.actors?.map(a=>({...a,contact:undefined})),
                   physics:e.target.value==="clear" ? {preset:"clear"} :
                     e.target.value ? worldPhysics.parse({...beat.physics,preset:e.target.value}) : undefined,
                 })}>

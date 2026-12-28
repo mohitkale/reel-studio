@@ -34,7 +34,7 @@ function wardrobe(design,color){
       <path d="M-17-110v45m30-45v33" stroke="#ffde99"/><path d="M-49-20l18-29h60l20 29" stroke-width="6"/>`,
     beret:'<path d="M-65-137L0-68 61-137M0-68V-10" stroke="#ffcb5a" stroke-width="22"/>',
   };
-  return `<path d="M-67-6L-76-113Q-54-177 0-157Q61-173 74-109L67-6Q0 14-67-6Z" fill="${color}"/>
+  return `<path d="M-66-2L-76-110Q-75-138-33-145Q0-115 33-145Q75-138 76-110L66-2Q0 14-66-2Z" fill="${color}"/>
     ${details[design] ?? '<path d="M-45-146L0-97L45-146M-69-30H65" stroke="#fff4ca" stroke-width="17"/>'}`;
 }
 function rig(member,i){
@@ -45,88 +45,121 @@ function rig(member,i){
   const head=el(id+"Head");
   node.innerHTML=`<g id="${id}Hip">
     <g id="${id}Leg-1"/><g id="${id}Leg1"/>
-    <g id="${id}Torso"><g id="${id}Arm-1"/>
-      ${wardrobe(design,color)}<g id="${id}Arm1"/>
+    <g id="${id}Torso">
+      <path d="M-31-187V-124H31V-187Z" fill="${tone[0]}"/>
+      ${wardrobe(design,color)}<g id="${id}Arm-1"/><g id="${id}Arm1"/>
     </g></g>`;
   el(id+"Torso").append(head);
   return {id,node,tone,member,i};
 }
-// Solve two linked bones from the hip/shoulder to an ankle or wrist target.
-// Shortening a stride flexes the knee instead of scaling the leg.
-function joint(x,y,u,v,r,bend){
-  const dx=u-x,dy=v-y,d=Math.max(1,Math.hypot(dx,dy));
-  const offset=bend*Math.sqrt(Math.max(0,r*r-d*d/4))/d;
-  return [(x+u)/2+dy*offset,(y+v)/2-dx*offset];
+function leg(id,s,f,accent){
+  const {hip,x,y,roll,bend}=f;
+  const [kneeX,kneeY]=chainJoint(hip,0,x,y,98,bend);
+  const d=`M${hip} -8L${kneeX} ${kneeY}L${x} ${y}`;
+  const pants=s>0?"#48546d":"#374359";
+  el(id+"Leg"+s).innerHTML=`<path d="${d}" stroke-width="59"/>
+    <path d="${d}" stroke="${pants}" stroke-width="46"/>
+    <g transform="translate(${x} ${y}) rotate(${roll})">
+      <path d="M-27-13L19-13Q29-1 47 2Q65 6 58 28H-30Z" fill="${accent}"/>
+      <path d="M-29 18H60V31H-29Z" fill="#fff3d6" stroke-width="6"/>
+      <path d="M11 0l7-10m7 16 7-10" stroke="#fff3d6" stroke-width="6"/></g>`;
 }
-function limb(x,y,u,v,r,bend,color,arm){
-  const [j,k]=joint(x,y,u,v,r,bend);
-  const d=`M${x} ${y}L${j} ${k}L${u} ${v}`;
-  const width=arm?41:52;
-  return `<path d="${d}" stroke-width="${width+13}"/>
-    <path d="${d}" stroke="${color}" stroke-width="${width}"/>`;
+function handArt(tone,gesture){
+  // The wrist enters from above. Keep the thumb on the inside of each palm.
+  const palm=gesture==="point"?
+    "M-16-10Q-27-1-21 13Q-15 24-5 25L-3 62Q4 76 11 62L15 27Q32 20 20-8Z":
+    gesture==="open"?
+    "M-16-9L-32 6Q-38 18-22 15L-17 12L-15 36Q-10 47-4 36L-2 43Q6 50 10 39Q20 44 21 31Q30 33 27 18L19-8Z":
+    "M-17-10Q-34 1-22 18Q-19 29-5 29Q9 34 19 24Q30 13 17-10Z";
+  return `<path d="${palm}" fill="${tone}" stroke-width="6"/>
+    <path d="${gesture==="open"?"M-4 36V20M10 39V21M21 31V19":"M-20 13Q-8-1 0 12M11 24l2-7"}" stroke-width="4.5"/>`;
 }
-function leg(id,s,u,v,angle,accent){
-  el(id+"Leg"+s).innerHTML=limb(s*31,0,u,v,98,1,s>0?"#46526a":"#343853",false)+
-    `<g transform="translate(${u} ${v}) rotate(${angle})">
-      <path d="M-29-7L19-12Q32 0 54 3Q72 9 62 29H-32Z" fill="${accent}"/>
-      <path d="M-31 17H65V32H-31Z" fill="#fff3d6" stroke-width="6"/>
-      <path d="M13-2l8-10m5 16 8-10" stroke="#fff3d6" stroke-width="6"/></g>`;
-}
-function armPose(id,s,u,v,tone,color,point){
-  const x=59*s,y=-116;
-  const d=limb(x,y,u,v,83,-s,tone,true);
-  el(id+"Arm"+s).innerHTML=d+`<circle cx="${x}" cy="${y}" r="32" fill="${color}"/>
-    <g transform="translate(${u} ${v})">
-      <path d="M-18-18Q-39-5-20 17Q5 40 25 13${point?"L67 0Q84-17 59-19L22-13":"Q42-22 3-26"}Q-13-38-18-18Z" fill="${tone}"/>
-      <path d="M-13-17Q7-18 9-2" stroke-width="6"/></g>`;
+function armPose(id,s,tone,color,a){
+  const front=s>0;
+  const {wave,point,up,duck,flinch,kick,swing,run,gesture,fall,push,contact}=a;
+  const x=s*76, y=-105;
+  // Two independent shoulder sockets, with the sleeve aligned to the
+  // upper arm. A resting elbow stays outside the seam on either side.
+  const lift=front?Math.max(wave,point,gesture,push):0;
+  let u=s*(110+kick*46+duck*28)-s*swing*(41+run*19);
+  // One hand rises across the chest as the opposite foot comes forward.
+  const forward=Math.max(0,-s*swing);
+  let v=44-20*Math.abs(swing)-run*49-forward*(40+run*31)-48*kick-49*duck;
+  const raised=Math.max(up,flinch);
+  u=mix(u,s*(188+9*flinch),raised);
+  v=mix(v,-216+87*flinch,raised);
+  if(front){
+    const tx=push?(contact?.x??224):wave?182+24*Math.sin(t*17):point?217:210;
+    const ty=push?(contact?.y??-99):wave?-209:point?-103:-81;
+    u=mix(u,tx,lift);
+    v=mix(v,ty,lift);
+  }
+  u=mix(u,s*84,fall);
+  v=mix(v,s>0?49:-206,fall);
+  const dx=u-x,dy=v-y;
+  const reach=Math.min(1,166/Math.max(1,Math.hypot(dx,dy)));
+  u=x+dx*reach; v=y+dy*reach;
+  // Keep the elbows outside the ribs through a passing stride. The
+  // forearms can move toward the chest without crossing at the wrists.
+  const flex=Math.max(raised,lift,fall,Math.max(0,-swing));
+  const bend=mix(.42,-1,flex)+Math.max(0,swing)*.4;
+  const [jx,jy]=chainJoint(x,y,u,v,83,s*bend);
+  const d=`M${x} ${y}L${jx} ${jy}L${u} ${v}`;
+  const sleeve=Math.atan2(x-jx,jy-y)*180/Math.PI;
+  const angle=front&&point>.52?-94:front&&push>.65?-90:Math.atan2(jx-u,v-jy)*180/Math.PI;
+  const style=front&&point>.52?"point":Math.max(up,lift,flinch)>.5?"open":"rest";
+  el(id+"Arm"+s).innerHTML=`<path d="${d}" stroke-width="50"/>
+    <path d="${d}" stroke="${tone}" stroke-width="37"/>
+    <g transform="translate(${x} ${y}) rotate(${sleeve}) scale(${s} 1)">
+      <path d="M-16-22Q21-26 26 4L29 35Q0 47-27 36L-26 7" fill="${color}"/>
+      <path d="M-22 26Q0 33 24 25" stroke="#fff4ca" stroke-width="5" opacity=".83"/>
+    </g>
+    <g transform="translate(${u} ${v}) rotate(${angle}) scale(${s} 1)">${handArt(tone,style)}</g>`;
 }
 function puppet(rig,a,impact){
   const {id,member,tone,i}=rig;
   const p=phase(a.at,a.at+a.duration);
-  const moving=a.steps>0;
-  const progress=reduced ? +(p>=.5) : moving ? p : ease(a.at,a.at+a.duration);
-  const x=mix(a.x,a.to,progress);
-  const face=a.facing==="left"?-1:1;
-  const active=reduced ? 0 : Math.min(1,p*6,(1-p)*6);
+  const face=a.facing==="left"?-1:1, scale=member.scale;
+  const stride=!reduced && a.steps?stridePose(p,a.steps,(a.to-a.x)*face/scale,a.action==="run"):null;
+  const progress=reduced ? +(p>=.5) : stride?.progress ?? ease(a.at,a.at+a.duration);
+  const active=reduced?0:smooth(Math.min(p,1-p)*5);
   const pose=name=>a.action===name?active:0;
-  const react=impact && !reduced ? clamp((t-impact.at)*9)*clamp((impact.at+1.13-t)*3) : 0;
+  const react=impact && !reduced ? smooth((t-impact.at)*9)*smooth((impact.at+1.13-t)*3) : 0;
   const response=name=>a.react===name?react:0;
-  const jump=pose("jump")*4*p*(1-p);
+  const jump=pose("jump")*4*p*(1-p)*clamp((846/scale-690)/196);
   const duck=Math.max(pose("duck"),response("duck"));
   const cheer=Math.max(pose("cheer"),response("cheer"));
   const fall=reduced?0:Math.max(a.action==="fall"?ease(a.at,a.at+a.duration*.78):0,
-    impact && a.react==="fall"?ease(impact.at,impact.at+.56):0);
+    impact && a.react==="fall"?ease(impact.at,impact.at+.55):0);
   const dance=pose("dance"), flinch=response("flinch");
-  const kick=pose("kick")*Math.sin(Math.PI*p)**3;
-  const run=pose("run"), stride=pose("walk")+run;
-  const cycle=p*a.steps*Math.PI;
-  const swing=Math.cos(cycle)*stride;
+  const contact=a.strike;
+  const strike=contact?smooth((t-contact.at+.27)/.27)*smooth((contact.at+.28-t)/.28):Math.sin(Math.PI*p)**3;
+  const kick=!reduced&&a.action==="kick"?strike:0;
+  const push=!reduced&&a.action==="push"?strike:0;
+  const run=pose("run");
   const beat=reduced?0:Math.sin(10*t+i);
-  const bounce=(1-Math.cos(2*cycle))*(5+9*run)*stride+Math.abs(beat)*(dance*31+cheer*36);
   const talk=line?.speaker===member.id;
-  const nod=reduced?0:Math.sin(t*4+i)*3+(talk?Math.sin(t*17)*4:0);
-  const h=203-75*duck-24*flinch-89*fall+nod*.6;
-  const scale=member.scale*(data.cast.length>4?.84:1);
+  const nod=reduced?0:Math.sin(t*3.4+i)*3+(talk?Math.sin(t*17)*3:0);
+  const stand=224;
+  const height=stride?Math.min(stand,...stride.feet.map(foot=>
+    32+foot.rise+Math.sqrt(Math.max(0,195**2-(foot.x-foot.hip)**2)))):stand;
+  const h=height-74*duck-17*flinch-77*fall-11*dance*Math.max(0,-beat);
+  const bounce=(stride?.flight??0)+Math.max(0,beat)*(dance*23+cheer*32);
+  const x=mix(a.x,a.to,progress);
   move(id,x,880,0,scale*face,scale);
-  move(id+"Hip",0,-h-jump*202-bounce,-88*fall);
-  const lean=14*run+5*pose("walk")+19*duck-15*kick-23*flinch+beat*12*dance;
+  move(id+"Hip",0,-h-jump*196-bounce,-88*fall);
+  const lean=10*run+4*pose("walk")+19*duck-9*kick-19*flinch+beat*10*dance;
   move(id+"Torso",0,0,lean);
   for(const s of [-1,1]){
-    const front=s===1;
-    const lift=Math.max(0,-s*Math.sin(cycle))*stride;
-    const foot=s*(51+duck*38)+s*swing*(61+39*run)+(front?147*kick:-30*kick);
-    const ankle=h+89*fall-32+bounce*pose("walk")-lift*(51+39*run)-jump*(front?83:46)-(front?149*kick:0);
-    leg(id,s,foot,ankle,lift*38-(front?kick*21:0),member.color);
-    const wave=front?pose("wave"):0;
-    const pointing=front?pose("point"):0;
-    const up=Math.max(cheer,wave,jump*.85,dance*(.68+s*beat*.32));
-    const gesture=front&&talk&&!reduced&&!moving&&a.action==="stand"?.55+beat*.1:0;
-    const u=s*(98+up*31)+42*wave*Math.sin(17*t)-s*swing*83+pointing*114+
-      gesture*95+(front?-10:56)*kick;
-    const v=29-268*up-151*pointing-135*gesture-116*flinch-71*run-57*duck-83*kick;
-    armPose(id,s,u,v,tone[0],member.color,pointing>.65);
+    const foot=footPose({stride,jump,duck,kick,fall,h,contact},s);
+    leg(id,s,foot,member.color);
+    const gesture=talk&&!reduced&&!stride&&a.action==="stand"?.53+beat*.15:0;
+    armPose(id,s,tone[0],member.color,{
+      wave:pose("wave"),point:pose("point"),gesture,kick,duck,flinch,run,fall,push,contact,
+      up:Math.max(cheer,jump*.7,dance*(.65+s*beat*.35)),swing:stride?.swing??0,
+    });
   }
-  move(id+"Head",7,-236+nod,-lean*.59+6*beat*dance,.64);
+  move(id+"Head",4,-263+nod,-lean*.59+6*beat*dance,.64);
   move(id+"Face",14,3+duck*10);
   const blink=reduced?1:Math.max(.045,clamp(Math.abs(((t+.54*i)%3.1)-2.43)*13));
   const mood=flinch>.1||fall>.1?"gasp":cheer?"smile":a.expression ?? "smile";
@@ -138,6 +171,6 @@ function puppet(rig,a,impact){
   const phone=talk && (line.mouth?.[Math.floor((t-line.at)*data.visRate)] ?? (Math.sin(21*t)>0?"a":"e"));
   const shape=!phone||phone===" "?mood:"ourj".includes(phone)?"gasp":"iself".includes(phone)?"e":phone;
   el(id+"Jaw").innerHTML=mouths[shape] ?? mouths[mood];
-  move(id+"Shadow",x,880,0,(1-.41*jump+fall)*scale,scale);
+  move(id+"Shadow",x-62*scale*face*fall,880,0,(1-.41*jump+fall)*scale,scale);
   return x;
 }

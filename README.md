@@ -71,8 +71,10 @@ time a jump, duck or fall to the first collision.
 **[Illustrated worlds](docs/SERIES.md#illustrated-worlds)** let you direct a cast across
 six locations with Storyboard JSON. In **Series → New episode**, choose
 [The Shortcut](examples/series/storyboards/the-shortcut.json) to follow a courier
-through a crowd or [One Small Push](examples/series/storyboards/one-small-push.json)
-to experiment with a pendulum, a ramp and two tethered props.
+through a crowd and kick a ball into dominoes. In
+[One Small Push](examples/series/storyboards/one-small-push.json), a hand sets
+a pendulum in motion. Set an actor’s `contact` to the ball or wheel ID to time
+the movement, impact sound and release together.
 
 **[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
 animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)

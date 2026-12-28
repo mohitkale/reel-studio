@@ -137,11 +137,12 @@
               "action": "kick",
               "x": 215,
               "duration": 0.86,
-              "react": "flinch"
+              "react": "flinch",
+              "contact": "ball"
             },
             {
               "actor": "jun",
-              "x": 1725,
+              "x": 1490,
               "react": "fall",
               "expression": "flat"
             }
@@ -182,7 +183,8 @@
               "at": 0.25,
               "duration": 1.65
             }
-          ]
+          ],
+          "camera": "wide"
         }
       }
     },
@@ -213,7 +215,7 @@
             {
               "actor": "nova",
               "action": "wave",
-              "x": 1620,
+              "x": 1495,
               "at": 1.7
             }
           ]
@@ -306,7 +308,7 @@
         "speaker": "pip",
         "world": {
           "environment": "court",
-          "camera": "follow",
+          "camera": "wide",
           "crowd": {
             "count": 29,
             "action": "watch"
@@ -331,7 +333,7 @@
             },
             {
               "actor": "nova",
-              "x": 1670,
+              "x": 1600,
               "action": "dance",
               "duration": 2.5
             }

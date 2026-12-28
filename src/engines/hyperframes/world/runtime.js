@@ -6,49 +6,6 @@ function setup(){
   el("shadows").innerHTML=repeat(data.cast.length,i=>`<ellipse id="hero${i}Shadow" rx="148" ry="23" fill="#723948" opacity=".29"/>`);
   data.cast.forEach((m,i)=>rigs.set(m.id,rig(m,i)));
 }
-function extra(i){
-  const tone=Object.values(tones)[(i*7)%5][0];
-  const shirt=paint[(i*3+2)%5];
-  return `<g id="extra${i}" stroke="#4e3944" stroke-width="10">
-    <path id="steps${i}" stroke-width="28"/>
-    <g id="bob${i}">
-      <path id="hands${i}" stroke-width="19"/>
-      <path d="M-39-49L-36-130Q0-157 36-130L39-49Z" fill="${shirt}"/>
-      <circle cy="-178" r="58" fill="${tone}"/>
-      ${i%3===0?'<path d="M-56-184Q-79-253 4-250Q59-250 54-197L-20-213Z" fill="#583446"/>':
-      i%3===1?'<path d="M-55-190Q-56-265 1-249Q50-252 59-197L83-183Z" fill="#ffc35a"/>':
-      '<path d="M-61-173Q-90-193-65-217Q-88-260-23-253Q9-292 35-251Q86-252 62-183L41-217Q-29-199-45-218Z" fill="#493349"/>'}
-      <path d="M-21-179v6m42-6v6m-36 13q14 15 30 0" stroke-width="9"/>
-    </g></g>`;
-}
-function crowd(c,hit){
-  if(c.count!==audience){
-    audience=c.count;
-    el("crowd").innerHTML=repeat(c.count,extra);
-  }
-  const walk=c.action==="run"||c.action==="walk";
-  const clock=reduced?0:t;
-  for(let i=0;i<c.count;i++){
-    const row=Math.floor(i/12);
-    const count=Math.min(12,c.count-12*row);
-    const sign=c.direction==="left"||((c.direction??"both")==="both" && i%2)?-1:1;
-    const speed=(c.action==="run"?226:85)+i%5*7;
-    const cycle=clock*(c.action==="run"?13:7)+i*2;
-    const origin=1920*((i%12+.5+(row%2?.27:0))/count);
-    const x=walk?((origin+sign*speed*clock+100)%2120+2120)%2120-100:origin;
-    const react=c.react!==false && hit && clock>=hit.at+i%7*.039 && clock<hit.at+1.5;
-    const cheer=c.action==="cheer" || react;
-    const k=.63+.085*row+.016*(i%5);
-    const step=walk&&!reduced?Math.sin(cycle)*39:0;
-    const bounce=reduced?0:Math.abs(Math.sin(cycle))*(cheer?36:walk?14:3);
-    move("extra"+i,x,626+row*43-bounce,0,sign*k,k);
-    move("bob"+i,0,0,walk?7:Math.sin(cycle*.5)*3);
-    el("steps"+i).setAttribute("d",`M${-20+step} 0L-21-69H20L${20-step} 0`);
-    const y=cheer?-210+Math.sin(cycle)*29:-63;
-    const spread=cheer?83:52;
-    el("hands"+i).setAttribute("d",`M${-spread+step} ${y}L-23-112H24L${spread-step} ${y}`);
-  }
-}
 function propArt(b,i){
   const w=b.width,h=b.height,shade=b.color??paint[i%paint.length];
   if(b.shape==="ball"||b.shape==="wheel"){
@@ -109,17 +66,30 @@ function draw(seconds){
     const a=shot.actors.find(c=>c.actor===key);
     rig.node.setAttribute("display",a?"inline":"none");
     el(rig.id+"Shadow").setAttribute("display",a?"inline":"none");
-    if(a) positions.set(key,puppet(rig,a,first));
+    if(a){
+      const hit=a.guarded?shot.impacts.find(h=>h.actor===key):first;
+      const layer=el(a.guarded?"foreground":"cast");
+      // Use cast order even when a seek switches an actor between layers.
+      if(rig.node.parentNode!==layer){
+        const next=Array.from(layer.children).find(child=>child.id>rig.id);
+        layer.insertBefore(rig.node,next??null);
+      }
+      positions.set(key,puppet(rig,a,hit));
+    }
   }
   const action=apparatus(shot);
   const focus=shot.camera==="speaker" && positions.has(line?.speaker??shot.actor)
     ? line?.speaker??shot.actor:shot.focus;
   const wide=shot.camera==="wide";
   const cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
-  const zoom=reduced?1:wide?1:shot.camera==="speaker"?1.36:shot.camera==="follow"?1.14:1.18;
+  // Keep hair and toes inside the camera throughout a jump, including
+  // when scrubbing straight to its apex. The wide portrait inset stays fixed.
+  const tallest=Math.max(...shot.actors.map(a=>a.scale*(700+(a.action==="jump"?205:0))));
+  const requested=wide?1:shot.camera==="speaker"?1.36:shot.camera==="follow"?1.14:1.18;
+  const zoom=reduced?1:Math.max(1,Math.min(requested,837/tallest));
   const width=data.vertical?1080:1920;
   const dx=Math.max(width-1920*zoom,Math.min(0,width/2-cx*zoom));
-  const dy=shot.camera==="speaker"?-279:-Math.max(0,(zoom-1)*827);
+  const dy=-Math.max(0,(zoom-1)*827);
   move("camera",dx,reduced?0:dy,0,zoom);
   caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
 }
