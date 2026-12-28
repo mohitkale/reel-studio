@@ -360,7 +360,7 @@ export async function renderSeriesEpisode(
     },
     {
       ...input,
-      screenshot: !!input.episode.cafe,
+      screenshot: !!(input.episode.cafe || input.episode.world),
       platform:
         input.platform &&
         SERIES_PLATFORM_PRESETS[input.platform].aspect === aspect &&

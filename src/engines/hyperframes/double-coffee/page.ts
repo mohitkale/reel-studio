@@ -4,7 +4,7 @@ import { SERIES_FRAMES, type SeriesAspect } from "@/series/aspect";
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
 import type { SeriesProjectInput } from "@/series/project";
 import { VIS_RATE } from "@/series/visemes";
-import { performancePlan } from "./performance";
+import { illustratedPlan } from "./illustrated";
 
 const source = (file: string) => readFileSync(
   path.resolve("src/engines/hyperframes/double-coffee", file), "utf8",
@@ -20,10 +20,11 @@ export function cafePage(
   const width = 2*Math.round(w*scale/2), height = 2*Math.round(h*scale/2);
   const length = options.preview?.length ?? timeline.total;
   const data = {
-    ...performancePlan(episode,timeline), visRate: VIS_RATE, vertical, square,
+    ...illustratedPlan(episode,timeline), visRate: VIS_RATE, vertical, square,
     offset: options.preview?.offset ?? 0, length,
   };
-  let svg = source("cafe.svg");
+  const world = !!episode.world;
+  let svg = source(world ? "../world/world.svg" : "cafe.svg");
   if (vertical) {
     svg = svg.replace('viewBox="0 0 1920 1080"', 'viewBox="0 0 1080 1920"')
       .replace('<g id="camera">','<g clip-path="url(#detailMask)"><g id="camera">')
@@ -62,7 +63,9 @@ export function cafePage(
       const data = ${json};
       window.CAFE_SHOTS=data.shots;
       ${source("cast.js")}
-      ${source("runtime.js")}
+      ${source("shared.js")}
+      ${world ? source("../world/sets.js") + "\n" + source("../world/rig.js") + "\n" + source("../world/runtime.js") : source("runtime.js")}
+      ${source("timeline.js")}
       ${options.preview ? `
       const root=el("root");
       function fitPage(){

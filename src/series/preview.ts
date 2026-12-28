@@ -59,7 +59,7 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
           ? turn + (scene.opening ? 0 : gap * 0.5)
           : gap) + (pauses.get(n - 1) ?? 0);
     const words = (line.say ?? line.text)
-      .split(scene.cafe ? /[\s-]+/ : /\s+/)
+      .split(scene.cafe || scene.world ? /[\s-]+/ : /\s+/)
       .filter(Boolean).length;
     const dur = Math.max(
       0.8,
@@ -139,6 +139,10 @@ export function sceneAudioKey(
     ),
   ];
   const heard = {
+    ...(episode.world ? {
+      world: episode.world,
+      shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
+    } : {}),
     ...(episode.cafe ? {
       cafe: episode.scenes.map(s => [s.id, s.cafe, s.lead, s.tail, s.hold, s.lines]),
     } : {}),
@@ -294,7 +298,7 @@ export function scenePreviewPage(input: {
   const { w: FW, h: FH } = SERIES_FRAMES[aspect];
   const scene = episode.scenes.find((s) => s.id === input.sceneId);
   if (!scene) throw new Error(`No scene ${input.sceneId}`);
-  if (episode.cafe) {
+  if (episode.cafe || episode.world) {
     const full = cafePreviewTimeline(episode, scene.id, timing, input.cached);
     return cafePage(episode, full, aspect, {
       preview: { offset: full.scenes.find(s => s.id === scene.id)!.start, length: timing.dur },

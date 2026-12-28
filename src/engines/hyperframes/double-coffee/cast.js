@@ -1,8 +1,9 @@
 // Vector puppets for the café set. Face, gaze, jaw and body have separate pivots.
-function actor(id) {
-  const kit = id === "kit", guest = id === "guest";
-  const skin = kit ? "#c56c49" : guest ? "#e6a06f" : "#ffb77b";
-  const shade = kit ? "#943e36" : guest ? "#c06c56" : "#eb8056";
+function actor(id, model) {
+  const kit = model ? model.design==="curls" : id==="kit";
+  const guest = model ? model.design==="beret" : id==="guest";
+  const skin = model?.tone[0] ?? (kit ? "#c56c49" : guest ? "#e6a06f" : "#ffb77b");
+  const shade = model?.tone[1] ?? (kit ? "#943e36" : guest ? "#c06c56" : "#eb8056");
   const shirt = kit ? "#fff0c6" : guest ? "#e69e39" : "#ef6844";
   const apron = data.cast?.[kit ? 0 : guest ? 2 : 1]?.color ?? (kit ? "#107774" : guest ? "#a34847" : "#a43237");
   const strand = (x, y, r) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
@@ -26,7 +27,7 @@ function actor(id) {
   const bun = `
     <g fill="#30243a" stroke-width="10">
       <path d="M-161 -4C-237 -13 -237 -83 -209 -110Q-229 -179 -157 -189Q-139 -245 -58 -214Q-10 -252 48 -201Q118 -223 141 -159Q208 -142 172 -59L140 67Z"/>
-      <g id="bun">
+      <g id="${id}Bun">
         <path d="M-170 -143Q-252 -163 -218 -221Q-252 -266 -199 -294Q-185 -358 -124 -330Q-86 -372 -43 -324Q17 -329 15 -272Q56 -218 -10 -192Z"/>
         <path d="M-199 -255Q-212 -282 -175 -279Q-175 -313 -145 -299Q-108 -328 -88 -299" fill="none" stroke="#60405a" stroke-width="17"/>
       </g>
@@ -78,7 +79,7 @@ function actor(id) {
       <path d="M-145 -2Q-149 142 27 146Q73 139 112 121Q58 182 -40 154Q-154 122 -145 -2" stroke="none" fill="${shade}"/>
       <path d="M-174 42q4 -19 19 -6M174 42q-4 -19 -19 -6" stroke="${shade}" stroke-width="9" fill="none"/>
       ${kit ? '<g fill="none"><path d="M-169 74a21 30 0 1 0 27 -4M157 72a20 28 0 1 0 22 -6" stroke-width="17"/><path d="M-169 74a21 30 0 1 0 27 -4M157 72a20 28 0 1 0 22 -6" stroke="#ffc84d" stroke-width="9"/></g>' : ""}
-      ${kit ? curls : guest ? hat : quiff}
+      ${model?.hair ?? (kit ? curls : guest ? hat : quiff)}
       <g id="${id}Face">
         ${cheeks}
         ${eyes}
@@ -108,7 +109,7 @@ function perform(id, x, y, turn, gaze, up, tilt, mood, brow, blinks, scale=1) {
   move(id+"Body",0,130+bob*.4,tilt*.16);
   el(id+"Body").setAttribute("transform", el(id+"Body").getAttribute("transform")+" translate(0 -130)");
   move(id+"Face",turn*24,up*4);
-  if (id === "kit" && !data.settings?.reduced) move("bun",0,-8*Math.sin(5*t)-Math.abs(bounce),-tilt*.25);
+  if (id === "kit" && !data.settings?.reduced) move(id+"Bun",0,-8*Math.sin(5*t)-Math.abs(bounce),-tilt*.25);
   const blink = Math.max(0.055,1-Math.max(...blinks.map(time=>pulse(time,.092))));
   for (const s of [-1,1]) {
     move(id+"Eye"+s,0,0,0,1,blink);

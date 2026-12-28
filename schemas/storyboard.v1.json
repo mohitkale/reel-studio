@@ -192,6 +192,109 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "world": {
+              "description": "Illustrated locations and recurring full-body cast for stickman-skit.",
+              "type": "object",
+              "properties": {
+                "environment": {
+                  "type": "string",
+                  "enum": [
+                    "street",
+                    "park",
+                    "market",
+                    "station",
+                    "court",
+                    "cafe"
+                  ]
+                },
+                "crowd": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 36
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "watch",
+                        "cheer",
+                        "walk",
+                        "run"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "both"
+                      ]
+                    },
+                    "react": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                },
+                "characters": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "actor": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                      },
+                      "design": {
+                        "type": "string",
+                        "enum": [
+                          "curls",
+                          "visor",
+                          "beret",
+                          "courier",
+                          "athlete",
+                          "inventor",
+                          "skater"
+                        ]
+                      },
+                      "skin": {
+                        "type": "string",
+                        "enum": [
+                          "umber",
+                          "honey",
+                          "peach",
+                          "copper",
+                          "sand"
+                        ]
+                      },
+                      "scale": {
+                        "type": "number",
+                        "minimum": 0.65,
+                        "maximum": 1.16
+                      }
+                    },
+                    "required": [
+                      "actor",
+                      "design"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "reduced": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "environment"
+              ],
+              "additionalProperties": false
+            },
             "cafe": {
               "description": "Illustrated café for stickman-skit. Cast order is left barista, right barista, optional guest.",
               "type": "object",
@@ -2417,6 +2520,397 @@
                     "description": "Accent color in six-digit hexadecimal notation.",
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
+                  },
+                  "world": {
+                    "description": "Direct full-body actors, background extras and rigid bodies with pack.world.",
+                    "type": "object",
+                    "properties": {
+                      "environment": {
+                        "type": "string",
+                        "enum": [
+                          "street",
+                          "park",
+                          "market",
+                          "station",
+                          "court",
+                          "cafe"
+                        ]
+                      },
+                      "camera": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "wide",
+                          "follow",
+                          "speaker",
+                          "action"
+                        ]
+                      },
+                      "focus": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                      },
+                      "crowd": {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 36
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "watch",
+                              "cheer",
+                              "walk",
+                              "run"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "right",
+                              "both"
+                            ]
+                          },
+                          "react": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "actors": {
+                        "description": "Only these cast members appear. Omit to show everyone.",
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "actor": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                            },
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "stand",
+                                "walk",
+                                "run",
+                                "jump",
+                                "wave",
+                                "point",
+                                "duck",
+                                "kick",
+                                "cheer",
+                                "fall",
+                                "dance"
+                              ]
+                            },
+                            "x": {
+                              "description": "Starting position from the left on the 1920 pixel stage.",
+                              "type": "number",
+                              "minimum": -240,
+                              "maximum": 2160
+                            },
+                            "to": {
+                              "description": "Finish walking, running or jumping here.",
+                              "type": "number",
+                              "minimum": -240,
+                              "maximum": 2160
+                            },
+                            "facing": {
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "right"
+                              ]
+                            },
+                            "expression": {
+                              "type": "string",
+                              "enum": [
+                                "smile",
+                                "flat",
+                                "gasp",
+                                "frown"
+                              ]
+                            },
+                            "at": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 24
+                            },
+                            "duration": {
+                              "type": "number",
+                              "minimum": 0.35,
+                              "maximum": 20
+                            },
+                            "react": {
+                              "description": "Action at the first substantial impact.",
+                              "type": "string",
+                              "enum": [
+                                "flinch",
+                                "duck",
+                                "fall",
+                                "cheer",
+                                "none"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "actor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "physics": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "preset": {
+                                "type": "string",
+                                "enum": [
+                                  "chain",
+                                  "pendulum",
+                                  "catapult"
+                                ]
+                              },
+                              "at": {
+                                "description": "Release time in seconds after the cut.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 24
+                              },
+                              "gravity": {
+                                "type": "number",
+                                "minimum": 0.2,
+                                "maximum": 3
+                              },
+                              "speed": {
+                                "type": "number",
+                                "minimum": 0.35,
+                                "maximum": 1.5
+                              }
+                            },
+                            "required": [
+                              "preset"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "preset": {
+                                "type": "string",
+                                "const": "clear"
+                              }
+                            },
+                            "required": [
+                              "preset"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "preset": {
+                                "type": "string",
+                                "const": "custom"
+                              },
+                              "at": {
+                                "description": "Release time in seconds after the cut.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 24
+                              },
+                              "gravity": {
+                                "type": "number",
+                                "minimum": 0.2,
+                                "maximum": 3
+                              },
+                              "speed": {
+                                "type": "number",
+                                "minimum": 0.35,
+                                "maximum": 1.5
+                              },
+                              "bodies": {
+                                "minItems": 1,
+                                "maxItems": 24,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1920
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "minimum": -480,
+                                      "maximum": 890
+                                    },
+                                    "shape": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ball",
+                                        "crate",
+                                        "tile",
+                                        "plank",
+                                        "wheel"
+                                      ]
+                                    },
+                                    "width": {
+                                      "description": "Width in pixels. Use the diameter for balls and wheels.",
+                                      "type": "number",
+                                      "minimum": 20,
+                                      "maximum": 760
+                                    },
+                                    "height": {
+                                      "description": "Height of rectangular props in pixels.",
+                                      "type": "number",
+                                      "minimum": 20,
+                                      "maximum": 760
+                                    },
+                                    "angle": {
+                                      "type": "number",
+                                      "minimum": -360,
+                                      "maximum": 360
+                                    },
+                                    "vx": {
+                                      "type": "number",
+                                      "minimum": -1800,
+                                      "maximum": 1800
+                                    },
+                                    "vy": {
+                                      "type": "number",
+                                      "minimum": -1800,
+                                      "maximum": 1800
+                                    },
+                                    "spin": {
+                                      "type": "number",
+                                      "minimum": -720,
+                                      "maximum": 720
+                                    },
+                                    "fixed": {
+                                      "type": "boolean"
+                                    },
+                                    "density": {
+                                      "type": "number",
+                                      "minimum": 0.1,
+                                      "maximum": 10
+                                    },
+                                    "bounce": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 0.95
+                                    },
+                                    "color": {
+                                      "type": "string",
+                                      "pattern": "^#[a-f0-9]{6}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "x",
+                                    "y",
+                                    "shape"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "joints": {
+                                "maxItems": 12,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "body": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                        },
+                                        "x": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1920
+                                        },
+                                        "y": {
+                                          "type": "number",
+                                          "minimum": -480,
+                                          "maximum": 890
+                                        },
+                                        "length": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1500
+                                        }
+                                      },
+                                      "required": [
+                                        "body",
+                                        "x",
+                                        "y"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "body": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                        },
+                                        "other": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                        },
+                                        "length": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1500
+                                        }
+                                      },
+                                      "required": [
+                                        "body",
+                                        "other"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "preset",
+                              "bodies"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "lead": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 5
+                      },
+                      "tail": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 5
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "cafe": {
                     "description": "Illustrated café shot, actions and props. Requires pack.cafe.",

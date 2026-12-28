@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" stroke="#372639" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <clipPath id="detailMask"><rect width="1080" height="1056"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#6ed5db"/><stop offset="1" stop-color="#fff3b5"/>
+    </linearGradient>
+    <linearGradient id="evening" x2="0" y2="1">
+      <stop stop-color="#7976af"/><stop offset=".55" stop-color="#f79786"/><stop offset="1" stop-color="#ffdc89"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="0" y2="1">
+      <stop stop-color="#ffe4a7"/><stop offset="1" stop-color="#e7a675"/>
+    </linearGradient>
+    <pattern id="net" width="50" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 0L50 56M0 56L50 0" stroke="#346674" stroke-width="3" opacity=".55"/>
+    </pattern>
+    <path id="spark" d="M0-35Q3-4 30 0Q4 4 0 34Q-3 4-31 0Q-3-4 0-35Z" fill="#fff3a7" stroke-width="5"/>
+    <g id="cloud" fill="#fff6cf" stroke="none">
+      <path d="M0 0Q0-50 55-43C47-110 155-130 178-61Q240-72 243-23Q287-32 298 0Z"/>
+      <path d="M31 18H157M206 18H246" stroke="#fff6cf" stroke-width="9"/>
+    </g>
+    <g id="tree" stroke="#34504b">
+      <path fill="#925549" d="M-26 0L-12-294H15L26 0Z"/>
+      <path fill="#218170" d="M-46-190Q-174-187-151-307Q-195-373-111-430Q-53-552 57-492Q126-479 130-401Q209-348 158-275Q151-160 36-178Q-4-151-46-190Z"/>
+      <path fill="#64b96a" stroke="none" d="M-145-309Q-184-371-103-426Q-52-542 53-486Q127-459 119-388Q71-345 41-367Q-30-277-145-309"/>
+      <path d="M-90-402q21-42 53-43M60-285l21-17M-12-262l19-23" stroke="#b3d96f" stroke-width="15"/>
+      <path d="M0-154v-71m0 51-55-55m55 47 45-34" stroke-width="11"/>
+    </g>
+    <g id="lamp" stroke="#49324a">
+      <path d="M0 0V-435" stroke-width="25"/><path d="M-4-7V-435" stroke="#69978c" stroke-width="8"/>
+      <path d="M-48 0h96l-14-24-12-56h-44l-12 56Z" fill="#416072"/>
+      <path d="M-38-394H38L61-516H-61Z" fill="#ffcc56"/>
+      <path d="M-69-516L0-568 69-516Z" fill="#456577"/><circle cy="-570" r="9" fill="#ffcd6c"/>
+      <path d="M-18-479l-4-14M-13-440l-2-14" stroke="#fff6cb" stroke-width="12"/>
+    </g>
+  </defs>
+  <g id="camera"><g id="world">
+    <g id="backdrop"/>
+    <g id="crowd"/>
+    <g id="shadows" stroke="none"/>
+    <g id="cast"/>
+    <g id="apparatus"/>
+    <g id="fx"/>
+  </g></g>
+  <g id="lesson"/>
+</svg>

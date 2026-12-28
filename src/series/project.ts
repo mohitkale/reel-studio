@@ -568,7 +568,7 @@ function withCover(
 }
 
 export function writeSeriesProject(input: SeriesProjectInput): string {
-  if (input.episode.cafe) return writeCafeProject(input);
+  if (input.episode.cafe || input.episode.world) return writeCafeProject(input);
   const { timeline, dir } = input;
   const slots = resolveSeriesSlots(input.episode, input.episodeDir),
     episode = slots.episode;

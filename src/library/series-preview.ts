@@ -19,7 +19,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { mixEpisode, scoreEpisode } from "@/series/score";
-import { performancePlan } from "@/engines/hyperframes/double-coffee/performance";
+import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import {
   cafePreviewTimeline,
   draftSceneTiming,
@@ -114,7 +114,7 @@ async function readyTiming(
 
 async function cachedCafeTimings(id: string, episode: SeriesEpisode) {
   const cached = new Map<string, SceneTiming>();
-  if (episode.cafe) {
+  if (episode.cafe || episode.world) {
     await Promise.all(episode.scenes.map(async s => {
       const previous = await readyTiming(id, sceneAudioKey(episode,s));
       if (previous) cached.set(s.id,previous);
@@ -132,9 +132,9 @@ function looksKey(episode: SeriesEpisode, scene: SeriesScene): string {
         cast: episode.cast,
         furniture: episode.episode,
         // A preceding shot can change who holds a prop or where a cup rests.
-        ...(episode.cafe ? {
-          cafe: episode.cafe,
-          shots: episode.scenes.map(s => [s.id,s.cafe,s.lead,s.hold,s.tail,s.lines]),
+        ...(episode.cafe || episode.world ? {
+          cafe: episode.cafe, world: episode.world,
+          shots: episode.scenes.map(s => [s.id,s.world ?? s.cafe,s.lead,s.hold,s.tail,s.lines]),
         } : {}),
         evidence: scene.evidence ? episode.evidence : undefined,
       }),
@@ -218,11 +218,11 @@ async function voiceScene(
     );
     // Events such as a dropped cup can start before the current shot.
     let effects;
-    if (episode.cafe) {
+    if (episode.cafe || episode.world) {
       const timing = voiced.timeline.scenes[0]!;
       const full = cafePreviewTimeline(episode,scene.id,timing,await cachedCafeTimings(id,episode));
       const offset = full.scenes.find(s=>s.id===scene.id)!.start;
-      const sounds = performancePlan(episode,full).sounds
+      const sounds = illustratedPlan(episode,full).sounds
         .filter(c=>c.at>=offset && c.at<offset+timing.dur)
         .map(c=>({...c,at:c.at-offset}));
       effects = { sounds, duration:timing.dur };

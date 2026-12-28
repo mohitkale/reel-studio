@@ -60,6 +60,13 @@ export function foley({ duration, sounds }: CafeAudio) {
       case "catch":
         impact(at,242,.29);
         break;
+      case "step":
+        impact(at,119,.16*gain,34);
+        break;
+      case "impact":
+        impact(at,76,.42*gain,12);
+        impact(at,177,.24*gain,16);
+        break;
       case "thud":
         impact(at,76,.47,12);
         impact(at,177,.29,16);

@@ -1,4 +1,5 @@
 import { cafeCamera, cafeTiming } from "./cafe";
+import { worldCamera, worldTiming } from "./world";
 import { createSkitEdit } from "./skit-edit";
 import { mixes } from "./audio-direction";
 import { looks } from "./stick-looks";
@@ -193,6 +194,12 @@ export function compileSeries(input: unknown): CompiledSeries {
       ...explicit.profile,
     };
   }
+  if (pack.world) {
+    if (pack.id !== "stickman-skit" || !pack.cast?.length || pack.cafe)
+      fail("/pack/world", "Choose stickman-skit, supply the cast and choose one illustrated stage.");
+    if (pack.opening || pack.promo || pack.directShots || pack.autoStories || pack.acting || pack.continuity)
+      fail("/pack/world", "Direct full-body shots through staging.world.");
+  }
   if (pack.cafe) {
     if (pack.id !== "stickman-skit" || !pack.cast || pack.cast.length < 2 || pack.cast.length > 3)
       fail("/pack/cafe", "Use stickman-skit with two baristas and an optional guest.");
@@ -202,7 +209,13 @@ export function compileSeries(input: unknown): CompiledSeries {
   for (const [i, scene] of board.scenes.entries()) {
     const stage = scene.staging;
     const pointer = "/scenes/" + i + "/staging";
+    if (stage?.world && !pack.world) fail(pointer + "/world", "Enable pack.world first.");
     if (stage?.cafe && !pack.cafe) fail(pointer + "/cafe", "Enable pack.cafe first.");
+    if (pack.world) {
+      if (stage?.physics || stage?.stick || stage?.compose || stage?.reaction || stage?.direction || stage?.acting || stage?.mediaSlot || stage?.rigActions || stage?.continuity)
+        fail(pointer, "Use staging.world.actors and staging.world.physics on this stage.");
+      continue;
+    }
     if (!pack.cafe) continue;
     if (stage?.physics || stage?.stick || stage?.compose || stage?.reaction || stage?.direction || stage?.acting || stage?.mediaSlot)
       fail(pointer, "Use staging.cafe for illustrated shots and motion.");
@@ -1143,6 +1156,10 @@ export function compileSeries(input: unknown): CompiledSeries {
         : direction?.minHold
           ? Math.max(scene.durationHint ?? 0, direction.minHold)
           : scene.durationHint,
+      ...(pack.world ? {
+        world: { ...staging?.world, camera:worldCamera(staging?.world ?? {},i) },
+        ...worldTiming(staging?.world ?? {},scene.durationHint),
+      } : {}),
       ...(pack.cafe ? {
         cafe: {
           ...staging?.cafe,
@@ -1214,6 +1231,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     artwork: pack.artwork,
     characters,
     series: dialogue || hosted ? "stickman" : "glimpse",
+    ...(pack.world ? { world: { ...pack.world, reduced: !!(pack.world.reduced || pack.motion === "reduced" || board.reduceMotion) } } : {}),
     ...(pack.cafe ? { cafe: { ...pack.cafe, reduced: !!(pack.cafe.reduced || pack.motion === "reduced" || board.reduceMotion) } } : {}),
     episode: {
       mark: board.title,

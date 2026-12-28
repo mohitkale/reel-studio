@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "one-small-push",
+  "title": "One Small Push",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "af_heart",
+        "color": "#0c716b"
+      },
+      {
+        "id": "sol",
+        "name": "Sol",
+        "voiceId": "am_michael",
+        "color": "#bd452d"
+      },
+      {
+        "id": "val",
+        "name": "Val",
+        "voiceId": "bf_emma",
+        "color": "#8d4473"
+      }
+    ],
+    "world": {
+      "environment": "park",
+      "crowd": {
+        "count": 10,
+        "action": "watch",
+        "react": true
+      },
+      "characters": [
+        {
+          "actor": "kit",
+          "design": "curls"
+        },
+        {
+          "actor": "sol",
+          "design": "visor"
+        },
+        {
+          "actor": "val",
+          "design": "beret"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Stand back",
+      "narration": "One small push. What could go wrong?",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "sol",
+        "world": {
+          "actors": [
+            {
+              "actor": "kit",
+              "x": 219,
+              "react": "duck"
+            },
+            {
+              "actor": "sol",
+              "x": 1670,
+              "react": "flinch",
+              "action": "wave"
+            }
+          ],
+          "physics": {
+            "preset": "pendulum",
+            "at": 0.55
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Try a tether",
+      "narration": "Perhaps a shorter rope?",
+      "staging": {
+        "speaker": "kit",
+        "world": {
+          "camera": "speaker",
+          "physics": {
+            "preset": "clear"
+          },
+          "actors": [
+            {
+              "actor": "kit",
+              "action": "point"
+            },
+            {
+              "actor": "sol",
+              "expression": "gasp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Double trouble",
+      "narration": "Or two ropes. And a ramp.",
+      "durationHint": 5,
+      "staging": {
+        "speaker": "val",
+        "world": {
+          "camera": "wide",
+          "actors": [
+            {
+              "actor": "val",
+              "x": 284,
+              "action": "point"
+            },
+            {
+              "actor": "sol",
+              "x": 1640,
+              "react": "fall"
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "speed": 0.85,
+            "at": 0.57,
+            "bodies": [
+              {
+                "id": "hub",
+                "shape": "wheel",
+                "width": 112,
+                "x": 689,
+                "y": 348
+              },
+              {
+                "id": "weight",
+                "shape": "ball",
+                "width": 138,
+                "x": 493,
+                "y": 498,
+                "density": 3
+              },
+              {
+                "id": "ramp",
+                "shape": "plank",
+                "width": 391,
+                "x": 1121,
+                "y": 765,
+                "angle": -15,
+                "fixed": true
+              },
+              {
+                "id": "box",
+                "shape": "crate",
+                "width": 110,
+                "height": 110,
+                "x": 1391,
+                "y": 825
+              },
+              {
+                "id": "top",
+                "shape": "crate",
+                "width": 110,
+                "height": 110,
+                "x": 1391,
+                "y": 713
+              }
+            ],
+            "joints": [
+              {
+                "body": "hub",
+                "x": 950,
+                "y": 132
+              },
+              {
+                "body": "weight",
+                "other": "hub"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Just right",
+      "narration": "Can we go back to coffee?",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "sol",
+        "world": {
+          "environment": "cafe",
+          "crowd": {
+            "count": 0
+          },
+          "actors": [
+            {
+              "actor": "kit",
+              "action": "dance"
+            },
+            {
+              "actor": "sol",
+              "expression": "flat"
+            },
+            {
+              "actor": "val",
+              "action": "cheer"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
