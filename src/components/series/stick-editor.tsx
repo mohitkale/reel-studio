@@ -146,7 +146,7 @@ export function StickEditor({
     [selected, select] = useState(""),
     [time, seek] = useState(0);
   const board = read(input);
-  if (!board) return null;
+  if (!board || board.pack.world) return null;
   const index = Math.min(scene, board.scenes.length - 1);
   const current = board.scenes[index],
     s = current.staging;

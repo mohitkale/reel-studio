@@ -9,6 +9,7 @@ import { DirectionPanel } from "./direction-panel";
 import { stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
 import { PhysicsEditor } from "./physics-editor";
+import { WorldEditor } from "./world-editor";
 import { CafeEditor } from "./cafe-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
@@ -44,6 +45,13 @@ export function CompilePanel({
   const [cutInfo, setCutInfo] = React.useState("");
   const [channelStatus, setChannelStatus] = React.useState("");
   const requestKey = React.useRef<string | undefined>(undefined);
+  function editStoryboard(text: string) {
+    setInput(text);
+    setReport(undefined);
+    setError("");
+    setCutInfo("");
+    requestKey.current = undefined;
+  }
   async function loadStarter(format: string) {
     if (!format) return;
     const stick = stickExamples.find((t) => t.id === format);
@@ -159,10 +167,10 @@ export function CompilePanel({
           onChange={(e) => void loadStarter(e.target.value)}
         >
           <option value="">Choose a pack example or paste JSON</option>
-          <optgroup label="Stickman 2.0">
+          <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                {"cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
+                {"world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
             ))}
           </optgroup>
@@ -178,39 +186,10 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
-      <StickEditor
-        input={input}
-        busy={busy}
-        onEdit={(text) => {
-          setInput(text);
-          setReport(undefined);
-          setError("");
-          setCutInfo("");
-          requestKey.current = undefined;
-        }}
-      />
-      <CafeEditor
-        input={input}
-        busy={busy}
-        onEdit={(text) => {
-          setInput(text);
-          setReport(undefined);
-          setError("");
-          setCutInfo("");
-          requestKey.current = undefined;
-        }}
-      />
-      <PhysicsEditor
-        input={input}
-        busy={busy}
-        onEdit={(text) => {
-          setInput(text);
-          setReport(undefined);
-          setError("");
-          setCutInfo("");
-          requestKey.current = undefined;
-        }}
-      />
+      <StickEditor input={input} busy={busy} onEdit={editStoryboard} />
+      <CafeEditor input={input} busy={busy} onEdit={editStoryboard} />
+      <WorldEditor input={input} busy={busy} onEdit={editStoryboard} />
+      <PhysicsEditor input={input} busy={busy} onEdit={editStoryboard} />
       <PromoControls
         id={id}
         input={input}
@@ -332,7 +311,7 @@ export function CompilePanel({
           )}
           {report.cafeShots && (
             <details>
-              <summary>Illustrated café · {report.cafeShots.length} planned shots</summary>
+              <summary>{report.illustratedStage === "world" ? "Illustrated world" : "Illustrated café"} · {report.cafeShots.length} planned shots</summary>
               <ol className="grid max-h-64 gap-2 overflow-auto text-sm">
                 {report.cafeShots.map(shot => (
                   <li key={shot.id}>

@@ -1929,6 +1929,114 @@ For MCP use `list_options({"workflow":"series","format":"stickman-skit","example
 - In Stickman, set `reaction` to `jump`, `duck` or `fall` to animate the first speaker on the first impact. Set `actor` to another onstage ID to change who responds. The default is `none`. Walks and manual pose tracks take priority. Use a wide shot so the action stays in frame.
 - Matter.js simulates the objects locally for five seconds at 60 steps per second. Preview and export sample the same motion by scene time, then hold the last pose. Reduced motion holds the opening arrangement and skips the impact reaction. Characters use directed poses. They do not act as collision bodies.
 
+### Illustrated worlds
+
+In **Series → New episode → Compact storyboard JSON**, choose an **Illustrated world**
+starter. **Direct a shot** edits individual scenes. The JSON below the controls
+also lets you design a cast, change the timing and build your own physics setup.
+Preview compilation, save the episode, then preview each scene.
+
+| Starter | What to change |
+| --- | --- |
+| [The Shortcut](../examples/series/storyboards/the-shortcut.json) | Follow a courier across six locations. In the market shot, try a different crowd size or change the skater’s reaction from `fall` to `duck`. |
+| [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change the angle of the ramp or the density of the ball. |
+
+For MCP, use `list_options({"workflow":"series","format":"stickman-skit","example":"the-shortcut"})`
+or choose `one-small-push`. The CLI accepts the same file.
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
+```
+
+#### Take a character across town
+
+Choose `pack.id` of `stickman-skit`. Give each person a unique ID, name and local voice
+in `pack.cast`. Set their clothing colour with `color` and use the same ID to
+choose a design in `pack.world.characters`. This example is a complete storyboard.
+
+```json
+{
+  "version": 1,
+  "title": "Clear the Path",
+  "seed": "clear-the-path",
+  "format": "16:9",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "cast": [
+      { "id": "pip", "name": "Pip", "voiceId": "af_heart", "color": "#087877" }
+    ],
+    "world": {
+      "environment": "park",
+      "characters": [{ "actor": "pip", "design": "courier", "skin": "honey" }],
+      "crowd": { "count": 12, "action": "watch", "react": true }
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Clear the path",
+      "narration": "Did someone order ten dominoes?",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "actors": [{ "actor": "pip", "x": 220, "action": "kick", "react": "cheer" }],
+          "physics": { "preset": "chain", "at": 0.5 }
+        }
+      }
+    }
+  ]
+}
+```
+
+| Control | Choices and timing |
+| --- | --- |
+| Location | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard. |
+| Cast | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16. |
+| Blocking | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160. |
+| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `cheer`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
+| Extras | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision. |
+| Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow` or `action`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
+
+#### Build a physical gag
+
+Place `physics` under `staging.world`. Try `chain`, `pendulum` or `catapult` first.
+Props appear at the cut and release at `at` seconds (default 0.45). The solver
+uses a 1920 × 1080 stage with the floor at y = 880. Positions are centers,
+positive y points down, velocities are pixels per second, angles are degrees,
+and spin is degrees per second. Use `speed` from 0.35 to 1.5 for playback
+and `gravity` from 0.2 to 3. Add `durationHint` to allow time for the action.
+
+Matter.js simulates the props locally at 60 steps per simulated second. Positions
+carry across cuts in the same location until a new setup, a location change or
+`{"preset":"clear"}`. Each setup holds its last pose after eight seconds of playback.
+Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `fall` or
+`cheer`. Actors and extras are animated separately from the solver. For a kick,
+match the release time to the foot and give the ball its initial velocity.
+
+For a custom setup, supply up to 24 bodies and 12 joints. Choose `ball`, `wheel`,
+`crate`, `plank` or `tile`. Use `width` as a diameter for round props, and set
+`fixed: true` for stationary obstacles. This example pins a wheel to a point,
+then tethers a ball to the wheel. Omit `length` to keep the starting distance.
+Use a zero-length joint at a plank’s center to make a seesaw.
+
+```json
+{
+  "preset": "custom",
+  "bodies": [
+    { "id": "hub", "shape": "wheel", "x": 689, "y": 348, "width": 112 },
+    { "id": "weight", "shape": "ball", "x": 493, "y": 498, "width": 138, "density": 3 }
+  ],
+  "joints": [
+    { "body": "hub", "x": 950, "y": 132 },
+    { "body": "weight", "other": "hub" }
+  ]
+}
+```
+
 ### Illustrated cafe
 
 In **Series → New episode → Compact storyboard JSON**, choose **Illustrated café · Double Coffee**

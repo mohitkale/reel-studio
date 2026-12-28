@@ -1,3 +1,5 @@
+import shortcut from "../../examples/series/storyboards/the-shortcut.json";
+import push from "../../examples/series/storyboards/one-small-push.json";
 import physics from "../../examples/series/stickman-2/physics.json";
 import coffee from "../../examples/series/storyboards/double-coffee-full.json";
 import bean from "../../examples/series/storyboards/last-bean.json";
@@ -13,6 +15,8 @@ import example7 from "../../examples/series/stickman-2/paper-cut.json";
 export const stickExamples = [
   { id: "stick-rooftop", board: rooftop },
   { id: "stick-physics", board: physics },
+  { id: "the-shortcut", board: shortcut },
+  { id: "one-small-push", board: push },
   { id: "double-coffee", board: coffee },
   { id: "last-bean", board: bean },
   { id: "stick-minimal-ink", board: example0 },
