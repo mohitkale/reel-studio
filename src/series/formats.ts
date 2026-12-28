@@ -579,7 +579,7 @@ function composeIn(
   const fitted = elements.find((e) => e.type === "skit");
   const camera =
     spec.parallax && skitEl && fitted && skitEl !== fitted
-      ? spec.camera.map((k) => {
+      ? spec.camera.map((k): ComposeSpec["camera"][number] => {
           if (!k.focus) return k;
           const x = 960 + (960 - k.focus[0]) / k.zoom;
           const i = skitEl.cast.findIndex(
