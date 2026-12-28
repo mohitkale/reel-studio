@@ -8,6 +8,7 @@ import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
 import { stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
+import { PhysicsEditor } from "./physics-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
@@ -177,6 +178,17 @@ export function CompilePanel({
         </NativeSelect>
       )}
       <StickEditor
+        input={input}
+        busy={busy}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          setCutInfo("");
+          requestKey.current = undefined;
+        }}
+      />
+      <PhysicsEditor
         input={input}
         busy={busy}
         onEdit={(text) => {

@@ -87,6 +87,8 @@ the full manual tools. REST and MCP availability are recorded under **Reach**.
 
 SER01 includes [pose tracks, local choreography, conversation editing, art direction and animation review](SERIES.md#stickman-20). The existing Series storyboard form and MCP tools share the same starters and compiler.
 
+SER01 also includes [local physics and reactions](SERIES.md#physics-and-reactions) in Stickman and object motion in Recipe Explainer.
+
 ### Cinematic Edits in Series
 
 `SER01` includes [reaction presets](SERIES.md#reaction-presets) under Storyboard → Scene direction, with scoped discovery, audition, apply and undo. [Hook Factory](SERIES.md#hook-factory) compares openings, saves a copy or updates the reviewed revision and restores the original.

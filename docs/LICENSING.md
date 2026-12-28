@@ -48,6 +48,8 @@ faces, rather than relabeling a sans font as a serif. See [export fidelity](arch
 
 ## Series kit
 
+Series computes object motion locally using [Matter.js 0.20.0](https://github.com/liabru/matter-js/blob/0.20.0/LICENSE) (MIT). The player receives sampled positions and rotations. The development types in `@types/matter-js` are also MIT.
+
 The Glimpse series kit in `src/series/glimpse/kit/` (its JavaScript is the series
 author's own work, MIT) bundles Bebas Neue, Caveat, Archivo Black, JetBrains Mono,
 Instrument Serif and DM Sans font files under the SIL Open Font License 1.1, copied

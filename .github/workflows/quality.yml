@@ -128,6 +128,7 @@ jobs:
           path: |
             ${{ runner.temp }}/brief-frames.jpg
             ${{ runner.temp }}/opening.jpg
+            ${{ runner.temp }}/physics-frames.jpg
             ${{ runner.temp }}/script-frames.jpg
             ${{ runner.temp }}/script-cover.jpg
             ${{ runner.temp }}/script-grid.jpg

@@ -202,6 +202,17 @@ export function compileSeries(input: unknown): CompiledSeries {
   const storyChoices: StoryChoice[] = [];
   const art = pack.stickLook ? looks[pack.stickLook] : undefined;
   const registered = findSeriesFormat(pack.id);
+  for (const [i, scene] of board.scenes.entries()) {
+    const cue = scene.staging?.physics;
+    if (!cue) continue;
+    const path = "/scenes/" + i + "/staging/physics";
+    if (pack.id !== "stickman-skit" && pack.id !== "recipe-explainer")
+      fail(path, "Choose Stickman or Recipe Explainer for a physics scene.");
+    if (scene.staging?.compose)
+      fail(path, "Choose either a manual composition or a physics preset.");
+    if (pack.id !== "stickman-skit" && (cue.actor || (cue.reaction && cue.reaction !== "none")))
+      fail(path, "Choose Stickman for an actor reaction.");
+  }
   // Earlier catalog formats can use their existing recipes as explicit storyboard scenes.
   const definition =
     registered?.compiler ??
@@ -420,6 +431,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     let holdLine = 0;
     if (
       [
+        staging?.physics,
         staging?.map,
         staging?.math,
         staging?.trace,
@@ -645,6 +657,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     else if (stick?.auto ?? pack.autoStories) {
       const preserve =
         staging?.locked ||
+        staging?.physics ||
         staging?.compose ||
         staging?.reaction ||
         staging?.acting ||
@@ -665,6 +678,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     const autoShot =
       pack.directShots &&
       !silent &&
+      !staging?.physics &&
       !staging?.locked &&
       !staging?.compose &&
       !staging?.direction &&
@@ -718,6 +732,11 @@ export function compileSeries(input: unknown): CompiledSeries {
       performance.hold =
         staging?.acting?.hold ?? pack.childPacing?.answerHold ?? 2.5;
     const elements = () => {
+      if (staging?.physics && !dialogue)
+        return [{
+          type: "title", text: scene.headline, size: 66,
+          x: 960, y: 115, w: 1450, anchor: "center", color: look.accent,
+        }];
       if (staging?.map)
         return [
           {
@@ -871,6 +890,21 @@ export function compileSeries(input: unknown): CompiledSeries {
       },
       at + "/staging/compose",
     );
+    if (staging?.physics) {
+      const cue = staging.physics;
+      const skit = compose.elements.find((e) => e.type === "skit");
+      const actor = cue.actor ?? lines[0]?.who ?? skit?.cast[0]?.id;
+      if (dialogue && (!skit || !skit.cast.some((c) => c.id === actor)))
+        fail(at + "/staging/physics/actor", "Choose an actor on stage.");
+      if (skit && skit.cast.length <= 2 && !stick?.tracks && !staging.acting) {
+        skit.cast.forEach((c, j) => { c.at = j ? 1330 : 590; });
+      }
+      compose.physics = {
+        ...cue,
+        ...(skit ? { actor } : {}),
+      };
+    }
+    if (compose.physics && still) compose.physics.reduced = true;
     if (documentary && pack.documentaryStyle)
       documentaryLook(compose, pack.documentaryStyle);
     if (look.set === "skit-rooftop" && !staging?.compose) {

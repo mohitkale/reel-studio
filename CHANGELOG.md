@@ -14,6 +14,7 @@ For installation or an upgrade from v2, follow the [setup and backup guide](http
 
 ### Engine and rendering
 
+- Animate bouncing balls, dominoes, towers and pendulums with local Matter.js physics. Trigger Stickman reactions on impact or use the objects in Recipe Explainer ([#551](https://github.com/mohitkale/reel-studio/pull/551))
 - Make and edit voiced reels in five short-form formats ([#547](https://github.com/mohitkale/reel-studio/pull/547))
 - Fix first voice playback, media errors, episode loudness and frame continuity ([#536](https://github.com/mohitkale/reel-studio/pull/536))
 - Keep spoken scripts, captions and series settings intact through voiced exports ([#531](https://github.com/mohitkale/reel-studio/pull/531))

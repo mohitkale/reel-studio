@@ -2390,6 +2390,57 @@
                     "type": "string",
                     "pattern": "^#[\\da-fA-F]{6}$"
                   },
+                  "physics": {
+                    "description": "Local rigid bodies in Stickman or Recipe Explainer. Stickman can react at first contact.",
+                    "type": "object",
+                    "properties": {
+                      "preset": {
+                        "type": "string",
+                        "enum": [
+                          "bounce",
+                          "dominoes",
+                          "strike",
+                          "pendulum"
+                        ]
+                      },
+                      "at": {
+                        "description": "Release time in scene seconds.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 30
+                      },
+                      "gravity": {
+                        "type": "number",
+                        "minimum": 0.4,
+                        "maximum": 2
+                      },
+                      "bounce": {
+                        "description": "Ball restitution.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.9
+                      },
+                      "reaction": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "jump",
+                          "duck",
+                          "fall"
+                        ]
+                      },
+                      "actor": {
+                        "description": "Stickman actor to react on first impact.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "preset"
+                    ],
+                    "additionalProperties": false
+                  },
                   "stick": {
                     "description": "Opt-in Stickman 2.0 direction.",
                     "type": "object",

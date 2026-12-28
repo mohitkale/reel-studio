@@ -1908,6 +1908,27 @@ Times are local seconds. Positions use the 1920 × 1080 stage before reframing. 
 
 **Animation review** and `animationReview` show potential obstructions, unreachable targets, keys outside the draft, poor leg support, static shots, repeated framing, prop ownership and caption conflicts. Brief MCP responses return up to eight findings and the total. These are estimates from the authored poses, paths and draft timings. Review the rendered shot before changing an intentional gag. Saved episode production review also supports overrides. Run `node scripts/series-fixture-studio.mjs verify-stickman.mjs` for the local Studio and scoped MCP comparison.
 
+## Physics and reactions
+
+In the Series storyboard editor choose **Stickman · cartoon · One tiny push**. Open **Physics and reactions**, choose a scene, then change the preset or release time. Set **Off** to remove physics. Pick **Preview compilation** to check the result. Locked scenes stay read-only. For a portrait video without characters, paste [Same drop, different bounce](../examples/series/physics-explainer.json) into the editor.
+
+For MCP use `list_options({"workflow":"series","format":"stickman-skit","example":"stick-physics"})` to load [the four-scene example](../examples/series/stickman-2/physics.json). Or add this field inside a scene’s `staging` object in a `stickman-skit` storyboard.
+
+```json
+{
+  "physics": {
+    "preset": "dominoes",
+    "at": 0.55,
+    "reaction": "duck"
+  }
+}
+```
+
+- Choose `bounce`, `dominoes`, `strike` (two towers) or `pendulum`. The same presets work in `recipe-explainer` with a headline and narration. Use a separate scene for other diagrams or manual layouts.
+- `at` is the release time in scene seconds (0–30, default 0). Leave enough time for the impact before the cut. `gravity` ranges from 0.4 to 2 (default 1). `bounce` controls the ball’s restitution from 0 to 0.9 (default 0.76 for a drop and 0.35 otherwise).
+- In Stickman, set `reaction` to `jump`, `duck` or `fall` to animate the first speaker on the first impact. Set `actor` to another onstage ID to change who responds. The default is `none`. Walks and manual pose tracks take priority. Use a wide shot so the action stays in frame.
+- Matter.js simulates the objects locally for five seconds at 60 steps per second. Preview and export sample the same motion by scene time, then hold the last pose. Reduced motion holds the opening arrangement and skips the impact reaction. Characters use directed poses. They do not act as collision bodies.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

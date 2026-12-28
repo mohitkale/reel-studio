@@ -80,6 +80,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
  * every other project stays byte-identical): file name → source.
  */
 const ADDON_FILES: Record<string, string> = {
+  "physics.js": path.resolve("src/series/compose/physics.js"),
   "media.js": path.resolve("src/series/compose/media.js"),
   "sets.js": path.resolve("src/series/compose/sets.js"),
   "transitions.js": path.resolve("src/series/compose/transitions.js"),
@@ -106,6 +107,7 @@ const expandedElementsOf = (episode: SeriesEpisode): Element[] =>
 /** The add-ons an episode's pages load (in this order). */
 export function seriesAddons(episode: SeriesEpisode): string[] {
   const out: string[] = [];
+  if (episode.scenes.some((s) => s.compose?.physics)) out.push("physics.js");
   // a recipe may show media too (a story's clip)
   if (expandedElementsOf(episode).some((e) => e.type === "media"))
     out.push("media.js");

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": 24,
+  "title": "One tiny push",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "acting": "directed"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Bounce test",
+      "narration": "One bounce. How high can it go?",
+      "staging": {
+        "speaker": "ana",
+        "physics": {
+          "preset": "bounce",
+          "at": 0.55,
+          "reaction": "jump"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Chain reaction",
+      "narration": "Did you touch that first domino?",
+      "staging": {
+        "speaker": "bob",
+        "physics": {
+          "preset": "dominoes",
+          "at": 0.55,
+          "reaction": "duck"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Tower test",
+      "narration": "At least the towers look sturdy.",
+      "staging": {
+        "speaker": "ana",
+        "physics": {
+          "preset": "strike",
+          "at": 0.55,
+          "reaction": "fall"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Last swing",
+      "narration": "Nobody move. Here comes the pendulum!",
+      "staging": {
+        "speaker": "bob",
+        "physics": {
+          "preset": "pendulum",
+          "at": 0.55,
+          "reaction": "jump"
+        }
+      }
+    }
+  ]
+}
