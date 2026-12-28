@@ -1,3 +1,4 @@
+import { physicsCueSchema } from "@/video/physics";
 import { lookNames } from "@/series/stick-looks";
 import { stickSchema } from "@/series/stick-motion";
 import { openingSchema } from "@/series/opening";
@@ -54,6 +55,9 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  physics: physicsCueSchema.optional().describe(
+    "Local rigid bodies in Stickman or an explainer. Stickman can react at first contact.",
+  ),
   stick: stickSchema.optional().describe("Opt-in Stickman 2.0 direction."),
   reaction: reactionSchema
     .optional()

@@ -1377,6 +1377,17 @@
                 eB: Math.max(pose.eB, -20),
               };
           }
+          // Start on the first simulated contact. Authored walks and tracks win.
+          if (!track && !w && e.impact?.actor === P0.ch.id) {
+            const u = tr - e.impact.at;
+            if (u >= 0 && u < 1.2) {
+              const response = e.impact.reaction === "duck"
+                ? P({ hF: 65, kF: -108, hB: 55, kB: -105, lean: 32, aF: 124, aB: 118, head: 12 })
+                : POSES[e.impact.reaction](u);
+              const weight = Math.min(clamp(u / 0.09), clamp((1.2 - u) / 0.38));
+              pose = mix(pose, response, weight * weight * (3 - 2 * weight));
+            }
+          }
           if (track?.keys)
             pose = { ...pose, ...keyedPose(track.keys, tr, !!w) };
           const breath = Math.sin(tr * 2.3 + P0.seed * 3) * 2;

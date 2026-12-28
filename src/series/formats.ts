@@ -1,3 +1,4 @@
+import { physicsMotion } from "@/video/physics-motion";
 import { scienceModel } from "./science";
 import { dataReadings } from "./data-story";
 import { runExperiment } from "./experiment";
@@ -318,6 +319,28 @@ export interface ClipFrames {
 
 type ComposeSpec = NonNullable<SeriesScene["compose"]>;
 
+/** Expand only at serialization so editable episodes stay small. */
+function withPhysics(spec: ComposeSpec & { frame?: StagePlacement }) {
+  const cue = spec.physics;
+  if (!cue) return spec;
+  const motion = physicsMotion(cue, cue.reduced);
+  const hit = motion.hits[0];
+  const skit = spec.elements.find((e) => e.type === "skit");
+  const impact = hit && cue.reaction && cue.reaction !== "none"
+    ? { actor: cue.actor ?? skit?.cast[0]?.id, reaction: cue.reaction, at: motion.at + hit.tick / motion.fps }
+    : undefined;
+  const elements = spec.elements.map((e) =>
+    e === skit && impact ? { ...e, impact } : e,
+  );
+  return {
+    ...spec,
+    elements: [...elements, {
+      type: "physics", motion, floor: skit?.floor ?? spec.set.floor ?? 820,
+      scale: skit ? 0.78 : 1.48,
+    }],
+  };
+}
+
 export const isVideoSrc = (src: string) =>
   MEDIA_VIDEO_EXT.some((x) => src.toLowerCase().endsWith(x));
 
@@ -424,7 +447,7 @@ function compose(
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
   <div id="${id}-root" data-composition-id="${id}" data-width="1920" data-height="1080"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div>${videos}</div>
   <script>
-    COMPOSE(${jsString(id)}, ${JSON.stringify(spec ?? {}).replace(/</g, "\\u003c")});
+    COMPOSE(${jsString(id)}, ${JSON.stringify(spec ? withPhysics(spec) : {}).replace(/</g, "\\u003c")});
   </script>
 </template>
 </body>
@@ -556,7 +579,7 @@ function composeIn(
   const fitted = elements.find((e) => e.type === "skit");
   const camera =
     spec.parallax && skitEl && fitted && skitEl !== fitted
-      ? spec.camera.map((k) => {
+      ? spec.camera.map((k): ComposeSpec["camera"][number] => {
           if (!k.focus) return k;
           const x = 960 + (960 - k.focus[0]) / k.zoom;
           const i = skitEl.cast.findIndex(
@@ -588,7 +611,7 @@ function composeIn(
   <!-- When HyperFrames inlines a scene, the root wrapper does not keep its id; the stage inside it does. -->
   <div id="${id}-root" data-composition-id="${id}" data-width="${w}" data-height="${h}"><div id="${id}-stage" style="position: absolute; inset: 0; overflow: hidden"></div>${videos}</div>
   <script>
-    COMPOSE(${jsString(id)}, ${jsonScript({ ...spec, camera, elements, frame })});
+    COMPOSE(${jsString(id)}, ${jsonScript(withPhysics({ ...spec, camera, elements, frame }))});
   </script>
 </template>
 </body>

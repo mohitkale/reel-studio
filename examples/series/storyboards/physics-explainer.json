@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "seed": 4,
+  "title": "Same drop, different bounce",
+  "pack": {
+    "id": "recipe-explainer",
+    "version": 1
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "A soft landing",
+      "narration": "Watch the ball hit the floor and stop.",
+      "staging": {
+        "physics": {
+          "preset": "bounce",
+          "at": 0.4,
+          "bounce": 0
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "More rebound",
+      "narration": "From the same height, now it bounces back.",
+      "staging": {
+        "physics": {
+          "preset": "bounce",
+          "at": 0.4,
+          "bounce": 0.88
+        }
+      }
+    }
+  ]
+}

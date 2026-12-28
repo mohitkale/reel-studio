@@ -1,3 +1,4 @@
+import { physicsCueSchema } from "@/video/physics";
 import { tracksSchema } from "../stick-motion";
 import { scienceSchema } from "../science";
 import { cinematicDirection, cinematicLook } from "../cinematic-schema";
@@ -4416,6 +4417,7 @@ export const elementSchema = z.discriminatedUnion("type", [
 ]);
 
 export const composeSchema = z.object({
+  physics: physicsCueSchema.extend({ reduced: z.boolean().optional() }).optional(),
   /** Inset the authored landscape layout as a unit, leaving the HUD and captions full size. */
   contentScale: z.number().min(0.75).max(1).optional(),
   /**
