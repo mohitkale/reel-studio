@@ -9,6 +9,7 @@ import { DirectionPanel } from "./direction-panel";
 import { stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
 import { PhysicsEditor } from "./physics-editor";
+import { CafeEditor } from "./cafe-editor";
 import { PromoControls } from "./promo-controls";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
@@ -161,7 +162,7 @@ export function CompilePanel({
           <optgroup label="Stickman 2.0">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                Stickman · {t.board.pack.stickLook} · {t.board.title}
+                {"cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
             ))}
           </optgroup>
@@ -178,6 +179,17 @@ export function CompilePanel({
         </NativeSelect>
       )}
       <StickEditor
+        input={input}
+        busy={busy}
+        onEdit={(text) => {
+          setInput(text);
+          setReport(undefined);
+          setError("");
+          setCutInfo("");
+          requestKey.current = undefined;
+        }}
+      />
+      <CafeEditor
         input={input}
         busy={busy}
         onEdit={(text) => {
@@ -316,6 +328,20 @@ export function CompilePanel({
                   2,
                 )}
               </pre>
+            </details>
+          )}
+          {report.cafeShots && (
+            <details>
+              <summary>Illustrated café · {report.cafeShots.length} planned shots</summary>
+              <ol className="grid max-h-64 gap-2 overflow-auto text-sm">
+                {report.cafeShots.map(shot => (
+                  <li key={shot.id}>
+                    <strong>{shot.start.toFixed(1)}s · {shot.camera}</strong>
+                    {" · "}{shot.actor}
+                    {shot.actions?.length ? " · " + shot.actions.map(cue => cue.action).join(", ") : ""}
+                  </li>
+                ))}
+              </ol>
             </details>
           )}
           {report.soundCues && (

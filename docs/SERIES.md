@@ -1929,6 +1929,81 @@ For MCP use `list_options({"workflow":"series","format":"stickman-skit","example
 - In Stickman, set `reaction` to `jump`, `duck` or `fall` to animate the first speaker on the first impact. Set `actor` to another onstage ID to change who responds. The default is `none`. Walks and manual pose tracks take priority. Use a wide shot so the action stays in frame.
 - Matter.js simulates the objects locally for five seconds at 60 steps per second. Preview and export sample the same motion by scene time, then hold the last pose. Reduced motion holds the opening arrangement and skips the impact reaction. Characters use directed poses. They do not act as collision bodies.
 
+### Illustrated cafe
+
+In **Series → New episode → Compact storyboard JSON**, choose **Illustrated café · Double Coffee**
+or **Illustrated café · The Last Bean**. Edit the JSON directly or open **Direct a shot**.
+Preview compilation, save, then preview the performances and render. Both examples
+use the same café, original illustrated characters and stage directions.
+
+| Starter | What to try |
+| --- | --- |
+| [Double Coffee](../examples/series/storyboards/double-coffee-full.json) | A 30-shot math story. Change the machine limit, then update the dialogue and chalkboard to match. |
+| [The Last Bean](../examples/series/storyboards/last-bean.json) | A six-shot handoff. Change the held bean to a cup, or change the speed of the drop. |
+
+With local voice and rendering dependencies installed, the same storyboard runs from the repository root.
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/double-coffee-full.json -o out/double-coffee/double-coffee-full.mp4
+```
+
+Use `--build-only --project out/cafe` to prepare the project without encoding,
+or `--aspect 9:16` for a vertical cut with a detail view, caption strip and wide view.
+For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"last-bean"})`
+or choose `double-coffee`. Pass the returned storyboard through the normal Series workflow.
+
+#### Direct the cast
+
+Set `pack.id` to `stickman-skit` and add `"cafe": {}` to the pack. The first
+two cast entries play the left and right baristas. An optional third plays
+the customer. Assign names, colors and local voice IDs in the cast. The set
+and three character designs are bundled. The sign, subtitle and cup limit
+are configurable with `pack.cafe.sign`, `subtitle` and `limit`.
+
+Use `staging.speaker` for the cast ID. Put camera and action cues under
+`staging.cafe`. This example sends the bean to the right barista.
+
+```json
+{
+  "type": "statement",
+  "headline": "The handoff",
+  "narration": "Ready? Catch!",
+  "staging": {
+    "speaker": "kit",
+    "cafe": {
+      "camera": "wide",
+      "look": "right",
+      "actions": [
+        { "action": "throw", "actor": "left", "target": "right", "prop": "bean", "at": 0.68 },
+        { "action": "catch", "actor": "right", "at": 1.68 }
+      ]
+    }
+  }
+}
+```
+
+| Field or cue | Behavior |
+| --- | --- |
+| `camera` | Choose `auto`, `wide`, `left`, `right`, `guest`, `button`, `display`, `action` or `board`. Auto uses the speaker and actions. |
+| `expression`, `look` | Choose `smile`, `flat`, `frown` or `gasp`. Look toward a cast slot, `viewer`, `cup`, `display` or `button`. |
+| `card` | Supply a `heading`, `text` and optional `detail` for a chalkboard insert. |
+| `count`, `rows`, `stack` | Change the display and show up to five rows of cups or a stack on the counter. The display reports the excess over the limit. The rows represent scale. |
+| `lead`, `tail` | Seconds before and after speech. Local speech timing sets the shot length. |
+| `actions` | Up to ten per shot. `at` is measured in seconds from the cut and defaults to speech onset. `actor` defaults to the speaker's slot. |
+| `look`, `wave`, `reach`, `press`, `react`, `duck` | Direct a barista. A press moves the button and triggers the click. Set later display counts explicitly. |
+| `hold`, `throw`, `catch`, `drop` | Use a `cup`, `tea` or `bean`. A targeted throw follows an arc to the next matching catch. A loose prop uses Matter.js. Optional `vx`, `vy` are pixels per second, positive right and down. `spin` is degrees per second. |
+| `spill`, `miss` | Build a stack first. Spill the stack and add a catch for the top cup. A miss sends another cup behind the counter. Its floor contact times the sound and reaction. |
+| `ring`, `enter`, `exit`, `rewind`, `reset` | Ring the bell, bring the visitor in or out, play a rewind sound, or clear prop ownership and loose bodies. Set counts and rows for the next shot. |
+
+Prop state carries across shots. Set `reduceMotion` on the storyboard to
+limit camera movement and show resting poses instead of tumbles. Use
+`"music": "none"` for voices and effects alone. Keep classic Stickman
+physics presets and manual compose scenes in their own storyboards.
+
+The original fixed 20-second [pilot](../examples/series/storyboards/double-coffee.json)
+remains available through `node --import tsx scripts/render-double-coffee.ts`.
+Use the full episode or The Last Bean as a template for new stories.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

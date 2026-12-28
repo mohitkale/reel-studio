@@ -1,5 +1,5 @@
 /**
- * Build and render one series episode from its JSON.
+ * Build and render a compact Series storyboard or expanded episode.
  *
  *   node --import tsx scripts/series-render.ts <episode.json> -o out.mp4
  *     [--timeline timeline.json] [--audio mix.wav] [--quality check|preview|draft|standard|high]
@@ -22,7 +22,8 @@ import {
 import { seriesReadiness } from "../src/library/series-readiness";
 import { closeSeriesVoice } from "../src/library/series-voice";
 import { isSeriesAspect } from "../src/series/aspect";
-import { episodeSchema, timelineSchema } from "../src/series/schema";
+import { timelineSchema } from "../src/series/schema";
+import { compileSeries } from "../src/series/compile";
 import {
   buildSeriesEpisode,
   renderSeriesEpisode,
@@ -45,9 +46,8 @@ async function main(): Promise<void> {
     );
     process.exit(1);
   }
-  const episode = episodeSchema.parse(
-    JSON.parse(readFileSync(episodeFile, "utf8")),
-  );
+  const source: unknown = JSON.parse(readFileSync(episodeFile, "utf8"));
+  const { episode } = compileSeries(source);
   if (args.includes("--readiness")) {
     const report = await seriesReadiness(
       episode,

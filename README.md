@@ -68,6 +68,11 @@ Try [physics and reactions](docs/SERIES.md#physics-and-reactions) in Series.
 Drop a ball, tip dominoes, knock down towers or swing a pendulum. In Stickman,
 time a jump, duck or fall to the first collision.
 
+**[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
+animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)
+for a full story or [The Last Bean](examples/series/storyboards/last-bean.json)
+for a throw, catch and drop. Open either in **Series → New episode**.
+
 ## Examples
 
 [![Frames from six videos: a skit, whiteboard, story, montage, tutorial and meme](docs/assets/creator-reels.jpg)](docs/SERIES.md#vertical-reels)

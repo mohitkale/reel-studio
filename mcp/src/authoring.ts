@@ -263,7 +263,9 @@ function seriesOptions(format?: string, example?: string) {
     examples,
     storyboard,
     guide:
-      format === "cinematic-edits"
+      selected === "double-coffee" || selected === "last-bean"
+        ? "Use stickman-skit with pack.cafe. Cast order is left, right, optional guest. Write a speaker and narration per scene. Set staging.cafe.camera, expression, look and actions. Times are seconds from this shot. Pair a throw with a later catch. Props stay put until reset. Use last-bean for a short handoff."
+        : format === "cinematic-edits"
         ? cinematicGuide
         : (f.guide ?? f.description),
     ...(!f.compiler

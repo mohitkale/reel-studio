@@ -1,4 +1,5 @@
 import { productionFindings } from "@/series/production-review";
+import { performancePlan } from "@/engines/hyperframes/double-coffee/performance";
 import { checkPromoFiles } from "./series-promo-media";
 import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
@@ -182,6 +183,7 @@ export async function runSeriesCompile(
     },
   };
   const timeline = draftTimeline(episode);
+  const illustrated = episode.cafe ? performancePlan(episode,timeline) : undefined;
   const promoMedia = checkPromoFiles(
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,
@@ -259,7 +261,12 @@ export async function runSeriesCompile(
           },
         }
       : {}),
-    ...(compiled.reactions?.length
+    ...(illustrated ? {
+      cafeShots: illustrated.shots.map(({id,start,end,camera,actions,actor}) => ({
+        id,start,end,camera,actions,actor,
+      })),
+      soundCues: { kept: illustrated.sounds, suppressed: [] },
+    } : compiled.reactions?.length
       ? { soundCues: cueReport(episode, timeline) }
       : {}),
     ...(compiled.reactions?.length

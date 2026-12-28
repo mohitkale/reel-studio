@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "last-bean",
+  "title": "The Last Bean",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "af_heart",
+        "color": "#00736C",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "coat",
+          "fabric": "#0E625A",
+          "glasses": true
+        }
+      },
+      {
+        "id": "sol",
+        "name": "Sol",
+        "voiceId": "am_michael",
+        "color": "#AC3724",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#C24C24"
+        }
+      }
+    ],
+    "cafe": {
+      "sign": "Bean",
+      "subtitle": "& LEAF",
+      "limit": 20
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One bean left",
+      "narration": "Careful, Sol. That's our last coffee bean.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "frown",
+          "count": 0,
+          "look": "cup",
+          "actions": [
+            {
+              "action": "hold",
+              "actor": "left",
+              "at": 0.35,
+              "prop": "bean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "An easy catch",
+      "narration": "Toss it over. I've got great reflexes.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "look": "left",
+          "actions": [
+            {
+              "action": "wave",
+              "actor": "right",
+              "at": 0.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Don't drop it",
+      "narration": "Ready? Catch!",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "gasp",
+          "lead": 0.2,
+          "look": "right",
+          "tail": 0.68,
+          "actions": [
+            {
+              "action": "throw",
+              "actor": "left",
+              "at": 0.68,
+              "target": "right",
+              "prop": "bean"
+            },
+            {
+              "action": "catch",
+              "actor": "right",
+              "at": 1.68
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Almost",
+      "narration": "See? Safe and sound.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "look": "cup"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Butterfingers",
+      "narration": "Oops.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "action",
+          "expression": "gasp",
+          "lead": 0.87,
+          "tail": 0.84,
+          "actions": [
+            {
+              "action": "drop",
+              "actor": "right",
+              "at": 0.14
+            },
+            {
+              "action": "react",
+              "actor": "right",
+              "at": 0.73
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Plan B",
+      "narration": "Good news. We're a tea shop now.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "flat",
+          "look": "right",
+          "tail": 1.2,
+          "actions": [
+            {
+              "action": "hold",
+              "actor": "left",
+              "at": 0.47,
+              "prop": "tea"
+            },
+            {
+              "action": "ring",
+              "at": 0.21
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -111,6 +111,7 @@ export async function captureSeriesFrames(
   options: {
     platform?: SeriesPlatform;
     singleWorker?: boolean;
+    screenshot?: boolean;
     signal?: AbortSignal;
     onProgress?: (progress: SeriesRenderProgress) => void;
   },
@@ -141,6 +142,7 @@ export async function captureSeriesFrames(
       ...project,
       env: {
         ...env,
+        ...(options.screenshot ? { PRODUCER_FORCE_SCREENSHOT: "true" } : {}),
         ...(project.quality === "standard" || project.quality === "high"
           ? platformEncoderEnv(options.platform)
           : {}),
@@ -358,6 +360,7 @@ export async function renderSeriesEpisode(
     },
     {
       ...input,
+      screenshot: !!input.episode.cafe,
       platform:
         input.platform &&
         SERIES_PLATFORM_PRESETS[input.platform].aspect === aspect &&

@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="#392738" stroke="#392738" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <clipPath id="counterMask"><rect id="armBounds" width="1920" height="1080"/></clipPath>
+    <linearGradient id="wall" x2=".7" y2="1"><stop stop-color="#f5b074"/><stop offset="1" stop-color="#bf5d49"/></linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#7ecfcc"/><stop offset="1" stop-color="#fff5c2"/></linearGradient>
+    <linearGradient id="green" x2=".8" y2=".6"><stop stop-color="#52c1ac"/><stop offset="1" stop-color="#13877f"/></linearGradient>
+    <linearGradient id="steel" x2=".3" y2="1"><stop stop-color="#fffbda"/><stop offset="1" stop-color="#efb272"/></linearGradient>
+    <linearGradient id="wood" x2=".1" y2="1"><stop stop-color="#ffcd7d"/><stop offset="1" stop-color="#ee925d"/></linearGradient>
+    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7960"/><stop offset=".55" stop-color="#fa4933"/><stop offset="1" stop-color="#df2d37"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ffef9d" stop-opacity=".7"/><stop offset="1" stop-color="#ffd698" stop-opacity="0"/></radialGradient>
+    <pattern id="tile" width="144" height="72" patternUnits="userSpaceOnUse">
+      <path d="M0 0H144V72H0Z" fill="#f5bd86" stroke="#d08767" stroke-width="4"/>
+      <path d="M5 64V6H139" fill="none" stroke="#ffdcaa" stroke-width="5"/>
+    </pattern>
+    <pattern id="boards" width="135" height="260" patternUnits="userSpaceOnUse">
+      <path d="M0 0H135V260H0Z" fill="#216564" stroke="#183b46" stroke-width="8"/>
+      <path d="M11 0V260M23 0V260" stroke="#39847b" stroke-width="5"/>
+    </pattern>
+    <g id="bean">
+      <ellipse rx="21" ry="28" fill="#854333"/>
+      <path d="M0 -25C-20 0 18 -6 0 25" fill="none" stroke="#ffc783" stroke-width="4"/>
+    </g>
+    <g id="spark" fill="#fff4aa" stroke-width="4"><path d="M0 -32Q3 -4 22 0Q3 4 0 32Q-3 4 -22 0Q-3 -4 0 -32Z"/></g>
+    <g id="cup" stroke-width="6">
+      <path d="M-46 -43L-34 55Q-31 67 32 57L46 -43" fill="#ffefc8"/>
+      <path d="M23 -40L14 58L31 55L43 -40" fill="#e7ab75" stroke="none"/>
+      <path d="M-44 -21Q0 -15 44 -21L38 28Q0 34 -38 28Z" fill="url(#green)" stroke-width="4"/>
+      <path d="M0 19C-44 -9 -9 -20 0 -6C10 -20 40 -8 0 19Z" fill="#fff6c9" stroke="none"/>
+      <path d="M-45 -40V-55Q-45 -64 -32 -64H32Q45 -64 45 -55V-40" fill="#66505b"/>
+      <rect x="-52" y="-51" width="104" height="15" rx="6" fill="#493548"/>
+      <path d="M-34 -57H-14" fill="none" stroke="#b38577" stroke-width="5"/>
+    </g>
+    <g id="cupAndShade"><ellipse cy="61" rx="54" ry="10" fill="#63243b" stroke="none" opacity=".28"/><use href="#cup"/></g>
+    <g id="lamp">
+      <circle cy="165" r="190" fill="url(#halo)" stroke="none"/>
+      <path d="M0 -260V-45" fill="none" stroke-width="10"/>
+      <rect x="-24" y="-58" width="48" height="70" rx="14" fill="#f6a145"/>
+      <circle cy="80" r="47" fill="#fff3ac"/>
+      <path d="M-107 76L-85 48Q-76 -21 0 -22Q76 -21 85 48L107 76Z" fill="#185359"/>
+      <path d="M-74 41Q-61 0 -25 -4" stroke="#4da099" fill="none" stroke-width="12"/>
+      <rect x="-110" y="64" width="220" height="22" rx="11" fill="#ffb449"/>
+      <path d="M-91 72H-40" stroke="#fff4ba" stroke-width="6"/>
+    </g>
+    <g id="jar" stroke-width="5">
+      <rect x="-37" y="-92" width="74" height="92" rx="14" fill="#fde7a1"/>
+      <path d="M-29 -49L-13 -62L8 -51L30 -55V-10H-29Z" fill="#915243"/>
+      <rect x="-34" y="-105" width="68" height="20" rx="7" fill="#cb5940"/>
+      <path d="M-23 -75V-57" stroke="#fff4c7" stroke-width="8"/>
+      <circle cy="-36" r="18" fill="#fee5a9"/>
+    </g>
+    <g id="bag" stroke-width="5">
+      <path d="M-52 0L-39 -105L-44 -127H44L39 -105L52 0Z" fill="currentColor"/>
+      <path d="M-39 -105H38M-29 -116H29" fill="none"/>
+      <circle cy="-54" r="34" fill="#ffdf9b"/>
+      <use href="#bean" transform="translate(0 -54) rotate(28) scale(.73)"/>
+    </g>
+    <g id="plant">
+      <path d="M0 0Q-30 -146 40 -179Q80 -111 0 0M0 0Q-134 -69 -99 -144Q-34 -150 0 0M0 0Q30 -122 128 -120Q108 -41 0 0" fill="#438676"/>
+      <path d="M0 -12Q-37 -46 -75 -104M0 -12L30 -125M12 -17L93 -91" fill="none" stroke="#285455" stroke-width="5"/>
+      <path d="M-73 -35H73L55 56Q0 72 -55 56Z" fill="#d4553f"/>
+      <rect x="-80" y="-43" width="160" height="29" rx="9" fill="#fe8756"/>
+    </g>
+  <g id="teaProp">
+      <path d="M30 -36Q95 -56 62 -1L28 12" fill="none" stroke-width="14"/>
+      <path d="M-51 -39H51Q48 36 5 39Q-48 42 -51 -39Z" fill="#fff4c3"/>
+      <path d="M-23 -38V-5" stroke-width="4"/><path d="M-38 -6H-8V27H-38Z" fill="#45aa88" stroke-width="5"/>
+    </g>
+    <clipPath id="detailMask"><rect width="1080" height="1056"/></clipPath>
+  </defs>
+  <g id="camera"><g id="world">
+    <g id="room">
+      <rect x="-250" y="-200" width="2420" height="1250" fill="url(#wall)"/>
+      <rect x="530" y="387" width="1620" height="495" fill="url(#tile)"/>
+      <path d="M655 340H2120V389H655Z" fill="#ae5643"/>
+      <rect x="-128" y="-70" width="828" height="788" fill="#275a5e" rx="48" stroke-width="13"/>
+      <rect x="-88" y="-26" width="748" height="695" fill="url(#glass)" rx="23"/>
+      <g stroke="none">
+        <path d="M-90 354H299Q300 316 239 315Q204 222 131 295Q90 285 66 328H-90M394 252H632Q614 222 566 222Q525 160 474 230Q434 210 394 252" fill="#fffbd9"/>
+        <path d="M-80 668V496H99V417H223V502H316V432H503V375H657V668" fill="#87b7a9"/>
+        <path d="M115 438H202M115 471H202M333 460H426M333 496H426" stroke="#d2e2bb" stroke-width="16" stroke-dasharray="15 21"/>
+        <path d="M-87 602Q-33 479 44 543Q99 449 182 544Q240 528 294 638H656V668H-88" fill="#598f7f"/>
+        <path d="M-63 578L334 0H431L-36 668H-63ZM26 668L491 0H525L66 668" fill="#fffde6" opacity=".34"/>
+      </g>
+      <path d="M259 -20V670M-65 384H659" stroke="#2d6766" stroke-width="25"/>
+      <g id="awning"/>
+      <rect x="-180" y="684" width="906" height="44" rx="13" fill="#d27048"/>
+      <use href="#plant" transform="translate(79 623) scale(1.07)"/>
+      <g transform="translate(982 128) rotate(-2)">
+        <rect x="-262" y="-95" width="524" height="190" rx="34" fill="#963f36" opacity=".48" stroke="none" transform="translate(10 16)"/>
+        <rect x="-262" y="-95" width="524" height="190" rx="34" fill="#234853" stroke-width="10"/>
+        <rect x="-246" y="-78" width="492" height="156" rx="20" stroke="#cd985f" fill="none" stroke-width="4"/>
+        <text id="sign" y="2" text-anchor="middle" fill="#ffedb9" stroke="none" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="74">Double</text>
+        <text id="subtitle" y="54" text-anchor="middle" fill="#84debd" stroke="none" font-size="35" letter-spacing="12">COFFEE</text>
+        <use href="#spark" transform="translate(-184 -17) scale(.76)"/><use href="#spark" transform="translate(184 -17) scale(.76)"/>
+        <path d="M-191 41H-136M130 41H186" stroke="#e8a459" stroke-width="6"/>
+      </g>
+      <g transform="translate(1325 290)">
+        <path d="M-46 16H785V40H-46Z" fill="#ae5541" opacity=".6" stroke="none"/>
+        <rect x="-45" y="0" width="869" height="27" rx="9" fill="url(#wood)"/>
+        <use href="#jar" x="5"/><use href="#jar" x="87"/><use href="#bag" color="#e47149" x="192"/>
+        <use href="#bag" color="#3e9483" x="303"/><use href="#plant" transform="translate(526 -70) scale(1.14)"/>
+      </g>
+      <path d="M1759 428V645M1708 426H1951" stroke-width="14"/>
+      <path d="M1735 620H1790L1802 793H1726Z" fill="#dadcad"/>
+      <path d="M-50 -46H470L1280 851H781Z" fill="#ffecb0" stroke="none" opacity=".12"/>
+      <use href="#lamp" transform="translate(151 100) scale(.93)"/>
+      <use href="#lamp" transform="translate(1682 26) scale(.9)"/>
+    </g>
+    <g id="kit"/><g id="sol"/>
+    <g id="backRack"/>
+    <g id="machine">
+      <path d="M707 380Q706 293 792 293H1145Q1227 293 1227 383V784Q1227 832 1178 832H772Q707 832 707 778Z" fill="#205461" stroke-width="11"/>
+      <rect x="695" y="283" width="512" height="519" rx="74" fill="url(#green)" stroke-width="10"/>
+      <path d="M718 474V365Q718 304 776 304H1118" stroke="#93e2b9" stroke-width="10" fill="none"/>
+      <rect x="742" y="332" width="418" height="204" rx="37" fill="url(#steel)" stroke-width="9"/>
+      <rect x="757" y="347" width="388" height="174" rx="25" fill="#202834" stroke-width="6"/>
+      <path d="M778 354H920L839 515H771ZM971 354H1000L917 514H887" fill="#416366" opacity=".28" stroke="none"/>
+      <g text-anchor="middle" stroke="none">
+        <text id="counterLabel" x="951" y="387" fill="#efca96" font-size="26" letter-spacing="6">CUPS</text>
+        <text id="count" font-size="117" letter-spacing="3" fill="#99f5c1">128</text>
+        <text id="limit" x="951" y="577" font-size="30" fill="#fff5d4" letter-spacing="2">LIMIT 1,000</text>
+      </g>
+      <g transform="translate(951 666)">
+        <rect x="-147" y="-67" width="294" height="153" rx="68" fill="#174354" stroke-width="8"/>
+        <rect x="-142" y="-69" width="284" height="135" rx="62" fill="url(#steel)" stroke-width="8"/>
+        <rect x="-125" y="-45" width="250" height="96" rx="46" fill="#981e36" stroke-width="7"/>
+        <g id="button">
+          <rect x="-123" y="-60" width="246" height="95" rx="47" fill="url(#red)" stroke-width="7"/>
+          <path d="M-102 -25Q-92 -46 -70 -46H39" stroke="#ffb985" fill="none" stroke-width="6"/>
+          <text id="buttonLabel" y="10" fill="#fff6d1" font-size="62" stroke="none" text-anchor="middle">STOP</text>
+        </g>
+      </g>
+      <g fill="#fede96" stroke-width="5"><circle cx="758" cy="672" r="15"/><circle cx="1143" cy="672" r="15"/></g>
+      <rect x="755" y="768" width="396" height="29" rx="14" fill="#263342"/>
+      <path d="M776 782H1136" stroke="#9b8d85" stroke-width="15" stroke-dasharray="3 15" stroke-linecap="butt"/>
+    </g>
+    <g id="spillBehind"/>
+    <g id="counter">
+      <path d="M-280 808H2160V1150H-280" fill="url(#boards)"/>
+      <rect x="-220" y="807" width="2365" height="131" fill="#994c3b" stroke-width="10"/>
+      <rect x="-220" y="807" width="2365" height="93" fill="url(#wood)" stroke-width="10"/>
+      <path d="M-120 888H2060" stroke="#ffdb98" stroke-width="9"/>
+      <path d="M-120 955H2060" stroke="#113342" stroke-width="24" opacity=".5"/>
+      <path d="M-20 855H158M215 855H289M585 828H880M672 845H820M1220 866H1480M1421 853H1583M1766 835H1890" stroke="#dc7b4b" stroke-width="6"/>
+      <ellipse cx="957" cy="832" rx="288" ry="19" fill="#90302f" opacity=".42" stroke="none"/>
+      <rect x="688" y="795" width="550" height="42" rx="16" fill="#204353" stroke-width="9"/>
+      <path d="M706 808H1213" stroke="#568783"/>
+    </g>
+    <g id="extraCups"/>
+    <g id="handKit"/><g id="handSol" clip-path="url(#counterMask)"/><g id="loose"/><g id="heroCup"/><g id="grip"/>
+    <g id="fx"/><g id="guest"/>
+  </g></g>
+  <g id="lesson" style="display:none" text-anchor="middle">
+    <rect x="-713" y="-346" width="1450" height="711" rx="48" fill="#281b2f" opacity=".35"/>
+    <rect x="-725" y="-355" width="1450" height="710" rx="48" fill="url(#wood)" stroke-width="14"/>
+    <rect x="-693" y="-322" width="1386" height="645" rx="30" fill="#16454a" stroke-width="9"/>
+    <rect x="-670" y="-300" width="1340" height="600" rx="22" stroke="#5f9585" stroke-width="4" fill="none"/>
+    <g stroke="none">
+      <text id="lessonHeading" y="-170" font-size="51" fill="#9de3c0" letter-spacing="6"></text>
+      <text id="lessonText" y="46" font-size="118" fill="#fff0c7"></text>
+      <text id="lessonDetail" y="225" font-size="44" fill="#ffcf76"></text>
+    </g>
+    <path id="underline" d="M0 0Q477 -14 1044 0" stroke-width="9" stroke="#ef8864" fill="none"/>
+    <use id="chalkLeft" href="#spark"/><use id="chalkRight" href="#spark"/>
+    <rect x="412" y="291" width="127" height="28" rx="10" fill="#fff2c8" stroke-width="4"/>
+  </g>
+</svg>
