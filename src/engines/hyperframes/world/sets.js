@@ -1,11 +1,11 @@
 // All geometry and colours here are local art. The storyboard selects a set by key.
 const repeat = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-const use = (id,x,y,k=1)=>`<use href="#${id}" transform="translate(${x} ${y}) scale(${k})"/>`;
+const placeSymbol = (id,x,y,k=1)=>`<use href="#${id}" transform="translate(${x} ${y}) scale(${k})"/>`;
 const paint = ["#ec6551","#229893","#ffbc42","#8b619f","#db855a"];
 function skyline(dusk){
   return `<rect width="1920" height="1080" fill="url(#${dusk?"evening":"sky"})" stroke="none"/>
     <circle cx="1386" cy="193" r="125" fill="#ffda68" stroke="#ffeab0" stroke-width="20"/>
-    ${use("cloud",153,203,1.3)}${use("cloud",1077,222,.86)}${use("cloud",754,123,.59)}
+    ${placeSymbol("cloud",153,203,1.3)}${placeSymbol("cloud",1077,222,.86)}${placeSymbol("cloud",754,123,.59)}
     <g stroke="none" fill="${dusk?"#916987":"#71b1ae"}" opacity=".64">
     ${repeat(15,i=>{
       const h=130+(i*177)%240;
@@ -35,14 +35,14 @@ function avenue(cafe){
       ${cafe && i===1 ? `<ellipse cx="340" cy="-356" rx="205" ry="99" fill="#146463" stroke-width="12"/>
         <path d="M262-359h129q-6 103-111 51ZM394-352q78 1-8 39M309-375q-26-22 7-43m28 43q-25-22 8-43" stroke="#ffdf94" stroke-width="14"/>`:""}
       </g>`;
-  })+use("lamp",96,686,.96)+use("lamp",1792,686,.96);
+  })+placeSymbol("lamp",96,686,.96)+placeSymbol("lamp",1792,686,.96);
 }
 function park(){
   return `<path d="M0 410Q401 286 1018 503Q1345 295 1920 375V819H0Z" fill="#78b875" stroke="none"/>
     <path d="M0 576Q1030 390 1920 530V786H0Z" fill="#69c3bd" stroke="none"/>
     <path d="M509 575h197m-103 32h161m428-86h183m-68 38h98" stroke-width="9" stroke="#d5f6d5"/>
     <path d="M0 545Q604 718 1920 561V854H0Z" fill="#a6c964" stroke="none"/>
-    ${use("tree",430,564,.73)}${use("tree",1502,542,.65)}${use("tree",1714,658,1.17)}${use("tree",152,677,1.29)}
+    ${placeSymbol("tree",430,564,.73)}${placeSymbol("tree",1502,542,.65)}${placeSymbol("tree",1714,658,1.17)}${placeSymbol("tree",152,677,1.29)}
     <g transform="translate(592 621)" stroke="#75453b">
       <path d="M0 44v-55h276v55" stroke-width="16"/>
       <path d="M-30-7H309V9H-30ZM-25-103H303V-30H-25Z" fill="#e59656"/>
@@ -50,7 +50,7 @@ function park(){
     ${repeat(22,i=>`<path transform="translate(${i*91} ${677+i*53%59})" d="M0 0l-7-13m7 13 11-16" stroke="#639955"/>`)}`;
 }
 function market(){
-  return `${use("tree",205,551,.93)}${use("tree",1607,563,.89)}
+  return `${placeSymbol("tree",205,551,.93)}${placeSymbol("tree",1607,563,.89)}
     ${repeat(3,i=>`<g transform="translate(${i*647+8} 638)">
     <path d="M46-280V0H578V-280" stroke="#8d5238" stroke-width="24"/>
     <path d="M0-363l76-85h478l76 85Z" fill="${paint[i]}"/>
