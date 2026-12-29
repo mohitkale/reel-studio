@@ -30,7 +30,7 @@ function handArt(tone,gesture,over=false){
     const midY=mix(15+length*.62+5*bend,contactY-9,load);
     const endX=mix(tipX,contactX,load),endY=mix(tipY,contactY,load);
     const d="M"+x+" 11 Q"+x+" 19 "+midX+" "+midY+" T"+endX+" "+endY;
-    if(!over || (state.active && (!pinch || i===3)))digits.push(d);
+    digits.push(d);
   }
   const thumbX=mix(20+fan*12,pinch?7:cradle?25:12,grip);
   const thumbY=mix(15+fan*9,pinch?43:cradle?34:37,grip);
@@ -39,16 +39,20 @@ function handArt(tone,gesture,over=false){
   const ink="#372639";
   if(over){
     if(!state.active)return "";
-    // The opposing thumb passes behind the cup or book. Only the pads on
-    // the near side overlap its artwork. Keep the palm behind the item.
-    return digits.map(d=>stroke(d,14,ink)+stroke(d,8.5,tone)).join("");
+    // The wrist is on the near side of the object. The fingers wrap
+    // behind it. The thumb crosses the rim and stays joined to the palm.
+    const tip=mix(22,Math.min(radius*.76+19,pinch?46:51),grip);
+    const top=mix(22,pinch?9:cradle?19:15,grip);
+    return '<path fill="'+tone+'" stroke="'+ink+'" stroke-width="4.5" d="M-14 18 Q-5 25 4 22 '+
+      'L'+(top-8)+' '+(tip-5)+' Q'+(top-6)+' '+(tip+7)+' '+(top+4)+' '+tip+
+      ' Q'+(top+10)+' '+(tip-5)+' 21 14 Q20 2 13 -3"/>';
   }
   const palm="M-15 -6Q-22 2-20 14Q-15 26 3 23Q22 22 19 3L14 -7";
   return '<g stroke-linejoin="round" stroke-linecap="round">'+
-    stroke(thumb,18,ink)+digits.map(d=>stroke(d,15.5,ink)).join("")+
+    (state.active?"":stroke(thumb,18,ink))+digits.map(d=>stroke(d,15.5,ink)).join("")+
     '<path d="'+palm+'" stroke-width="5" fill="'+tone+'"/>'+
-    digits.map(d=>stroke(d,9.2,tone)).join("")+stroke(thumb,11,tone)+
-    stroke("M18 7Q9 8 7 15",3.4,ink)+"</g>";
+    digits.map(d=>stroke(d,9.2,tone)).join("")+
+    (state.active?"":stroke(thumb,11,tone)+stroke("M18 7Q9 8 7 15",3.4,ink))+"</g>";
 }
 
 // Read transition times from the actual constraint, including late catches

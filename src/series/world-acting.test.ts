@@ -43,6 +43,18 @@ function runtime(data:ReturnType<typeof stage>,shot:Shot) {
 }
 
 describe("illustrated acting",()=>{
+  it("puts only the opposing thumb in front for a side grip",()=>{
+    const draw=runInNewContext(script+"\nhandArt",{
+      mix:(a:number,b:number,p:number)=>a+(b-a)*p,
+    }) as (tone:string,style:unknown,over?:boolean)=>string;
+    for(const style of ["wrap","pinch","cradle"]){
+      const hand={style,radius:40,hold:1,curl:[1,1,1,1],active:true};
+      expect(draw("#fcb",hand).match(/stroke="#fcb"/g)).toHaveLength(4);
+      expect(draw("#fcb",hand,true).match(/<path /g)).toHaveLength(1);
+      expect(draw("#fcb",{...hand,active:false},true)).toBe("");
+    }
+  });
+
   it("draws finite paths for all four fingers and the thumb without a prop",()=>{
     const draw=runInNewContext(script+"\nhandArt",{
       mix:(a:number,b:number,p:number)=>a+(b-a)*p,
