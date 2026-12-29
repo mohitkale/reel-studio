@@ -17,9 +17,9 @@ Start with a script or storyboard. Reel Studio animates the cast, adds voices an
 
 **One JSON file per episode.** Open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Each cartoon runs for 15 seconds. Try changing just one thing in **Direct a shot**.
 
-| Watch | Get the storyboard | Make it yours |
-| --- | --- | --- |
-| [Extra Foam](https://mohitkale.github.io/reel-studio/#extra-foam) | [JSON](examples/series/storyboards/extra-foam.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-extra-foam.mp4) | Change the kitten’s hop speed in the last shot. Where does it land? |
+| Watch                                                                         | Get the storyboard                                                                                                                                                            | Make it yours                                                         |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Extra Foam](https://mohitkale.github.io/reel-studio/#extra-foam)             | [JSON](examples/series/storyboards/extra-foam.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-extra-foam.mp4)             | Change the kitten’s hop speed in the last shot. Where does it land?   |
 | [Special Delivery](https://mohitkale.github.io/reel-studio/#special-delivery) | [JSON](examples/series/storyboards/special-delivery.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-special-delivery.mp4) | Swap the chick in the parcel for a panda. Delay the reveal by a beat. |
 
 Keep the same cast across cuts. Stage up to six people and six animals in a full shot. Direct a handoff, adjust the grip on a mug or make a fox jump over a rolling ball. Matter.js handles the collisions locally.
@@ -40,7 +40,9 @@ to get an editable episode through MCP.
 
 ## Quick start
 
-Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally. Follow the [two-minute walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) or explore the [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
+Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally.
+
+Prefer to watch first? Follow the [quiz walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk), see the [Coffee Trick reel](https://www.youtube.com/watch?v=YPa8ZEuMzFI&list=PLT835YydSNYk) or browse the [full Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
 
 You need [Node.js 24 LTS](https://nodejs.org/) (24.15 or newer), FFmpeg and
 FFprobe on your `PATH`, and Chrome or Chromium.

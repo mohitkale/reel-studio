@@ -1954,7 +1954,7 @@ node --import tsx scripts/series-render.ts examples/series/storyboards/the-short
 #### Storytime cartoons
 
 In **Series → New episode → Compact storyboard JSON**, choose **Storytime · Extra Foam**.
-Open **Illustrated world · Direct a shot**. Pick *Two little ears* and change
+Open **Illustrated world · Direct a shot**. Pick _Two little ears_ and change
 **Drawing** to the first peek. Try changing **Motion** from spring to hold.
 The kitten now waits for the beat before it appears. Use **Preview compilation**,
 save the episode and preview the scene.
@@ -2005,18 +2005,38 @@ The ball rolls toward Kai. The time of contact determines when he stumbles.
 {
   "focus": "mae",
   "storytime": {
-    "set": "kitchen", "framing": "full", "prop": "mug", "hands": "left",
+    "set": "kitchen",
+    "framing": "full",
+    "prop": "mug",
+    "hands": "left",
     "ballArt": "yarn",
     "keys": [{ "at": 0, "pose": "listen", "face": "curious" }]
   },
   "actors": [
     { "actor": "mae", "x": 440, "facing": "right" },
-    { "actor": "kai", "x": 1630, "to": 1270, "action": "run", "duration": 1.6,
-      "react": "stumble", "acting": [{ "at": 0, "pose": "rest", "face": "uneasy" }] }
+    {
+      "actor": "kai",
+      "x": 1630,
+      "to": 1270,
+      "action": "run",
+      "duration": 1.6,
+      "react": "stumble",
+      "acting": [{ "at": 0, "pose": "rest", "face": "uneasy" }]
+    }
   ],
   "physics": {
-    "preset": "custom", "at": 0.2,
-    "bodies": [{ "id": "toy", "shape": "ball", "x": 855, "y": 775, "width": 92, "vx": 555 }]
+    "preset": "custom",
+    "at": 0.2,
+    "bodies": [
+      {
+        "id": "toy",
+        "shape": "ball",
+        "x": 855,
+        "y": 775,
+        "width": 92,
+        "vx": 555
+      }
+    ]
   }
 }
 ```
@@ -2068,10 +2088,15 @@ This complete `staging.world.storytime` example leaves the actor's hands free.
 
 ```json
 {
-  "set": "study", "framing": "full", "prop": "none", "animal": "chick",
+  "set": "study",
+  "framing": "full",
+  "prop": "none",
+  "animal": "chick",
   "keys": [{ "at": 0, "pose": "rest", "face": "curious" }],
   "guest": {
-    "x": 650, "mass": 0.22, "bounce": 0.15,
+    "x": 650,
+    "mass": 0.22,
+    "bounce": 0.15,
     "keys": [
       { "at": 0, "action": "look-right" },
       { "at": 0.4, "action": "hop", "vx": 290, "vy": -430 },
@@ -2100,10 +2125,22 @@ alongside `guest` in the example above to have a rabbit hop toward the chick.
 
 ```json
 [
-  { "id": "mochi", "species": "rabbit", "x": 1220, "scale": 1.1,
-    "keys": [{ "at": 0.65, "action": "hop", "vx": -270, "vy": -420 }] },
-  { "id": "pip", "species": "fox", "x": 1540,
-    "keys": [{ "at": 0.2, "action": "look-left" }, { "at": 1.2, "action": "wave" }] }
+  {
+    "id": "mochi",
+    "species": "rabbit",
+    "x": 1220,
+    "scale": 1.1,
+    "keys": [{ "at": 0.65, "action": "hop", "vx": -270, "vy": -420 }]
+  },
+  {
+    "id": "pip",
+    "species": "fox",
+    "x": 1540,
+    "keys": [
+      { "at": 0.2, "action": "look-left" },
+      { "at": 1.2, "action": "wave" }
+    ]
+  }
 ]
 ```
 
@@ -2125,8 +2162,22 @@ Try replacing `staging.world.storytime` in the third scene of Extra Foam with
   "animal": "kitten",
   "keys": [
     { "at": 0, "pose": "inspect", "view": "profile", "face": "curious" },
-    { "at": 0.5, "pose": "inspect", "view": "profile", "face": "uneasy", "reveal": "ears", "sound": "rustle" },
-    { "at": 1.5, "pose": "flinch", "face": "shock", "motion": "snap", "reveal": "up", "sound": "pop" }
+    {
+      "at": 0.5,
+      "pose": "inspect",
+      "view": "profile",
+      "face": "uneasy",
+      "reveal": "ears",
+      "sound": "rustle"
+    },
+    {
+      "at": 1.5,
+      "pose": "flinch",
+      "face": "shock",
+      "motion": "snap",
+      "reveal": "up",
+      "sound": "pop"
+    }
   ]
 }
 ```

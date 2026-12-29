@@ -31,7 +31,7 @@ export function tutorial() {
         <span class="runtime">2:07</span>
       </a>
     </div>
-    <p class="source"><a href="${watch}">Watch on YouTube ↗</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">All tutorials and reels ↗</a></p>
+    <p class="source"><a href="${watch}">Quiz demo ↗</a> · <a href="https://www.youtube.com/watch?v=YPa8ZEuMzFI&amp;list=${playlist}">Coffee Trick reel ↗</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">All videos ↗</a></p>
   </div>
 </section>`;
 }

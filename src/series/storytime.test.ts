@@ -279,7 +279,7 @@ describe("Storytime",()=>{
     const board={storytime:s,actors};
     expect(worldTiming(board).hold).toBeCloseTo(5.1);
     const check=(beat:WorldBeat,speaker="mae")=>
-      checkActors({environment:"study"},["kai","mae"],[beat],[speaker]);
+      checkActors({environment:"cafe"},["kai","mae"],[beat],[speaker]);
     expect(check(board)).toEqual([]);
     expect(check(board,"kai")).toHaveLength(1);
     expect(check({...board,focus:"missing"})).toHaveLength(1);
