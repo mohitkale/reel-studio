@@ -192,6 +192,280 @@
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",
           "properties": {
+            "marketing": {
+              "description": "Local campaign planning, creative references, measurements and clip settings. Use the marketing action to derive cuts.",
+              "type": "object",
+              "properties": {
+                "audience": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "Who the demonstration helps."
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "First suggested posting date, YYYY-MM-DD."
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30,
+                  "description": "Calendar length in days. Planning does not schedule or publish."
+                },
+                "platforms": {
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "shorts",
+                      "reels",
+                      "tiktok",
+                      "linkedin",
+                      "x"
+                    ]
+                  },
+                  "description": "Prepare separate copy for these destinations."
+                },
+                "mix": {
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "demo",
+                      "cartoon",
+                      "lesson",
+                      "testimonial"
+                    ]
+                  },
+                  "description": "Rotate through these video treatments in order."
+                },
+                "hooks": {
+                  "description": "Additional approved opening lines, after the original.",
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "calls": {
+                  "description": "Alternative closing invitations, after the original.",
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "tags": {
+                  "description": "Product or topic tags without the hash sign.",
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[\\p{L}\\p{N}_]{2,40}$"
+                  }
+                },
+                "quote": {
+                  "description": "Required for testimonials. The presenter reads the attributed quotation.",
+                  "type": "object",
+                  "properties": {
+                    "words": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "description": "Verbatim customer statement approved for publication."
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24,
+                      "description": "Approved public attribution."
+                    },
+                    "permission": {
+                      "type": "boolean",
+                      "const": true,
+                      "description": "The creator confirms consent to reuse these words and credit."
+                    }
+                  },
+                  "required": [
+                    "words",
+                    "credit",
+                    "permission"
+                  ],
+                  "additionalProperties": false
+                },
+                "references": {
+                  "description": "Optional supplied ads. Never use their wording as product facts.",
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "Name for this supplied ad or transcript."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 3000,
+                        "description": "Reference copy for structural analysis only."
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "test": {
+                  "description": "Change only this element across alternating A and B cuts.",
+                  "type": "string",
+                  "enum": [
+                    "opening",
+                    "cta"
+                  ]
+                },
+                "metric": {
+                  "description": "Rate for comparing posts. Defaults to clicks per view.",
+                  "type": "string",
+                  "enum": [
+                    "clicks/views",
+                    "signups/clicks"
+                  ]
+                },
+                "results": {
+                  "description": "One measurement per day and platform. Compare equal time windows.",
+                  "maxItems": 150,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "day": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 30,
+                        "description": "One-based calendar day of the measured post."
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "shorts",
+                          "reels",
+                          "tiktok",
+                          "linkedin",
+                          "x"
+                        ],
+                        "description": "Platform where the post appeared."
+                      },
+                      "hours": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8760,
+                        "description": "Elapsed hours at measurement."
+                      },
+                      "views": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000,
+                        "description": "Observed views in that window."
+                      },
+                      "clicks": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000,
+                        "description": "Views that led to a click."
+                      },
+                      "signups": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000,
+                        "description": "Clicks that led to a signup."
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "platform",
+                      "hours",
+                      "views",
+                      "clicks",
+                      "signups"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "clipper": {
+                  "description": "Optional local recording highlight and vertical crop settings.",
+                  "type": "object",
+                  "properties": {
+                    "topics": {
+                      "description": "Prioritize these phrases in the local transcript.",
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10,
+                      "description": "Maximum number of distinct highlights."
+                    },
+                    "minSeconds": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 90,
+                      "description": "Shortest complete passage in seconds."
+                    },
+                    "maxSeconds": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 90,
+                      "description": "Longest complete passage in seconds."
+                    },
+                    "reframe": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "blur",
+                        "fill"
+                      ],
+                      "description": "Follow the main motion region, keep the whole frame or crop to center."
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "minSeconds",
+                    "maxSeconds",
+                    "reframe"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "audience",
+                "start",
+                "days",
+                "platforms",
+                "mix"
+              ],
+              "additionalProperties": false
+            },
             "world": {
               "description": "Illustrated locations and recurring full-body cast for stickman-skit.",
               "type": "object",

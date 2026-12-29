@@ -477,7 +477,7 @@ export function registerSeriesTools(server: McpServer): void {
           .record(z.string(), z.unknown())
           .optional()
           .describe(
-            'Local creator actions. Use {action:"schema"} for the exact contract.',
+            'Local creator actions. Use {action:"marketingStarter"} for an editable promo, {action:"marketing",storyboard,day,platform} for a campaign cut and social copy, or {action:"schema"} for the contract.',
           ),
         promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
