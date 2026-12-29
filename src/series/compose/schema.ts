@@ -1,4 +1,5 @@
 import { physicsCueSchema } from "@/video/physics";
+import { siteColor, sitePicture } from "../site-promo";
 import { tracksSchema } from "../stick-motion";
 import { scienceSchema } from "../science";
 import { cinematicDirection, cinematicLook } from "../cinematic-schema";
@@ -1002,6 +1003,21 @@ export const RECIPE_NAMES = recipeSchema.options.map(
 export type RecipeElement = z.infer<typeof recipeSchema>;
 
 export const elementSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...base,
+    type: z.literal("site-card"),
+    picture: sitePicture,
+    logo: sitePicture.optional(),
+    name: z.string().min(1).max(48),
+    text: z.string().min(1).max(60),
+    address: z.string().max(80).optional(),
+    accent: siteColor,
+    secondary: siteColor,
+    portrait: z.boolean(),
+    step: z.number().int().min(1).max(6),
+    steps: z.number().int().min(4).max(6),
+    still: z.boolean().optional(),
+  }),
   z.object({
     ...base,
     type: z.literal("cinematic"),

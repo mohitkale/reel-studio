@@ -1,11 +1,11 @@
 ---
 name: make-faceless-video
-description: Turns a topic, script or article into a finished faceless video on the user's own computer with Reel Studio. Covers stickman skits, explainers, quizzes, countdowns and story shorts with local voices, captions, a thumbnail, a title and a description. Use when someone wants a YouTube Short, Reel, TikTok, explainer or stickman video without filming, or a check that a new video isn't a repeat of their earlier ones.
+description: Turns a topic, script, article or authorized website into a faceless video on the user's computer with Reel Studio. Use for a website promo from a URL, a product launch video, YouTube Short, Reel, TikTok, explainer, stickman skit, quiz or countdown, or to check whether a draft repeats an earlier video.
 license: MIT
 compatibility: Needs Node.js 24.15 or later, FFmpeg and a local copy of github.com/mohitkale/reel-studio. No API key or paid video model.
 metadata:
   author: mohitkale
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Make a faceless video
@@ -17,6 +17,7 @@ Run `scripts/reel.mjs` from this skill's folder with `node`. Every command print
 ## Steps
 
 1. **Find Reel Studio.** Run `node scripts/reel.mjs where`. If it's missing or not set up, show the user the commands it prints and ask before you download or install anything.
+   For “make a promo video for my website”, follow [the website guide](references/promo.md) and run `from-site <url> <folder> --permission yes` after confirming ownership or permission. This replaces steps 2–4. Keep the page quotes and use the portrait and landscape draft folders separately. Respect any request to stop at drafts.
 2. **Agree on the idea.** You need the topic, the platform and one thing viewers should remember. Ask only for what you can't work out. Defaults: 9:16, 20 to 40 seconds, two stickmen talking.
 3. **Pick a starter.** `starters` lists the video types, and `starters <type>` lists examples. `start <example> <folder>` copies one to `<folder>/storyboard.json`.
 4. **Write the script.** Replace every word, headline and scene key from the starter. Read [references/writing.md](references/writing.md) first. Use `fields <path>`, for example `fields scenes.staging.stick` or `fields sources`, to see the choices for one part instead of opening the whole schema.

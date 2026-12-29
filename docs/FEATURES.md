@@ -36,6 +36,11 @@ The Post planner's existing delivery action supports [optional Postiz scheduling
 
 ## Capabilities
 
+GAL01 and SER01 include [Website to promo](SERIES.md#website-to-promo). The editor and
+`POST /api/series-episodes/start` accept authorized page captures through `growth.action = "sitePromo"`.
+`create_series_episode` exposes the same [MCP action](MCP.md#website-to-promo) over stdio and HTTP.
+Storyboard v1 uses `pack.sitePromo` for offline portrait and landscape cuts with source checks.
+
 The existing GAL01, SER01 and REC01 workflows include [Marketing Studio](SERIES.md#marketing-studio).
 Create and Gallery open its campaign editor. Series accepts `pack.marketing` in compact JSON.
 Recordings offers automatic motion cropping. [MCP](MCP.md#marketing-studio) exposes planning,

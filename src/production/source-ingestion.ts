@@ -89,6 +89,7 @@ async function requestPublicPage(
   value: string,
   resolveHost: ResolveHost,
   signal?: AbortSignal,
+  site?: { accept: string; localHost?: string },
 ): Promise<Response> {
   const url = new URL(value);
   const transport = url.protocol === "https:" ? https : http;
@@ -99,9 +100,10 @@ async function requestPublicPage(
         method: "GET",
         signal,
         headers: {
-          Accept: "text/html,text/plain;q=0.9",
+          Accept: site?.accept ?? "text/html,text/plain;q=0.9",
+          ...(site?.localHost && { Host: site.localHost }),
           "Accept-Encoding": "identity",
-          "User-Agent": "Reel-Studio/0.3 article-import",
+          "User-Agent": site ? "Reel-Studio site-import" : "Reel-Studio/0.3 article-import",
         },
         lookup: createPublicLookup(resolveHost),
       },
@@ -111,12 +113,17 @@ async function requestPublicPage(
         incoming.on("data", (chunk: Buffer) => {
           size += chunk.byteLength;
           if (size > MAX_SOURCE_BYTES) {
-            request.destroy(new Error("Article is too large to import"));
+            request.destroy(new Error(site ? "Page or resource exceeds 1 MB" : "Article is too large to import"));
             return;
           }
           chunks.push(chunk);
         });
         incoming.on("end", () => {
+          const status = incoming.statusCode ?? 500;
+          if (status < 200 || status > 599) {
+            reject(new Error("Invalid HTTP response"));
+            return;
+          }
           const headers = new Headers();
           for (const [name, raw] of Object.entries(incoming.headers)) {
             for (const item of Array.isArray(raw) ? raw : raw ? [raw] : []) {
@@ -124,8 +131,8 @@ async function requestPublicPage(
             }
           }
           resolve(
-            new Response(Buffer.concat(chunks), {
-              status: incoming.statusCode ?? 500,
+            new Response([204, 205, 304].includes(status) ? null : Buffer.concat(chunks), {
+              status,
               headers,
             }),
           );
@@ -139,6 +146,23 @@ async function requestPublicPage(
     request.on("error", reject);
     request.end();
   });
+}
+
+/** A single GET. Only the explicitly typed initial page may use loopback.
+ * Supplying a hostname from the page can never enable that exception. */
+export async function requestSiteResource(
+  url: URL, accept: string, signal: AbortSignal, typedLocalUrl?: string,
+): Promise<Response> {
+  if (typedLocalUrl && new URL(typedLocalUrl).href === url.href &&
+      /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(typedLocalUrl) &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+      !url.username && !url.password && !url.search && !url.hash) {
+    const direct = new URL(url.href);
+    if (direct.hostname === "localhost") direct.hostname = "127.0.0.1";
+    return requestPublicPage(direct.href, defaultResolveHost, signal, { accept, localHost: url.host });
+  }
+  await assertPublicArticleUrl(url.href, defaultResolveHost, signal);
+  return requestPublicPage(url.href, defaultResolveHost, signal, { accept });
 }
 
 export async function assertPublicArticleUrl(

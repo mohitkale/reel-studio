@@ -477,7 +477,7 @@ export function registerSeriesTools(server: McpServer): void {
           .record(z.string(), z.unknown())
           .optional()
           .describe(
-            'Local creator actions. Use {action:"marketingStarter"} for an editable promo, {action:"marketing",storyboard,day,platform} for a campaign cut and social copy, {action:"highlights",recordingId,storyboard} to preview clips, or {action:"schema"} for the contract.',
+            'Local creator actions. Use {action:"sitePromo",url,permission:true,format:"9:16"} for an authorized public website capture and reviewable storyboard (no render). Use {action:"marketingStarter"} for an editable promo, {action:"marketing",storyboard,day,platform} for a campaign cut and social copy, {action:"highlights",recordingId,storyboard} to preview clips, or {action:"schema"} for the contract.',
           ),
         promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
@@ -526,8 +526,10 @@ export function registerSeriesTools(server: McpServer): void {
           geography?: ReturnType<typeof geographyPlan>;
           episode: { scenes: unknown[] };
         }>("/api/series-episodes/start", compileRequestSchema.parse(body));
+        const pack = input.storyboard.pack;
+        const website = pack && typeof pack === "object" && "sitePromo" in pack;
         return json(
-          brief
+          brief || website
             ? {
                 id: result.id,
                 revision: result.revision,

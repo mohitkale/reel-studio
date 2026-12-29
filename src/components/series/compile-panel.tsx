@@ -13,6 +13,7 @@ import { WorldEditor } from "./world-editor";
 import { CafeEditor } from "./cafe-editor";
 import { PromoControls } from "./promo-controls";
 import { MarketingEditor } from "./marketing-editor";
+import { SitePromoEditor } from "./site-promo-editor";
 import marketingStarter from "../../../examples/series/growth/marketing.json";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
@@ -194,6 +195,7 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <SitePromoEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <MarketingEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <StickEditor input={input} busy={busy} onEdit={editStoryboard} />
       <CafeEditor input={input} busy={busy} onEdit={editStoryboard} />

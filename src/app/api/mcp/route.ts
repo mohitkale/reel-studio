@@ -184,7 +184,7 @@ export async function POST(req: Request) {
       "create_series_episode",
       {
         description: writable
-          ? "Check a compact storyboard. Set dryRun false and include requestKey to save a new episode. Use growth for local marketing or highlights."
+          ? 'Check a compact storyboard. Set dryRun false and include requestKey to save a new episode. Use growth for marketing or highlights. To capture an authorized public page without rendering, send {growth:{action:"sitePromo",url,permission:true},dryRun:false}.'
           : "Dry run a compact storyboard or preview a growth plan. This token is read only.",
         inputSchema: {
           storyboard: z.record(z.string(), z.unknown()).optional(),
@@ -195,9 +195,9 @@ export async function POST(req: Request) {
       },
       async ({ storyboard, dryRun, requestKey, growth }) => {
         if (growth) {
-          const exporting = growth.action === "highlights" && Boolean(growth.accept);
-          if (storyboard || requestKey || exporting === dryRun || (exporting && !writable))
-            return message("Use growth alone. Set dryRun false only to export reviewed highlights with write access.", true);
+          const writing = growth.action === "sitePromo" || (growth.action === "highlights" && Boolean(growth.accept));
+          if (storyboard || requestKey || writing === dryRun || (writing && !writable))
+            return message("Use growth alone. Set dryRun false with write access for website captures or approved highlight exports.", true);
           return reply(await create(request("/api/series-episodes/start", { growth })));
         }
         if (!storyboard) return message("Supply a storyboard or growth request.", true);

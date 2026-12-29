@@ -6,6 +6,8 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- Draft a website promo in portrait or landscape using local Chrome, the Studio editor, Storyboard v1, MCP or the existing `make-faceless-video` skill. Check the page quotes and pictures before exporting with local narration.
+
 ## 3.3.0 (2026-12-30)
 
 **Direct the pause before the punchline.** [Watch They Need the Box](https://mohitkale.github.io/reel-studio/#they-need-the-box), then [open the editable storyboard](https://github.com/mohitkale/reel-studio/blob/v3.3.0/examples/series/storyboards/they-need-the-box.json). Try moving the kitten’s close-up or changing the ending.

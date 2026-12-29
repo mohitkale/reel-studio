@@ -12,6 +12,7 @@ import {
 } from "./stick-stories";
 import { directOpening } from "./opening";
 import { stagePromo } from "./promo";
+import { siteEpisode } from "./site-promo";
 import { stageReaction } from "./reaction";
 import { channelOpening } from "./channel";
 import { cinematicTiming, directShots } from "./cinematic";
@@ -172,6 +173,10 @@ export function compileSeries(input: unknown): CompiledSeries {
   const board = validated(videoStoryboardSchema, clean);
   const explicit = board.pack;
   if (!explicit) fail("/pack", "Choose a versioned Series pack.");
+  if (explicit.sitePromo) {
+    const episode = validated(episodeSchema, siteEpisode(board, explicit.sitePromo, fail));
+    return { episode, seed: board.seed ?? board.title, defaults: [], warnings: [] };
+  }
   const pin = explicit.channel,
     profile = pin?.profile;
   const pack = {

@@ -166,6 +166,11 @@ and switch to **Pro** for finer control over individual scenes.
 
 ### Marketing Studio
 
+**Turn a website into a 24-second product promo.** Paste your landing page in **Website to promo**.
+Pick two features, check the script against the page and choose a phone or desktop layout.
+You can also ask your agent, “Draft a vertical and a widescreen promo for my website.”
+[Start with a URL](docs/SERIES.md#website-to-promo) · [Use MCP](docs/MCP.md#website-to-promo)
+
 Open **Create → Promote a product → Campaign Factory → Open Marketing Studio** or choose
 **Marketing Studio** in the Series compact storyboard editor. Edit five lines, choose the cast
 and plan creator demos, cartoons, short lessons or an attributed quote. Review local recording

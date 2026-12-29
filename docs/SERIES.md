@@ -3679,6 +3679,41 @@ MP4 and WebM clips are limited to 100 MiB and 120 seconds. Still images are limi
 
 In **Series → New episode → Compact storyboard JSON**, choose a promo, edit the reaction and final message, then choose **Preview compilation** and **Save episode**. Open **Storyboard** in the saved workspace. Import a replacement, check the credit, crop, trim and sound, and preview compilation again. Choose **Watch promo** and enable sound. Apply compilation only after checking the preview. **Cancel promo edits** returns to the saved source. An import adds a file to the episode but does not change the cut until you apply. The visual and JSON editors remain available. Export a draft and use the creator bundle for the [remix materials](MCP.md#reaction-promo-over-stdio).
 
+## Website to promo
+
+“Draft a short promo for my meal planner at https://example.com/ in portrait and landscape.”
+
+Use a public landing page you own or have permission to promote. The capture reads that page and eligible resources once. Local Chrome supplies the phone and desktop views. The storyboard keeps the product on screen from the opening, shows two or three features and closes with the page's own action or product name and address. The target is 24 seconds. Spoken timing can lengthen a scene.
+
+### In the editor
+
+1. Open **Create → Promote a product → Campaign Factory → Open Marketing Studio → Website to promo**. You can also open it in the compact storyboard editor in Series.
+2. Enter the page URL, confirm permission and choose **Capture page and draft script**. Or reopen a previous `site.json` offline.
+3. Check both pictures and the quoted script. Select two or three features in playback order. Choose portrait or landscape, then **Load storyboard**. **Save portable storyboard** includes the pictures for another computer.
+4. Use **Preview compilation**, then **Save episode**. Review the episode before choosing to export. Load the other layout to create a separate episode. The local Kokoro voice works without a paid service.
+
+### From the command line
+
+Substitute your own address and choose a new output folder.
+
+```sh
+node skills/make-faceless-video/scripts/reel.mjs from-site https://example.com/ my-promo --permission yes
+```
+
+The command writes `site.json`, `media/phone.jpg`, `media/desktop.jpg`, any available `logo.jpg` and `share.jpg`, and two portable drafts. Open `portrait/storyboard.json` or `landscape/storyboard.json` in the compact editor. The existing skill commands `preview`, `render` and `publish` take each draft separately. Capture alone never renders or posts a video.
+
+### Edit Storyboard v1
+
+The generated JSON uses `pack.id = "explainer"`. The field `pack.sitePromo.site` holds the source URL, product name, heading, description, button, colors and up to six verbatim feature sentences. The `sources` array gives one field per scene, in order. For example, `features.1` uses the second sentence in `site.features`. Keep both the scene's `headline` and `narration` identical to that sentence. Move a source with its scene. Choose complete quotes up to 60 characters and 10 words. If the page is too sparse, supply a page with more specific, short copy.
+
+Set `format` to `"9:16"` or `"16:9"` and compile again to change layout. Set `voice.enabled` to `false` for a silent cut. Set `reduceMotion` to `true` for a steady product view. The compact Studio and [MCP](MCP.md#website-to-promo) draft references a local `captureId` in `.data/site-captures/`. Portable JSON and saved episodes contain the pictures. Opening or compiling the storyboard never requests its URL.
+
+### Privacy and limits
+
+Use a clean page without personal details, authentication, URL parameters or secrets. Review screenshots and artwork manually. Automatic masking cannot identify every name, face or detail inside an image. The isolated browser has no signed-in profile. It cannot accept cookies, submit forms or open additional pages. Public requests are bounded to four redirects and 1 MB per response. Third-party scripts, embedded frames and API calls are blocked. A page that relies on them may need a simpler public landing page.
+
+For a prelaunch page, type the exact loopback URL twice in Studio, or repeat the user-entered URL with `--local-url http://localhost:3000/` on the command line. Only the initial page can use loopback. Use inline styles, scripts and images there. Redirects and page-selected resources cannot reach private addresses. Agents using MCP can work from a portable storyboard captured this way.
+
 ## Marketing Studio
 
 Start in **Create → Promote a product → Campaign Factory → Open Marketing Studio**,

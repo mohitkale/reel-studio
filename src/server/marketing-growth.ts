@@ -7,10 +7,12 @@ import { ProviderError } from "@/providers/voice/types";
 import { authorize, authorizeRequest } from "./auth";
 import { parseClientInput } from "./api-helpers";
 import { seriesRenderAccess } from "./series-render-access";
+import { siteAction } from "./site-promo";
 
 const storyboard = z.record(z.string(), z.unknown());
 const recordingId = z.string().regex(/^[a-z0-9-]{8,40}$/);
 export const marketingActions = [
+  siteAction,
   z.strictObject({ action: z.literal("marketingStarter") }),
   z.strictObject({ action: z.literal("adTranscript"), recordingId }),
   z.strictObject({

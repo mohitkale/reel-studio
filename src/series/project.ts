@@ -53,6 +53,7 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "science.js": { elements: ["science-board"] },
   "data-story.js": { elements: ["data-board"] },
   "illustrated-title.js": { elements: ["illustrated-title"] },
+  "site-card.js": { elements: ["site-card"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
   "geo-flow.js": { elements: ["geo-flow"] },
