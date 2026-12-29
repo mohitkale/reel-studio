@@ -2766,9 +2766,11 @@
                                 "enum": [
                                   "pet-bed",
                                   "clear"
-                                ]
+                                ],
+                                "description": "Show a pet bed or leave the kitchen counter empty."
                               },
                               "price": {
+                                "description": "Text on the pet bed tag, such as $80. Omit for a clear counter.",
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 8
@@ -2786,14 +2788,17 @@
                               "at": {
                                 "type": "number",
                                 "minimum": 0,
-                                "maximum": 29
+                                "maximum": 29,
+                                "description": "Start raising the hand this many seconds into the shot."
                               },
                               "until": {
                                 "type": "number",
                                 "exclusiveMinimum": 0,
-                                "maximum": 30
+                                "maximum": 30,
+                                "description": "End time in seconds from the start of the shot, at least 0.3 seconds after at."
                               },
                               "side": {
+                                "description": "Side of the drawing before mirroring. Defaults to right.",
                                 "type": "string",
                                 "enum": [
                                   "left",
@@ -2814,12 +2819,14 @@
                               "at": {
                                 "type": "number",
                                 "minimum": 0,
-                                "maximum": 29
+                                "maximum": 29,
+                                "description": "Start the camera move this many seconds into the shot."
                               },
                               "duration": {
                                 "type": "number",
                                 "minimum": 0.1,
-                                "maximum": 8
+                                "maximum": 8,
+                                "description": "Seconds to reach the close-up. Finish the move by second 30."
                               },
                               "target": {
                                 "type": "string",
@@ -2827,12 +2834,14 @@
                                   "face",
                                   "prop",
                                   "animal"
-                                ]
+                                ],
+                                "description": "Center the actor’s face, the held prop or an animal riding on it."
                               },
                               "zoom": {
                                 "type": "number",
                                 "minimum": 1,
-                                "maximum": 3.5
+                                "maximum": 3.5,
+                                "description": "Final magnification relative to the starting frame. Use 2 to double the size."
                               }
                             },
                             "required": [
