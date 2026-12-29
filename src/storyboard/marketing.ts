@@ -54,7 +54,7 @@ export const marketingSchema = z.strictObject({
 }).superRefine((value, ctx) => {
   const issue = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
   for (const field of ["platforms", "mix"] as const)
-    if (new Set(value[field]).size !== value[field].length) issue(field, "Choose each option once.");
+    if (new Set<string>(value[field]).size !== value[field].length) issue(field, "Choose each option once.");
   if (value.mix.includes("testimonial") && !value.quote)
     issue("quote", "Supply a permitted quote and credit before making a testimonial.");
   if (value.test && (value.days < 2 || value.mix.length !== 1))

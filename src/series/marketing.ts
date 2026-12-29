@@ -91,7 +91,7 @@ function direct(source: VideoStoryboard, cut: Cut, m: Marketing) {
   } else if (cut.treatment === "testimonial") {
     const quote = m.quote!;
     promo.demo[2]!.label = quote.credit;
-    say(3, quote.credit + " wrote, “" + quote.words + "”");
+    say(3, "From " + quote.credit + ". “" + quote.words + "”");
   }
   return board;
 }

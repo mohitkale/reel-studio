@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import marketingStarter from "../../../examples/series/growth/marketing.json";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import type { campaign } from "@/library/series-campaign";
 import { growth, show } from "./remix";
 
 type Reply = Awaited<ReturnType<typeof campaign>>;
+const MarketingPanel = dynamic(() => import("./compile-panel").then(m => m.CompilePanel));
 const fields = {
   product: ["Product", "One Tray"],
   problem: ["Opening question", "Where did I put that task?"],
@@ -21,6 +24,8 @@ const fields = {
 };
 
 export function CampaignFactory({ expanded = false }: { expanded?: boolean }) {
+  const [studio, showStudio] = useState(false);
+  const [opened, remember] = useState(false);
   const router = useRouter();
   const cache = useQueryClient();
   const [mode, changeMode] = useState("explore");
@@ -31,6 +36,10 @@ export function CampaignFactory({ expanded = false }: { expanded?: boolean }) {
   return (
     <details open={expanded} className="rounded-xl border p-4">
       <summary className="cursor-pointer text-lg font-semibold">Campaign Factory</summary>
+      <Button type="button" variant="outline" className="my-3" aria-pressed={studio}
+        onClick={()=>{remember(true);showStudio(!studio);}}>{studio ? "Back to quick campaign" : "Open Marketing Studio"}</Button>
+      {opened && <div hidden={!studio}><MarketingPanel source={marketingStarter} /></div>}
+      <div hidden={studio}>
       <p className="my-3 text-sm">Turn one brief into up to 30 days of vertical promos.
         Start with an illustrated demo and add your recording in Storyboard.
         Dates are planning suggestions. Nothing is published.</p>
@@ -117,6 +126,7 @@ export function CampaignFactory({ expanded = false }: { expanded?: boolean }) {
         </fieldset>
       </form>
       {error && <p role="alert">{error}</p>}
+      </div>
     </details>
   );
 }
