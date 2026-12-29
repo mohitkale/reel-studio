@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { channels } from "@/storyboard/marketing";
+import { marketingActions, highlights } from "./marketing-growth";
 import { marketingPlan } from "@/series/marketing";
 import { compileSeries } from "@/series/compile";
 import { ProviderError } from "@/providers/voice/types";
@@ -34,13 +34,7 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("marketingStarter") }),
-  z.strictObject({
-    action: z.literal("marketing"),
-    storyboard: z.record(z.string(), z.unknown()),
-    day: z.number().int().min(1).max(30).optional(),
-    platform: z.enum(channels).optional(),
-  }),
+  ...marketingActions,
   boardRequest,
   shelfRequest,
   assetReactionRequest,
@@ -76,6 +70,7 @@ export async function growthAction(req: Request, raw: unknown) {
   if (x.action === "campaignBoard") return campaignBoard(x.id, cap);
   if (x.action === "schema") return z.toJSONSchema(actions);
   if (x.action === "marketingStarter") return { storyboard: marketingStarter };
+  if (x.action === "highlights" || x.action === "highlightStatus") return highlights(req, x);
   if (x.action === "marketing") {
     try {
       const plan = marketingPlan(x.storyboard, x.day, x.platform);

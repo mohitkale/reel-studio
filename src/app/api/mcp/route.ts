@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { authorizeRequest } from "@/server/auth";
+import { marketingAction } from "@/server/marketing-growth";
 import { readRequestJson, errorResponse } from "@/server/api-helpers";
 import { hasMcpScope } from "@/production/mcp-access";
 import { starterQuery } from "@/series/channel-starters";
@@ -183,15 +184,23 @@ export async function POST(req: Request) {
       "create_series_episode",
       {
         description: writable
-          ? "Check a compact storyboard. Set dryRun false and include requestKey to save a new episode."
-          : "Dry run a compact storyboard. This token is read only.",
+          ? "Check a compact storyboard. Set dryRun false and include requestKey to save a new episode. Use growth for local marketing or highlights."
+          : "Dry run a compact storyboard or preview a growth plan. This token is read only.",
         inputSchema: {
-          storyboard: z.record(z.string(), z.unknown()),
+          storyboard: z.record(z.string(), z.unknown()).optional(),
+          growth: marketingAction.optional(),
           dryRun: z.boolean().default(true),
           requestKey: requestKey.optional(),
         },
       },
-      async ({ storyboard, dryRun, requestKey }) => {
+      async ({ storyboard, dryRun, requestKey, growth }) => {
+        if (growth) {
+          const exporting = growth.action === "highlights" && Boolean(growth.accept);
+          if (storyboard || requestKey || exporting === dryRun || (exporting && !writable))
+            return message("Use growth alone. Set dryRun false only to export reviewed highlights with write access.", true);
+          return reply(await create(request("/api/series-episodes/start", { growth })));
+        }
+        if (!storyboard) return message("Supply a storyboard or growth request.", true);
         if (!dryRun && (!writable || !requestKey))
           return message("Saving needs studio:write and a request key.", true);
         if (

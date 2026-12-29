@@ -188,7 +188,7 @@ function RecordingView({ id }: { id: string }) {
   const [trimSilence, setTrimSilence] = React.useState(true);
   const [removeFillers, setRemoveFillers] = React.useState(true);
   const [format, setFormat] = React.useState<"9:16" | "1:1" | "16:9">("9:16");
-  const [reframe, setReframe] = React.useState<"blur" | "fill">("blur");
+  const [reframe, setReframe] = React.useState<"blur" | "fill" | "auto">("blur");
   const [theme, setTheme] = React.useState("bold-pop");
   const [presenterId, setPresenterId] = React.useState("");
   const [adjustment, setAdjustment] = React.useState<PresenterAdjustment>();
@@ -407,6 +407,7 @@ function RecordingView({ id }: { id: string }) {
                   Whole picture on a blurred background
                 </option>
                 <option value="fill">Crop to the middle</option>
+                <option value="auto">Smart crop · keep the full frame if motion is spread out</option>
               </NativeSelect>
             </label>
           )}
