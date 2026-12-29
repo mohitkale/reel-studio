@@ -35,7 +35,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
-        run: npm ci ${{ steps.changes.outputs.code == 'false' && '--ignore-scripts' || '' }}
+        run: npm ci --prefer-offline ${{ steps.changes.outputs.code == 'false' && '--ignore-scripts' || '' }}
       - name: Secret scan
         run: npm run security:scan
       - name: Check documentation links

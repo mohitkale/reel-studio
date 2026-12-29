@@ -122,8 +122,13 @@ before starting any local render.
 **CI:** every PR runs a fast Linux gate (secret scan, typecheck, lint, unit
 tests; documentation-only PRs skip the code steps). The full Linux and Windows
 gate with integration tests and a build runs on `main`, nightly, and on PRs
-that touch risky paths or carry the `ci:full` label. Full video matrices are
-manual. See [agent rules](AGENTS.md#local-work-and-github-ci).
+that touch risky paths or carry the `ci:full` label. Other labels leave running
+checks alone. The Linux production build and browser journeys run together on
+a separate runner. Windows integration tests use their own runner and keep
+one worker for SQLite. Wait for all four matrix jobs and the process checks
+when the full gate applies. Next.js reuses its compiler cache across runs.
+Every build still compiles the app. Full video matrices are manual.
+See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions
 
