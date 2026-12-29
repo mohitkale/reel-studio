@@ -1989,14 +1989,16 @@ from the start of the shot. To render a phone version from the same JSON, run
 npm run series:render -- examples/series/storyboards/they-need-the-box.json --aspect 9:16 -o out/box.mp4
 ```
 
-| Field under `staging.world.storytime` | What it does |
-| --- | --- |
-| `"counter": {"item":"pet-bed","price":"$80"}` | Adds a pet bed in the kitchen. Omit the price for no tag or use `{"item":"clear"}` to clear the counter. |
-| `"present": {"at":0.2,"until":1.5,"side":"right"}` | Raises an open hand with `prop: "none"`. The side is relative to the drawing before mirroring. |
-| `"boxStyle":"shipping"` | Uses cardboard and tape with the existing box grip. The default is gift wrap. |
-| `"pushIn":{"at":2.49,"duration":0.35,"target":"animal","zoom":2.55}` | Eases toward the rider. Other targets are `face` and `prop`. Use medium, close, insert or reaction framing. |
-| `"meowAt":2.78` | Opens the kitten’s mouth and cues a local meow. A recorded shot supplies its own sound. |
-| `"outro":2.8` | Adds a 2.8-second end card after this shot, using the world credit. |
+![Frames from They Need the Box showing the gesture, close-up and end card](assets/they-need-the-box-frames.jpg)
+
+Try these edits under `staging.world.storytime` to change the shots above.
+
+- `"counter": {"item":"pet-bed","price":"$80"}` adds a pet bed in the kitchen. Omit the price for no tag or use `{"item":"clear"}` to clear the counter.
+- `"present": {"at":0.2,"until":1.5,"side":"right"}` raises an open hand with `prop: "none"`. The side is relative to the drawing before mirroring.
+- `"boxStyle":"shipping"` uses cardboard and tape with the existing box grip. The default is gift wrap.
+- `"pushIn":{"at":2.49,"duration":0.35,"target":"animal","zoom":2.55}` moves the camera toward the kitten. Other targets are `face` and `prop`. Use medium, close, insert or reaction framing.
+- `"meowAt":2.78` opens the kitten’s mouth and cues a local meow. A recorded shot supplies its own sound.
+- `"outro":2.8` adds a 2.8-second end card after this shot, using the world credit.
 
 **Phone layout and branding.** Set `pack.world.portrait` to `"fill"` for a single
 vertical portrait. Full-body scenes, sheets and replacement artwork keep the split

@@ -6,6 +6,23 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 3.3.0 (2026-12-30)
+
+**Direct the pause before the punchline.** [Watch They Need the Box](https://mohitkale.github.io/reel-studio/#they-need-the-box), then [open the editable storyboard](https://github.com/mohitkale/reel-studio/blob/v3.3.0/examples/series/storyboards/they-need-the-box.json). Try moving the kitten’s close-up or changing the ending.
+
+### Storytime
+
+- Use the Studio editor, storyboard JSON or MCP to time a gesture, frame a reaction and zoom in on a character, prop or animal.
+- Add recorded dialogue with speech timing and optional mouth shapes. The demo uses recorded synthetic voices. The starter runs locally with Kokoro, so its delivery will differ.
+- Switch between landscape and portrait framing, add an optional logo or credit throughout the skit and show a web address on the end card.
+
+### Website and release workflow
+
+- Play the captioned cartoon on the homepage or in the gallery, download the 1080p original and explore [the Storytime guide](https://mohitkale.github.io/reel-studio/docs/SERIES.html#storytime-cartoons).
+- Serve compact previews, parallelize CI and combine feature and release changes in one PR ([#557](https://github.com/mohitkale/reel-studio/pull/557)).
+
+Existing storyboards keep their previous defaults. See the [upgrade guide](https://mohitkale.github.io/reel-studio/docs/GETTING_STARTED.html#upgrading-and-rolling-back).
+
 ## 3.2.0 (2026-12-29)
 
 **Make a cartoon from one storyboard.** [Play Extra Foam and Special Delivery](https://mohitkale.github.io/reel-studio/#storytime) and download the exact JSON for each 15-second episode. Open **Series → New episode → Compact storyboard JSON** to change a shot, or edit the same data through MCP.

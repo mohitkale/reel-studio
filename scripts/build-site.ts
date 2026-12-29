@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import pkg from "../package.json";
 import { quickstart } from "../src/site/quickstart";
 import { linePreview } from "../src/site/line-preview";
 import { playlist, tutorial } from "../src/site/tutorial";
@@ -283,7 +284,7 @@ function landing(): string {
   return `
 <section class="hero">
   <div class="hero-text">
-    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3.2 <span>✦</span> Free &amp; open source</a>
+    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v${pkg.version} <span>✦</span> Free &amp; open source</a>
     <h1>Make your<br>story <em>move.</em></h1>
     <p class="lead">Turn a script into a narrated cartoon, a YouTube Short or a podcast on your computer. No account or API key required. Add your own branding if you like.</p>
     <p class="cta"><a class="button" href="gallery.html#try">Try a line for free →</a> <a class="button ghost" href="#try-it">Get Reel Studio</a></p>

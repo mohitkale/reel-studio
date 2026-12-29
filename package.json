@@ -1,6 +1,6 @@
 {
   "name": "reel-studio",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "bin": {
     "reel-studio": "bin/reel-studio.mjs"
