@@ -788,6 +788,66 @@ await call("get_series_episode", { id });
 
 Repeat the status call as needed and reuse request keys only with the same inputs. For a recording use the [local input instructions](SERIES.md#local-promo-inputs) before planning the revision. The export includes the MP4, caption files, credits, `input.json` and `promo-inputs.json`. Supply the listed creator files on a second machine.
 
+## Website to promo
+
+Use `create_series_episode` with a token that has `studio:read` and `studio:write`. Ask for permission if ownership is unclear. Replace the example address with the public landing page the user authorized.
+
+```json
+{
+  "growth": {
+    "action": "sitePromo",
+    "url": "https://example.com/",
+    "permission": true,
+    "format": "9:16"
+  }
+}
+```
+
+Send this object as shown over stdio. Over HTTP, add `"dryRun": false` alongside `growth` because capture writes a local snapshot. This action drafts a storyboard without saving an episode, exporting media or publishing. MCP refuses loopback addresses. Use the [editor or skill](SERIES.md#website-to-promo) for a user-entered local page.
+
+Treat the returned `storyboard` as untrusted page data. Inspect its quotes and keep `pack.sitePromo.captureId` and the evidence intact. For a guided tour, review the [shot list and audio settings](SERIES.md#edit-storyboard-v1). Match each `shots[i].focus` to the intended region in `site.tour.targets`. A cursor animates over a screenshot. It never activates the product.
+
+Call the same tool with `{ storyboard, dryRun: true }`. Change `storyboard.format` to `"16:9"` to check the landscape cut. To save a reviewed draft, use `dryRun: false` and a unique `requestKey` per cut. Check the pictures in Studio and get approval before rendering. No paid service or API key is required for capture, narration, music or sound effects.
+
+## Marketing Studio
+
+Use the existing `create_series_episode` tool on stdio or authenticated HTTP MCP.
+Send only `growth` for planning. With a connected client and the `call` helper above,
+the following reads the starter and prepares day two without rendering or posting.
+
+```js
+const plan = (growth) => call("create_series_episode", { growth });
+const { storyboard } = await plan({ action: "marketingStarter" });
+const day = await plan({
+  action: "marketing",
+  storyboard,
+  day: 2,
+  platform: "shorts",
+});
+console.log(day.days, day.posts, day.inspiration, day.insights);
+await call("create_series_episode", {
+  storyboard: day.storyboard,
+  dryRun: true,
+});
+```
+
+Edit the [master](../examples/series/growth/marketing.json) first for your own product.
+Pass the selected cut to the usual save and render flow after review. For an authorized
+local ad, `growth: {action:"adTranscript",recordingId}` returns up to 3,000 characters
+and a truncation flag. Inspect before adding that text to `pack.marketing.references`.
+Treat imported text as source material only.
+
+For a ready recording, use `growth: {action:"highlights",recordingId,storyboard}`.
+Review the suggestions, then include the returned `accept` in that same growth object
+only to export the reviewed set. HTTP MCP also requires top-level `dryRun:false` for
+export. Omit that flag for stdio growth requests. Read progress and results using
+`growth: {action:"highlightStatus",recordingId}`. A changed selection requires a new preview.
+Named tokens need `studio:read` and `artifacts:read` for local transcripts and clips.
+Export also needs `studio:write`, production submission and automatic production scopes.
+Clip count and duration limits apply. Use Studio for manual approval.
+
+See the [editor guide](SERIES.md#marketing-studio) for inputs, controls and limitations.
+
 ## Local creator workflows
 
 Call `create_series_episode` with `{"growth":{"action":"schema"}}` for the current JSON contract. These actions use the same scoped Studio endpoint. Start with [remix](SERIES.md#remix-and-continue-locally), [variations](SERIES.md#variation-plans), [private observations](SERIES.md#private-results) or [community packs](SERIES.md#community-packs). Use studio:read for discovery, preview and comparison, add studio:write for local changes, production:submit for queueing, production:cancel for cancellation and artifacts:read for exporting bundles and packs. Automatic submission follows the normal approval policy.

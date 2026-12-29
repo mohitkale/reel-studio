@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { cropFilter, motionFrame, sampleHeight, sampleWidth, type FrameChoice } from "@/lib/clip-focus";
+import type { HighlightSettings } from "@/storyboard/marketing";
 
 import { getCharacter } from "@/engines/hyperframes/presenter/characters";
 import { PRESENTER_PLACEMENTS } from "@/engines/hyperframes/presenter/build-presenter";
@@ -356,11 +358,16 @@ async function energyFunction(
 export async function suggestRecordingClips(
   id: string,
   count = 3,
+  settings?: HighlightSettings,
 ): Promise<ClipSuggestion[]> {
   const record = await readRecord(id);
   if (record.status !== "ready") return [];
   return suggestClips(record.words, {
-    count,
+    count: settings?.count ?? count,
+    minSeconds: settings?.minSeconds,
+    maxSeconds: settings?.maxSeconds,
+    topics: settings?.topics,
+    diverse: Boolean(settings),
     energy: await energyFunction(id),
   });
 }
@@ -382,7 +389,7 @@ export const clipRequestSchema = z
     trimSilence: z.boolean().default(false),
     removeFillers: z.boolean().default(false),
     format: z.enum(["9:16", "1:1", "16:9"]).default("9:16"),
-    reframe: z.enum(["fill", "blur"]).default("blur"),
+    reframe: z.enum(["fill", "blur", "auto"]).default("blur"),
     theme: z.string().max(40).optional(),
     /** An animated presenter that speaks the clip with lip sync. */
     presenter: z
@@ -444,6 +451,27 @@ async function spawnRender(directory: string, output: string, quality: string) {
   });
 }
 
+async function framing(
+  source: string, record: RecordingRecord, size: { width: number; height: number },
+  segments: Array<{ start: number; end: number }>, mode: ClipRequest["reframe"],
+): Promise<FrameChoice> {
+  if (mode === "fill") return { mode, x: .5, y: .5 };
+  if (mode === "blur" || !record.hasVideo || !segments.length) return { mode: "blur" };
+  const start = segments[0]!.start;
+  const seconds = segments.at(-1)!.end - start;
+  if (seconds <= 0 || seconds > 91) return { mode: "blur" };
+  try {
+    const { stdout } = await run("ffmpeg", [
+      "-nostdin", "-loglevel", "error", "-threads", "2", "-ss", String(start),
+      "-i", source, "-t", String(seconds), "-an", "-vf",
+      `fps=3,scale=${sampleWidth}:${sampleHeight},format=gray`, "-f", "rawvideo", "pipe:1",
+    ], { encoding: "buffer", timeout: 30000, maxBuffer: 1024 * 1024 });
+    return motionFrame(stdout, record, size);
+  } catch {
+    return { mode: "blur" };
+  }
+}
+
 /** Cut the kept segments out of the source into one file with the video and the audio in step. */
 async function cutMedia(
   source: string,
@@ -451,14 +479,11 @@ async function cutMedia(
   hasVideo: boolean,
   directory: string,
   size: { width: number; height: number },
-  reframe: "fill" | "blur",
+  choice: FrameChoice,
 ) {
   // "fill" crops to the frame here; "blur" keeps the whole picture and lets the
   // composition show it over a blurred copy of itself.
-  const fit =
-    reframe === "fill"
-      ? `scale=${size.width}:${size.height}:force_original_aspect_ratio=increase,crop=${size.width}:${size.height}`
-      : `scale=${size.width}:${size.height}:force_original_aspect_ratio=decrease:force_divisible_by=2`;
+  const fit = cropFilter(size, choice);
   const parts = segments.map((s, i) => {
     const t = `start=${s.start.toFixed(3)}:end=${s.end.toFixed(3)}`;
     return (
@@ -560,13 +585,14 @@ export async function startClips(
         const directory = await fs.mkdtemp(path.join(tmpdir(), "reel-clip-"));
         try {
           job.step = `Clip ${index + 1} of ${job.total}: cutting`;
+          const choice = await framing(sourcePath, record, size, segments, request.reframe);
           await cutMedia(
             sourcePath,
             segments,
             record.hasVideo,
             directory,
             size,
-            request.reframe,
+            choice,
           );
           const runtime = path.join(directory, "_runtime");
           await fs.mkdir(runtime, { recursive: true });
@@ -619,7 +645,7 @@ export async function startClips(
               fps: FPS,
               durationSeconds: seconds,
               hasVideo: record.hasVideo,
-              reframe: request.reframe,
+              reframe: choice.mode,
               words,
               waveform: waveformEnvelope(wav, 48),
               presenter: presenterProps ?? undefined,

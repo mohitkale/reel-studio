@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clip Reel Studio Highlights"
+  short_description: "Find distinct, captioned clips in a recording"
+  default_prompt: "Use $clip-reel-highlights to review three vertical highlights from my local recording."

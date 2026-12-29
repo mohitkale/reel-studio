@@ -90,6 +90,8 @@ export interface SuggestOptions {
   minSeconds?: number;
   maxSeconds?: number;
   count?: number;
+  topics?: readonly string[];
+  diverse?: boolean;
   /** Loudness of a span, 0 to 1 (from the audio). Optional: without it, energy is not scored. */
   energy?: (start: number, end: number) => number;
 }
@@ -121,6 +123,7 @@ export function suggestClips(
   const min = options.minSeconds ?? 20;
   const max = options.maxSeconds ?? 55;
   const count = options.count ?? 3;
+  const topics = [...new Set((options.topics ?? []).map(text => text.trim().toLowerCase()).filter(Boolean))];
   const sentences = splitSentences(words);
   if (sentences.length === 0) return [];
 
@@ -166,7 +169,26 @@ export function suggestClips(
         score += 1.5;
         reasons.push("a question and its answer");
       }
-      const inside = keywordsOf(slice.map((s) => s.text).join(" "));
+      const text = slice.map(s => s.text).join(" ");
+      const inside = keywordsOf(text);
+      if (topics.length) {
+        const normalized = text.toLowerCase();
+        const hits = topics.filter(t => normalized.includes(t));
+        if (hits.length) {
+          score += 3 + Math.min(hits.length, 3);
+          reasons.push("matches " + hits.join(", "));
+        }
+      }
+      if (options.diverse) {
+        if (slice.length > 1 && /\b(result|finally|instead|because|solved|now|so you can)\b/i.test(slice.at(-1)!.text)) {
+          score += 1.25;
+          reasons.push("ends with a result");
+        }
+        if (/\b(first|how to|here’s how|here's how|step)\b/i.test(first.text)) {
+          score += 1;
+          reasons.push("starts a demonstration");
+        }
+      }
       const density = inside.length
         ? inside.filter((word) => common.has(word)).length / inside.length
         : 0;
@@ -188,7 +210,7 @@ export function suggestClips(
         end,
         seconds,
         title: hookTitle(first.text),
-        text: slice.map((s) => s.text).join(" "),
+        text,
         score: Math.round(score * 100) / 100,
         reasons,
       });
@@ -196,12 +218,20 @@ export function suggestClips(
   }
   candidates.sort((a, b) => b.score - a.score || a.start - b.start);
   const chosen: ClipSuggestion[] = [];
+  const seen: Set<string>[] = [];
   for (const candidate of candidates) {
     if (chosen.length >= count) break;
-    if (
-      chosen.every((c) => candidate.end <= c.start || candidate.start >= c.end)
-    )
-      chosen.push(candidate);
+    if (chosen.some(c => candidate.start < c.end && candidate.end > c.start)) continue;
+    if (options.diverse) {
+      const terms = new Set(keywordsOf(candidate.text));
+      if (seen.some(other => {
+        const shared = [...terms].filter(t => other.has(t)).length;
+        return shared > 0 && shared / (terms.size + other.size - shared) >= .8;
+      })) continue;
+      if (chosen.some(c => c.text.toLowerCase() === candidate.text.toLowerCase())) continue;
+      seen.push(terms);
+    }
+    chosen.push(candidate);
   }
   return chosen.sort((a, b) => a.start - b.start);
 }

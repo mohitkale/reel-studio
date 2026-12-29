@@ -1,6 +1,7 @@
 import { productionFindings } from "@/series/production-review";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import { checkPromoFiles } from "./series-promo-media";
+import { resolveSiteCapture } from "./site-captures";
 import { cueReport } from "@/series/score";
 import { compatibleStyles, reactionSchema } from "@/series/reaction";
 import { redactCaseSource } from "@/series/case-files";
@@ -46,7 +47,8 @@ export async function runSeriesCompile(
   input: CompileRequest,
   signal?: AbortSignal,
 ) {
-  const compiled = compileSeries(input.storyboard);
+  const storyboard = await resolveSiteCapture(input.storyboard);
+  const compiled = compileSeries(storyboard);
   if (compiled.episode.characters) {
     const seen = new Set<string>();
     for (const character of compiled.episode.characters) {
@@ -177,7 +179,7 @@ export async function runSeriesCompile(
     authoring: {
       ...(metadata?.community ? { community: metadata.community } : {}),
       ...(metadata?.remix ? { remix: metadata.remix } : {}),
-      source: redactCaseSource(input.storyboard),
+      source: redactCaseSource(storyboard),
       lockedScenes,
       ...(episode.channel && starterDefaults ? { starterDefaults } : {}),
     },

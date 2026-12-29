@@ -69,6 +69,8 @@ type Context = {
   lockedScenes?: string[];
 };
 function framing(scene: SeriesScene) {
+  const card = scene.compose?.elements.find(e => e.type === "site-card");
+  if (card?.tour) return JSON.stringify(["site", card.tour.motion, card.tour.focus, card.tour.before]);
   if (scene.world) return "world-" + (scene.world.camera ?? "auto");
   if (scene.cafe) return "cafe-" + (scene.cafe.camera ?? "auto");
   return (
@@ -99,6 +101,8 @@ function signature(episode: SeriesEpisode) {
   );
 }
 function alternative(scene: SeriesScene) {
+  if (scene.compose?.elements.some(e => e.type === "site-card" && e.tour))
+    return "Choose a different website shot or focus for “" + scene.slug + "”.";
   if (scene.world) return "Vary the camera or focus in “" + scene.slug + "”.";
   if (scene.cafe) return "Change the café camera on “" + scene.slug + "” to vary the shot.";
   const zoom = scene.direction?.zoom ?? scene.compose?.camera.at(-1)?.zoom ?? 1;

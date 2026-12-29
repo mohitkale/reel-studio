@@ -477,7 +477,7 @@ export function registerSeriesTools(server: McpServer): void {
           .record(z.string(), z.unknown())
           .optional()
           .describe(
-            'Local creator actions. Use {action:"schema"} for the exact contract.',
+            'Use {action:"schema"} for inputs. Actions include marketingStarter, marketing and highlights. Draft from an authorized public page with {action:"sitePromo",url,permission:true}.',
           ),
         promoFile: z.string().optional(),
         performance: z.record(z.string(), z.unknown()).optional(),
@@ -526,8 +526,10 @@ export function registerSeriesTools(server: McpServer): void {
           geography?: ReturnType<typeof geographyPlan>;
           episode: { scenes: unknown[] };
         }>("/api/series-episodes/start", compileRequestSchema.parse(body));
+        const pack = input.storyboard.pack;
+        const website = pack && typeof pack === "object" && "sitePromo" in pack;
         return json(
-          brief
+          brief || website
             ? {
                 id: result.id,
                 revision: result.revision,
@@ -1381,7 +1383,7 @@ export function registerSeriesTools(server: McpServer): void {
     "fix_series_layout",
     {
       description:
-        "Auto-fix a series episode's layout (M8.1): builds a draft (no voice), runs the text check (text wider than its box, cut off, outside a 9:16 or 1:1 safe area, across a dashed frame, half on another element's box, on other text) and returns fixes as a diff of the episode JSON: widen (w), shrink (size, scale) or move (x, y; a move above a bigger element says so), checked again after each round (up to three). Returns the issues before and after, the fixes with their JSON paths, what it could not fix and why (elements a recipe lays out: explode the recipe first). Nothing is saved unless apply=true. episode: check a draft instead of the saved JSON; scenes: only these.",
+        "Check a silent draft for clipped or overlapping text, frame crossings and safe areas. Pass episode to override saved JSON or scenes to limit scope. Rechecks up to three rounds of resizing and moving. Returns a JSON diff with paths, issues before and after, and reasons for skipped fixes. Expand recipes first. Only apply=true saves changes.",
       inputSchema: {
         id: episodeId,
         episode: z.unknown().optional(),

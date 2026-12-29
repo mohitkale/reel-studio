@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { adTranscript, marketingActions, highlights } from "./marketing-growth";
+import { sitePromoAction } from "./site-promo";
+import { marketingPlan } from "@/series/marketing";
+import { compileSeries } from "@/series/compile";
+import { ProviderError } from "@/providers/voice/types";
+import marketingStarter from "../../examples/series/growth/marketing.json";
 import { boardRequest, campaignBoard } from "@/library/campaign-board";
 import { assetReactionRequest, importReactionAsset, footage, shelfRequest } from "@/library/reaction-shelf";
 import { campaignRequest, calendarRequest, campaign } from "@/library/series-campaign";
@@ -29,6 +35,7 @@ import {
 import { batchRequest, runBatch } from "@/library/series-variation-run";
 import { seriesRenderAccess } from "./series-render-access";
 const actions = z.discriminatedUnion("action", [
+  ...marketingActions,
   boardRequest,
   shelfRequest,
   assetReactionRequest,
@@ -63,6 +70,20 @@ export async function growthAction(req: Request, raw: unknown) {
       : 12;
   if (x.action === "campaignBoard") return campaignBoard(x.id, cap);
   if (x.action === "schema") return z.toJSONSchema(actions);
+  if (x.action === "marketingStarter") return { storyboard: marketingStarter };
+  if (x.action === "sitePromo") return sitePromoAction(req, x);
+  if (x.action === "adTranscript") return adTranscript(req, x.recordingId);
+  if (x.action === "highlights" || x.action === "highlightStatus") return highlights(req, x);
+  if (x.action === "marketing") {
+    try {
+      const plan = marketingPlan(x.storyboard, x.day, x.platform);
+      const { warnings } = compileSeries(plan.storyboard);
+      return { ...plan, warnings };
+    } catch (error) {
+      const detail = error instanceof z.ZodError ? error.issues[0]?.message : undefined;
+      throw new ProviderError(detail ?? (error instanceof Error ? error.message : "Check the marketing storyboard."), 400);
+    }
+  }
   if (x.action === "reactionAsset") {
     requireWeb(req);
     return importReactionAsset(x);

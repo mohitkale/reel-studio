@@ -22,6 +22,8 @@ const HELP = `Usage: node reel.mjs <command> [--studio <reel-studio folder>]
   where                              find Reel Studio and check it is ready
   starters [type]                    list video types, or the examples of one
   start <example> <folder>           copy an example to <folder>/storyboard.json
+  from-site <url> <folder> --permission yes [--local-url <same-url>]
+                                     capture an authorized website and draft both layouts
   fields [path]                      explain storyboard fields, e.g. scenes.staging.stick
   preview <storyboard.json>          check it and draw every scene (no voice)
   render <storyboard.json> [--quality ${QUALITIES.join("|")}]
@@ -522,6 +524,14 @@ function postText(board, warnings) {
 // --- Commands --------------------------------------------------------------
 
 async function compile(studio, file) {
+  const site = json(file).pack?.sitePromo;
+  const evidence = path.resolve(path.dirname(file), "..", "site.json");
+  if (site && existsSync(evidence)) {
+    const original = json(evidence);
+    if (JSON.stringify(site.site) !== JSON.stringify(original.site) ||
+        JSON.stringify(site.images) !== JSON.stringify(original.images))
+      throw new Stop(2, "Website evidence changed. Restore the source from site.json before continuing.");
+  }
   const work = path.join(path.dirname(file), "build");
   mkdirSync(work, { recursive: true });
   const done = await tsx(studio, "series-compile.ts", [file]);
@@ -697,6 +707,8 @@ export async function main(argv) {
     return value;
   };
   const given = option("--studio");
+  const permission = option("--permission");
+  const localUrl = option("--local-url");
   const coverScene = option("--cover-scene");
   const quality = option("--quality") ?? "preview";
   const [command, first, second] = args;
@@ -740,6 +752,21 @@ export async function main(argv) {
               .join(", ")}`,
           );
         }
+      return;
+    }
+    case "from-site": {
+      if (!first || !second || args.length !== 3) throw new Stop(1, HELP);
+      if (permission !== "yes")
+        throw new Stop(1, "Use --permission yes only for a site the user owns or has permission to promote.");
+      if (localUrl && localUrl !== first)
+        throw new Stop(1, "Use the exact local URL entered by the user.");
+      const folder = path.resolve(second);
+      if (existsSync(folder)) throw new Stop(1, "Choose a new folder for the website drafts.");
+      const result = await tsx(readyStudio(given), "site-promo.ts", [
+        first, folder, permission, ...(localUrl ? [localUrl] : []),
+      ]);
+      if (result.code) throw new Stop(2, (result.err || result.out).trim().slice(0, 1000));
+      console.log(result.out.trim());
       return;
     }
     case "start": {

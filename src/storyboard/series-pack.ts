@@ -1,4 +1,5 @@
 import { physicsCueSchema } from "@/video/physics";
+import { marketingSchema } from "./marketing";
 import { cafeBeat, cafeSettings } from "@/series/cafe";
 import { worldBeat, worldSettings } from "@/series/world";
 import { lookNames } from "@/series/stick-looks";
@@ -159,7 +160,10 @@ export const packSceneSchema = packLookSchema.extend({
     .describe("Stable scene key for edits and reordering."),
 });
 import { promoSchema } from "@/series/promo";
+import { sitePromoSchema } from "@/series/site-promo";
 export const seriesPackSchema = z.strictObject({
+  sitePromo: sitePromoSchema.optional().describe("Use explainer with reviewed website quotes and local phone and desktop pictures."),
+  marketing: marketingSchema.optional().describe("Local campaign planning, creative references, measurements and clip settings. Use the marketing action to derive cuts."),
   world: worldSettings.optional().describe("Illustrated locations and recurring full-body cast for stickman-skit."),
   cafe: cafeSettings.optional().describe("Illustrated café for stickman-skit. Cast order is left barista, right barista, optional guest."),
   directShots: z

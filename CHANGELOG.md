@@ -6,6 +6,26 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 3.4.0 (2026-12-30)
+
+**Turn a landing page into a narrated product tour.** Open [Website to promo](https://mohitkale.github.io/reel-studio/docs/SERIES.html#website-to-promo), enter a page you have permission to use and review the script and screenshots. Export portrait and landscape videos locally with no paid service.
+
+### Product tours
+
+- Frame a tool, highlight a result and show labelled before-and-after pictures from the page. Camera moves, scrolling and cursor cues illustrate the captured example without operating the product.
+- Match cuts to narration and choose local music, interaction sounds or reduced motion. Capture masks common consent prompts without clicking them.
+- Edit shots in Studio, Storyboard v1 or [MCP](https://mohitkale.github.io/reel-studio/docs/MCP.html#website-to-promo). Save a portable storyboard with both screenshots for offline reuse.
+
+### Marketing Studio
+
+- Turn a brief into up to 30 days of editable demos, cartoons, lessons and approved customer quotes. Rotate openings and calls to action, then review social copy for Shorts, Reels, TikTok, X and LinkedIn.
+- Use a local reference transcript to draft a creative brief. Find distinct highlights in your own recordings and preview crops that follow movement.
+- Start with the [editable campaign](https://github.com/mohitkale/reel-studio/blob/v3.4.0/examples/series/growth/marketing.json) or the campaign planning and clipping skills. Planning does not render or publish anything.
+
+### Upgrading
+
+Existing storyboards keep their timing. No database migration is required. Capture older website snapshots again to use the new camera targets. The [security policy](https://github.com/mohitkale/reel-studio/security/policy) now directs sensitive reports to GitHub's private reporting form ([#559](https://github.com/mohitkale/reel-studio/pull/559)).
+
 ## 3.3.0 (2026-12-30)
 
 **Direct the pause before the punchline.** [Watch They Need the Box](https://mohitkale.github.io/reel-studio/#they-need-the-box), then [open the editable storyboard](https://github.com/mohitkale/reel-studio/blob/v3.3.0/examples/series/storyboards/they-need-the-box.json). Try moving the kitten’s close-up or changing the ending.

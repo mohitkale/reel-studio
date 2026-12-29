@@ -341,6 +341,7 @@ ${quickstart(codeBlock)}
 
 <section class="band">
   <h2>Use it from your agent</h2>
+  <p>“Make a short promo for my website.” <a href="docs/SERIES.html#website-to-promo">Start with your landing page</a>, review the script and choose portrait or widescreen.</p>
   <p>Add the server to Claude Code, Cursor, Codex or any MCP client and ask for a video.</p>
   ${codeBlock("claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp")}
   <p><a href="mcp.html">Setup for each client</a>, including what has and has not been checked.</p>
@@ -428,6 +429,12 @@ function gallery(): string {
   <p class="lead"><a href="#try">Try a line</a> · <a href="#storytime">Storytime cartoons</a> · <a href="#illustrated-worlds">Illustrated worlds</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
 </section>
 ${linePreview()}
+<section class="band">
+  <p class="eyebrow">Website to promo</p>
+  <h2>Turn your landing page into a product tour.</h2>
+  <p>Paste your page in Studio. Zoom in on a tool and show the result using an example from your page. Review the script and export narrated portrait and widescreen videos on your computer.</p>
+  <p><a href="docs/SERIES.html#website-to-promo">Try it with your website →</a></p>
+</section>
 ${storytime()}
 ${illustratedWorlds()}
 ${geoGallery(OUT)}

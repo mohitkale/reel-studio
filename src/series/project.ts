@@ -53,6 +53,8 @@ const PACK_ADDONS: Record<string, { elements: string[]; sets?: string[] }> = {
   "science.js": { elements: ["science-board"] },
   "data-story.js": { elements: ["data-board"] },
   "illustrated-title.js": { elements: ["illustrated-title"] },
+  "site-card.js": { elements: ["site-card"] },
+  "site-tour.js": { elements: ["site-tour"] },
   "experiment.js": { elements: ["experiment-board"] },
   "history.js": { elements: ["historical-panel"] },
   "geo-flow.js": { elements: ["geo-flow"] },
@@ -140,6 +142,7 @@ export function seriesAddons(episode: SeriesEpisode): string[] {
   const types = new Set<string>(elements.map((e) => e.type));
   for (const e of elements) {
     if (e.type === "cinematic" && e.direction) types.add("cinematic-shot");
+    if (e.type === "site-card" && e.tour) types.add("site-tour");
     if (e.type !== "geo-map") continue;
     if (e.map.flow) types.add("geo-flow");
     if (e.map.data) types.add("geo-data");
@@ -387,7 +390,7 @@ ${aspectScript(input.aspect, kit)}${(input.addons ?? [])
       #bg { position: absolute; inset: 0; }
       #bg-g1 { left: -260px; top: -220px; width: 1000px; height: 800px; }
       #bg-g2 { left: 1180px; top: 420px; width: 1000px; height: 800px; }
-      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%); pointer-events: none; }
+      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%); pointer-events: none; }${input.addons?.includes("site-tour.js") ? "\n      #vig {opacity: .12} #grain {display:none}" : ""}
       #grain { position: absolute; left: -200px; top: -200px; width: 2320px; height: 1480px; opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
       .lb { position: absolute; left: 0; width: 1920px; height: 70px; background: #000; }
       #lbt { top: 0; } #lbb { bottom: 0; }

@@ -12,6 +12,9 @@ import { PhysicsEditor } from "./physics-editor";
 import { WorldEditor } from "./world-editor";
 import { CafeEditor } from "./cafe-editor";
 import { PromoControls } from "./promo-controls";
+import { MarketingEditor } from "./marketing-editor";
+import { SitePromoEditor } from "./site-promo-editor";
+import marketingStarter from "../../../examples/series/growth/marketing.json";
 import { promoExamples } from "@/series/promo-examples";
 import { promoSchema } from "@/series/promo";
 import { performances } from "@/series/reaction";
@@ -54,6 +57,10 @@ export function CompilePanel({
   }
   async function loadStarter(format: string) {
     if (!format) return;
+    if (format === "marketing") {
+      editStoryboard(JSON.stringify(marketingStarter, null, 2));
+      return;
+    }
     const stick = stickExamples.find((t) => t.id === format);
     if (stick) {
       setInput(JSON.stringify(stick.board, null, 2));
@@ -167,6 +174,7 @@ export function CompilePanel({
           onChange={(e) => void loadStarter(e.target.value)}
         >
           <option value="">Choose a pack example or paste JSON</option>
+          <option value="marketing">Marketing Studio · Creator campaign and clips</option>
           <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
@@ -187,6 +195,8 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      <SitePromoEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
+      <MarketingEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <StickEditor input={input} busy={busy} onEdit={editStoryboard} />
       <CafeEditor input={input} busy={busy} onEdit={editStoryboard} />
       <WorldEditor input={input} busy={busy} onEdit={editStoryboard} />

@@ -301,6 +301,12 @@ export async function scoreEpisode(
 
   A.music(() => {
     if (localMusic) return;
+    // A single pulse bridges speech-led cuts, including a short last shot.
+    if (episode.score.musicVolume && episode.scenes.every(s =>
+      s.compose?.elements.some(e => e.type === "site-card" && e.tour))) {
+      A.pads(bpm, 0, timeline.total, 0.5, A.PROG.warm);
+      A.groove(bpm, 0.05, timeline.total, 2, A.PROG.warm, 0.8);
+    }
     episode.scenes.forEach((s, i) => {
       const sc = timeline.scenes[i]!;
       if (s.format === "sting") {
