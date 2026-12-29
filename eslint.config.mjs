@@ -28,8 +28,10 @@ const eslintConfig = defineConfig([
     // The vendored series kit stays byte-identical to the series it renders.
     "src/series/glimpse/kit/js/**",
     "src/series/glimpse/kit/tools/**",
-    // site:build copies the same vendored kit and GSAP into the offline gallery.
-    "dist/site/assets/geo/kit/**",
+    // Skip generated copies of the website and local validation output.
+    "dist/**",
+    ".data/**",
+    "coverage/**",
     ".artifacts/**",
     // Local, gitignored scratch workspace (episode builds, shots, generator scripts).
     "review/**",

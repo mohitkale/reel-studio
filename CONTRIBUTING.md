@@ -53,8 +53,10 @@ that, add a comment; it was missed, not ignored. Replying is not a promise to bu
 - Branch from fresh `main` and name the branch after its issue:
   `feature/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>` or
   `docs/<issue>-<slug>`. Do not use tool or agent names as prefixes.
-- One issue, one branch, one PR. Start the PR body with `Closes #<issue>` and
-  tick each **Done when** line from the issue with its evidence.
+- Keep a milestone on one branch with a commit per issue. For a planned release,
+  include the feature and version changes in [one PR](#releases). Start the PR
+  body with a `Closes #<issue>` line for each linked issue and give evidence for
+  each **Done when** item. Keep unrelated changes separate.
 - PRs are squash-merged and the branch is deleted automatically on merge.
   Never push to `main` directly.
 - Releases are tags on `main` (`vX.Y.Z`). There are no release branches unless
@@ -76,19 +78,16 @@ that, add a comment; it was missed, not ignored. Replying is not a promise to bu
 | `bug`, `enhancement`, `documentation` | Reports and requests from the issue forms                                   |
 | `good first issue`, `help wanted`     | Good entry points for new contributors                                      |
 
-Before opening the PR: add or adjust checks for behavior that changed, update
-the owning guide when setup, behavior, or APIs change, run the relevant local
-checks below, inspect your diff, and scan for secrets. Contributors without
-write access push to a fork and open the PR from there.
+Before opening the PR, add tests for changed behavior, update the owning guide,
+inspect your diff and keep the staged secret scan enabled. Contributors without
+write access push to a fork. Agents keep work committed locally until the
+maintainer authorizes the completed batch for GitHub.
 
 ## Verify in proportion to the change
 
-| Change                                            | Local checks                                                                                                                            |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Documentation only                                | Markdown formatting, links/anchors, commands and screenshots; secret scan                                                               |
-| Ordinary code change                              | Affected behavior tests, typecheck, relevant lint, secret scan                                                                          |
-| Rendering, security, jobs, database, dependencies | Broader tests plus relevant real export, browser, migration, or cancellation checks                                                     |
-| Release                                           | Full install/upgrade/platform/browser/render/license gates in [release validation](docs/archive/release-evidence/RELEASE_VALIDATION.md) |
+Use GitHub Actions for the full checks. The commands below are available for
+focused diagnosis or an explicitly requested local run. A release request
+alone does not require a second copy of CI on the maintainer's machine.
 
 ```bash
 # Fast unit tests: no database, filesystem, FFmpeg or child processes
@@ -115,15 +114,21 @@ Integration tests inherit a 60-second timeout on Windows and a 20-second timeout
 elsewhere. On Windows, integration setup and cleanup hooks also have 60 seconds.
 Use the project default unless a test needs more time.
 
-You do not need the entire suite after every edit. Keep external providers mocked
-unless live usage is explicitly authorized. Real exports are required for visual
-changes; string/snapshot tests alone cannot prove readability or motion.
+Keep external providers mocked unless live usage is explicitly authorized.
+Review visual changes using actual exported frames from existing examples or
+CI artifacts for the change. Flag missing evidence and get an explicit request
+before starting any local render.
 
 **CI:** every PR runs a fast Linux gate (secret scan, typecheck, lint, unit
 tests; documentation-only PRs skip the code steps). The full Linux and Windows
 gate with integration tests and a build runs on `main`, nightly, and on PRs
-that touch risky paths or carry the `ci:full` label. Full video matrices are
-manual. See [agent rules](AGENTS.md#local-work-and-github-ci).
+that touch risky paths or carry the `ci:full` label. Other labels leave running
+checks alone. The Linux production build and browser journeys run together on
+a separate runner. Windows integration tests use their own runner and keep
+one worker for SQLite. Wait for all four matrix jobs and the process checks
+when the full gate applies. Next.js reuses its compiler cache across runs.
+Every build still compiles the app. Full video matrices are manual.
+See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions
 
@@ -150,27 +155,33 @@ Do not reintroduce removed Remotion folders or accept executable AI compositions
 
 ## Releases
 
-- The maintainer selects the release and version after reviewing the [readiness evidence](docs/RELEASE_READINESS.md#v3-source-release-decision). On a clean, refreshed `main`, verify the merged commit and full CI, then run `npm run release:ready`. For the proposed v3 release use `major` in the commands below.
-- Cut a release with one command, one PR merge and one tag:
+**One feature PR, one verified tag.** The maintainer chooses the release
+version. Leave the version unchanged for work without an approved release.
 
-  ```bash
-  npm run release -- minor --dry-run   # preview the version bump and changelog
-  npm run release -- minor             # bump, changelog, open the release PR
-  npm run release -- tag               # after the PR merged: tag main and push
-  ```
+1. Finish the feature, tests, examples and docs in local commits. On that same
+   branch run `npm version X.Y.Z --no-git-tag-version` with the chosen version.
+   Review the version changes in both package files. Keep `## Unreleased` and
+   add a `## X.Y.Z (YYYY-MM-DD)` section below it in `CHANGELOG.md`. Include
+   this feature and other changes since the last tag. Include upgrade notes
+   for migrations and breaking changes. Commit all three files locally.
+2. Push the completed branch when authorized and open one PR with `ci:full`,
+   the relevant `area:*` labels and `breaking` if applicable. The legacy
+   `npm run release -- minor` command and its patch and major variants create
+   a separate PR, so skip them. Use GitHub Actions results for the latest
+   commit. Fix failures on the same branch. Respect required reviews.
+3. Once approved and green, squash-merge. Switch to `main`, run
+   `git pull --ff-only` and verify a clean tree, the expected merge SHA,
+   successful checks for that SHA, matching versions and an unused tag.
+   If `main` advanced, stop and verify the intended release target.
+4. Run `npm run release -- tag --dry-run` and check its version and commit.
+   Run `npm run release -- tag` on that verified `main`. Watch the Release
+   workflow through publication. It checks Linux and Windows, runs a render
+   smoke test, builds the phonemizer source archive and publishes the GitHub
+   release from the changelog. Verify the published URL, notes and assets.
 
-  The changelog section is built from merged PR titles grouped by the PR's
-  `area:*` label, so copy the issue's `area:*` label onto the PR. Add the
-  `breaking` label to a PR that changes the storyboard or an API incompatibly.
-
-- Pushing the tag starts `.github/workflows/release.yml`: full gate on Linux and
-  Windows, the render smoke test, the phonemizer corresponding-source build, then
-  the GitHub release with notes and the source archive attached. No manual upload.
-- Upgrade notes appear only when a database migration or a breaking storyboard
-  change ships; the script adds them for migrations. No per-release validation
-  documents or acceptance JSON. `npm run db:migrate` backups and
-  `npm run test:release-upgrade` stay.
-- Publishing to npm and announcements need the maintainer's explicit go-ahead.
+Keep migration backups and upgrade tests. Local `npm run release:ready` is
+opt-in for maintainers. Publishing to npm and public announcements require
+separate approval.
 
 Add yourself to [CONTRIBUTORS.md](CONTRIBUTORS.md) with your merged contribution.
 Credit only the people and agents involved. Preserve author/co-author metadata

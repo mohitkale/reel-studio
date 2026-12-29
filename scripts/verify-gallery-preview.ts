@@ -2,8 +2,66 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
-import { chromium, expect } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import { compileSeries } from "../src/series/compile";
+
+const requirePreviews = process.argv.includes("--require-previews");
+
+function checkMediaFiles() {
+  const checked = new Set<string>();
+  for (const name of ["index", "gallery", "showcase"]) {
+    const html = readFileSync(`dist/site/${name}.html`, "utf8");
+    const players = [...html.matchAll(/<(?:video|audio)\b[^>]*>/g)];
+    assert(players.length > 0, `No players found on ${name}`);
+    for (const [tag] of players) {
+      assert.match(tag, /preload="none"/);
+      const src = /\bsrc="(previews\/[\w-]+\.mp[34])"/.exec(tag)?.[1];
+      assert(src, `Expected a bundled preview in ${tag}`);
+      if (checked.has(src)) continue;
+      checked.add(src);
+      const data = readFileSync(`dist/site/${src}`);
+      assert(data.length > 0 && data.length <= 3_000_000, `Size outside budget for ${src}`);
+      if (src.endsWith(".mp4")) {
+        const index = data.indexOf("moov");
+        assert(index > 0 && index < data.indexOf("mdat"), `Missing fast start for ${src}`);
+      }
+    }
+  }
+}
+
+async function checkHomepagePlayback(page: Page) {
+  const videos = page.locator("video");
+  await expect(videos).toHaveCount(5);
+  assert(await videos.evaluateAll((elements: HTMLVideoElement[]) =>
+    elements.every(el => el.readyState === 0)));
+  for (const player of await videos.all()) {
+    await player.scrollIntoViewIfNeeded();
+    const hero = await player.evaluate((video: HTMLVideoElement) => {
+      video.muted = true;
+      return video.classList.contains("hero-video");
+    });
+    if (hero) {
+      await page.locator(".premiere").click();
+    } else {
+      await player.evaluate((el: HTMLVideoElement) => { void el.play(); });
+    }
+    await expect.poll(() => player.evaluate((el: HTMLVideoElement) => el.error?.message ?? el.currentTime),
+      { timeout: 8000 }).toBeGreaterThan(0.1);
+    const width = await player.evaluate((el: HTMLVideoElement) => { el.pause(); return el.videoWidth; });
+    assert(width > 0 && width <= 960);
+  }
+  // A bad response must offer a recovery path, even on the custom hero player.
+  const hero = page.locator("video.hero-video");
+  const source = await hero.evaluate((el: HTMLVideoElement) => el.src);
+  await hero.evaluate((el: HTMLVideoElement) => { el.src = "data:video/mp4,invalid"; el.load(); });
+  const retry = page.locator(".screen .media-status button");
+  await expect(retry).toBeVisible();
+  await hero.evaluate((el: HTMLVideoElement, url) => { el.src = url; }, source);
+  await retry.click();
+  await expect.poll(() => hero.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.1);
+  await expect(retry).toHaveCount(0);
+  await hero.evaluate((el: HTMLVideoElement) => el.pause());
+}
 
 async function check() {
   const home = readFileSync("dist/site/index.html", "utf8");
@@ -11,6 +69,7 @@ async function check() {
   assert.match(home, /\/releases\/latest/);
   assert.match(home, /\/blob\/main\/CONTRIBUTING\.md/);
   assert.doesNotMatch(home, /Good first issues|plan to v1\.0/);
+  if (requirePreviews) checkMediaFiles();
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const width of [390, 1280]) {
@@ -40,6 +99,7 @@ async function check() {
       }
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: "dist/gallery-check/home-" + width + ".jpg", fullPage: true });
+      if (requirePreviews && width === 390) await checkHomepagePlayback(page);
       await tutorial.locator('[data-start="94"]').click();
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",
         /youtube-nocookie\.com\/embed\/ryZNl-6sq8k\?list=PLT835YydSNYk&start=94&/);

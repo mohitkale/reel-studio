@@ -31,9 +31,47 @@ if(hero && playHero){
     hero.focus({preventScroll:true});
   });
 }
-document.querySelectorAll("video").forEach(video=>video.addEventListener("play",()=>{
-  document.querySelectorAll("video").forEach(other=>{if(other!==video) other.pause();});
-}));
+const players = document.querySelectorAll("video, audio");
+players.forEach((player) => {
+  const status = document.createElement("span");
+  status.className = "media-status";
+  status.setAttribute("role", "status");
+  player.after(status);
+  let timer;
+  function clearStatus() {
+    clearTimeout(timer);
+    status.replaceChildren();
+  }
+  function retry(message) {
+    clearStatus();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Retry";
+    button.addEventListener("click", () => {
+      clearStatus();
+      player.focus();
+      player.load();
+      player.play().catch(() => {
+        if (player.error) retry("Preview unavailable.");
+      });
+    });
+    status.append(message + " ", button);
+  }
+  function waiting() {
+    clearStatus();
+    timer = setTimeout(() => {
+      if (!player.paused) retry("Taking a while to load.");
+    }, 5000);
+  }
+  player.addEventListener("play", () => {
+    players.forEach((other) => { if (other !== player) other.pause(); });
+    waiting();
+  });
+  player.addEventListener("waiting", waiting);
+  player.addEventListener("playing", clearStatus);
+  player.addEventListener("pause", () => { if (!player.error) clearStatus(); });
+  player.addEventListener("error", () => retry("Preview unavailable."));
+});
 const posters="IntersectionObserver" in window?new IntersectionObserver((entries,observer)=>{
   for(const entry of entries)if(entry.isIntersecting){
     entry.target.poster=entry.target.dataset.poster;

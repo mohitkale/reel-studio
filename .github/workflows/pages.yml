@@ -12,6 +12,7 @@ on:
       - "examples/storyboards/**"
       - "examples/series/storyboards/**"
       - "scripts/build-site.ts"
+      - "scripts/site-previews.sh"
       - "scripts/verify-gallery-preview.ts"
       - "src/video/physics*.ts"
       - "src/series/compose/physics.js"
@@ -25,6 +26,7 @@ on:
       - "examples/storyboards/**"
       - "examples/series/storyboards/**"
       - "scripts/build-site.ts"
+      - "scripts/site-previews.sh"
       - "scripts/verify-gallery-preview.ts"
       - "src/video/physics*.ts"
       - "src/series/compose/physics.js"
@@ -36,13 +38,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -52,22 +56,43 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       # The site builder needs only tsx; skip the install scripts (Prisma, voice models).
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --prefer-offline
       - id: pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      # The posters and the hero poster are small and first on screen: serve them from the
-      # site itself. The videos stay on the demo-assets release and load only when played.
-      - name: Fetch posters
+      - name: Identify the current demo assets
+        id: media
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download demo-assets --repo "$GITHUB_REPOSITORY" --pattern "gallery-*.jpg" --pattern "hero-poster.jpg" --pattern "niche-*.jpg" --dir dist/posters
+        shell: bash
+        run: |
+          gh release view demo-assets --json assets --jq '.assets[] | [.name,.id,.size,.updatedAt] | @tsv' |
+            LC_ALL=C sort | sha256sum | awk '{print "digest=" $1}' >> "$GITHUB_OUTPUT"
+      - name: Reuse prepared posters and previews
+        id: previews
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            dist/posters
+            dist/previews
+          key: pages-media-${{ steps.media.outputs.digest }}-${{ hashFiles('scripts/site-previews.sh', '.github/workflows/pages.yml') }}
+      - name: Prepare compact, seekable previews for Pages
+        if: steps.previews.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          command -v ffmpeg || bash scripts/install-ci-ffmpeg.sh
+          gh release download demo-assets --pattern "gallery-*.jpg" --pattern "hero-poster.jpg" --pattern "niche-*.jpg" --dir dist/posters
+          gh release download demo-assets --dir dist/originals \
+            --pattern "storytime-v3-2-*.mp4" --pattern "worlds-v3-1-*.mp4" \
+            --pattern "gallery-*.mp4" --pattern "niche-*.mp4" --pattern "hero.mp4" --pattern "gallery-podcast.mp3"
+          bash scripts/site-previews.sh dist/originals dist/previews
       - name: Build the site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: npm run site:build -- --poster-dir dist/posters --site-url "${SITE_URL:-https://mohitkale.github.io/reel-studio/}"
-      - name: Check silent gallery playback and storyboard downloads in Chrome
-        run: node --import tsx scripts/verify-gallery-preview.ts
+        run: npm run site:build -- --poster-dir dist/posters --preview-dir dist/previews --site-url "${SITE_URL:-https://mohitkale.github.io/reel-studio/}"
+      - name: Check video playback, silent previews and storyboard downloads in Chrome
+        run: node --import tsx scripts/verify-gallery-preview.ts --require-previews
       - if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

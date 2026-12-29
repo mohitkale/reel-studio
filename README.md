@@ -15,7 +15,7 @@ Start with a script or storyboard. Reel Studio animates the cast, adds voices an
 
 ## New in v3.2 · Storytime cartoons
 
-**One JSON file per episode.** Open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Each cartoon runs for 15 seconds. Try changing just one thing in **Direct a shot**.
+**One JSON file per episode.** Watch a 15-second preview in the browser or download the original 1080p MP4. Open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Try changing just one thing in **Direct a shot**.
 
 | Watch                                                                         | Get the storyboard                                                                                                                                                            | Make it yours                                                         |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
