@@ -78,6 +78,10 @@ the movement, impact sound and release together. Set `"react": "fall"` on a
 walker, runner or bystander to let a collision knock them down. Place extras
 on the action floor with [`crowd.ragdolls`](docs/SERIES.md#build-a-physical-gag)
 to set off a chain reaction like the one at the station in **The Shortcut**.
+Add `"recover": 0.5` to let them push themselves back up. For a near miss,
+set `"avoid": true` on the crowd. Try a profile or rear view and
+[stage a handoff](docs/SERIES.md#stage-a-handoff) with `world.handling`.
+Kit catches a ball in the park and passes a coffee to Sol in **One Small Push**.
 
 **[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
 animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)

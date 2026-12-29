@@ -1,5 +1,5 @@
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
-import { designs, moveDuration, releaseTime, strikePose, worldCamera, type WorldBeat } from "@/series/world";
+import { designs, handoffTime, moveDuration, releaseTime, strikePose, worldCamera, type WorldBeat } from "@/series/world";
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
@@ -24,7 +24,8 @@ function floorExtras(crowd:Crowd,start:number,duration:number) {
     const to=x+(moving?sign*(running?243:103)*duration:0);
     const steps=moving?stepsFor(to-x,scale,duration,running):0;
     return {actor:"@"+i,x,to,at:start,duration,scale,action,facing:sign<0?"left":"right",
-      steps:steps>=4?steps+2*(i%2):steps,react:"fall",guarded:true};
+      steps:steps>=4?steps+2*(i%2):steps,react:"fall",guarded:true,recover:crowd.recover,
+      passes:[] as {enter:number;exit:number}[]};
   });
 }
 
@@ -101,13 +102,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
         velocity:sign*(action==="kick"?1480:965)*scale/Math.max(.5,duration),
       };
       let x=prop && strike ? prop.x-sign*strike.reach : mark;
-      const guarded=!strike && (a.react==="fall" || a.react==="flinch") &&
+      const guarded=!strike && (a.react==="fall" || a.react==="flinch" || a.react==="stumble") &&
         (a.to===undefined || action==="walk" || action==="run");
       // Reserve landing room, including hair. Entrances and exits keep
       // their offstage marks. Do not change contact points or step lengths.
       if (!strike && x>=0 && x<=1920 && a.to===undefined) {
         const falling=action==="fall"||a.react==="fall";
-        const raised=a.react==="flinch"||a.react==="cheer"||action==="dance"||action==="cheer";
+        const raised=a.react==="flinch"||a.react==="cheer"||a.react==="stumble"||action==="stumble"||action==="dance"||action==="cheer";
         const room=(falling?445:raised?306:174)*scale;
         const front=(action==="point"||action==="kick"||action==="wave"||raised?306:201)*scale;
         x=Math.max(sign===1?room:front,Math.min(1920-(sign===1?front:room),x));
@@ -135,6 +136,45 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       }
       return {...a,action,x,to,facing,at,duration,steps,scale,strike,guarded};
     });
+    const h=beat.handling;
+    const handling=h && {...h,at:start+h.at,pass:start+handoffTime(beat),
+      radius:({ball:55,cup:37,book:48,parcel:61})[h.item]};
+    if(handling){
+      const giver=actors.find(a=>a.actor===handling.actor)!;
+      const other=actors.find(a=>a.actor===handling.giveTo);
+      const dir=giver.facing==="left"?-1:1;
+      // Put the receiver at a shared, reachable grip. Keep both heads
+      // on stage, even for different scales and left-handed exchanges.
+      const width=other?196*(giver.scale+other.scale)+2*handling.radius:0;
+      const room=other?width+185*other.scale:275*giver.scale+handling.radius;
+      const clamp=(x:number)=>Math.max(dir>0?190*giver.scale:room,Math.min(1920-(dir>0?room:190*giver.scale),x));
+      giver.x=clamp(giver.x);
+      if(other || (giver.to>=0 && giver.to<=1920)) giver.to=clamp(giver.to);
+      if(other){
+        other.x=other.to=giver.to+dir*width;
+        other.facing=dir===1?"left":"right";
+        marks.set(other.actor,{x:other.x,facing:other.facing});
+        sounds.push({at:handling.pass,kind:"clink",gain:.28});
+      }
+      marks.set(giver.actor,{x:giver.to,facing:giver.facing});
+      if(handling.pickup!=="carry") sounds.push({at:handling.at,kind:handling.pickup==="grab"?"step":"impact",gain:.33});
+    }
+    if(crowd.avoid && !settings.reduced){
+      // Reserve a passing lane before projected silhouettes intersect.
+      // Once a pedestrian yields, others retain right of way.
+      const xAt=(a:typeof actors[number]|typeof extras[number],time:number)=>
+        a.steps?travelPose(a,time)[0]!:a.x;
+      extras.forEach((a,i)=>{
+        const obstacles=[...actors,...extras.slice(0,i)];
+        for(let time=start;time<=end;time+=1/24){
+          const x=xAt(a,time);
+          if(!obstacles.some(b=>Math.abs(x-xAt(b,time))<182*(a.scale+b.scale)))continue;
+          const previous=a.passes.at(-1);
+          if(previous && previous.exit>=time-.72) previous.exit=time+.42;
+          else a.passes.push({enter:time-.42,exit:time+.42});
+        }
+      });
+    }
     if (cue?.preset==="clear") track=-1;
     else if(cue) {
       track=setups.push({cue,at:release,until:end,strikes:actors.flatMap(a=>a.strike?[a.strike]:[]),
@@ -149,7 +189,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       return {actor:a.actor,x:a.x,scale:a.scale,facing:a.facing,
         from:Math.max(0,start-base),until:end-base,at:a.action==="fall"?a.at-base:undefined,
         motion:a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
-        flinch:a.react==="flinch" && a.action!=="fall"};
+        passing:"passes" in a ? seconds=>a.passes.some(p=>base+seconds>=p.enter && base+seconds<=p.exit):undefined,
+        recover:a.recover,flinch:(a.react==="flinch" || a.react==="stumble") && a.action!=="fall"};
     }
     for(const a of participants){
       const timed=a.action==="fall";
@@ -173,7 +214,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
-      crowd,
+      crowd,handling,
       camera:worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,
@@ -196,7 +237,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const falls=shot.actors.filter(a=>a.react==="fall" && !a.guarded && a.action!=="fall").map(a=>{
         const p=Math.max(0,Math.min(1,(cue.at-a.at)/a.duration));
         return {actor:a.actor,scale:a.scale,facing:a.facing,at:0,until:end-cue.at,
-          x:a.x+(a.to-a.x)*p*p*(3-2*p)};
+          recover:a.recover,x:a.x+(a.to-a.x)*p*p*(3-2*p)};
       });
       if(falls.length){
         const {hits,poses,rate}=bakeWorld({preset:"clear"},end-cue.at,{falls});
@@ -204,6 +245,28 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
         impacts.push(...hits.map(h=>({...h,at:cue.at+h.tick/rate})));
         impacts.sort((a,b)=>a.at-b.at);
       }
+    }
+    // A pile-up can leave several hips closer than a head width apart.
+    // Plant feet in landing order across the stage before standing up.
+    const recovering=[...shot.actors,...shot.extras].flatMap(a=>{
+      if(a.recover===undefined) return [];
+      const pose=[tracks[track],...standalone].flatMap(s=>s?.poses.filter(p=>
+        p.actor===a.actor && p.rise!==undefined && s.at+p.first/s.rate>=start) ?? [])[0];
+      return pose ? [{actor:a.actor,x:pose.frames.at(-1)![0]!,room:183*a.scale}] : [];
+    }).sort((a,b)=>a.x-b.x);
+    const stands:Record<string,number>={};
+    let right=1920;
+    for(let i=recovering.length-1;i>=0;i--){
+      const a=recovering[i]!;
+      a.x=Math.min(a.x,right-a.room);
+      right=a.x-a.room;
+    }
+    let left=0;
+    const width=recovering.reduce((sum,a)=>sum+2*a.room,0);
+    for(const a of recovering){
+      const room=a.room*Math.min(1,1920/width);
+      stands[a.actor]=Math.max(left+room,Math.min(a.x,1920-room));
+      left=stands[a.actor]!+room;
     }
     for(const step of footsteps){
       if(step.at<end && !impacts.some(h=>h.actor===step.actor && h.at<=step.at))
@@ -214,7 +277,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       else if(hit.actor || hit.landing) sounds.push({at:hit.at,kind:"impact",gain:hit.landing ? .74 : .56});
       else sounds.push({at:hit.at,kind:hit.speed>730?"impact":"clink",gain:Math.min(.94,hit.speed/900)});
     }
-    return {...shot,impacts};
+    return {...shot,impacts,stands};
   });
   return {settings,cast,shots,tracks,duration:timeline.total,sounds:sounds.sort((a,b)=>a.at-b.at)};
 }

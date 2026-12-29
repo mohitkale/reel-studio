@@ -3,16 +3,22 @@ import { dimensions, ground, layout, worldPhysics, type PropBody } from "@/video
 
 export const locations = ["street", "park", "market", "station", "court", "cafe"] as const;
 export const designs = ["curls", "visor", "beret", "courier", "athlete", "inventor", "skater"] as const;
-export const moves = ["stand", "walk", "run", "jump", "wave", "point", "duck", "kick", "push", "cheer", "fall", "dance"] as const;
+export const moves = ["stand", "walk", "run", "jump", "wave", "point", "duck", "kick", "push", "cheer", "fall", "dance", "stumble"] as const;
+export const views = ["front","profile","back"] as const;
+export const moods = ["mixed","surprised","concerned","excited"] as const;
 export const angles = ["auto", "wide", "follow", "speaker", "action"] as const;
 export const crowdActions = ["watch","cheer","walk","run"] as const;
 const castId = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 const position = z.number().min(-240).max(2160);
+const recover = z.number().min(0).max(5).optional().describe("Seconds to rest after landing before pushing back up. Omit to stay down.");
 const crowd = z.strictObject({
   count: z.number().int().min(0).max(36),
   action: z.enum(crowdActions).optional(),
   direction: z.enum(["left","right","both"]).optional(),
   react: z.boolean().optional(),
+  mood: z.enum(moods).optional(),
+  avoid: z.boolean().optional().describe("Let floor extras use a passing lane to avoid the cast and oncoming pedestrians."),
+  recover,
   ragdolls: z.array(z.number().min(120).max(1800)).max(9).optional()
     .describe("Starting x marks for extras on the action floor. They collide with props and other physical characters."),
 }).superRefine((c,ctx)=>{
@@ -38,10 +44,19 @@ export const blocking = z.strictObject({
   x: position.optional().describe("Starting position from the left on the 1920 pixel stage."),
   to: position.optional().describe("Finish walking, running or jumping here."),
   facing: z.enum(["left","right"]).optional(),
+  view: z.enum(views).optional().describe("Show the front, side profile or back of the character."),
+  recover,
   expression: z.enum(["smile","flat","gasp","frown"]).optional(),
   at: z.number().min(0).max(24).optional(),
   duration: z.number().min(.35).max(20).optional(),
-  react: z.enum(["flinch","duck","fall","cheer","none"]).optional().describe("Fall or flinch on direct contact while standing, walking or running. Duck and cheer use the first impact."),
+  react: z.enum(["flinch","duck","fall","stumble","cheer","none"]).optional().describe("Fall, stumble or flinch on direct contact while standing, walking or running. Duck and cheer use the first impact."),
+});
+const transfer = z.strictObject({
+  actor:castId, item:z.enum(["ball","parcel","cup","book"]),
+  pickup:z.enum(["grab","catch","carry"]).describe("Grab from the floor, catch an incoming toss or start with the item in hand."),
+  at:z.number().min(0).max(20).describe("Pickup time from the cut. Use zero for carry."),
+  giveTo:castId.optional().describe("A second standing actor who takes the item after the carry."),
+  passAt:z.number().min(1.3).max(24).optional().describe("Time the recipient takes the weight of the item."),
 });
 export const worldBeat = z.strictObject({
   environment: z.enum(locations).optional(),
@@ -50,6 +65,7 @@ export const worldBeat = z.strictObject({
   crowd: crowd.optional(),
   actors: z.array(blocking).min(1).max(6).optional().describe("Only these cast members appear. Omit to show everyone."),
   physics: worldPhysics.optional(),
+  handling: transfer.optional(),
   lead: z.number().min(0).max(5).optional(),
   tail: z.number().min(0).max(5).optional(),
 });
@@ -57,7 +73,15 @@ export type WorldBeat = z.infer<typeof worldBeat>;
 export type WorldSettings = z.infer<typeof worldSettings>;
 
 export function moveDuration(a: z.infer<typeof blocking>) {
-  return a.duration ?? (a.action === "fall" ? 2.4 : a.to !== undefined ? 1.6 : a.action === "stand" ? .4 : 1);
+  return a.duration ?? (a.action === "fall" ? 2.4 : a.action==="stumble"?1.35:a.to !== undefined ? 1.6 : a.action === "stand" ? .4 : 1);
+}
+
+export function handoffTime(beat: WorldBeat) {
+  const h=beat.handling;
+  if(!h) return 0;
+  const carrier=beat.actors?.find(a=>a.actor===h.actor);
+  const arrival=carrier?.to!==undefined?(carrier.at??0)+moveDuration(carrier):0;
+  return h.passAt ?? Math.max(h.at+.5,arrival)+.6;
 }
 
 export function releaseTime(beat:WorldBeat) {
@@ -79,7 +103,9 @@ export function strikePose(body:PropBody,scale:number,kick:boolean) {
 }
 
 export function worldTiming(beat: WorldBeat, hint=0) {
-  const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a));
+  const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
+  const h=beat.handling;
+  if(h) end.push(h.giveTo?handoffTime(beat)+.85:h.at+.7);
   const cue = beat.physics;
   const release = cue && cue.preset !== "clear" ?
     releaseTime(beat)+(hint ? .5 : Math.min(8,3/(cue.speed ?? 1))) : 0;
@@ -104,6 +130,25 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
     const path=["scenes",index,"world"];
     const ids=beat.actors?.map(a=>a.actor) ?? cast;
     check(ids,[...path,"actors"]);
+    const h=beat.handling;
+    if(h){
+      const giver=beat.actors?.find(a=>a.actor===h.actor);
+      const receiver=beat.actors?.find(a=>a.actor===h.giveTo);
+      const carry=giver?.to!==undefined;
+      const alreadyHeld=h.pickup==="carry";
+      const validMove=giver && (alreadyHeld?h.at===0:h.at>=.45) && (carry ?
+        (giver.action===undefined || giver.action==="walk" || giver.action==="run") &&
+          (alreadyHeld || (giver.at??0)>=h.at+.45 && giver.x!==undefined) && giver.to!==giver.x :
+        !giver.action || giver.action==="stand");
+      if(!validMove || (giver?.react && giver.react!=="none") || (giver?.view==="back"))
+        issues.push({path:[...path,"handling","actor"],message:"Use a visible standing carrier or walk/run from an explicit x at least 0.45 seconds after pickup. Leave reactions and back view off."});
+      if(h.giveTo && (!receiver || h.giveTo===h.actor || receiver.to!==undefined ||
+          receiver.action && receiver.action!=="stand" || receiver.view==="back" || receiver.react && receiver.react!=="none"))
+        issues.push({path:[...path,"handling","giveTo"],message:"Choose a different visible standing recipient facing the carrier, without an impact reaction."});
+      if(h.passAt!==undefined && (!h.giveTo || h.passAt<h.at+.95 ||
+          (carry && h.passAt<(giver.at??0)+moveDuration(giver)+.45)))
+        issues.push({path:[...path,"handling","passAt"],message:"Pass to a recipient at least 0.95 seconds after pickup and 0.45 seconds after arrival."});
+    }
     const targets=new Set<string>();
     for(const [i,a] of (beat.actors ?? []).entries()){
       if (!a.contact) continue;

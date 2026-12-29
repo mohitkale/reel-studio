@@ -1998,9 +1998,49 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
 | Location | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard. |
 | Cast | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16. |
 | Blocking | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160. |
-| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
+| View | Choose `front` (default), `profile` or `back` on each actor. Use `facing` of `left` or `right` for direction. All seven designs have side and rear artwork. Change the view at a cut. |
+| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `stumble`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
 | Extras | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision. |
 | Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow` or `action`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
+
+#### Stage a handoff
+
+In **One Small Push**, Kit picks a cup up off the ground, walks to Sol
+and lets go as Sol takes its weight. In **Direct a shot**, select the
+**Prop carrier**, **Held prop**, **Pickup** and **Hand over to**.
+Choose **No held prop** to free both actors for other actions.
+To set exact times, use this inside `staging.world`.
+
+```json
+{
+  "camera": "wide",
+  "actors": [
+    { "actor": "kit", "view": "profile", "x": 240, "to": 690, "at": 1.22, "duration": 1.86 },
+    { "actor": "sol", "view": "profile" }
+  ],
+  "handling": {
+    "actor": "kit", "item": "cup", "pickup": "grab", "at": 0.66,
+    "giveTo": "sol", "passAt": 3.65
+  }
+}
+```
+
+Choose one `ball`, `cup`, `book` or `parcel` per shot. Set `pickup` to
+`grab` for a floor pickup or `catch` for an incoming toss. Allow at least
+0.45 seconds from the cut to pickup and another 0.45 seconds before
+walking or running from an explicit `x`. To begin with an item in hand,
+use `"pickup": "carry", "at": 0`. Repeat that cue to carry it into a new shot.
+
+List both actors in `actors` for a transfer. The receiver stands facing
+the carrier at a reachable distance. Keep both actors in front or profile
+view and leave their impact reactions off. Omit `giveTo` and `passAt` to
+keep the prop. With a recipient, the default handoff follows arrival.
+An explicit `passAt` must be at least 1.3 seconds from the cut, 0.95 seconds
+after pickup and 0.45 seconds after the walk or run ends.
+
+The prop follows the hands on a timed path. To let a ball roll freely,
+use a physics cue in a separate shot. Clear any previous simulation with
+`"physics": {"preset": "clear"}` when switching back to holding the ball.
 
 #### Build a physical gag
 
@@ -2014,8 +2054,8 @@ and `gravity` from 0.2 to 3. Add `durationHint` to allow time for the action.
 Matter.js simulates the props locally at 60 steps per simulated second. Positions
 carry across cuts in the same location until a new setup, a location change or
 `{"preset":"clear"}`. Each setup holds its last pose after eight seconds of playback.
-Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `fall` or
-`cheer`. Walking, running and stationary actors set to `flinch` or `fall`
+Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `stumble`,
+`fall` or `cheer`. Walking, running and stationary actors set to `flinch`, `stumble` or `fall`
 wait for direct contact. An impact elsewhere in the shot can trigger
 `duck` or `cheer`. Spectators in the background respond in a staggered
 sequence. People walking in opposite directions use separate background lanes.
@@ -2045,7 +2085,15 @@ designs share this rig. Background crowds keep their staggered reactions.
 Use `"action": "fall", "at": 1.2` for a timed tumble. The default action
 allows 2.4 seconds for the fall and landing. Even without props, a timed
 tumble can knock over a nearby bystander set to `"react": "fall"`.
-Start a new shot to pose the actor again. Reduced motion keeps actors upright.
+For a smaller hit, use `"react": "stumble"` to stop, take a balancing step
+and steady the arms. Use `"action": "stumble"` for a timed misstep.
+
+After a fall, use **After landing** or set `recover` on the actor or crowd
+to a delay of 0 to 5 seconds. Omit it to stay down. The character plants
+their hands, draws their feet under them and stands. Allow about 1.5 seconds
+after the delay for the motion. Increase `durationHint` for a late impact.
+Once the get-up starts, the character leaves the collision simulation.
+Use a new shot for another fall. Reduced motion keeps actors upright.
 
 #### Stage a moving crowd
 
@@ -2074,6 +2122,13 @@ at least 210 pixels apart. Leave space for cast members and props. Omit
 the crowd direction and otherwise stand. They can collide with each
 other, props and cast members set to fall. Set `crowd.react` to `false`
 to turn off spectator reactions while keeping floor collisions.
+
+Set `crowd.avoid` to `true` to let floor extras step behind the cast or
+yield to an approaching pedestrian. During that pass they leave the
+collision lane. Omit it for the station pile-up in **The Shortcut**.
+Choose `mixed` (default), `concerned`, `surprised` or `excited` for
+`crowd.mood`. Spectators stagger their response by distance and leave
+space in their row when they step back.
 
 The arm opposite the forward foot swings ahead of the body. The same
 stride positions drive the visible limbs and their collision shapes.

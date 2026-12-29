@@ -268,6 +268,7 @@ describe("illustrated world",()=>{
   it("carries an active prop into a cut and scores the actual contact exactly once",()=>{
     const {episode}=fixture(shortcut);
     episode.scenes=episode.scenes.slice(0,2);
+    episode.scenes[0]!.hold=3; // Cut between release at 2.9s and the first hit at 3.18s.
     episode.scenes[0]!.world={physics:{preset:"chain",at:2.9}};
     const timeline=draftTimeline(episode);
     const plan=worldPlan(episode,timeline);

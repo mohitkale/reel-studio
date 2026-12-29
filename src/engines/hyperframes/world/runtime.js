@@ -68,6 +68,7 @@ function draw(seconds){
   line=shot.lines.find(l=>t>=l.at && t<l.end);
   const first=shot.impacts[0];
   crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},first);
+  const handled=handleProp(shot);
   const positions=new Map();
   for(const [key,rig] of rigs){
     const a=shot.actors.find(c=>c.actor===key)??shot.extras.find(c=>c.actor===key);
@@ -76,13 +77,22 @@ function draw(seconds){
     if(a){
       const hit=a.guarded?shot.impacts.find(h=>h.actor===key):first;
       const body=!reduced && sampleBody(shot,key);
-      const layer=el(a.guarded||body?"foreground":"cast");
+      const pass=!body && a.passes?.find(p=>t>=p.enter && t<=p.exit);
+      const layer=el(pass?"passing":a.guarded||body?"foreground":"cast");
       // Use cast order even when a seek switches an actor between layers.
       if(rig.node.parentNode!==layer){
         const next=Array.from(layer.children).find(child=>child.id>rig.id);
         layer.insertBefore(rig.node,next??null);
       }
-      positions.set(key,puppet(rig,a,hit,body));
+      positions.set(key,puppet(rig,a,hit,body,handled.get(key)));
+      if(pass){
+        const amount=smooth(Math.min(t-pass.enter,pass.exit-t)/.38);
+        const dx=Math.sin((t-pass.enter)*8)*4*amount;
+        const up=amount*132, k=1-.16*amount;
+        const x=positions.get(key);
+        for(const part of [rig.node,el(rig.id+"Shadow")])
+          part.setAttribute("transform",`translate(${x*(1-k)+dx} ${880*(1-k)-up}) scale(${k}) `+part.getAttribute("transform"));
+      }
     }
   }
   const action=apparatus(shot);

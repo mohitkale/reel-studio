@@ -46,27 +46,35 @@ function crowd(c,hit){
     const lag=.07+variation(i,3)*.32+(hit?Math.abs(hit.x-x)/3400:0);
     const elapsed=hit?clock-hit.at-lag:-1;
     const react=!reduced && c.react!==false && elapsed>=0 && elapsed<1.6;
-    const cheer=!reduced && (c.action==="cheer" || react);
+    const mood=c.mood && c.mood!=="mixed"?c.mood:["concerned","surprised","excited","surprised"][i%4];
+    const response=react?smooth(elapsed*6)*smooth((1.6-elapsed)*3):0;
+    const worried=mood==="concerned"?response:0;
+    const startle=mood==="surprised"?response:0;
+    const cheer=!reduced && (c.action==="cheer" || (react && mood==="excited"));
     const k=.60+.08*row+.14*variation(i,1);
     const stride=walk&&!reduced?Math.cos(cycle)*32:0;
     const hop=cheer && i%4===0?Math.max(0,Math.sin(cycle))*27:0;
-    move("extra"+i,x,637+row*51+variation(i,9)*13-hop,0,sign*k,k);
+    // Reserve a gap on both sides of the nearest impact. Bound each
+    // sidestep by the available space in that pedestrian's lane.
+    const gap=Math.max(0,1920/count-144*k);
+    const retreat=hit?Math.sign(x-hit.x)*Math.min(42,gap*.42)*clamp(1-Math.abs(x-hit.x)/600)*(startle+worried):0;
+    move("extra"+i,x+retreat,637+row*51+variation(i,9)*13-hop-startle*12,0,sign*k,k);
     const bob=(walk?Math.sin(cycle)**2*6:Math.sin(cycle)*2)*(reduced?0:1);
-    move("bob"+i,0,bob,walk?4:Math.sin(cycle)*2);
     const gaze=hit && elapsed>0?Math.sign(hit.x-x)*sign:walk?1:Math.sign(960-x);
+    move("bob"+i,0,bob+worried*5,(walk?4:Math.sin(cycle)*2)+gaze*(worried*5-startle*7));
     const blink=clock>0 && (clock+i*1.927)%3.5<.105;
     move("eyes"+i,7*gaze,-189,0,1,blink?.11:1);
-    el("grin"+i).setAttribute("d",react&&elapsed<.38?"M-7-163a7 9 0 1 0 14 0a7 9 0 1 0-14 0":"M-11-166q11 11 22 0");
+    el("grin"+i).setAttribute("d",worried>.2?"M-11-160q11-14 22 0":startle>.1?"M-7-163a7 9 0 1 0 14 0a7 9 0 1 0-14 0":"M-11-166q11 11 22 0");
     let feet="",arms="",hands="";
-    const reach=cheer?(react?smooth(elapsed*6)*smooth((1.6-elapsed)*3):1):0;
+    const reach=cheer?(react?response:1):0;
     for(const s of [-1,1]){
       const swing=walk&&!reduced?Math.max(0,-s*Math.sin(cycle)):0;
       const foot=s*(walk?8+stride:21);
       feet+=`M${s*14} -74L${(s*14+foot)*.5+13*swing} ${ -43-swing*9}L${foot} ${-10-23*swing}h12`;
-      const raised=reach*(i%3===0&&s<0?.22:1);
+      const raised=Math.max(startle*.72,reach*(i%3===0&&s<0?.22:1));
       const swingX=walk?-s*stride:0;
-      const dx=mix(walk?s*28+1.32*swingX:s*51,s*(80+15*Math.sin(cycle)),raised);
-      const dy=mix(-64-(walk?stride*stride*.011:0),-209+23*Math.cos(cycle+s),raised);
+      const dx=mix(mix(walk?s*28+1.32*swingX:s*51,s*(80+15*Math.sin(cycle)),raised),s*53,worried);
+      const dy=mix(mix(-64-(walk?stride*stride*.011:0),-209+23*Math.cos(cycle+s),raised),-155,worried);
       const elbow=mix(walk?s*26+swingX*.57-8:s*51,s*74,raised);
       arms+=`M${s*29} -126L${elbow} ${-99-50*raised}L${dx} ${dy}`;
       hands+=`M${dx} ${dy}v1`;

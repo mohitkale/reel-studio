@@ -72,6 +72,12 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
   const landed=new Set<typeof all[number]>();
   const struck=new Set<typeof all[number]>();
+  // Freeze the last physical pose for the push-up. Remove its colliders
+  // when the actor leaves the floor so debris can settle into the gap.
+  function recovery(d:typeof all[number],delay:number) {
+    if(d.mark.recover===undefined) return;
+    d.track.rise=tick+Math.max(1,Math.round((delay+d.mark.recover)*rate));
+  }
   let tick = 0;
   function contact(a:Matter.Body,b:Matter.Body,collision:Matter.Collision){
     const p = collision.supports[0] ?? a.position;
@@ -91,13 +97,17 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
         const hit={tick,x:round(p.x),y:round(p.y),speed};
         if(d.track.first<0 && at===undefined && !struck.has(d) && speed>=17){
           const dir=Math.sign(incoming) || Math.sign(d.pelvis.position.x-p.x) || 1;
-          if(!flinch) d.release(tick,dir*Math.min(630,122+speed*1.12)*scale/fps);
+          if(!flinch){
+            d.release(tick,dir*Math.min(630,122+speed*1.12)*scale/fps);
+            recovery(d,1.6);
+          }
           struck.add(d);
           hits.push({...hit,actor});
         } else if(other===boundaries[0] && !landed.has(d) && speed>90 &&
             d.landingParts.includes(limb)){
           hits.push({...hit,landing:actor});
           landed.add(d);
+          recovery(d,.1);
         }
       }
       respond(first,a,b,vb.x);
@@ -127,11 +137,16 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     for (let i=dolls.length-1;i>=0;i--) {
       const d=dolls[i]!;
       if(tick/rate<d.mark.until) d.place(tick/rate);
-      if (tick/rate>=d.mark.until || (d.mark.flinch && struck.has(d))) {
+      if(d.mark.passing && d.track.first<0){
+        const mask=d.mark.passing(tick/rate)?0:0xffffffff;
+        for(const b of d.bodies)b.collisionFilter.mask=mask;
+      }
+      if (tick/rate>=d.mark.until || tick===d.track.rise || (d.mark.flinch && struck.has(d))) {
         for (const item of [...d.joints,...d.bodies]) Matter.Composite.remove(engine.world,item);
         dolls.splice(i,1);
       } else if (d.mark.at!==undefined && d.track.first<0 && tick/rate<d.mark.until && tick>=d.mark.at*rate) {
         d.release(tick,(d.mark.facing==="left"?1:-1)*6*d.mark.scale);
+        recovery(d,1.6);
       }
     }
     for (let i=guards.length-1;i>=0;i--) {
@@ -144,7 +159,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     }
     // Matter skips static/static pairs. Check the moving, still-posed rigs
     // against fixed scenery and each other before handing them to the solver.
-    const posed=dolls.filter(d=>d.track.first<0);
+    const posed=dolls.filter(d=>d.track.first<0 && d.pelvis.collisionFilter.mask!==0);
     for(const d of posed){
       if(!d.mark.motion || !d.pelvis.isStatic) continue;
       const targets=fixed.concat(...posed.filter(o=>o!==d && o.pelvis.isStatic &&

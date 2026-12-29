@@ -11,6 +11,8 @@ function sampleBody(shot,key){
     return {
       pose:pose.frames[i].map((v,k)=>mix(v,next[k],frame-i)),
       elapsed:t-track.at-pose.first/track.rate,
+      rise:pose.rise===undefined?undefined:t-track.at-pose.rise/track.rate,
+      stand:shot.stands?.[key],
       landing:shot.impacts.find(h=>h.landing===key),
     };
   }
@@ -33,7 +35,7 @@ function drawBody({id,tone,member},pose,face,scale){
   for(const s of [-1,1]){
     const i=s<0?7:17;
     paintArm(id,s,tone[0],member.color,...local(i,torso),...local(i+2,torso),
-      face*(pose[i+4]-torso),"rest",pose[28]);
+      face*(pose[i+4]-torso),s===1 && pose.open?"open":"rest",pose[28]);
     const [u,v]=local(i+7,hip);
     leg(id,s,{hip:(pose[27]??32)*s,x:u,y:v,knee:local(i+5,hip),roll:face*(pose[i+9]-hip)},member.color);
     left=Math.min(left,pose[i+7]-40*scale);

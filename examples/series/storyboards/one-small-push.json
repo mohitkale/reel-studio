@@ -58,7 +58,7 @@
       "type": "hook",
       "headline": "Stand back",
       "narration": "One small push. What could go wrong?",
-      "durationHint": 4,
+      "durationHint": 4.4,
       "staging": {
         "speaker": "sol",
         "world": {
@@ -68,18 +68,24 @@
               "x": 219,
               "react": "duck",
               "action": "push",
-              "contact": "weight"
+              "contact": "weight",
+              "view": "profile"
             },
             {
               "actor": "sol",
               "x": 1670,
-              "react": "flinch",
+              "react": "stumble",
               "action": "wave"
             }
           ],
           "physics": {
             "preset": "pendulum",
             "at": 0.55
+          },
+          "crowd": {
+            "count": 12,
+            "action": "watch",
+            "mood": "mixed"
           }
         }
       }
@@ -91,25 +97,52 @@
       "staging": {
         "speaker": "kit",
         "world": {
-          "camera": "speaker",
+          "camera": "wide",
           "physics": {
             "preset": "clear"
           },
           "actors": [
             {
               "actor": "kit",
-              "x": 740,
-              "action": "point"
+              "action": "walk",
+              "x": 340,
+              "to": 920,
+              "at": 1.3,
+              "duration": 2,
+              "view": "profile"
+            },
+            {
+              "actor": "val",
+              "x": 1610,
+              "view": "back",
+              "action": "wave",
+              "at": 1.2
             }
-          ]
+          ],
+          "crowd": {
+            "count": 9,
+            "action": "walk",
+            "direction": "left",
+            "ragdolls": [
+              1170
+            ],
+            "avoid": true
+          },
+          "handling": {
+            "actor": "kit",
+            "item": "ball",
+            "pickup": "catch",
+            "at": 0.75
+          }
         }
-      }
+      },
+      "durationHint": 3.6
     },
     {
       "type": "statement",
       "headline": "Double trouble",
       "narration": "Or two ropes. And a ramp.",
-      "durationHint": 5,
+      "durationHint": 6.05,
       "staging": {
         "speaker": "val",
         "world": {
@@ -128,7 +161,8 @@
               "action": "walk",
               "at": 0.35,
               "duration": 3,
-              "react": "fall"
+              "react": "fall",
+              "recover": 0.42
             }
           ],
           "physics": {
@@ -188,6 +222,11 @@
                 "other": "hub"
               }
             ]
+          },
+          "crowd": {
+            "count": 12,
+            "action": "watch",
+            "mood": "concerned"
           }
         }
       }
@@ -196,7 +235,7 @@
       "type": "statement",
       "headline": "Just right",
       "narration": "Can we go back to coffee?",
-      "durationHint": 3,
+      "durationHint": 4.8,
       "staging": {
         "speaker": "sol",
         "world": {
@@ -207,17 +246,33 @@
           "actors": [
             {
               "actor": "kit",
-              "action": "dance"
+              "x": 240,
+              "to": 690,
+              "at": 1.22,
+              "action": "walk",
+              "duration": 1.86,
+              "view": "profile"
             },
             {
               "actor": "sol",
-              "expression": "flat"
+              "view": "profile"
             },
             {
               "actor": "val",
-              "action": "cheer"
+              "x": 1600,
+              "action": "cheer",
+              "at": 3.33
             }
-          ]
+          ],
+          "camera": "wide",
+          "handling": {
+            "actor": "kit",
+            "item": "cup",
+            "pickup": "grab",
+            "at": 0.66,
+            "giveTo": "sol",
+            "passAt": 3.65
+          }
         }
       }
     }

@@ -43,6 +43,8 @@ function rig(member,i){
   const node=el(id);
   actor(id,{design,tone,hair:headwear[design]});
   const head=el(id+"Head");
+  head.innerHTML=`<g id="${id}Front">${head.innerHTML}</g>`+alternateHead(id,member,tone);
+  node.dataset.view="front";
   node.innerHTML=`<g id="${id}Hip">
     <g id="${id}Leg-1"/><g id="${id}Leg1"/>
     <g id="${id}Torso">
@@ -57,12 +59,15 @@ function leg(id,s,f,accent){
   const [kneeX,kneeY]=f.knee??chainJoint(hip,0,x,y,98,bend);
   const d=`M${hip} -8L${kneeX} ${kneeY}L${x} ${y}`;
   const pants=s>0?"#48546d":"#374359";
+  const rear=el(id).dataset.view==="back";
   el(id+"Leg"+s).innerHTML=`<path d="${d}" stroke-width="59"/>
     <path d="${d}" stroke="${pants}" stroke-width="46"/>
     <g transform="translate(${x} ${y}) rotate(${roll})">
+      ${rear?`<rect x="-30" y="-13" width="60" height="42" rx="10" fill="${accent}"/>
+      <path d="M-31 21H31V31H-31Z" fill="#ffeed2"/><path d="M-14 2H14" stroke="#fff3d6"/>`:`
       <path d="M-27-13L19-13Q29-1 47 2Q65 6 58 28H-30Z" fill="${accent}"/>
       <path d="M-29 18H60V31H-29Z" fill="#fff3d6" stroke-width="6"/>
-      <path d="M11 0l7-10m7 16 7-10" stroke="#fff3d6" stroke-width="6"/></g>`;
+      <path d="M11 0l7-10m7 16 7-10" stroke="#fff3d6" stroke-width="6"/>`}</g>`;
 }
 function handArt(tone,gesture){
   // The wrist enters from above. Keep the thumb on the inside of each palm.
@@ -115,11 +120,12 @@ function paintArm(id,s,tone,color,jx,jy,u,v,angle,style,shoulder=76){
     </g>
     <g transform="translate(${u} ${v}) rotate(${angle}) scale(${s} 1)">${handArt(tone,style)}</g>`;
 }
-function puppet(rig,a,impact,body){
+function puppet(rig,a,impact,body,held){
   const {id,member,tone,i}=rig;
+  setView(rig,a.view??"front");
   const p=phase(a.at,a.at+a.duration);
   const face=a.facing==="left"?-1:1, scale=a.scale;
-  const stopped=a.react==="flinch" && impact && impact.at<=t;
+  const stopped=(a.react==="flinch"||a.react==="stumble") && impact && impact.at<=t;
   const stride=!reduced && a.steps && !body ? travelPose(a,stopped?impact.at:t) : null;
   const progress=reduced ? +(p>=.5) : ease(a.at,a.at+a.duration);
   const active=reduced?0:smooth(Math.min(p,1-p)*5);
@@ -139,14 +145,18 @@ function puppet(rig,a,impact,body){
   const nod=reduced?0:Math.sin(t*3.4+i)*3+(talk?Math.sin(t*17)*3:0);
   const h=224-74*duck-17*flinch-11*dance*Math.max(0,-beat);
   const bounce=Math.max(0,beat)*(dance*23+cheer*32);
-  const turn=body?(76-(body.pose[28]??76))/44*(1-smooth(body.elapsed*4)):
+  const turn=a.view==="profile"?1:a.view==="back"?0:body?(76-(body.pose[28]??76))/44*(1-smooth(body.elapsed*4)):
     stride && !stopped && !cheer && !duck?(76-stride[28])/44:0;
   const far=el(id+"Arm1"), shirt=el(id+"Shirt");
   if(turn>.1 && far.nextElementSibling!==shirt) shirt.before(far);
   else if(turn<=.1 && far.nextElementSibling!==el(id+"Head")) el(id+"Head").before(far);
-  move(id+"Shirt",0,0,0,1-.23*turn,1);
+  // Counter the character mirror so jersey numbers always read forwards.
+  move(id+"Shirt",0,0,0,(1-.23*turn)*(member.design==="athlete"?face:1),1);
   let x=stride?stride[0]:mix(a.x,a.to,progress);
-  if(body){
+  const acting=!reduced && balancePose(a,impact,body);
+  if(held || acting){
+    x=drawBody(rig,held??acting,face,scale);
+  }else if(body){
     x=drawBody(rig,body.pose,face,scale);
   }else if(stride && !stopped && !duck && !cheer){
     drawBody(rig,stride,face,scale);
@@ -172,7 +182,7 @@ function puppet(rig,a,impact,body){
   const squeeze=landing ? clamp((Math.abs(t-landing.at)-.048)*16) : 1;
   const blink=reduced?1:Math.max(.045,Math.min(squeeze,clamp(Math.abs(((t+.54*i)%3.1)-2.43)*13)));
   const settled=body && (landing?t>landing.at+.36:body.elapsed>1.25);
-  const mood=settled?"frown":flinch>.1||body?"gasp":cheer?"smile":a.expression ?? "smile";
+  const mood=acting?.balanced?"smile":settled?"frown":flinch>.1||body||acting?"gasp":cheer?"smile":a.expression ?? "smile";
   for(const s of [-1,1]){
     move(id+"Eye"+s,0,0,0,1,blink);
     move(id+"Iris"+s,9-s*3,5+duck*6);
@@ -181,5 +191,9 @@ function puppet(rig,a,impact,body){
   const phone=talk && (line.mouth?.[Math.floor((t-line.at)*data.visRate)] ?? (Math.sin(21*t)>0?"a":"e"));
   const shape=!phone||phone===" "?mood:"ourj".includes(phone)?"gasp":"iself".includes(phone)?"e":phone;
   el(id+"Jaw").innerHTML=mouths[shape] ?? mouths[mood];
+  if(a.view==="profile"){
+    move(id+"SideEye",0,0,0,1,blink);
+    el(id+"SideMouth").innerHTML=mouths[shape]??mouths[mood];
+  }
   return x;
 }

@@ -11,6 +11,8 @@ export type Fall = {
   // Optional kinematic pose in stage pixels, sampled on the solver clock.
   motion?: (seconds:number)=>number[];
   flinch?: boolean;
+  recover?:number;
+  passing?: (seconds:number)=>boolean;
   // Absent for an impact-triggered fall. Times are relative to the simulation.
   at?: number;
 };
@@ -100,7 +102,7 @@ export function ragdoll(mark: Fall, group: number) {
   });
 
   const frames:number[][]=[];
-  const track={actor:mark.actor,first:-1,frames};
+  const track={actor:mark.actor,first:-1,frames,rise:undefined as number|undefined};
   let span=32, shoulder=76;
   // Follow both ends of every moving limb up to the actual contact. Static
   // bodies need explicit velocities for relative impact speed and direction.
