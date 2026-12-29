@@ -43,6 +43,17 @@ function runtime(data:ReturnType<typeof stage>,shot:Shot) {
 }
 
 describe("illustrated acting",()=>{
+  it("draws finite paths for all four fingers and the thumb without a prop",()=>{
+    const draw=runInNewContext(script+"\nhandArt",{
+      mix:(a:number,b:number,p:number)=>a+(b-a)*p,
+    }) as (tone:string,style:unknown)=>string;
+    for(const pose of ["rest","point","open",{fan:.45}]){
+      const svg=draw("#fcb",pose);
+      expect(svg).not.toMatch(/NaN|Infinity|undefined/);
+      expect(svg.match(/stroke="#fcb"/g)).toHaveLength(5);
+    }
+  });
+
   it("lobs over the crossing pedestrian and opens the palm before contact",()=>{
     const data=stage({...shortcut,scenes:[shortcut.scenes[0]]});
     const shot=data.shots[0]!, {hold}=runtime(data,shot);

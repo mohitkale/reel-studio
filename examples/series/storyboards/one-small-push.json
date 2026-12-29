@@ -261,9 +261,10 @@
             },
             {
               "actor": "val",
-              "x": 1680,
+              "x": 1610,
               "action": "cheer",
-              "at": 3.33
+              "at": 4.35,
+              "duration": 0.45
             }
           ],
           "camera": "hands",

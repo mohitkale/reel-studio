@@ -5,6 +5,8 @@ function handArt(tone,gesture,over=false){
   const point=gesture==="point";
   const fan=state.fan??(gesture==="open"?1:0);
   const grip=state.hold??0;
+  // Gestures without an object have no contact surface.
+  const radius=state.radius??0;
   const cradle=state.style==="cradle", pinch=state.style==="pinch";
   const digits=[];
   // The shorter outer fingers fold first. Each digit has a knuckle, a
@@ -22,8 +24,8 @@ function handArt(tone,gesture,over=false){
     // Wraps stack across a flat sleeve, cradles trace the underside of a
     // sphere, and a pinch leaves the three supporting fingers tucked in.
     const contactX=cradle?x-11:pinch && i<3?x-3:x;
-    const edge=cradle?Math.min(12,contactX*contactX/(2*state.radius)):0;
-    const contactY=pinch && i<3?25:Math.min(15+reach,19+.54*state.radius)+edge*.45;
+    const edge=cradle && radius>0?Math.min(12,contactX*contactX/(2*radius)):0;
+    const contactY=pinch && i<3?25:Math.min(15+reach,19+.54*radius)+edge*.45;
     const midX=mix(x+spread*.58,contactX-.12*x,load);
     const midY=mix(15+length*.62+5*bend,contactY-9,load);
     const endX=mix(tipX,contactX,load),endY=mix(tipY,contactY,load);
