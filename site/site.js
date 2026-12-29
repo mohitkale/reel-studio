@@ -89,7 +89,7 @@ document.querySelectorAll("button[data-share]").forEach(button=>{
     url.search="";
     url.hash=button.dataset.share;
     try{
-      if(navigator.share)await navigator.share({title:button.closest("article").querySelector("h3").textContent,url:url.href});
+      if(navigator.share)await navigator.share({title:button.closest("article").querySelector("h2,h3").textContent,url:url.href});
       else {
         await navigator.clipboard.writeText(url.href);
         button.textContent="Link copied";

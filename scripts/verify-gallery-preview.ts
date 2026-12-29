@@ -87,7 +87,12 @@ async function check() {
       await expect(tutorial.locator(".playlist")).toHaveAttribute("href",
         "https://www.youtube.com/playlist?list=PLT835YydSNYk");
       await expect(page.locator("#storytime video[preload=none]")).toHaveCount(2);
-      for (const id of ["extra-foam","special-delivery"]) {
+      const featured = page.locator("#they-need-the-box video.hero-video");
+      await expect(featured).toHaveAttribute("poster","assets/they-need-the-box.webp");
+      await expect(featured).toHaveAttribute("src",/\/storytime-v3-2-they-need-the-box\.mp4$/);
+      for (const id of ["they-need-the-box","extra-foam","special-delivery"]) {
+        await expect(page.locator(`#${id} track[kind=captions]`)).toHaveAttribute("src",`assets/${id}.vtt`);
+        await expect(page.locator(`#${id} a[href$="storytime-v3-2-${id}.mp4"]`)).toHaveCount(1);
         await expect(page.locator(`#${id} a[download]`)).toHaveAttribute("href",`storyboards/${id}.json`);
         assert.equal(readFileSync(`dist/site/storyboards/${id}.json`,"utf8"),readFileSync(`examples/series/storyboards/${id}.json`,"utf8"));
       }
@@ -106,6 +111,8 @@ async function check() {
       await tutorial.locator(".playlist").click();
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",/videoseries\?list=PLT835YydSNYk&autoplay=1/);
       await page.goto(pathToFileURL(path.resolve("dist/site/gallery.html")).href + "#try");
+      await expect(page.locator("#storytime video[controls][preload=none]")).toHaveCount(3);
+      await expect(page.locator("#storytime #they-need-the-box a[download]")).toHaveAttribute("href","storyboards/they-need-the-box.json");
       const films = page.locator("#illustrated-worlds");
       await expect(films.locator("video[controls][preload=none]")).toHaveCount(2);
       for (const id of ["the-shortcut", "one-small-push"]) {

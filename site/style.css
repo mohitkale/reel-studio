@@ -791,6 +791,11 @@ summary {
 .cartoon .film-actions :is(a,button) { margin:0; color:#40209d; font:700 .94rem/1.5 system-ui; }
 .cartoon .film-actions a:first-child { background:#241b35; color:white; border-radius:2rem; padding:.6rem 1rem; text-decoration:none; }
 .film-actions button { background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
+.film-info { padding: .8rem .5rem .45rem; }
+.demo-reel .film-info h2 { margin:0; color:#fffaf0; font-size:1.45rem; letter-spacing:-.03em; }
+.film-info p { margin:.35rem 0 .7rem; color:#e6dffa; font-size:.97rem; }
+.film-info .film-actions :is(a,button) { color:#ffdf76; font:700 .9rem/1.5 system-ui; }
+.film-info .film-actions a:first-child { color:#98efdb; }
 .voice-pair { margin:2.8rem 0; padding:clamp(1.35rem,4vw,3rem); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; background:#d2f6ea; border-radius:1.6rem; color:#152739; }
 .voice-pair div { flex:1 1 30rem; max-width:62ch; }
 .voice-pair :is(.eyebrow,p a) { color:#126054; }

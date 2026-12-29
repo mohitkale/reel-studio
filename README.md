@@ -9,20 +9,24 @@ Start with a script or storyboard. Reel Studio animates the cast, adds voices an
 
 **[Try a line in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try)** · [Install locally](#quick-start) · [Watch the 2-minute demo](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) · [YouTube playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk)
 
-[![A kitten pops out of Mae’s coffee and a chick surprises Kai in a gift box. Play both cartoons with sound.](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-highlights.gif)](https://mohitkale.github.io/reel-studio/#storytime)
+**An $80 cat bed. A free box. One very picky customer.**
 
-[**Watch both cartoons with sound**](https://mohitkale.github.io/reel-studio/#storytime) · [More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
+[![Mae points at the $80 cat bed. Kai holds up a kitten in a cardboard box. Play They Need the Box with sound.](docs/assets/they-need-the-box.gif)](https://mohitkale.github.io/reel-studio/#they-need-the-box)
 
-## New in v3.2 · Storytime cartoons
+[**▶ Watch They Need the Box with sound · 0:17**](https://mohitkale.github.io/reel-studio/#they-need-the-box) · [Remix the JSON](examples/series/storyboards/they-need-the-box.json) · [Download 1080p](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-they-need-the-box.mp4)
 
-**One JSON file per episode.** Watch a 15-second preview in the browser or download the original 1080p MP4. Open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Try changing just one thing in **Direct a shot**.
+Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to 9:16 for Shorts. The demo uses recorded synthetic voices. The starter uses local Kokoro voices, so the delivery will differ.
+
+[More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
+
+## Storytime cartoons
+
+**One JSON file per episode.** [Watch two more cartoons](https://mohitkale.github.io/reel-studio/#storytime), then open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Try changing just one thing in **Direct a shot**.
 
 | Watch                                                                         | Get the storyboard                                                                                                                                                            | Make it yours                                                         |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | [Extra Foam](https://mohitkale.github.io/reel-studio/#extra-foam)             | [JSON](examples/series/storyboards/extra-foam.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-extra-foam.mp4)             | Change the kitten’s hop speed in the last shot. Where does it land?   |
 | [Special Delivery](https://mohitkale.github.io/reel-studio/#special-delivery) | [JSON](examples/series/storyboards/special-delivery.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-special-delivery.mp4) | Swap the chick in the parcel for a panda. Delay the reveal by a beat. |
-
-**Try [They Need the Box](examples/series/storyboards/they-need-the-box.json).** Kai buys an $80 cat bed. The kitten has other plans. Open the starter to direct a hand gesture, time a close-up and give the cat the last word. Switch to 9:16 to see the counter move into the foreground. Use local voices or bring your own recording, logo and end card link.
 
 Keep the same cast across cuts. Stage up to six people and six animals in a full shot. Direct a handoff, adjust the grip on a mug or make a fox jump over a rolling ball. Matter.js handles the collisions locally.
 [Direct a cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
