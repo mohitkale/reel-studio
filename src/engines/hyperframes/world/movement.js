@@ -75,7 +75,57 @@ function travelPose(a,clock){
   return sample;
 }
 
-if(typeof module!=="undefined") module.exports={travelPose};
+function between(a,b,t){return a+(b-a)*t;}
+// Stage-space poses use the same sockets as the gait and the physics bake.
+function socket(pose,s,k,face){
+  const r=pose[3]*Math.PI/180, x=s*face*(pose[28]??76);
+  return [pose[0]+k*(Math.cos(r)*x+105*Math.sin(r)),pose[1]+k*(Math.sin(r)*x-105*Math.cos(r))];
+}
+function reachHand(pose,s,k,face,x,y,angle,weight=1){
+  const i=s===-1?7:17;
+  const [ax,ay]=socket(pose,s,k,face);
+  let dx=between(pose[i+2],x,weight)-ax,dy=between(pose[i+3],y,weight)-ay;
+  const limit=Math.min(1,166*k/Math.max(1,Math.hypot(dx,dy)));
+  dx*=limit;dy*=limit;
+  const [ex,ey]=chainJoint(ax,ay,ax+dx,ay+dy,83*k,-s*face);
+  pose.splice(i,5,ex,ey,ax+dx,ay+dy,between(pose[i+4],angle,weight));
+}
+function planted(a,x,h,lean,spread=61,lift=0){
+  const k=a.scale, face=a.facing==="left"?-1:1;
+  const r=lean*Math.PI/180, y=880-h*k;
+  const p=[x,y,0,lean*face,x+face*k*(4+248*Math.sin(r)),y-263*k*Math.cos(r),face*lean*.47];
+  for(const s of [-1,1]){
+    const ax=x+s*face*spread*k,ay=880-k*(32+(s>0?lift:0));
+    const [kx,ky]=chainJoint(x+32*s*face*k,y,ax,ay,98*k,face*between(.23,1,smooth((224-h)/42)));
+    p.push(x+s*face*106*k,y-33*k,x+s*face*110*k,y+44*k,0,kx,ky,ax,ay,0);
+  }
+  p.push(32,76);
+  return p;
+}
+
+// These are muscle targets only. The solver supplies the actual elbow,
+// wrist, object transform and grip state at every playback sample.
+function gripGoal(h,a,time,receiver,sharedY){
+  const k=a.scale, face=a.facing==="left"?-1:1;
+  const grab=h.pickup==="grab", age=time-h.at;
+  const dip=grab && !receiver?smooth((age+.45)/.4)*(1-smooth(age/.45)):0;
+  const pose=a.steps && time>=a.at?travelPose(a,time):planted(a,a.x,224-119*dip,28*dip,61+13*dip);
+  const extend=h.giveTo?smooth((time-h.pass+.49)/.44):0;
+  const take=h.giveTo?smooth((time-h.pass-.1)/.46):0;
+  const release=h.releaseAt===undefined?0:smooth((time-h.releaseAt)/.38);
+  const lift=h.pickup==="carry"?1:smooth(age/.45);
+  const ready=receiver?extend:h.pickup==="carry"?1:smooth((age+.46)/.37);
+  const weight=ready*(1-release)*(receiver?1:1-take);
+  const restX=pose[0]+face*134*k, restY=pose[1]-53*k;
+  const pickupY=grab?880-({cup:54,book:62,parcel:51,ball:55})[h.item]:880-k*307;
+  const x=receiver?restX:between(a.x+face*174*k,restX,lift);
+  const y=receiver?restY:between(pickupY,restY,lift);
+  const offer=receiver?1-take:extend;
+  if(weight>0)reachHand(pose,1,k,face,between(x,a.to+face*177*k,offer),between(y,sharedY,offer),-face*90,weight);
+  return pose;
+}
+
+if(typeof module!=="undefined") module.exports={travelPose,gripGoal,socket};
 function footPose(pose,s) {
   const {stride,jump,duck,kick,h,contact}=pose;
   const f=stride?.feet[s===1?1:0];

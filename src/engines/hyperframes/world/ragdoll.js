@@ -12,7 +12,7 @@ function sampleBody(shot,key){
       pose:pose.frames[i].map((v,k)=>mix(v,next[k],frame-i)),
       elapsed:t-track.at-pose.first/track.rate,
       rise:pose.rise===undefined?undefined:t-track.at-pose.rise/track.rate,
-      stand:shot.stands?.[key],
+      balanced:pose.steady!==undefined && (t-track.at)*track.rate>=pose.steady,
       landing:shot.impacts.find(h=>h.landing===key),
     };
   }

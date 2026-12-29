@@ -1,5 +1,4 @@
-// One continuous object path, shared by both wrists during a transfer.
-// All positions are computed from the playhead. No mutable owner on seeks.
+// Render the same baked grip constraints for forward playback and seeks.
 function handledItem(item){
   if(item==="ball")return propArt({shape:"ball",width:110,height:110},0);
   if(item==="cup")return `<path d="M-36-49H36L29 51H-29Z" fill="#fff3d8"/>
@@ -17,50 +16,36 @@ function handleProp(shot){
   if(!h){layer.innerHTML="";return poses;}
   const a=shot.actors.find(a=>a.actor===h.actor);
   const b=shot.actors.find(a=>a.actor===h.giveTo);
-  const k=a.scale,face=a.facing==="left"?-1:1, R=h.radius;
-  const grab=h.pickup==="grab", age=t-h.at;
-  const dip=grab?smooth((age+.45)/.45)*(1-smooth(age/.45)):0;
-  const give=b?smooth((t-h.pass+.43)/.43):0, take=b?smooth((t-h.pass)/.46):0;
-  const hold=smooth((age+.42)/.42), lift=h.pickup==="carry"?1:smooth(age/.45);
-  const carrier=a.steps && t>=a.at?travelPose(a,t):planted(a,a.x,224-119*dip,28*dip,61+13*dip);
-  const targetY=880-({cup:54,book:62,parcel:51,ball:55})[h.item];
-  const pickupX=a.x+face*(193*k+R);
-  let x=mix(pickupX,carrier[0]+face*(153*k+R),lift);
-  let y=mix(grab?targetY:880-k*307,carrier[1]-k*53,lift);
-  if(b){
-    const sharedX=a.to+face*(196*k+R);
-    const sharedY=880-658*k*b.scale/(k+b.scale);
-    x=mix(mix(x,sharedX,give),b.x-face*(153*b.scale+R),take);
-    y=mix(mix(y,sharedY,give),880-277*b.scale,take);
-    const receiver=planted(b,b.x,224,0);
-    reachHand(receiver,1,b.scale,-face,x+face*(R+19*b.scale),y,face*90,give);
-    receiver.open=give>.35 && t<h.pass;
-    poses.set(b.actor,receiver);
+  const grip=shot.grip;
+  if(grip){
+    const pos=Math.min(grip.frames.length-1,Math.max(0,(t-grip.at)*grip.rate-grip.first));
+    const i=Math.floor(pos), frame=grip.frames[i], next=grip.frames[i+1]??frame;
+    const v=j=>mix(frame[j],next[j],pos-i);
+    for(const [index,actor] of [a,b].entries()){
+      if(!actor)continue;
+      const pose=gripGoal(h,actor,t,index===1,h.sharedY);
+      const at=4+5*index;
+      pose.splice(17,5,v(at),v(at+1),v(at+2),v(at+3),v(at+4));
+      const contact=index?h.pass:h.at;
+      const release=!index && b?h.pass+.1:h.releaseAt;
+      pose.open=!(grip.frames[Math.round(pos)][3]&(1<<index)) && (Math.abs(t-contact)<.28 || Math.abs(t-release)<.24);
+      poses.set(actor.actor,pose);
+    }
+    layer.innerHTML=handledItem(h.item);
+    move("handled",v(0),v(1),v(2));
+    return poses;
   }
-  reachHand(carrier,1,k,face,x-face*(R+19*k),y,-face*90,hold*(1-take));
-  carrier.open=(age<0 && hold>.35) || (take>0 && take<.64);
-  poses.set(a.actor,carrier);
-  if(!grab && age<0){
-    const elapsed=Math.min(h.at-shot.start,-age);
-    const fraction=elapsed/(h.at-shot.start);
-    x=mix(pickupX,face===1?2050:-130,fraction);
-    // A high lob clears people further along the delivery lane. Both
-    // endpoints stay fixed regardless of the time allowed for the toss.
-    const height=Math.min(396,510*(h.at-shot.start));
-    y-=fraction*180+4*height*fraction*(1-fraction);
-  }
-  if(reduced){
-    poses.clear();
-    const owner=t<h.pass||!b?a:b;
-    const dir=owner.facing==="left"?-1:1;
-    const mark=t>=owner.at+owner.duration*.5?owner.to:owner.x;
-    x=mark+dir*(153*owner.scale+R);
-    y=880-277*owner.scale;
-    const rest=planted(owner,mark,224,0);
-    reachHand(rest,1,owner.scale,dir,x-dir*(R+19*owner.scale),y,-dir*90);
-    poses.set(owner.actor,rest);
-  }
+  // Reduced motion holds the prop still and changes owner at the cue.
+  const owner=t<h.pass || !b?a:b;
+  const dir=owner.facing==="left"?-1:1;
+  const mark=t>=owner.at+owner.duration*.5?owner.to:owner.x;
+  const released=t>=h.releaseAt;
+  const x=mark+dir*(153*owner.scale+h.radius);
+  const y=released?880-({cup:54,book:62,parcel:51,ball:55})[h.item]:880-277*owner.scale;
+  const rest=planted(owner,mark,224,0);
+  if(!released) reachHand(rest,1,owner.scale,dir,x-dir*(h.radius+19*owner.scale),y,-dir*90);
+  poses.set(owner.actor,rest);
   layer.innerHTML=handledItem(h.item);
-  move("handled",x,y,!reduced&&!grab&&age<0?face*age*280:0);
+  move("handled",x,y);
   return poses;
 }

@@ -1,4 +1,5 @@
 import Matter from "matter-js";
+import { physicalGrip, type Grip } from "./world-grip";
 import { ragdoll, type Fall } from "./ragdoll";
 import { ground, dimensions, layout, type WorldPhysics } from "./world-physics";
 
@@ -7,6 +8,7 @@ const rad = Math.PI / 180;
 
 export type ContactOptions = {
   falls?: Fall[];
+  grips?: Grip[];
   strikes?: {body:string; velocity:number}[];
   guards?: {actor:string; x:number; scale:number; from?:number; until:number}[];
 };
@@ -18,7 +20,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const all=(options.falls ?? []).map((f,i)=>ragdoll(f,-1-i));
   const dolls=all.filter(d=>!d.mark.from);
   const owner=new Map(dolls.flatMap(d=>d.bodies.map(b=>[b,d] as const)));
-  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length});
+  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length && !options.grips?.length});
   engine.gravity.y = cue.preset==="clear" ? 1.45 : cue.gravity ?? 1.45;
   const walls = [[960,ground+60,2400,120],[-60,0,120,2200],[1980,0,120,2200]] as const;
   const props = bodies.map(b => {
@@ -54,9 +56,9 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
       {isStatic:true,friction:.32,restitution:.12}), struck:false,
   }));
   const boundaries=walls.map(([x,y,w,h])=>Matter.Bodies.rectangle(x,y,w,h,{isStatic:true}));
-  Matter.Composite.add(engine.world, [
+  const scene=[
     ...guards.filter(g=>!g.from).map(g=>g.body),
-    ...boundaries,
+    ...boundaries.slice(1),
     ...props.map(p=>p.body),
     ...dolls.flatMap(d=>[...d.bodies,...d.joints]),
     ...links.map(j=>Matter.Constraint.create({
@@ -64,18 +66,23 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
       ...(j.length===undefined ? {} : {length:j.length}),
       ...(j.b>=0 ? { bodyB:props[j.b]!.body } : { pointB:{x:j.x,y:j.y} }),
     })),
-  ]);
+  ];
+  // Keep the entrance clear for incoming throws. The floor and all
+  // other scene colliders still interact with these bodies.
+  for(const wall of boundaries.slice(1)) wall.collisionFilter.mask=~8;
+  Matter.Composite.add(engine.world,boundaries[0]!);
   const round = (v:number) => Math.round(v*100)/100;
   const frame = () => props.flatMap(({body:b})=>[round(b.position.x),round(b.position.y),round(b.angle/rad)]);
   const frames = [frame()];
   const rate = fps*(cue.preset==="clear" ? 1 : cue.speed ?? 1);
+  const grips=(options.grips??[]).map(plan=>physicalGrip(engine,plan,rate));
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
   const landed=new Set<typeof all[number]>();
   const struck=new Set<typeof all[number]>();
-  // Freeze the last physical pose for the push-up. Remove its colliders
-  // when the actor leaves the floor so debris can settle into the gap.
+  // Keep all the joints in the simulation. A fall can land on another
+  // body without hitting the floor, so also watch for a settled pile.
   function recovery(d:typeof all[number],delay:number) {
-    if(d.mark.recover===undefined) return;
+    if(d.mark.recover===undefined || d.mark.stumble || d.track.rise!==undefined) return;
     d.track.rise=tick+Math.max(1,Math.round((delay+d.mark.recover)*rate));
   }
   let tick = 0;
@@ -88,6 +95,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     const speed = Math.round(fps*Math.abs(Matter.Vector.dot(
       Matter.Vector.sub(velocity(a),velocity(b)),collision.normal,
     )));
+    if(a.isSensor || b.isSensor) return;
     const first=owner.get(a), second=owner.get(b);
     if(first || second){
       const va=velocity(a), vb=velocity(b);
@@ -99,11 +107,10 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
           const dir=Math.sign(incoming) || Math.sign(d.pelvis.position.x-p.x) || 1;
           if(!flinch){
             d.release(tick,dir*Math.min(630,122+speed*1.12)*scale/fps);
-            recovery(d,1.6);
           }
           struck.add(d);
           hits.push({...hit,actor});
-        } else if(other===boundaries[0] && !landed.has(d) && speed>90 &&
+        } else if(d.track.first>=0 && other===boundaries[0] && !landed.has(d) && speed>90 &&
             d.landingParts.includes(limb)){
           hits.push({...hit,landing:actor});
           landed.add(d);
@@ -125,8 +132,21 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     for(const pair of event.pairs) contact(pair.bodyA,pair.bodyB,pair.collision);
   });
   const fixed=props.filter(p=>p.body.isStatic).map(p=>p.body);
-  const count = Math.ceil(Math.min(8,Math.max(0,seconds))*rate);
+  // A pickup may precede the release of a prop setup. Simulate this
+  // lead-in with the floor first, then introduce the setup on tick 0.
+  const firstTick=Math.min(0,...grips.map(g=>g.first));
+  for(tick=firstTick;tick<=0;tick++){
+    for(const g of grips) g.before(tick);
+    if(tick>firstTick) Matter.Engine.update(engine,1000/fps);
+    for(const g of grips) g.after(tick);
+  }
+  Matter.Composite.add(engine.world,scene);
+  // Continue through active performances even when a long rest or a
+  // late handoff crosses the usual eight-second free-prop window.
+  const activeUntil=Math.max(8,...all.filter(d=>d.mark.recover!==undefined || d.mark.stumble).map(d=>d.mark.until));
+  const count=Math.max(Math.ceil(Math.min(activeUntil,Math.max(0,seconds))*rate),...grips.map(g=>g.last));
   for (tick=1;tick<=count;tick++) {
+    for(const g of grips) g.before(tick);
     for (const d of all) {
       if(d.mark.from && tick===Math.ceil(d.mark.from*rate)){
         dolls.push(d);
@@ -141,12 +161,37 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
         const mask=d.mark.passing(tick/rate)?0:0xffffffff;
         for(const b of d.bodies)b.collisionFilter.mask=mask;
       }
-      if (tick/rate>=d.mark.until || tick===d.track.rise || (d.mark.flinch && struck.has(d))) {
+      if (tick/rate>=d.mark.until || (d.mark.flinch && struck.has(d))) {
         for (const item of [...d.joints,...d.bodies]) Matter.Composite.remove(engine.world,item);
         dolls.splice(i,1);
       } else if (d.mark.at!==undefined && d.track.first<0 && tick/rate<d.mark.until && tick>=d.mark.at*rate) {
         d.release(tick,(d.mark.facing==="left"?1:-1)*6*d.mark.scale);
-        recovery(d,1.6);
+      }
+    }
+    const down=dolls.filter(d=>d.track.first>=0 && (d.mark.recover!==undefined || d.mark.stumble));
+    for(const d of down){
+      if(!d.mark.stumble && d.track.rise===undefined && tick-d.track.first>rate*.9 &&
+          d.pelvis.speed<1.35 && d.pelvis.position.y>ground-180*d.mark.scale) recovery(d,.1);
+    }
+    if(down.some(d=>d.track.rise!==undefined && tick>=d.track.rise)){
+      // Reserve space in landing order. Each motor locks its own target
+      // on activation, so a later collision cannot teleport the group.
+      const row=down.sort((a,b)=>a.pelvis.position.x-b.pelvis.position.x);
+      const size=Math.min(184,960/row.reduce((n,d)=>n+d.mark.scale,0));
+      let edge=1920;
+      const marks=new Map<typeof all[number],number>();
+      for(const d of [...row].reverse()){
+        const half=size*d.mark.scale;
+        const x=Math.min(d.pelvis.position.x,edge-half);
+        marks.set(d,x);
+        edge=x-half;
+      }
+      edge=0;
+      for(const d of row){
+        const half=size*d.mark.scale;
+        const x=Math.max(marks.get(d)!,edge+half);
+        if(d.track.rise!==undefined && tick>=d.track.rise) d.drive(tick,rate,x);
+        edge=x+half;
       }
     }
     for (let i=guards.length-1;i>=0;i--) {
@@ -175,10 +220,11 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
       }
     }
     Matter.Engine.update(engine,1000/fps);
+    for(const g of grips) g.after(tick);
     for (const d of dolls) if(d.track.first>=0 && tick/rate<d.mark.until) d.record();
     frames.push(frame());
-    if (!all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
+    if (!grips.length && !all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
   }
   const poses=all.map(d=>d.track).filter(d=>d.frames.length);
-  return {props:props.map(p=>p.art),links,frames,hits,poses,rate};
+  return {props:props.map(p=>p.art),links,frames,hits,poses,rate,grips:grips.map(g=>g.track)};
 }

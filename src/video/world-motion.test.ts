@@ -36,6 +36,21 @@ describe("world rigid bodies",()=>{
     expect(mirror.poses[0]!.frames.at(-1)![0]).toBeLessThan(target.x-100);
   });
 
+  it("still blocks a rolling ball after standing up, even after a long delay",()=>{
+    const cue={preset:"custom" as const,bodies:[{...ball,x:1500,y:820,vx:-430,spin:-430,density:2}]};
+    const fall={...target,x:580,at:0,until:5,recover:.15};
+    const sim=bakeWorld(cue,5,{falls:[fall]});
+    const free=bakeWorld(cue,5);
+    const pose=sim.poses[0]!;
+    expect(pose.steady!).toBeGreaterThan(pose.rise!);
+    expect(sim.frames[pose.steady!]).toEqual(free.frames[pose.steady!]);
+    expect(sim.frames.at(-1)![0]).toBeGreaterThan(free.frames.at(-1)![0]!+40);
+    expect(pose.frames.at(-1)![1]).toBeLessThan(670);
+    const late=bakeWorld({preset:"clear"},11,{falls:[{...fall,at:3,until:11,recover:5}]}).poses[0]!;
+    expect(late.rise!).toBeGreaterThan(8*60);
+    expect(late.steady!).toBeGreaterThan(late.rise!);
+  });
+
   it("lets a falling body knock another actor down regardless of cast order",()=>{
     const pair=[{...target,x:800},{...target,actor:"sol",x:1130}];
     for(const falls of [pair,[...pair].reverse()]){

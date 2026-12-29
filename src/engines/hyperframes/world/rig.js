@@ -153,9 +153,8 @@ function puppet(rig,a,impact,body,held){
   // Counter the character mirror so jersey numbers always read forwards.
   move(id+"Shirt",0,0,0,(1-.23*turn)*(member.design==="athlete"?face:1),1);
   let x=stride?stride[0]:mix(a.x,a.to,progress);
-  const acting=!reduced && balancePose(a,impact,body);
-  if(held || acting){
-    x=drawBody(rig,held??acting,face,scale);
+  if(held){
+    x=drawBody(rig,held,face,scale);
   }else if(body){
     x=drawBody(rig,body.pose,face,scale);
   }else if(stride && !stopped && !duck && !cheer){
@@ -182,7 +181,7 @@ function puppet(rig,a,impact,body,held){
   const squeeze=landing ? clamp((Math.abs(t-landing.at)-.048)*16) : 1;
   const blink=reduced?1:Math.max(.045,Math.min(squeeze,clamp(Math.abs(((t+.54*i)%3.1)-2.43)*13)));
   const settled=body && (landing?t>landing.at+.36:body.elapsed>1.25);
-  const mood=acting?.balanced?"smile":settled?"frown":flinch>.1||body||acting?"gasp":cheer?"smile":a.expression ?? "smile";
+  const mood=body?.balanced?"smile":settled?"frown":flinch>.1||body?"gasp":cheer?"smile":a.expression ?? "smile";
   for(const s of [-1,1]){
     move(id+"Eye"+s,0,0,0,1,blink);
     move(id+"Iris"+s,9-s*3,5+duck*6);

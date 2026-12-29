@@ -13,7 +13,7 @@ function stage(board:unknown) {
   return worldPlan(episode,draftTimeline(episode));
 }
 
-const script=["movement","ragdoll","acting","handling","views"].map(name=>
+const script=["movement","ragdoll","handling","views"].map(name=>
   readFileSync("src/engines/hyperframes/world/"+name+".js","utf8")).join("\n");
 type Pose=number[] & {balanced?:boolean;open?:boolean};
 type Shot=ReturnType<typeof stage>["shots"][number];
@@ -26,9 +26,8 @@ function runtime(data:ReturnType<typeof stage>,shot:Shot) {
       hold(time){t=time; const poses=handleProp(shot);return {item,poses}},
       pose(time,key){
         t=time;
-        const a=[...shot.actors,...shot.extras].find(a=>a.actor===key);
         const body=sampleBody(shot,key);
-        return balancePose(a,shot.impacts.find(h=>h.actor===key),body)??body?.pose;
+        return body && Object.assign(body.pose,{balanced:body.balanced});
       },
       head(design){return alternateHead("test",{design},["red","brown"])}
     })`,{
@@ -80,23 +79,72 @@ describe("illustrated acting",()=>{
           const {item:[x,y],poses}=hold(time);
           const hand=poses.get(key)!;
           const actor=shot.actors.find(a=>a.actor===key)!;
-          expect(hand[19]).toBeCloseTo(x-(actor.facing==="left"?-1:1)*(h.radius+19*actor.scale));
-          expect(hand[20]).toBeCloseTo(y);
+          const distance=Math.hypot(x-hand[19]!,y-hand[20]!);
+          expect(Math.sign(x-hand[19]!)).toBe(actor.facing==="left"?-1:1);
+          // The joint can rotate and compress on impact.
+          expect(Math.abs(distance-h.radius-19*actor.scale)).toBeLessThan(9);
           return [x,y];
         };
-        const start=grip(h.at,h.actor);
+        const sim=shot.grip!;
+        const events=sim.events.map(e=>e.kind);
+        expect(events[0]).toBe("pickup");
+        const at=sim.at+sim.events[0]!.tick/sim.rate;
+        expect(Math.abs(h.at-at)).toBeLessThan(1/sim.rate);
+        const start=grip(at,h.actor);
         if(h.pickup==="grab") expect(start[1]).toBeGreaterThan(810);
         if(h.pickup==="catch") expect(hold(shot.start).item[0]).toBeGreaterThan(1920);
         const a=shot.actors.find(a=>a.actor===h.actor)!;
         expect(grip(a.at+a.duration/2,h.actor)[0]).toBeGreaterThan(start[0]!);
         if(h.giveTo){
+          expect(events).toContain("pass");
+          expect(sim.frames.some(f=>f[3]===3)).toBe(true);
           expect(grip(h.pass,h.actor)).toEqual(grip(h.pass,h.giveTo));
           grip(h.pass+.5,h.giveTo);
           expect(shot.end).toBeGreaterThan(h.pass+.5);
         }
-        expect(hold(h.at).item).toEqual(start);
+        if(h.releaseAt!==undefined){
+          expect(events.at(-1)).toBe("release");
+          const free=sim.frames.slice(sim.events.at(-1)!.tick-sim.first);
+          expect(free.every(f=>f[3]===0)).toBe(true);
+          const floor=Math.max(...free.map(f=>f[1]!));
+          expect(floor).toBeGreaterThan(818);
+          const landing=free.findIndex(f=>f[1]!>818);
+          expect(Math.min(...free.slice(landing).map(f=>f[1]!))).toBeLessThan(floor-42);
+        }
+        expect(hold(at).item).toEqual(start);
       }
     }
+  });
+
+  it("misses a deflected ball and never scores a phantom catch",()=>{
+    const scene=structuredClone(shortcut.scenes[0]!);
+    const world=scene.staging.world;
+    Object.assign(world,{crowd:{count:0},physics:{preset:"custom",at:.12,bodies:[
+      {id:"screen",shape:"crate",fixed:true,x:1150,y:280,width:130,height:660},
+    ]}});
+    const data=stage({...shortcut,scenes:[scene]});
+    const sim=data.shots[0]!.grip!;
+    expect(sim.events.map(e=>e.kind)).toEqual(["miss"]);
+    expect(sim.frames.every(f=>f[3]===0)).toBe(true);
+    expect(data.sounds.some(s=>s.kind==="impact" && s.gain===.33)).toBe(false);
+  });
+
+  it("transfers held mass into a moving wrist and preserves release momentum",()=>{
+    function carry(mass:number){
+      const scene={...shortcut.scenes[0],staging:{speaker:"pip",world:{
+        actors:[{actor:"pip",x:320,to:1330,duration:2,action:"run"}],
+        handling:{actor:"pip",pickup:"carry",at:0,item:"book",mass,releaseAt:1},
+      }}};
+      return stage({...shortcut,scenes:[scene]}).shots[0]!.grip!;
+    }
+    const light=carry(.3), heavy=carry(3);
+    expect(heavy.frames[44]![7]).toBeGreaterThan(light.frames[44]![7]!);
+    expect(heavy.frames[66]![0]).toBeGreaterThan(heavy.frames[60]![0]!+20);
+    expect(heavy.frames[66]![3]).toBe(0);
+    expect(carry(3)).toEqual(heavy);
+    for(const mass of [.19,5.01])expect(worldBeat.safeParse({
+      handling:{actor:"pip",pickup:"carry",at:0,item:"book",mass},
+    }).success).toBe(false);
   });
 
   it("plants each participant separately after the station pile-up",()=>{
@@ -108,10 +156,20 @@ describe("illustrated acting",()=>{
       const at=track.at+p.rise!/track.rate;
       const last=pose(shot.end-.01,p.actor)!;
       expect(last.balanced).toBe(true);
-      expect(last[1]).toBeCloseTo(880-224*a.scale);
-      expect(last[15]).toBeCloseTo(880-32*a.scale);
-      expect(last[25]).toBeCloseTo(last[15]);
-      expect(pose(at,p.actor)!.slice(0,27)).toEqual(p.frames.at(-1)!.slice(0,27));
+      expect(Math.abs(last[1]!-(880-224*a.scale))).toBeLessThan(6);
+      for(const ankle of [15,25])expect(Math.abs(last[ankle]!-(880-32*a.scale))).toBeLessThan(3);
+      expect(p.steady!).toBeGreaterThan(p.rise!);
+      expect(p.frames.length+p.first).toBeGreaterThan(p.steady!);
+      expect(pose(at,p.actor)![1]).toBeGreaterThan(last[1]!+60);
+      expect(pose(at+.35,p.actor)![1]).toBeCloseTo(p.frames[p.rise!-p.first+21]![1]!);
+      // A walking shoulder sits closer to the neck than a resting one.
+      // The solver pins and drawing must widen together on both sides.
+      for(const side of [-1,1]){
+        const i=side<0?7:17;
+        const shoulder=last[0]!+side*(a.facing==="left"?-1:1)*last[28]!*a.scale;
+        const length=Math.hypot(last[i]!-shoulder,last[i+1]!-last[1]!+105*a.scale);
+        expect(Math.abs(length/a.scale-78)).toBeLessThan(4);
+      }
       expect(pose(shot.end-.01,p.actor)).toEqual(last);
       return last[0]!;
     }).sort((a,b)=>a-b);
@@ -119,15 +177,30 @@ describe("illustrated acting",()=>{
     expect(xs.slice(1).every((x,i)=>x-xs[i]!>210)).toBe(true);
   });
 
-  it("staggers only on contact and regains balance without a ragdoll",()=>{
+  it("keeps both palms on stage during near-edge stumbles in either direction",()=>{
+    for(const [board,index] of [[shortcut,5],[push,0]] as const){
+      const data=stage({...board,scenes:[board.scenes[index]]});
+      const shot=data.shots[0]!;
+      const reaction=shot.actors.find(a=>a.react==="stumble")!;
+      const pose=data.tracks[shot.track]!.poses.find(p=>p.actor===reaction.actor)!;
+      const palms=pose.frames.flatMap(f=>[f[9]!,f[19]!]);
+      expect(Math.min(...palms)).toBeGreaterThan(32*reaction.scale);
+      expect(Math.max(...palms)).toBeLessThan(1920-32*reaction.scale);
+    }
+  });
+
+  it("uses a supported ragdoll for a stumble only on contact",()=>{
     const data=stage({...push,scenes:[push.scenes[0]]});
     const shot=data.shots[0]!;
     const hit=shot.impacts.find(h=>h.actor==="sol")!;
     const {pose}=runtime(data,shot);
     expect(pose(hit.at-.01,"sol")).toBeUndefined();
-    expect(pose(hit.at+.42,"sol")![25]).toBeLessThan(pose(hit.at,"sol")![25]!);
+    const start=pose(hit.at,"sol")!, step=pose(hit.at+.42,"sol")!;
+    // Sol faces left and is pushed right. The rightward leg takes the step.
+    expect(step[15]).toBeLessThan(start[15]!-12);
+    expect(step[1]).toBeGreaterThan(start[1]!+15);
     expect(pose(hit.at+1.4,"sol")!.balanced).toBe(true);
-    expect(data.tracks[0]!.poses).toEqual([]);
+    expect(data.tracks[0]!.poses[0]!.first).toBe(hit.tick);
   });
 
   it("reserves a passing lane and disables floor collisions only for the detour",()=>{
@@ -148,7 +221,7 @@ describe("illustrated acting",()=>{
     const handling={actor:"pip",pickup:"catch",at:.6,item:"ball",giveTo:"ace",passAt:3.4} as const;
     const check=(beat:WorldBeat)=>checkActors({environment:"court"},["pip","ace"],[beat]);
     expect(check({actors,handling})).toEqual([]);
-    for(const change of [{at:.1},{at:1},{giveTo:"pip"},{giveTo:"jun"},{giveTo:undefined},{passAt:3}]){
+    for(const change of [{releaseAt:3.6},{at:.1},{at:1},{giveTo:"pip"},{giveTo:"jun"},{giveTo:undefined},{passAt:3}]){
       expect(check({actors,handling:{...handling,...change}})).not.toEqual([]);
     }
     for(const invalid of [{actors:[{actor:"pip",recover:-1}]},{crowd:{count:8,mood:"missing"}},

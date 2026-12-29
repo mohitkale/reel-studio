@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { NativeSelect } from "@/components/ui/native-select";
-import { angles, blocking, checkActors, crowdActions, locations, moods, moves, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
+import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
 import { worldPresets, worldPhysics } from "@/video/world-physics";
 
 const boardSchema = z.looseObject({
@@ -63,6 +63,9 @@ export function WorldEditor({ input, busy, onEdit }: {
     !checkActors(defaults,ids,[{actors,handling:cue}]).some(issue=>issue.path.includes("handling"));
   const start=(actor:string)=>({actor,item:"ball",pickup:"carry",at:0} as const);
   const pickupTime=(mode:string)=>mode==="carry"?0:handling?.at || .6;
+  const lastGrip=handling?.giveTo?handoffTime(beat):handling?.at ?? 0;
+  const releases=[.75,1.5,2.5].map(delay=>Math.round((lastGrip+delay)*100)/100).filter(t=>t<=30);
+  if(handling?.releaseAt!==undefined) releases.push(handling.releaseAt);
   function edit(change:Partial<WorldBeat>) {
     if (!board || busy || scene.staging?.locked) return;
     const next = { ...scene, staging:{ ...scene.staging, world:{ ...beat,...change } } };
@@ -162,6 +165,24 @@ export function WorldEditor({ input, busy, onEdit }: {
                   <option value="">Keep the prop</option>
                   {actors.map(({actor})=><option key={actor} value={actor}
                     disabled={!allowed({...handling,giveTo:actor})}>{nameOf(actor)}</option>)}
+                </NativeSelect>
+              </label>
+              <label>Prop mass
+                <NativeSelect value={handling.mass ?? ""} onChange={e=>edit({
+                  handling:{...handling,mass:e.target.value?Number(e.target.value):undefined},
+                })}>
+                  <option value="">Default for item</option>
+                  {[...new Set([.5,1,2,4,handling.mass ?? 1])].sort((a,b)=>a-b).map(m=>
+                    <option key={m} value={m}>{m}</option>)}
+                </NativeSelect>
+              </label>
+              <label>Release from grip
+                <NativeSelect value={handling.releaseAt ?? ""} onChange={e=>edit({
+                  handling:{...handling,releaseAt:e.target.value?Number(e.target.value):undefined},
+                })}>
+                  <option value="">Hold through cut</option>
+                  {[...new Set(releases)].sort((a,b)=>a-b).map(t=>
+                    <option key={t} value={t}>Drop at {t}s</option>)}
                 </NativeSelect>
               </label>
               <p className="sm:col-span-2 text-muted-foreground">Use a standing recipient. Edit times in <code>world.handling</code> and <code>world.actors</code> below.</p>

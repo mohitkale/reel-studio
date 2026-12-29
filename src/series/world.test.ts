@@ -37,12 +37,12 @@ describe("illustrated world",()=>{
   });
 
   it("clears the last domino before releasing a bystander at different cast scales",()=>{
-    const {episode}=compileSeries(shortcut);
+    const {episode}=compileSeries({...shortcut,scenes:[shortcut.scenes[2]]});
     for(const scale of [.65,.9,1,1.16]){
       episode.world!.characters!.find(c=>c.actor==="jun")!.scale=scale;
-      episode.scenes[2]!.world!.actors![1]!.x=1490;
+      episode.scenes[0]!.world!.actors![1]!.x=1490;
       const plan=worldPlan(episode,draftTimeline(episode));
-      const shot=plan.shots[2]!, sim=plan.tracks[shot.track]!;
+      const shot=plan.shots[0]!, sim=plan.tracks[shot.track]!;
       const hit=sim.hits.find(h=>h.actor==="jun")!;
       expect(hit.tick).toBeGreaterThan(sim.hits[0]!.tick);
       expect(sim.poses[0]!.frames.every(f=>f[0]!>0 && f[0]!<1920 && f[1]!<=880)).toBe(true);

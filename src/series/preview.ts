@@ -141,7 +141,7 @@ export function sceneAudioKey(
   const heard = {
     ...(episode.world ? {
       world: episode.world,
-      physicsVersion: 4, // Re-score pickups, handoffs and crowd avoidance.
+      physicsVersion: 5, // Score actual grip contacts, drops and active recoveries.
       shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
     } : {}),
     ...(episode.cafe ? {

@@ -82,7 +82,7 @@
               "to": 912,
               "action": "walk",
               "duration": 2.4,
-              "at": 1.3,
+              "at": 1.42,
               "view": "profile"
             },
             {
@@ -97,14 +97,15 @@
             "actor": "pip",
             "item": "ball",
             "pickup": "catch",
-            "at": 0.76
+            "at": 0.93,
+            "mass": 0.9
           },
           "crowd": {
             "count": 9,
             "action": "walk",
             "direction": "left",
             "ragdolls": [
-              840
+              990
             ],
             "avoid": true
           }
@@ -140,6 +141,7 @@
             "actor": "pip",
             "item": "ball",
             "pickup": "carry",
+            "mass": 0.9,
             "at": 0
           }
         }
@@ -173,7 +175,7 @@
               "x": 1540,
               "react": "fall",
               "expression": "flat",
-              "recover": 0.34
+              "recover": 0.5
             }
           ],
           "physics": {
@@ -238,7 +240,7 @@
               1400
             ],
             "direction": "left",
-            "recover": 0.48,
+            "recover": 0.32,
             "mood": "concerned"
           },
           "actors": [
@@ -249,7 +251,7 @@
               "to": 1190,
               "react": "fall",
               "duration": 2.4,
-              "recover": 0.55
+              "recover": 0.62
             },
             {
               "actor": "nova",
@@ -345,7 +347,7 @@
       "type": "statement",
       "headline": "Extra charge",
       "narration": "Next time, I'm charging for the shortcut.",
-      "durationHint": 4.6,
+      "durationHint": 5.8,
       "staging": {
         "speaker": "pip",
         "world": {
@@ -392,7 +394,9 @@
             "pickup": "grab",
             "at": 0.54,
             "giveTo": "ace",
-            "passAt": 3.42
+            "passAt": 3.42,
+            "mass": 0.9,
+            "releaseAt": 4.14
           }
         }
       }

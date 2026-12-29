@@ -39,10 +39,12 @@ it("authors a handoff, enforces compatible poses and keeps other shots unchanged
     choose("Pickup","catch");
     choose("Held prop","book");
     choose("Hand over to","ace");
+    choose("Prop mass","2");
+    choose("Release from grip","2.45");
     const board=JSON.parse(input);
     const beat=worldBeat.parse(board.scenes[0].staging.world);
     expect(checkActors({environment:"park"},["pip","ace"],[beat])).toEqual([]);
-    expect(beat.handling).toEqual({actor:"pip",pickup:"catch",item:"book",at:.6,giveTo:"ace"});
+    expect(beat.handling).toEqual({actor:"pip",pickup:"catch",item:"book",at:.6,giveTo:"ace",mass:2,releaseAt:2.45});
     expect(beat.crowd).toMatchObject({mood:"concerned",recover:0,ragdolls:[1200]});
     expect(beat.actors![0]!.view).toBe("profile");
     expect(board.scenes[1]).toEqual(shortcut.scenes[1]);

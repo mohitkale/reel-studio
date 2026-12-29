@@ -3021,6 +3021,18 @@
                             "type": "number",
                             "minimum": 1.3,
                             "maximum": 24
+                          },
+                          "mass": {
+                            "description": "Mass in the same solver units as the character's hand (1).",
+                            "type": "number",
+                            "minimum": 0.2,
+                            "maximum": 5
+                          },
+                          "releaseAt": {
+                            "description": "Open the current grip this many seconds from the cut and let the item fall.",
+                            "type": "number",
+                            "minimum": 0.6,
+                            "maximum": 30
                           }
                         },
                         "required": [

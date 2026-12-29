@@ -81,7 +81,10 @@ to set off a chain reaction like the one at the station in **The Shortcut**.
 Add `"recover": 0.5` to let them push themselves back up. For a near miss,
 set `"avoid": true` on the crowd. Try a profile or rear view and
 [stage a handoff](docs/SERIES.md#stage-a-handoff) with `world.handling`.
-Kit catches a ball in the park and passes a coffee to Sol in **One Small Push**.
+Matter.js keeps the character's joints active while they regain their footing.
+In **One Small Push**, Kit catches a ball, carries it and lets it bounce.
+Try changing its `mass` and `releaseAt` in **Direct a shot** or in the JSON.
+The hand must touch the item for a catch or handoff to succeed.
 
 **[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
 animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)

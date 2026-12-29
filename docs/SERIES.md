@@ -2020,7 +2020,7 @@ To set exact times, use this inside `staging.world`.
   ],
   "handling": {
     "actor": "kit", "item": "cup", "pickup": "grab", "at": 0.66,
-    "giveTo": "sol", "passAt": 3.65
+    "giveTo": "sol", "passAt": 3.65, "mass": 0.65
   }
 }
 ```
@@ -2038,9 +2038,32 @@ keep the prop. With a recipient, the default handoff follows arrival.
 An explicit `passAt` must be at least 1.3 seconds from the cut, 0.95 seconds
 after pickup and 0.45 seconds after the walk or run ends.
 
-The prop follows the hands on a timed path. To let a ball roll freely,
-use a physics cue in a separate shot. Clear any previous simulation with
-`"physics": {"preset": "clear"}` when switching back to holding the ball.
+Matter.js simulates the item, elbow and wrist. The storyboard sets the
+shoulder movement and when the hand reaches. The grip closes on contact.
+A pedestrian or obstacle can deflect a toss and spoil a catch. During a
+handoff the giver waits for the receiver to make contact before letting go.
+Pickup and transfer sounds follow the actual grip events.
+
+In **Direct a shot**, choose **Prop mass** and **Release from grip**.
+Use `mass` from 0.2 to 5 in solver units. A heavier item pulls harder on
+the wrist. The defaults are 0.6 for a cup, 0.85 for a ball, 1.25 for a
+book and 1.8 for a parcel. The mass of an unscaled hand is 1.
+
+Set `releaseAt` in seconds from the cut, at least 0.5 seconds after pickup
+or handoff. The current holder opens their hand. The item keeps its velocity
+and can hit the floor, other props or a physical bystander. Omit the field
+to keep holding it. For example, try this cue on the court in **The Shortcut**.
+
+```json
+{
+  "actor": "pip", "item": "ball", "pickup": "grab", "at": 0.54,
+  "giveTo": "ace", "passAt": 3.42, "mass": 0.9, "releaseAt": 4.14
+}
+```
+
+Handling lasts one shot. Clear a previous prop setup with
+`"physics": {"preset": "clear"}` to avoid showing a second copy.
+Reduced motion uses held poses and a stationary item at the release mark.
 
 #### Build a physical gag
 
@@ -2053,7 +2076,9 @@ and `gravity` from 0.2 to 3. Add `durationHint` to allow time for the action.
 
 Matter.js simulates the props locally at 60 steps per simulated second. Positions
 carry across cuts in the same location until a new setup, a location change or
-`{"preset":"clear"}`. Each setup holds its last pose after eight seconds of playback.
+`{"preset":"clear"}`. Free prop motion normally holds its last pose after
+eight seconds. A grip, stumble or recovery can extend the simulation through
+the end of its shot.
 Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `stumble`,
 `fall` or `cheer`. Walking, running and stationary actors set to `flinch`, `stumble` or `fall`
 wait for direct contact. An impact elsewhere in the shot can trigger
@@ -2092,8 +2117,12 @@ After a fall, use **After landing** or set `recover` on the actor or crowd
 to a delay of 0 to 5 seconds. Omit it to stay down. The character plants
 their hands, draws their feet under them and stands. Allow about 1.5 seconds
 after the delay for the motion. Increase `durationHint` for a late impact.
-Once the get-up starts, the character leaves the collision simulation.
-Use a new shot for another fall. Reduced motion keeps actors upright.
+The same 15 linked bodies stay active throughout recovery. Motors apply
+forces and torque to tuck the legs, brace the arms and shift weight over
+the feet. The knees extend once a shoe reaches the ground. An obstacle
+can interfere with standing up. A recovered character can still stop
+a rolling ball. Use a new shot for another fall. Reduced motion keeps
+actors upright.
 
 #### Stage a moving crowd
 

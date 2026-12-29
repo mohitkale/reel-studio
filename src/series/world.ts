@@ -57,6 +57,8 @@ const transfer = z.strictObject({
   at:z.number().min(0).max(20).describe("Pickup time from the cut. Use zero for carry."),
   giveTo:castId.optional().describe("A second standing actor who takes the item after the carry."),
   passAt:z.number().min(1.3).max(24).optional().describe("Time the recipient takes the weight of the item."),
+  mass:z.number().min(.2).max(5).optional().describe("Mass in the same solver units as the character's hand (1)."),
+  releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({
   environment: z.enum(locations).optional(),
@@ -106,6 +108,7 @@ export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
   const h=beat.handling;
   if(h) end.push(h.giveTo?handoffTime(beat)+.85:h.at+.7);
+  if(h?.releaseAt!==undefined) end.push(h.releaseAt+1.15);
   const cue = beat.physics;
   const release = cue && cue.preset !== "clear" ?
     releaseTime(beat)+(hint ? .5 : Math.min(8,3/(cue.speed ?? 1))) : 0;
@@ -136,6 +139,8 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
       const receiver=beat.actors?.find(a=>a.actor===h.giveTo);
       const carry=giver?.to!==undefined;
       const alreadyHeld=h.pickup==="carry";
+      if(h.releaseAt!==undefined && h.releaseAt<(h.giveTo?handoffTime(beat):h.at)+.5)
+        issues.push({path:[...path,"handling","releaseAt"],message:"Release at least half a second after pickup or handoff."});
       const validMove=giver && (alreadyHeld?h.at===0:h.at>=.45) && (carry ?
         (giver.action===undefined || giver.action==="walk" || giver.action==="run") &&
           (alreadyHeld || (giver.at??0)>=h.at+.45 && giver.x!==undefined) && giver.to!==giver.x :

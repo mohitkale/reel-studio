@@ -1,4 +1,5 @@
 import Matter from "matter-js";
+import { ease, pull, rotateToward } from "./world-motors";
 import { ground } from "./world-physics";
 
 export type Fall = {
@@ -12,6 +13,7 @@ export type Fall = {
   motion?: (seconds:number)=>number[];
   flinch?: boolean;
   recover?:number;
+  stumble?:number;
   passing?: (seconds:number)=>boolean;
   // Absent for an impact-triggered fall. Times are relative to the simulation.
   at?: number;
@@ -102,7 +104,7 @@ export function ragdoll(mark: Fall, group: number) {
   });
 
   const frames:number[][]=[];
-  const track={actor:mark.actor,first:-1,frames,rise:undefined as number|undefined};
+  const track={actor:mark.actor,first:-1,frames,rise:undefined as number|undefined,steady:undefined as number|undefined};
   let span=32, shoulder=76;
   // Follow both ends of every moving limb up to the actual contact. Static
   // bodies need explicit velocities for relative impact speed and direction.
@@ -143,7 +145,15 @@ export function ragdoll(mark: Fall, group: number) {
     }
   }
   place(mark.from ?? 0);
+  let stance:number|undefined;
+  let direction=face;
+  let plant:number|undefined;
   function release(tick:number, velocity:number) {
+    direction=Math.sign(velocity)||face;
+    if(mark.stumble){
+      track.rise=tick;
+      velocity*=.42;
+    }
     track.first=tick;
     // Break balance in the direction of the incoming blow. Feet start
     // planted. The solver transfers the contact impulse to the struck limb.
@@ -158,6 +168,7 @@ export function ragdoll(mark: Fall, group: number) {
     const spin=velocity/scale;
     Body.setAngularVelocity(chest,spin/90);
     Body.setAngularVelocity(head,spin*Math.abs(spin)/610);
+    if(mark.stumble) return;
     for(const {s,arm,forearm,hand} of limbs){
       for(const b of [arm,forearm,hand]) {
         Body.setVelocity(b,{x:momentum*.55+velocity*.24+s*face*4.6*scale,y:-4.4*scale});
@@ -165,6 +176,67 @@ export function ragdoll(mark: Fall, group: number) {
       Body.setAngularVelocity(arm,-s*face*.067);
     }
   }
+  // Active ragdoll. Motors work against gravity, contacts and joint limits.
+  // Keep every body dynamic, including after the character finds balance.
+  function drive(tick:number,rate:number,x:number){
+    const age=(tick-track.rise!)/rate;
+    const stumble=mark.stumble;
+    stance ??= x;
+    const u=stumble?Math.min(1,age/stumble):0;
+    const dip=Math.sin(Math.PI*ease(u/.69));
+    const weight=ease(age/.29);
+    // Wait for the support shoe to land before extending the knees.
+    if(plant===undefined && age>.34 && limbs.some(l=>l.shoe.bounds.max.y>=ground-5*scale)) plant=tick;
+    const stand=stumble?1:plant===undefined?0:ease((tick-plant)/rate/.76);
+    const lean=stumble?direction*(23*dip-8*Math.sin(Math.PI*ease((u-.48)/.52))):
+      face*(24*(1-stand)-5*Math.sin(Math.PI*ease((stand-.65)/.35)));
+    const root=stance+(stumble?direction*scale*62*ease(u/.72):0);
+    const h=90+136*stand-50*dip;
+    const k=scale;
+    const gain=stumble?.13:.015+.13*weight;
+    const target=(b:Matter.Body,dx:number,dy:number,angle:number,strength=1)=>{
+      pull(b,root+k*dx,ground+k*(dy-h),gain*strength,k*(1.9+2*weight));
+      rotateToward(b,angle,gain);
+    };
+    const r=lean*rad;
+    target(pelvis,0,0,0);
+    target(chest,91*Math.sin(r),-91*Math.cos(r),r);
+    target(head,4*face+243*Math.sin(r),-282*Math.cos(r),r*.54);
+    // Widen both the physical anchors and the drawing as the actor turns
+    // out of a stride. Matter stores pointA in the parent's rotated axes.
+    const widenHip=(32-span)*.14, widenShoulder=(76-shoulder)*.14;
+    span+=widenHip;
+    shoulder+=widenShoulder;
+    for(const l of limbs){
+      const s=l.s*face;
+      if(widenHip) Vector.add(l.socket.pointA,Vector.rotate({x:s*k*widenHip,y:0},pelvis.angle),l.socket.pointA);
+      if(widenShoulder) Vector.add(l.sleeve.pointA,Vector.rotate({x:s*k*widenShoulder,y:0},chest.angle),l.sleeve.pointA);
+      const foot=s*(61+24*dip);
+      const height=h-32-(s===direction?42*dip:0);
+      const dx=foot-s*span;
+      const len=Math.max(1,Math.hypot(dx,height));
+      const bend=face*Math.sqrt(Math.max(0,97**2-len*len/4))/len;
+      const kneeX=s*span+dx/2+height*bend, kneeY=height/2-dx*bend;
+      target(l.thigh,(s*span+kneeX)/2,kneeY/2,Math.atan2(s*span-kneeX,kneeY));
+      target(l.shin,(kneeX+foot)/2,(kneeY+height)/2,Math.atan2(kneeX-foot,height-kneeY));
+      target(l.shoe,foot+face*15,height+10,0,1.75);
+      const brace=1-ease(stand*2.5);
+      const palmX=s*(110+80*dip)+face*34*brace;
+      const palmY=54+(h-19-54)*brace-(168+35*l.s)*dip;
+      const ax=s*shoulder*Math.cos(r)+105*Math.sin(r);
+      const ay=s*shoulder*Math.sin(r)-105*Math.cos(r);
+      const ex=(ax+palmX)/2+s*(9+18*brace);
+      const ey=(ay+palmY)/2+34*dip;
+      const upper=Math.atan2(ax-ex,ey-ay), lower=Math.atan2(ex-palmX,palmY-ey);
+      target(l.arm,(ax+ex)/2,(ay+ey)/2,upper);
+      target(l.forearm,(ex+palmX)/2,(ey+palmY)/2,lower);
+      target(l.hand,palmX,palmY,lower,brace+1);
+    }
+    const upright=stand>.97 && (!stumble || u>.94) && Math.abs(chest.angle)<.16 &&
+      pelvis.position.y<ground-209*k && Math.abs(pelvis.velocity.y)<1.8;
+    if(upright) track.steady ??= tick;
+  }
+
   // Flat pose samples keep the embedded preview small. See world/ragdoll.js.
   function record() {
     for(let pass=0;pass<3;pass++) for(const limit of limits) limit();
@@ -178,5 +250,5 @@ export function ragdoll(mark: Fall, group: number) {
     frames.push(sample.map(n=>Math.round(n*100)/100));
   }
   const landingParts=[chest,head,pelvis,...limbs.map(l=>l.hand)];
-  return {mark, bodies, joints, track, place, release, record, landingParts, pelvis};
+  return {mark, bodies, joints, track, place, release, record, drive, landingParts, pelvis};
 }
