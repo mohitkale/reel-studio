@@ -166,8 +166,9 @@ and switch to **Pro** for finer control over individual scenes.
 
 ### Marketing Studio
 
-**Turn a website into a 24-second product promo.** Paste your landing page in **Website to promo**.
-Pick two features, check the script against the page and choose a phone or desktop layout.
+**Turn a website into a narrated product tour.** Paste your landing page in **Website to promo**.
+Zoom in on a tool, show a before-and-after example from the page and finish with a link.
+Check the quotes and camera moves, then export portrait and landscape cuts with optional local music and sound effects.
 You can also ask your agent, “Draft a vertical and a widescreen promo for my website.”
 [Start with a URL](docs/SERIES.md#website-to-promo) · [Use MCP](docs/MCP.md#website-to-promo)
 

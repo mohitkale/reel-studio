@@ -40,6 +40,8 @@ GAL01 and SER01 include [Website to promo](SERIES.md#website-to-promo). The edit
 `POST /api/series-episodes/start` accept authorized page captures through `growth.action = "sitePromo"`.
 `create_series_episode` exposes the same [MCP action](MCP.md#website-to-promo) over stdio and HTTP.
 Storyboard v1 uses `pack.sitePromo` for offline portrait and landscape cuts with source checks.
+Guided tours use captured page regions, narrated examples, adjustable camera moves,
+speech-based timing and optional local music and interaction sounds.
 
 The existing GAL01, SER01 and REC01 workflows include [Marketing Studio](SERIES.md#marketing-studio).
 Create and Gallery open its campaign editor. Series accepts `pack.marketing` in compact JSON.

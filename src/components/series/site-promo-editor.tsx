@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import {
   fitsSiteCard, sitePromoSchema, siteSnapshot, siteStoryboard, type SiteSnapshot,
 } from "@/series/site-promo";
+import { movements, type SiteShot } from "@/series/site-tour";
 import { growth, show } from "./remix";
 
 type Aspect = "9:16" | "16:9";
@@ -28,7 +29,9 @@ function existing(input: string) {
     const parsed = sitePromoSchema.safeParse(board.pack?.sitePromo);
     if (!parsed.success || !parsed.data.images) return;
     return { snapshot: { site: parsed.data.site, images: parsed.data.images },
-      captureId: parsed.data.captureId, sources: parsed.data.sources, format: board.format };
+      captureId: parsed.data.captureId, sources: parsed.data.sources, format: board.format,
+      music: board.music !== "none", effects: board.sfx !== "off", still: board.reduceMotion === true,
+      shots: parsed.data.shots, voice: board.voice as unknown };
   } catch { return; }
 }
 
@@ -46,6 +49,12 @@ export function SitePromoEditor({ input, onEdit, busy, saved }: {
   const [snapshot, setSnapshot] = useState<SiteSnapshot | undefined>(start?.snapshot);
   const [captureId, setCaptureId] = useState<string | undefined>(start?.captureId);
   const [choices, choose] = useState<number[]>(featureNumbers(start?.sources ?? []));
+  const [guided, guide] = useState(!choices.length);
+  const [music, score] = useState(start?.music ?? true);
+  const [effects, sounds] = useState(start?.effects ?? true);
+  const [still, steady] = useState(start?.still ?? false);
+  const [keepScript, retain] = useState(!!start);
+  const [edits, direct] = useState<Record<number, Partial<SiteShot>>>({});
   const [aspect, setAspect] = useState<Aspect>(start?.format === "16:9" ? "16:9" : "9:16");
   const [pending, wait] = useState(false);
   const [error, warn] = useState("");
@@ -72,22 +81,41 @@ export function SitePromoEditor({ input, onEdit, busy, saved }: {
       setSnapshot(source);
       setCaptureId(material?.captureId);
       choose(featureNumbers(draft.pack.sitePromo.sources));
+      guide(!!source.site.tour);
+      direct({});
     } catch (e) {
       warn(file ? "Choose the original site.json with short quotes and both pictures." :
         e instanceof Error ? e.message : "Could not read the website.");
     } finally { wait(false); }
   }
 
-  let draft: Draft | undefined;
+  function plan(source: SiteSnapshot, localId?: string) {
+    // Switching layouts or audio must not rewrite user-ordered shots and
+    // additional quotes in a portable storyboard.
+    const original = start?.snapshot === source ? start : undefined;
+    const board = siteStoryboard(localId ? { site: source.site, captureId: localId } : source,
+      aspect, guided ? undefined : choices, keepScript ? original : undefined);
+    const promo = board.pack.sitePromo;
+    if (!promo.shots) return board;
+    promo.shots = promo.shots.map((shot, i) => ({ ...shot, ...edits[i] }));
+    return { ...board, voice: original?.voice ?? board.voice,
+      music: music ? "auto" : "none", sfx: effects ? "auto" : "off", reduceMotion: still };
+  }
+  function updateShot(index: number, patch: Partial<SiteShot>) {
+    approve(false);
+    direct(current => ({ ...current, [index]: { ...current[index], ...patch } }));
+  }
+  let planned: ReturnType<typeof plan> | undefined;
   let problem = "";
   if (snapshot) {
     try {
-      draft = siteStoryboard(captureId ? { site: snapshot.site, captureId } : snapshot, aspect, choices);
+      planned = plan(snapshot, captureId);
     } catch (e) { problem = e instanceof Error ? e.message : "Choose two or three short features."; }
   }
+  const draft = planned;
   return (
     <details className="rounded-xl border p-4" open={start ? true : undefined}>
-      <summary className="cursor-pointer font-semibold">Website to promo · 24 seconds</summary>
+      <summary className="cursor-pointer font-semibold">Website to promo</summary>
       <div className="mt-3 grid gap-3 text-sm">
         {!saved && <>
           <label className="grid gap-1">Public product page
@@ -127,7 +155,20 @@ export function SitePromoEditor({ input, onEdit, busy, saved }: {
               </figure>
             ))}
           </div>
-          <fieldset className="grid gap-1" disabled={disabled}>
+          {snapshot.site.tour && <fieldset className="grid gap-2 rounded-lg border p-3" disabled={disabled}>
+            <legend className="font-medium">Direct the product tour</legend>
+            <NativeSelect aria-label="Website story" value={guided ? "guided" : "features"}
+              onChange={e => { guide(e.target.value === "guided"); retain(false); direct({}); approve(false); }}>
+              <option value="guided">Automatic · follow the page example</option>
+              <option value="features">Pick individual features</option>
+            </NativeSelect>
+            <div className="flex flex-wrap gap-4">
+              <label><input type="checkbox" checked={music} onChange={e => score(e.target.checked)} /> Local music</label>
+              <label><input type="checkbox" checked={effects} onChange={e => sounds(e.target.checked)} /> Interaction sounds</label>
+              <label><input type="checkbox" checked={still} onChange={e => steady(e.target.checked)} /> Reduce motion</label>
+            </div>
+          </fieldset>}
+          {!guided && <fieldset className="grid gap-1" disabled={disabled}>
             <legend className="font-medium">Select two or three features in playback order</legend>
             {snapshot.site.features.map((line, i) => (
               <label key={i} className="break-words">
@@ -135,20 +176,40 @@ export function SitePromoEditor({ input, onEdit, busy, saved }: {
                   disabled={!fitsSiteCard(line) || (!choices.includes(i) && choices.length >= 3)}
                   onChange={e => {
                     approve(false);
+                    retain(false);
+                    direct({});
                     choose(e.target.checked ? [...choices, i] : choices.filter(n => n !== i));
                   }} /> {line} {!fitsSiteCard(line) && "(too long)"}
               </label>
             ))}
-          </fieldset>
+          </fieldset>}
           <NativeSelect aria-label="Promo layout" disabled={disabled} value={aspect}
             onChange={e => setAspect(e.target.value === "16:9" ? "16:9" : "9:16")}>
             <option value="9:16">Portrait · 9:16</option>
             <option value="16:9">Landscape · 16:9</option>
           </NativeSelect>
           {problem && <p role="alert">{problem}</p>}
-          {draft && <ol className="list-decimal space-y-1 pl-5">
-            {draft.scenes.map((scene, i) => <li key={i}>{scene.narration}
-              <span className="text-muted-foreground"> · {draft.pack.sitePromo.sources[i]}</span></li>)}
+          {draft && <ol className="list-decimal space-y-3 pl-5">
+            {draft.scenes.map((scene, i) => {
+              const shot = draft.pack.sitePromo.shots?.[i];
+              return <li key={i}>{scene.narration}
+                <span className="text-muted-foreground"> · {[draft.pack.sitePromo.sources[i], ...(shot?.also ?? [])].join(", ")}</span>
+                {shot && shot.motion !== "finish" && <div className="mt-1 flex flex-wrap gap-2">
+                  <NativeSelect aria-label={"Shot " + (i+1)} value={shot.motion} disabled={disabled}
+                    onChange={e => updateShot(i, { motion: e.target.value as SiteShot["motion"] })}>
+                    {movements.filter(m => m !== "finish" && (m !== "compare" ||
+                      (shot.before !== undefined && snapshot.site.tour?.targets[shot.focus ?? -1]?.kind === "after")))
+                      .map(m => <option key={m} value={m}>{m}</option>)}
+                  </NativeSelect>
+                  <NativeSelect aria-label={"Focus " + (i+1)} value={shot.focus ?? ""} disabled={disabled || shot.motion === "compare"}
+                    onChange={e => updateShot(i, { focus: e.target.value === "" ? undefined : Number(e.target.value) })}>
+                    <option value="">Page overview</option>
+                    {snapshot.site.tour?.targets.map((t,n) => <option key={n} value={n}
+                      disabled={!t[aspect === "9:16" ? "phone" : "desktop"]}>{n} · {t.text.slice(0,45)}</option>)}
+                  </NativeSelect>
+                </div>}
+              </li>;
+            })}
           </ol>}
           <label><input type="checkbox" disabled={disabled || !draft} checked={reviewed}
             onChange={e => approve(e.target.checked)} /> I checked the quotes and images for accuracy and privacy.</label>
@@ -160,7 +221,7 @@ export function SitePromoEditor({ input, onEdit, busy, saved }: {
               onClick={() => download("site", snapshot)}>Save site.json</Button>
             <Button type="button" variant="outline" disabled={disabled || !reviewed || !draft}
               onClick={() => download(aspect === "9:16" ? "portrait" : "landscape",
-                siteStoryboard(snapshot, aspect, choices))}>Save portable storyboard</Button>
+                plan(snapshot))}>Save portable storyboard</Button>
           </div>
         </>}
         {backup !== undefined && <Button type="button" variant="outline" disabled={disabled}

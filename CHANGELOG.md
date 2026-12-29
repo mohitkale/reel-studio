@@ -6,7 +6,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- Draft a website promo in portrait or landscape using local Chrome, the Studio editor, Storyboard v1, MCP or the existing `make-faceless-video` skill. Check the page quotes and pictures before exporting with local narration.
+- Draft a website promo in portrait or landscape using local Chrome, the Studio editor, Storyboard v1, MCP or the existing `make-faceless-video` skill. Follow a page example with close-ups, scrolling, cursor cues and before-and-after shots. Cuts follow the narration, with optional local music and effects. Capture masks common consent prompts without clicking them.
 
 ## 3.3.0 (2026-12-30)
 

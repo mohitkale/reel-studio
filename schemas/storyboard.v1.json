@@ -199,6 +199,130 @@
                 "site": {
                   "type": "object",
                   "properties": {
+                    "tour": {
+                      "description": "Paired desktop and mobile controls and result regions from a reviewed capture.",
+                      "type": "object",
+                      "properties": {
+                        "phone": {
+                          "type": "number",
+                          "minimum": 0.2,
+                          "maximum": 5,
+                          "description": "Phone picture height divided by width."
+                        },
+                        "desktop": {
+                          "type": "number",
+                          "minimum": 0.2,
+                          "maximum": 5,
+                          "description": "Desktop picture height divided by width."
+                        },
+                        "accent": {
+                          "description": "Accent sampled from a prominent page element.",
+                          "type": "string",
+                          "pattern": "^#[a-fA-F0-9]{6}$"
+                        },
+                        "targets": {
+                          "minItems": 1,
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "heading",
+                                  "problem",
+                                  "tool",
+                                  "before",
+                                  "after",
+                                  "result",
+                                  "detail",
+                                  "feature",
+                                  "action"
+                                ],
+                                "description": "Role of this visible piece of page copy."
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "description": "Exact visible words from the captured page."
+                              },
+                              "desktop": {
+                                "description": "Left, top, width and height as fractions of the desktop image.",
+                                "type": "array",
+                                "items": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "additionalItems": false,
+                                "minItems": 4,
+                                "maxItems": 4
+                              },
+                              "phone": {
+                                "description": "Left, top, width and height as fractions of the phone image.",
+                                "type": "array",
+                                "items": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                ],
+                                "additionalItems": false,
+                                "minItems": 4,
+                                "maxItems": 4
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Visible controls, illustrations and results. Index from zero."
+                        }
+                      },
+                      "required": [
+                        "phone",
+                        "desktop",
+                        "targets"
+                      ],
+                      "additionalProperties": false
+                    },
                     "url": {
                       "type": "string",
                       "maxLength": 512,
@@ -300,24 +424,100 @@
                 },
                 "sources": {
                   "minItems": 4,
-                  "maxItems": 6,
+                  "maxItems": 8,
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "enum": [
-                      "headline",
-                      "description",
-                      "name",
-                      "button",
-                      "features.0",
-                      "features.1",
-                      "features.2",
-                      "features.3",
-                      "features.4",
-                      "features.5"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "headline",
+                          "description",
+                          "name",
+                          "button",
+                          "features.0",
+                          "features.1",
+                          "features.2",
+                          "features.3",
+                          "features.4",
+                          "features.5"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^target\\.(?:[0-9]|[12][0-9]|3[01])$"
+                      }
                     ]
                   },
-                  "description": "One source field per scene in order. Both headline and narration must quote that field exactly."
+                  "description": "One exact headline per scene from the site, including target.0 for the first captured region."
+                },
+                "shots": {
+                  "description": "Camera and extra narration sources for each scene. Omit for earlier fixed length cards.",
+                  "minItems": 4,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "motion": {
+                        "type": "string",
+                        "enum": [
+                          "intro",
+                          "problem",
+                          "tap",
+                          "compare",
+                          "detail",
+                          "scroll",
+                          "finish"
+                        ],
+                        "description": "Shot composition and camera movement."
+                      },
+                      "focus": {
+                        "description": "Index in site.tour.targets to frame and point at.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 31
+                      },
+                      "before": {
+                        "description": "Index of the original example for a before and after shot.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 31
+                      },
+                      "also": {
+                        "description": "Additional exact quotes spoken after this scene's headline.",
+                        "maxItems": 2,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "headline",
+                                "description",
+                                "name",
+                                "button",
+                                "features.0",
+                                "features.1",
+                                "features.2",
+                                "features.3",
+                                "features.4",
+                                "features.5"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^target\\.(?:[0-9]|[12][0-9]|3[01])$"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "motion"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [

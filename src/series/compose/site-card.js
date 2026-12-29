@@ -4,6 +4,7 @@
   X["site-card"] = {
     absolute: true,
     markup(e, p, { esc }) {
+      if (e.tour) return window.SITE_TOUR.markup(e, esc);
       const tall = e.portrait;
       const tint = e.step % 2 ? e.accent : e.secondary;
       const box = (x, y, w, h) =>
@@ -37,6 +38,7 @@
       </div>`;
     },
     setup(node, e, { DUR }) {
+      if (e.tour) return window.SITE_TOUR.setup(node, e, DUR);
       const device = node.querySelector("[data-device]");
       const fit = () => {
         for (const line of node.querySelectorAll("[data-copy]")) {

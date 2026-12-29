@@ -1,5 +1,6 @@
 import { physicsCueSchema } from "@/video/physics";
 import { siteColor, sitePicture } from "../site-promo";
+import { siteCamera } from "../site-tour";
 import { tracksSchema } from "../stick-motion";
 import { scienceSchema } from "../science";
 import { cinematicDirection, cinematicLook } from "../cinematic-schema";
@@ -1006,6 +1007,7 @@ export const elementSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("site-card"),
+    tour: siteCamera.optional(),
     picture: sitePicture,
     logo: sitePicture.optional(),
     name: z.string().min(1).max(48),
@@ -1014,8 +1016,8 @@ export const elementSchema = z.discriminatedUnion("type", [
     accent: siteColor,
     secondary: siteColor,
     portrait: z.boolean(),
-    step: z.number().int().min(1).max(6),
-    steps: z.number().int().min(4).max(6),
+    step: z.number().int().min(1).max(8),
+    steps: z.number().int().min(4).max(8),
     still: z.boolean().optional(),
   }),
   z.object({

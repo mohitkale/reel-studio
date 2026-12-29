@@ -431,8 +431,8 @@ function gallery(): string {
 ${linePreview()}
 <section class="band">
   <p class="eyebrow">Website to promo</p>
-  <h2>Launch your product in 24 seconds.</h2>
-  <p>Paste your page in Studio. Pick two features and see your product in the opening shot. Check the quotes and both layouts, then export locally.</p>
+  <h2>Turn your landing page into a product tour.</h2>
+  <p>Paste your page in Studio. Zoom in on a tool and show the result using an example from your page. Review the script and export narrated portrait and widescreen videos on your computer.</p>
   <p><a href="docs/SERIES.html#website-to-promo">Try it with your website →</a></p>
 </section>
 ${storytime()}

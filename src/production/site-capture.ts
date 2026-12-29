@@ -3,7 +3,7 @@ import puppeteer, { type HTTPRequest, type Page } from "puppeteer";
 import sharp from "sharp";
 import { siteSnapshot, type SiteSnapshot } from "@/series/site-promo";
 import { readSitePage, type SitePage } from "./site-page";
-import { collectFacts, extractedPage, inspectDocument, type ExtractedPage } from "./site-extract";
+import { collectFacts, extractedPage, inspectDocument, matchViews, type ExtractedPage } from "./site-extract";
 
 // Chrome stays offline. Only intercepted GETs can be fulfilled, with bytes
 // from the bounded Node reader. No profile, credentials, cookies or POSTs.
@@ -19,7 +19,7 @@ async function jpeg(bytes: Uint8Array, width: number) {
   const image = sharp(bytes, { limitInputPixels: 12_000_000, pages: 1 })
     .flatten({ background: "#ffffff" });
   for (const quality of [82, 65, 45]) {
-    const data = await image.clone().resize({ width, height: width * 2, fit: "inside", withoutEnlargement: true })
+    const data = await image.clone().resize({ width, height: width * 5, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality, mozjpeg: true }).toBuffer();
     if (data.length < 134_000) return "data:image/jpeg;base64," + data.toString("base64");
     width = Math.round(width * 0.8);
@@ -115,8 +115,12 @@ export async function inspectSite(page: SitePage, signal: AbortSignal): Promise<
         if (data.exceptionDetails) throw new Error("Choose a public product page without account controls or private content.");
         const facts = extractedPage.parse(data.result.value);
         await tab.setJavaScriptEnabled(false);
-        const screenshot = await tab.screenshot({ type: "jpeg", quality: 90 });
-        return { facts, picture: await jpeg(screenshot, phone ? 390 : 1280) };
+        const area = facts.area!;
+        const screenshot = await tab.screenshot({
+          type: "jpeg", quality: 92, captureBeyondViewport: true,
+          clip: { x: 0, y: 0, width: area.width, height: area.height },
+        });
+        return { facts, picture: await jpeg(screenshot, phone ? 390 : 1366) };
       } finally {
         await context.close();
       }
@@ -124,7 +128,7 @@ export async function inspectSite(page: SitePage, signal: AbortSignal): Promise<
     const desktop = await view(false);
     const phone = await view(true);
     const source: ExtractedPage = desktop.facts.headline ? desktop.facts : phone.facts;
-    const site = collectFacts(source, page.url);
+    const site = { ...collectFacts(source, page.url), tour: matchViews(desktop.facts, phone.facts) };
     const art = await browser.newPage();
     await art.setOfflineMode(true);
     const logo = await illustration(art, page, source.logos, 192);

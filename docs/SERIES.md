@@ -3683,13 +3683,13 @@ In **Series → New episode → Compact storyboard JSON**, choose a promo, edit 
 
 “Draft a short promo for my meal planner at https://example.com/ in portrait and landscape.”
 
-Use a public landing page you own or have permission to promote. The capture reads that page and eligible resources once. Local Chrome supplies the phone and desktop views. The storyboard keeps the product on screen from the opening, shows two or three features and closes with the page's own action or product name and address. The target is 24 seconds. Spoken timing can lengthen a scene.
+Use a public landing page you own or have permission to promote. Local Chrome captures phone and desktop views and locates headings, tools and examples near the top of the page. The automatic tour looks for a problem, a tool and a visible result. If the page shows labelled before and after pictures together, the camera can show them side by side. A page with only feature descriptions can still produce a tour. Speech sets the pace, with extra reading time for comparisons and the closing address.
 
 ### In the editor
 
 1. Open **Create → Promote a product → Campaign Factory → Open Marketing Studio → Website to promo**. You can also open it in the compact storyboard editor in Series.
 2. Enter the page URL, confirm permission and choose **Capture page and draft script**. Or reopen a previous `site.json` offline.
-3. Check both pictures and the quoted script. Select two or three features in playback order. Choose portrait or landscape, then **Load storyboard**. **Save portable storyboard** includes the pictures for another computer.
+3. Check both pictures and the quoted script. Under **Direct the product tour**, follow the example automatically or select two or three features in playback order. Choose the layout, adjust each shot's motion and focus and listen for the optional music and interaction sounds when you review the export. **Load storyboard** opens the draft. **Save portable storyboard** includes the pictures for another computer.
 4. Use **Preview compilation**, then **Save episode**. Review the episode before choosing to export. Load the other layout to create a separate episode. The local Kokoro voice works without a paid service.
 
 ### From the command line
@@ -3704,13 +3704,23 @@ The command writes `site.json`, `media/phone.jpg`, `media/desktop.jpg`, any avai
 
 ### Edit Storyboard v1
 
-The generated JSON uses `pack.id = "explainer"`. The field `pack.sitePromo.site` holds the source URL, product name, heading, description, button, colors and up to six verbatim feature sentences. The `sources` array gives one field per scene, in order. For example, `features.1` uses the second sentence in `site.features`. Keep both the scene's `headline` and `narration` identical to that sentence. Move a source with its scene. Choose complete quotes up to 60 characters and 10 words. If the page is too sparse, supply a page with more specific, short copy.
+The generated JSON uses `pack.id = "explainer"`. Under `pack.sitePromo`, `site` holds the source URL, product name, heading, description, button, colors and up to six verbatim feature sentences. Each entry in `site.tour.targets` has a label, a role and the corresponding rectangle in each available view. Coordinates are fractions of the image width and height. Check that a target is visible in your chosen layout.
 
-Set `format` to `"9:16"` or `"16:9"` and compile again to change layout. Set `voice.enabled` to `false` for a silent cut. Set `reduceMotion` to `true` for a steady product view. The compact Studio and [MCP](MCP.md#website-to-promo) draft references a local `captureId` in `.data/site-captures/`. Portable JSON and saved episodes contain the pictures. Opening or compiling the storyboard never requests its URL.
+Move each scene with its matching `sources` and `shots` entries. For example, `features.1` selects the second feature and `target.2` selects the third captured label. Use the exact quote as the scene's `headline`. Use the same quote as `narration`, followed by any `also` quotes in order. Separate sentences with a space and add a period if the preceding quote lacks final punctuation. Choose complete quotes up to 60 characters and 10 words each. The local voice reads file sizes such as “95 KB” in full.
+
+For a capture with a before picture at index 1, an after picture at index 2 and a short result at index 3, the comparison shot can look like this.
+
+```json
+{ "motion": "compare", "focus": 2, "before": 1, "also": ["target.3"] }
+```
+
+Use `intro`, `problem`, `tap`, `compare`, `detail`, `scroll` and `finish` to direct the camera. A tap animates a pointer over the captured control. No tool runs and no file is uploaded. Review the page's example and claims before sharing. Shots depend on the captured HTML and images. A sparse page may need more short, specific copy. Earlier drafts without `shots` retain the 24-second target. Capture the page again to add locations to an older snapshot.
+
+Set `format` to `"9:16"` or `"16:9"` and compile again to change layout. Use `reduceMotion: true` for steady shots. Switch off the local score with `music: "none"` and interaction sounds with `sfx: "off"`, or set either to `"auto"` to enable it. For a silent cut, also set `voice.enabled` to `false`. Studio and [MCP](MCP.md#website-to-promo) drafts reference a local `captureId` in `.data/site-captures/`. Portable JSON and saved episodes contain the pictures. Opening or compiling the storyboard never requests its URL.
 
 ### Privacy and limits
 
-Use a clean page without personal details, authentication, URL parameters or secrets. Review screenshots and artwork manually. Automatic masking cannot identify every name, face or detail inside an image. The isolated browser has no signed-in profile. It cannot accept cookies, submit forms or open additional pages. Public requests are bounded to four redirects and 1 MB per response. Third-party scripts, embedded frames and API calls are blocked. A page that relies on them may need a simpler public landing page.
+Use a clean page without personal details, authentication, URL parameters or secrets. Review screenshots and artwork manually. Capture hides common cookie and analytics prompts without choosing a consent option. Automatic masking can miss a banner, name, face or detail inside an image. The isolated browser has no signed-in profile. It cannot accept cookies, submit forms or open additional pages. Public requests are bounded to four redirects and 1 MB per response. Third-party scripts, embedded frames and API calls are blocked. A page that relies on them may need a simpler public landing page.
 
 For a prelaunch page, type the exact loopback URL twice in Studio, or repeat the user-entered URL with `--local-url http://localhost:3000/` on the command line. Only the initial page can use loopback. Use inline styles, scripts and images there. Redirects and page-selected resources cannot reach private addresses. Agents using MCP can work from a portable storyboard captured this way.
 
