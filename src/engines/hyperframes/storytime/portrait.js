@@ -34,19 +34,49 @@ function storyEyes(f,sheet){
   }).join("")+(sheet.glasses?`<path d="${profile?"M-65-6L32 16":front?"M-9 18Q0 8 9 18M-209-6L-166 16M209-6L166 16":"M24 18Q33 5 47 15M-209-8L-133 16"}" stroke-width="10"/>`:"");
 }
 
+// Width, opening, visible enamel, and corner lift. Use interpolation between recorded samples.
+const lipsTrack={
+  m:[32,0,0,0], a:[43,47,8,2], e:[47,28,10,3], i:[46,17,11,4],
+  s:[38,11,11,1], l:[35,15,7,0], f:[36,9,9,0],
+  j:[27,14,9,1], r:[24,16,2,0], u:[16,25,0,0], o:[23,37,0,0]
+};
+function articulatedMouth(f,lipsAt){
+  const step=(t-line.at)*data.visRate, i=Math.floor(step);
+  const key=j=>lipsTrack[line.mouth[j]]??lipsTrack.m;
+  const a=key(i), b=key(i+1);
+  const u=smooth((step-i-.05)/.95);
+  const happy=["joy","proud","tender"].includes(f.key.face);
+  const tense=f.key.face==="uneasy";
+  const [width,h,enamel,smile]=a.map((n,k)=>mix(n,b[k],u));
+  const up=smile+(happy?9:tense?-3:0);
+  const w=width*(1+(happy?.07:0));
+  const upper=-.31*h, bottom=h+upper;
+  const edge=-up+.05*h;
+  const at='<g transform="'+lipsAt+'" stroke-width="7.6" stroke-linejoin="round">';
+  if(h<4)return at+'<path fill="none" d="M-'+w+' '+(-up)+' Q0 '+(up+2)+' '+w+' '+(-up-1)+'"/></g>';
+  const shape=['M',-w,edge,'C',-w,upper-h*.09,w,upper-h*.09,w,edge-1,
+    'C',w*.92,bottom*1.4,-w*.89,bottom*1.4,-w,edge,'Z'].join(' ');
+  return at+'<defs><clipPath id="speech"><path d="'+shape+'"/></clipPath></defs>'+
+    '<path d="'+shape+'" fill="#49213a" stroke="none"/>'+
+    '<g clip-path="url(#speech)" stroke="none">'+
+    '<ellipse cx="3" cy="'+(bottom+8)+'" rx="'+(.73*w)+'" ry="'+(.28*h+6)+'" fill="#f78183"/>'+
+    (enamel>1?'<rect x="-58" y="-38" width="116" height="'+(38+enamel+upper)+'" rx="6" fill="#fffbed"/>':'')+
+    '</g><path d="'+shape+'" fill="none"/></g>';
+}
+
 function storyMouth(f,speaking){
   const face=f.key.face;
-  const phone=speaking && (line.mouth?.[Math.floor((t-line.at)*data.visRate)] ?? (Math.sin(t*23)>0?"e":"a"));
-  const phoneme=phone && phone!==" " ? ("ourj".includes(phone)?"round":"sf".includes(phone)?"teeth":phone==="m"?"pressed":phone==="a"?"open":"small"):null;
-  const tense=["uneasy","curious","angry","shock"].includes(face);
-  const talking=phoneme==="open" && tense?"gasp":phoneme==="open" && face==="flat"?"small":phoneme;
-  const style=talking??({proud:"smirk",joy:"open",shock:"gasp",squint:"teeth",uneasy:"wince",angry:"wince",
-    flat:"flat",content:"smile",tender:"smile",curious:"round"})[face];
+  const lipsAt=f.key.view==="profile"?"translate(138 134) scale(.68 .94)":f.key.view==="front"?"translate(0 138)":"translate(43 138) rotate(-4)";
+  if(speaking && line.mouth) return articulatedMouth(f,lipsAt);
+  // Silent drawings retain the expression. Only a draft without audio
+  // uses a generic talking loop, never a measured pause in a voice take.
+  const style=speaking ? (Math.sin(t*23)>0?"small":"open") :
+    ({proud:"smirk",joy:"smile",shock:"gasp",squint:"teeth",uneasy:"wince",angry:"wince",
+      flat:"flat",content:"smile",tender:"smile",curious:"round"})[face];
   const lips={
     smirk:"M-51-9Q-21 29 42-4M-57-3Q-57-12-44-13",
     flat:"M-33 2L29-1",
     smile:"M-47-9Q-10 38 43-9",
-    pressed:"M-24-4Q-2 9 27-6",
     wince:"M-41 8Q-31-10-12-3Q-2 4 13-3T38 4",
     teeth:"M-59-6Q-2-25 52-10Q68-3 48 21Q-16 8-56 21Q-72 6-59-6Z",
     open:"M-65-17Q0-4 64-20C54 71-50 75-65-17Z",
@@ -54,7 +84,6 @@ function storyMouth(f,speaking){
     round:"M-20 1C-19-33 17-34 19-1C22 38-22 38-20 1Z",
     gasp:"M-47 0C-39-65 48-56 47 4C46 86-55 78-47 0Z",
   };
-  const lipsAt=f.key.view==="profile"?"translate(138 134) scale(.68 .94)":f.key.view==="front"?"translate(0 138)":"translate(43 138) rotate(-4)";
   return `<g transform="${lipsAt}">
     <path d="${lips[style]}" fill="${style==="teeth"?"#fffbea":["open","small","round","gasp"].includes(style)?"#49213a":"none"}" stroke-width="8"/>
     ${style==="open"?'<path d="M-56-13Q2 0 54-15L46-1Q-7 15-49-1Z" fill="#fffdfa" stroke="none"/><path d="M-34 27Q2 5 31 27Q-4 57-34 27" fill="#f47677" stroke="none"/>':""}

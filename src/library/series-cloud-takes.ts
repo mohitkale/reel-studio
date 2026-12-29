@@ -70,7 +70,7 @@ export async function readSeriesTake(
 }
 function requests(ep: SeriesEpisode) {
   return ep.scenes.flatMap((s, i) =>
-    s.lines.flatMap((l, n) => {
+    s.world?.storytime?.take ? [] : s.lines.flatMap((l, n) => {
       const v = lineVoice(ep, l.who);
       const text = l.say ?? l.text;
       return isCloudVoice(v)
@@ -135,7 +135,7 @@ export async function seriesSpeechPreflight(
   return {
     lines,
     localLines: ep.scenes.flatMap((sc, i) =>
-      sc.lines.flatMap((l, j) => {
+      sc.world?.storytime?.take ? [] : sc.lines.flatMap((l, j) => {
         const v = lineVoice(ep, l.who);
         return !isCloudVoice(v)
           ? [

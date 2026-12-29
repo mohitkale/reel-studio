@@ -25,7 +25,7 @@ export const modelSheet = z.strictObject({
 
 // A cel is optional local artwork. Never put user SVG, URLs or paths into
 // the stage. A short, bounded PNG sequence is enough for replacement poses.
-export const cel = z.string().min(60).max(180000).regex(/^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$/)
+const png = (limit:number) => z.string().min(60).max(limit).regex(/^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$/)
   .refine(value => {
     if (value.length % 4 || !/^[A-Za-z0-9+/]{32}/.test(value)) return false;
     const bytes = Uint8Array.from(atob(value.slice(0,32)), c=>c.charCodeAt(0));
@@ -33,6 +33,30 @@ export const cel = z.string().min(60).max(180000).regex(/^iVBORw0KGgoAAAANSUhEUg
     const width = header.getUint32(16), height = header.getUint32(20);
     return width>0 && width<=3840 && height>0 && height<=2160;
   }, "Choose a PNG up to 3840 × 2160.");
+export const cel = png(180000);
+
+export const credit = z.strictObject({
+  name: z.string().trim().min(1).max(44).describe("Brand name or creator credit."),
+  logo: png(360000).optional().describe("Transparent PNG lockup as base64. Replaces the name visually."),
+  link: z.string().trim().min(1).max(80).optional().describe("End card address, shown as plain text."),
+});
+
+// A recording covers the entire cut, including pauses and any recorded effects.
+// Raw samples avoid loading external files or invoking a codec on storyboard input.
+const recording = z.strictObject({
+  pcm: z.string().min(6400).max(1920000).regex(/^[A-Za-z0-9+/]+={0,2}$/)
+    .describe("Optional recorded cut. Base64 signed 16-bit little-endian mono PCM at 24 kHz, up to 30 seconds."),
+  start: z.number().min(0).max(30).describe("First spoken sound in this cut, in seconds."),
+  end: z.number().positive().max(30).describe("End of speech before any recorded effects."),
+  mouth: z.string().max(720).regex(/^[ aeioumflsrj]+$/).optional()
+    .describe("Mouth shapes at 24 per second from speech start. Omit for automatic audio-driven movement."),
+}).superRefine(({pcm,start,end,mouth},ctx)=>{
+  const bytes=pcm.length/4*3-(pcm.endsWith("==")?2:pcm.endsWith("=")?1:0);
+  if(pcm.length%4 || bytes%2 || start>=end || end>bytes/48000)
+    ctx.addIssue({code:"custom",path:["pcm"],message:"Use whole mono samples and keep the speech interval inside the recording."});
+  if(mouth && Math.abs(mouth.length-(end-start)*24)>1)
+    ctx.addIssue({code:"custom",path:["mouth"],message:"Supply 24 shapes per second of speech, including pauses."});
+});
 export const drawingKey = z.strictObject({
   at: z.number().min(0).max(29).describe("Time in seconds from the cut when this pose arrives. Start at zero."),
   pose: z.enum(poses).describe("Body pose, arm gesture and held prop position."),
@@ -82,6 +106,22 @@ export const storyShot = z.strictObject({
   framing: z.enum(framings).describe("Choose a medium shot, close-up, prop insert, facial reaction, full-body ensemble or a six-pose reference sheet."),
   facing: z.enum(["left","right"]).optional().describe("Mirror a portrait. In full framing this is the lead’s default orientation."),
   prop: z.enum(["mug","box","pot","none"]).describe("Object illustrated with the lead. Use none to leave both hands free for gestures or physics."),
+  take: recording.optional().describe("Use your own recording for a single line instead of synthesizing it."),
+  boxStyle: z.enum(["gift","shipping"]).optional().describe("Choose ribbon or cardboard and tape for a box."),
+  counter: z.strictObject({
+    item: z.enum(["pet-bed","clear"]),
+    price: z.string().trim().min(1).max(8).optional(),
+  }).optional().describe("Dress the kitchen counter. A pet bed can have a swinging price tag."),
+  present: z.strictObject({
+    at:z.number().min(0).max(29), until:z.number().positive().max(30),
+    side:z.enum(["left","right"]).optional(),
+  }).optional().describe("Raise an open hand on the named side of the drawing before mirroring, then lower it. Times are seconds from this cut."),
+  pushIn: z.strictObject({
+    at:z.number().min(0).max(29), duration:z.number().min(.1).max(8),
+    target:z.enum(["face","prop","animal"]), zoom:z.number().min(1).max(3.5),
+  }).optional().describe("Ease toward the actor, held object or riding animal, then hold the close-up."),
+  meowAt: z.number().min(0).max(29).optional().describe("Kitten meow in seconds from the cut. A recording supplies its own audio."),
+  outro: z.number().min(1).max(8).optional().describe("Append this many seconds of end card using pack.world.credit."),
   dynamics: dynamics.optional().describe("Tune the automatic Matter.js grip for a mug or box. Leave out releaseAt to carry through the cut."),
   ballArt: z.enum(["basketball","yarn","clock"]).optional().describe("Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical."),
   hands: z.enum(["both","left","right"]).optional().describe("Use both hands, or the character's own left or right hand as seen from their perspective."),
@@ -91,7 +131,18 @@ export const storyShot = z.strictObject({
   fps: z.union([z.literal(12),z.literal(15),z.literal(24)]).optional().describe("Drawings per second. Camera motion and audio keep their original timing."),
   messy: z.boolean().optional().describe("Start the shot with foam on the actor after an earlier splash."),
   keys: z.array(drawingKey).min(1).max(24).describe("Ordered acting drawings. Use repeated poses to leave time for a joke."),
-}).superRefine(({keys,animal,animals,prop,dynamics,guest,framing},ctx)=>{
+}).superRefine(({keys,animal,animals,prop,dynamics,guest,framing,boxStyle,counter,present,pushIn,meowAt,set},ctx)=>{
+  const portrait=framing!=="full" && framing!=="sheet";
+  if(boxStyle && prop!=="box") ctx.addIssue({code:"custom",path:["boxStyle"],message:"Choose a box first."});
+  if(counter && (!portrait || set!=="kitchen" || (counter.price && counter.item==="clear")))
+    ctx.addIssue({code:"custom",path:["counter"],message:"Use a kitchen portrait with a pet bed for a price tag."});
+  if(present && (!portrait || prop!=="none" || present.until-present.at<.3))
+    ctx.addIssue({code:"custom",path:["present"],message:"Use free hands in a portrait and allow at least 0.3 seconds."});
+  if(pushIn && (!portrait || pushIn.at+pushIn.duration>30 || (pushIn.target!=="face" && prop==="none") ||
+      (pushIn.target==="animal" && (!animal || animal==="none" || guest?.keys?.some(k=>k.action==="hop")))))
+    ctx.addIssue({code:"custom",path:["pushIn"],message:"Choose a visible target in a portrait and finish the move by 30 seconds."});
+  if(meowAt!==undefined && (animal!=="kitten" || !portrait))
+    ctx.addIssue({code:"custom",path:["meowAt"],message:"Use a kitten portrait for a meow."});
   if(dynamics && prop!=="mug" && prop!=="box")
     ctx.addIssue({code:"custom",path:["dynamics"],message:"Use dynamics with a mug or box."});
   if(guest && (!animal || animal==="none" || prop==="pot"))

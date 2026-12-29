@@ -4,8 +4,35 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { checkActors, worldBeat } from "@/series/world";
 import foam from "../../../examples/series/storyboards/extra-foam.json";
+import skit from "../../../examples/series/storyboards/they-need-the-box.json";
 import shortcut from "../../../examples/series/storyboards/the-shortcut.json";
 import { WorldEditor } from "./world-editor";
+
+it("edits the phone performance and removes branding without dropping other cues",()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  const box=document.createElement("div"),root=createRoot(box);
+  let input=JSON.stringify(skit);
+  const show=()=>act(()=>{
+    root.render(<WorldEditor input={input} busy={false} onEdit={value=>{input=value;}}/>);
+  });
+  try{
+    show();
+    const label=Array.from(box.querySelectorAll("label")).find(n=>n.textContent?.includes("Present with an open hand"));
+    const side=label!.querySelector("select")!;
+    act(()=>{side.value="left";side.dispatchEvent(new Event("change",{bubbles:true}));});
+    show();
+    const remove=Array.from(box.querySelectorAll("button")).find(n=>n.textContent?.includes("Remove watermark"));
+    act(()=>{remove!.click();});
+    const board=JSON.parse(input);
+    expect(board.pack.world.credit).toBeUndefined();
+    expect(board.scenes[0].staging.world.storytime.present.side).toBe("left");
+    expect(board.scenes.at(-1).staging.world.storytime.outro).toBeUndefined();
+    expect(board.scenes.at(-1).staging.world.storytime.pushIn.target).toBe("animal");
+  }finally{
+    act(()=>root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
 
 it("authors a handoff, enforces compatible poses and keeps other shots unchanged",()=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);

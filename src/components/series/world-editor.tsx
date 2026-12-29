@@ -6,6 +6,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, storyLead, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
 import type { ModelSheet } from "@/series/storytime";
 import { StorytimeEditor } from "./storytime-editor";
+import { StoryCredit } from "./story-performance";
 import { worldPresets, worldPhysics } from "@/video/world-physics";
 
 const boardSchema = z.looseObject({
@@ -101,6 +102,17 @@ export function WorldEditor({ input, busy, onEdit }: {
         {scene.staging?.locked ? <p>Unlock this scene to edit the performance.</p> :
           <>
           {beat.storytime && <>
+            <StoryCredit key={selected+"-"+Boolean(defaults.credit)} settings={defaults} shot={beat.storytime}
+              locked={busy || board.scenes.some(s=>!!s.staging?.locked)}
+              remove={()=>{
+                const scenes=board.scenes.map(s=>{
+                  const world=s.staging?.world;
+                  if(!world?.storytime?.outro)return s;
+                  return {...s,staging:{...s.staging,world:{...world,storytime:{...world.storytime,outro:undefined}}}};
+                });
+                onEdit(JSON.stringify({...board,pack:{...board.pack,world:{...defaults,credit:undefined}},scenes},null,2));
+              }}
+              change={(world,storytime)=>edit({storytime},world)}/>
             {visible.length>1 && <label>Focus
               <NativeSelect disabled={busy} value={member} onChange={e=>{
                 const focus=e.target.value;

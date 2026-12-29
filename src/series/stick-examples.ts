@@ -1,5 +1,6 @@
 import foam from "../../examples/series/storyboards/extra-foam.json";
 import delivery from "../../examples/series/storyboards/special-delivery.json";
+import box from "../../examples/series/storyboards/they-need-the-box.json";
 import shortcut from "../../examples/series/storyboards/the-shortcut.json";
 import push from "../../examples/series/storyboards/one-small-push.json";
 import physics from "../../examples/series/stickman-2/physics.json";
@@ -19,6 +20,7 @@ export const stickExamples = [
   { id: "stick-physics", board: physics },
   { id: "extra-foam", board: foam },
   { id: "special-delivery", board: delivery },
+  { id: "they-need-the-box", board: box },
   { id: "the-shortcut", board: shortcut },
   { id: "one-small-push", board: push },
   { id: "double-coffee", board: coffee },

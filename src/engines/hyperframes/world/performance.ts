@@ -72,6 +72,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const {start,dur} = timing;
     const end = start+dur;
     const full=beat.storytime?.framing==="full";
+    if(beat.storytime?.meowAt!==undefined && !beat.storytime.take)
+      sounds.push({at:start+beat.storytime.meowAt,kind:"meow",gain:.64});
     if(beat.storytime && !settings.reduced){
       const supporting=(beat.actors??[]).flatMap(a=>a.acting??[]);
       for(const key of [...beat.storytime.keys,...supporting]){
@@ -261,7 +263,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
-      crowd,handling,localGrip,localGuest,storytime:beat.storytime,
+      // Never ship raw recordings to the drawing script.
+      crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},
       camera:worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,

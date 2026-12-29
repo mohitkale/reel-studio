@@ -94,6 +94,7 @@ async function speechChecks(episode: SeriesEpisode): Promise<Check[]> {
   const voices = new Set<string>();
   const problems: string[] = [];
   for (const [i, scene] of episode.scenes.entries()) {
+    if (scene.world?.storytime?.take) continue;
     for (const [j, line] of scene.lines.entries()) {
       const voice = lineVoice(episode, line.who);
       const text = line.say ?? line.text;

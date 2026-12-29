@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { modelSheet, storyShot, supportingKeys } from "./storytime";
+import { credit, modelSheet, storyShot, supportingKeys } from "./storytime";
 import { dimensions, ground, layout, worldPhysics, type PropBody } from "@/video/world-physics";
 
 export const locations = ["street", "park", "market", "station", "court", "cafe"] as const;
@@ -28,6 +28,8 @@ const crowd = z.strictObject({
     ctx.addIssue({code:"custom",path:["ragdolls"],message:"Use at most one floor mark per extra and space marks at least 210 pixels apart."});
 });
 export const worldSettings = z.strictObject({
+  credit: credit.optional().describe("Opt-in watermark throughout the episode and identity for Storytime end cards."),
+  portrait: z.enum(["split","fill"]).optional().describe("Fill a phone frame with one Storytime portrait or retain the two-panel overview."),
   environment: z.enum(locations).describe("Starting location for the cast."),
   crowd: crowd.optional().describe("Default background extras and floor participants."),
   characters: z.array(z.strictObject({
@@ -113,6 +115,10 @@ export function strikePose(body:PropBody,scale:number,kick:boolean) {
 export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
   if(beat.storytime) {
+    const {present,pushIn,meowAt}=beat.storytime;
+    if(present) end.push(present.until);
+    if(pushIn) end.push(pushIn.at+pushIn.duration);
+    if(meowAt!==undefined) end.push(meowAt+.86);
     end.push(beat.storytime.keys.at(-1)!.at+.1);
     const release=beat.storytime.dynamics?.releaseAt;
     if(release!==undefined) end.push(release+.85);
@@ -126,7 +132,7 @@ export function worldTiming(beat: WorldBeat, hint=0) {
   const cue = beat.physics;
   const release = cue && cue.preset !== "clear" ?
     releaseTime(beat)+(hint ? .5 : Math.min(8,3/(cue.speed ?? 1))) : 0;
-  return {lead:beat.lead ?? .2,tail:beat.tail ?? .32,hold:Math.max(1,hint,release,...end)};
+  return {lead:beat.lead ?? .2,tail:beat.tail ?? .32,hold:Math.max(beat.storytime?.take?.pcm ? .333 : 1,hint,release,...end)};
 }
 
 export function worldCamera(beat: WorldBeat, index: number) {
@@ -149,6 +155,8 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
   check((settings.characters ?? []).map(a=>a.actor),["world","characters"]);
   beats.forEach((beat,index)=>{
     const path=["scenes",index,"world"];
+    if(beat.storytime?.outro && !settings.credit)
+      issues.push({path:[...path,"storytime","outro"],message:"Supply a world credit for the end card."});
     const full=beat.storytime?.framing==="full";
     const ids=beat.actors?.map(a=>a.actor) ?? cast;
     const lead=storyLead(beat,ids,speakers[index]);

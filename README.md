@@ -22,6 +22,8 @@ Start with a script or storyboard. Reel Studio animates the cast, adds voices an
 | [Extra Foam](https://mohitkale.github.io/reel-studio/#extra-foam)             | [JSON](examples/series/storyboards/extra-foam.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-extra-foam.mp4)             | Change the kitten’s hop speed in the last shot. Where does it land?   |
 | [Special Delivery](https://mohitkale.github.io/reel-studio/#special-delivery) | [JSON](examples/series/storyboards/special-delivery.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-special-delivery.mp4) | Swap the chick in the parcel for a panda. Delay the reveal by a beat. |
 
+**Try [They Need the Box](examples/series/storyboards/they-need-the-box.json).** Kai buys an $80 cat bed. The kitten has other plans. Open the starter to direct a hand gesture, time a close-up and give the cat the last word. Switch to 9:16 to see the counter move into the foreground. Use local voices or bring your own recording, logo and end card link.
+
 Keep the same cast across cuts. Stage up to six people and six animals in a full shot. Direct a handoff, adjust the grip on a mug or make a fox jump over a rolling ball. Matter.js handles the collisions locally.
 [Direct a cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
 

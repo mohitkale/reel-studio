@@ -1,0 +1,39 @@
+#credit {
+  position:absolute; inset:0; color:#261944; font:800 44px/1.13 Arial,sans-serif;
+  pointer-events:none; text-align:center; overflow:hidden;
+}
+#credit strong {
+  display:block; font-size:19px; font-weight:800; letter-spacing:3px;
+  text-transform:uppercase; color:#6331c6; margin-bottom:10px;
+}
+#credit .mark {
+  position:absolute; right:48px; bottom:44px; width:284px;
+  padding:15px 22px 19px; border-radius:27px; background:#fffdf5f5;
+  box-shadow:0 5px 14px #321a4529; font-size:27px;
+}
+#credit.phone .mark { right:154px; bottom:268px; width:334px; }
+#credit.square .mark { bottom:32px; }
+#credit .identity,#credit .address { overflow-wrap:anywhere; }
+#credit img { display:block; width:100%; max-height:2.8em; object-fit:contain; }
+#credit .end {
+  display:none; position:absolute; inset:0; place-items:center;
+  background:radial-gradient(circle at 10% 95%,#32b9ae 0 15%,transparent 15.15%),
+    radial-gradient(circle at 95% 4%,#ffbf48 0 16%,transparent 16.15%),
+    radial-gradient(circle at 87% 97%,#ef6353 0 8%,transparent 8.15%),
+    radial-gradient(circle at 4% 20%,#9864fe 0 6%,transparent 6.15%),
+    linear-gradient(140deg,#6732e2,#28174e);
+}
+#credit.ending .mark { display:none; }
+#credit.ending .end { display:grid; }
+#credit .stamp {
+  background:#fffdf5; border-radius:68px; width:60%; box-sizing:border-box;
+  padding:72px 6%; box-shadow:0 19px 0 #26163863; font-size:80px;
+}
+#credit.phone .stamp,#credit.square .stamp { width:85%; font-size:64px; }
+#credit .stamp strong { font-size:30px; margin-bottom:44px; letter-spacing:6px; }
+#credit .address {
+  font:700 47px/1.25 Arial,sans-serif; color:#4e2e9f;
+  border-top:4px solid #efe5ff; margin-top:52px; padding-top:36px;
+}
+#credit.phone .address,#credit.square .address { font-size:41px; }
+#credit .address:empty { display:none; }

@@ -55,6 +55,19 @@ async function call(
   return text;
 }
 
+it("offers a portable recorded-performance starter without embedded media",async()=>{
+  await connected(async client=>{
+    const result=JSON.parse(await call(client,"list_options",{
+      workflow:"series",format:"stickman-skit",example:"they-need-the-box",
+    }));
+    const {episode}=compileSeries(result.storyboard);
+    expect(result.guide).toContain("pushIn");
+    expect(episode.world?.portrait).toBe("fill");
+    expect(episode.scenes.at(-1)?.world?.storytime?.pushIn?.target).toBe("animal");
+    expect(episode.scenes.every(s=>!s.world?.storytime?.take)).toBe(true);
+  });
+});
+
 it.each(["extra-foam", "special-delivery"])(
   "round-trips Storytime drawings via list_options for %s",
   async (example) => {

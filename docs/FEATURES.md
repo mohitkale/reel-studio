@@ -91,7 +91,7 @@ SER01 also includes [local physics and reactions](SERIES.md#physics-and-reaction
 
 SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with front, profile and rear views, physical grips and releases, automatic finger poses, handoff close-ups, linked props, walking and running collisions, crowd avoidance, stumbles and active ragdoll recovery in the Series form, CLI and MCP tools.
 
-SER01 includes [Storytime cartoons](SERIES.md#storytime-cartoons) with reusable character sheets, multi-character full-body animation, timed expressions, one-handed and two-handed grips with finger pressure, Matter.js contact and handoffs, adjustable mass, bounce and release timing for mugs and boxes, up to six independently directed animals with articulated bodies per full shot, illustrated keyframes and two starters in the Series form, CLI and MCP.
+SER01 includes [Storytime cartoons](SERIES.md#storytime-cartoons) with reusable character sheets, multi-character full-body animation, timed expressions, one-handed and two-handed grips with finger pressure, Matter.js contact and handoffs, adjustable mass, bounce and release timing for mugs and boxes, up to six independently directed animals with articulated bodies per full shot, illustrated keyframes and three starters in the Series form, CLI and MCP. Storytime supports recorded cuts, timed mouth shapes, presentation gestures, camera moves, phone framing, watermarks and end cards.
 
 ### Cinematic Edits in Series
 

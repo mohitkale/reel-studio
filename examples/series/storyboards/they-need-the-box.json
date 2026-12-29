@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "they-need-the-box",
+  "title": "They Need the Box",
+  "music": "none",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
+      },
+      {
+        "id": "kai",
+        "name": "Kai",
+        "voiceId": "am_fenrir",
+        "color": "#097d8c"
+      }
+    ],
+    "world": {
+      "environment": "cafe",
+      "characters": [
+        {
+          "actor": "mae",
+          "design": "curls",
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc52",
+            "freckles": true
+          },
+          "scale": 1.06
+        },
+        {
+          "actor": "kai",
+          "design": "courier",
+          "sheet": {
+            "build": "broad",
+            "hair": "quiff",
+            "outfit": "varsity",
+            "hairColor": "#323054",
+            "glasses": true,
+            "freckles": false,
+            "accent": "#ffcc46"
+          },
+          "scale": 1.02,
+          "skin": "copper"
+        }
+      ],
+      "portrait": "fill",
+      "credit": {
+        "name": "Reel Studio by Mohit Kale",
+        "link": "github.com/mohitkale/reel-studio"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Sticker shock",
+      "narration": "You spent eighty dollars on a cat bed?",
+      "durationHint": 2.8,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "focus": "mae",
+          "lead": 0.105,
+          "tail": 0.065,
+          "storytime": {
+            "framing": "medium",
+            "set": "kitchen",
+            "facing": "right",
+            "prop": "none",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "curious",
+                "look": "prop",
+                "view": "three-quarter"
+              },
+              {
+                "at": 0.67,
+                "pose": "flinch",
+                "face": "shock",
+                "look": "viewer",
+                "view": "three-quarter",
+                "motion": "snap",
+                "effect": "surprise"
+              },
+              {
+                "at": 1.45,
+                "pose": "rest",
+                "face": "uneasy",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 2.18,
+                "pose": "listen",
+                "face": "curious",
+                "look": "prop",
+                "view": "three-quarter"
+              },
+              {
+                "at": 2.62,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter"
+              }
+            ],
+            "counter": {
+              "item": "pet-bed",
+              "price": "$80"
+            },
+            "present": {
+              "at": 0.76,
+              "until": 2.77
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Perfect fit",
+      "narration": "Look at him! He loves it.",
+      "durationHint": 2.24,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "focus": "kai",
+          "lead": 0.08,
+          "tail": 0.55,
+          "storytime": {
+            "framing": "close",
+            "set": "kitchen",
+            "facing": "left",
+            "prop": "box",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "tender",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "ears"
+              },
+              {
+                "at": 0.52,
+                "pose": "show",
+                "face": "proud",
+                "look": "prop",
+                "view": "three-quarter",
+                "motion": "anticipate",
+                "reveal": "peek"
+              },
+              {
+                "at": 1.08,
+                "pose": "show",
+                "face": "joy",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 1.57,
+                "pose": "rest",
+                "face": "proud",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 2.01,
+                "pose": "rest",
+                "face": "tender",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              }
+            ],
+            "animal": "kitten",
+            "hands": "both",
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.1,
+                  "action": "look-left"
+                },
+                {
+                  "at": 0.72,
+                  "action": "blink"
+                }
+              ]
+            },
+            "counter": {
+              "item": "clear"
+            },
+            "boxStyle": "shipping"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The fine print",
+      "narration": "Kai. He's in the box.",
+      "durationHint": 2.13,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "focus": "mae",
+          "lead": 0.11,
+          "tail": 0.07,
+          "storytime": {
+            "framing": "reaction",
+            "set": "kitchen",
+            "facing": "right",
+            "prop": "none",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 0.42,
+                "pose": "shrug",
+                "face": "uneasy",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 0.81,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 1.24,
+                "pose": "listen",
+                "face": "curious",
+                "look": "prop",
+                "view": "three-quarter"
+              },
+              {
+                "at": 1.73,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter"
+              }
+            ],
+            "counter": {
+              "item": "pet-bed",
+              "price": "$80"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Caught",
+      "narration": "Yeah.",
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "focus": "kai",
+          "lead": 0.12,
+          "tail": 0.17,
+          "storytime": {
+            "framing": "close",
+            "set": "kitchen",
+            "facing": "left",
+            "prop": "box",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "proud",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 0.22,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter",
+                "reveal": "up",
+                "motion": "snap"
+              },
+              {
+                "at": 0.68,
+                "pose": "brace",
+                "face": "uneasy",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "peek"
+              }
+            ],
+            "animal": "kitten",
+            "hands": "both",
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.1,
+                  "action": "look-left"
+                },
+                {
+                  "at": 0.67,
+                  "action": "blink"
+                }
+              ]
+            },
+            "counter": {
+              "item": "clear"
+            },
+            "boxStyle": "shipping"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Easy fix",
+      "narration": "So return the bed.",
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "focus": "mae",
+          "lead": 0.08,
+          "tail": 0.11,
+          "storytime": {
+            "framing": "medium",
+            "set": "kitchen",
+            "facing": "right",
+            "prop": "none",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "tender",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 0.47,
+                "pose": "shrug",
+                "face": "tender",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 0.93,
+                "pose": "show",
+                "face": "proud",
+                "look": "viewer",
+                "view": "three-quarter"
+              },
+              {
+                "at": 1.29,
+                "pose": "rest",
+                "face": "tender",
+                "look": "viewer",
+                "view": "three-quarter"
+              }
+            ],
+            "counter": {
+              "item": "pet-bed",
+              "price": "$80"
+            },
+            "present": {
+              "at": 0.09,
+              "until": 1.55
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Return policy",
+      "narration": "I tried. They need the box.",
+      "durationHint": 4.33,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "focus": "kai",
+          "lead": 0.19,
+          "tail": 1.39,
+          "storytime": {
+            "framing": "medium",
+            "set": "kitchen",
+            "facing": "left",
+            "prop": "box",
+            "fps": 24,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "brace",
+                "face": "uneasy",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "peek"
+              },
+              {
+                "at": 0.44,
+                "pose": "shrug",
+                "face": "uneasy",
+                "look": "viewer",
+                "view": "three-quarter",
+                "reveal": "peek"
+              },
+              {
+                "at": 0.99,
+                "pose": "rest",
+                "face": "flat",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 1.47,
+                "pose": "rest",
+                "face": "flat",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 1.96,
+                "pose": "rest",
+                "face": "uneasy",
+                "look": "viewer",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 2.41,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "view": "three-quarter",
+                "reveal": "up"
+              },
+              {
+                "at": 2.86,
+                "pose": "show",
+                "face": "flat",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up",
+                "motion": "spring"
+              },
+              {
+                "at": 3.36,
+                "pose": "show",
+                "face": "flat",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up",
+                "effect": "hearts"
+              },
+              {
+                "at": 4.08,
+                "pose": "show",
+                "face": "flat",
+                "look": "prop",
+                "view": "three-quarter",
+                "reveal": "up"
+              }
+            ],
+            "animal": "kitten",
+            "hands": "both",
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.1,
+                  "action": "look-left"
+                },
+                {
+                  "at": 0.72,
+                  "action": "blink"
+                },
+                {
+                  "at": 1.87,
+                  "action": "look-right"
+                },
+                {
+                  "at": 2.86,
+                  "action": "wave"
+                },
+                {
+                  "at": 3.62,
+                  "action": "blink"
+                }
+              ]
+            },
+            "counter": {
+              "item": "clear"
+            },
+            "boxStyle": "shipping",
+            "pushIn": {
+              "at": 2.49,
+              "duration": 0.35,
+              "target": "animal",
+              "zoom": 2.55
+            },
+            "meowAt": 2.78,
+            "outro": 2.8
+          }
+        }
+      }
+    }
+  ]
+}

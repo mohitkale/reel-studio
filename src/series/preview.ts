@@ -46,6 +46,13 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
  * lines, a turn gap between speakers, tail). Scene-local: the scene starts at 0.
  */
 export function draftSceneTiming(scene: SeriesScene): SceneTiming {
+  const {take,outro=0}=scene.world?.storytime ?? {};
+  if(take){
+    const line=scene.lines[0]!;
+    return {id:scene.id,slug:scene.slug,start:0,
+      dur:r3(Math.max(scene.hold??0,Buffer.byteLength(take.pcm,"base64")/48000)+outro),
+      lines:[{n:0,text:line.text,who:line.who,start:take.start,end:take.end,vis:take.mouth}]};
+  }
   let t = scene.lines.length ? scene.lead : 0;
   const gap = typeof scene.data.gap === "number" ? scene.data.gap : 0.45;
   const turn =
@@ -80,7 +87,7 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
     id: scene.id,
     slug: scene.slug,
     start: 0,
-    dur: r3(Math.max(t + scene.tail, scene.hold ?? 0)),
+    dur: r3(Math.max(t + scene.tail, scene.hold ?? 0)+outro),
     lines,
   };
 }

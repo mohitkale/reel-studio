@@ -324,6 +324,23 @@ export async function voiceEpisode(
   for (const scene of episode.scenes) {
     speed = scene.opening?.delivery?.speed;
     const s0 = t;
+    const {take:recorded,outro=0}=scene.world?.storytime ?? {};
+    if (recorded) {
+      const line=scene.lines[0]!;
+      const bytes=Buffer.from(recorded.pcm,"base64");
+      const samples=new Float32Array(bytes.length/2);
+      for(let i=0;i<samples.length;i++) samples[i]=bytes.readInt16LE(i*2)/32768;
+      const voice=samples.subarray(Math.round(recorded.start*SERIES_VOICE_RATE),Math.round(recorded.end*SERIES_VOICE_RATE));
+      const vis=recorded.mouth ?? envelopeMouth(voice);
+      const dur=Math.max(scene.hold??0,samples.length/SERIES_VOICE_RATE)+outro;
+      clips.push([s0,samples]);
+      scenes.push({id:scene.id,slug:scene.slug,start:r3(s0),dur:r3(dur),lines:[{
+        n:0,text:line.text,who:line.who,start:r3(s0+recorded.start),end:r3(s0+recorded.end),vis,
+      }]});
+      options.onLine?.();
+      t+=dur;
+      continue;
+    }
     const lines: SeriesTimeline["scenes"][number]["lines"] = [];
     let cur = s0 + (scene.lines.length ? (scene.lead ?? LEAD) : 0);
     const flow = options.flow
@@ -450,7 +467,7 @@ export async function voiceEpisode(
     const end = Math.max(
       cur + (scene.tail ?? TAIL),
       scene.hold != null ? s0 + scene.hold : 0,
-    );
+    ) + outro;
     scenes.push({
       id: scene.id,
       slug: scene.slug,

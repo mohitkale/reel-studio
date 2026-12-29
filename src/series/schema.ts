@@ -179,6 +179,7 @@ export const sceneSchema = z
     if (
       scene.hold !== undefined &&
       scene.hold < 1 &&
+      !scene.world?.storytime?.take &&
       !scene.compose?.elements.some(
         (e) => e.type === "cinematic" && e.direction,
       )
@@ -469,6 +470,10 @@ export const episodeSchema = z
   })
   .superRefine((ep, ctx) => {
     if (ep.world) {
+      ep.scenes.forEach((scene,i)=>{
+        if(scene.world?.storytime?.take && scene.lines.length!==1)
+          ctx.addIssue({code:"custom",path:["scenes",i,"lines"],message:"Use one spoken line per recorded Storytime shot."});
+      });
       if (ep.cafe || ep.series !== "stickman" || !ep.cast?.length || ep.scenes.some(s=>s.cafe))
         ctx.addIssue({code:"custom",path:["world"],message:"Use a Stickman cast with one illustrated stage."});
       for (const issue of checkActors(ep.world,ep.cast?.map(c=>c.id) ?? [],ep.scenes.map(s=>s.world ?? {}),ep.scenes.map(s=>s.lines[0]?.who)))

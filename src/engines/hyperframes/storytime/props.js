@@ -17,13 +17,13 @@ function storyGuest(f,animal){
   if(!animal||animal==="none"||f.reveal<=0||f.guest?.free)return "";
   const g=f.guest??{x:0,y:85-213*f.reveal,angle:-f.tilt*.6,look:0,time:f.quiet?0:f.now};
   return `<g clip-path="url(#opening32)" data-guest="riding">
-    <g transform="translate(${g.x} ${g.y}) rotate(${g.angle}) translate(0 -50)">${guestArt(g,animal)}</g>
+    <g transform="translate(${g.x} ${g.y}) rotate(${g.angle}) translate(0 -50)">${guestArt(g,animal,f.meow)}</g>
   </g>`;
 }
 
 // Face, wings, feet and tail have independent pivots. The illustrated feet
 // contact the floor 120 units below the center of the simulated body.
-function guestArt(g,animal){
+function guestArt(g,animal,meow=0){
   const kitten=animal!=="chick",panda=animal==="panda",rabbit=animal==="rabbit";
   const fur=({kitten:"#403348",chick:"#ffd163",fox:"#ec6735",rabbit:"#fff0dc",puppy:"#d68b55",panda:"#fff9ef"})[animal];
   const trim=panda?"#37283d":animal==="puppy"?"#834539":fur;
@@ -79,7 +79,7 @@ function guestArt(g,animal){
         ${animal==="kitten"||rabbit?`<path d="M${side*29} 23l${side*47} -4M${side*31} 36l${side*37} 11" stroke-width="4"/>`:""}
       </g>`).join("")}
       ${kitten?`<path d="M-10 9H10Q1 26-10 9" fill="${rabbit||animal==="kitten"?"#fb958e":"#3a2234"}" stroke-width="4"/>
-         <path d="M-17 26Q-9 37 0 22Q11 35 17 25" stroke-width="5"/>`:
+         ${meow>0?'<path d="M-13 27Q0 21 13 27 Q0 '+(32+44*meow)+' -13 27Z" fill="#ef8988" stroke-width="4"/>':""}<path d="M-17 26Q-9 37 0 22Q11 35 17 25" stroke-width="5"/>`:
         '<path d="M-28 11Q2-13 29 12Q1 44-28 11" fill="#ef8146"/>'}
 
     </g>
@@ -88,7 +88,8 @@ function guestArt(g,animal){
 
 function storyProp(f,s){
   const box=s.prop==="box", pot=s.prop==="pot";
-  const base=box?"#ffc357":pot?"#ed825c":"#329b9d";
+  const shipping=box && s.boxStyle==="shipping";
+  const base=shipping?"#d79256":box?"#ffc357":pot?"#ed825c":"#329b9d";
   const paws=!f.guest?.free && f.reveal>.57 && s.animal!=="none" && s.animal;
   return `<g transform="translate(${f.px} ${f.py}) rotate(${f.tilt})" stroke-width="9">
     ${!box&&!pot?`<path d="M-114-52C-248-114-204 82-112 52" stroke-width="47"/>
@@ -99,7 +100,8 @@ function storyProp(f,s){
     ${storyGuest(f,s.animal)}
     <path d="${box?"M-131-96H131V102H-131Z":pot?"M-132-94Q-35-67 132-94L98 110Q0 135-98 110Z":"M-132-92C-86-65 80-65 132-92L119 53Q112 124 0 122Q-112 120-119 52Z"}" fill="${base}"/>
     <path d="M-113-72Q-54-59-28-62L-29 56Q-25 90 49 103Q-88 124-108 53Z" fill="#272e56" stroke="none" opacity=".2"/>
-    ${box?'<path d="M-18-92H18V100H-18Z" fill="#f16250"/><path d="M-127-30H129"/><path d="M-132-96H132V-55H-132Z" fill="#ffe394"/>':
+    ${shipping?'<path d="M-23-95H23V98H-23Z" fill="#f6c68a" stroke="none"/><path d="M-130-96H131L145-47H-144Z" fill="#eeb777"/><path d="M-21-91H23L25-53H-24Z" fill="#f9d496" stroke="none"/><g stroke="#77442c" stroke-width="6" fill="none"><path d="M35 82H91M46 68V37M80 68V37M35 46L46 33L57 46M69 46L80 33L91 46"/></g><g transform="translate(-86 72) rotate(4)" fill="#fff4df" stroke="none"><rect x="-28" y="-18" width="58" height="35" rx="3"/><path d="M-17-10V9M-11-10V9M-2-10V9M3-10V9M11-10V9M20-10V9" stroke="#47273e" stroke-width="3"/></g>':
+    box?'<path d="M-18-92H18V100H-18Z" fill="#f16250"/><path d="M-127-30H129"/><path d="M-132-96H132V-55H-132Z" fill="#ffe394"/>':
     pot?'<path d="M-138-94Q0-65 138-94L132-46Q0-22-132-46Z" fill="#ffaf70"/>':
       `<path d="M-122-87Q-24-62 115-87" stroke="#fff2c5" stroke-width="9"/>
       <path d="M84-52L80-7" stroke="#d0fff2" stroke-width="14"/>
@@ -121,7 +123,8 @@ function storyAccent(f){
   const p=f.since;
   if(!f.fx || p<0 || p>1.15)return "";
   const splash=f.fx==="splash", hearts=f.fx==="hearts", rattle=f.fx==="rattle";
-  const x=splash||rattle?f.px:f.x,y=splash||rattle?f.py-95:f.y;
+  const pet=hearts && f.reveal>.57 && !f.guest?.free;
+  const x=pet?f.px:splash||rattle?f.px:f.x,y=pet?f.py-145:splash||rattle?f.py-95:f.y;
   if(rattle) return `<g transform="translate(${x} ${y})" opacity="${1-p/1.15}">
     <path d="M149-70q34 17 35 63M177-87q43 16 42 75" stroke-width="10"/></g>`;
   const u=1-Math.exp(-10*p);
@@ -130,13 +133,14 @@ function storyAccent(f){
       <path d="M-70 1Q-148-108-310-123Q-424-151-341-188Q-281-207-205-147Q-295-290-210-264Q-170-265-106-150L-53-59Z"/>
       <path d="M81-18Q188-237 219-174Q242-136 199-121Q155-109 81-18Z"/>
     </g>`:""}
-    ${splash && p<.055?"":repeat(splash?22:7,i=>{
+    ${splash && p<.055?"":repeat(splash?22:pet?3:7,i=>{
       const a=i*2.4;
       if(splash){
         const dx=(-340+Math.sin(a)*480)*u,dy=(-365+Math.cos(a)*285)*u+820*p*p;
         return `<ellipse cx="${dx}" cy="${dy}" rx="${11+i%4*5}" ry="${11+i%3*7}" fill="#fffcee"/>`;
       }
-      const dx=(i%2?-1:1)*(253+89*Math.cos(a)+62*u),dy=-208+i*57-86*p;
+      const dx=(i%2?-1:1)*(pet?152+30*Math.cos(a)+28*u:253+89*Math.cos(a)+62*u);
+      const dy=pet?-106+i*42-118*p:-208+i*57-86*p;
       return `<g transform="translate(${dx} ${dy}) rotate(${dx<0?-18:18}) scale(${u*(.8+i%3*.12)})">
         ${hearts?'<path d="M0 29Q-55-16-25-30Q-9-38 0-20Q16-44 33-22Q49-6 0 29" fill="#ff6470"/>':
           f.fx==="shine"?'<path d="M0-46Q4-2 33 0Q2 6 0 46Q-6 3-32 0Q-3-4 0-46" fill="#fff8ac"/>':
