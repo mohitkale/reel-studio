@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan a Reel Studio Campaign"
+  short_description: "Plan local video campaigns and social drafts"
+  default_prompt: "Use $plan-reel-campaign to prepare a 30-day campaign with ten demos, ten cartoons and ten lessons."

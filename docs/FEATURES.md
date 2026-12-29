@@ -36,6 +36,11 @@ The Post planner's existing delivery action supports [optional Postiz scheduling
 
 ## Capabilities
 
+The existing GAL01, SER01 and REC01 workflows include [Marketing Studio](SERIES.md#marketing-studio).
+Create and Gallery open its campaign editor. Series accepts `pack.marketing` in compact JSON.
+Recordings offers automatic motion cropping. [MCP](MCP.md#marketing-studio) exposes planning,
+ad transcripts and reviewed highlights through `create_series_episode` over stdio and HTTP.
+
 Create and Series open dated campaign groups, controlled tests and local-time results. New episode previews the chosen predecessor. Assets accepts video imports into the recorded reaction library. Preview and trim a clip before applying it.
 
 `GAL01` and `SER01` include [Campaign Factory](SERIES.md#campaign-factory), searchable credited footage, conversion entry, format comparisons and draft replication through Gallery, the Series storyboard and the existing `create_series_episode` growth actions. `PRD01` includes optional web-only scheduling through the existing delivery route.

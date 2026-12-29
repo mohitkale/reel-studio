@@ -164,7 +164,29 @@ and switch to **Pro** for finer control over individual scenes.
 - [Organize client work](docs/GETTING_STARTED.md#clients-and-campaigns) with brand kits, deadlines and review notes tied to a specific cut.
 - [Prepare a publishing package](docs/GETTING_STARTED.md#plan-and-deliver-a-post) with the MP4, thumbnails, post copy and available captions. Posting is manual by default.
 
+### Marketing Studio
+
+Open **Create → Promote a product → Campaign Factory → Open Marketing Studio** or choose
+**Marketing Studio** in the Series compact storyboard editor. Edit five lines, choose the cast
+and plan creator demos, cartoons, short lessons or an attributed quote. Review local recording
+highlights and draft posts for Shorts, Reels, TikTok, X and LinkedIn. No paid service is required.
+
+[Editable example](examples/series/growth/marketing.json) · [Editor and JSON guide](docs/SERIES.md#marketing-studio) · [MCP actions](docs/MCP.md#marketing-studio)
+
+To write editable JSON and a calendar only, give the planner a new folder.
+
+```sh
+node --import tsx scripts/marketing-plan.ts examples/series/growth/marketing.json out/my-campaign
+```
+
+Planning never renders a video, schedules a post or contacts a social network.
+
 ## Use it from your AI assistant
+
+For on-demand marketing, copy [plan-reel-campaign](skills/plan-reel-campaign/SKILL.md)
+or [clip-reel-highlights](skills/clip-reel-highlights/SKILL.md) with its containing folder
+into your agent’s skills directory. The campaign skill supports local JSON and MCP.
+The clipping skill uses the connected Studio and a local transcript.
 
 ### One sentence in, a finished video out
 

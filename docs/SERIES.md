@@ -3679,6 +3679,85 @@ MP4 and WebM clips are limited to 100 MiB and 120 seconds. Still images are limi
 
 In **Series → New episode → Compact storyboard JSON**, choose a promo, edit the reaction and final message, then choose **Preview compilation** and **Save episode**. Open **Storyboard** in the saved workspace. Import a replacement, check the credit, crop, trim and sound, and preview compilation again. Choose **Watch promo** and enable sound. Apply compilation only after checking the preview. **Cancel promo edits** returns to the saved source. An import adds a file to the episode but does not change the cut until you apply. The visual and JSON editors remain available. Export a draft and use the creator bundle for the [remix materials](MCP.md#reaction-promo-over-stdio).
 
+## Marketing Studio
+
+Start in **Create → Promote a product → Campaign Factory → Open Marketing Studio**,
+or **Series → New episode → Compact storyboard JSON → Marketing Studio**.
+The [fictional product starter](../examples/series/growth/marketing.json) is an ordinary
+directed promo with an optional `pack.marketing` brief. Edit the five lines, product,
+audience, frame, dates, voices, reactions and destinations. Replace the example hooks,
+tags and topics with your own. Choose **Apply to JSON and plan campaign** before editing
+the raw JSON. Planning uses local rules and makes no external calls.
+
+### Make a cut
+
+Choose a day and platform to review the script, title, caption, tags and hashtags.
+Save the master for later changes. **Open day in editor** loads one cut into the
+normal preview and save workflow. In a saved episode this edits the same episode,
+so download the master before saving a replacement. The master includes private
+references and measurements. Individual cuts omit those settings. Keep the calendar
+private too, as it contains review notes and reference labels.
+
+- **Demo** uses the selected creator, reaction, two product steps, result and invitation.
+  Use the [media controls](#local-promo-inputs) to add authorized creator or product footage.
+  Keep simulated results labeled. The presenter uses local Kokoro voices.
+- **Cartoon** turns the five lines into a conversation between the cast members.
+  With pinned footage the demo remains visible and the cast supplies the reactions and dialogue.
+- **Lesson** labels the steps and result. Long lines keep their complete wording.
+- **Testimonial** requires `quote.words`, `quote.credit` and `quote.permission: true`.
+  Use an approved verbatim statement. The presenter reads the quote. This does not
+  verify consent or clone a customer. Omit the quote if permission is missing.
+
+Use one to 30 days. The order of `mix` controls rotation. For example, 30 days of
+`["demo","cartoon","lesson"]` makes ten drafts per treatment. All drafts reuse your
+product facts. Optional `hooks` and `calls` supply variations before the built-in prompts.
+To write all the scripts without producing MP4s, run from the checkout with a new directory.
+
+```sh
+node --import tsx scripts/marketing-plan.ts examples/series/growth/marketing.json out/my-campaign --platform shorts
+```
+
+Each `day-NN.json` is a normal Series storyboard. Use `--day 2` for a single day.
+The selected platform supplies `publish`. The file `calendar.json` includes copy for all
+chosen platforms, comparisons and review notes. With pinned clips keep the approved
+`media/` directory beside the input board. Add `--include-media` only when you want
+the verified files copied into the new folder. No publishing or scheduling is implied.
+
+### Learn from ads and results
+
+Under **Ad inspiration**, paste a supplied ad or select a local recording with a ready
+transcript. Each reference has a label and up to 3,000 characters of text. Review any
+truncated excerpt. Local text rules recognize openings, demonstrations, comparisons
+and invitations. The editor flags shared five-word phrases and proposes briefs based
+on your own script. It does not fetch ads, verify claims or analyze video pixels.
+
+For an A/B test, select one treatment and change only the opening or the call to action.
+Odd days use A and even days use B. Supply a distinct B line in the corresponding
+alternatives box. Under **Social results**, enter one measurement per post.
+Each line contains the day, platform, hours since posting, views, unique clicks and signups.
+For example, `1,shorts,48,500,40,6` describes day one after 48 hours. Use the same
+master throughout the experiment. Start a new master when changing the underlying script.
+The comparison groups by platform and elapsed hours, then divides totals. It suggests
+a retest only with equal samples of at least three posts per version and nonzero
+denominators. This is descriptive feedback. Studio does not query platform accounts.
+
+### Smart Clipper
+
+Import a recording you have permission to use under **Recordings**. Local transcription
+needs whisper.cpp and a model. Choose topics, a range from 3 to 90 seconds and up to ten
+clips in **Smart Clipper settings**, then apply the brief. **Find local transcripts** and
+**Suggest highlights** show the whole passages, timing and reasons before export.
+Review the transcript before choosing **Export reviewed clips**. Finished clips
+use the original audio, word captions and a 9:16 frame. Check progress or open Assets.
+
+Automatic framing samples grayscale frames locally and selects one steady crop for
+each passage. It keeps the full image over blur for static or scattered motion.
+Motion can be unrelated to the speaker. Choose the whole frame for slides or screen
+captures, or center crop for a centered speaker. The existing Recordings editor
+also offers this automatic crop when you select clips manually.
+
+[MCP examples](MCP.md#marketing-studio) use the same board, review and permissions.
+
 ## Campaign Factory
 
 Choose **Create → Promote a product** or **Pro → Gallery → Campaign Factory**. Enter a product, a question, two demo steps, the result, a call to action and a start date.
