@@ -151,7 +151,7 @@ separate credentials. Voice and stock providers live under `src/providers/`.
 
 ## Demo media for the README
 
-`npm run demo:assets` regenerates every image and video the README shows into
+`npm run demo:assets` regenerates the gallery demos and UI captures in
 `dist/demo/` (ignored by git), with `manifest.json` (file, size, cap, source
 storyboard) and `index.html` to look at them all. It needs the app running
 (`npm run dev`) for the golden storyboards it has not rendered yet, a real Chrome,
@@ -183,7 +183,14 @@ guide in `docs/` rendered as HTML by `src/site/markdown.ts`. The build fails on 
 internal link or heading. The site has no analytics. Gallery videos and images come from
 `--media-base` (default: the `demo-assets` release).
 
-The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. The page loads the YouTube player only after the visitor selects play or a chapter. Direct links work without JavaScript.
+The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. Add future reels to that public playlist on YouTube. The playlist player picks them up without a site rebuild. It connects only after the visitor selects play, a chapter or the playlist. Direct links work without JavaScript.
+
+The [Storytime exports](SERIES.md#storytime-cartoons) are separate from the gallery generator.
+The site copies both JSON starters directly from `examples/series/storyboards/`.
+Keep the matching WebP posters and VTT captions in `site/assets/`. Run `npm run site:og`
+after changing posters. The two MP4s and the README highlight GIF use the
+`storytime-v3-2-` prefix on the `demo-assets` release. Update the media and
+storyboards together so visitors can reproduce what they see.
 
 **Try a line** on `gallery.html#try` plays five seconds of silent motion without a server. The site build samples the four Series presets in `src/site/line-preview.ts` and copies the same SVG player used in exports. The visitor’s text stays in the browser. **Save storyboard** creates a compact JSON file for Series. Run `node --import tsx scripts/verify-gallery-preview.ts` after building to check playback and editable downloads with Chrome.
 

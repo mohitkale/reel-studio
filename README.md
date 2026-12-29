@@ -4,36 +4,28 @@
 [![Node.js](https://img.shields.io/badge/node-24_LTS-brightgreen.svg)](https://nodejs.org/)
 [![Quality](https://github.com/mohitkale/reel-studio/actions/workflows/quality.yml/badge.svg)](https://github.com/mohitkale/reel-studio/actions/workflows/quality.yml)
 
-**Turn scripts into narrated videos, animated series and podcasts on your own computer.**
+**Make animated shorts, narrated videos and podcasts on your own computer.**
+Start with a script or storyboard. Reel Studio animates the cast, adds voices and captions, and exports an MP4. Free and open source. No account or API key needed for local production.
 
-Make faceless videos for YouTube Shorts, Instagram Reels and TikTok. Paste a
-script or ask your AI assistant to draft a storyboard. Reel Studio adds
-narration, animated scenes, captions and music, then exports an MP4 locally.
+**[Try a line in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try)** · [Install locally](#quick-start) · [Watch the 2-minute demo](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) · [YouTube playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk)
 
-The [MIT-licensed app](docs/LICENSING.md) is free to use. **No account,
-subscription or API key required for local production.**
+[![A kitten pops out of Mae’s coffee and a chick surprises Kai in a gift box. Play both cartoons with sound.](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-highlights.gif)](https://mohitkale.github.io/reel-studio/#storytime)
 
-[![Glimpse trailer made in Reel Studio, showing an iceberg, a city at 2:14 a.m. and the Glimpse title](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.gif)](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4)
+[**Watch both cartoons with sound**](https://mohitkale.github.io/reel-studio/#storytime) · [More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
 
-<sub>Made in Reel Studio from [one JSON file](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.json). [Download it with sound](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4).</sub>
+## New in v3.2 · Storytime cartoons
 
-[Quick start](#quick-start) · [Examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
+**One JSON file per episode.** Open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Each cartoon runs for 15 seconds. Try changing just one thing in **Direct a shot**.
 
-## Storytime cartoons · v3.2 preview
+| Watch | Get the storyboard | Make it yours |
+| --- | --- | --- |
+| [Extra Foam](https://mohitkale.github.io/reel-studio/#extra-foam) | [JSON](examples/series/storyboards/extra-foam.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-extra-foam.mp4) | Change the kitten’s hop speed in the last shot. Where does it land? |
+| [Special Delivery](https://mohitkale.github.io/reel-studio/#special-delivery) | [JSON](examples/series/storyboards/special-delivery.json) · [MP4](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/storytime-v3-2-special-delivery.mp4) | Swap the chick in the parcel for a panda. Delay the reveal by a beat. |
 
-[![Mae and Kai meet a kitten, pass a parcel and knock over tiles in two Storytime cartoons](docs/assets/storytime.jpg)](docs/SERIES.md#storytime-cartoons)
+Keep the same cast across cuts. Stage up to six people and six animals in a full shot. Direct a handoff, adjust the grip on a mug or make a fox jump over a rolling ball. Matter.js handles the collisions locally.
+[Direct a cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
 
-Make a 15-second cartoon from [Extra Foam](examples/series/storyboards/extra-foam.json)
-or unpack a surprise in [Special Delivery](examples/series/storyboards/special-delivery.json).
-Open **Series → New episode → Compact storyboard JSON**, choose a **Storytime**
-starter and expand **Direct a shot**. Choose **Framing → full** to stage up to
-six performers from your own cast. Change **Grip pressure** on a drawing to
-tighten the fingers around a mug or box. Open **Guest actions** in the last shot
-to change where the kitten jumps or how the chick flutters down. The drawings,
-Matter.js physics, speech, effects and export run locally.
-[Direct your own cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
-
-## New in v3.1 · Illustrated worlds
+## Illustrated worlds
 
 [![Scenes from The Shortcut and One Small Push, including a basketball pass and a cup handoff](docs/assets/illustrated-worlds.jpg)](https://mohitkale.github.io/reel-studio/gallery.html#illustrated-worlds)
 
@@ -48,7 +40,7 @@ to get an editable episode through MCP.
 
 ## Quick start
 
-Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally. Follow the [two-minute walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k) or explore the [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
+Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally. Follow the [two-minute walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) or explore the [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
 
 You need [Node.js 24 LTS](https://nodejs.org/) (24.15 or newer), FFmpeg and
 FFprobe on your `PATH`, and Chrome or Chromium.
@@ -119,6 +111,8 @@ for a full story or [The Last Bean](examples/series/storyboards/last-bean.json)
 for a throw, catch and drop. Open either in **Series → New episode**.
 
 ## Examples
+
+Explore the [video gallery](https://mohitkale.github.io/reel-studio/gallery.html) or watch the [Glimpse series trailer](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.mp4) and [download its JSON](https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-glimpse-s1-teaser.json).
 
 [![Frames from six videos: a skit, whiteboard, story, montage, tutorial and meme](docs/assets/creator-reels.jpg)](docs/SERIES.md#vertical-reels)
 
@@ -242,6 +236,8 @@ Explore the [storyboard guide](docs/STORYBOARD.md), [JSON Schema](schemas/storyb
 and [ready-made examples](examples/storyboards).
 
 ## What runs locally
+
+**Looking for a different narrator?** Start with the included Kokoro voices. For a voice you own or have permission to use, [listen to VoiceForge samples](https://mohitkale.github.io/voiceforge/) and [connect its local server](https://github.com/mohitkale/voiceforge/blob/main/docs/REEL_STUDIO.md). [VoiceForge](https://github.com/mohitkale/voiceforge) is optional.
 
 | Task                    | On your computer                  | Optional online services  |
 | ----------------------- | --------------------------------- | ------------------------- |
