@@ -69,6 +69,7 @@ function draw(seconds){
   const first=shot.impacts[0];
   crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},first);
   const handled=handleProp(shot);
+  fingerLayer(handled);
   const positions=new Map();
   for(const [key,rig] of rigs){
     const a=shot.actors.find(c=>c.actor===key)??shot.extras.find(c=>c.actor===key);
@@ -98,7 +99,7 @@ function draw(seconds){
   const action=apparatus(shot);
   const focus=shot.camera==="speaker" && positions.has(line?.speaker??shot.actor)
     ? line?.speaker??shot.actor:shot.focus;
-  const wide=shot.camera==="wide";
+  const wide=shot.camera==="wide" || shot.camera==="hands";
   const cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
   // Keep hair and toes inside the camera throughout a jump, including
   // when scrubbing straight to its apex. The wide portrait inset stays fixed.
@@ -108,6 +109,19 @@ function draw(seconds){
   const width=data.vertical?1080:1920;
   const dx=Math.max(width-1920*zoom,Math.min(0,width/2-cx*zoom));
   const dy=-Math.max(0,(zoom-1)*827);
-  move("camera",dx,reduced?0:dy,0,zoom);
+  const h=shot.handling;
+  if(!reduced && shot.camera==="hands" && h){
+    // Ease in on the exchange and pull back before a drop. Keep the
+    // framing stable as the object moves between the two wrists.
+    const at=h.giveTo?h.pass:h.at;
+    const close=smooth((t-at+1.06)/.83)*(1-smooth((t-at-.42)/.78));
+    const giver=shot.actors.find(a=>a.actor===h.actor);
+    const mark=h.giveTo?giver.to:giver.x;
+    const center=mark+(giver.facing==="left"?-1:1)*(196*giver.scale+h.radius);
+    const detail=data.vertical?1.35:1.91;
+    const x=Math.max(width-1920*detail,Math.min(0,width/2-center*detail));
+    const y=h.pickup==="grab" && !h.giveTo?1080-935*detail:Math.min(0,75-(880-tallest)*detail);
+    move("camera",mix(dx,x,close),mix(dy,y,close),0,mix(zoom,detail,close));
+  }else move("camera",dx,reduced?0:dy,0,zoom);
   caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
 }

@@ -64,7 +64,7 @@ export function cafePage(
       window.CAFE_SHOTS=data.shots;
       ${source("cast.js")}
       ${source("shared.js")}
-      ${world ? ["sets","movement","views","rig","ragdoll","handling","crowd","runtime"].map(name=>source("../world/"+name+".js")).join("\n") : source("runtime.js")}
+      ${world ? ["sets","movement","views","hands","rig","ragdoll","handling","crowd","runtime"].map(name=>source("../world/"+name+".js")).join("\n") : source("runtime.js")}
       ${source("timeline.js")}
       ${options.preview ? `
       const root=el("root");

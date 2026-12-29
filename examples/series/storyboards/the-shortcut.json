@@ -352,7 +352,7 @@
         "speaker": "pip",
         "world": {
           "environment": "court",
-          "camera": "wide",
+          "camera": "hands",
           "crowd": {
             "count": 29,
             "action": "watch"
@@ -396,7 +396,8 @@
             "giveTo": "ace",
             "passAt": 3.42,
             "mass": 0.9,
-            "releaseAt": 4.14
+            "releaseAt": 4.14,
+            "grip": "cradle"
           }
         }
       }

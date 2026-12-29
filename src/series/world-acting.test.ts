@@ -13,9 +13,11 @@ function stage(board:unknown) {
   return worldPlan(episode,draftTimeline(episode));
 }
 
-const script=["movement","ragdoll","handling","views"].map(name=>
+const script=["movement","hands","ragdoll","handling","views"].map(name=>
   readFileSync("src/engines/hyperframes/world/"+name+".js","utf8")).join("\n");
-type Pose=number[] & {balanced?:boolean;open?:boolean};
+type Pose=number[] & {balanced?:boolean;open?:boolean;fingers?:{
+  active:boolean;style:string;curl:number[];fan:number;
+}};
 type Shot=ReturnType<typeof stage>["shots"][number];
 
 function runtime(data:ReturnType<typeof stage>,shot:Shot) {
@@ -49,6 +51,13 @@ describe("illustrated acting",()=>{
     expect(crossing.item[1]+55).toBeLessThan(880-700*shot.extras[0]!.scale);
     expect(crossing.poses.get("pip")!.open).toBe(true);
     expect(hold(catchAt).poses.get("pip")!.open).toBe(false);
+    const digits=(t:number)=>hold(t).poses.get("pip")!.fingers!;
+    const closing=digits(catchAt+.05);
+    expect(closing.style).toBe("cradle");
+    expect(closing.curl[0]!).toBeGreaterThan(closing.curl[3]!);
+    expect(digits(catchAt+.18).curl).toEqual([1,1,1,1]);
+    expect(digits(catchAt+.05)).toEqual(closing);
+    expect(digits(catchAt-.1).active).toBe(false);
   });
 
   it("supports leftward handoffs and uses held poses with reduced motion",()=>{
@@ -65,6 +74,7 @@ describe("illustrated acting",()=>{
       expect(before.poses.get("pip")![19]).toBeGreaterThan(before.item[0]);
       expect(after.poses.get("ace")![19]).toBeLessThan(after.item[0]);
       expect(after.poses.has("pip")).toBe(!reduceMotion);
+      expect(after.poses.get("ace")!.fingers).toMatchObject({active:true,style:"cradle",curl:[1,1,1,1]});
     }
   });
 
@@ -99,6 +109,11 @@ describe("illustrated acting",()=>{
           expect(events).toContain("pass");
           expect(sim.frames.some(f=>f[3]===3)).toBe(true);
           expect(grip(h.pass,h.actor)).toEqual(grip(h.pass,h.giveTo));
+          const shared=hold(h.pass+.05).poses;
+          for(const id of [h.actor,h.giveTo]){
+            expect(shared.get(id)!.fingers).toMatchObject({active:true,style:h.grip});
+          }
+          expect(hold(h.pass+.2).poses.get(h.actor)!.fingers!.active).toBe(false);
           grip(h.pass+.5,h.giveTo);
           expect(shot.end).toBeGreaterThan(h.pass+.5);
         }
@@ -106,6 +121,9 @@ describe("illustrated acting",()=>{
           expect(events.at(-1)).toBe("release");
           const free=sim.frames.slice(sim.events.at(-1)!.tick-sim.first);
           expect(free.every(f=>f[3]===0)).toBe(true);
+          const opened=hold(h.releaseAt+.05).poses.get(h.giveTo??h.actor)!.fingers!;
+          expect(opened.active).toBe(false);
+          expect(opened.fan).toBeGreaterThan(.9);
           const floor=Math.max(...free.map(f=>f[1]!));
           expect(floor).toBeGreaterThan(818);
           const landing=free.findIndex(f=>f[1]!>818);
@@ -125,6 +143,9 @@ describe("illustrated acting",()=>{
     const data=stage({...shortcut,scenes:[scene]});
     const sim=data.shots[0]!.grip!;
     expect(sim.events.map(e=>e.kind)).toEqual(["miss"]);
+    const shot=data.shots[0]!;
+    const pose=runtime(data,shot).hold(shot.handling!.at+.2).poses.get("pip")!;
+    expect(pose.fingers).toMatchObject({active:false,curl:[0,0,0,0]});
     expect(sim.frames.every(f=>f[3]===0)).toBe(true);
     expect(data.sounds.some(s=>s.kind==="impact" && s.gain===.33)).toBe(false);
   });

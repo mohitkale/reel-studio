@@ -26,9 +26,8 @@ function handleProp(shot){
       const pose=gripGoal(h,actor,t,index===1,h.sharedY);
       const at=4+5*index;
       pose.splice(17,5,v(at),v(at+1),v(at+2),v(at+3),v(at+4));
-      const contact=index?h.pass:h.at;
-      const release=!index && b?h.pass+.1:h.releaseAt;
-      pose.open=!(grip.frames[Math.round(pos)][3]&(1<<index)) && (Math.abs(t-contact)<.28 || Math.abs(t-release)<.24);
+      pose.fingers={...fingers(h,grip,index,t,actor.scale),scale:actor.scale,face:actor.facing==="left"?-1:1};
+      pose.open=!pose.fingers.active && pose.fingers.fan>.5;
       poses.set(actor.actor,pose);
     }
     layer.innerHTML=handledItem(h.item);
@@ -44,6 +43,7 @@ function handleProp(shot){
   const y=released?880-({cup:54,book:62,parcel:51,ball:55})[h.item]:880-277*owner.scale;
   const rest=planted(owner,mark,224,0);
   if(!released) reachHand(rest,1,owner.scale,dir,x-dir*(h.radius+19*owner.scale),y,-dir*90);
+  if(!released)rest.fingers={...fingers(h,null,0,t,owner.scale),face:dir,scale:owner.scale};
   poses.set(owner.actor,rest);
   layer.innerHTML=handledItem(h.item);
   move("handled",x,y);

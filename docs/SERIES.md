@@ -1943,7 +1943,9 @@ Preview compilation, save the episode, then preview each scene.
 | [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change when Sol starts walking to see whether the falling crate reaches him. |
 
 For MCP, use `list_options({"workflow":"series","format":"stickman-skit","example":"the-shortcut"})`
-or choose `one-small-push`. The CLI accepts the same file.
+or choose `one-small-push`. Use `list_options({"field":"staging.world"})`
+for the shot schema. Pass the edited `storyboard` to `create_series_episode`
+with `dryRun: true` before saving. The CLI accepts the same file.
 
 ```sh
 node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
@@ -2001,7 +2003,7 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
 | View | Choose `front` (default), `profile` or `back` on each actor. Use `facing` of `left` or `right` for direction. All seven designs have side and rear artwork. Change the view at a cut. |
 | Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `stumble`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
 | Extras | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision. |
-| Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow` or `action`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
+| Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow`, `action` or `hands`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
 
 #### Stage a handoff
 
@@ -2013,17 +2015,28 @@ To set exact times, use this inside `staging.world`.
 
 ```json
 {
-  "camera": "wide",
+  "camera": "hands",
   "actors": [
     { "actor": "kit", "view": "profile", "x": 240, "to": 690, "at": 1.22, "duration": 1.86 },
     { "actor": "sol", "view": "profile" }
   ],
   "handling": {
     "actor": "kit", "item": "cup", "pickup": "grab", "at": 0.66,
-    "giveTo": "sol", "passAt": 3.65, "mass": 0.65
+    "giveTo": "sol", "passAt": 3.65, "mass": 0.65, "grip": "wrap"
   }
 }
 ```
+
+Leave **Finger grip** on **Automatic for item** or omit `handling.grip`.
+The hand cradles a ball or parcel (`cradle`), wraps around a cup (`wrap`)
+and pinches the edge of a book (`pinch`). Override the grip for both
+participants with any of those three values. **Camera → hands** moves in
+for a pass, or for pickup when there is no recipient. It stays wide
+without a prop or with reduced motion.
+
+Matter.js simulates the hands and prop. Finger joints animate from the
+contact and release times, so a missed catch leaves the item free. The
+individual fingertips do not have separate collision bodies.
 
 Choose one `ball`, `cup`, `book` or `parcel` per shot. Set `pickup` to
 `grab` for a floor pickup or `catch` for an incoming toss. Allow at least

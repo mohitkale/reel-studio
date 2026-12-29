@@ -6,7 +6,7 @@ export const designs = ["curls", "visor", "beret", "courier", "athlete", "invent
 export const moves = ["stand", "walk", "run", "jump", "wave", "point", "duck", "kick", "push", "cheer", "fall", "dance", "stumble"] as const;
 export const views = ["front","profile","back"] as const;
 export const moods = ["mixed","surprised","concerned","excited"] as const;
-export const angles = ["auto", "wide", "follow", "speaker", "action"] as const;
+export const angles = ["auto", "wide", "follow", "speaker", "action", "hands"] as const;
 export const crowdActions = ["watch","cheer","walk","run"] as const;
 const castId = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 const position = z.number().min(-240).max(2160);
@@ -58,6 +58,7 @@ const transfer = z.strictObject({
   giveTo:castId.optional().describe("A second standing actor who takes the item after the carry."),
   passAt:z.number().min(1.3).max(24).optional().describe("Time the recipient takes the weight of the item."),
   mass:z.number().min(.2).max(5).optional().describe("Mass in the same solver units as the character's hand (1)."),
+  grip:z.enum(["cradle","wrap","pinch"]).optional().describe("Finger placement. Defaults to cradle for a ball or parcel, wrap for a cup and pinch for a book."),
   releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({

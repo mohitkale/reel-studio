@@ -69,16 +69,6 @@ function leg(id,s,f,accent){
       <path d="M-29 18H60V31H-29Z" fill="#fff3d6" stroke-width="6"/>
       <path d="M11 0l7-10m7 16 7-10" stroke="#fff3d6" stroke-width="6"/>`}</g>`;
 }
-function handArt(tone,gesture){
-  // The wrist enters from above. Keep the thumb on the inside of each palm.
-  const palm=gesture==="point"?
-    "M-16-10Q-27-1-21 13Q-15 24-5 25L-3 62Q4 76 11 62L15 27Q32 20 20-8Z":
-    gesture==="open"?
-    "M-16-9L-32 6Q-38 18-22 15L-17 12L-15 36Q-10 47-4 36L-2 43Q6 50 10 39Q20 44 21 31Q30 33 27 18L19-8Z":
-    "M-17-10Q-34 1-22 18Q-19 29-5 29Q9 34 19 24Q30 13 17-10Z";
-  return `<path d="${palm}" fill="${tone}" stroke-width="6"/>
-    <path d="${gesture==="open"?"M-4 36V20M10 39V21M21 31V19":"M-20 13Q-8-1 0 12M11 24l2-7"}" stroke-width="4.5"/>`;
-}
 function armPose(id,s,tone,color,a){
   const front=s>0;
   const {wave,point,up,duck,flinch,kick,gesture,push,contact}=a;
@@ -105,7 +95,7 @@ function armPose(id,s,tone,color,a){
   const bend=mix(.42,-1,Math.max(raised,lift));
   const [jx,jy]=chainJoint(x,y,u,v,83,s*bend);
   const angle=front&&point>.52?-94:front&&push>.65?-90:Math.atan2(jx-u,v-jy)*180/Math.PI;
-  const style=front&&point>.52?"point":Math.max(up,lift,flinch)>.5?"open":"rest";
+  const style=front&&point>.52?"point":{fan:Math.max(up,lift,flinch)};
   paintArm(id,s,tone,color,jx,jy,u,v,angle,style);
 }
 function paintArm(id,s,tone,color,jx,jy,u,v,angle,style,shoulder=76){

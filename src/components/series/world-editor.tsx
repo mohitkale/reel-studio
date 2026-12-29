@@ -56,7 +56,7 @@ export function WorldEditor({ input, busy, onEdit }: {
   const crowd = beat.crowd ?? defaults.crowd ?? {count:0};
   const actors: NonNullable<WorldBeat["actors"]> = beat.actors ?? board.pack.cast.map(c=>({actor:c.id}));
   const handling=beat.handling;
-  const {item,pickup}=worldBeat.shape.handling.unwrap().shape;
+  const {item,pickup,grip}=worldBeat.shape.handling.unwrap().shape;
   const ids=board.pack.cast.map(c=>c.id);
   const nameOf=(id:string)=>board.pack.cast.find(c=>c.id===id)?.name ?? id;
   const allowed=(cue:NonNullable<WorldBeat["handling"]>)=>
@@ -165,6 +165,14 @@ export function WorldEditor({ input, busy, onEdit }: {
                   <option value="">Keep the prop</option>
                   {actors.map(({actor})=><option key={actor} value={actor}
                     disabled={!allowed({...handling,giveTo:actor})}>{nameOf(actor)}</option>)}
+                </NativeSelect>
+              </label>
+              <label>Finger grip
+                <NativeSelect value={handling.grip ?? ""} onChange={e=>edit({
+                  handling:{...handling,grip:grip.parse(e.target.value || undefined)},
+                })}>
+                  <option value="">Automatic for item</option>
+                  {grip.unwrap().options.map(mode=><option key={mode}>{mode}</option>)}
                 </NativeSelect>
               </label>
               <label>Prop mass

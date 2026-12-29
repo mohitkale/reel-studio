@@ -2572,7 +2572,8 @@
                           "wide",
                           "follow",
                           "speaker",
-                          "action"
+                          "action",
+                          "hands"
                         ]
                       },
                       "focus": {
@@ -3027,6 +3028,15 @@
                             "type": "number",
                             "minimum": 0.2,
                             "maximum": 5
+                          },
+                          "grip": {
+                            "description": "Finger placement. Defaults to cradle for a ball or parcel, wrap for a cup and pinch for a book.",
+                            "type": "string",
+                            "enum": [
+                              "cradle",
+                              "wrap",
+                              "pinch"
+                            ]
                           },
                           "releaseAt": {
                             "description": "Open the current grip this many seconds from the cut and let the item fall.",
