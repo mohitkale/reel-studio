@@ -20,7 +20,7 @@ If you expose the app beyond loopback, you must put your own authentication / re
 
 Please **do not** open a public GitHub issue for sensitive security reports.
 
-1. Prefer [GitHub Security Advisories](https://github.com/mohitkale/reel-studio/security/advisories/new) (private vulnerability reporting), or email the maintainer at **mr.mohit44@gmail.com**.
+1. Open the repository's [Security tab](https://github.com/mohitkale/reel-studio/security) and choose **Report a vulnerability**, or use the [report form](https://github.com/mohitkale/reel-studio/security/advisories/new) directly. Only the maintainer can read it.
 2. Include reproduction steps, impact, and affected files/versions.
 3. If possible, include a minimal patch suggestion.
 
