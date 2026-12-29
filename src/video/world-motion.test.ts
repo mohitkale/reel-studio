@@ -6,6 +6,26 @@ const ball:PropBody = {id:"ball",shape:"ball",x:365,y:290};
 const wheel:PropBody = {id:"wheel",shape:"wheel",x:590,y:290};
 
 describe("world rigid bodies",()=>{
+  it("keeps both hands attached for a tenth of a second after a late reach",()=>{
+    const arm=(face:number)=>({face,scale:1,goal:(time:number)=>{
+      // The receiver doesn't start reaching until after the intended pass.
+      const x=face===1?800:time<.7?1050:910;
+      const pose=Array<number>(22).fill(0);
+      pose.splice(17,5,x-face*82,550,x,550,-90*face);
+      return {pose,shoulder:[x-face*164,550]};
+    }});
+    const {grips,rate}=bakeWorld({preset:"clear"},1.5,{grips:[{
+      from:0,until:1.5,at:0,pass:.4,pickup:"carry",item:"cup",radius:37,arms:[arm(1),arm(-1)],
+    }]});
+    const track=grips[0]!;
+    const contact=track.events.find(e=>e.kind==="pass")!.tick;
+    expect(contact).toBeGreaterThan(.6*rate);
+    const masks=track.frames.map(f=>f[3]);
+    expect(masks[contact-1]).toBe(1);
+    expect(masks.filter(m=>m===3)).toHaveLength(Math.ceil(rate*.1));
+    expect(masks[contact+Math.ceil(rate*.1)]).toBe(2);
+  });
+
   const target={actor:"jun",x:960,scale:1,until:4,facing:"left"};
   const strike={...ball,x:610,y:680,vx:950,density:3};
 

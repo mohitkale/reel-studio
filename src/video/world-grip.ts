@@ -59,6 +59,7 @@ export function physicalGrip(engine:Matter.Engine,plan:Grip,rate:number){
   const track={first,frames,events};
   let spin=0;
   let missed=false;
+  let sharedUntil=Infinity;
   function open(i:number){
     const hand=hands[i]!;
     if(hand.joint) Composite.remove(engine.world,hand.joint);
@@ -71,6 +72,8 @@ export function physicalGrip(engine:Matter.Engine,plan:Grip,rate:number){
     h.joint=Constraint.create({bodyA:h.palm,bodyB:prop,pointB:{x:offset,y:0},
       length:0,stiffness:.89,damping:.32});
     Composite.add(engine.world,h.joint);
+    // Start the shared hold at actual contact, even after a late reach.
+    if(i===1) sharedUntil=tick+Math.ceil(.1*rate);
     spin=item==="ball"?prop.angle:0;
     events.push({tick,kind:i?"pass":"pickup"});
   }
@@ -86,7 +89,7 @@ export function physicalGrip(engine:Matter.Engine,plan:Grip,rate:number){
       if(hands.some(h=>h.joint)) events.push({tick,kind:"release"});
       for(const i of hands.keys()) open(i);
     }
-    if(hands[1]?.joint && tick>=transfer+.1*rate)open(0);
+    if(tick===sharedUntil)open(0);
     for(const {arm,palm,elbow,upper} of hands){
       const {pose,shoulder}=arm.goal(tick/rate);
       upper.pointA.x=shoulder[0]!;
