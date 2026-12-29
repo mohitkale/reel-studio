@@ -6,6 +6,12 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+Direct a cast across six illustrated locations in **Series → New episode**. [Watch The Shortcut and One Small Push](https://mohitkale.github.io/reel-studio/gallery.html#illustrated-worlds), download their storyboards and change a shot in the editor, JSON or MCP.
+
+Matter.js connects moving characters, crowds and props. A collision can send a runner tumbling, a pass can miss and a heavier cup pulls on the wrist. Use **Camera → hands** to see the fingers close around an object and open as the next character takes the weight.
+
+This is a GitHub source release. Follow the [setup and backup guide](https://mohitkale.github.io/reel-studio/docs/GETTING_STARTED.html#upgrading-and-rolling-back) to install or upgrade.
+
 ## 3.0.0 (2026-12-28)
 
 Reel Studio v3 lets you build a channel around a recurring cast, direct a Stickman skit, or tell a story on an offline map. Start with a script in Studio or use [**make-faceless-video**](https://github.com/mohitkale/reel-studio/tree/v3.0.0/skills/make-faceless-video) from the command line. Review the scenes, compare openings and export a voiced video locally.
