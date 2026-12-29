@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StorytimeEditor } from "./storytime-editor";
 import { z } from "zod";
 import { NativeSelect } from "@/components/ui/native-select";
 import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
@@ -14,7 +15,7 @@ const boardSchema = z.looseObject({
   }),
   scenes:z.array(z.looseObject({
     headline:z.string(),
-    staging:z.looseObject({ world:worldBeat.optional(), locked:z.boolean().optional() }).optional(),
+    staging:z.looseObject({ speaker:z.string().optional(), world:worldBeat.optional(), locked:z.boolean().optional() }).optional(),
   })),
 });
 
@@ -66,10 +67,15 @@ export function WorldEditor({ input, busy, onEdit }: {
   const lastGrip=handling?.giveTo?handoffTime(beat):handling?.at ?? 0;
   const releases=[.75,1.5,2.5].map(delay=>Math.round((lastGrip+delay)*100)/100).filter(t=>t<=30);
   if(handling?.releaseAt!==undefined) releases.push(handling.releaseAt);
-  function edit(change:Partial<WorldBeat>) {
+  const member=beat.focus ?? scene.staging?.speaker ?? ids[0]!;
+  const characters=defaults.characters ?? [];
+  const design=characters.find(c=>c.actor===member);
+  const locked=board.scenes.some(({staging})=>staging?.locked && staging.world?.storytime &&
+    (staging.world.focus ?? staging.speaker ?? ids[0])===member);
+  function edit(change:Partial<WorldBeat>, world=defaults) {
     if (!board || busy || scene.staging?.locked) return;
     const next = { ...scene, staging:{ ...scene.staging, world:{ ...beat,...change } } };
-    onEdit(JSON.stringify({...board, scenes:board.scenes.map((s,i)=>i===selected ? next : s)},null,2));
+    onEdit(JSON.stringify({...board, pack:{...board.pack,world}, scenes:board.scenes.map((s,i)=>i===selected ? next : s)},null,2));
   }
   return (
     <details className="rounded-md border p-3 text-sm">
@@ -79,6 +85,20 @@ export function WorldEditor({ input, busy, onEdit }: {
           {board.scenes.map((s,i)=><option key={i} value={i}>{i+1}. {s.headline}</option>)}
         </NativeSelect>
         {scene.staging?.locked ? <p>Unlock this scene to edit the performance.</p> :
+          beat.storytime ? <>
+            {ids.length>1 && <label>Focus
+              <NativeSelect disabled={busy} value={member} onChange={e=>edit({focus:e.target.value})}>
+                {ids.map(id=><option key={id} value={id}>{nameOf(id)}</option>)}
+              </NativeSelect>
+            </label>}
+            <StorytimeEditor key={selected+"-"+member} name={nameOf(member)} busy={busy} locked={locked}
+              shot={beat.storytime} sheet={design?.sheet??{hair:"bun",outfit:"hoodie"}}
+              onChange={storytime=>edit({storytime})}
+              onStyle={sheet=>{
+                if(!locked) edit({}, {...defaults,characters:design?
+                  characters.map(c=>c===design?{...c,sheet}:c):[...characters,{actor:member,design:"curls",sheet}]});
+              }}/>
+          </> :
           <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
             <label>Location
               <NativeSelect value={beat.environment ?? ""} onChange={e=>edit({environment:worldBeat.shape.environment.parse(e.target.value || undefined)})}>

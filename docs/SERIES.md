@@ -1951,6 +1951,73 @@ with `dryRun: true` before saving. The CLI accepts the same file.
 node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
 ```
 
+#### Storytime cartoons
+
+In **Series → New episode → Compact storyboard JSON**, choose **Storytime · Extra Foam**.
+Open **Illustrated world · Direct a shot**. Pick *Two little ears* and change
+**Drawing** to the first peek. Try changing **Motion** from spring to hold.
+The kitten now waits for the beat before it appears. Use **Preview compilation**,
+save the episode and preview the scene.
+
+![Three frames from the local Extra Foam export](assets/storytime.jpg)
+
+The [Extra Foam storyboard](../examples/series/storyboards/extra-foam.json) has
+five cuts and a 15-second target. [Special Delivery](../examples/series/storyboards/special-delivery.json)
+uses the same controls for a boy with glasses, a parcel and a noisy chick.
+Both include local voice IDs, original vector art and synthesized sound cues.
+After the normal local voice and renderer setup, neither starter needs an API key.
+To export the first one from the repo root, run
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/extra-foam.json -o out/extra-foam.mp4
+```
+
+For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"extra-foam"})`
+or use `special-delivery`. Ask for `list_options({"field":"staging.world"})`
+to see the available controls. Send the edited storyboard to `create_series_episode`
+with `dryRun: true` to check it.
+
+**Keep the same character across shots.** In `pack.world.characters[]` set
+`actor` to a cast ID and keep its full-body `design`. A `sheet` such as
+`{"hair":"bob","outfit":"sweater","build":"slim","glasses":true}` sets the
+Storytime appearance. Clothing takes its color from the cast. Try `hairColor`,
+`accent`, `freckles` and the character's `skin` for variations. Set **Framing**
+to **sheet** to inspect six poses together, then switch back to a performance shot.
+The sheet is shared, so edits apply to this character across the episode.
+
+**Time the gag.** Each shot features one actor, an object and an optional animal.
+The speaker acts unless `staging.world.focus` names another cast member. Cut to a
+separate full-body world shot for walking, crowds or Matter.js collisions.
+Try replacing `staging.world.storytime` in the third scene of Extra Foam with
+
+```json
+{
+  "set": "kitchen",
+  "framing": "insert",
+  "prop": "mug",
+  "animal": "kitten",
+  "keys": [
+    { "at": 0, "pose": "inspect", "view": "profile", "face": "curious" },
+    { "at": 0.5, "pose": "inspect", "view": "profile", "face": "uneasy", "reveal": "ears", "sound": "rustle" },
+    { "at": 1.5, "pose": "flinch", "face": "shock", "motion": "snap", "reveal": "up", "sound": "pop" }
+  ]
+}
+```
+
+- Give each shot 1–24 drawings. Start at zero and increase `at` in seconds up to 29. The last drawing holds through the cut. Voice length, lead and tail can extend the shot.
+- Choose a `kitchen` or `study`, a `mug`, `box` or `pot`, and optionally a `kitten` or `chick`. Choose `medium`, `close`, `insert` or `reaction` framing. Use `facing` to mirror the shot.
+- Every key needs a `pose` and `face`. Choose a `view` of `front`, `three-quarter` or `profile`. Direct the gaze with `look`. The eyes, brows and lips follow the expression and speech.
+- `motion` controls the approach to a drawing. Use `anticipate` for a windup, `snap` for a startle, `spring` for overshoot, `ease` for a smooth move or `hold` for a sudden change. The rig adds squash, stretch and hair follow-through. Choose 12, 15 or 24 drawing updates per second with `fps`.
+- Set `reveal` on each key where the guest should stay visible. Add `effect` and `sound` independently. A `splash` leaves foam for the rest of the shot. Set `messy: true` on the next shot for continuity. Reduced motion holds the key poses and skips accents and sound cues.
+
+**Use your own illustrations.** For an optional hand-drawn or locally generated
+frame, open **Use a local drawing** and choose **Use PNG**. The editor embeds
+the image as a bare base64 PNG in that key's `cel` field. Use a 16:9 drawing
+up to 135,000 bytes and 3840 × 2160 pixels. It replaces the whole picture
+until the next key. A key without a cel resumes the built-in drawing. Audio
+continues underneath. This is a sequence of held illustrations. Reel Studio
+does not generate artwork from a prompt or rig imported pixels.
+
 #### Take a character across town
 
 Choose `pack.id` of `stickman-skit`. Give each person a unique ID, name and local voice

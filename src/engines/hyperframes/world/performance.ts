@@ -71,9 +71,16 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const timing = timeline.scenes[index]!;
     const {start,dur} = timing;
     const end = start+dur;
+    if(beat.storytime && !settings.reduced){
+      for(const key of beat.storytime.keys){
+        if(key.sound) sounds.push({at:start+key.at,kind:key.sound,gain:.72});
+      }
+    }
     const actor = timing.lines[0]?.who ?? scene.lines[0]?.who ?? cast[0]!.id;
     const environment = beat.environment ?? settings.environment;
-    if (environment!==location) {
+    // A Storytime cut starts a drawn set. Keep the previous physics track
+    // and floor extras from triggering invisible collisions and sound cues.
+    if (beat.storytime || environment!==location) {
       marks.clear();
       track = -1;
       location = environment;
@@ -83,7 +90,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const bodies=cue ? layout(cue).bodies : [];
     const hasProps=cue ? cue.preset!=="clear" : track>=0;
     const visible: NonNullable<WorldBeat["actors"]> = beat.actors ?? cast.map(c=>({actor:c.id}));
-    const crowd=beat.crowd ?? settings.crowd ?? {count:0};
+    const crowd:Crowd=beat.storytime ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
     const actors = visible.map((a,i)=>{
@@ -117,7 +124,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
         if(falling && !settings.reduced) x=clearMark(x,scale,bodies);
       }
       const to = a.to ?? x;
-      marks.set(a.actor,{x:to,facing});
+      if(!beat.storytime) marks.set(a.actor,{x:to,facing});
       const at = start+(a.at ?? 0);
       const steps = action==="walk" || action==="run" ?
         stepsFor(to-x,scale,duration,action==="run") : 0;
@@ -241,7 +248,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
-      crowd,handling,localGrip,
+      crowd,handling,localGrip,storytime:beat.storytime,
       camera:worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,

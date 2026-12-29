@@ -1,0 +1,136 @@
+// Each expression swaps the eyelids, brows and lip contours as a unit.
+// The gaze can move independently inside the drawn eye sockets.
+function storyEyes(f,sheet){
+  const {face,look}=f.key;
+  const alert=face==="shock", flat=face==="flat", calm=face==="content";
+  const closed=calm||face==="joy"||face==="squint"||f.blink;
+  const [gx,gy]=({viewer:[-2,0],away:[-19,-2],up:[8,-20],prop:[14,16]})[look??"prop"];
+  const profile=f.key.view==="profile", front=f.key.view==="front";
+  return (profile?[1]:[-1,1]).map(side=>{
+    const left=side<0;
+    const brow=({proud:-2,curious:left?-27:0,uneasy:left?-6:-23,angry:10,shock:-36,flat:6,tender:-8})[face]??-5;
+    const tilt=({angry:-24,uneasy:20,tender:12,shock:5,proud:-10})[face]??0;
+    const r=alert?17:face==="uneasy"?23:face==="tender"?33:28;
+    const white=flat?"M-54-8L53-14Q47 55 3 55Q-49 58-54-8Z":
+      "M-53 1C-53-84 51-89 53-3C57 81-51 84-53 1Z";
+    const lid=face==="squint"?`M${side*38}-27L${-side*35} 0L${side*35} 18`:
+      calm?"M-46-4Q-3 32 46-9":"M-45 11Q-7-47 42 3";
+    const x=profile?104:front?side*87:left?-56:119;
+    return `<g transform="translate(${x} ${front?25:left?29:21}) scale(${front||left?1:.91} 1)">
+      <path d="M-44 4Q-17-18 38-5" transform="translate(0 ${-74+brow}) rotate(${side*tilt})" stroke-width="15"/>
+      ${closed?`<path d="${lid}" stroke-width="13"/>`:
+        `<g transform="scale(${alert?1.16:1} ${alert?1.19:1})">
+          <path d="${white}" stroke-width="6" fill="#fffdf2"/>
+          <g transform="translate(${gx} ${flat?(look==="viewer"?15:22):gy})">
+            <ellipse rx="${r}" ry="${flat?22:r*1.15}" stroke="none" fill="#271d35"/>
+            <ellipse cx="-7" cy="-10" rx="${alert?4:8}" ry="${alert?5:10}" fill="#fffef3" stroke="none"/>
+            ${!alert?'<circle cx="9" cy="9" r="4.5" fill="#f5b093" stroke="none"/>':""}
+          </g>
+          <path d="${flat?"M-53-9L55-14":"M-53 1C-53-84 51-89 53-3"}" stroke-width="10"/>
+          <path d="M${side*45} -29l${side*16} -8" stroke-width="8"/>
+        </g>`}
+      ${sheet.glasses?`<circle r="79" stroke-width="9"/><path d="M-55-27Q-49-48-32-53" stroke="#fffefa" stroke-width="11"/>`:""}
+    </g>`;
+  }).join("")+(sheet.glasses?`<path d="${profile?"M-65-6L32 16":front?"M-9 18Q0 8 9 18M-209-6L-166 16M209-6L166 16":"M24 18Q33 5 47 15M-209-8L-133 16"}" stroke-width="10"/>`:"");
+}
+
+function storyMouth(f,speaking){
+  const face=f.key.face;
+  const phone=speaking && (line.mouth?.[Math.floor((t-line.at)*data.visRate)] ?? (Math.sin(t*23)>0?"e":"a"));
+  const phoneme=phone && phone!==" " ? ("ourj".includes(phone)?"round":"sf".includes(phone)?"teeth":phone==="m"?"pressed":phone==="a"?"open":"small"):null;
+  const tense=["uneasy","curious","angry","shock"].includes(face);
+  const talking=phoneme==="open" && tense?"gasp":phoneme==="open" && face==="flat"?"small":phoneme;
+  const style=talking??({proud:"smirk",joy:"open",shock:"gasp",squint:"teeth",uneasy:"wince",angry:"wince",
+    flat:"flat",content:"smile",tender:"smile",curious:"round"})[face];
+  const lips={
+    smirk:"M-51-9Q-21 29 42-4M-57-3Q-57-12-44-13",
+    flat:"M-33 2L29-1",
+    smile:"M-47-9Q-10 38 43-9",
+    pressed:"M-24-4Q-2 9 27-6",
+    wince:"M-41 8Q-31-10-12-3Q-2 4 13-3T38 4",
+    teeth:"M-59-6Q-2-25 52-10Q68-3 48 21Q-16 8-56 21Q-72 6-59-6Z",
+    open:"M-65-17Q0-4 64-20C54 71-50 75-65-17Z",
+    small:"M-46-5Q16-20 49-12Q33 30-28 23Q-44 17-46-5Z",
+    round:"M-20 1C-19-33 17-34 19-1C22 38-22 38-20 1Z",
+    gasp:"M-47 0C-39-65 48-56 47 4C46 86-55 78-47 0Z",
+  };
+  const lipsAt=f.key.view==="profile"?"translate(138 134) scale(.68 .94)":f.key.view==="front"?"translate(0 138)":"translate(43 138) rotate(-4)";
+  return `<g transform="${lipsAt}">
+    <path d="${lips[style]}" fill="${style==="teeth"?"#fffbea":["open","small","round","gasp"].includes(style)?"#49213a":"none"}" stroke-width="8"/>
+    ${style==="open"?'<path d="M-56-13Q2 0 54-15L46-1Q-7 15-49-1Z" fill="#fffdfa" stroke="none"/><path d="M-34 27Q2 5 31 27Q-4 57-34 27" fill="#f47677" stroke="none"/>':""}
+    ${style==="gasp"?'<path d="M-34 30Q-5 9 32 34Q9 72-24 45Z" fill="#ff8580" stroke="none"/>':""}
+    ${style==="teeth"?'<path d="M-55 5L52 3M-24-6V4M9 4V11" stroke-width="4"/>':""}
+  </g>`;
+}
+
+// Redraw the jaw, ears and nose on a turn. The glasses, eye spacing
+// and mouth follow the same angle while the hairstyle stays on model.
+function storyFace(f,sheet,{skin,hair,accent}){
+  if(f.key.view==="front") return `
+    ${[-1,1].map(k=>`<g transform="scale(${k} 1)">
+      <path d="M157 39C189-35 269 27 220 96Q188 138 148 106" fill="${skin}"/>
+      <path d="M213 49Q201 28 179 72Q203 66 198 87" stroke="#b55354" stroke-width="7"/>
+      <circle cx="192" cy="111" r="14" fill="${accent}"/></g>`).join("")}
+    <path d="M-187-42C-181-186 171-174 187-51L194 43Q197 217 0 226Q-196 218-194 43Z" fill="${skin}"/>
+    <path d="M-184 97Q-129 207 0 206Q129 207 184 97Q155 207 0 222Q-155 207-184 97Z" fill="#94274e" stroke="none" opacity=".17"/>
+    ${[-1,1].map(k=>`<g transform="translate(${123*k} 100)">
+      <ellipse rx="41" ry="19" fill="#e86260" stroke="none" opacity=".47"/>
+      ${sheet.freckles!==false?'<path d="M-19-4h1M0 6h1M19-5h1" stroke-width="7" stroke="#9c453e"/>':""}</g>`).join("")}`;
+  if(f.key.view==="profile") return `
+    <path d="M-151-79Q18-191 175-87L189 25Q199 51 226 69Q241 83 197 94Q185 224 67 218Q-60 218-129 132Z" fill="${skin}"/>
+    <path d="M-178-95L-26-106Q-36-29-80 50L-76 121Q-132 148-160 110Q-197 70-206 32Z" fill="${hair}"/>
+    <path d="M-45 55C-86-19-165 37-115 107Q-94 132-74 123" fill="${skin}"/>
+    <path d="M-108 67Q-98 37-67 83Q-90 70-89 92" stroke="#b55354" stroke-width="7"/>
+    <circle cx="-88" cy="122" r="14" fill="${accent}"/>
+    <ellipse cx="47" cy="107" rx="48" ry="23" fill="#e86260" stroke="none" opacity=".47"/>
+    ${sheet.freckles!==false?'<path d="M26 102h1M51 114h1M73 105h1" stroke-width="7" stroke="#9c453e"/>':""}`;
+  return `
+    <path d="M-161-53C-115-200 135-176 176-75Q202-44 199 10Q201 61 219 83C231 135 167 208 72 221Q-54 246-144 149L-186 80Z" fill="${skin}"/>
+    <path d="M-158 29Q-130 238 88 209Q162 197 201 136Q161 211 55 220Q-64 234-144 139Z" fill="#94274e" stroke="none" opacity=".17"/>
+    <path d="M-113-28Q-16-16 104-122L176-57L185-21Q150-38 125-68Q23 9-113-1" fill="#9d3850" stroke="none" opacity=".17"/>
+    <path d="M-143 39C-194-34-264 33-211 99Q-183 132-135 113" fill="${skin}"/>
+    <path d="M-202 53Q-185 25-162 77Q-178 64-184 81" stroke="#b55354" stroke-width="7"/>
+    <circle cx="-179" cy="111" r="14" fill="${accent}"/>
+    <g fill="#e86260" stroke="none" opacity=".47">
+      <ellipse cx="-91" cy="102" rx="45" ry="21"/><ellipse cx="166" cy="88" rx="34" ry="20"/>
+    </g>
+    ${sheet.freckles!==false?`<path d="M-116 96h1M-92 108h1M-71 93h1M151 86h1M166 96h1M180 80h1" stroke-width="7" stroke="#9c453e"/>`:""}`;
+}
+
+function storyHead(f,actor,palette){
+  const {skin,hair,accent}=palette, sheet=actor.sheet??{};
+  const bun=sheet.hair==="bun"||!sheet.hair;
+  const bob=sheet.hair==="bob", quiff=sheet.hair==="quiff";
+  const face=f.key.face;
+  const inspecting=f.key.view==="profile" && f.key.pose==="inspect";
+  return `<g transform="translate(${f.x-(inspecting?56:0)} ${f.y-(inspecting?21:0)}) rotate(${f.rot}) scale(${1/Math.sqrt(f.stretch)} ${f.stretch})">
+    ${bun?`<g transform="translate(-138 -187) rotate(${-12+f.bounce})">
+      <path d="M-54 62Q-140 54-115-42Q-113-104-47-114Q24-167 79-98Q128-93 122-21Q139 57 48 86Z" fill="${hair}"/>
+      <path d="M-66-76Q-3-103 63-46M-88-43Q-48-65-19-52" stroke="#fff1db" opacity=".2" stroke-width="15"/>
+      <path d="M31-104Q66-147 111-112Q139-85 118-65Q94-55 98-78" stroke-width="6"/>
+      <path d="M-88 38Q0-36 110 20L110 66L-69 92Z" fill="${accent}"/>
+    </g>`:""}
+    <path d="M-206 34C-289-97-184-248-53-247C105-300 272-179 212 18L184 133Q123 209-88 190Q-184 168-206 34Z" fill="${hair}"/>
+    ${bob?`<path d="M-220-69L-262 131Q-269 208-164 218L-114 216L-115 177H130L136 218Q239 232 245 148L216-105Z" fill="${hair}"/>`:""}
+    ${storyFace(f,sheet,palette)}
+    ${storyEyes(f,sheet)}
+    ${f.key.view==="profile"?"":`<path d="${f.key.view==="front"?"M-9 72Q3 84 13 70":"M39 54Q43 71 55 73Q70 80 44 87"}" stroke-width="6" stroke="#a54742"/>`}
+    ${storyMouth(f,!f.sheet && line?.speaker===actor.id)}
+    <g transform="rotate(${f.bounce*.22} 0 -190)">
+      <path d="${quiff?"M-192 46Q-252-15-225-145L-268-190L-200-188L-212-252Q-144-217-75-248Q8-300 89-237Q159-270 210-216Q297-164 207-72Q128-30 62-108Q-29-54-126-88L-141 59Z":
+        "M-163 45Q-232 16-225-88Q-217-193-91-228Q-16-252 28-218Q100-253 182-181Q223-165 224-92Q228-59 208-32Q145-49 99-126Q79-73-27-47L-15-81Q-67-39-131-38L-134 58Z"}" fill="${hair}"/>
+      <path d="M-190-92Q-171-159-102-164M-74-179Q-34-196-11-172M58-172Q90-191 130-157" stroke="#ffded4" stroke-width="15" opacity=".22"/>
+      <path d="${f.key.view==="front"?"":"M-169-38Q-152 19-166 49"}M148-158Q162-111 202-85" stroke="#241b32" opacity=".5"/>
+      <g transform="translate(-170 -59) rotate(-25)" fill="${accent}">
+        <rect x="-41" y="-20" width="78" height="19" rx="10" stroke-width="6"/>
+        <rect x="-31" y="10" width="62" height="16" rx="9" stroke-width="6"/>
+      </g>
+    </g>
+    ${f.foam?`<g fill="#fffbee" stroke-width="6">
+      <path d="M-137-81C-168-119-114-153-84-131C-71-183 9-149 11-120C48-115 39-64 6-68Q-22-71-35-93L-52-23C-58-3-79-11-74-38L-76-90Q-105-57-137-81Z"/>
+      <path d="M82 111Q73 82 109 97C124 71 173 109 145 130L132 168Q129 182 116 169L114 127Z"/>
+      <circle cx="-137" cy="78" r="14"/><circle cx="149" cy="-56" r="19"/><circle cx="-99" cy="39" r="8"/>
+    </g>`:""}
+    ${face==="uneasy"?'<path d="M-132-11Q-169 50-134 46Q-109 41-132-11" fill="#9fe2f6" stroke-width="5"/>':""}
+  </g>`;
+}

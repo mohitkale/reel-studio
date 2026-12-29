@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+export const builds = ["regular", "slim", "broad"] as const;
+export const hairstyles = ["bun", "quiff", "bob"] as const;
+export const wardrobes = ["hoodie", "sweater", "overalls"] as const;
+export const expressions = ["proud", "joy", "content", "curious", "uneasy", "shock", "squint", "flat", "angry", "tender"] as const;
+export const poses = ["rest", "show", "sip", "listen", "inspect", "flinch", "brace", "shrug", "hug"] as const;
+export const framings = ["medium", "close", "insert", "reaction", "sheet"] as const;
+export const transitions = ["ease", "hold", "anticipate", "snap", "spring"] as const;
+export const reveals = ["hidden", "ears", "peek", "up"] as const;
+export const effects = ["surprise", "splash", "hearts", "rattle", "shine"] as const;
+
+const hex = z.string().regex(/^#[\da-f]{6}$/i);
+export const modelSheet = z.strictObject({
+  build: z.enum(builds).optional().describe("Torso and shoulder proportions. Defaults to regular."),
+  hair: z.enum(hairstyles).describe("Hairstyle reused across this actor's storytime shots."),
+  outfit: z.enum(wardrobes).describe("Clothing cut. The cast color supplies the fabric color."),
+  hairColor: hex.optional().describe("Hair color in six-digit hex, including #."),
+  accent: hex.optional().describe("Clip, collar or strap detail in six-digit hex, including #."),
+  glasses: z.boolean().optional().describe("Add round glasses that follow the eyes."),
+  freckles: z.boolean().optional().describe("Draw small marks on both cheeks."),
+});
+
+// A cel is optional local artwork. Never put user SVG, URLs or paths into
+// the stage. A short, bounded PNG sequence is enough for replacement poses.
+export const cel = z.string().min(60).max(180000).regex(/^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$/)
+  .refine(value => {
+    if (value.length % 4 || !/^[A-Za-z0-9+/]{32}/.test(value)) return false;
+    const bytes = Uint8Array.from(atob(value.slice(0,32)), c=>c.charCodeAt(0));
+    const header = new DataView(bytes.buffer);
+    const width = header.getUint32(16), height = header.getUint32(20);
+    return width>0 && width<=3840 && height>0 && height<=2160;
+  }, "Choose a PNG up to 3840 × 2160.");
+export const drawingKey = z.strictObject({
+  at: z.number().min(0).max(29).describe("Time in seconds from the cut when this pose arrives. Start at zero."),
+  pose: z.enum(poses).describe("Body pose, arm gesture and held prop position."),
+  face: z.enum(expressions).describe("Eye, brow and mouth drawing. Speech follows the recorded line."),
+  view: z.enum(["front","three-quarter","profile"]).optional().describe("Head angle. Defaults to three-quarter. Facing mirrors all three drawings."),
+  look: z.enum(["prop","viewer","away","up"]).optional().describe("Gaze target. Defaults to the held object."),
+  motion: z.enum(transitions).optional().describe("How to enter this drawing. Hold keeps the previous pose until this key."),
+  reveal: z.enum(reveals).optional().describe("How far the animal rises from the prop. Defaults to hidden."),
+  effect: z.enum(effects).optional().describe("Short visual accent at this key. Splash leaves foam until the next cut."),
+  sound: z.enum(["clink","purr","pop","splash","squeak","rustle","ring","thud"]).optional().describe("Locally synthesized effect triggered on this key."),
+  cel: cel.optional().describe("Optional base64 PNG of your own full 16:9 illustration. Replaces the stage until the next key."),
+});
+export const storyShot = z.strictObject({
+  set: z.enum(["kitchen","study"]).describe("Background for this illustrated acting shot."),
+  framing: z.enum(framings).describe("Choose a medium shot, close-up, prop insert, facial reaction or a six-pose reference sheet."),
+  facing: z.enum(["left","right"]).optional().describe("Mirror the full performance and its framing together."),
+  prop: z.enum(["mug","box","pot"]).describe("Object supported by the hands in this shot."),
+  animal: z.enum(["kitten","chick","none"]).optional().describe("Optional guest in the object. Reveal it with a key."),
+  fps: z.union([z.literal(12),z.literal(15),z.literal(24)]).optional().describe("Drawings per second. Camera motion and audio keep their original timing."),
+  messy: z.boolean().optional().describe("Start the shot with foam on the actor after an earlier splash."),
+  keys: z.array(drawingKey).min(1).max(24).describe("Ordered acting drawings. Use repeated poses to leave time for a joke."),
+}).superRefine(({keys,animal},ctx)=>{
+  keys.forEach((key,i)=>{
+    if(i===0 ? key.at!==0 : key.at<=keys[i-1]!.at)
+      ctx.addIssue({code:"custom",path:["keys",i,"at"],message:"Start at zero and give each drawing a later time."});
+    if(key.reveal && key.reveal!=="hidden" && (!animal || animal==="none"))
+      ctx.addIssue({code:"custom",path:["keys",i,"reveal"],message:"Choose an animal before revealing it."});
+  });
+});
+export type StoryShot = z.infer<typeof storyShot>;
+export type ModelSheet = z.infer<typeof modelSheet>;

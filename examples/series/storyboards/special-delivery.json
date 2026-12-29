@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "special-delivery",
+  "title": "Special Delivery",
+  "music": "none",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kai",
+        "name": "Kai",
+        "voiceId": "am_michael",
+        "color": "#f9ac39"
+      }
+    ],
+    "world": {
+      "environment": "cafe",
+      "characters": [
+        {
+          "actor": "kai",
+          "design": "courier",
+          "sheet": {
+            "build": "broad",
+            "hair": "quiff",
+            "outfit": "overalls",
+            "hairColor": "#323054",
+            "glasses": true,
+            "freckles": false
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A box",
+      "narration": "I ordered a new alarm clock.",
+      "durationHint": 3.5,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 0.22,
+          "tail": 0.12,
+          "storytime": {
+            "set": "study",
+            "prop": "box",
+            "animal": "chick",
+            "facing": "left",
+            "framing": "medium",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "curious"
+              },
+              {
+                "at": 0.85,
+                "pose": "show",
+                "face": "proud",
+                "view": "front",
+                "motion": "anticipate",
+                "look": "viewer",
+                "effect": "shine",
+                "sound": "rustle"
+              },
+              {
+                "at": 2.78,
+                "pose": "listen",
+                "view": "profile",
+                "face": "uneasy",
+                "motion": "spring",
+                "look": "prop",
+                "effect": "rattle",
+                "sound": "ring"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "It works",
+      "narration": "It came preinstalled.",
+      "durationHint": 3.5,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 1.18,
+          "tail": 0.12,
+          "storytime": {
+            "set": "study",
+            "prop": "box",
+            "animal": "chick",
+            "facing": "left",
+            "framing": "close",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "listen",
+                "view": "profile",
+                "face": "uneasy"
+              },
+              {
+                "at": 0.65,
+                "pose": "flinch",
+                "face": "shock",
+                "motion": "snap",
+                "look": "prop",
+                "reveal": "up",
+                "effect": "surprise",
+                "sound": "squeak"
+              },
+              {
+                "at": 1.26,
+                "pose": "shrug",
+                "face": "flat",
+                "motion": "ease",
+                "look": "viewer",
+                "reveal": "up"
+              },
+              {
+                "at": 2.9,
+                "pose": "hug",
+                "face": "joy",
+                "motion": "spring",
+                "look": "prop",
+                "reveal": "up",
+                "effect": "hearts"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

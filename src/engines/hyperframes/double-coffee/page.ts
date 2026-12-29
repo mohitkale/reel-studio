@@ -24,6 +24,9 @@ export function cafePage(
     offset: options.preview?.offset ?? 0, length,
   };
   const world = !!episode.world;
+  const story = episode.scenes.some(scene => scene.world?.storytime)
+    ? ["motion","rooms","portrait","props","actor","stage"].map(name=>source("../storytime/"+name+".js")).join("\n")
+    : "";
   let svg = source(world ? "../world/world.svg" : "cafe.svg");
   if (vertical) {
     svg = svg.replace('viewBox="0 0 1920 1080"', 'viewBox="0 0 1080 1920"')
@@ -46,7 +49,7 @@ export function cafePage(
       main { width:${width}px; height:${height}px; position:relative; overflow:hidden; transform-origin:0 0; }
       section { position:absolute; inset:0; width:${w}px; height:${h}px; transform-origin:0 0; transform:scale(${scale});
         font:900 36px "Arial Rounded MT Bold","Arial Black",sans-serif; }
-      svg { display:block; width:100%; height:100%; }
+      section > svg { display:block; width:100%; height:100%; }
       #caption { position:absolute; ${vertical?"top:1186px;left:510px;transform:translate(-50%,-50%)":`bottom:${square?202:65}px;left:50%;transform:translateX(-50%)`};
         display:flex; align-items:center; width:max-content; box-sizing:border-box; max-width:${vertical?76:84}%; text-align:center; overflow-wrap:anywhere;
         color:#fff4d8; background:#271e32; font-size:${square?36:52}px; padding:13px 38px 16px 30px;
@@ -64,6 +67,7 @@ export function cafePage(
       window.CAFE_SHOTS=data.shots;
       ${source("cast.js")}
       ${source("shared.js")}
+      ${story}
       ${world ? ["sets","movement","views","hands","rig","ragdoll","handling","crowd","runtime"].map(name=>source("../world/"+name+".js")).join("\n") : source("runtime.js")}
       ${source("timeline.js")}
       ${options.preview ? `

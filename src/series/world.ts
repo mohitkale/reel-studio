@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { modelSheet, storyShot } from "./storytime";
 import { dimensions, ground, layout, worldPhysics, type PropBody } from "@/video/world-physics";
 
 export const locations = ["street", "park", "market", "station", "court", "cafe"] as const;
@@ -32,6 +33,7 @@ export const worldSettings = z.strictObject({
   characters: z.array(z.strictObject({
     actor: castId.describe("Cast ID to style."),
     design: z.enum(designs).describe("Character artwork and outfit for this cast member."),
+    sheet: modelSheet.optional().describe("Reusable appearance for this cast member in storytime shots."),
     skin: z.enum(["umber","honey","peach","copper","sand"]).optional().describe("Override the skin tone of the design."),
     scale: z.number().min(.65).max(1.16).optional().describe("Size relative to the standard character height."),
   })).max(6).optional().describe("Give each named cast member a recurring design."),
@@ -63,6 +65,7 @@ const transfer = z.strictObject({
   releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({
+  storytime: storyShot.optional().describe("Direct a single illustrated performer with key poses. Select them with focus or use the speaker."),
   environment: z.enum(locations).optional().describe("Location for this shot. Repeat on the next shot to stay here."),
   camera: z.enum(angles).optional().describe("Choose a shot size or tracking target. Use hands to move in on a pickup or handoff."),
   focus: castId.optional().describe("Visible cast ID for the camera to follow."),
@@ -108,6 +111,7 @@ export function strikePose(body:PropBody,scale:number,kick:boolean) {
 
 export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
+  if(beat.storytime) end.push(beat.storytime.keys.at(-1)!.at+.1);
   const h=beat.handling;
   if(h) end.push(h.giveTo?handoffTime(beat)+.85:h.at+.7);
   if(h?.releaseAt!==undefined) end.push(h.releaseAt+1.15);
@@ -133,6 +137,9 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
   check((settings.characters ?? []).map(a=>a.actor),["world","characters"]);
   beats.forEach((beat,index)=>{
     const path=["scenes",index,"world"];
+    if(beat.storytime && (beat.handling || beat.physics || beat.actors || beat.crowd || beat.environment ||
+      (beat.camera && beat.camera!=="auto" && beat.camera!=="wide" && beat.camera!=="speaker")))
+      issues.push({path,message:"Use storytime framing, poses and props in this shot. Direct full-body physics in a separate shot."});
     const ids=beat.actors?.map(a=>a.actor) ?? cast;
     check(ids,[...path,"actors"]);
     const h=beat.handling;

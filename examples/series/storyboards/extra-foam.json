@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "extra-foam",
+  "title": "Extra Foam",
+  "music": "none",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
+      }
+    ],
+    "world": {
+      "environment": "cafe",
+      "characters": [
+        {
+          "actor": "mae",
+          "design": "curls",
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc52",
+            "freckles": true
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Morning ritual",
+      "narration": "I finally nailed latte art.",
+      "durationHint": 3.5,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.22,
+          "tail": 0.12,
+          "storytime": {
+            "set": "kitchen",
+            "prop": "mug",
+            "animal": "kitten",
+            "framing": "medium",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "content"
+              },
+              {
+                "at": 0.65,
+                "pose": "show",
+                "face": "proud",
+                "motion": "anticipate",
+                "look": "viewer",
+                "reveal": "hidden",
+                "effect": "shine",
+                "sound": "clink",
+                "view": "front"
+              },
+              {
+                "at": 1.9,
+                "pose": "show",
+                "face": "joy",
+                "motion": "hold",
+                "look": "viewer",
+                "view": "front"
+              },
+              {
+                "at": 2.35,
+                "pose": "rest",
+                "face": "content",
+                "motion": "ease"
+              },
+              {
+                "at": 2.98,
+                "pose": "sip",
+                "face": "content",
+                "motion": "anticipate"
+              },
+              {
+                "at": 3.32,
+                "pose": "sip",
+                "face": "curious",
+                "motion": "hold",
+                "look": "prop",
+                "reveal": "hidden",
+                "effect": "rattle",
+                "sound": "purr"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Something's moving",
+      "narration": "Did my coffee just purr?",
+      "durationHint": 3.2,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.63,
+          "tail": 0.12,
+          "storytime": {
+            "set": "kitchen",
+            "prop": "mug",
+            "animal": "kitten",
+            "framing": "reaction",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "sip",
+                "face": "curious",
+                "look": "prop",
+                "effect": "rattle",
+                "sound": "purr"
+              },
+              {
+                "at": 0.42,
+                "pose": "listen",
+                "face": "uneasy",
+                "motion": "snap"
+              },
+              {
+                "at": 1.35,
+                "pose": "listen",
+                "face": "uneasy",
+                "motion": "hold",
+                "look": "viewer",
+                "view": "front"
+              },
+              {
+                "at": 2.15,
+                "pose": "listen",
+                "face": "flat",
+                "motion": "ease",
+                "look": "prop"
+              },
+              {
+                "at": 2.87,
+                "pose": "inspect",
+                "face": "curious",
+                "motion": "anticipate",
+                "view": "profile"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two little ears",
+      "narration": "Hello?",
+      "durationHint": 2.2,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.22,
+          "tail": 0.12,
+          "storytime": {
+            "set": "kitchen",
+            "prop": "mug",
+            "animal": "kitten",
+            "framing": "insert",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "curious",
+                "view": "profile"
+              },
+              {
+                "at": 0.51,
+                "pose": "inspect",
+                "face": "uneasy",
+                "motion": "ease",
+                "look": "prop",
+                "reveal": "ears",
+                "effect": "rattle",
+                "sound": "rustle",
+                "view": "profile"
+              },
+              {
+                "at": 1.05,
+                "pose": "inspect",
+                "face": "curious",
+                "motion": "ease",
+                "look": "prop",
+                "reveal": "hidden",
+                "view": "profile"
+              },
+              {
+                "at": 1.62,
+                "pose": "inspect",
+                "face": "shock",
+                "motion": "spring",
+                "look": "prop",
+                "reveal": "peek",
+                "sound": "pop"
+              },
+              {
+                "at": 2,
+                "pose": "inspect",
+                "face": "shock",
+                "motion": "hold",
+                "look": "prop",
+                "reveal": "peek"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The reveal",
+      "narration": "Oh, no.",
+      "durationHint": 3.1,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.18,
+          "tail": 0.12,
+          "storytime": {
+            "set": "kitchen",
+            "prop": "mug",
+            "animal": "kitten",
+            "framing": "close",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "shock",
+                "look": "prop",
+                "reveal": "peek"
+              },
+              {
+                "at": 0.56,
+                "pose": "brace",
+                "face": "uneasy",
+                "motion": "spring",
+                "look": "prop",
+                "reveal": "ears"
+              },
+              {
+                "at": 1.08,
+                "pose": "flinch",
+                "face": "shock",
+                "motion": "snap",
+                "look": "prop",
+                "reveal": "up",
+                "effect": "splash",
+                "sound": "splash"
+              },
+              {
+                "at": 1.37,
+                "pose": "brace",
+                "face": "squint",
+                "motion": "snap",
+                "look": "prop",
+                "reveal": "up"
+              },
+              {
+                "at": 1.78,
+                "pose": "rest",
+                "face": "squint",
+                "motion": "spring",
+                "look": "prop",
+                "reveal": "up"
+              },
+              {
+                "at": 2.28,
+                "pose": "rest",
+                "face": "flat",
+                "motion": "hold",
+                "look": "viewer",
+                "reveal": "up",
+                "sound": "squeak",
+                "view": "front"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "House special",
+      "narration": "One catpuccino.",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.48,
+          "tail": 0.12,
+          "storytime": {
+            "set": "kitchen",
+            "prop": "mug",
+            "animal": "kitten",
+            "framing": "medium",
+            "messy": true,
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "flat",
+                "look": "viewer",
+                "reveal": "up",
+                "view": "front"
+              },
+              {
+                "at": 0.44,
+                "pose": "shrug",
+                "face": "flat",
+                "motion": "anticipate",
+                "look": "viewer",
+                "reveal": "up",
+                "view": "front"
+              },
+              {
+                "at": 1.7,
+                "pose": "show",
+                "face": "tender",
+                "motion": "ease",
+                "look": "prop",
+                "reveal": "up"
+              },
+              {
+                "at": 2.34,
+                "pose": "hug",
+                "face": "joy",
+                "motion": "anticipate",
+                "look": "prop",
+                "reveal": "up",
+                "effect": "hearts",
+                "sound": "purr"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

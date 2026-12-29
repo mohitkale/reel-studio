@@ -302,6 +302,62 @@
                         ],
                         "description": "Character artwork and outfit for this cast member."
                       },
+                      "sheet": {
+                        "description": "Reusable appearance for this cast member in storytime shots.",
+                        "type": "object",
+                        "properties": {
+                          "build": {
+                            "description": "Torso and shoulder proportions. Defaults to regular.",
+                            "type": "string",
+                            "enum": [
+                              "regular",
+                              "slim",
+                              "broad"
+                            ]
+                          },
+                          "hair": {
+                            "type": "string",
+                            "enum": [
+                              "bun",
+                              "quiff",
+                              "bob"
+                            ],
+                            "description": "Hairstyle reused across this actor's storytime shots."
+                          },
+                          "outfit": {
+                            "type": "string",
+                            "enum": [
+                              "hoodie",
+                              "sweater",
+                              "overalls"
+                            ],
+                            "description": "Clothing cut. The cast color supplies the fabric color."
+                          },
+                          "hairColor": {
+                            "description": "Hair color in six-digit hex, including #.",
+                            "type": "string",
+                            "pattern": "^#[\\da-f]{6}$"
+                          },
+                          "accent": {
+                            "description": "Clip, collar or strap detail in six-digit hex, including #.",
+                            "type": "string",
+                            "pattern": "^#[\\da-f]{6}$"
+                          },
+                          "glasses": {
+                            "description": "Add round glasses that follow the eyes.",
+                            "type": "boolean"
+                          },
+                          "freckles": {
+                            "description": "Draw small marks on both cheeks.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "hair",
+                          "outfit"
+                        ],
+                        "additionalProperties": false
+                      },
                       "skin": {
                         "description": "Override the skin tone of the design.",
                         "type": "string",
@@ -2571,6 +2627,211 @@
                     "description": "Direct full-body actors, background extras and rigid bodies with pack.world.",
                     "type": "object",
                     "properties": {
+                      "storytime": {
+                        "description": "Direct a single illustrated performer with key poses. Select them with focus or use the speaker.",
+                        "type": "object",
+                        "properties": {
+                          "set": {
+                            "type": "string",
+                            "enum": [
+                              "kitchen",
+                              "study"
+                            ],
+                            "description": "Background for this illustrated acting shot."
+                          },
+                          "framing": {
+                            "type": "string",
+                            "enum": [
+                              "medium",
+                              "close",
+                              "insert",
+                              "reaction",
+                              "sheet"
+                            ],
+                            "description": "Choose a medium shot, close-up, prop insert, facial reaction or a six-pose reference sheet."
+                          },
+                          "facing": {
+                            "description": "Mirror the full performance and its framing together.",
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "right"
+                            ]
+                          },
+                          "prop": {
+                            "type": "string",
+                            "enum": [
+                              "mug",
+                              "box",
+                              "pot"
+                            ],
+                            "description": "Object supported by the hands in this shot."
+                          },
+                          "animal": {
+                            "description": "Optional guest in the object. Reveal it with a key.",
+                            "type": "string",
+                            "enum": [
+                              "kitten",
+                              "chick",
+                              "none"
+                            ]
+                          },
+                          "fps": {
+                            "description": "Drawings per second. Camera motion and audio keep their original timing.",
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "const": 12
+                              },
+                              {
+                                "type": "number",
+                                "const": 15
+                              },
+                              {
+                                "type": "number",
+                                "const": 24
+                              }
+                            ]
+                          },
+                          "messy": {
+                            "description": "Start the shot with foam on the actor after an earlier splash.",
+                            "type": "boolean"
+                          },
+                          "keys": {
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 29,
+                                  "description": "Time in seconds from the cut when this pose arrives. Start at zero."
+                                },
+                                "pose": {
+                                  "type": "string",
+                                  "enum": [
+                                    "rest",
+                                    "show",
+                                    "sip",
+                                    "listen",
+                                    "inspect",
+                                    "flinch",
+                                    "brace",
+                                    "shrug",
+                                    "hug"
+                                  ],
+                                  "description": "Body pose, arm gesture and held prop position."
+                                },
+                                "face": {
+                                  "type": "string",
+                                  "enum": [
+                                    "proud",
+                                    "joy",
+                                    "content",
+                                    "curious",
+                                    "uneasy",
+                                    "shock",
+                                    "squint",
+                                    "flat",
+                                    "angry",
+                                    "tender"
+                                  ],
+                                  "description": "Eye, brow and mouth drawing. Speech follows the recorded line."
+                                },
+                                "view": {
+                                  "description": "Head angle. Defaults to three-quarter. Facing mirrors all three drawings.",
+                                  "type": "string",
+                                  "enum": [
+                                    "front",
+                                    "three-quarter",
+                                    "profile"
+                                  ]
+                                },
+                                "look": {
+                                  "description": "Gaze target. Defaults to the held object.",
+                                  "type": "string",
+                                  "enum": [
+                                    "prop",
+                                    "viewer",
+                                    "away",
+                                    "up"
+                                  ]
+                                },
+                                "motion": {
+                                  "description": "How to enter this drawing. Hold keeps the previous pose until this key.",
+                                  "type": "string",
+                                  "enum": [
+                                    "ease",
+                                    "hold",
+                                    "anticipate",
+                                    "snap",
+                                    "spring"
+                                  ]
+                                },
+                                "reveal": {
+                                  "description": "How far the animal rises from the prop. Defaults to hidden.",
+                                  "type": "string",
+                                  "enum": [
+                                    "hidden",
+                                    "ears",
+                                    "peek",
+                                    "up"
+                                  ]
+                                },
+                                "effect": {
+                                  "description": "Short visual accent at this key. Splash leaves foam until the next cut.",
+                                  "type": "string",
+                                  "enum": [
+                                    "surprise",
+                                    "splash",
+                                    "hearts",
+                                    "rattle",
+                                    "shine"
+                                  ]
+                                },
+                                "sound": {
+                                  "description": "Locally synthesized effect triggered on this key.",
+                                  "type": "string",
+                                  "enum": [
+                                    "clink",
+                                    "purr",
+                                    "pop",
+                                    "splash",
+                                    "squeak",
+                                    "rustle",
+                                    "ring",
+                                    "thud"
+                                  ]
+                                },
+                                "cel": {
+                                  "description": "Optional base64 PNG of your own full 16:9 illustration. Replaces the stage until the next key.",
+                                  "type": "string",
+                                  "minLength": 60,
+                                  "maxLength": 180000,
+                                  "pattern": "^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$"
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "pose",
+                                "face"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Ordered acting drawings. Use repeated poses to leave time for a joke."
+                          }
+                        },
+                        "required": [
+                          "set",
+                          "framing",
+                          "prop",
+                          "keys"
+                        ],
+                        "additionalProperties": false
+                      },
                       "environment": {
                         "description": "Location for this shot. Repeat on the next shot to stay here.",
                         "type": "string",

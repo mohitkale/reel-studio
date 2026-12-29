@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { checkActors, worldBeat } from "@/series/world";
+import foam from "../../../examples/series/storyboards/extra-foam.json";
 import shortcut from "../../../examples/series/storyboards/the-shortcut.json";
 import { WorldEditor } from "./world-editor";
 
@@ -59,6 +60,43 @@ it("authors a handoff, enforces compatible poses and keeps other shots unchanged
     choose("Ace · On impact","fall");
     choose("Ace · After landing","0.5");
     expect(JSON.parse(input).scenes[0].staging.world.actors[1].recover).toBe(.5);
+  } finally {
+    act(()=>root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+it("edits Storytime acting keys and the shared character without rewriting other scenes",()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  const box=document.createElement("div");
+  const root=createRoot(box);
+  let input=JSON.stringify(foam);
+  const show=()=>act(()=>{
+    root.render(<WorldEditor input={input} busy={false} onEdit={value=>{input=value;}} />);
+  });
+  const choose=(label:string,value:string)=>{
+    const field=Array.from(box.querySelectorAll("label")).find(e=>e.firstChild?.textContent===label)!;
+    const control=field.querySelector("select")!;
+    act(()=>{
+      control.value=value;
+      control.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    show();
+  };
+  try {
+    show();
+    choose("Outfit","sweater");
+    choose("Drawing","1");
+    choose("Expression","shock");
+    choose("Head angle","profile");
+    choose("Motion","spring");
+    choose("Framing","sheet");
+    const board=JSON.parse(input);
+    const beat=worldBeat.parse(board.scenes[0].staging.world);
+    expect(beat.storytime?.framing).toBe("sheet");
+    expect(beat.storytime?.keys[1]).toMatchObject({face:"shock",motion:"spring",view:"profile"});
+    expect(board.pack.world.characters[0].sheet).toMatchObject({outfit:"sweater",hair:"bun"});
+    expect(board.scenes.slice(1)).toEqual(foam.scenes.slice(1));
   } finally {
     act(()=>root.unmount());
     vi.unstubAllGlobals();

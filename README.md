@@ -19,6 +19,17 @@ subscription or API key required for local production.**
 
 [Quick start](#quick-start) · [Examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 
+## Storytime cartoons · v3.2 preview
+
+[![Mae shows off her coffee, spots two ears and meets a kitten in her mug](docs/assets/storytime.jpg)](docs/SERIES.md#storytime-cartoons)
+
+Make a 15-second cartoon from [Extra Foam](examples/series/storyboards/extra-foam.json)
+or unpack a surprise in [Special Delivery](examples/series/storyboards/special-delivery.json).
+Open **Series → New episode → Compact storyboard JSON**, choose a **Storytime**
+starter and expand **Direct a shot**. Try changing the expression or holding the
+pause before the reveal. The drawings, speech, effects and export run locally.
+[Direct your own cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
+
 ## New in v3.1 · Illustrated worlds
 
 [![Scenes from The Shortcut and One Small Push, including a basketball pass and a cup handoff](docs/assets/illustrated-worlds.jpg)](https://mohitkale.github.io/reel-studio/gallery.html#illustrated-worlds)

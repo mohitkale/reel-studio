@@ -1,0 +1,89 @@
+function storyGuest(f,animal){
+  if(!animal||animal==="none"||f.reveal<=0)return "";
+  const kitten=animal==="kitten";
+  const fur=kitten?"#403348":"#ffd163";
+  const rise=f.reveal, idle=f.quiet?0:Math.sin(f.now*7);
+  const squint=f.key.effect==="hearts" || f.key.face==="joy" || (!f.quiet&&Math.abs(f.now%2.3-1.7)<.07);
+  return `<g clip-path="url(#opening32)">
+    <g transform="translate(0 ${35-rise*213+idle*3}) rotate(${idle*4-f.tilt*.6}) scale(${1-.06*f.settle} ${1+.13*f.settle})" stroke-width="7">
+      <path d="M-64 192Q-100 29-4 18Q89 24 66 203Z" fill="${fur}"/>
+      <path d="M-37 155Q-66 62-3 51Q50 61 42 159Z" fill="#fff3ce" stroke="none"/>
+      ${kitten?`<path d="M-90-8Q-107-89-85-113Q-68-122-26-71Q4-78 31-71Q76-130 91-110Q100-87 90-10Z" fill="${fur}"/>
+        <path d="M-80-39L-80-92L-42-51M43-50L81-97L79-36" fill="#ff9e88" stroke-width="4"/>`:
+        `<path d="M-27-53Q-60-103-8-71Q5-128 24-77Q63-81 27-50Z" fill="${fur}"/>`}
+      <path d="M-88-52Q-42-94 46-67Q91-56 96-12Q119 58 19 66Q-109 73-96-10Z" fill="${fur}"/>
+      ${kitten?'<path d="M-39 53Q-56 27-23 17L-6-10Q-3-16 4-8L20 14Q58 23 41 54Q1 73-39 53" stroke="none" fill="#fff6dd"/>':""}
+      ${[-1,1].map(side=>`<g transform="translate(${side*49} -7)">
+        ${squint?'<path d="M-17 7Q-2-15 17 7" stroke="'+(kitten?"#ffe7a9":"#33243b")+'"/>':
+        `<ellipse rx="21" ry="25" fill="${kitten?"#fbda75":"#fff9db"}"/>
+          <ellipse rx="12" ry="19" cx="-5" fill="#251d31" stroke="none"/>
+          <circle fill="#fffcef" stroke="none" cx="-11" cy="-10" r="6"/>`}
+        <ellipse cx="${side*19}" cy="26" rx="13" ry="7" fill="#ff998c" stroke="none"/>
+        ${kitten?`<path d="M${side*29} 23l${side*47} -4M${side*31} 36l${side*37} 11" stroke-width="4"/>`:""}
+      </g>`).join("")}
+      ${kitten?`<path d="M-10 9H10Q1 26-10 9" fill="#fb958e" stroke-width="4"/>
+         <path d="M-17 26Q-9 37 0 22Q11 35 17 25" stroke-width="5"/>`:
+        '<path d="M-28 11Q2-13 29 12Q1 44-28 11" fill="#ef8146"/>'}
+    </g>
+  </g>`;
+}
+
+function storyProp(f,s){
+  const box=s.prop==="box", pot=s.prop==="pot";
+  const base=box?"#ffc357":pot?"#ed825c":"#329b9d";
+  const paws=f.reveal>.57 && s.animal!=="none" && s.animal;
+  return `<g transform="translate(${f.px} ${f.py}) rotate(${f.tilt})" stroke-width="9">
+    ${!box&&!pot?`<path d="M-114-52C-248-114-204 82-112 52" stroke-width="47"/>
+      <path d="M-114-52C-248-114-204 82-112 52" stroke="#329b9d" stroke-width="29"/>`:""}
+    <ellipse cy="-88" rx="132" ry="30" fill="${base}"/>
+    <ellipse cy="-87" rx="115" ry="19" fill="${pot?"#774033":"#674032"}" stroke-width="5"/>
+    ${pot?'<path d="M-38-75Q-150-120-117-218Q-8-213-11-88M38-97Q36-214 132-176Q147-112 38-97" fill="#82b36d"/>':""}
+    ${storyGuest(f,s.animal)}
+    <path d="${box?"M-131-96H131V102H-131Z":pot?"M-132-94Q-35-67 132-94L98 110Q0 135-98 110Z":"M-132-92C-86-65 80-65 132-92L119 53Q112 124 0 122Q-112 120-119 52Z"}" fill="${base}"/>
+    <path d="M-113-72Q-54-59-28-62L-29 56Q-25 90 49 103Q-88 124-108 53Z" fill="#272e56" stroke="none" opacity=".2"/>
+    ${box?'<path d="M-18-92H18V100H-18Z" fill="#f16250"/><path d="M-127-30H129"/><path d="M-132-96H132V-55H-132Z" fill="#ffe394"/>':
+    pot?'<path d="M-138-94Q0-65 138-94L132-46Q0-22-132-46Z" fill="#ffaf70"/>':
+      `<path d="M-122-87Q-24-62 115-87" stroke="#fff2c5" stroke-width="9"/>
+      <path d="M84-52L80-7" stroke="#d0fff2" stroke-width="14"/>
+      <path d="M-88 73Q-2 111 82 73" stroke="#ffebbc" stroke-width="6"/>`}
+    ${!box?`<g fill="#fff6cf" stroke="none" transform="translate(9 14)">
+      ${repeat(9,i=>`<ellipse cy="-30" rx="11" ry="22" transform="rotate(${i*40})"/>`)}
+      <circle r="22" fill="#ffc742"/><path d="M-7-5v3M7-5v3M-6 7Q0 12 6 7" stroke-width="3.5" fill="none" stroke="#59333d"/></g>`:""}
+    ${paws?[-1,1].map(k=>`<g transform="translate(${k*66} -79)" stroke-width="6">
+       <path d="M-22 4C-22-30 24-31 23 1Q23 27 3 23Q-17 27-22 4" fill="${s.animal==="kitten"?"#fff2d5":"#ff9540"}"/>
+       <path d="M-9 19V10M7 20V10" stroke-width="4"/></g>`).join(""):""}
+    ${!pot&&!box&&!f.foam&&f.reveal<.15?repeat(2,i=>{
+      const u=f.quiet?.5:(f.now*.82+i*.5)%1;
+      return `<path d="M${-64+i*126} ${-121-u*79}q-19-26 1-51t4-41" stroke="#fffdf4" stroke-width="${9+u*10}" opacity="${.75*Math.sin(u*Math.PI)}"/>`;
+    }):""}
+  </g>`;
+}
+
+function storyAccent(f){
+  const p=f.since;
+  if(!f.fx || p<0 || p>1.15)return "";
+  const splash=f.fx==="splash", hearts=f.fx==="hearts", rattle=f.fx==="rattle";
+  const x=splash||rattle?f.px:f.x,y=splash||rattle?f.py-95:f.y;
+  if(rattle) return `<g transform="translate(${x} ${y})" opacity="${1-p/1.15}">
+    <path d="M149-70q34 17 35 63M177-87q43 16 42 75" stroke-width="10"/></g>`;
+  const u=1-Math.exp(-10*p);
+  return `<g transform="translate(${x} ${y})" opacity="${Math.min(1,(1.15-p)*2.7)}" stroke-width="6">
+    ${splash && p<.26?`<g fill="#fffcee" transform="scale(${Math.sin(Math.PI*p/.26)})">
+      <path d="M-70 1Q-148-108-310-123Q-424-151-341-188Q-281-207-205-147Q-295-290-210-264Q-170-265-106-150L-53-59Z"/>
+      <path d="M81-18Q188-237 219-174Q242-136 199-121Q155-109 81-18Z"/>
+    </g>`:""}
+    ${splash && p<.055?"":repeat(splash?22:7,i=>{
+      const a=i*2.4;
+      if(splash){
+        const dx=(-340+Math.sin(a)*480)*u,dy=(-365+Math.cos(a)*285)*u+820*p*p;
+        return `<ellipse cx="${dx}" cy="${dy}" rx="${11+i%4*5}" ry="${11+i%3*7}" fill="#fffcee"/>`;
+      }
+      const dx=(i%2?-1:1)*(253+89*Math.cos(a)+62*u),dy=-208+i*57-86*p;
+      return `<g transform="translate(${dx} ${dy}) rotate(${dx<0?-18:18}) scale(${u*(.8+i%3*.12)})">
+        ${hearts?'<path d="M0 29Q-55-16-25-30Q-9-38 0-20Q16-44 33-22Q49-6 0 29" fill="#ff6470"/>':
+          f.fx==="shine"?'<path d="M0-46Q4-2 33 0Q2 6 0 46Q-6 3-32 0Q-3-4 0-46" fill="#fff8ac"/>':
+          '<path d="M-27-31L31-18L-6 35Z" fill="#ffc448"/>'}
+      </g>`;
+    })}
+  </g>`;
+}

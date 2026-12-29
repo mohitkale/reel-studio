@@ -263,7 +263,9 @@ function seriesOptions(format?: string, example?: string) {
     examples,
     storyboard,
     guide:
-      selected === "the-shortcut" || selected === "one-small-push"
+      selected === "extra-foam" || selected === "special-delivery"
+        ? "Use stickman-skit and pack.world.characters[].sheet for recurring artwork. Direct one actor with staging.world.focus and staging.world.storytime. Choose set, prop, animal and framing. Use sheet framing for a pose lineup. Give keys increasing at times in seconds from zero, pose and face. Try motion anticipate, hold or snap, reveal peek or up, and a timed effect and sound. Drawings are built in. An optional cel is your own base64 PNG. Query field staging.world for the schema."
+        : selected === "the-shortcut" || selected === "one-small-push"
         ? "Use stickman-skit with pack.world. Choose a location, character designs and crowd. Give each scene narration and a speaker. Use staging.world to place actors, move, follow, react to collisions and switch sets. Positions are on a 1920 by 1080 stage. Times start at the cut. Try physics.preset chain, pendulum, catapult or custom bodies and joints. Set contact on a stationary kick or push to the ball or wheel ID. Use physics.at for contact time. Clear with preset clear. " +
           "For a held prop set staging.world.handling with actor, item (ball, cup, book or parcel), pickup (grab, catch or carry) and at. Add giveTo and passAt for a handoff, releaseAt to drop it. Fingers close automatically on contact. Set handling.grip to cradle, wrap or pinch to override the item default and staging.world.camera to hands for a close-up."
         : selected === "double-coffee" || selected === "last-bean"

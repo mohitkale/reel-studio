@@ -61,11 +61,17 @@ function apparatus(shot){
 function draw(seconds){
   t=seconds;
   const shot=data.shots.findLast(s=>s.start<=t) ?? data.shots[0];
+  line=shot.lines.find(l=>t>=l.at && t<l.end);
+  el("storytime").setAttribute("display",shot.storytime?"inline":"none");
+  if(shot.storytime){
+    drawStory(shot);
+    caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
+    return;
+  }
   if(place!==shot.environment){
     place=shot.environment;
     el("backdrop").innerHTML=scenery(place);
   }
-  line=shot.lines.find(l=>t>=l.at && t<l.end);
   const first=shot.impacts[0];
   crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},first);
   const handled=handleProp(shot);

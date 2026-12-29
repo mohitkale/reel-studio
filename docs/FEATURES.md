@@ -91,6 +91,8 @@ SER01 also includes [local physics and reactions](SERIES.md#physics-and-reaction
 
 SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with front, profile and rear views, physical grips and releases, automatic finger poses, handoff close-ups, linked props, walking and running collisions, crowd avoidance, stumbles and active ragdoll recovery in the Series form, CLI and MCP tools.
 
+SER01 includes [Storytime cartoons](SERIES.md#storytime-cartoons) with reusable character sheets, timed poses and expressions, illustrated keyframes, local effects and two starters in the Series form, CLI and MCP.
+
 ### Cinematic Edits in Series
 
 `SER01` includes [reaction presets](SERIES.md#reaction-presets) under Storyboard → Scene direction, with scoped discovery, audition, apply and undo. [Hook Factory](SERIES.md#hook-factory) compares openings, saves a copy or updates the reviewed revision and restores the original.
