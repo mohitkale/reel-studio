@@ -1,13 +1,12 @@
 /**
  * `npm run site:build`: the project website (roadmap L3), written to `dist/site/`.
  *
- *   npm run site:build [-- --media-base <url>] [-- --site-url <url>]
+ *   npm run site:build [-- --media-base <url> --site-url <url> --preview-dir <dir>]
  *
  * Pages: the landing page, the gallery (every golden storyboard with its video and its
  * JSON), the MCP install page, and the guides in `docs/` rendered as HTML. Geo
  * posters, scene players and downloads ship with the site. No analytics.
- * Videos and other images come from `--media-base` (default: the
- * `demo-assets` release that `npm run demo:assets` fills).
+ * Pages serves small previews alongside the HTML. Keep original downloads separate.
  */
 import {
   cpSync,
@@ -39,6 +38,10 @@ const SITE_URL = (
   value("--site-url") ?? "https://mohitkale.github.io/reel-studio/"
 ).replace(/\/?$/, "/");
 const OUT = path.resolve("dist/site");
+const PREVIEW_DIR = value("--preview-dir");
+const PREVIEWS = PREVIEW_DIR
+  ? "previews"
+  : value("--media-base") ? MEDIA : `${SITE_URL}previews`;
 /** Posters are small and first on screen, so they are served from the site itself when a folder of them is given. */
 const POSTER_DIR = value("--poster-dir");
 const poster = (file: string, root: string): string =>
@@ -165,7 +168,7 @@ function layout(args: {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Reel Studio cartoons featuring a kitten in a coffee mug and a chick in a gift box.">
-${args.video ? `<meta property="og:video" content="${e(MEDIA)}/storytime-v3-2-extra-foam.mp4">\n<meta property="og:video:type" content="video/mp4">` : ""}
+${args.video ? `<meta property="og:video" content="${e(new URL(`${PREVIEWS}/storytime-v3-2-extra-foam.mp4`, SITE_URL).href)}">\n<meta property="og:video:type" content="video/mp4">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${root}style.css">
 ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetchpriority="high">` : ""}
@@ -218,11 +221,12 @@ function illustratedWorlds(defer = false): string {
   const films = worlds.map(({id, title, prompt}) => `
     <article class="world-film">
       <video width="960" height="540" controls playsinline preload="none"
-        ${defer?"data-poster":"poster"}="assets/${id}.jpg" src="${MEDIA}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
+        ${defer?"data-poster":"poster"}="assets/${id}.jpg" src="${PREVIEWS}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
       <div>
         <h3>${title}</h3>
         <p>${prompt}</p>
         <a download="${id}.json" href="data:application/json;base64,${readFileSync(`examples/series/storyboards/${id}.json`, "base64")}">Download ${title} JSON ↓</a>
+        <a href="${MEDIA}/worlds-v3-1-${id}.mp4">Download full MP4 ↓</a>
       </div>
     </article>`).join("");
   return `
@@ -249,12 +253,12 @@ function storytime(): string {
   <p>Play a short, then open its storyboard in <strong>Series → New episode</strong>. The cast, voices, camera cuts and physics are all in the file.</p>
   <div class="world-films">${cartoons.map(({id,title,poster,hook,edit})=>`
     <article class="world-film cartoon" id="${id}">
-      <video controls playsinline preload="none" data-poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${MEDIA}/storytime-v3-2-${id}.mp4">
+      <video controls playsinline preload="none" data-poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${PREVIEWS}/storytime-v3-2-${id}.mp4">
         <track kind="captions" src="assets/${id}.vtt" srclang="en" label="English">
       </video>
       <div><h3>${title}</h3><strong>${hook}</strong><p>${edit}</p>
       <div class="film-actions"><a href="storyboards/${id}.json" download="${id}.json">Download JSON ↓</a>
-        <a href="${MEDIA}/storytime-v3-2-${id}.mp4">MP4</a>
+        <a href="${MEDIA}/storytime-v3-2-${id}.mp4">1080p MP4 ↓</a>
         <button type="button" data-share="${id}" hidden>Share ↗</button></div></div>
     </article>`).join("")}</div>
   <p><a href="docs/SERIES.html#storytime-cartoons">Direct your first cartoon →</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">Reels and tutorials on YouTube ↗</a></p>
@@ -279,7 +283,7 @@ function landing(): string {
   </div>
   <div class="demo-reel">
   <div class="screen">
-    <video class="hero-video" width="1152" height="648" controls playsinline preload="none" poster="assets/extra-foam.webp" aria-label="Extra Foam" src="${MEDIA}/storytime-v3-2-extra-foam.mp4">
+    <video class="hero-video" width="1152" height="648" controls playsinline preload="none" poster="assets/extra-foam.webp" aria-label="Extra Foam" src="${PREVIEWS}/storytime-v3-2-extra-foam.mp4">
       <track kind="captions" src="assets/extra-foam.vtt" srclang="en" label="English">
     </video>
     <button class="premiere" type="button" hidden>▶ Play Extra Foam <span>0:15</span></button>
@@ -303,7 +307,7 @@ ${illustratedWorlds(true)}
 <section class="band examples">
   <p class="eyebrow">Made with Reel Studio</p>
   <h2>Pick a short to remix</h2>
-  <p><a href="${MEDIA}/hero.mp4">Watch three formats side by side</a>, download a <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
+  <p><a href="${PREVIEWS}/hero.mp4">Watch three formats side by side</a>, download a <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
   <div class="tiles">${tiles}</div>
   <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
 </section>
@@ -387,8 +391,8 @@ function gallery(): string {
     const format = isPodcast ? "audio" : String(json.format ?? "9:16");
     const portrait = format === "9:16";
     const media = isPodcast
-      ? `<audio controls preload="none" src="${MEDIA}/gallery-podcast.mp3" aria-label="${e(storyboardTitle(name))}"></audio>`
-      : `<video controls preload="none" playsinline poster="${poster(`gallery-${name}.jpg`, "")}" src="${MEDIA}/gallery-${name}.mp4" class="${portrait ? "portrait" : format === "1:1" ? "square" : "wide"}" aria-label="${e(storyboardTitle(name))}"></video>`;
+      ? `<audio controls preload="none" src="${PREVIEWS}/gallery-podcast.mp3" aria-label="${e(storyboardTitle(name))}"></audio>`
+      : `<video controls preload="none" playsinline poster="${poster(`gallery-${name}.jpg`, "")}" src="${PREVIEWS}/gallery-${name}.mp4" class="${portrait ? "portrait" : format === "1:1" ? "square" : "wide"}" aria-label="${e(storyboardTitle(name))}"></video>`;
     return `
 <article class="card" id="${name}">
   <div class="card-media">${media}</div>
@@ -521,7 +525,7 @@ function showcasePage(): string {
       .join("");
     return `
 <article class="card" id="${name}">
-  <div class="card-media"><video controls preload="none" playsinline poster="${poster(`niche-${name}.jpg`, "")}" src="${MEDIA}/niche-${name}.mp4" class="${shape}" aria-label="${e(entry.title)}"></video></div>
+  <div class="card-media"><video controls preload="none" playsinline poster="${poster(`niche-${name}.jpg`, "")}" src="${PREVIEWS}/niche-${name}.mp4" class="${shape}" aria-label="${e(entry.title)}"></video></div>
   <div class="card-body">
     <h3>${e(entry.title)}</h3>
     <p class="meta">${e(entry.format)} · ${json.scenes.length} scenes · ${e(entry.theme)} theme · voice ${e(entry.voice)}, ${e(entry.style)}${entry.presenter ? ` · presenter ${e(entry.presenter)}` : ""}</p>
@@ -694,6 +698,8 @@ function main(): void {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(path.resolve("site"), OUT, { recursive: true });
+  if (PREVIEW_DIR)
+    cpSync(path.resolve(PREVIEW_DIR), path.join(OUT, "previews"), { recursive: true });
   for(const {id} of cartoons) {
     cpSync(path.resolve(`examples/series/storyboards/${id}.json`),path.join(OUT,"storyboards",id+".json"));
   }
@@ -777,7 +783,7 @@ function main(): void {
     String(f).endsWith(".html"),
   ).length;
   console.log(
-    `Wrote ${count} pages to ${path.relative(".", OUT)}/ (media from ${MEDIA}).`,
+    `Wrote ${count} pages to ${path.relative(".", OUT)}/ (previews from ${PREVIEWS}).`,
   );
   if (!existsSync(path.resolve("site/assets/og.png")))
     console.warn(

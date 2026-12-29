@@ -180,8 +180,9 @@ the `demo-assets` release; `npm run demo:assets -- --upload demo-assets` attache
 writes the whole website to `dist/site/` (git-ignored): the landing page, the gallery of the
 twelve example storyboards (each with its video and its JSON), the MCP install page, and every
 guide in `docs/` rendered as HTML by `src/site/markdown.ts`. The build fails on a broken
-internal link or heading. The site has no analytics. Gallery videos and images come from
-`--media-base` (default: the `demo-assets` release).
+internal link or heading. The site has no analytics. The default build points players at
+the published site's `previews/` directory. Original downloads use the `demo-assets`
+release. An explicit `--media-base` can point both at a local media server.
 
 The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. Add future reels to that public playlist on YouTube. The playlist player picks them up without a site rebuild. It connects only after the visitor selects play, a chapter or the playlist. Direct links work without JavaScript.
 
@@ -206,10 +207,20 @@ python3 -m http.server 8801 --directory dist/demo &
 python3 -m http.server 8802 --directory dist/site
 ```
 
-The workflow downloads the posters from the release and serves them from the site
-(`--poster-dir`), so the first screen does not wait on a redirect; videos load from the release
-when played. `.github/workflows/pages.yml` builds the site on every pull request that touches it and
-publishes it from `main`. A new guide goes in the `DOCS` list in `scripts/build-site.ts`;
+The Pages workflow serves posters and compact previews from the same site as the HTML.
+It caches the files across builds and refreshes them when the release assets or conversion
+settings change. Players load media on demand. The original episodes stay available as
+explicit MP4 downloads. Keep both the originals and previews out of Git.
+
+To reproduce packaging with an existing copy of the release media, run
+`bash scripts/site-previews.sh dist/originals dist/previews`, then pass
+`--preview-dir dist/previews --poster-dir dist/posters` to the site build. The script
+creates 960-pixel-wide H.264 cartoons with sound, keeps the existing small gallery
+videos and moves the MP4 index to the front for fast playback. The Pages check
+enforces a 3 MB limit per preview and plays all five homepage players in Chrome.
+
+`.github/workflows/pages.yml` builds the site on every pull request that touches it and
+publishes it from `main`. A new guide goes in the `DOCS` list in `scripts/build-site.ts`.
 `npm run site:og` redraws `site/assets/og.png`. Pages must be set to "GitHub Actions" as its
 source in the repository settings (a maintainer step).
 
