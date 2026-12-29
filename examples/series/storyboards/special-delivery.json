@@ -161,7 +161,8 @@
               {
                 "at": 0,
                 "pose": "rest",
-                "face": "curious"
+                "face": "curious",
+                "squeeze": 0.25
               },
               {
                 "at": 0.85,
@@ -171,7 +172,8 @@
                 "motion": "anticipate",
                 "look": "viewer",
                 "effect": "shine",
-                "sound": "rustle"
+                "sound": "rustle",
+                "squeeze": 0.78
               },
               {
                 "at": 2.78,
@@ -181,11 +183,12 @@
                 "motion": "spring",
                 "look": "prop",
                 "effect": "rattle",
-                "sound": "ring"
+                "sound": "ring",
+                "squeeze": 1
               }
             ],
             "dynamics": {
-              "mass": 1.82,
+              "mass": 1.58,
               "bounce": 0.24
             }
           }
@@ -213,7 +216,8 @@
                 "at": 0,
                 "pose": "listen",
                 "view": "profile",
-                "face": "uneasy"
+                "face": "uneasy",
+                "squeeze": 0.41
               },
               {
                 "at": 0.65,
@@ -223,7 +227,8 @@
                 "look": "prop",
                 "reveal": "up",
                 "effect": "surprise",
-                "sound": "squeak"
+                "sound": "squeak",
+                "squeeze": 1
               },
               {
                 "at": 1.26,
@@ -231,7 +236,8 @@
                 "face": "flat",
                 "motion": "ease",
                 "look": "viewer",
-                "reveal": "up"
+                "reveal": "up",
+                "squeeze": 0.78
               },
               {
                 "at": 2.9,
@@ -240,12 +246,33 @@
                 "motion": "spring",
                 "look": "prop",
                 "reveal": "up",
-                "effect": "hearts"
+                "effect": "hearts",
+                "squeeze": 0.2
               }
             ],
             "dynamics": {
-              "mass": 1.82,
+              "mass": 1.58,
               "bounce": 0.24
+            },
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.55,
+                  "action": "look-right"
+                },
+                {
+                  "at": 1.16,
+                  "action": "flutter"
+                },
+                {
+                  "at": 1.97,
+                  "action": "wave"
+                },
+                {
+                  "at": 2.8,
+                  "action": "blink"
+                }
+              ]
             }
           }
         }
@@ -270,7 +297,8 @@
                 "at": 0,
                 "pose": "hug",
                 "face": "tender",
-                "reveal": "up"
+                "reveal": "up",
+                "squeeze": 0.41
               },
               {
                 "at": 0.88,
@@ -278,13 +306,15 @@
                 "face": "shock",
                 "reveal": "up",
                 "motion": "snap",
-                "sound": "ring"
+                "sound": "ring",
+                "squeeze": 1
               },
               {
-                "at": 1.93,
+                "at": 1.58,
                 "pose": "show",
                 "face": "uneasy",
-                "reveal": "up"
+                "reveal": "up",
+                "squeeze": 0.46
               },
               {
                 "at": 2.85,
@@ -292,16 +322,45 @@
                 "face": "flat",
                 "view": "front",
                 "look": "viewer",
-                "reveal": "up"
+                "reveal": "up",
+                "squeeze": 0.2
               }
             ],
             "animal": "chick",
             "facing": "left",
             "ballArt": "clock",
             "dynamics": {
-              "mass": 1.82,
+              "mass": 1.58,
               "bounce": 0.24,
-              "releaseAt": 2.18
+              "releaseAt": 1.86
+            },
+            "guest": {
+              "mass": 0.22,
+              "bounce": 0.18,
+              "keys": [
+                {
+                  "at": 0.5,
+                  "action": "wave"
+                },
+                {
+                  "at": 1.18,
+                  "action": "look-left"
+                },
+                {
+                  "at": 2.25,
+                  "action": "hop",
+                  "vx": -486,
+                  "vy": -314
+                },
+                {
+                  "at": 2.39,
+                  "action": "flutter"
+                },
+                {
+                  "at": 3.43,
+                  "action": "look-right"
+                }
+              ]
             }
           },
           "focus": "kai",

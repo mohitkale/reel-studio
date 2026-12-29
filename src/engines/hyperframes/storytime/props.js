@@ -1,13 +1,56 @@
+function freeGuest(g,s){
+  if(!g?.free)return "";
+  const full=s.framing==="full",face=!full && s.facing==="left"?-1:1;
+  const x=full?g.x:783+face*(g.x-960)/portraitScale;
+  const y=full?g.y:1050+(g.y-880)/portraitScale;
+  const scale=full?g.scale:1;
+  const floor=g.landed?g.y+120*g.scale:880;
+  const shadow=Math.max(.3,1-(floor-g.y-120*g.scale)/510);
+  return `<g data-guest="free">
+    ${full?`<ellipse cx="${x}" cy="${floor}" rx="${scale*113*shadow}" ry="${scale*17}" stroke="none" fill="#73434b" opacity="${.22*shadow}"/>`:""}
+    <g transform="translate(${x} ${y}) scale(${scale*face} ${scale}) rotate(${g.angle}) translate(0 -50)">
+      ${guestArt(g,s.animal)}
+    </g></g>`;
+}
+
 function storyGuest(f,animal){
-  if(!animal||animal==="none"||f.reveal<=0)return "";
+  if(!animal||animal==="none"||f.reveal<=0||f.guest?.free)return "";
+  const g=f.guest??{x:0,y:85-213*f.reveal,angle:-f.tilt*.6,look:0,time:f.quiet?0:f.now};
+  return `<g clip-path="url(#opening32)" data-guest="riding">
+    <g transform="translate(${g.x} ${g.y}) rotate(${g.angle}) translate(0 -50)">${guestArt(g,animal)}</g>
+  </g>`;
+}
+
+// Face, wings, feet and tail have independent pivots. The illustrated feet
+// contact the floor 120 units below the center of the simulated body.
+function guestArt(g,animal){
   const kitten=animal==="kitten";
   const fur=kitten?"#403348":"#ffd163";
-  const rise=f.reveal, idle=f.quiet?0:Math.sin(f.now*7);
-  const squint=f.key.effect==="hearts" || f.key.face==="joy" || (!f.quiet&&Math.abs(f.now%2.3-1.7)<.07);
-  return `<g clip-path="url(#opening32)">
-    <g transform="translate(0 ${35-rise*213+idle*3}) rotate(${idle*4-f.tilt*.6}) scale(${1-.06*f.settle} ${1+.13*f.settle})" stroke-width="7">
-      <path d="M-64 192Q-100 29-4 18Q89 24 66 203Z" fill="${fur}"/>
-      <path d="M-37 155Q-66 62-3 51Q50 61 42 159Z" fill="#fff3ce" stroke="none"/>
+  const look=g.look,squint=g.blink;
+  const spring=g.squash??0;
+  const flap=g.flap??0,wave=g.wave??0;
+  const air=g.free&&!g.landed;
+  return `<g stroke-width="7" transform="translate(0 170) scale(${1+spring*.6} ${1-spring}) translate(0 -170)">
+    ${kitten&&g.free?`<g transform="rotate(${Math.sin(g.time*8)*21} -44 121)">
+      <path d="M-48 121Q-135 136-124 62Q-114 27-94 48Q-82 58-98 80Q-97 96-34 88Z" fill="${fur}"/>
+      <path d="M-124 64Q-117 27-94 48Q-83 58-96 72Z" fill="#fff6dd"/></g>`:""}
+    ${[-1,1].map(side=>`<g transform="translate(${36*side} ${air?140+side*11:154}) scale(${side} 1) rotate(${air?-19:0})">
+      ${kitten?`<path d="M-22 7Q-25-27 12-17Q38-14 33 11Q15 20-20 13Z" fill="#fff5d5"/>
+        <path d="M10 13V6M21 12V5" stroke-width="4"/>`:
+        `<path d="M-7-25H7V-3Q37-11 38 7Q40 18-13 13Q-24 7-7-3Z" fill="#ff923c"/>`}
+    </g>`).join("")}
+    <path d="M-64 125Q-91 20-4 18Q84 19 69 115Q62 165 0 154Q-49 157-64 125Z" fill="${fur}"/>
+    <path d="M-42 125Q-50 59-3 51Q44 57 42 128Q19 161-42 125Z" fill="#fff3ce" stroke="none"/>
+    ${[-1,1].map(side=>{
+      const lift=kitten?(air?.44:0):flap;
+      const up=Math.max(lift,side===1?wave:0);
+      return `<g transform="translate(${53*side} 74) scale(${side} 1) rotate(${-110*up-9})">
+        ${kitten?`<path d="M-16-9Q6-31 22-6L24 35H-15Z" fill="${fur}"/>
+          <ellipse cy="37" cx="5" rx="21" ry="18" fill="#fff5d5"/><path d="M1 52V43M11 52V43" stroke-width="4"/>`:
+          `<path d="M-13 3Q-1-24 22-9Q47 7 44 44Q41 58 29 49Q21 65 8 49Q-15 55-13 3Z" fill="#ffb441"/>`}
+      </g>`;
+    }).join("")}
+    <g transform="rotate(${g.tilt??0} 0 38)">
       ${kitten?`<path d="M-90-8Q-107-89-85-113Q-68-122-26-71Q4-78 31-71Q76-130 91-110Q100-87 90-10Z" fill="${fur}"/>
         <path d="M-80-39L-80-92L-42-51M43-50L81-97L79-36" fill="#ff9e88" stroke-width="4"/>`:
         `<path d="M-27-53Q-60-103-8-71Q5-128 24-77Q63-81 27-50Z" fill="${fur}"/>`}
@@ -16,14 +59,15 @@ function storyGuest(f,animal){
       ${[-1,1].map(side=>`<g transform="translate(${side*49} -7)">
         ${squint?'<path d="M-17 7Q-2-15 17 7" stroke="'+(kitten?"#ffe7a9":"#33243b")+'"/>':
         `<ellipse rx="21" ry="25" fill="${kitten?"#fbda75":"#fff9db"}"/>
-          <ellipse rx="12" ry="19" cx="-5" fill="#251d31" stroke="none"/>
-          <circle fill="#fffcef" stroke="none" cx="-11" cy="-10" r="6"/>`}
+          <ellipse rx="12" ry="19" cx="${look*8}" fill="#251d31" stroke="none"/>
+          <circle fill="#fffcef" stroke="none" cx="${look*8-6}" cy="-10" r="6"/>`}
         <ellipse cx="${side*19}" cy="26" rx="13" ry="7" fill="#ff998c" stroke="none"/>
         ${kitten?`<path d="M${side*29} 23l${side*47} -4M${side*31} 36l${side*37} 11" stroke-width="4"/>`:""}
       </g>`).join("")}
       ${kitten?`<path d="M-10 9H10Q1 26-10 9" fill="#fb958e" stroke-width="4"/>
          <path d="M-17 26Q-9 37 0 22Q11 35 17 25" stroke-width="5"/>`:
         '<path d="M-28 11Q2-13 29 12Q1 44-28 11" fill="#ef8146"/>'}
+
     </g>
   </g>`;
 }
@@ -31,7 +75,7 @@ function storyGuest(f,animal){
 function storyProp(f,s){
   const box=s.prop==="box", pot=s.prop==="pot";
   const base=box?"#ffc357":pot?"#ed825c":"#329b9d";
-  const paws=f.reveal>.57 && s.animal!=="none" && s.animal;
+  const paws=!f.guest?.free && f.reveal>.57 && s.animal!=="none" && s.animal;
   return `<g transform="translate(${f.px} ${f.py}) rotate(${f.tilt})" stroke-width="9">
     ${!box&&!pot?`<path d="M-114-52C-248-114-204 82-112 52" stroke-width="47"/>
       <path d="M-114-52C-248-114-204 82-112 52" stroke="#329b9d" stroke-width="29"/>`:""}
@@ -49,7 +93,7 @@ function storyProp(f,s){
     ${!box?`<g fill="#fff6cf" stroke="none" transform="translate(9 14)">
       ${repeat(9,i=>`<ellipse cy="-30" rx="11" ry="22" transform="rotate(${i*40})"/>`)}
       <circle r="22" fill="#ffc742"/><path d="M-7-5v3M7-5v3M-6 7Q0 12 6 7" stroke-width="3.5" fill="none" stroke="#59333d"/></g>`:""}
-    ${paws?[-1,1].map(k=>`<g transform="translate(${k*66} -79)" stroke-width="6">
+    ${paws?[-1,1].filter(side=>side<0 || !(f.guest?.wave>.18 || f.guest?.flap>.17)).map(k=>`<g transform="translate(${k*(f.reveal<.75?87:66)+(f.guest?.x??0)} -79)" stroke-width="6">
        <path d="M-22 4C-22-30 24-31 23 1Q23 27 3 23Q-17 27-22 4" fill="${s.animal==="kitten"?"#fff2d5":"#ff9540"}"/>
        <path d="M-9 19V10M7 20V10" stroke-width="4"/></g>`).join(""):""}
     ${!pot&&!box&&!f.foam&&f.reveal<.15?repeat(2,i=>{

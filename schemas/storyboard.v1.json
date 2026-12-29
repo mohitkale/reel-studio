@@ -2713,13 +2713,83 @@
                             ]
                           },
                           "animal": {
-                            "description": "Optional guest in the object. Reveal it with a key.",
+                            "description": "Optional guest in the object or on the stage.",
                             "type": "string",
                             "enum": [
                               "kitten",
                               "chick",
                               "none"
                             ]
+                          },
+                          "guest": {
+                            "description": "Direct the kitten or chick separately from its human co-stars.",
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "description": "Start on the floor here in full framing with prop none. Otherwise start inside the mug or box.",
+                                "type": "number",
+                                "minimum": 64,
+                                "maximum": 1856
+                              },
+                              "mass": {
+                                "description": "Guest mass in hand units.",
+                                "type": "number",
+                                "minimum": 0.08,
+                                "maximum": 2
+                              },
+                              "bounce": {
+                                "description": "Guest restitution on landing.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 0.75
+                              },
+                              "keys": {
+                                "description": "Time the animal separately. Hop leaves the container and flutter adds lift.",
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "at": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 29,
+                                      "description": "Seconds from the cut, independent of the human drawings."
+                                    },
+                                    "action": {
+                                      "type": "string",
+                                      "enum": [
+                                        "look-left",
+                                        "look-right",
+                                        "blink",
+                                        "wave",
+                                        "hop",
+                                        "flutter"
+                                      ],
+                                      "description": "Turn the gaze, blink, wave, hop away from a support or flutter for extra lift."
+                                    },
+                                    "vx": {
+                                      "description": "Hop velocity across the stage in pixels per second. Negative goes left.",
+                                      "type": "number",
+                                      "minimum": -950,
+                                      "maximum": 950
+                                    },
+                                    "vy": {
+                                      "description": "Upward hop velocity, in pixels per second.",
+                                      "type": "number",
+                                      "minimum": -900,
+                                      "maximum": -120
+                                    }
+                                  },
+                                  "required": [
+                                    "at",
+                                    "action"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "additionalProperties": false
                           },
                           "fps": {
                             "description": "Drawings per second. Camera motion and audio keep their original timing.",
@@ -2826,6 +2896,12 @@
                                     "peek",
                                     "up"
                                   ]
+                                },
+                                "squeeze": {
+                                  "description": "Grip pressure for the lead’s mug or box, from a light touch to a firm squeeze.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
                                 },
                                 "effect": {
                                   "description": "Short visual accent at this key. Splash leaves foam until the next cut.",

@@ -4,6 +4,7 @@ function storyEnsemble(shot,sec){
   // layers here so a released item and the fingers keep their paint order.
   apparatus(shot);
   const poses=handleProp(shot);
+  const guest=sampleGuest(shot,sec,reduced);
   let shadows="",actors="",thumbs="";
   for(const a of shot.actors){
     const actor=data.cast.find(member=>member.id===a.actor);
@@ -17,7 +18,10 @@ function storyEnsemble(shot,sec){
     if(!f.key.view && a.view)f.key={...f.key,view:a.view};
     const held=poses.get(a.actor);
     const {transform,legs,pose,sign,jump}=storyBody(a,shot,f,held);
-    if(main) sampleCarry(shot,f,part,pose,a.scale);
+    if(main){
+      f.guest=guest;
+      sampleCarry(shot,f,part,pose,a.scale);
+    }
     shadows+=`<ellipse cx="${pose[0]}" cy="883" rx="${166*a.scale*(1-.39*jump)}" ry="${20*a.scale}" fill="#754250" stroke="none" opacity=".23"/>`;
     actors+=`<g transform="${transform}">
       <g transform="rotate(${sign*pose[2]})">${legs}</g>
@@ -31,7 +35,7 @@ function storyEnsemble(shot,sec){
       </g>`;
     }
   }
-  return shadows+actors+`<g stroke-width="7" stroke="#372639">
+  return shadows+freeGuest(guest,s)+actors+`<g stroke-width="7" stroke="#372639">
     <use href="#apparatus"/><use href="#handled"/>${thumbs}<use href="#fx"/>
   </g>`;
 }

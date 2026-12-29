@@ -93,7 +93,7 @@ describe("Storytime",()=>{
   });
 
   it("releases the drawn mug and box onto solid surfaces on the same clock as the cast",()=>{
-    for(const [board,release,rest] of [[foam,14.05,626],[delivery,13.18,575]] as const){
+    for(const [board,release,rest] of [[foam,13.65,626],[delivery,12.86,575]] as const){
       const {episode}=compileSeries(board);
       const timing=draftTimeline(episode);
       const {shots}=worldPlan(episode,timing);
@@ -112,6 +112,67 @@ describe("Storytime",()=>{
       episode.world!.reduced=true;
       expect(worldPlan(episode,timing).shots.at(-1)!.grip).toBeUndefined();
     }
+  });
+
+  it("loads both finger joints and lets the guest hop clear of the prop and land independently",()=>{
+    for(const board of [foam,delivery]){
+      const {episode}=compileSeries(board);
+      const timing=draftTimeline(episode);
+      const last=worldPlan(episode,timing).shots.at(-1)!;
+      const grip=last.grip!, guest=last.guest!;
+      const release=grip.events.find(e=>e.kind==="release")!.tick-grip.first;
+      expect(grip.digits[0]).toHaveLength(20);
+      expect(new Set(grip.digits[release+2]).size).toBeGreaterThan(4);
+      expect(grip.digits[release+2]![1]).toBeGreaterThan(grip.digits[release+2]![0]!);
+      expect(Math.max(...grip.digits.at(-1)!)).toBeLessThan(.01);
+      const launch=guest.frames.findIndex(f=>f[3]===1);
+      expect(launch).toBeGreaterThan(release);
+      expect(guest.frames[launch]![5]).toBeLessThan(0);
+      expect(guest.frames.at(-1)![6]).toBe(1);
+      const [x,y]=guest.frames.at(-1)!;
+      expect(Math.abs(x!-grip.frames.at(-1)![0]!)).toBeGreaterThan(120);
+      expect(Math.abs(y!+120*guest.scale-(board===foam?680:880))).toBeLessThan(2);
+      expect(worldPlan(episode,timing).shots.at(-1)!.guest).toEqual(guest);
+      episode.world!.reduced=true;
+      expect(worldPlan(episode,timing).shots.at(-1)!.guest).toBeUndefined();
+    }
+  });
+
+  it("accepts a new six-person cast, a custom carrier and a free guest on the floor",()=>{
+    const cast=["ivy","sun","pip","ren","val","tess"].map(id=>({id,name:id,voiceId:"af_heart"}));
+    const characters=cast.map(({id},i)=>({actor:id,design:"inventor",
+      sheet:{hair:i%2?"bob":"bun",outfit:"sweater",build:i===4?"slim":"regular"}}));
+    const keys=[{at:0,pose:"show",face:"joy"}];
+    const scenes=[{prop:"box",hands:"right",keys:[{...keys[0],squeeze:.95,reveal:"up"}]},
+      {prop:"none",keys,guest:{x:400,keys:[{at:.3,action:"hop",vx:260,vy:-280}]}}].map(shot=>({
+      ...foam.scenes[0],staging:{speaker:"ren",world:{focus:"val",
+        storytime:{set:"study",framing:"full",animal:"kitten",...shot}}},
+    }));
+    const {episode}=compileSeries({...foam,scenes,pack:{...foam.pack,cast,world:{...foam.pack.world,characters}}});
+    const plan=worldPlan(episode,draftTimeline(episode));
+    expect(plan.shots[0]!.actors.map(a=>a.actor)).toEqual(cast.map(c=>c.id));
+    expect(plan.shots[0]!.focus).toBe("val");
+    expect(plan.shots[0]!.grip!.digits[0]).toHaveLength(10);
+    const floor=plan.shots[1]!;
+    expect(floor.grip).toBeUndefined();
+    expect(floor.guest!.frames[0]![0]).toBe(400);
+    expect(floor.guest!.frames.at(-1)![0]).toBeGreaterThan(445);
+    expect(floor.guest!.frames.at(-1)![6]).toBe(1);
+  });
+
+  it("responds to pressure and rejects impossible guest cues",()=>{
+    const {episode}=compileSeries(foam);
+    const timing=draftTimeline(episode);
+    const first=episode.scenes[0]!.world!.storytime!;
+    const digits=()=>worldPlan(episode,timing).shots[0]!.grip!.digits[0]![1]!;
+    first.keys[0]!.squeeze=.1;
+    const gentle=digits();
+    first.keys[0]!.squeeze=1;
+    expect(digits()).toBeGreaterThan(gentle);
+    for(const guest of [{x:240},{mass:-1},{keys:[{at:1,action:"wave",vx:9}]},
+      {keys:[{at:2,action:"hop"},{at:1,action:"wave"}]}])
+      expect(storyShot.safeParse({...first,guest}).success).toBe(false);
+    expect(storyShot.safeParse({...first,keys:[{...first.keys[0],squeeze:1.1}]}).success).toBe(false);
   });
 
   it("lets weight change a one-handed carry and limits dynamics to physical artwork",()=>{
@@ -209,7 +270,8 @@ describe("Storytime",()=>{
     expect(sample(shot,1.17,true,actor).bounce).toBe(0);
     const held={...shot,keys:[shot.keys[0]!,{...shot.keys[1]!,motion:"hold" as const}]};
     expect(sample(held,.5,false,actor).pose).toEqual(sample(held,0,false,actor).pose);
-    expect(worldTiming({storytime:shot}).hold).toBeCloseTo(shot.keys.at(-1)!.at+.1);
+    expect(worldTiming({storytime:{...shot,guest:undefined}}).hold).toBeCloseTo(shot.keys.at(-1)!.at+.1);
+    expect(worldTiming({storytime:shot}).hold).toBeCloseTo(shot.guest!.keys!.at(-1)!.at+.25);
   });
 
   it("redraws the eyes, lips and nose when the head turns",()=>{

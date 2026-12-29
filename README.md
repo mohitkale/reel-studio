@@ -27,9 +27,10 @@ Make a 15-second cartoon from [Extra Foam](examples/series/storyboards/extra-foa
 or unpack a surprise in [Special Delivery](examples/series/storyboards/special-delivery.json).
 Open **Series → New episode → Compact storyboard JSON**, choose a **Storytime**
 starter and expand **Direct a shot**. Choose **Framing → full** to stage up to
-six performers. Mugs and boxes have weight and bounce. Change **Release at (s)**
-in the final shot to see how the mug lands on the counter or the parcel settles
-on the shelf. The drawings, Matter.js physics, speech, effects and export run locally.
+six performers from your own cast. Change **Grip pressure** on a drawing to
+tighten the fingers around a mug or box. Open **Guest actions** in the last shot
+to change where the kitten jumps or how the chick flutters down. The drawings,
+Matter.js physics, speech, effects and export run locally.
 [Direct your own cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
 
 ## New in v3.1 · Illustrated worlds

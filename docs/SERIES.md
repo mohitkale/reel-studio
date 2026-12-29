@@ -2028,7 +2028,7 @@ For a pickup or pass between actors, set `storytime.prop` to `none` and use
 
 **Put down a mug or box.** Both start in the lead’s hands. Matter.js connects
 the palms to the object and moves the elbows and wrists toward the acting pose.
-The mug’s handle is part of its collision shape. An animal rides with its container.
+The mug’s handle is part of its collision shape. A guest adds its own weight.
 The `pot` follows the drawings. Reduced motion and reference sheets skip the simulation.
 
 In **Direct a shot**, edit **Object mass**, **Bounce** and **Release at (s)**.
@@ -2039,13 +2039,55 @@ uses this combination in its last shot.
 {
   "prop": "mug",
   "hands": "both",
-  "dynamics": { "mass": 1.42, "bounce": 0.12, "releaseAt": 2.05 }
+  "dynamics": { "mass": 0.86, "bounce": 0.12, "releaseAt": 1.65 }
 }
 ```
 
 - Mass ranges from 0.2 to 5. One hand weighs 1 unit. A mug defaults to 0.85 and a box to 1.55. Bounce ranges from 0 to 0.9 and defaults to 0.16.
 - Use a `place` pose to lower the object. Set `releaseAt` from 0.1 to 29 seconds after the cut. The hands open and the object retains its momentum. Omit the time to keep holding it. A physical fall can also break the grip.
 - In a full shot, add a wide, fixed `crate` or `plank` under the release point in `world.physics.bodies`. The top surface is at `y - height / 2`. Extra Foam uses a counter at 680 and Special Delivery uses a shelf at 622. Without a support, the object can fall to the floor or out of a close-up.
+
+**Adjust the fingers.** On a mug or box drawing, use **Grip pressure** or
+set `squeeze` between 0 and 1 (default 0.45). Try 0.9 for a startled grip
+and 0.2 just before putting the object down. Two spring joints per digit
+respond to load, rotation and contact. Pressure affects the palm constraint.
+Use `releaseAt` to open the hand. Storytime handoffs drive the fingers from
+actual pickup, transfer and release events.
+
+**Direct a kitten or chick.** Choose **Guest → kitten** or **chick**, then
+open **Guest actions**. Each shot supports one animal in addition to your
+human cast. With a mug or box, use the human drawings’ `reveal` to stage the
+entrance. The guest’s own `keys` run in seconds from the cut. Add a `hop`
+to leave the container. The guest now travels under gravity, collides with
+the set and can hop again after landing. The container recoils at takeoff.
+Try changing `vx` in the last shot of Extra Foam to move the landing point.
+
+To start on the floor, use full framing and choose **Held object → none**.
+This complete `staging.world.storytime` example leaves the actor's hands free.
+
+```json
+{
+  "set": "study", "framing": "full", "prop": "none", "animal": "chick",
+  "keys": [{ "at": 0, "pose": "rest", "face": "curious" }],
+  "guest": {
+    "x": 650, "mass": 0.22, "bounce": 0.15,
+    "keys": [
+      { "at": 0, "action": "look-right" },
+      { "at": 0.4, "action": "hop", "vx": 290, "vy": -430 },
+      { "at": 0.55, "action": "flutter" },
+      { "at": 1.55, "action": "wave" }
+    ]
+  }
+}
+```
+
+Use up to 16 actions in increasing time order. `look-left`, `look-right`,
+`blink` and `wave` animate the guest independently of the speaker. A hop
+uses pixels per second. Negative `vx` goes left and negative `vy` goes up.
+`flutter` briefly adds lift in flight. Set `guest.mass` from 0.08 to 2 and
+`guest.bounce` from 0 to 0.75. Use a wide shot to keep the landing visible.
+The animal has one collision body. Its face, wings, paws and tail are drawn
+parts. Pots and reference sheets support the illustrated reveal only.
 
 **Add physical action.** Full shots use the same stage coordinates and
 Matter.js solver as illustrated worlds. Use `world.physics` to add loose bodies,

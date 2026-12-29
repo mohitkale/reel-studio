@@ -46,6 +46,24 @@ function storySleeve(p,sx,sy,ex,ey,wx,wy){
   </g>`;
 }
 
+// The palm hides the roots of four individually bending fingers.
+function wrappedDigits(joints,skin){
+  const paths=[62,73,68,51].map((length,i)=>{
+    const base=joints.base[i],pad=joints.curl[i],y=-24+i*25;
+    const x=-158+length*(.64+.45*base);
+    const tip=y-17+pad*16+(i-1.5)*4;
+    return `M-171 ${y} Q-144 ${y-5-base*9} ${x-16} ${tip-2} T${x} ${tip+6*pad}`;
+  });
+  const lines=(color,w)=>paths.map(d=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"/>`).join("");
+  return `<g stroke-linecap="round">
+    ${lines("#302036",33)}
+    <path d="M-205 49Q-231-25-168-36L-144-33L-147 59Q-192 74-205 49Z" fill="${skin}"/>
+    ${lines(skin,21)}
+    <path d="M-205 37Q-215-19-178-26L-157-31L-166 52Q-198 62-205 37Z" fill="${skin}" stroke="none"/>
+    <path d="M-194 44Q-183 52-161 48" stroke="#ba614f" opacity=".4" stroke-width="6"/>
+  </g>`;
+}
+
 function storyHands(f,p,near,single){
   const skin=p.skin;
   // Small pressure change about the wrist as the weight shifts.
@@ -58,6 +76,10 @@ function storyHands(f,p,near,single){
       ${[-1,1].map(side=>{
         const offset=side<0?0:22;
         const squeeze=roll*side;
+        const joints=f.digits?.[side<0?0:1];
+        if(joints && near)return `<g transform="scale(${-side} 1) translate(${offset} 0) rotate(${squeeze} -155 18)">${wrappedDigits(joints,skin)}</g>`;
+        if(joints)return `<g transform="scale(${-side} 1) translate(${offset} 0) rotate(${(joints.thumb-.6)*29} -169 19)">
+          <path d="M-209 30Q-221-47-146-52L-103-68Q-70-76-76-48L-128 0L-139 55L-190 60Z"/></g>`;
         return `<g transform="scale(${-side} 1) translate(${offset} 0) rotate(${squeeze} -155 18)">
           ${near?`<path d="M-211-6Q-188-35-160-36L-111-49Q-92-53-88-39Q-85-28-99-22L-86-25Q-69-28-68-12Q-68-3-80 1Q-65 3-69 17Q-71 26-90 29Q-77 32-83 45Q-89 58-128 61Q-171 83-206 53Q-221 31-211-6Z"/>
           <path d="M-206 34Q-179 62-131 52L-96 44Q-138 64-170 62Q-199 59-206 49Z" fill="#9f3541" stroke="none" opacity=".17"/>
@@ -68,14 +90,17 @@ function storyHands(f,p,near,single){
       }).join("")}
     </g>`;
   }
+  const digits=f.digits?.[0];
+  const flex=digits?(digits.thumb-.6)*26:0;
+  const tip=digits?(digits.hold-.6)*25:0;
   return `<g transform="${frame}" stroke-width="8" data-grip="${near?"thumb":"fingers-behind"}">
     ${near?
-      `<g transform="rotate(${roll} -198 26)">
-       <path d="M-222 5C-215-24-193-36-162-39L-127-45Q-99-46-101-26Q-101-10-129-6L-144 3L-140 49Q-169 85-204 57" fill="${skin}"/>
+      `<g transform="rotate(${roll+flex} -198 26)">
+       <path d="M-222 5C-215-24-193-36-162-39L-127-45Q-99-46 -101 ${-26+tip}Q-101 ${-10+tip} -129-6L-144 3L-140 49Q-169 85-204 57" fill="${skin}"/>
        <path d="M-154-2Q-179-7-185 14" stroke-width="6"/>
        <path d="M-133-29L-119-31" stroke="#fff2d9" opacity=".75" stroke-width="6"/>
        </g>`:
-      `<path d="M-201 33C-215-14-186-45-131-25L-53-2L-86 69L-178 66Q-212 61-201 33Z" fill="${skin}"/>`}
+      digits?wrappedDigits(digits,skin):`<path d="M-201 33C-215-14-186-45-131-25L-53-2L-86 69L-178 66Q-212 61-201 33Z" fill="${skin}"/>`}
   </g>`;
 }
 
@@ -112,7 +137,7 @@ function storyActor(f,s,actor){
       const local=x=>flip?2*(783+f.lean)-x:x;
       const start=[local(ex),ey,local(wx),wy,side*(single?-62:62)];
       const positions=start.map((v,j)=>mix(v,rest[j],easeBack));
-      limbs[side]=[...positions,{fan:1-easeBack*.75},easeBack*(rest[6]??1)];
+      limbs[side]=[...positions,{fan:1-easeBack*.75,...f.digits?.[i]},easeBack*(rest[6]??1)];
     });
     const free={...f,limbs};
     return costume+face+storyFreeArm(free,p,-1)+storyFreeArm(free,p,1)+mirror(storyProp(f,s))+storyAccent(f);

@@ -1,4 +1,5 @@
 import Matter from "matter-js";
+import { fingerMotion } from "./finger-motion";
 import { pull, rotateToward } from "./world-motors";
 import type { physicalGrip } from "./world-grip";
 
@@ -12,14 +13,14 @@ type ArmTarget = {
 export type IllustratedGrip = {
   art:"mug"|"box"; actor:string; scale:number; direction:number;
   from:number; until:number; mass?:number; bounce?:number; releaseAt?:number;
-  goal:(seconds:number)=>Point & {angle:number; arms:ArmTarget[]};
+  goal:(seconds:number)=>Point & {angle:number; arms:ArmTarget[]; squeeze?:number};
 };
 
 const {Bodies,Body,Composite,Constraint,Vector}=Matter;
 const rad=Math.PI/180;
 
 export function illustratedGrip(engine:Matter.Engine, plan:IllustratedGrip, rate:number,
-  group:number, falling:()=>boolean):ReturnType<typeof physicalGrip> {
+  group:number, falling:()=>boolean) {
   const {scale:k,art}=plan;
   const first=Math.round(plan.from*rate), last=Math.ceil(plan.until*rate);
   const drop=plan.releaseAt===undefined?Infinity:Math.round(plan.releaseAt*rate);
@@ -50,10 +51,11 @@ export function illustratedGrip(engine:Matter.Engine, plan:IllustratedGrip, rate
     const lower=Constraint.create({bodyA:elbow,bodyB:palm,stiffness:.32,damping:.18});
     const hold=Constraint.create({bodyA:palm,bodyB:prop,pointB:Vector.sub(arm.palm,prop.position),
       length:0,stiffness:.93,damping:.22});
-    return {elbow,palm,upper,lower,hold};
+    return {elbow,palm,upper,lower,hold,digits:fingerMotion()};
   });
   const parts=hands.flatMap(h=>[h.elbow,h.palm,h.upper,h.lower,h.hold]);
-  const track:ReturnType<typeof physicalGrip>["track"]={first,frames:[],events:[{tick:first,kind:"pickup"}]};
+  const track:ReturnType<typeof physicalGrip>["track"]={first,frames:[],digits:[],events:[{tick:first,kind:"pickup"}]};
+  let squeeze=initial.squeeze;
   let attached=true;
   function before(tick:number){
     if(tick===first) Composite.add(engine.world,[prop,...parts]);
@@ -67,6 +69,7 @@ export function illustratedGrip(engine:Matter.Engine, plan:IllustratedGrip, rate
       return;
     }
     const target=plan.goal(tick/rate);
+    squeeze=target.squeeze;
     hands.forEach(({upper,lower,palm,elbow},index)=>{
       const arm=target.arms[index]!;
       // Projected lengths vary as the forearm turns toward the viewer.
@@ -81,10 +84,12 @@ export function illustratedGrip(engine:Matter.Engine, plan:IllustratedGrip, rate
   function after(tick:number){
     if(tick<first || tick>last)return;
     const frame=[prop.position.x,prop.position.y,prop.angle/rad,attached?(1<<hands.length)-1:0];
+    track.digits.push(hands.flatMap((h,i)=>h.digits(prop,attached?h.hold:undefined,
+      plan.direction*(i?-1:1),prop.mass/hands.length,squeeze)));
     for(const {elbow,palm} of hands){
       frame.push(elbow.position.x,elbow.position.y,palm.position.x,palm.position.y,prop.angle/rad);
     }
     track.frames.push(frame.map(n=>Math.round(n*100)/100));
   }
-  return {first,last,before,after,track};
+  return {first,last,before,after,track,container:prop};
 }

@@ -25,7 +25,10 @@ function drawStory(shot){
   const sec=Math.max(0,t-shot.start);
   const f=storyFrame(shot,sec,reduced);
   const full=s.framing==="full";
-  if(!full) sampleCarry(shot,f,s,null,1);
+  if(!full){
+    f.guest=sampleGuest(shot,sec,reduced);
+    sampleCarry(shot,f,s,null,1);
+  }
   const flip=!full && s.facing==="left";
   const [center,cy,scale]=({
     full:[960,540,1], medium:[959,540,1], close:[914,504,1.24],
@@ -62,5 +65,5 @@ function drawStory(shot){
     <rect width="1920" height="1080" fill="url(#paper32)" stroke="none" opacity=".075"/>`;
   }
   el("storyView").setAttribute("transform",frame+(flip?" translate(1920 0) scale(-1 1)":""));
-  el("storyCast").innerHTML=full?storyEnsemble(shot,sec):storyActor(f,s,actor);
+  el("storyCast").innerHTML=full?storyEnsemble(shot,sec):freeGuest(f.guest,s)+storyActor(f,s,actor);
 }

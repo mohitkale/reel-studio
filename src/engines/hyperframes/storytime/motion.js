@@ -117,6 +117,16 @@ function sampleCarry(shot,f,s,root,scale){
   f.px=point.x;
   f.py=point.y;
   f.tilt=direction*(get(2)-tilt);
+  f.digits=sampleDigits(g,frame);
+  if(f.guest && !f.guest.free){
+    const animal=f.guest;
+    const r=get(2)*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
+    const dx=(animal.x-get(0))/animal.scale,dy=(animal.y-get(1))/animal.scale;
+    animal.x=direction*(dx*c+dy*sn);
+    animal.y=dy*c-dx*sn;
+    animal.angle=direction*(animal.angle-get(2));
+    animal.look*=direction;
+  }
   f.arms=[];
   const release=g.events.find(e=>e.kind==="release");
   if(release && frame+g.first>=release.tick){
@@ -126,4 +136,31 @@ function sampleCarry(shot,f,s,root,scale){
     const elbow=local(get(n),get(n+1)),palm=local(get(n+2),get(n+3));
     f.arms.push({ex:elbow.x,ey:elbow.y,wx:palm.x,wy:palm.y});
   }
+}
+
+// The animal clock is independent of the lead's stepped drawings.
+function sampleGuest(shot,sec,quiet){
+  const s=shot.storytime,g=shot.guest;
+  if(!g){
+    if(quiet && s.guest?.x!==undefined)return {x:s.guest.x,y:880-120*portraitScale,
+      scale:portraitScale,angle:0,free:true,landed:true,look:0,wave:0,flap:0,tilt:0,time:0};
+    return;
+  }
+  const frame=Math.min(g.frames.length-1,Math.max(0,(t-g.at)*g.rate-g.first));
+  const i=Math.floor(frame),a=g.frames[i],b=g.frames[i+1]??a;
+  const get=n=>mix(a[n],b[n],frame-i);
+  const cues=s.guest?.keys??[];
+  const since=name=>sec-(cues.findLast(k=>k.at<=sec && k.action===name)?.at??-Infinity);
+  const turn=since("look-left")<since("look-right")?-1:1;
+  const age=Math.min(since("look-left"),since("look-right"));
+  const wave=since("wave"), flap=since("flutter");
+  const free=!!a[3],landed=!!a[6];
+  const look=age===Infinity?Math.sin(sec*3.4)*.55:turn*smooth(age*9);
+  const blink=since("blink")<.14 || Math.abs((sec+.73)%2.42-2.32)<.06;
+  const flutter=flap<.65?Math.sin(Math.PI*flap/.65)*(.6+.4*Math.sin(flap*42)):0;
+  const squash=landed?Math.min(.17,Math.max(0,(g.frames[Math.max(0,i-3)][5]-get(5))*.018)):0;
+  return {x:get(0),y:get(1),angle:get(2),scale:g.scale,free,landed,look,blink,time:sec,
+    tilt:look*6+Math.sin(sec*5)*3-get(4)*.55,squash,
+    wave:wave<.76?Math.sin(wave*Math.PI/.76)*(.8+.2*Math.sin(wave*25)):0,
+    flap:Math.max(flutter,free && !landed?.49+.33*Math.sin(sec*39):0)};
 }

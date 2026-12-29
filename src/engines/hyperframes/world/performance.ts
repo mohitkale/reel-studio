@@ -3,10 +3,10 @@ import { designs, handoffTime, moveDuration, releaseTime, strikePose, storyLead,
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
-import { storyGrip } from "../storytime/grip";
+import { storyGrip, storyGuestPlan } from "../storytime/grip";
 import { gripGoal, socket, travelPose } from "./movement.js";
 
-type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
+type Setup = Required<Omit<ContactOptions,"guest">> & { guest?:ContactOptions["guest"]; cue:WorldPhysics; at:number; until:number };
 type Crowd = NonNullable<WorldBeat["crowd"]>;
 
 function stepsFor(distance:number, scale:number, duration:number, running:boolean) {
@@ -196,9 +196,12 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if(setup) setup.until=end;
     const standalone: (Pick<ReturnType<typeof bakeWorld>,"hits"|"rate"|"poses"> & {at:number})[]=[];
     let grip:Setup["grips"][number]|undefined;
+    let guest:ContactOptions["guest"];
     if(beat.storytime && !settings.reduced){
       const carrier=actors.find(a=>a.actor===lead)!;
       grip=storyGrip(beat.storytime,carrier,cast.find(c=>c.id===lead)?.sheet,start,end,setup?.at??start);
+      guest=storyGuestPlan(beat.storytime,carrier,start,end,setup?.at??start);
+      if(guest && setup) setup.guest=guest;
       if(grip && setup) setup.grips.push(grip);
     }
     if(handling && !settings.reduced){
@@ -212,7 +215,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
             return {pose,shoulder:socket(pose,1,a.scale,face)};
           }};
         });
-      grip={...handling,arms,from:start-base,until:end-base,at:handling.at-base,pass:handling.pass-base,
+      grip={...handling,arms,articulated:!!beat.storytime,from:start-base,until:end-base,at:handling.at-base,pass:handling.pass-base,
         releaseAt:handling.releaseAt===undefined?undefined:handling.releaseAt-base};
       if(setup) setup.grips.push(grip);
     }
@@ -235,15 +238,17 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       } else if(!settings.reduced) separate.push(a);
     }
     let localGrip:ReturnType<typeof bakeWorld>["grips"][number]|undefined;
-    if(grip && !setup){
-      const {hits,poses,rate,grips}=bakeWorld({preset:"clear"},dur,{
-        falls:separate.map(a=>participant(a,start)),grips:[grip],
+    let localGuest:ReturnType<typeof bakeWorld>["guest"];
+    if((grip || guest) && !setup){
+      const {hits,poses,rate,grips,guest:motion}=bakeWorld({preset:"clear"},dur,{
+        falls:separate.map(a=>participant(a,start)),grips:grip?[grip]:[],guest,
       });
       standalone.push({at:start,hits,poses,rate});
       localGrip=grips[0];
+      localGuest=motion;
     }
     // Without a prop cue, walkers and timed falls can still hit one another.
-    const triggers=localGrip?[]:separate.filter(a=>a.action==="fall" || a.action==="stumble" || a.steps).sort((a,b)=>a.at-b.at);
+    const triggers=localGrip || localGuest?[]:separate.filter(a=>a.action==="fall" || a.action==="stumble" || a.steps).sort((a,b)=>a.at-b.at);
     for(const trigger of triggers){
       if(standalone.some(s=>trigger.at<s.at+8)) continue;
       const at=Math.max(start,trigger.at);
@@ -256,7 +261,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
-      crowd,handling,localGrip,storytime:beat.storytime,
+      crowd,handling,localGrip,localGuest,storytime:beat.storytime,
       camera:worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,
@@ -267,11 +272,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
   // Collect every cut first so a carried prop meets the next shot's actor
   // at the correct position, without respawning or duplicating an impulse.
   const tracks=setups.map(({cue,at,until,...contacts})=>({...bakeWorld(cue,until-at,contacts),at}));
-  const shots=staged.map(({footsteps,localGrip,...shot})=>{
+  const shots=staged.map(({footsteps,localGrip,localGuest,...shot})=>{
     const {start,end,track,standalone}=shot;
     const source=tracks[track] ?? standalone[0];
     const held=localGrip ?? tracks[track]?.grips.find(g=>g.first===Math.round((start-source!.at)*source!.rate));
     const grip=held && source && {...held,at:source.at,rate:source.rate};
+    const animal=localGuest??tracks[track]?.guest;
+    const guest=animal && source && shot.storytime && {...animal,at:source.at,rate:source.rate};
     for(const event of shot.handling?grip?.events ?? []:[]){
       if(event.kind==="miss" || event.kind==="release" || (event.kind==="pickup" && shot.handling?.pickup==="carry")) continue;
       sounds.push({at:grip!.at+event.tick/grip!.rate,kind:event.kind==="pass"?"clink":
@@ -306,9 +313,9 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       else if(hit.actor || hit.landing) sounds.push({at:hit.at,kind:"impact",gain:hit.landing ? .74 : .56});
       else sounds.push({at:hit.at,kind:hit.speed>730?"impact":"clink",gain:Math.min(.94,hit.speed/900)});
     }
-    return {...shot,impacts,grip};
+    return {...shot,impacts,grip,guest};
   });
   // Grip samples now live on their owning shots. Avoid serializing them twice.
-  return {settings,cast,shots,tracks:tracks.map(({grips:_,...track})=>track),
+  return {settings,cast,shots,tracks:tracks.map(({grips:_,guest:_guest,...track})=>track),
     duration:timeline.total,sounds:sounds.sort((a,b)=>a.at-b.at)};
 }

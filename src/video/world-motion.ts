@@ -1,4 +1,5 @@
 import Matter from "matter-js";
+import { guestMotion, type GuestPlan } from "./guest-motion";
 import { illustratedGrip, type IllustratedGrip } from "./illustrated-grip";
 import { physicalGrip, type Grip } from "./world-grip";
 import { ragdoll, type Fall } from "./ragdoll";
@@ -8,6 +9,7 @@ const fps = 60;
 const rad = Math.PI / 180;
 
 export type ContactOptions = {
+  guest?:GuestPlan;
   falls?: Fall[];
   grips?: (Grip|IllustratedGrip)[];
   strikes?: {body:string; velocity:number}[];
@@ -21,7 +23,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const all=(options.falls ?? []).map((f,i)=>ragdoll(f,-1-i));
   const dolls=all.filter(d=>!d.mark.from);
   const owner=new Map(dolls.flatMap(d=>d.bodies.map(b=>[b,d] as const)));
-  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length && !options.grips?.length});
+  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length && !options.grips?.length && !options.guest});
   engine.gravity.y = cue.preset==="clear" ? 1.45 : cue.gravity ?? 1.45;
   const walls = [[960,ground+60,2400,120],[-60,0,120,2200],[1980,0,120,2200]] as const;
   const props = bodies.map(b => {
@@ -76,13 +78,18 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const frame = () => props.flatMap(({body:b})=>[round(b.position.x),round(b.position.y),round(b.angle/rad)]);
   const frames = [frame()];
   const rate = fps*(cue.preset==="clear" ? 1 : cue.speed ?? 1);
+  let container:Matter.Body|undefined;
   const grips=(options.grips??[]).map(plan=>{
     if(!("art" in plan)) return physicalGrip(engine,plan,rate);
     const carrier=all.find(d=>d.mark.actor===plan.actor);
     const own=carrier?.pelvis ?? guards.find(g=>g.actor===plan.actor)?.body;
-    return illustratedGrip(engine,plan,rate,own?.collisionFilter.group??0,
+    const grip=illustratedGrip(engine,plan,rate,own?.collisionFilter.group??0,
       ()=>!!carrier && carrier.track.first>=0);
+    container=grip.container;
+    return grip;
   });
+  const guest=options.guest && guestMotion(engine,options.guest,rate,container);
+  const simulations=guest?[...grips,guest]:grips;
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
   const landed=new Set<typeof all[number]>();
   const struck=new Set<typeof all[number]>();
@@ -141,19 +148,19 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const fixed=props.filter(p=>p.body.isStatic).map(p=>p.body);
   // A pickup may precede the release of a prop setup. Simulate this
   // lead-in with the floor first, then introduce the setup on tick 0.
-  const firstTick=Math.min(0,...grips.map(g=>g.first));
+  const firstTick=Math.min(0,...simulations.map(g=>g.first));
   for(tick=firstTick;tick<=0;tick++){
-    for(const g of grips) g.before(tick);
+    for(const g of simulations) g.before(tick);
     if(tick>firstTick) Matter.Engine.update(engine,1000/fps);
-    for(const g of grips) g.after(tick);
+    for(const g of simulations) g.after(tick);
   }
   Matter.Composite.add(engine.world,scene);
   // Continue through active performances even when a long rest or a
   // late handoff crosses the usual eight-second free-prop window.
   const activeUntil=Math.max(8,...all.filter(d=>d.mark.recover!==undefined || d.mark.stumble).map(d=>d.mark.until));
-  const count=Math.max(Math.ceil(Math.min(activeUntil,Math.max(0,seconds))*rate),...grips.map(g=>g.last));
+  const count=Math.max(Math.ceil(Math.min(activeUntil,Math.max(0,seconds))*rate),...simulations.map(g=>g.last));
   for (tick=1;tick<=count;tick++) {
-    for(const g of grips) g.before(tick);
+    for(const g of simulations) g.before(tick);
     for (const d of all) {
       if(d.mark.from && tick===Math.ceil(d.mark.from*rate)){
         dolls.push(d);
@@ -227,11 +234,11 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
       }
     }
     Matter.Engine.update(engine,1000/fps);
-    for(const g of grips) g.after(tick);
+    for(const g of simulations) g.after(tick);
     for (const d of dolls) if(d.track.first>=0 && tick/rate<d.mark.until) d.record();
     frames.push(frame());
-    if (!grips.length && !all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
+    if (!simulations.length && !all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
   }
   const poses=all.map(d=>d.track).filter(d=>d.frames.length);
-  return {props:props.map(p=>p.art),links,frames,hits,poses,rate,grips:grips.map(g=>g.track)};
+  return {props:props.map(p=>p.art),links,frames,hits,poses,rate,grips:grips.map(g=>g.track),guest:guest?.track};
 }

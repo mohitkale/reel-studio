@@ -116,6 +116,7 @@ export function worldTiming(beat: WorldBeat, hint=0) {
     end.push(beat.storytime.keys.at(-1)!.at+.1);
     const release=beat.storytime.dynamics?.releaseAt;
     if(release!==undefined) end.push(release+.85);
+    for(const key of beat.storytime.guest?.keys??[]) end.push(key.at+(key.action==="hop"?.65:.25));
     for(const a of beat.actors??[]) if(a.acting) end.push(a.acting.at(-1)!.at+.1);
   }
   const h=beat.handling;

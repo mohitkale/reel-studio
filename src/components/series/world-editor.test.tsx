@@ -142,8 +142,23 @@ it("directs a second Storytime actor and edits handedness without losing the col
     expect(beat.storytime?.ballArt).toBe("clock");
     expect(beat.physics?.preset).toBe("custom");
     expect(checkActors({environment:"cafe"},["mae","kai"],[beat])).toEqual([]);
+    const add=Array.from(box.querySelectorAll("button")).find(b=>b.textContent==="Add guest action")!;
+    act(()=>add.click());
+    show();
+    byLabel("Guest action","hop");
+    const speed=box.querySelector<HTMLInputElement>('input[placeholder="-440"]')!;
+    act(()=>{
+      speed.value="-395";
+      speed.dispatchEvent(new Event("focusout",{bubbles:true}));
+    });
+    show();
+    expect(worldBeat.parse(JSON.parse(input).scenes[1].staging.world).storytime?.guest?.keys)
+      .toEqual([{at:0,action:"hop",vy:-395}]);
     byLabel("Held object","pot");
-    expect(worldBeat.parse(JSON.parse(input).scenes[1].staging.world).storytime?.dynamics).toBeUndefined();
+    const pot=worldBeat.parse(JSON.parse(input).scenes[1].staging.world).storytime!;
+    expect(pot.dynamics).toBeUndefined();
+    expect(pot.guest).toBeUndefined();
+    expect(pot.keys[0]!.squeeze).toBeUndefined();
   } finally {
     act(()=>root.unmount());
     vi.unstubAllGlobals();

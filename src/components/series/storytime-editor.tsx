@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Amount, GuestEditor } from "./guest-editor";
 import { NativeSelect } from "@/components/ui/native-select";
 import { builds, cel, drawingKey, effects, expressions, framings, hairstyles, poses, reveals,
   storyShot, transitions, wardrobes, type ModelSheet, type StoryShot } from "@/series/storytime";
@@ -68,41 +69,33 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
     <legend className="mb-2 font-semibold">Storytime · {name}</legend>
     {!supporting && <>
     <Choice label="Room" value={shot.set} options={fields.set.options} change={set=>edit({set})}/>
-    <Choice label="Framing" value={shot.framing} options={framings} change={framing=>edit({framing})}/>
+    <Choice label="Framing" value={shot.framing} options={framings} change={framing=>edit(
+      shot.guest?.x!==undefined && framing!=="full"?{framing,animal:undefined,guest:undefined}:{framing})}/>
     {shot.framing==="full"?
       <Choice label="Ball artwork" value={shot.ballArt??"basketball"} options={fields.ballArt.unwrap().options} change={ballArt=>edit({ballArt})}/>:
       <Choice label="Facing" value={shot.facing??"right"} options={fields.facing.unwrap().options} change={facing=>edit({facing})}/>}
     {!transfer && <>
     <Choice label="Held object" value={shot.prop} options={fields.prop.options} change={prop=>edit(prop==="none"?
-      {prop,animal:undefined,hands:undefined,dynamics:undefined,keys:keys.map(k=>({...k,reveal:undefined}))}:
-      {prop,dynamics:prop==="pot"?undefined:shot.dynamics})}/>
+      {prop,animal:undefined,guest:undefined,hands:undefined,dynamics:undefined,keys:keys.map(k=>({...k,reveal:undefined,squeeze:undefined}))}:
+      prop==="pot"?{prop,guest:undefined,dynamics:undefined,keys:keys.map(k=>({...k,squeeze:undefined}))}:
+      {prop,guest:shot.guest && {...shot.guest,x:undefined}})}/>
     {shot.prop!=="none" && <>
     <Choice label="Hold with" value={shot.hands??"both"} options={fields.hands.unwrap().options} change={hands=>edit({hands})}/>
     <small className="self-center text-muted-foreground">Left and right refer to the character’s hands.</small>
-    <Choice label="Guest" value={shot.animal??"none"} options={fields.animal.unwrap().options}
-      change={animal=>edit({animal,keys:animal==="none"?keys.map(k=>({...k,reveal:undefined})):keys})}/>
     {shot.framing!=="sheet" && (shot.prop==="mug" || shot.prop==="box") && <>
       {([
         ["mass","Object mass",.2,5,shot.prop==="mug"?"0.85":"1.55"],
         ["bounce","Bounce",0,.9,"0.16"],
         ["releaseAt","Release at (s)",.1,29,"Carry through cut"],
-      ] as const).map(([field,label,min,max,placeholder])=>{
-        const value=shot.dynamics?.[field]??"";
-        return <label key={field}>{label}
-          <input type="number" min={min} max={max} step="any" key={field+value}
-            defaultValue={value} placeholder={placeholder} className="block h-9 w-full rounded-md border px-2"
-            onBlur={e=>{
-              const input=e.currentTarget;
-              const parsed=fields.dynamics.unwrap().shape[field].safeParse(input.value===""?undefined:input.valueAsNumber);
-              if(!parsed.success || input.validity.badInput) input.value=String(value);
-              else if(parsed.data!==shot.dynamics?.[field]) edit({dynamics:{...shot.dynamics,[field]:parsed.data}});
-            }}/>
-        </label>;
-      })}
+      ] as const).map(([field,label,min,max,fallback])=>
+        <Amount key={field} label={label} min={min} max={max} fallback={fallback} value={shot.dynamics?.[field]}
+          change={value=>edit({dynamics:{...shot.dynamics,[field]:value}})}/>
+      )}
       <small className="self-center text-muted-foreground">Time the release from the start of this shot. Use the place pose to lower the object first.</small>
     </>}
     </>}
     </>}
+    {(shot.prop!=="none" || shot.framing==="full") && <GuestEditor shot={shot} edit={edit}/>}
     <label>Drawings per second
       <NativeSelect value={shot.fps??12} onChange={e=>edit({fps:fields.fps.parse(Number(e.target.value))})}>
         {[12,15,24].map(n=><option key={n}>{n}</option>)}
@@ -142,7 +135,9 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
       <Choice label="Motion" value={key.motion??"ease"} options={transitions} change={motion=>update({motion})}/>
       <Choice label="Head angle" value={key.view??"three-quarter"} options={drawingKey.shape.view.unwrap().options} change={view=>update({view})}/>
       <Choice label="Look at" value={key.look??"prop"} options={drawingKey.shape.look.unwrap().options} change={look=>update({look})}/>
-      {shot.animal && shot.animal!=="none" && <Choice label="Reveal" value={key.reveal??"hidden"} options={reveals} change={reveal=>update({reveal})}/>}
+      {!supporting && (shot.prop==="box" || shot.prop==="mug") && <Amount label="Grip pressure" min={0} max={1}
+        value={key.squeeze} fallback="0.45" change={squeeze=>update({squeeze})}/>}
+      {shot.prop!=="none" && shot.animal && shot.animal!=="none" && <Choice label="Reveal" value={key.reveal??"hidden"} options={reveals} change={reveal=>update({reveal})}/>}
       <Choice label="Effect" value={key.effect??""} options={["",...effects] as const} change={effect=>update({effect:effect||undefined})}/>
       <Choice label="Sound" value={key.sound??""} options={["",...drawingKey.shape.sound.unwrap().options] as const} change={sound=>update({sound:sound||undefined})}/>
       {!supporting && <Artwork key={i} drawing={key} update={update}/>}
