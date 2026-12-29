@@ -6,11 +6,17 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 3.2.0 (2026-12-29)
+
 **Make a cartoon from one storyboard.** [Play Extra Foam and Special Delivery](https://mohitkale.github.io/reel-studio/#storytime) and download the exact JSON for each 15-second episode. Open **Series → New episode → Compact storyboard JSON** to change a shot, or edit the same data through MCP.
 
 Keep the same characters across cuts. Direct up to six people and six animals in a full shot. Change the timing of a kitten's leap, the weight of a parcel or the grip on a mug. Matter.js simulates the contact and landings locally.
 
 [Try a line in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) or [watch the YouTube playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk). This is a GitHub source release. Follow the [setup and backup guide](https://mohitkale.github.io/reel-studio/docs/GETTING_STARTED.html#upgrading-and-rolling-back) to install or upgrade.
+
+### Engine and rendering
+
+- Make Storytime cartoons with a reusable cast, animal physics and editable episode demos ([#555](https://github.com/mohitkale/reel-studio/pull/555))
 
 ## 3.1.0 (2026-12-29)
 
