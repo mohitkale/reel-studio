@@ -109,7 +109,7 @@ the checks on the actual candidate and the final main revision.
 
 ### Maintainer publication
 
-Refresh a clean `main` with `git pull --ff-only`, verify the merged commit and its required checks, then run `npm run release:ready`. Review its waiting items and the export evidence. Preview a major bump with `npm run release -- major --dry-run`. If approved, the maintainer creates the version PR and tags its verified merge using the [release procedure](../CONTRIBUTING.md#releases). The release workflow runs after the tag is pushed. Package publication and public announcements require separate approval.
+Follow the [single-PR release procedure](../CONTRIBUTING.md#releases). Include the approved version and changelog with the features before the first push. Use GitHub Actions and existing export evidence. Reserve the local readiness suite for an explicit request. Tag the verified merge on `main` and monitor the Release workflow. Package publication and public announcements require separate approval.
 
 ## Historical v1.0 readiness record
 
@@ -175,6 +175,9 @@ so plainly (see the claims table in [LAUNCH.md](LAUNCH.md#3-what-we-can-say-and-
 - **The dark-theme `terminal` scene** draws on a light panel with small text.
 
 ## For the release itself
+
+These steps record the historical v1.0 plan. For current releases, use the
+[single-PR release procedure](../CONTRIBUTING.md#releases).
 
 1. `git pull --ff-only` on `main`; wait for the full CI (`ci:full`) green on that commit.
 2. `npm run release:ready` (no `--quick`); attach `.artifacts/release-ready.json` to the release issue.

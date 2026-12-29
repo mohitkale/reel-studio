@@ -28,26 +28,26 @@ Reel Studio is a local-first content factory for short videos and podcasts. **An
 ## Picking up an issue
 
 1. Roadmap: issue #140. Take the lowest-numbered open `agent-ready` issue in the earliest open milestone whose dependencies are closed. `needs-decision` issues wait for the maintainer.
-2. Comment that work has started. One issue = one branch = one PR.
+2. Follow the batching rules below. During local-only work, keep progress in local commits and chat. Comment on GitHub only when authorized.
 3. Confirm the file paths named in the issue against the code before editing.
 
 ## Branches and PRs
 
 - `main` is the only long-lived branch. Branch from fresh `main` as `feature|fix|chore|docs/<issue>-<slug>`; never name branches after a tool or agent; never push to `main`.
-- The PR body starts with `Closes #<issue>` and ticks each **Done when** line with real evidence (command output, measurement, link). Say plainly what is not done.
-- Wait for the `gate` check, squash-merge, delete the branch, `git pull --ff-only` on `main`, then start the next issue. Add the `ci:full` label when behavior could differ on Windows or the change touches `prisma/`, `scripts/`, `src/library/`, `src/server/`, `vendor/`, workflows or package manifests.
-- Batching (maintainer decision, 2026-11-13): finish a whole milestone on one branch, one commit per issue, then open one PR that starts with a `Closes #<n>` line per issue and ticks every issue's **Done when** lines using GitHub Actions results where available. Stop early only to ask the maintainer a question. Small unrelated fixes still get their own PR.
-- Fix failed checks on the same branch. Respect required reviews; report blockers instead of working around them.
+- **Commit locally by default.** Keep each milestone on one branch with a commit per issue or coherent change. Finish the requested scope, examples, docs, tests and any approved release metadata before the first push. No interim pushes or draft PRs. Wait for the maintainer's authorization to push and open a PR. Honor authorization already given for that batch.
+- **One PR per approved release** (maintainer decision, 2026-12-29). Include the feature work and release metadata together. Follow [Releases](CONTRIBUTING.md#releases). For work without a requested release, leave the version alone. Keep unrelated fixes separate.
+- Start the PR body with one `Closes #<n>` line per linked issue. Tick each **Done when** item with evidence and state what remains. For direct requests with no issue, describe the request. Apply the relevant `area:*` labels and include `ci:full` at creation for releases, Windows-sensitive changes and changes under `prisma/`, `scripts/`, `src/library/`, `src/series/`, `src/server/`, `vendor/`, workflows or package manifests.
+- Wait for `gate`, applicable checks and required reviews on the latest head. Batch necessary fixes into one push on the same branch when possible. Never bypass checks or reviews. When approved, squash-merge, remove the merged remote branch and refresh `main` with `git pull --ff-only`.
 
 ## Local work and GitHub CI
 
-**GitHub Actions runs the full checks.** No local test run is required before committing, pushing, opening a PR or merging. This also applies to follow-up fixes. Review the diff and let the existing pre-commit hook scan staged changes for secrets.
+**GitHub Actions runs the full checks, including releases.** Review the diff and let the existing pre-commit hook scan staged changes for secrets. Use CI results and artifacts from the exact revision. Check existing runs before starting anything. A request to release does not request a local test suite.
 
-- While developing, use a focused local check only when it helps diagnose a specific problem or the maintainer requests it. Do not repeat passing checks or start a server or render just to duplicate CI. For docs-only and CI-only edits, review the diff and push when authorized.
+- Use a focused local check only for a specific unresolved problem or a maintainer request. Do not repeat passing checks. If a local check stalls, stop that check and use CI evidence before considering a retry. For docs-only and CI-only edits, review the diff and keep the staged secret scan.
 - Leave formatting, links, type checking, lint, full test suites, parity, builds, browser journeys, platform checks and visual comparisons to GitHub Actions. Use `ci:full` when the PR needs the full Quality workflow. Windows runs only in CI.
 - Check the latest PR commit on GitHub. Use CI logs and artifacts to diagnose failures, push fixes on the same branch and let CI verify them. Never bypass required checks or reviews.
 - Keep adding regression tests for changed behavior. Use fixtures and keep paid providers and model downloads opt-in. Update `docs/FEATURES.md` when adding or changing a page, route or MCP tool.
-- Reserve the full frame sweep, golden-set render (`examples:render`) and `release:matrix` for explicit maintainer requests or releases that need them. Say beforehand when a step will take more than 15 minutes.
+- Run local `release:ready` (including `--quick`), builds, full suites, browser journeys, frame sweeps, `examples:render` and `release:matrix` only on explicit request. A requested export covers only the named clips. If CI lacks evidence, flag the gap. Give a time estimate before any step expected to take over 15 minutes.
 
 ## Visual changes
 
@@ -62,7 +62,8 @@ Judge visual changes using actual exported frames. Reuse relevant CI artifacts o
 ## Docs and releases
 
 - Update the owning guide and `README.md` when setup, scripts, env vars or behavior change; keep one canonical guide per topic (`docs/README.md`).
-- Releases are `vX.Y.Z` tags on a verified `main` commit, cut with `npm run release` (see `CONTRIBUTING.md`); notes come from merged PR titles. Copy the issue's `area:*` label onto the PR so they group. No per-milestone validation documents or acceptance JSON.
+- For an approved release, run `npm version X.Y.Z --no-git-tag-version` on the feature branch with the chosen version. Commit `package.json`, `package-lock.json` and the matching `CHANGELOG.md` section before the first push. Skip the legacy `npm run release -- minor` command and its patch and major variants because they open a second PR.
+- After the combined PR merges, verify the exact merged commit on clean `main` and its GitHub checks. Use `npm run release -- tag` there, then monitor the Release workflow and verify the published release. Never tag a feature branch. No per-milestone validation documents or acceptance JSON.
 
 ## Attribution
 
