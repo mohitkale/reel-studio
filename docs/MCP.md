@@ -818,9 +818,17 @@ the following reads the starter and prepares day two without rendering or postin
 ```js
 const plan = (growth) => call("create_series_episode", { growth });
 const { storyboard } = await plan({ action: "marketingStarter" });
-const day = await plan({ action: "marketing", storyboard, day: 2, platform: "shorts" });
+const day = await plan({
+  action: "marketing",
+  storyboard,
+  day: 2,
+  platform: "shorts",
+});
 console.log(day.days, day.posts, day.inspiration, day.insights);
-await call("create_series_episode", { storyboard: day.storyboard, dryRun: true });
+await call("create_series_episode", {
+  storyboard: day.storyboard,
+  dryRun: true,
+});
 ```
 
 Edit the [master](../examples/series/growth/marketing.json) first for your own product.

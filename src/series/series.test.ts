@@ -1,5 +1,6 @@
 import { lookNames } from "./stick-looks";
 import { compileSeries } from "./compile";
+import { siteStoryboard } from "./site-promo";
 import { expandSceneRecipes } from "./compose/recipes";
 import { describe, expect, it } from "vitest";
 
@@ -602,6 +603,37 @@ describe("compose element library", () => {
       "examples/series/harbour-notes.json",
       "examples/series/vinyl-to-saturn.json",
     ].map((f) => episodeSchema.parse(JSON.parse(readFileSync(f, "utf8"))));
+    // Website demos compile from paired captures. The existing docs images
+    // are JPEGs despite the filenames. Keep the portable board in memory.
+    const home = (suffix: string) =>
+      "data:image/jpeg;base64," +
+      readFileSync(`docs/assets/reel-studio-home${suffix}.png`, "base64");
+    const features = ["Create with AI", "Create production"];
+    const website = siteStoryboard(
+      {
+        site: {
+          name: "Reel Studio",
+          url: "https://mohitkale.github.io/reel-studio/",
+          headline: "Turn your ideas into videos",
+          button: "Start with your content",
+          colors: ["#8974ff"],
+          features,
+          tour: {
+            desktop: 720 / 1280,
+            phone: 844 / 390,
+            targets: features.map((text, i) => ({
+              kind: "tool",
+              text,
+              desktop: [0.069 + i * 0.463, 0.256, 0.45, 0.33],
+              phone: [0.041, 0.284 + i * 0.301, 0.918, i ? 0.306 : 0.282],
+            })),
+          },
+        },
+        images: { desktop: home(""), phone: home("-mobile") },
+      },
+      "9:16",
+    );
+    eps.push(compileSeries(website).episode);
     const scenes = eps.flatMap((ep) => ep.scenes);
     const types = new Set(
       scenes.flatMap((s) =>
