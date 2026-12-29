@@ -12,11 +12,11 @@ const castId = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 const position = z.number().min(-240).max(2160);
 const recover = z.number().min(0).max(5).optional().describe("Seconds to rest after landing before pushing back up. Omit to stay down.");
 const crowd = z.strictObject({
-  count: z.number().int().min(0).max(36),
-  action: z.enum(crowdActions).optional(),
-  direction: z.enum(["left","right","both"]).optional(),
-  react: z.boolean().optional(),
-  mood: z.enum(moods).optional(),
+  count: z.number().int().min(0).max(36).describe("Number of extras, including those on the action floor. Use zero for an empty set."),
+  action: z.enum(crowdActions).optional().describe("How the background extras move during this shot."),
+  direction: z.enum(["left","right","both"]).optional().describe("Travel direction for moving extras."),
+  react: z.boolean().optional().describe("Let spectators respond to collisions. Set false to keep their usual movement."),
+  mood: z.enum(moods).optional().describe("Expression for the spectators as they react."),
   avoid: z.boolean().optional().describe("Let floor extras use a passing lane to avoid the cast and oncoming pedestrians."),
   recover,
   ragdolls: z.array(z.number().min(120).max(1800)).max(9).optional()
@@ -27,32 +27,33 @@ const crowd = z.strictObject({
     ctx.addIssue({code:"custom",path:["ragdolls"],message:"Use at most one floor mark per extra and space marks at least 210 pixels apart."});
 });
 export const worldSettings = z.strictObject({
-  environment: z.enum(locations),
-  crowd: crowd.optional(),
+  environment: z.enum(locations).describe("Starting location for the cast."),
+  crowd: crowd.optional().describe("Default background extras and floor participants."),
   characters: z.array(z.strictObject({
-    actor: castId,
-    design: z.enum(designs),
-    skin: z.enum(["umber","honey","peach","copper","sand"]).optional(),
-    scale: z.number().min(.65).max(1.16).optional(),
-  })).max(6).optional(),
-  reduced: z.boolean().optional(),
+    actor: castId.describe("Cast ID to style."),
+    design: z.enum(designs).describe("Character artwork and outfit for this cast member."),
+    skin: z.enum(["umber","honey","peach","copper","sand"]).optional().describe("Override the skin tone of the design."),
+    scale: z.number().min(.65).max(1.16).optional().describe("Size relative to the standard character height."),
+  })).max(6).optional().describe("Give each named cast member a recurring design."),
+  reduced: z.boolean().optional().describe("Use held poses and limit camera motion."),
 });
 export const blocking = z.strictObject({
-  actor: castId,
-  action: z.enum(moves).optional(),
+  actor: castId.describe("Visible cast ID to position and direct."),
+  action: z.enum(moves).optional().describe("Full-body movement for this actor. An explicit destination defaults to walking."),
   contact: castId.optional().describe("Kick or push a moving ball or wheel by ID. The actor lines up at release."),
   x: position.optional().describe("Starting position from the left on the 1920 pixel stage."),
   to: position.optional().describe("Finish walking, running or jumping here."),
-  facing: z.enum(["left","right"]).optional(),
+  facing: z.enum(["left","right"]).optional().describe("Horizontal direction the actor faces."),
   view: z.enum(views).optional().describe("Show the front, side profile or back of the character."),
   recover,
-  expression: z.enum(["smile","flat","gasp","frown"]).optional(),
-  at: z.number().min(0).max(24).optional(),
-  duration: z.number().min(.35).max(20).optional(),
+  expression: z.enum(["smile","flat","gasp","frown"]).optional().describe("Resting expression between actions."),
+  at: z.number().min(0).max(24).optional().describe("Seconds from this cut until the action starts."),
+  duration: z.number().min(.35).max(20).optional().describe("Action length in seconds."),
   react: z.enum(["flinch","duck","fall","stumble","cheer","none"]).optional().describe("Fall, stumble or flinch on direct contact while standing, walking or running. Duck and cheer use the first impact."),
 });
 const transfer = z.strictObject({
-  actor:castId, item:z.enum(["ball","parcel","cup","book"]),
+  actor:castId.describe("Cast ID that first holds the prop."),
+  item:z.enum(["ball","parcel","cup","book"]).describe("One prop to pick up, carry or pass in this shot."),
   pickup:z.enum(["grab","catch","carry"]).describe("Grab from the floor, catch an incoming toss or start with the item in hand."),
   at:z.number().min(0).max(20).describe("Pickup time from the cut. Use zero for carry."),
   giveTo:castId.optional().describe("A second standing actor who takes the item after the carry."),
@@ -62,15 +63,15 @@ const transfer = z.strictObject({
   releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({
-  environment: z.enum(locations).optional(),
-  camera: z.enum(angles).optional(),
-  focus: castId.optional(),
-  crowd: crowd.optional(),
+  environment: z.enum(locations).optional().describe("Location for this shot. Repeat on the next shot to stay here."),
+  camera: z.enum(angles).optional().describe("Choose a shot size or tracking target. Use hands to move in on a pickup or handoff."),
+  focus: castId.optional().describe("Visible cast ID for the camera to follow."),
+  crowd: crowd.optional().describe("Replace the default crowd for this shot."),
   actors: z.array(blocking).min(1).max(6).optional().describe("Only these cast members appear. Omit to show everyone."),
-  physics: worldPhysics.optional(),
-  handling: transfer.optional(),
-  lead: z.number().min(0).max(5).optional(),
-  tail: z.number().min(0).max(5).optional(),
+  physics: worldPhysics.optional().describe("Release a preset or custom set of physical props, or clear the previous setup."),
+  handling: transfer.optional().describe("Give a prop to an actor. Add a recipient to stage a handoff."),
+  lead: z.number().min(0).max(5).optional().describe("Seconds before the line begins."),
+  tail: z.number().min(0).max(5).optional().describe("Seconds to hold after the line ends."),
 });
 export type WorldBeat = z.infer<typeof worldBeat>;
 export type WorldSettings = z.infer<typeof worldSettings>;

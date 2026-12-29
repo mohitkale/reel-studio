@@ -1,44 +1,48 @@
 import { z } from "zod";
 
 const id = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
-const x = z.number().min(0).max(1920);
-const y = z.number().min(-480).max(890);
+const x = z.number().min(0).max(1920).describe("Horizontal stage position in pixels from the left.");
+const y = z.number().min(-480).max(890).describe("Vertical stage position in pixels from the top. The floor is at 880.");
 const velocity = z.number().min(-1800).max(1800);
 const size = z.number().min(20).max(760);
 
 const body = z.strictObject({
-  id, x, y,
-  shape: z.enum(["ball", "crate", "tile", "plank", "wheel"]),
+  id: id.describe("Unique name for contacts and joints."), x, y,
+  shape: z.enum(["ball", "crate", "tile", "plank", "wheel"]).describe("Shape and appearance of the prop."),
   width: size.optional().describe("Width in pixels. Use the diameter for balls and wheels."),
   height: size.optional().describe("Height of rectangular props in pixels."),
-  angle: z.number().min(-360).max(360).optional(),
-  vx: velocity.optional(), vy: velocity.optional(),
-  spin: z.number().min(-720).max(720).optional(),
-  fixed: z.boolean().optional(),
-  density: z.number().min(.1).max(10).optional(),
-  bounce: z.number().min(0).max(.95).optional(),
-  color: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
+  angle: z.number().min(-360).max(360).optional().describe("Starting rotation in degrees clockwise."),
+  vx: velocity.optional().describe("Horizontal speed in pixels per second. Positive moves right."),
+  vy: velocity.optional().describe("Vertical speed in pixels per second. Negative moves up."),
+  spin: z.number().min(-720).max(720).optional().describe("Starting rotation speed in degrees per second."),
+  fixed: z.boolean().optional().describe("Keep this prop anchored when hit."),
+  density: z.number().min(.1).max(10).optional().describe("Mass per area relative to the default material."),
+  bounce: z.number().min(0).max(.95).optional().describe("Restitution on impact. Higher values rebound farther."),
+  color: z.string().regex(/^#[a-f0-9]{6}$/i).optional().describe("Fill color as a six-digit hex value with a leading #."),
 });
 
 // Pin to a point in stage space, or tether the centers of two props.
+const member = id.describe("Name of the body to tether.");
+const length = z.number().min(0).max(1500).optional()
+  .describe("Rest length in pixels. Omit for the initial distance or use zero for a pivot.");
 const joint = z.union([
-  z.strictObject({ body:id, x, y, length:z.number().min(0).max(1500).optional() }),
-  z.strictObject({ body:id, other:id, length:z.number().min(0).max(1500).optional() }),
+  z.strictObject({ body:member, x, y, length }),
+  z.strictObject({ body:member, other:id.describe("Name of the second body."), length }),
 ]);
 
 export const worldPresets = ["chain", "pendulum", "catapult", "custom", "clear"] as const;
 const timing = {
   at: z.number().min(0).max(24).optional().describe("Release time in seconds after the cut."),
-  gravity: z.number().min(.2).max(3).optional(),
-  speed: z.number().min(.35).max(1.5).optional(),
+  gravity: z.number().min(.2).max(3).optional().describe("Downward acceleration setting. Defaults to 1.45."),
+  speed: z.number().min(.35).max(1.5).optional().describe("Playback speed of the simulation. Use 1 for normal speed."),
 };
 export const worldPhysics = z.discriminatedUnion("preset",[
-  z.strictObject({preset:z.enum(["chain","pendulum","catapult"]), ...timing}),
-  z.strictObject({preset:z.literal("clear")}),
+  z.strictObject({preset:z.enum(["chain","pendulum","catapult"]).describe("Ready-made prop arrangement."), ...timing}),
+  z.strictObject({preset:z.literal("clear").describe("Remove the previous physical props.")}),
   z.strictObject({
-    preset:z.literal("custom"), ...timing,
-    bodies:z.array(body).min(1).max(24),
-    joints:z.array(joint).max(12).optional(),
+    preset:z.literal("custom").describe("Build the arrangement from bodies and joints."), ...timing,
+    bodies:z.array(body).min(1).max(24).describe("Named bodies to place on the stage."),
+    joints:z.array(joint).max(12).optional().describe("Pin a body to a fixed point or connect two different bodies."),
   }),
 ]).superRefine((cue,ctx)=>{
   if (cue.preset !== "custom") return;

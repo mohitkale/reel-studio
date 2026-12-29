@@ -205,17 +205,21 @@
                     "station",
                     "court",
                     "cafe"
-                  ]
+                  ],
+                  "description": "Starting location for the cast."
                 },
                 "crowd": {
+                  "description": "Default background extras and floor participants.",
                   "type": "object",
                   "properties": {
                     "count": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 36
+                      "maximum": 36,
+                      "description": "Number of extras, including those on the action floor. Use zero for an empty set."
                     },
                     "action": {
+                      "description": "How the background extras move during this shot.",
                       "type": "string",
                       "enum": [
                         "watch",
@@ -225,6 +229,7 @@
                       ]
                     },
                     "direction": {
+                      "description": "Travel direction for moving extras.",
                       "type": "string",
                       "enum": [
                         "left",
@@ -233,9 +238,11 @@
                       ]
                     },
                     "react": {
+                      "description": "Let spectators respond to collisions. Set false to keep their usual movement.",
                       "type": "boolean"
                     },
                     "mood": {
+                      "description": "Expression for the spectators as they react.",
                       "type": "string",
                       "enum": [
                         "mixed",
@@ -271,6 +278,7 @@
                   "additionalProperties": false
                 },
                 "characters": {
+                  "description": "Give each named cast member a recurring design.",
                   "maxItems": 6,
                   "type": "array",
                   "items": {
@@ -278,7 +286,8 @@
                     "properties": {
                       "actor": {
                         "type": "string",
-                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                        "description": "Cast ID to style."
                       },
                       "design": {
                         "type": "string",
@@ -290,9 +299,11 @@
                           "athlete",
                           "inventor",
                           "skater"
-                        ]
+                        ],
+                        "description": "Character artwork and outfit for this cast member."
                       },
                       "skin": {
+                        "description": "Override the skin tone of the design.",
                         "type": "string",
                         "enum": [
                           "umber",
@@ -303,6 +314,7 @@
                         ]
                       },
                       "scale": {
+                        "description": "Size relative to the standard character height.",
                         "type": "number",
                         "minimum": 0.65,
                         "maximum": 1.16
@@ -316,6 +328,7 @@
                   }
                 },
                 "reduced": {
+                  "description": "Use held poses and limit camera motion.",
                   "type": "boolean"
                 }
               },
@@ -330,23 +343,27 @@
               "properties": {
                 "sign": {
                   "default": "Double",
+                  "description": "First line of the café sign.",
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 13
                 },
                 "subtitle": {
                   "default": "COFFEE",
+                  "description": "Second line of the café sign.",
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 16
                 },
                 "limit": {
                   "default": 1000,
+                  "description": "Cup limit displayed by the coffee machine.",
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9999
                 },
                 "reduced": {
+                  "description": "Use simplified motion for the café.",
                   "type": "boolean"
                 }
               },
@@ -2555,6 +2572,7 @@
                     "type": "object",
                     "properties": {
                       "environment": {
+                        "description": "Location for this shot. Repeat on the next shot to stay here.",
                         "type": "string",
                         "enum": [
                           "street",
@@ -2566,6 +2584,7 @@
                         ]
                       },
                       "camera": {
+                        "description": "Choose a shot size or tracking target. Use hands to move in on a pickup or handoff.",
                         "type": "string",
                         "enum": [
                           "auto",
@@ -2577,18 +2596,22 @@
                         ]
                       },
                       "focus": {
+                        "description": "Visible cast ID for the camera to follow.",
                         "type": "string",
                         "pattern": "^[a-z][a-z0-9-]{0,23}$"
                       },
                       "crowd": {
+                        "description": "Replace the default crowd for this shot.",
                         "type": "object",
                         "properties": {
                           "count": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": 36
+                            "maximum": 36,
+                            "description": "Number of extras, including those on the action floor. Use zero for an empty set."
                           },
                           "action": {
+                            "description": "How the background extras move during this shot.",
                             "type": "string",
                             "enum": [
                               "watch",
@@ -2598,6 +2621,7 @@
                             ]
                           },
                           "direction": {
+                            "description": "Travel direction for moving extras.",
                             "type": "string",
                             "enum": [
                               "left",
@@ -2606,9 +2630,11 @@
                             ]
                           },
                           "react": {
+                            "description": "Let spectators respond to collisions. Set false to keep their usual movement.",
                             "type": "boolean"
                           },
                           "mood": {
+                            "description": "Expression for the spectators as they react.",
                             "type": "string",
                             "enum": [
                               "mixed",
@@ -2653,9 +2679,11 @@
                           "properties": {
                             "actor": {
                               "type": "string",
-                              "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                              "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                              "description": "Visible cast ID to position and direct."
                             },
                             "action": {
+                              "description": "Full-body movement for this actor. An explicit destination defaults to walking.",
                               "type": "string",
                               "enum": [
                                 "stand",
@@ -2691,6 +2719,7 @@
                               "maximum": 2160
                             },
                             "facing": {
+                              "description": "Horizontal direction the actor faces.",
                               "type": "string",
                               "enum": [
                                 "left",
@@ -2713,6 +2742,7 @@
                               "maximum": 5
                             },
                             "expression": {
+                              "description": "Resting expression between actions.",
                               "type": "string",
                               "enum": [
                                 "smile",
@@ -2722,11 +2752,13 @@
                               ]
                             },
                             "at": {
+                              "description": "Seconds from this cut until the action starts.",
                               "type": "number",
                               "minimum": 0,
                               "maximum": 24
                             },
                             "duration": {
+                              "description": "Action length in seconds.",
                               "type": "number",
                               "minimum": 0.35,
                               "maximum": 20
@@ -2751,6 +2783,7 @@
                         }
                       },
                       "physics": {
+                        "description": "Release a preset or custom set of physical props, or clear the previous setup.",
                         "oneOf": [
                           {
                             "type": "object",
@@ -2761,7 +2794,8 @@
                                   "chain",
                                   "pendulum",
                                   "catapult"
-                                ]
+                                ],
+                                "description": "Ready-made prop arrangement."
                               },
                               "at": {
                                 "description": "Release time in seconds after the cut.",
@@ -2770,11 +2804,13 @@
                                 "maximum": 24
                               },
                               "gravity": {
+                                "description": "Downward acceleration setting. Defaults to 1.45.",
                                 "type": "number",
                                 "minimum": 0.2,
                                 "maximum": 3
                               },
                               "speed": {
+                                "description": "Playback speed of the simulation. Use 1 for normal speed.",
                                 "type": "number",
                                 "minimum": 0.35,
                                 "maximum": 1.5
@@ -2790,7 +2826,8 @@
                             "properties": {
                               "preset": {
                                 "type": "string",
-                                "const": "clear"
+                                "const": "clear",
+                                "description": "Remove the previous physical props."
                               }
                             },
                             "required": [
@@ -2803,7 +2840,8 @@
                             "properties": {
                               "preset": {
                                 "type": "string",
-                                "const": "custom"
+                                "const": "custom",
+                                "description": "Build the arrangement from bodies and joints."
                               },
                               "at": {
                                 "description": "Release time in seconds after the cut.",
@@ -2812,11 +2850,13 @@
                                 "maximum": 24
                               },
                               "gravity": {
+                                "description": "Downward acceleration setting. Defaults to 1.45.",
                                 "type": "number",
                                 "minimum": 0.2,
                                 "maximum": 3
                               },
                               "speed": {
+                                "description": "Playback speed of the simulation. Use 1 for normal speed.",
                                 "type": "number",
                                 "minimum": 0.35,
                                 "maximum": 1.5
@@ -2830,17 +2870,20 @@
                                   "properties": {
                                     "id": {
                                       "type": "string",
-                                      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                      "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                      "description": "Unique name for contacts and joints."
                                     },
                                     "x": {
                                       "type": "number",
                                       "minimum": 0,
-                                      "maximum": 1920
+                                      "maximum": 1920,
+                                      "description": "Horizontal stage position in pixels from the left."
                                     },
                                     "y": {
                                       "type": "number",
                                       "minimum": -480,
-                                      "maximum": 890
+                                      "maximum": 890,
+                                      "description": "Vertical stage position in pixels from the top. The floor is at 880."
                                     },
                                     "shape": {
                                       "type": "string",
@@ -2850,7 +2893,8 @@
                                         "tile",
                                         "plank",
                                         "wheel"
-                                      ]
+                                      ],
+                                      "description": "Shape and appearance of the prop."
                                     },
                                     "width": {
                                       "description": "Width in pixels. Use the diameter for balls and wheels.",
@@ -2865,39 +2909,47 @@
                                       "maximum": 760
                                     },
                                     "angle": {
+                                      "description": "Starting rotation in degrees clockwise.",
                                       "type": "number",
                                       "minimum": -360,
                                       "maximum": 360
                                     },
                                     "vx": {
+                                      "description": "Horizontal speed in pixels per second. Positive moves right.",
                                       "type": "number",
                                       "minimum": -1800,
                                       "maximum": 1800
                                     },
                                     "vy": {
+                                      "description": "Vertical speed in pixels per second. Negative moves up.",
                                       "type": "number",
                                       "minimum": -1800,
                                       "maximum": 1800
                                     },
                                     "spin": {
+                                      "description": "Starting rotation speed in degrees per second.",
                                       "type": "number",
                                       "minimum": -720,
                                       "maximum": 720
                                     },
                                     "fixed": {
+                                      "description": "Keep this prop anchored when hit.",
                                       "type": "boolean"
                                     },
                                     "density": {
+                                      "description": "Mass per area relative to the default material.",
                                       "type": "number",
                                       "minimum": 0.1,
                                       "maximum": 10
                                     },
                                     "bounce": {
+                                      "description": "Restitution on impact. Higher values rebound farther.",
                                       "type": "number",
                                       "minimum": 0,
                                       "maximum": 0.95
                                     },
                                     "color": {
+                                      "description": "Fill color as a six-digit hex value with a leading #.",
                                       "type": "string",
                                       "pattern": "^#[a-f0-9]{6}$"
                                     }
@@ -2909,9 +2961,11 @@
                                     "shape"
                                   ],
                                   "additionalProperties": false
-                                }
+                                },
+                                "description": "Named bodies to place on the stage."
                               },
                               "joints": {
+                                "description": "Pin a body to a fixed point or connect two different bodies.",
                                 "maxItems": 12,
                                 "type": "array",
                                 "items": {
@@ -2921,19 +2975,23 @@
                                       "properties": {
                                         "body": {
                                           "type": "string",
-                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                          "description": "Name of the body to tether."
                                         },
                                         "x": {
                                           "type": "number",
                                           "minimum": 0,
-                                          "maximum": 1920
+                                          "maximum": 1920,
+                                          "description": "Horizontal stage position in pixels from the left."
                                         },
                                         "y": {
                                           "type": "number",
                                           "minimum": -480,
-                                          "maximum": 890
+                                          "maximum": 890,
+                                          "description": "Vertical stage position in pixels from the top. The floor is at 880."
                                         },
                                         "length": {
+                                          "description": "Rest length in pixels. Omit for the initial distance or use zero for a pivot.",
                                           "type": "number",
                                           "minimum": 0,
                                           "maximum": 1500
@@ -2951,13 +3009,16 @@
                                       "properties": {
                                         "body": {
                                           "type": "string",
-                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                          "description": "Name of the body to tether."
                                         },
                                         "other": {
                                           "type": "string",
-                                          "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                          "description": "Name of the second body."
                                         },
                                         "length": {
+                                          "description": "Rest length in pixels. Omit for the initial distance or use zero for a pivot.",
                                           "type": "number",
                                           "minimum": 0,
                                           "maximum": 1500
@@ -2982,11 +3043,13 @@
                         ]
                       },
                       "handling": {
+                        "description": "Give a prop to an actor. Add a recipient to stage a handoff.",
                         "type": "object",
                         "properties": {
                           "actor": {
                             "type": "string",
-                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Cast ID that first holds the prop."
                           },
                           "item": {
                             "type": "string",
@@ -2995,7 +3058,8 @@
                               "parcel",
                               "cup",
                               "book"
-                            ]
+                            ],
+                            "description": "One prop to pick up, carry or pass in this shot."
                           },
                           "pickup": {
                             "type": "string",
@@ -3054,11 +3118,13 @@
                         "additionalProperties": false
                       },
                       "lead": {
+                        "description": "Seconds before the line begins.",
                         "type": "number",
                         "minimum": 0,
                         "maximum": 5
                       },
                       "tail": {
+                        "description": "Seconds to hold after the line ends.",
                         "type": "number",
                         "minimum": 0,
                         "maximum": 5
@@ -3071,6 +3137,7 @@
                     "type": "object",
                     "properties": {
                       "camera": {
+                        "description": "Choose a framing or let the action choose automatically.",
                         "type": "string",
                         "enum": [
                           "auto",
@@ -3085,6 +3152,7 @@
                         ]
                       },
                       "expression": {
+                        "description": "Expression for the speaker.",
                         "type": "string",
                         "enum": [
                           "smile",
@@ -3094,6 +3162,7 @@
                         ]
                       },
                       "look": {
+                        "description": "Where the speaker looks.",
                         "type": "string",
                         "enum": [
                           "left",
@@ -3106,32 +3175,39 @@
                         ]
                       },
                       "count": {
+                        "description": "Number of cups on the machine display.",
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 9999
                       },
                       "rows": {
+                        "description": "Number of rows of cups to show.",
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 5
                       },
                       "stack": {
+                        "description": "Animate cups stacking.",
                         "type": "boolean"
                       },
                       "card": {
+                        "description": "Show an explanation on the chalkboard.",
                         "type": "object",
                         "properties": {
                           "heading": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 30
+                            "maxLength": 30,
+                            "description": "Short title on the board."
                           },
                           "text": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 26
+                            "maxLength": 26,
+                            "description": "Main line on the board."
                           },
                           "detail": {
+                            "description": "Optional supporting line on the board.",
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 40
@@ -3144,16 +3220,19 @@
                         "additionalProperties": false
                       },
                       "lead": {
+                        "description": "Seconds before the line begins.",
                         "type": "number",
                         "minimum": 0,
                         "maximum": 5
                       },
                       "tail": {
+                        "description": "Seconds to hold after the line ends.",
                         "type": "number",
                         "minimum": 0,
                         "maximum": 5
                       },
                       "actions": {
+                        "description": "Timed directions for the cast and props in this shot.",
                         "maxItems": 10,
                         "type": "array",
                         "items": {
@@ -3179,9 +3258,11 @@
                                 "reset",
                                 "ring",
                                 "rewind"
-                              ]
+                              ],
+                              "description": "Gesture, movement or prop cue for this shot."
                             },
                             "actor": {
+                              "description": "Which barista or guest performs the cue. Defaults to the speaker.",
                               "type": "string",
                               "enum": [
                                 "left",
@@ -3196,6 +3277,7 @@
                               "maximum": 29
                             },
                             "target": {
+                              "description": "Person or object to look at or aim for.",
                               "type": "string",
                               "enum": [
                                 "left",
@@ -3208,6 +3290,7 @@
                               ]
                             },
                             "prop": {
+                              "description": "Item used by this cue.",
                               "type": "string",
                               "enum": [
                                 "cup",
@@ -3216,16 +3299,19 @@
                               ]
                             },
                             "vx": {
+                              "description": "Initial horizontal velocity in pixels per second. Positive moves right.",
                               "type": "number",
                               "minimum": -1600,
                               "maximum": 1600
                             },
                             "vy": {
+                              "description": "Initial vertical velocity in pixels per second. Negative moves up.",
                               "type": "number",
                               "minimum": -1600,
                               "maximum": 1000
                             },
                             "spin": {
+                              "description": "Initial rotation in degrees per second.",
                               "type": "number",
                               "minimum": -1080,
                               "maximum": 1080
