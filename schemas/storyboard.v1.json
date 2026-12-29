@@ -2628,7 +2628,7 @@
                     "type": "object",
                     "properties": {
                       "storytime": {
-                        "description": "Direct a single illustrated performer with key poses. Select them with focus or use the speaker.",
+                        "description": "Direct illustrated performances. Use full framing with actors and physics. Focus or the speaker selects the lead.",
                         "type": "object",
                         "properties": {
                           "set": {
@@ -2646,12 +2646,13 @@
                               "close",
                               "insert",
                               "reaction",
+                              "full",
                               "sheet"
                             ],
-                            "description": "Choose a medium shot, close-up, prop insert, facial reaction or a six-pose reference sheet."
+                            "description": "Choose a medium shot, close-up, prop insert, facial reaction, full-body ensemble or a six-pose reference sheet."
                           },
                           "facing": {
-                            "description": "Mirror the full performance and its framing together.",
+                            "description": "Mirror a portrait. In full framing this is the lead’s default orientation.",
                             "type": "string",
                             "enum": [
                               "left",
@@ -2663,9 +2664,28 @@
                             "enum": [
                               "mug",
                               "box",
-                              "pot"
+                              "pot",
+                              "none"
                             ],
-                            "description": "Object supported by the hands in this shot."
+                            "description": "Object illustrated with the lead. Use none to leave both hands free for gestures or physics."
+                          },
+                          "ballArt": {
+                            "description": "Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical.",
+                            "type": "string",
+                            "enum": [
+                              "basketball",
+                              "yarn",
+                              "clock"
+                            ]
+                          },
+                          "hands": {
+                            "description": "Use both hands, or the character's own left or right hand as seen from their perspective.",
+                            "type": "string",
+                            "enum": [
+                              "both",
+                              "left",
+                              "right"
+                            ]
                           },
                           "animal": {
                             "description": "Optional guest in the object. Reveal it with a key.",
@@ -2942,6 +2962,115 @@
                               "type": "string",
                               "pattern": "^[a-z][a-z0-9-]{0,23}$",
                               "description": "Visible cast ID to position and direct."
+                            },
+                            "acting": {
+                              "description": "Acting keys for a supporting performer in a full Storytime shot. The lead uses storytime.keys.",
+                              "minItems": 1,
+                              "maxItems": 24,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 29,
+                                    "description": "Time in seconds from the cut when this pose arrives. Start at zero."
+                                  },
+                                  "pose": {
+                                    "type": "string",
+                                    "enum": [
+                                      "rest",
+                                      "show",
+                                      "sip",
+                                      "listen",
+                                      "inspect",
+                                      "flinch",
+                                      "brace",
+                                      "shrug",
+                                      "hug"
+                                    ],
+                                    "description": "Body pose, arm gesture and held prop position."
+                                  },
+                                  "face": {
+                                    "type": "string",
+                                    "enum": [
+                                      "proud",
+                                      "joy",
+                                      "content",
+                                      "curious",
+                                      "uneasy",
+                                      "shock",
+                                      "squint",
+                                      "flat",
+                                      "angry",
+                                      "tender"
+                                    ],
+                                    "description": "Eye, brow and mouth drawing. Speech follows the recorded line."
+                                  },
+                                  "view": {
+                                    "description": "Head angle. Defaults to three-quarter. Facing mirrors all three drawings.",
+                                    "type": "string",
+                                    "enum": [
+                                      "front",
+                                      "three-quarter",
+                                      "profile"
+                                    ]
+                                  },
+                                  "look": {
+                                    "description": "Gaze target. Defaults to the held object.",
+                                    "type": "string",
+                                    "enum": [
+                                      "prop",
+                                      "viewer",
+                                      "away",
+                                      "up"
+                                    ]
+                                  },
+                                  "motion": {
+                                    "description": "How to enter this drawing. Hold keeps the previous pose until this key.",
+                                    "type": "string",
+                                    "enum": [
+                                      "ease",
+                                      "hold",
+                                      "anticipate",
+                                      "snap",
+                                      "spring"
+                                    ]
+                                  },
+                                  "effect": {
+                                    "description": "Short visual accent at this key. Splash leaves foam until the next cut.",
+                                    "type": "string",
+                                    "enum": [
+                                      "surprise",
+                                      "splash",
+                                      "hearts",
+                                      "rattle",
+                                      "shine"
+                                    ]
+                                  },
+                                  "sound": {
+                                    "description": "Locally synthesized effect triggered on this key.",
+                                    "type": "string",
+                                    "enum": [
+                                      "clink",
+                                      "purr",
+                                      "pop",
+                                      "splash",
+                                      "squeak",
+                                      "rustle",
+                                      "ring",
+                                      "thud"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "pose",
+                                  "face"
+                                ],
+                                "additionalProperties": false
+                              }
                             },
                             "action": {
                               "description": "Full-body movement for this actor. An explicit destination defaults to walking.",

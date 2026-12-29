@@ -21,13 +21,15 @@ subscription or API key required for local production.**
 
 ## Storytime cartoons · v3.2 preview
 
-[![Mae shows off her coffee, spots two ears and meets a kitten in her mug](docs/assets/storytime.jpg)](docs/SERIES.md#storytime-cartoons)
+[![Mae and Kai meet a kitten, pass a parcel and knock over tiles in two Storytime cartoons](docs/assets/storytime.jpg)](docs/SERIES.md#storytime-cartoons)
 
 Make a 15-second cartoon from [Extra Foam](examples/series/storyboards/extra-foam.json)
 or unpack a surprise in [Special Delivery](examples/series/storyboards/special-delivery.json).
 Open **Series → New episode → Compact storyboard JSON**, choose a **Storytime**
-starter and expand **Direct a shot**. Try changing the expression or holding the
-pause before the reveal. The drawings, speech, effects and export run locally.
+starter and expand **Direct a shot**. Choose **Framing → full** to stage up to
+six performers. Try changing who holds the prop, the timing of a jump or how
+a character reacts to a collision. The drawings, Matter.js physics, speech,
+effects and export run locally.
 [Direct your own cartoon with JSON, the editor or MCP](docs/SERIES.md#storytime-cartoons).
 
 ## New in v3.1 · Illustrated worlds

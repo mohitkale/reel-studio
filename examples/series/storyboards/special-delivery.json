@@ -16,6 +16,12 @@
         "name": "Kai",
         "voiceId": "am_michael",
         "color": "#f9ac39"
+      },
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
       }
     ],
     "world": {
@@ -31,12 +37,110 @@
             "hairColor": "#323054",
             "glasses": true,
             "freckles": false
-          }
+          },
+          "scale": 1.06
+        },
+        {
+          "actor": "mae",
+          "design": "curls",
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc52",
+            "freckles": true
+          },
+          "scale": 1.02
         }
       ]
     }
   },
   "scenes": [
+    {
+      "type": "statement",
+      "headline": "At the door",
+      "narration": "Special delivery for Kai!",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.26,
+          "tail": 0.14,
+          "storytime": {
+            "set": "study",
+            "prop": "none",
+            "framing": "full",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "content",
+                "view": "profile"
+              },
+              {
+                "at": 0.92,
+                "pose": "show",
+                "face": "proud"
+              },
+              {
+                "at": 2.45,
+                "pose": "show",
+                "face": "joy",
+                "sound": "clink"
+              },
+              {
+                "at": 3.25,
+                "pose": "rest",
+                "face": "curious",
+                "motion": "spring"
+              }
+            ]
+          },
+          "focus": "mae",
+          "actors": [
+            {
+              "actor": "mae",
+              "x": 282,
+              "to": 717,
+              "action": "walk",
+              "facing": "right",
+              "duration": 1.62
+            },
+            {
+              "actor": "kai",
+              "x": 1260,
+              "facing": "left",
+              "acting": [
+                {
+                  "at": 0,
+                  "pose": "rest",
+                  "face": "curious"
+                },
+                {
+                  "at": 1.74,
+                  "pose": "show",
+                  "face": "tender"
+                },
+                {
+                  "at": 2.91,
+                  "pose": "inspect",
+                  "face": "proud",
+                  "motion": "anticipate",
+                  "effect": "shine"
+                }
+              ]
+            }
+          ],
+          "handling": {
+            "actor": "mae",
+            "item": "parcel",
+            "pickup": "carry",
+            "at": 0,
+            "giveTo": "kai",
+            "passAt": 2.45
+          }
+        }
+      }
+    },
     {
       "type": "statement",
       "headline": "A box",
@@ -133,6 +237,143 @@
                 "look": "prop",
                 "reveal": "up",
                 "effect": "hearts"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Snooze button",
+      "narration": "Quick! Hit the snooze button!",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.26,
+          "tail": 0.14,
+          "storytime": {
+            "set": "study",
+            "prop": "box",
+            "framing": "full",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "hug",
+                "face": "tender",
+                "reveal": "up"
+              },
+              {
+                "at": 0.88,
+                "pose": "flinch",
+                "face": "shock",
+                "reveal": "up",
+                "motion": "snap",
+                "sound": "ring"
+              },
+              {
+                "at": 2.01,
+                "pose": "show",
+                "face": "uneasy",
+                "reveal": "up"
+              },
+              {
+                "at": 3,
+                "pose": "shrug",
+                "face": "flat",
+                "view": "front",
+                "look": "viewer",
+                "reveal": "up"
+              }
+            ],
+            "animal": "chick",
+            "facing": "left",
+            "ballArt": "clock"
+          },
+          "focus": "kai",
+          "actors": [
+            {
+              "actor": "mae",
+              "x": 404,
+              "facing": "right",
+              "action": "kick",
+              "duration": 1.6,
+              "contact": "bell",
+              "acting": [
+                {
+                  "at": 0,
+                  "pose": "inspect",
+                  "face": "uneasy"
+                },
+                {
+                  "at": 0.78,
+                  "pose": "flinch",
+                  "face": "squint",
+                  "motion": "anticipate"
+                },
+                {
+                  "at": 1.53,
+                  "pose": "show",
+                  "face": "shock",
+                  "effect": "surprise"
+                },
+                {
+                  "at": 2.8,
+                  "pose": "rest",
+                  "face": "flat",
+                  "view": "front",
+                  "look": "viewer"
+                }
+              ]
+            },
+            {
+              "actor": "kai",
+              "x": 1460,
+              "facing": "left",
+              "react": "flinch"
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "at": 0.8,
+            "bodies": [
+              {
+                "id": "bell",
+                "shape": "ball",
+                "x": 690,
+                "y": 815,
+                "width": 130,
+                "color": "#e86055",
+                "density": 1.4,
+                "bounce": 0.46
+              },
+              {
+                "id": "a",
+                "shape": "tile",
+                "x": 1028,
+                "y": 793,
+                "height": 174,
+                "width": 46,
+                "color": "#54a99e"
+              },
+              {
+                "id": "b",
+                "shape": "tile",
+                "x": 1140,
+                "y": 777,
+                "height": 206,
+                "width": 46,
+                "color": "#fdad38"
+              },
+              {
+                "id": "c",
+                "shape": "tile",
+                "x": 1252,
+                "y": 762,
+                "height": 236,
+                "width": 46,
+                "color": "#e77059"
               }
             ]
           }

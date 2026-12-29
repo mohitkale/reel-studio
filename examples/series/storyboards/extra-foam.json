@@ -16,6 +16,12 @@
         "name": "Mae",
         "voiceId": "af_heart",
         "color": "#ed5642"
+      },
+      {
+        "id": "kai",
+        "name": "Kai",
+        "voiceId": "am_michael",
+        "color": "#f9ac39"
       }
     ],
     "world": {
@@ -29,7 +35,21 @@
             "outfit": "hoodie",
             "accent": "#ffcc52",
             "freckles": true
-          }
+          },
+          "scale": 1.06
+        },
+        {
+          "actor": "kai",
+          "design": "courier",
+          "sheet": {
+            "build": "broad",
+            "hair": "quiff",
+            "outfit": "overalls",
+            "hairColor": "#323054",
+            "glasses": true,
+            "freckles": false
+          },
+          "scale": 1.02
         }
       ]
     }
@@ -116,11 +136,11 @@
             "set": "kitchen",
             "prop": "mug",
             "animal": "kitten",
-            "framing": "reaction",
+            "framing": "full",
             "keys": [
               {
                 "at": 0,
-                "pose": "sip",
+                "pose": "rest",
                 "face": "curious",
                 "look": "prop",
                 "effect": "rattle",
@@ -153,6 +173,66 @@
                 "face": "curious",
                 "motion": "anticipate",
                 "view": "profile"
+              }
+            ],
+            "hands": "left",
+            "ballArt": "yarn"
+          },
+          "focus": "mae",
+          "actors": [
+            {
+              "actor": "mae",
+              "x": 398,
+              "to": 620,
+              "action": "walk",
+              "facing": "right",
+              "duration": 1.19
+            },
+            {
+              "actor": "kai",
+              "x": 1710,
+              "to": 1278,
+              "action": "run",
+              "duration": 1.63,
+              "facing": "left",
+              "react": "stumble",
+              "acting": [
+                {
+                  "at": 0,
+                  "pose": "rest",
+                  "face": "proud",
+                  "view": "profile"
+                },
+                {
+                  "at": 1.01,
+                  "pose": "inspect",
+                  "face": "curious"
+                },
+                {
+                  "at": 2.52,
+                  "pose": "listen",
+                  "face": "uneasy",
+                  "motion": "spring",
+                  "look": "prop"
+                }
+              ]
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "at": 0.34,
+            "bodies": [
+              {
+                "id": "cat-toy",
+                "shape": "ball",
+                "width": 92,
+                "x": 926,
+                "y": 465,
+                "vx": 434,
+                "vy": 40,
+                "bounce": 0.53,
+                "spin": 365,
+                "color": "#f37173"
               }
             ]
           }
@@ -309,7 +389,7 @@
             "set": "kitchen",
             "prop": "mug",
             "animal": "kitten",
-            "framing": "medium",
+            "framing": "full",
             "messy": true,
             "keys": [
               {
@@ -348,7 +428,52 @@
                 "sound": "purr"
               }
             ]
-          }
+          },
+          "focus": "mae",
+          "actors": [
+            {
+              "actor": "mae",
+              "x": 510,
+              "to": 678,
+              "duration": 1.24,
+              "facing": "right"
+            },
+            {
+              "actor": "kai",
+              "x": 1374,
+              "action": "jump",
+              "at": 1.47,
+              "duration": 1.04,
+              "facing": "left",
+              "acting": [
+                {
+                  "at": 0,
+                  "pose": "inspect",
+                  "face": "curious"
+                },
+                {
+                  "at": 0.95,
+                  "pose": "listen",
+                  "face": "shock",
+                  "motion": "snap"
+                },
+                {
+                  "at": 1.76,
+                  "pose": "show",
+                  "face": "joy",
+                  "motion": "anticipate",
+                  "effect": "hearts",
+                  "sound": "pop"
+                },
+                {
+                  "at": 2.53,
+                  "pose": "rest",
+                  "face": "tender",
+                  "motion": "spring"
+                }
+              ]
+            }
+          ]
         }
       }
     }

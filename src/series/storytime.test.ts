@@ -8,10 +8,10 @@ import { worldPlan } from "@/engines/hyperframes/world/performance";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
 import { cel, storyShot, type StoryShot } from "./storytime";
-import { checkActors, worldTiming } from "./world";
+import { checkActors, worldTiming, type WorldBeat } from "./world";
 
-const script=["double-coffee/shared", "world/movement", "world/sets", "world/rig",
-  "storytime/motion", "storytime/portrait", "storytime/props", "storytime/actor", "storytime/stage"]
+const script=["double-coffee/shared", "world/movement", "world/sets", "world/rig", "world/hands", "world/ragdoll", "world/handling",
+  "storytime/motion", "storytime/portrait", "storytime/props", "storytime/actor", "storytime/body", "storytime/ensemble", "storytime/stage"]
   .map(name=>readFileSync("src/engines/hyperframes/"+name+".js","utf8")).join("\n");
 
 const sample=runInNewContext(script+`
@@ -33,7 +33,7 @@ describe("Storytime",()=>{
     const {episode}=compileSeries(foam);
     const timing=draftTimeline(episode);
     const plan=worldPlan(episode,timing);
-    expect(plan.shots.map(s=>s.storytime?.framing)).toEqual(["medium","reaction","insert","close","medium"]);
+    expect(plan.shots.map(s=>s.storytime?.framing)).toEqual(["medium","full","insert","close","full"]);
     expect(plan.cast[0]!.sheet).toMatchObject({hair:"bun",outfit:"hoodie"});
     expect(plan.sounds.find(s=>s.kind==="splash")?.at).toBeCloseTo(plan.shots[3]!.start+1.08);
     expect(foam.scenes.reduce((sum,s)=>sum+s.durationHint,0)).toBeCloseTo(15);
@@ -47,11 +47,79 @@ describe("Storytime",()=>{
     const {episode}=compileSeries(foam);
     episode.world!.crowd={count:2,ragdolls:[300]};
     episode.scenes[0]!.world={physics:{preset:"chain"}};
+    episode.scenes[1]!.world=episode.scenes[2]!.world;
     const {shots}=worldPlan(episode,draftTimeline(episode));
     expect(shots[0]!.track).toBeGreaterThanOrEqual(0);
     expect(shots[1]!.track).toBe(-1);
     expect(shots[1]!.extras).toEqual([]);
     expect(shots[1]!.impacts).toEqual([]);
+  });
+
+  it("shares the walking contacts, parcel pass and clock impact with Storytime",()=>{
+    for(const board of [foam,delivery]){
+      const {episode}=compileSeries(board);
+      const data=worldPlan(episode,draftTimeline(episode));
+      const full=data.shots.filter(s=>s.storytime?.framing==="full");
+      expect(full).toHaveLength(2);
+      expect(full.every(s=>s.actors.length===2)).toBe(true);
+      const runtime=readFileSync("src/engines/hyperframes/world/runtime.js","utf8");
+      const draw=runInNewContext(script+"\n"+runtime+`
+        const nodes=new Map();
+        const document={getElementById(id){
+          if(!nodes.has(id)) nodes.set(id,{setAttribute(){}});
+          return nodes.get(id);
+        }};
+        ((shot,sec)=>{
+          t=shot.start+sec;
+          return storyEnsemble(shot,sec)+el("handled").innerHTML+el("apparatus").innerHTML;
+        })
+      `,{data}) as (scene:typeof full[number], sec:number)=>string;
+      for(const scene of full){
+        const frame=draw(scene,.69);
+        for(const member of data.cast) expect(frame).toContain(member.color);
+        expect(draw(scene,2.49)).not.toMatch(/NaN|undefined|Infinity/);
+        expect(draw(scene,.69)).toBe(frame);
+      }
+      if(board===foam){
+        expect(full[0]!.impacts.some(h=>h.actor==="kai")).toBe(true);
+        expect(data.tracks[full[0]!.track]!.poses.some(p=>p.actor==="kai")).toBe(true);
+      }else{
+        expect(full[0]!.grip?.events.map(e=>e.kind)).toEqual(["pickup","pass"]);
+        expect(full[1]!.impacts.some(h=>h.actor==="kai")).toBe(true);
+        expect(full[1]!.focus).toBe("kai");
+        expect(full[1]!.actor).toBe("mae");
+      }
+    }
+  });
+
+  it("keeps fingers in front for two hands and thumbs in front for a single hand on either side",()=>{
+    for(const facing of ["left","right"] as const){
+      for(const hands of ["both","left","right"] as const){
+        const {art}=sample({...shot,facing,hands},0,false,actor);
+        const front=hands==="both"?"fingers":"thumb";
+        const back=hands==="both"?"thumbs":"fingers-behind";
+        const cup=art.indexOf("#329b9d");
+        expect(cup).toBeGreaterThan(0);
+        expect(art.indexOf('data-grip="'+back+'"')).toBeGreaterThan(0);
+        expect(art.indexOf('data-grip="'+back+'"')).toBeLessThan(cup);
+        expect(art.indexOf('data-grip="'+front+'"')).toBeGreaterThan(cup);
+      }
+    }
+  });
+
+  it("checks supporting keys, prop ownership and visible cast before simulation",()=>{
+    const s={...shot,framing:"full" as const};
+    const keys=[{at:0,pose:"rest",face:"joy"},{at:5,pose:"show",face:"shock"}] as const;
+    const actors=[{actor:"kai",acting:[...keys]},{actor:"mae"}];
+    const board={storytime:s,actors};
+    expect(worldTiming(board).hold).toBeCloseTo(5.1);
+    const check=(beat:WorldBeat,speaker="mae")=>
+      checkActors({environment:"study"},["kai","mae"],[beat],[speaker]);
+    expect(check(board)).toEqual([]);
+    expect(check(board,"kai")).toHaveLength(1);
+    expect(check({...board,focus:"missing"})).toHaveLength(1);
+    expect(check({...board,handling:{actor:"kai",item:"parcel",at:0,pickup:"carry"}})).toHaveLength(1);
+    expect(storyShot.safeParse({...s,prop:"none",animal:"kitten"}).success).toBe(false);
   });
 
   it("holds keys, follows through and restores foam when seeking backwards",()=>{

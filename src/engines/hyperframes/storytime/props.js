@@ -87,3 +87,23 @@ function storyAccent(f){
     })}
   </g>`;
 }
+
+function storyParcel(){
+  return `<rect x="-61" y="-48" width="122" height="96" rx="6" fill="#ffc357"/>
+    <path d="M-59-9H59V45H-59Z" fill="#995831" opacity=".16" stroke="none"/>
+    <rect x="-61" y="-48" width="122" height="23" rx="6" fill="#ffe394"/>
+    <path d="M-9-47H9V47H-9Z" fill="#f16250" stroke-width="4"/>`;
+}
+
+function storyBall(b,i,art){
+  if(!art || art==="basketball") return propArt(b,i);
+  return `<g transform="scale(${b.width/100})" stroke-width="5">
+    <circle r="48" fill="${b.color??"#eb6d67"}"/>
+    ${art==="clock"?`<circle r="38" fill="#fff6d7" stroke-width="4"/>
+      ${repeat(12,n=>`<path d="M0-32v${n%3?3:6}" transform="rotate(${n*30})" stroke-width="${n%3?2:4}"/>`)}
+      <path d="M-11-10L0 0L12-19"/><circle r="4" fill="#ffba45" stroke-width="2"/>`:
+      `<path d="M-34-30Q-32 8 19 42M-16-40Q-14 6 35 28M2-42Q13-7 43 6M-43-4Q-25 31-1 43" stroke="#ffcec1" stroke-width="7"/>
+       <path d="M-42 13Q-3 15 25-36M-30 29Q13 17 39-17" stroke="#9e4249" stroke-width="6"/>`}
+    <path d="M-34-19L-25-29" stroke="#ffefd6" opacity=".7"/>
+  </g>`;
+}

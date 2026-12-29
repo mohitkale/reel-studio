@@ -24,12 +24,16 @@ function drawStory(shot){
   }
   const sec=Math.max(0,t-shot.start);
   const f=storyFrame(shot,sec,reduced);
-  const flip=s.facing==="left";
-  const [cx,cy,scale]=({
-    medium:[959,540,1], close:[914,504,1.24],
+  const full=s.framing==="full";
+  const flip=!full && s.facing==="left";
+  const [center,cy,scale]=({
+    full:[960,540,1], medium:[959,540,1], close:[914,504,1.24],
     reaction:[814,414,1.79], insert:[1127,654,2.03],
   })[s.framing];
-  const push=reduced?0:.052*smooth(sec/Math.max(.1,shot.end-shot.start));
+  // A one-handed insert follows the actual hand, including on a mirror.
+  const offSide=(s.hands==="right"&&!flip)||(s.hands==="left"&&flip);
+  const cx=!full && offSide && s.prop!=="none"?1566-center:center;
+  const push=full||reduced?0:.052*smooth(sec/Math.max(.1,shot.end-shot.start));
   const zoom=f.cel?1:scale+push;
   const x=Math.min(1920-960/zoom,Math.max(960/zoom,flip?1920-cx:cx));
   const y=Math.min(1080-540/zoom,Math.max(540/zoom,cy));
@@ -43,17 +47,19 @@ function drawStory(shot){
       '<image width="1920" height="1080" href="data:image/png;base64,'+f.cel+'"/>';
     return;
   }
-  if(stage.dataset.set!==s.set || !el("storyCast")){
-    stage.dataset.set=s.set;
+  const set=s.set+(full?"-full":"");
+  if(stage.dataset.set!==set || !el("storyCast")){
+    stage.dataset.set=set;
     stage.innerHTML=`<defs>
+      <clipPath id="shirt32"><path d="M100 400H1600V998Q783 1050 100 998Z"/></clipPath>
       <clipPath id="opening32"><path d="M-188-440H188V-99Q24-40-188-99Z"/></clipPath>
     </defs>
     <g id="storyView">
-      ${storyRoom(s.set)}
+      ${full?storyWideRoom(s.set):storyRoom(s.set)}
       <g id="storyCast" stroke="#302036" stroke-width="10"></g>
     </g>
     <rect width="1920" height="1080" fill="url(#paper32)" stroke="none" opacity=".075"/>`;
   }
   el("storyView").setAttribute("transform",frame+(flip?" translate(1920 0) scale(-1 1)":""));
-  el("storyCast").innerHTML=storyActor(f,s,actor);
+  el("storyCast").innerHTML=full?storyEnsemble(shot,sec):storyActor(f,s,actor);
 }

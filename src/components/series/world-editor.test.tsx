@@ -102,3 +102,41 @@ it("edits Storytime acting keys and the shared character without rewriting other
     vi.unstubAllGlobals();
   }
 });
+
+it("directs a second Storytime actor and edits handedness without losing the collision",()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  const box=document.createElement("div");
+  const root=createRoot(box);
+  let input=JSON.stringify(foam);
+  const show=()=>act(()=>{
+    root.render(<WorldEditor input={input} busy={false} onEdit={value=>{input=value;}} />);
+  });
+  const choose=(control:HTMLSelectElement,value:string)=>{
+    act(()=>{
+      control.value=value;
+      control.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    show();
+  };
+  try {
+    show();
+    choose(box.querySelector<HTMLSelectElement>("select[aria-label='World scene']")!,"1");
+    const byLabel=(label:string,value:string,last=false)=>{
+      const fields=Array.from(box.querySelectorAll("label")).filter(e=>e.firstChild?.textContent===label);
+      const field=fields.at(last?-1:0)!;
+      choose(field.querySelector("select")!,value);
+    };
+    byLabel("Hold with","right");
+    byLabel("Expression","joy",true);
+    byLabel("Ball artwork","clock");
+    const beat=worldBeat.parse(JSON.parse(input).scenes[1].staging.world);
+    expect(beat.actors?.[1]?.acting?.[0]?.face).toBe("joy");
+    expect(beat.storytime?.hands).toBe("right");
+    expect(beat.storytime?.ballArt).toBe("clock");
+    expect(beat.physics?.preset).toBe("custom");
+    expect(checkActors({environment:"cafe"},["mae","kai"],[beat])).toEqual([]);
+  } finally {
+    act(()=>root.unmount());
+    vi.unstubAllGlobals();
+  }
+});

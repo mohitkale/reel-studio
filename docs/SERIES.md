@@ -1959,17 +1959,20 @@ Open **Illustrated world · Direct a shot**. Pick *Two little ears* and change
 The kitten now waits for the beat before it appears. Use **Preview compilation**,
 save the episode and preview the scene.
 
-![Three frames from the local Extra Foam export](assets/storytime.jpg)
+![Frames from the local Extra Foam and Special Delivery exports](assets/storytime.jpg)
 
 The [Extra Foam storyboard](../examples/series/storyboards/extra-foam.json) has
-five cuts and a 15-second target. [Special Delivery](../examples/series/storyboards/special-delivery.json)
-uses the same controls for a boy with glasses, a parcel and a noisy chick.
+five cuts. Watch Kai stumble over the yarn as Mae investigates a purring mug.
+In [Special Delivery](../examples/series/storyboards/special-delivery.json),
+Mae passes Kai a parcel, then kicks a clock into a row of tiles.
+Both storyboards target 15 seconds.
 Both include local voice IDs, original vector art and synthesized sound cues.
 After the normal local voice and renderer setup, neither starter needs an API key.
-To export the first one from the repo root, run
+To export both from the repo root, run
 
 ```sh
 node --import tsx scripts/series-render.ts examples/series/storyboards/extra-foam.json -o out/extra-foam.mp4
+node --import tsx scripts/series-render.ts examples/series/storyboards/special-delivery.json -o out/special-delivery.mp4
 ```
 
 For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"extra-foam"})`
@@ -1985,9 +1988,53 @@ Storytime appearance. Clothing takes its color from the cast. Try `hairColor`,
 to **sheet** to inspect six poses together, then switch back to a performance shot.
 The sheet is shared, so edits apply to this character across the episode.
 
-**Time the gag.** Each shot features one actor, an object and an optional animal.
-The speaker acts unless `staging.world.focus` names another cast member. Cut to a
-separate full-body world shot for walking, crowds or Matter.js collisions.
+**Stage a group.** Set **Framing** to **full**. Add up to six people to
+`pack.cast` and choose who appears with `staging.world.actors`. Omit that list
+to show everyone. The speaker leads unless `focus` names someone else.
+Direct the lead with `storytime.keys` and give each supporting actor independent
+`acting` keys. In the editor, expand the performer’s **Acting and appearance**.
+Use **Full-body direction** for movement and collisions. Switching to a portrait
+with full-body directions prompts before removing them.
+
+For example, use this as `staging.world` in a three-second shot with Mae and Kai.
+The ball rolls toward Kai. The time of contact determines when he stumbles.
+
+```json
+{
+  "focus": "mae",
+  "storytime": {
+    "set": "kitchen", "framing": "full", "prop": "mug", "hands": "left",
+    "ballArt": "yarn",
+    "keys": [{ "at": 0, "pose": "listen", "face": "curious" }]
+  },
+  "actors": [
+    { "actor": "mae", "x": 440, "facing": "right" },
+    { "actor": "kai", "x": 1630, "to": 1270, "action": "run", "duration": 1.6,
+      "react": "stumble", "acting": [{ "at": 0, "pose": "rest", "face": "uneasy" }] }
+  ],
+  "physics": {
+    "preset": "custom", "at": 0.2,
+    "bodies": [{ "id": "toy", "shape": "ball", "x": 855, "y": 775, "width": 92, "vx": 555 }]
+  }
+}
+```
+
+**Pick a grip.** For an illustrated `mug`, `box` or `pot`, `hands` defaults to
+`both`. Fingers curl across the visible edges and the thumbs brace the back.
+Choose `left` or `right` for a single hand with a visible thumb. These are the
+actor's sides. When the actor faces you, their left hand appears on your right.
+The drawn object follows the pose. For a physical pickup, pass or release,
+set `storytime.prop` to `none` and use [world.handling](#stage-a-handoff).
+Each performer in a handoff uses one hand.
+
+**Add physical action.** Full shots use the same stage coordinates and
+Matter.js solver as illustrated worlds. Use `world.physics` to add loose bodies,
+linked props or a preset. Choose `contact` on a kick or push, `react` for a hit
+and `recover` for a timed get-up. Set `ballArt` to `basketball`, `yarn` or
+`clock` to change the drawing on a circular ball. Physics starts fresh at each
+Storytime cut. For background crowds use a separate illustrated-world shot.
+
+**Time the gag.** Portrait shots feature the lead and an optional animal.
 Try replacing `staging.world.storytime` in the third scene of Extra Foam with
 
 ```json
@@ -2005,7 +2052,7 @@ Try replacing `staging.world.storytime` in the third scene of Extra Foam with
 ```
 
 - Give each shot 1–24 drawings. Start at zero and increase `at` in seconds up to 29. The last drawing holds through the cut. Voice length, lead and tail can extend the shot.
-- Choose a `kitchen` or `study`, a `mug`, `box` or `pot`, and optionally a `kitten` or `chick`. Choose `medium`, `close`, `insert` or `reaction` framing. Use `facing` to mirror the shot.
+- Choose a `kitchen` or `study` and optionally a `kitten` or `chick` inside the object. Choose `medium`, `close`, `insert` or `reaction` for a portrait. Use `facing` to mirror a portrait or set each actor’s direction in a full shot.
 - Every key needs a `pose` and `face`. Choose a `view` of `front`, `three-quarter` or `profile`. Direct the gaze with `look`. The eyes, brows and lips follow the expression and speech.
 - `motion` controls the approach to a drawing. Use `anticipate` for a windup, `snap` for a startle, `spring` for overshoot, `ease` for a smooth move or `hold` for a sudden change. The rig adds squash, stretch and hair follow-through. Choose 12, 15 or 24 drawing updates per second with `fps`.
 - Set `reveal` on each key where the guest should stay visible. Add `effect` and `sound` independently. A `splash` leaves foam for the rest of the shot. Set `messy: true` on the next shot for continuity. Reduced motion holds the key poses and skips accents and sound cues.

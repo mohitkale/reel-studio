@@ -39,7 +39,7 @@ function apparatus(shot){
     el("apparatus").innerHTML=sim?sim.links.map((l,i)=>`<path id="rope${i}" stroke-width="13"/>
       ${l.b>=0?"":`<g transform="translate(${l.x} ${l.y})">${l.length===0?'<path d="M0 0L-83 166H83Z" fill="#407484"/>':""}
       <circle r="19" fill="#ffc456"/></g>`}`).join("")+
-      sim.props.map((b,i)=>`<g id="body${i}">${propArt(b,i)}</g>`).join(""):"";
+      sim.props.map((b,i)=>`<g id="body${i}">${shot.storytime && b.shape==="ball"?storyBall(b,i,shot.storytime.ballArt):propArt(b,i)}</g>`).join(""):"";
   }
   el("fx").innerHTML="";
   const hit=shot.impacts.findLast(h=>h.at<=t);

@@ -25,7 +25,7 @@ export function cafePage(
   };
   const world = !!episode.world;
   const story = episode.scenes.some(scene => scene.world?.storytime)
-    ? ["motion","rooms","portrait","props","actor","stage"].map(name=>source("../storytime/"+name+".js")).join("\n")
+    ? ["motion","rooms","portrait","props","actor","body","ensemble","stage"].map(name=>source("../storytime/"+name+".js")).join("\n")
     : "";
   let svg = source(world ? "../world/world.svg" : "cafe.svg");
   if (vertical) {

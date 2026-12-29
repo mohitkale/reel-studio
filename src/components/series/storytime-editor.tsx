@@ -50,7 +50,8 @@ function Artwork({drawing, update}:{drawing:Key; update:(change:Partial<Key>)=>v
   </details>;
 }
 
-export function StorytimeEditor({shot, sheet, name, busy, locked, onChange, onStyle}:{
+export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, transfer, onChange, onStyle}:{
+  supporting?:boolean; transfer?:boolean;
   shot:StoryShot; sheet:ModelSheet; name:string; busy:boolean; locked:boolean;
   onChange:(value:StoryShot)=>void; onStyle:(value:ModelSheet)=>void;
 }) {
@@ -65,18 +66,29 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, onChange, onSt
   const fields=storyShot.shape;
   return <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
     <legend className="mb-2 font-semibold">Storytime · {name}</legend>
+    {!supporting && <>
     <Choice label="Room" value={shot.set} options={fields.set.options} change={set=>edit({set})}/>
     <Choice label="Framing" value={shot.framing} options={framings} change={framing=>edit({framing})}/>
-    <Choice label="Facing" value={shot.facing??"right"} options={fields.facing.unwrap().options} change={facing=>edit({facing})}/>
-    <Choice label="Held object" value={shot.prop} options={fields.prop.options} change={prop=>edit({prop})}/>
+    {shot.framing==="full"?
+      <Choice label="Ball artwork" value={shot.ballArt??"basketball"} options={fields.ballArt.unwrap().options} change={ballArt=>edit({ballArt})}/>:
+      <Choice label="Facing" value={shot.facing??"right"} options={fields.facing.unwrap().options} change={facing=>edit({facing})}/>}
+    {!transfer && <>
+    <Choice label="Held object" value={shot.prop} options={fields.prop.options} change={prop=>edit(prop==="none"?
+      {prop,animal:undefined,hands:undefined,keys:keys.map(k=>({...k,reveal:undefined}))}:{prop})}/>
+    {shot.prop!=="none" && <>
+    <Choice label="Hold with" value={shot.hands??"both"} options={fields.hands.unwrap().options} change={hands=>edit({hands})}/>
+    <small className="self-center text-muted-foreground">Left and right refer to the character’s hands.</small>
     <Choice label="Guest" value={shot.animal??"none"} options={fields.animal.unwrap().options}
       change={animal=>edit({animal,keys:animal==="none"?keys.map(k=>({...k,reveal:undefined})):keys})}/>
+    </>}
+    </>}
     <label>Drawings per second
       <NativeSelect value={shot.fps??12} onChange={e=>edit({fps:fields.fps.parse(Number(e.target.value))})}>
         {[12,15,24].map(n=><option key={n}>{n}</option>)}
       </NativeSelect>
     </label>
     <label><input type="checkbox" checked={!!shot.messy} onChange={e=>edit({messy:e.target.checked})}/> Start with foam</label>
+    </>}
     <details className="sm:col-span-2">
       <summary className="cursor-pointer">Character sheet · all {name} shots</summary>
       {locked && <p>Unlock this actor’s other Storytime scenes to change the shared design.</p>}
@@ -112,7 +124,7 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, onChange, onSt
       {shot.animal && shot.animal!=="none" && <Choice label="Reveal" value={key.reveal??"hidden"} options={reveals} change={reveal=>update({reveal})}/>}
       <Choice label="Effect" value={key.effect??""} options={["",...effects] as const} change={effect=>update({effect:effect||undefined})}/>
       <Choice label="Sound" value={key.sound??""} options={["",...drawingKey.shape.sound.unwrap().options] as const} change={sound=>update({sound:sound||undefined})}/>
-      <Artwork key={i} drawing={key} update={update}/>
+      {!supporting && <Artwork key={i} drawing={key} update={update}/>}
       <button type="button" className="rounded-md border p-2 disabled:opacity-50" disabled={keys.length>=24 || last.at>=29}
         onClick={()=>{
           const at=Math.min(29,last.at+.5);

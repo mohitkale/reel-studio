@@ -1,5 +1,5 @@
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
-import { designs, handoffTime, moveDuration, releaseTime, strikePose, worldCamera, type WorldBeat } from "@/series/world";
+import { designs, handoffTime, moveDuration, releaseTime, strikePose, storyLead, worldCamera, type WorldBeat } from "@/series/world";
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
@@ -71,8 +71,10 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const timing = timeline.scenes[index]!;
     const {start,dur} = timing;
     const end = start+dur;
+    const full=beat.storytime?.framing==="full";
     if(beat.storytime && !settings.reduced){
-      for(const key of beat.storytime.keys){
+      const supporting=(beat.actors??[]).flatMap(a=>a.acting??[]);
+      for(const key of [...beat.storytime.keys,...supporting]){
         if(key.sound) sounds.push({at:start+key.at,kind:key.sound,gain:.72});
       }
     }
@@ -90,17 +92,18 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const bodies=cue ? layout(cue).bodies : [];
     const hasProps=cue ? cue.preset!=="clear" : track>=0;
     const visible: NonNullable<WorldBeat["actors"]> = beat.actors ?? cast.map(c=>({actor:c.id}));
+    const lead=storyLead(beat,visible.map(a=>a.actor),actor);
     const crowd:Crowd=beat.storytime ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
     const actors = visible.map((a,i)=>{
       const previous = marks.get(a.actor);
-      const slot = visible.length===1 ? hasProps ? 280 : 960 : 265+1390*i/(visible.length-1);
+      const slot = full ? 1920*(i+.5)/visible.length : visible.length===1 ? hasProps ? 280 : 960 : 265+1390*i/(visible.length-1);
       const scale = cast.find(c=>c.id===a.actor)!.scale;
       const mark = a.x ?? previous?.x ?? Math.round(slot);
       const action = a.action ?? (a.to===undefined || mark===a.to ? "stand" : "walk");
       const prop = bodies.find(b=>b.id===a.contact);
-      const facing = a.facing ?? (prop ? (mark>prop.x?"left":"right") :
+      const facing = a.facing ?? (full && a.actor===lead ? beat.storytime?.facing : undefined) ?? (prop ? (mark>prop.x?"left":"right") :
         a.to!==undefined && mark!==a.to ? (mark<a.to?"right":"left") :
         a.x===undefined && previous ? previous.facing : mark>960?"left":"right");
       const sign=facing==="left"?-1:1;
@@ -244,7 +247,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const {hits,poses,rate}=bakeWorld({preset:"clear"},end-at,{falls});
       standalone.push({at,hits,poses,rate});
     }
-    const focus = beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
+    const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,

@@ -22,19 +22,24 @@ function storyCostume(f,actor,p){
   </g>`;
 }
 
-function storyArm(f,p,near){
+function storyArm(f,p,near,single=false){
   const a=f.tilt*Math.PI/180, side=near?-1:1;
   const end=near?-181:142;
   const wx=f.px+end*Math.cos(a)-23*Math.sin(a);
   const wy=f.py+end*Math.sin(a)+23*Math.cos(a);
-  const sx=783+f.lean+side*150*p.build,sy=706+f.pose[1]*.5;
+  const sx=783+f.lean+(single?1:side)*150*p.build,sy=706+f.pose[1]*.5;
   const dx=wx-sx,dy=wy-sy;
   const len=Math.hypot(dx,dy);
   // Equal upper and lower arm segments, with foreshortening toward
   // the camera. The inside elbow folds down as the cup comes up.
   const reach=near?280:263;
   const fold=Math.sqrt(Math.max(0,reach*reach-len*len*.25));
-  const ex=(sx+wx)/2-fold*dy/len,ey=(sy+wy)/2+fold*dx/len;
+  const ex=single?mix(sx,wx,.54)+42:(sx+wx)/2-fold*dy/len;
+  const ey=single?Math.max(sy,wy)+122:(sy+wy)/2+fold*dx/len;
+  return storySleeve(p,sx,sy,ex,ey,wx,wy);
+}
+
+function storySleeve(p,sx,sy,ex,ey,wx,wy){
   const angle=Math.atan2(wy-ey,wx-ex)*180/Math.PI;
   const bend=`M${sx} ${sy}Q${sx+(ex-sx)*.22-36} ${sy+(ey-sy)*.7} ${ex} ${ey}L${wx-(wx-ex)*.22} ${wy-(wy-ey)*.22}`;
   return `<g>
@@ -50,28 +55,62 @@ function storyArm(f,p,near){
   </g>`;
 }
 
-function storyHands(f,p,near){
+function storyHands(f,p,near,single){
   const skin=p.skin;
   // Small pressure change about the wrist as the weight shifts.
   const roll=Math.max(-7,Math.min(7,f.tilt*.32+f.squash*38));
-  return `<g transform="translate(${f.px} ${f.py}) rotate(${f.tilt})" stroke-width="8">
+  const frame=`translate(${f.px} ${f.py}) rotate(${f.tilt})`;
+  if(!single){
+    // Viewed from outside the grip, the backs of the two hands frame
+    // the cup. The thumbs oppose the fingertips on the hidden surface.
+    return `<g transform="${frame}" stroke-width="8" fill="${skin}" data-grip="${near?"fingers":"thumbs"}">
+      ${[-1,1].map(side=>{
+        const offset=side<0?0:22;
+        const squeeze=roll*side;
+        return `<g transform="scale(${-side} 1) translate(${offset} 0) rotate(${squeeze} -155 18)">
+          ${near?`<path d="M-211-6Q-188-35-160-36L-111-49Q-92-53-88-39Q-85-28-99-22L-86-25Q-69-28-68-12Q-68-3-80 1Q-65 3-69 17Q-71 26-90 29Q-77 32-83 45Q-89 58-128 61Q-171 83-206 53Q-221 31-211-6Z"/>
+          <path d="M-206 34Q-179 62-131 52L-96 44Q-138 64-170 62Q-199 59-206 49Z" fill="#9f3541" stroke="none" opacity=".17"/>
+          <path d="M-99-22Q-121-15-144-14M-80 1L-134 10M-90 29L-137 35" fill="none" stroke-width="6"/>
+          <path d="M-117-34L-104-37M-101-11L-85-14" stroke="#fff6d9" stroke-width="5" opacity=".75"/>`:
+          `<path d="M-209 30Q-221-47-146-52L-103-68Q-70-76-76-48L-128 0L-139 55L-190 60Z"/>`}
+        </g>`;
+      }).join("")}
+    </g>`;
+  }
+  return `<g transform="${frame}" stroke-width="8" data-grip="${near?"thumb":"fingers-behind"}">
     ${near?
       `<g transform="rotate(${roll} -198 26)">
        <path d="M-222 5C-215-24-193-36-162-39L-127-45Q-99-46-101-26Q-101-10-129-6L-144 3L-140 49Q-169 85-204 57" fill="${skin}"/>
        <path d="M-154-2Q-179-7-185 14" stroke-width="6"/>
        <path d="M-133-29L-119-31" stroke="#fff2d9" opacity=".75" stroke-width="6"/>
-       </g><g transform="rotate(${-roll} 152 13)">
-       <path d="M165 42Q150 59 132 42L118 2L92-11Q73-22 85-37Q97-50 120-39L144-33Q162-27 167-9" fill="${skin}"/>
-       <path d="M119 1Q139-3 146 16" stroke-width="6"/></g>`:
-      `<path d="M-201 33C-215-14-186-45-131-25L-53-2L-86 69L-178 66Q-212 61-201 33Z" fill="${skin}"/>
-       <path d="M172 53Q160 77 111 61L73-15L132-42Q189-40 172 53Z" fill="${skin}"/>`}
+       </g>`:
+      `<path d="M-201 33C-215-14-186-45-131-25L-53-2L-86 69L-178 66Q-212 61-201 33Z" fill="${skin}"/>`}
   </g>`;
 }
 
-function storyActor(f,s,actor){
+function storyPalette(actor){
   const sheet=actor.sheet??{};
   const build=({regular:1,slim:.85,broad:1.17})[sheet.build??"regular"];
-  const palette={build,skin:actor.skin?tones[actor.skin][0]:"#ffca9e",cloth:actor.color,hair:sheet.hairColor??"#402438",accent:sheet.accent??"#ffcc51"};
-  return storyArm(f,palette,false)+storyCostume(f,actor,palette)+storyHead(f,actor,palette)+
-    storyHands(f,palette,false)+storyProp(f,s)+storyArm(f,palette,true)+storyHands(f,palette,true)+storyAccent(f);
+  return {build,skin:actor.skin?tones[actor.skin][0]:"#ffca9e",cloth:actor.color,hair:sheet.hairColor??"#402438",accent:sheet.accent??"#ffcc51"};
+}
+
+function storyActor(f,s,actor){
+  const p=storyPalette(actor);
+  const single=s.hands==="left" || s.hands==="right";
+  const holding=s.prop!=="none";
+  const flip=single && (s.hands==="right")!==(s.facing==="left");
+  const head=storyHead(f,actor,p);
+  const face=f.full?`<g transform="translate(${f.x} ${f.y}) scale(1.25) translate(${-f.x} ${-f.y})">${head}</g>`:head;
+  const shirt=storyCostume(f,actor,p);
+  const costume=f.full?`<g clip-path="url(#shirt32)">${shirt}</g>
+    <path d="M${783+f.lean-192*p.build} 1019q${192*p.build} 6 ${396*p.build} 0" stroke-width="13"/>`:shirt;
+  if(!holding) {
+    const arm=side=>storyFreeArm(f,p,side);
+    return (f.sideways?arm(1):"")+costume+(f.sideways?"":arm(1))+face+arm(-1)+storyAccent(f);
+  }
+  const mirror=art=>flip?`<g transform="translate(${2*(783+f.lean)} 0) scale(-1 1)">${art}</g>`:art;
+  const hand=single?{...f,px:Math.max(f.px+70,1152+f.lean)}:f;
+  const back=single?storyFreeArm(f,p,flip?1:-1):storyArm(f,p,false);
+  return (single?"":back)+costume+(single?back:"")+face+
+    mirror(storyHands(hand,p,false,single)+storyProp(hand,s)+storyArm(hand,p,true,single)+storyHands(hand,p,true,single)+storyAccent(hand));
 }

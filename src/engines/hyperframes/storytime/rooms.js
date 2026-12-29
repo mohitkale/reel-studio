@@ -76,3 +76,18 @@ function storyRoom(set){
   <path d="M0 0H1920V1080H0Z" fill="#fff1dd" stroke="none" opacity=".28"/>
   <path d="M200 0H470L1665 1080H997ZM550 0H613L1913 1080H1813Z" fill="#fffcdf" stroke="none" opacity=".24"/>`;
 }
+
+function storyWideRoom(set){
+  return `<g transform="translate(0 36) scale(1 .72)">${storyRoom(set)}</g>
+    <g stroke-width="6" stroke="#976363">
+      <path d="M0 618H1920V817H0Z" fill="${set==="kitchen"?"#f1a881":"#be8e75"}"/>
+      ${repeat(8,i=>`<g transform="translate(${i*240} 635)">
+        <rect x="8" width="224" height="139" rx="9" fill="${set==="kitchen"?"#ffcf9c":"#ddb093"}"/>
+        <rect x="91" y="19" width="56" height="11" rx="5" fill="#ffe2af"/>
+      </g>`)}
+      <path d="M0 793H1920V1080H0Z" fill="#f8d6a2"/>
+      <path d="M0 818H1920M0 890H1920M0 994H1920" stroke="#dfac88"/>
+      ${repeat(10,i=>`<path d="M${i*240-120} 793L${i*333-538} 1080" stroke="#dfac88"/>`)}
+      <path d="M0 793H1920" stroke-width="11"/>
+    </g><rect width="1920" height="1080" stroke="none" fill="#fff3d8" opacity=".18"/>`;
+}

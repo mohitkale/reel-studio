@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { StorytimeEditor } from "./storytime-editor";
 import { z } from "zod";
 import { NativeSelect } from "@/components/ui/native-select";
-import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
+import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, storyLead, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
+import type { ModelSheet } from "@/series/storytime";
+import { StorytimeEditor } from "./storytime-editor";
 import { worldPresets, worldPhysics } from "@/video/world-physics";
 
 const boardSchema = z.looseObject({
@@ -67,11 +68,24 @@ export function WorldEditor({ input, busy, onEdit }: {
   const lastGrip=handling?.giveTo?handoffTime(beat):handling?.at ?? 0;
   const releases=[.75,1.5,2.5].map(delay=>Math.round((lastGrip+delay)*100)/100).filter(t=>t<=30);
   if(handling?.releaseAt!==undefined) releases.push(handling.releaseAt);
-  const member=beat.focus ?? scene.staging?.speaker ?? ids[0]!;
+  const full=beat.storytime?.framing==="full";
+  const visible=full?actors.map(a=>a.actor):ids;
+  const member=storyLead(beat,visible,scene.staging?.speaker);
   const characters=defaults.characters ?? [];
-  const design=characters.find(c=>c.actor===member);
-  const locked=board.scenes.some(({staging})=>staging?.locked && staging.world?.storytime &&
-    (staging.world.focus ?? staging.speaker ?? ids[0])===member);
+  function styleFor(id:string){
+    const design=characters.find(c=>c.actor===id);
+    const locked=!!board?.scenes.some(({staging})=>staging?.locked && staging.world?.storytime &&
+      (staging.world.storytime.framing==="full" ? !staging.world.actors || staging.world.actors.some(a=>a.actor===id)
+        : (staging.world.focus ?? staging.speaker ?? ids[0])===id));
+    const sheet:ModelSheet=design?.sheet??{hair:"bun",outfit:"hoodie"};
+    return {
+      name:nameOf(id), busy, locked, sheet,
+      onStyle:(sheet:ModelSheet)=>{
+        if(!locked) edit({}, {...defaults,characters:design?
+          characters.map(c=>c===design?{...c,sheet}:c):[...characters,{actor:id,design:"curls",sheet}]});
+      },
+    };
+  }
   function edit(change:Partial<WorldBeat>, world=defaults) {
     if (!board || busy || scene.staging?.locked) return;
     const next = { ...scene, staging:{ ...scene.staging, world:{ ...beat,...change } } };
@@ -85,21 +99,29 @@ export function WorldEditor({ input, busy, onEdit }: {
           {board.scenes.map((s,i)=><option key={i} value={i}>{i+1}. {s.headline}</option>)}
         </NativeSelect>
         {scene.staging?.locked ? <p>Unlock this scene to edit the performance.</p> :
-          beat.storytime ? <>
-            {ids.length>1 && <label>Focus
-              <NativeSelect disabled={busy} value={member} onChange={e=>edit({focus:e.target.value})}>
-                {ids.map(id=><option key={id} value={id}>{nameOf(id)}</option>)}
+          <>
+          {beat.storytime && <>
+            {visible.length>1 && <label>Focus
+              <NativeSelect disabled={busy} value={member} onChange={e=>{
+                const focus=e.target.value;
+                const acting=beat.actors?.find(a=>a.actor===focus)?.acting;
+                edit({focus,actors:beat.actors?.map(a=>a.actor===focus?{...a,acting:undefined}:a.actor===member?{...a,acting}:a)});
+              }}>
+                {visible.map(id=><option key={id} value={id}>{nameOf(id)}</option>)}
               </NativeSelect>
             </label>}
-            <StorytimeEditor key={selected+"-"+member} name={nameOf(member)} busy={busy} locked={locked}
-              shot={beat.storytime} sheet={design?.sheet??{hair:"bun",outfit:"hoodie"}}
-              onChange={storytime=>edit({storytime})}
-              onStyle={sheet=>{
-                if(!locked) edit({}, {...defaults,characters:design?
-                  characters.map(c=>c===design?{...c,sheet}:c):[...characters,{actor:member,design:"curls",sheet}]});
+            <StorytimeEditor key={selected+"-"+member} {...styleFor(member)}
+              shot={beat.storytime} transfer={!!handling}
+              onChange={storytime=>{
+                if(full && storytime.framing!=="full" && (beat.actors || handling || beat.physics)){
+                  if(window.confirm("Changing to a portrait removes this shot’s full-body directions, supporting keys and physics. Continue?"))
+                    edit({storytime,actors:undefined,physics:undefined,handling:undefined});
+                } else edit({storytime});
               }}/>
-          </> :
-          <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+          </>}
+          {(!beat.storytime || full) && <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+            {full && <legend className="mb-2 font-semibold">Full-body direction</legend>}
+            {!full && <>
             <label>Location
               <NativeSelect value={beat.environment ?? ""} onChange={e=>edit({environment:worldBeat.shape.environment.parse(e.target.value || undefined)})}>
                 <option value="">Default · {defaults.environment}</option>
@@ -153,7 +175,8 @@ export function WorldEditor({ input, busy, onEdit }: {
                 <Recovery name="Floor extras" delay={crowd.recover} change={recover=>edit({crowd:{...crowd,recover}})} />
               </>}
             </>}
-            <label>Prop carrier
+            </>}
+            {(!full || beat.storytime?.prop==="none")?<label>Prop carrier
               <NativeSelect value={handling?.actor ?? ""} onChange={e=>{
                 const actor=e.target.value;
                 edit({actors,handling:actor ? (handling?{...handling,actor}:start(actor)) : undefined});
@@ -162,7 +185,7 @@ export function WorldEditor({ input, busy, onEdit }: {
                 {actors.map(({actor})=><option key={actor} value={actor}
                   disabled={!allowed(handling?{...handling,actor}:start(actor))}>{nameOf(actor)}</option>)}
               </NativeSelect>
-            </label>
+            </label>:<p className="sm:col-span-2 text-muted-foreground">Choose “none” under Held object to pick up or pass a simulated prop.</p>}
             {handling && <>
               <label>Held prop
                 <NativeSelect value={handling.item} onChange={e=>edit({
@@ -217,6 +240,7 @@ export function WorldEditor({ input, busy, onEdit }: {
             </>}
             {actors.map((actor,i)=>{
               const name=nameOf(actor.actor);
+              const setActor=(patch:Partial<typeof actor>)=>edit({actors:actors.map((a,j)=>j===i?{...a,...patch}:a)});
               const holding=actor.actor===handling?.actor || actor.actor===handling?.giveTo;
               return (
                 <div key={actor.actor} className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
@@ -237,11 +261,36 @@ export function WorldEditor({ input, busy, onEdit }: {
                       ))}
                     </NativeSelect>
                   </label>
+                  {full && <>
+                    <label>{name} · Facing
+                      <NativeSelect value={actor.facing??""} onChange={e=>setActor({facing:blocking.shape.facing.parse(e.target.value||undefined)})}>
+                        <option value="">Automatic</option><option>left</option><option>right</option>
+                      </NativeSelect>
+                    </label>
+                    {(["x","to","at","duration"] as const).map(field=>(
+                      <label key={field}>{name} · {({x:"Start X",to:"End X",at:"Start (s)",duration:"Duration (s)"})[field]}
+                        <input className="block h-9 w-full rounded-md border px-2" type="number" step="any"
+                          disabled={field==="to" && (!!actor.contact || actor.actor===handling?.giveTo)}
+                          key={selected+"-"+actor[field]} defaultValue={actor[field]??""} placeholder="Automatic" onBlur={e=>{
+                            const input=e.currentTarget;
+                            const next=blocking.shape[field].safeParse(input.value===""?undefined:input.valueAsNumber);
+                            if(next.success && actor[field]!==next.data) setActor({[field]:next.data});
+                            else input.value=String(actor[field]??"");
+                          }}/>
+                      </label>
+                    ))}
+                    {actor.actor!==member && beat.storytime && <details className="sm:col-span-2">
+                      <summary className="cursor-pointer">{name} · Acting and appearance</summary>
+                      <StorytimeEditor supporting key={selected+"-"+actor.actor} {...styleFor(actor.actor)}
+                        shot={{...beat.storytime,prop:"none",animal:undefined,keys:actor.acting??[{at:0,pose:"rest",face:"curious"}]}}
+                        onChange={part=>setActor({acting:part.keys.map(k=>({at:k.at,pose:k.pose,face:k.face,view:k.view,look:k.look,motion:k.motion,effect:k.effect,sound:k.sound}))})}/>
+                    </details>}
+                  </>}
                   <label>{name} · View
                     <NativeSelect value={actor.view ?? "front"} onChange={e=>edit({
                       actors:actors.map((a,j)=>i===j ? {...a,view:blocking.shape.view.parse(e.target.value)} : a),
                     })}>
-                      {views.map(v=><option key={v} disabled={holding && v==="back"}>{v}</option>)}
+                      {views.map(v=><option key={v} disabled={(holding || full) && v==="back"}>{v}</option>)}
                     </NativeSelect>
                   </label>
                   {(actor.action==="fall" || actor.react==="fall") &&
@@ -259,11 +308,12 @@ export function WorldEditor({ input, busy, onEdit }: {
                   physics:e.target.value==="clear" ? {preset:"clear"} :
                     e.target.value ? worldPhysics.parse({...beat.physics,preset:e.target.value}) : undefined,
                 })}>
-                  <option value="">Continue in this location</option>
+                  <option value="">{full?"No physics setup":"Continue in this location"}</option>
                   {worldPresets.filter(v=>v!=="custom").map(v=><option key={v}>{v}</option>)}
                 </NativeSelect>
               </label>}
           </fieldset>}
+          </>}
       </div>
     </details>
   );

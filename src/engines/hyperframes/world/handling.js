@@ -1,5 +1,6 @@
 // Render the same baked grip constraints for forward playback and seeks.
-function handledItem(item){
+function handledItem(item,storytime){
+  if(storytime && item==="parcel") return storyParcel();
   if(item==="ball")return propArt({shape:"ball",width:110,height:110},0);
   if(item==="cup")return `<path d="M-36-49H36L29 51H-29Z" fill="#fff3d8"/>
     <path d="M-35-20H35L32 25H-32Z" fill="#137f78"/><path d="M-40-47V-57H-33V-66H33V-57H40V-47Z" fill="#754037"/>
@@ -30,7 +31,7 @@ function handleProp(shot){
       pose.open=!pose.fingers.active && pose.fingers.fan>.5;
       poses.set(actor.actor,pose);
     }
-    layer.innerHTML=handledItem(h.item);
+    layer.innerHTML=handledItem(h.item,shot.storytime);
     move("handled",v(0),v(1),v(2));
     return poses;
   }
@@ -45,7 +46,7 @@ function handleProp(shot){
   if(!released) reachHand(rest,1,owner.scale,dir,x-dir*(h.radius+19*owner.scale),y,-dir*90);
   if(!released)rest.fingers={...fingers(h,null,0,t,owner.scale),face:dir,scale:owner.scale};
   poses.set(owner.actor,rest);
-  layer.innerHTML=handledItem(h.item);
+  layer.innerHTML=handledItem(h.item,shot.storytime);
   move("handled",x,y);
   return poses;
 }
