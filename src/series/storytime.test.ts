@@ -160,6 +160,34 @@ describe("Storytime",()=>{
     expect(floor.guest!.frames.at(-1)![6]).toBe(1);
   });
 
+  it("bakes independent head, feet, arm and tail contacts for a mixed animal cast",()=>{
+    for(const board of [foam,delivery]){
+      const {episode}=compileSeries(board);
+      const timing=draftTimeline(episode);
+      const last=worldPlan(episode,timing).shots.at(-1)!;
+      expect(last.animals.map(a=>a.id)).toEqual(last.storytime!.animals!.map(a=>a.id));
+      expect(last.animals).toHaveLength(2);
+      for(const a of [last.guest!,...last.animals]){
+        expect(a.frames.every(f=>f.length>=22 && f.every(Number.isFinite))).toBe(true);
+        expect(a.frames.some(f=>Math.abs(f[15]!-f[9]!)>5)).toBe(true);
+        expect(a.frames.some(f=>Math.abs(f[18]!-f[21]!)>25)).toBe(true);
+      }
+      expect(last.animals[0]!.frames[0]).toHaveLength(25);
+      expect(last.animals[1]!.frames[0]).toHaveLength(22);
+      expect(worldPlan(episode,timing).shots.at(-1)!.animals).toEqual(last.animals);
+    }
+  });
+
+  it("keeps six independent animals on one stage and checks marks, keys and framing",()=>{
+    const animals=["kitten","chick","fox","rabbit","panda","puppy"].map((species,i)=>({species,id:"pet-"+i,x:150+285*i}));
+    const stage={set:"study",framing:"full",prop:"none",keys:[{at:0,pose:"rest",face:"joy"}],animals};
+    expect(storyShot.safeParse(stage).success).toBe(true);
+    for(const invalid of [{framing:"medium"},{animal:"fox",prop:"box"},
+      {animals:[animals[0],{...animals[1],x:156}]},{animals:[animals[0],{...animals[1],id:"pet-0"}]},
+      {animals:[{...animals[0],keys:[{at:.6,action:"wave",vx:10}]}]}])
+      expect(storyShot.safeParse({...stage,...invalid}).success).toBe(false);
+  });
+
   it("responds to pressure and rejects impossible guest cues",()=>{
     const {episode}=compileSeries(foam);
     const timing=draftTimeline(episode);

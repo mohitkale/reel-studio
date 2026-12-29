@@ -3,10 +3,10 @@ import { designs, handoffTime, moveDuration, releaseTime, strikePose, storyLead,
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
-import { storyGrip, storyGuestPlan } from "../storytime/grip";
+import { storyGrip, storyGuestPlans } from "../storytime/grip";
 import { gripGoal, socket, travelPose } from "./movement.js";
 
-type Setup = Required<Omit<ContactOptions,"guest">> & { guest?:ContactOptions["guest"]; cue:WorldPhysics; at:number; until:number };
+type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
 type Crowd = NonNullable<WorldBeat["crowd"]>;
 
 function stepsFor(distance:number, scale:number, duration:number, running:boolean) {
@@ -190,18 +190,18 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if (cue?.preset==="clear") track=-1;
     else if(cue) {
       track=setups.push({cue,at:release,until:end,strikes:actors.flatMap(a=>a.strike?[a.strike]:[]),
-        guards:[],falls:[],grips:[]})-1;
+        guards:[],falls:[],grips:[],guests:[]})-1;
     }
     const setup=setups[track];
     if(setup) setup.until=end;
     const standalone: (Pick<ReturnType<typeof bakeWorld>,"hits"|"rate"|"poses"> & {at:number})[]=[];
     let grip:Setup["grips"][number]|undefined;
-    let guest:ContactOptions["guest"];
+    let guests:Setup["guests"]=[];
     if(beat.storytime && !settings.reduced){
       const carrier=actors.find(a=>a.actor===lead)!;
       grip=storyGrip(beat.storytime,carrier,cast.find(c=>c.id===lead)?.sheet,start,end,setup?.at??start);
-      guest=storyGuestPlan(beat.storytime,carrier,start,end,setup?.at??start);
-      if(guest && setup) setup.guest=guest;
+      guests=storyGuestPlans(beat.storytime,carrier,start,end,setup?.at??start);
+      if(setup) setup.guests.push(...guests);
       if(grip && setup) setup.grips.push(grip);
     }
     if(handling && !settings.reduced){
@@ -238,10 +238,10 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       } else if(!settings.reduced) separate.push(a);
     }
     let localGrip:ReturnType<typeof bakeWorld>["grips"][number]|undefined;
-    let localGuest:ReturnType<typeof bakeWorld>["guest"];
-    if((grip || guest) && !setup){
-      const {hits,poses,rate,grips,guest:motion}=bakeWorld({preset:"clear"},dur,{
-        falls:separate.map(a=>participant(a,start)),grips:grip?[grip]:[],guest,
+    let localGuest:ReturnType<typeof bakeWorld>["guests"]|undefined;
+    if((grip || guests.length) && !setup){
+      const {hits,poses,rate,grips,guests:motion}=bakeWorld({preset:"clear"},dur,{
+        falls:separate.map(a=>participant(a,start)),grips:grip?[grip]:[],guests,
       });
       standalone.push({at:start,hits,poses,rate});
       localGrip=grips[0];
@@ -277,8 +277,9 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const source=tracks[track] ?? standalone[0];
     const held=localGrip ?? tracks[track]?.grips.find(g=>g.first===Math.round((start-source!.at)*source!.rate));
     const grip=held && source && {...held,at:source.at,rate:source.rate};
-    const animal=localGuest??tracks[track]?.guest;
-    const guest=animal && source && shot.storytime && {...animal,at:source.at,rate:source.rate};
+    const animals=source && shot.storytime?(localGuest??tracks[track]?.guests??[])
+      .map(animal=>({...animal,at:source.at,rate:source.rate})):[];
+    const guest=animals.find(a=>a.id===undefined);
     for(const event of shot.handling?grip?.events ?? []:[]){
       if(event.kind==="miss" || event.kind==="release" || (event.kind==="pickup" && shot.handling?.pickup==="carry")) continue;
       sounds.push({at:grip!.at+event.tick/grip!.rate,kind:event.kind==="pass"?"clink":
@@ -313,9 +314,9 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       else if(hit.actor || hit.landing) sounds.push({at:hit.at,kind:"impact",gain:hit.landing ? .74 : .56});
       else sounds.push({at:hit.at,kind:hit.speed>730?"impact":"clink",gain:Math.min(.94,hit.speed/900)});
     }
-    return {...shot,impacts,grip,guest};
+    return {...shot,impacts,grip,guest,animals:animals.filter(a=>a.id!==undefined)};
   });
   // Grip samples now live on their owning shots. Avoid serializing them twice.
-  return {settings,cast,shots,tracks:tracks.map(({grips:_,guest:_guest,...track})=>track),
+  return {settings,cast,shots,tracks:tracks.map(({grips:_,guests:_guests,...track})=>track),
     duration:timeline.total,sounds:sounds.sort((a,b)=>a.at-b.at)};
 }

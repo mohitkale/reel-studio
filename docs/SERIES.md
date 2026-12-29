@@ -1983,7 +1983,9 @@ with `dryRun: true` to check it.
 **Keep the same character across shots.** In `pack.world.characters[]` set
 `actor` to a cast ID and keep its full-body `design`. A `sheet` such as
 `{"hair":"bob","outfit":"sweater","build":"slim","glasses":true}` sets the
-Storytime appearance. Clothing takes its color from the cast. Try `hairColor`,
+Storytime appearance. Mix `bun`, `quiff`, `bob`, `coils`, `braids` or `beanie`
+with `hoodie`, `sweater`, `overalls`, `varsity`, `raincoat` or `sailor`.
+Clothing takes its color from the cast. Try `hairColor`,
 `accent`, `freckles` and the character's `skin` for variations. Set **Framing**
 to **sheet** to inspect six poses together, then switch back to a performance shot.
 The sheet is shared, so edits apply to this character across the episode.
@@ -2054,9 +2056,8 @@ respond to load, rotation and contact. Pressure affects the palm constraint.
 Use `releaseAt` to open the hand. Storytime handoffs drive the fingers from
 actual pickup, transfer and release events.
 
-**Direct a kitten or chick.** Choose **Guest → kitten** or **chick**, then
-open **Guest actions**. Each shot supports one animal in addition to your
-human cast. With a mug or box, use the human drawings’ `reveal` to stage the
+**Direct an animal.** Choose a kitten, chick, puppy, rabbit, fox or panda
+under **Guest**, then open **Guest actions**. With a mug or box, use the human drawings’ `reveal` to stage the
 entrance. The guest’s own `keys` run in seconds from the cut. Add a `hop`
 to leave the container. The guest now travels under gravity, collides with
 the set and can hop again after landing. The container recoils at takeoff.
@@ -2086,8 +2087,25 @@ Use up to 16 actions in increasing time order. `look-left`, `look-right`,
 uses pixels per second. Negative `vx` goes left and negative `vy` goes up.
 `flutter` briefly adds lift in flight. Set `guest.mass` from 0.08 to 2 and
 `guest.bounce` from 0 to 0.75. Use a wide shot to keep the landing visible.
-The animal has one collision body. Its face, wings, paws and tail are drawn
-parts. Pots and reference sheets support the illustrated reveal only.
+The head, torso, feet, paws or wings and any moving tail are linked bodies.
+The joints let them react to collisions and settle after landing. Pots and
+reference sheets support the illustrated reveal only.
+
+**Stage several animals.** With **Framing → full**, choose **Add floor animal**.
+Up to six animals can share a shot, including the lead guest. Each floor
+animal needs a distinct ID and its own starting position. Set `scale` from
+0.65 to 1.6 and keep their starting positions apart. Give each animal its
+own action times, mass and bounce. For example, add this `animals` array
+alongside `guest` in the example above to have a rabbit hop toward the chick.
+
+```json
+[
+  { "id": "mochi", "species": "rabbit", "x": 1220, "scale": 1.1,
+    "keys": [{ "at": 0.65, "action": "hop", "vx": -270, "vy": -420 }] },
+  { "id": "pip", "species": "fox", "x": 1540,
+    "keys": [{ "at": 0.2, "action": "look-left" }, { "at": 1.2, "action": "wave" }] }
+]
+```
 
 **Add physical action.** Full shots use the same stage coordinates and
 Matter.js solver as illustrated worlds. Use `world.physics` to add loose bodies,

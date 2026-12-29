@@ -139,17 +139,19 @@ function sampleCarry(shot,f,s,root,scale){
 }
 
 // The animal clock is independent of the lead's stepped drawings.
-function sampleGuest(shot,sec,quiet){
-  const s=shot.storytime,g=shot.guest;
+function sampleGuest(shot,sec,quiet,extra){
+  const s=shot.storytime,g=extra?shot.animals?.find(a=>a.id===extra.id):shot.guest;
+  const plan=extra??s.guest;
   if(!g){
-    if(quiet && s.guest?.x!==undefined)return {x:s.guest.x,y:880-120*portraitScale,
-      scale:portraitScale,angle:0,free:true,landed:true,look:0,wave:0,flap:0,tilt:0,time:0};
+    const scale=portraitScale*(extra?.scale??1);
+    if(quiet && plan?.x!==undefined)return {x:plan.x,y:880-120*scale,
+      scale,angle:0,free:true,landed:true,look:0,wave:0,flap:0,tilt:0,time:0};
     return;
   }
   const frame=Math.min(g.frames.length-1,Math.max(0,(t-g.at)*g.rate-g.first));
   const i=Math.floor(frame),a=g.frames[i],b=g.frames[i+1]??a;
   const get=n=>mix(a[n],b[n],frame-i);
-  const cues=s.guest?.keys??[];
+  const cues=plan?.keys??[];
   const since=name=>sec-(cues.findLast(k=>k.at<=sec && k.action===name)?.at??-Infinity);
   const turn=since("look-left")<since("look-right")?-1:1;
   const age=Math.min(since("look-left"),since("look-right"));
@@ -160,6 +162,7 @@ function sampleGuest(shot,sec,quiet){
   const flutter=flap<.65?Math.sin(Math.PI*flap/.65)*(.6+.4*Math.sin(flap*42)):0;
   const squash=landed?Math.min(.17,Math.max(0,(g.frames[Math.max(0,i-3)][5]-get(5))*.018)):0;
   return {x:get(0),y:get(1),angle:get(2),scale:g.scale,free,landed,look,blink,time:sec,
+    parts:a.slice(7).map((_,n)=>get(7+n)),
     tilt:look*6+Math.sin(sec*5)*3-get(4)*.55,squash,
     wave:wave<.76?Math.sin(wave*Math.PI/.76)*(.8+.2*Math.sin(wave*25)):0,
     flap:Math.max(flutter,free && !landed?.49+.33*Math.sin(sec*39):0)};

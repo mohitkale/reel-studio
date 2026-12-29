@@ -15,7 +15,7 @@
         "id": "kai",
         "name": "Kai",
         "voiceId": "am_michael",
-        "color": "#f9ac39"
+        "color": "#5751aa"
       },
       {
         "id": "mae",
@@ -32,11 +32,12 @@
           "design": "courier",
           "sheet": {
             "build": "broad",
-            "hair": "quiff",
-            "outfit": "overalls",
+            "hair": "beanie",
+            "outfit": "raincoat",
             "hairColor": "#323054",
             "glasses": true,
-            "freckles": false
+            "freckles": false,
+            "accent": "#ffbc3e"
           },
           "scale": 1.06
         },
@@ -44,12 +45,13 @@
           "actor": "mae",
           "design": "curls",
           "sheet": {
-            "hair": "bun",
-            "outfit": "hoodie",
-            "accent": "#ffcc52",
+            "hair": "braids",
+            "outfit": "sailor",
+            "accent": "#ffd25c",
             "freckles": true
           },
-          "scale": 1.02
+          "scale": 1.02,
+          "skin": "honey"
         }
       ]
     }
@@ -92,6 +94,52 @@
                 "pose": "rest",
                 "face": "curious",
                 "motion": "spring"
+              }
+            ],
+            "animals": [
+              {
+                "id": "pepper",
+                "species": "puppy",
+                "x": 1596,
+                "scale": 1.3,
+                "keys": [
+                  {
+                    "at": 0.22,
+                    "action": "look-left"
+                  },
+                  {
+                    "at": 2.3,
+                    "action": "hop",
+                    "vx": -161,
+                    "vy": -430
+                  },
+                  {
+                    "at": 3.17,
+                    "action": "wave"
+                  }
+                ]
+              },
+              {
+                "id": "bean",
+                "species": "panda",
+                "x": 1789,
+                "scale": 1.26,
+                "keys": [
+                  {
+                    "at": 0.88,
+                    "action": "wave"
+                  },
+                  {
+                    "at": 1.9,
+                    "action": "look-left"
+                  },
+                  {
+                    "at": 2.64,
+                    "action": "hop",
+                    "vx": -120,
+                    "vy": -324
+                  }
+                ]
               }
             ]
           },
@@ -361,7 +409,53 @@
                   "action": "look-right"
                 }
               ]
-            }
+            },
+            "animals": [
+              {
+                "id": "pepper",
+                "species": "puppy",
+                "x": 1790,
+                "scale": 1.38,
+                "keys": [
+                  {
+                    "at": 0,
+                    "action": "look-left"
+                  },
+                  {
+                    "at": 1.3,
+                    "action": "hop",
+                    "vx": -141,
+                    "vy": -470
+                  },
+                  {
+                    "at": 2.56,
+                    "action": "wave"
+                  }
+                ]
+              },
+              {
+                "id": "bean",
+                "species": "panda",
+                "x": 158,
+                "scale": 1.29,
+                "keys": [
+                  {
+                    "at": 0.24,
+                    "action": "look-right"
+                  },
+                  {
+                    "at": 1.6,
+                    "action": "wave"
+                  },
+                  {
+                    "at": 2.64,
+                    "action": "hop",
+                    "vx": 53,
+                    "vy": -420
+                  }
+                ]
+              }
+            ]
           },
           "focus": "kai",
           "actors": [

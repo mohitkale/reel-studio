@@ -320,7 +320,10 @@
                             "enum": [
                               "bun",
                               "quiff",
-                              "bob"
+                              "bob",
+                              "coils",
+                              "braids",
+                              "beanie"
                             ],
                             "description": "Hairstyle reused across this actor's storytime shots."
                           },
@@ -329,7 +332,10 @@
                             "enum": [
                               "hoodie",
                               "sweater",
-                              "overalls"
+                              "overalls",
+                              "varsity",
+                              "raincoat",
+                              "sailor"
                             ],
                             "description": "Clothing cut. The cast color supplies the fabric color."
                           },
@@ -2718,11 +2724,15 @@
                             "enum": [
                               "kitten",
                               "chick",
+                              "puppy",
+                              "rabbit",
+                              "fox",
+                              "panda",
                               "none"
                             ]
                           },
                           "guest": {
-                            "description": "Direct the kitten or chick separately from its human co-stars.",
+                            "description": "Direct the lead animal separately from its human co-stars.",
                             "type": "object",
                             "properties": {
                               "x": {
@@ -2790,6 +2800,108 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "animals": {
+                            "description": "Additional floor animals with independent actions. Up to six animals total in full framing.",
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 64,
+                                  "maximum": 1856,
+                                  "description": "Floor position from the left of the full stage, in pixels."
+                                },
+                                "mass": {
+                                  "description": "Guest mass in hand units.",
+                                  "type": "number",
+                                  "minimum": 0.08,
+                                  "maximum": 2
+                                },
+                                "bounce": {
+                                  "description": "Guest restitution on landing.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.75
+                                },
+                                "keys": {
+                                  "description": "Time the animal separately. Hop leaves the container and flutter adds lift.",
+                                  "maxItems": 16,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "at": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 29,
+                                        "description": "Seconds from the cut, independent of the human drawings."
+                                      },
+                                      "action": {
+                                        "type": "string",
+                                        "enum": [
+                                          "look-left",
+                                          "look-right",
+                                          "blink",
+                                          "wave",
+                                          "hop",
+                                          "flutter"
+                                        ],
+                                        "description": "Turn the gaze, blink, wave, hop away from a support or flutter for extra lift."
+                                      },
+                                      "vx": {
+                                        "description": "Hop velocity across the stage in pixels per second. Negative goes left.",
+                                        "type": "number",
+                                        "minimum": -950,
+                                        "maximum": 950
+                                      },
+                                      "vy": {
+                                        "description": "Upward hop velocity, in pixels per second.",
+                                        "type": "number",
+                                        "minimum": -900,
+                                        "maximum": -120
+                                      }
+                                    },
+                                    "required": [
+                                      "at",
+                                      "action"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                  "description": "Stable ID for this animal in the shot."
+                                },
+                                "species": {
+                                  "type": "string",
+                                  "enum": [
+                                    "kitten",
+                                    "chick",
+                                    "puppy",
+                                    "rabbit",
+                                    "fox",
+                                    "panda"
+                                  ],
+                                  "description": "Animal design and articulated body."
+                                },
+                                "scale": {
+                                  "description": "Animal size relative to the default.",
+                                  "type": "number",
+                                  "minimum": 0.65,
+                                  "maximum": 1.6
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "id",
+                                "species"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "fps": {
                             "description": "Drawings per second. Camera motion and audio keep their original timing.",

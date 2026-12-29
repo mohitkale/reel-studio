@@ -113,7 +113,7 @@ export function WorldEditor({ input, busy, onEdit }: {
             <StorytimeEditor key={selected+"-"+member} {...styleFor(member)}
               shot={beat.storytime} transfer={!!handling}
               onChange={storytime=>{
-                if(full && storytime.framing!=="full" && (beat.actors || handling || beat.physics || beat.storytime?.guest?.x!==undefined)){
+                if(full && storytime.framing!=="full" && (beat.actors || handling || beat.physics || beat.storytime?.guest?.x!==undefined || beat.storytime?.animals?.length)){
                   if(window.confirm("Changing to a portrait removes this shot’s full-body directions, floor guest, supporting keys and physics. Continue?"))
                     edit({storytime,actors:undefined,physics:undefined,handling:undefined});
                 } else edit({storytime});

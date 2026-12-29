@@ -9,7 +9,7 @@ const fps = 60;
 const rad = Math.PI / 180;
 
 export type ContactOptions = {
-  guest?:GuestPlan;
+  guests?:GuestPlan[];
   falls?: Fall[];
   grips?: (Grip|IllustratedGrip)[];
   strikes?: {body:string; velocity:number}[];
@@ -23,7 +23,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const all=(options.falls ?? []).map((f,i)=>ragdoll(f,-1-i));
   const dolls=all.filter(d=>!d.mark.from);
   const owner=new Map(dolls.flatMap(d=>d.bodies.map(b=>[b,d] as const)));
-  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length && !options.grips?.length && !options.guest});
+  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length && !options.grips?.length && !options.guests?.length});
   engine.gravity.y = cue.preset==="clear" ? 1.45 : cue.gravity ?? 1.45;
   const walls = [[960,ground+60,2400,120],[-60,0,120,2200],[1980,0,120,2200]] as const;
   const props = bodies.map(b => {
@@ -88,8 +88,9 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     container=grip.container;
     return grip;
   });
-  const guest=options.guest && guestMotion(engine,options.guest,rate,container);
-  const simulations=guest?[...grips,guest]:grips;
+  const guests=(options.guests??[]).map((plan,i)=>guestMotion(engine,plan,rate,
+    plan.x===undefined?container:undefined,-1-all.length-guards.length-i));
+  const simulations=[...grips,...guests];
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
   const landed=new Set<typeof all[number]>();
   const struck=new Set<typeof all[number]>();
@@ -240,5 +241,5 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     if (!simulations.length && !all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
   }
   const poses=all.map(d=>d.track).filter(d=>d.frames.length);
-  return {props:props.map(p=>p.art),links,frames,hits,poses,rate,grips:grips.map(g=>g.track),guest:guest?.track};
+  return {props:props.map(p=>p.art),links,frames,hits,poses,rate,grips:grips.map(g=>g.track),guests:guests.map(g=>g.track)};
 }

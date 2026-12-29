@@ -4,6 +4,7 @@ function storyCostume(f,actor,p){
   const {cloth,skin,accent}=p;
   const hood=actor.sheet?.outfit==="hoodie" || !actor.sheet?.outfit;
   const bib=actor.sheet?.outfit==="overalls";
+  const style=actor.sheet?.outfit;
   return `<g transform="translate(${783+f.lean} ${661+f.pose[1]*.41}) scale(${p.build} 1)">
     ${hood?`<path d="M-151 60Q-315-93-189-146Q-90-182 45-112Q224-129 202 40Z" fill="${cloth}"/>
       <path d="M-158 16Q-253-111-78-100L129-43L84 53Z" fill="#562536" opacity=".5"/>`:""}
@@ -16,6 +17,12 @@ function storyCostume(f,actor,p){
       <path d="M13 194L12 217M101 176L106 197" stroke-width="15" stroke="${accent}"/>`:
       `<path d="M-87-28Q3 82 107-25" stroke="${accent}" stroke-width="34"/>
       <path d="M-81-8Q1 102 113-4" stroke-width="7"/>`}
+    ${style==="varsity"?`<path d="M0 41V375M-208 324H209M-211 353H209" stroke="#fff3da" stroke-width="17"/>
+      <path d="M68 79H151V148L112 174L68 148Z" fill="${accent}"/><path d="M88 111L115 132L136 102"/>`:""}
+    ${style==="raincoat"?`<path d="M-153-6L0 54L154-8L96 106L0 54L-97 107Z" fill="${accent}"/>
+      <path d="M0 62V381M-186 238H-70M63 238H180"/>${repeat(3,i=>`<circle cx="26" cy="${115+i*79}" r="13" fill="#fff4ca"/>`)}`:""}
+    ${style==="sailor"?`<path d="M-167-31L0 115L160-31M-197 263H205M-201 314H211" stroke="#fffceb" stroke-width="27"/>
+      <path d="M-23 87H21L34 190L0 222L-33 182Z" fill="${accent}"/>`:""}
     ${bib?`<path d="M-137-6L-92-20L-44 130L125 130L132-13L166-6L170 134L203 184L198 505H-124L-131 154L-83 132Z" fill="#43738e"/>
       <path d="M-24 178H129L116 261Q65 299-16 259Z" fill="#5692ac"/>
       <circle cx="-66" cy="138" r="15" fill="${accent}"/><circle cx="147" cy="138" r="15" fill="${accent}"/>`:""}

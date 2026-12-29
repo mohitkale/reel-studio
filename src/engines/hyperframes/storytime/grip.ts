@@ -6,11 +6,16 @@ import { sampleDrawing, storyReach, storyBuild, storyHold, storySpace, portraitS
 
 type Performer = {actor:string; scale:number; facing:string};
 
-export function storyGuestPlan(shot:StoryShot,actor:Performer,start:number,end:number,base:number):GuestPlan|undefined {
-  if(!shot.animal || shot.animal==="none" || shot.prop==="pot" || shot.framing==="sheet")return;
-  return {...shot.guest,kind:shot.animal,from:start-base,until:end-base,
+export function storyGuestPlans(shot:StoryShot,actor:Performer,start:number,end:number,base:number):GuestPlan[] {
+  if(shot.framing==="sheet")return [];
+  const timing={from:start-base,until:end-base};
+  const plans:GuestPlan[]=(shot.animals??[]).map(a=>({...a,...timing,
+    kind:a.species,scale:portraitScale*(a.scale??1),reveal:()=>1}));
+  if(shot.animal && shot.animal!=="none" && shot.prop!=="pot")
+    plans.unshift({...shot.guest,...timing,kind:shot.animal,
     scale:portraitScale*(shot.framing==="full" && shot.guest?.x===undefined?actor.scale:1),
-    reveal:seconds=>sampleDrawing(shot.keys,seconds).reveal};
+    reveal:seconds=>sampleDrawing(shot.keys,seconds).reveal});
+  return plans;
 }
 
 // Both close-ups and ensembles use stage pixels. Portraits have a fixed

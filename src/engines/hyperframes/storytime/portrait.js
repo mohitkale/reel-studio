@@ -112,6 +112,9 @@ function storyHead(f,actor,palette){
     </g>`:""}
     <path d="M-206 34C-289-97-184-248-53-247C105-300 272-179 212 18L184 133Q123 209-88 190Q-184 168-206 34Z" fill="${hair}"/>
     ${bob?`<path d="M-220-69L-262 131Q-269 208-164 218L-114 216L-115 177H130L136 218Q239 232 245 148L216-105Z" fill="${hair}"/>`:""}
+    ${sheet.hair==="braids"?[-1,1].map(side=>`<g transform="translate(${side*192} 44) rotate(${f.bounce+side*-8})">
+      ${repeat(4,i=>`<ellipse cx="${i%2?8:-8}" cy="${i*46}" rx="${53-i*4}" ry="43" fill="${hair}"/>`)}
+      <path d="M-36 155L39 160L32 184L-33 180Z" fill="${accent}"/></g>`).join(""):""}
     ${storyFace(f,sheet,palette)}
     ${storyEyes(f,sheet)}
     ${f.key.view==="profile"?"":`<path d="${f.key.view==="front"?"M-9 72Q3 84 13 70":"M39 54Q43 71 55 73Q70 80 44 87"}" stroke-width="6" stroke="#a54742"/>`}
@@ -121,6 +124,13 @@ function storyHead(f,actor,palette){
         "M-163 45Q-232 16-225-88Q-217-193-91-228Q-16-252 28-218Q100-253 182-181Q223-165 224-92Q228-59 208-32Q145-49 99-126Q79-73-27-47L-15-81Q-67-39-131-38L-134 58Z"}" fill="${hair}"/>
       <path d="M-190-92Q-171-159-102-164M-74-179Q-34-196-11-172M58-172Q90-191 130-157" stroke="#ffded4" stroke-width="15" opacity=".22"/>
       <path d="${f.key.view==="front"?"":"M-169-38Q-152 19-166 49"}M148-158Q162-111 202-85" stroke="#241b32" opacity=".5"/>
+      ${sheet.hair==="coils"?repeat(9,i=>`<g transform="translate(${(i-4)*51} ${-126-92*Math.sin(Math.PI*i/8)})">
+        <circle r="${72+i%3*6}" fill="${hair}"/><path d="M-31-16Q-21-48 9-37" stroke="#ffd6bb" opacity=".25" stroke-width="13"/></g>`):""}
+      ${sheet.hair==="beanie"?`<g transform="rotate(5)">
+        <circle cy="-291" r="48" fill="${accent}"/>
+        <path d="M-231-111Q-207-297 0-279Q215-282 232-101Z" fill="${palette.cloth}"/>
+        <path d="M-232-152Q-35-208 223-146Q252-128 231-73Q-10-127-236-76Q-260-119-232-152Z" fill="${accent}"/>
+        <path d="M-49-254Q-98-227-99-185M63-253Q101-223 99-185" opacity=".35"/></g>`:""}
       <g transform="translate(-170 -59) rotate(-25)" fill="${accent}">
         <rect x="-41" y="-20" width="78" height="19" rx="10" stroke-width="6"/>
         <rect x="-31" y="10" width="62" height="16" rx="9" stroke-width="6"/>

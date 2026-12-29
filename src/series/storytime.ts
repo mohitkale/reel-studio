@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 export const builds = ["regular", "slim", "broad"] as const;
-export const hairstyles = ["bun", "quiff", "bob"] as const;
-export const wardrobes = ["hoodie", "sweater", "overalls"] as const;
+export const hairstyles = ["bun", "quiff", "bob", "coils", "braids", "beanie"] as const;
+export const wardrobes = ["hoodie", "sweater", "overalls", "varsity", "raincoat", "sailor"] as const;
+export const species = ["kitten","chick","puppy","rabbit","fox","panda"] as const;
 export const expressions = ["proud", "joy", "content", "curious", "uneasy", "shock", "squint", "flat", "angry", "tender"] as const;
 export const poses = ["rest", "show", "sip", "listen", "inspect", "flinch", "brace", "shrug", "hug", "place"] as const;
 export const framings = ["medium", "close", "insert", "reaction", "full", "sheet"] as const;
@@ -65,6 +66,12 @@ const guest=z.strictObject({
   bounce:z.number().min(0).max(.75).optional().describe("Guest restitution on landing."),
   keys:z.array(guestKey).max(16).optional().describe("Time the animal separately. Hop leaves the container and flutter adds lift."),
 });
+const stageAnimal=guest.extend({
+  id:z.string().regex(/^[a-z][a-z0-9-]{0,23}$/).describe("Stable ID for this animal in the shot."),
+  species:z.enum(species).describe("Animal design and articulated body."),
+  x:guest.shape.x.unwrap().describe("Floor position from the left of the full stage, in pixels."),
+  scale:z.number().min(.65).max(1.6).optional().describe("Animal size relative to the default."),
+});
 const dynamics=z.strictObject({
   mass:z.number().min(.2).max(5).optional().describe("Held object mass in units of one hand. Higher values add more lag."),
   bounce:z.number().min(0).max(.9).optional().describe("Restitution after contact, from zero to 0.9."),
@@ -78,25 +85,39 @@ export const storyShot = z.strictObject({
   dynamics: dynamics.optional().describe("Tune the automatic Matter.js grip for a mug or box. Leave out releaseAt to carry through the cut."),
   ballArt: z.enum(["basketball","yarn","clock"]).optional().describe("Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical."),
   hands: z.enum(["both","left","right"]).optional().describe("Use both hands, or the character's own left or right hand as seen from their perspective."),
-  animal: z.enum(["kitten","chick","none"]).optional().describe("Optional guest in the object or on the stage."),
-  guest:guest.optional().describe("Direct the kitten or chick separately from its human co-stars."),
+  animal: z.enum([...species,"none"]).optional().describe("Optional guest in the object or on the stage."),
+  guest:guest.optional().describe("Direct the lead animal separately from its human co-stars."),
+  animals:z.array(stageAnimal).max(6).optional().describe("Additional floor animals with independent actions. Up to six animals total in full framing."),
   fps: z.union([z.literal(12),z.literal(15),z.literal(24)]).optional().describe("Drawings per second. Camera motion and audio keep their original timing."),
   messy: z.boolean().optional().describe("Start the shot with foam on the actor after an earlier splash."),
   keys: z.array(drawingKey).min(1).max(24).describe("Ordered acting drawings. Use repeated poses to leave time for a joke."),
-}).superRefine(({keys,animal,prop,dynamics,guest,framing},ctx)=>{
+}).superRefine(({keys,animal,animals,prop,dynamics,guest,framing},ctx)=>{
   if(dynamics && prop!=="mug" && prop!=="box")
     ctx.addIssue({code:"custom",path:["dynamics"],message:"Use dynamics with a mug or box."});
   if(guest && (!animal || animal==="none" || prop==="pot"))
-    ctx.addIssue({code:"custom",path:["guest"],message:"Direct a kitten or chick with a mug, box or floor mark."});
+    ctx.addIssue({code:"custom",path:["guest"],message:"Direct an animal with a mug, box or floor mark."});
   if(guest?.x!==undefined && (framing!=="full" || prop!=="none"))
     ctx.addIssue({code:"custom",path:["guest","x"],message:"Floor guests need full framing and prop none."});
   if(prop==="none" && animal && animal!=="none" && guest?.x===undefined)
     ctx.addIssue({code:"custom",path:["animal"],message:"Choose an object or give the guest a floor mark."});
-  guest?.keys?.forEach((k,i,all)=>{
+  if(animals?.length && (framing!=="full" || animals.length+(animal && animal!=="none"?1:0)>6))
+    ctx.addIssue({code:"custom",path:["animals"],message:"Use full framing and at most six animals including the lead guest."});
+  const ids=new Set<string>();
+  const marks=guest?.x===undefined?[]:[{x:guest.x,scale:1}];
+  for(const [i,a] of (animals??[]).entries()){
+    if(ids.has(a.id))ctx.addIssue({code:"custom",path:["animals",i,"id"],message:"Use distinct animal IDs."});
+    ids.add(a.id);
+    const scale=a.scale??1;
+    if(marks.some(m=>Math.abs(m.x-a.x)<44*(m.scale+scale)))
+      ctx.addIssue({code:"custom",path:["animals",i,"x"],message:"Separate the starting floor positions."});
+    marks.push({x:a.x,scale});
+  }
+  for(const [n,member] of [guest,...(animals??[])].entries()) member?.keys?.forEach((k,i,all)=>{
+    const path=n?["animals",n-1,"keys",i]:["guest","keys",i];
     if(i && k.at<=all[i-1]!.at)
-      ctx.addIssue({code:"custom",path:["guest","keys",i,"at"],message:"Give each guest action a later time."});
+      ctx.addIssue({code:"custom",path:[...path,"at"],message:"Give each guest action a later time."});
     if(k.action!=="hop" && (k.vx!==undefined || k.vy!==undefined))
-      ctx.addIssue({code:"custom",path:["guest","keys",i],message:"Only a hop takes a launch velocity."});
+      ctx.addIssue({code:"custom",path,message:"Only a hop takes a launch velocity."});
   });
   keys.forEach((key,i)=>{
     if(key.squeeze!==undefined && prop!=="mug" && prop!=="box")

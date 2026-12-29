@@ -70,7 +70,7 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
     {!supporting && <>
     <Choice label="Room" value={shot.set} options={fields.set.options} change={set=>edit({set})}/>
     <Choice label="Framing" value={shot.framing} options={framings} change={framing=>edit(
-      shot.guest?.x!==undefined && framing!=="full"?{framing,animal:undefined,guest:undefined}:{framing})}/>
+      framing==="full"?{framing}:{framing,animals:undefined,...(shot.guest?.x!==undefined?{animal:undefined,guest:undefined}:{})})}/>
     {shot.framing==="full"?
       <Choice label="Ball artwork" value={shot.ballArt??"basketball"} options={fields.ballArt.unwrap().options} change={ballArt=>edit({ballArt})}/>:
       <Choice label="Facing" value={shot.facing??"right"} options={fields.facing.unwrap().options} change={facing=>edit({facing})}/>}

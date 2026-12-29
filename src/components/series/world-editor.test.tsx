@@ -159,6 +159,12 @@ it("directs a second Storytime actor and edits handedness without losing the col
     expect(pot.dynamics).toBeUndefined();
     expect(pot.guest).toBeUndefined();
     expect(pot.keys[0]!.squeeze).toBeUndefined();
+    const more=Array.from(box.querySelectorAll("button")).find(b=>b.textContent==="Add floor animal")!;
+    act(()=>more.click());
+    show();
+    byLabel("Species","rabbit",true);
+    const pets=worldBeat.parse(JSON.parse(input).scenes[1].staging.world).storytime!.animals!;
+    expect(pets.map(a=>a.species)).toEqual(["fox","rabbit"]);
   } finally {
     act(()=>root.unmount());
     vi.unstubAllGlobals();

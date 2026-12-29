@@ -5,6 +5,7 @@ function storyEnsemble(shot,sec){
   apparatus(shot);
   const poses=handleProp(shot);
   const guest=sampleGuest(shot,sec,reduced);
+  const animals=(s.animals??[]).map(a=>freeGuest(sampleGuest(shot,sec,reduced,a),{animal:a.species,framing:"full"})).join("");
   let shadows="",actors="",thumbs="";
   for(const a of shot.actors){
     const actor=data.cast.find(member=>member.id===a.actor);
@@ -35,7 +36,7 @@ function storyEnsemble(shot,sec){
       </g>`;
     }
   }
-  return shadows+freeGuest(guest,s)+actors+`<g stroke-width="7" stroke="#372639">
+  return shadows+freeGuest(guest,s)+animals+actors+`<g stroke-width="7" stroke="#372639">
     <use href="#apparatus"/><use href="#handled"/>${thumbs}<use href="#fx"/>
   </g>`;
 }
