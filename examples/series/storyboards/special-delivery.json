@@ -183,7 +183,11 @@
                 "effect": "rattle",
                 "sound": "ring"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 1.82,
+              "bounce": 0.24
+            }
           }
         }
       }
@@ -238,7 +242,11 @@
                 "reveal": "up",
                 "effect": "hearts"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 1.82,
+              "bounce": 0.24
+            }
           }
         }
       }
@@ -273,13 +281,13 @@
                 "sound": "ring"
               },
               {
-                "at": 2.01,
+                "at": 1.93,
                 "pose": "show",
                 "face": "uneasy",
                 "reveal": "up"
               },
               {
-                "at": 3,
+                "at": 2.85,
                 "pose": "shrug",
                 "face": "flat",
                 "view": "front",
@@ -289,7 +297,12 @@
             ],
             "animal": "chick",
             "facing": "left",
-            "ballArt": "clock"
+            "ballArt": "clock",
+            "dynamics": {
+              "mass": 1.82,
+              "bounce": 0.24,
+              "releaseAt": 2.18
+            }
           },
           "focus": "kai",
           "actors": [
@@ -370,10 +383,20 @@
                 "id": "c",
                 "shape": "tile",
                 "x": 1252,
-                "y": 762,
-                "height": 236,
+                "y": 774,
+                "height": 212,
                 "width": 46,
                 "color": "#e77059"
+              },
+              {
+                "id": "shelf",
+                "shape": "plank",
+                "x": 1196,
+                "y": 636,
+                "width": 284,
+                "height": 28,
+                "fixed": true,
+                "color": "#ce875c"
               }
             ]
           }

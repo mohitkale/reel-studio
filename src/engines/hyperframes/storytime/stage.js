@@ -25,6 +25,7 @@ function drawStory(shot){
   const sec=Math.max(0,t-shot.start);
   const f=storyFrame(shot,sec,reduced);
   const full=s.framing==="full";
+  if(!full) sampleCarry(shot,f,s,null,1);
   const flip=!full && s.facing==="left";
   const [center,cy,scale]=({
     full:[960,540,1], medium:[959,540,1], close:[914,504,1.24],

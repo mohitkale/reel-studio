@@ -114,6 +114,8 @@ export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
   if(beat.storytime) {
     end.push(beat.storytime.keys.at(-1)!.at+.1);
+    const release=beat.storytime.dynamics?.releaseAt;
+    if(release!==undefined) end.push(release+.85);
     for(const a of beat.actors??[]) if(a.acting) end.push(a.acting.at(-1)!.at+.1);
   }
   const h=beat.handling;

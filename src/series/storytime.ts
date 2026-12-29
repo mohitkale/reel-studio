@@ -4,7 +4,7 @@ export const builds = ["regular", "slim", "broad"] as const;
 export const hairstyles = ["bun", "quiff", "bob"] as const;
 export const wardrobes = ["hoodie", "sweater", "overalls"] as const;
 export const expressions = ["proud", "joy", "content", "curious", "uneasy", "shock", "squint", "flat", "angry", "tender"] as const;
-export const poses = ["rest", "show", "sip", "listen", "inspect", "flinch", "brace", "shrug", "hug"] as const;
+export const poses = ["rest", "show", "sip", "listen", "inspect", "flinch", "brace", "shrug", "hug", "place"] as const;
 export const framings = ["medium", "close", "insert", "reaction", "full", "sheet"] as const;
 export const transitions = ["ease", "hold", "anticipate", "snap", "spring"] as const;
 export const reveals = ["hidden", "ears", "peek", "up"] as const;
@@ -51,18 +51,26 @@ export const supportingKeys = z.array(drawingKey.omit({cel:true, reveal:true})).
     });
   });
 
+const dynamics=z.strictObject({
+  mass:z.number().min(.2).max(5).optional().describe("Held object mass in units of one hand. Higher values add more lag."),
+  bounce:z.number().min(0).max(.9).optional().describe("Restitution after contact, from zero to 0.9."),
+  releaseAt:z.number().min(.1).max(29).optional().describe("Open the hands this many seconds after the cut. The object keeps moving under gravity."),
+});
 export const storyShot = z.strictObject({
   set: z.enum(["kitchen","study"]).describe("Background for this illustrated acting shot."),
   framing: z.enum(framings).describe("Choose a medium shot, close-up, prop insert, facial reaction, full-body ensemble or a six-pose reference sheet."),
   facing: z.enum(["left","right"]).optional().describe("Mirror a portrait. In full framing this is the lead’s default orientation."),
   prop: z.enum(["mug","box","pot","none"]).describe("Object illustrated with the lead. Use none to leave both hands free for gestures or physics."),
+  dynamics: dynamics.optional().describe("Tune the automatic Matter.js grip for a mug or box. Leave out releaseAt to carry through the cut."),
   ballArt: z.enum(["basketball","yarn","clock"]).optional().describe("Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical."),
   hands: z.enum(["both","left","right"]).optional().describe("Use both hands, or the character's own left or right hand as seen from their perspective."),
   animal: z.enum(["kitten","chick","none"]).optional().describe("Optional guest in the object. Reveal it with a key."),
   fps: z.union([z.literal(12),z.literal(15),z.literal(24)]).optional().describe("Drawings per second. Camera motion and audio keep their original timing."),
   messy: z.boolean().optional().describe("Start the shot with foam on the actor after an earlier splash."),
   keys: z.array(drawingKey).min(1).max(24).describe("Ordered acting drawings. Use repeated poses to leave time for a joke."),
-}).superRefine(({keys,animal,prop},ctx)=>{
+}).superRefine(({keys,animal,prop,dynamics},ctx)=>{
+  if(dynamics && prop!=="mug" && prop!=="box")
+    ctx.addIssue({code:"custom",path:["dynamics"],message:"Use dynamics with a mug or box."});
   if(prop==="none" && animal && animal!=="none")
     ctx.addIssue({code:"custom",path:["animal"],message:"Choose an object for the guest."});
   keys.forEach((key,i)=>{

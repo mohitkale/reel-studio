@@ -23,31 +23,22 @@ function storyCostume(f,actor,p){
 }
 
 function storyArm(f,p,near,single=false){
-  const a=f.tilt*Math.PI/180, side=near?-1:1;
-  const end=near?-181:142;
-  const wx=f.px+end*Math.cos(a)-23*Math.sin(a);
-  const wy=f.py+end*Math.sin(a)+23*Math.cos(a);
-  const sx=783+f.lean+(single?1:side)*150*p.build,sy=706+f.pose[1]*.5;
-  const dx=wx-sx,dy=wy-sy;
-  const len=Math.hypot(dx,dy);
-  // Equal upper and lower arm segments, with foreshortening toward
-  // the camera. The inside elbow folds down as the cup comes up.
-  const reach=near?280:263;
-  const fold=Math.sqrt(Math.max(0,reach*reach-len*len*.25));
-  const ex=single?mix(sx,wx,.54)+42:(sx+wx)/2-fold*dy/len;
-  const ey=single?Math.max(sy,wy)+122:(sy+wy)/2+fold*dx/len;
-  return storySleeve(p,sx,sy,ex,ey,wx,wy);
+  const {sx,sy,ex,ey,wx,wy}=storyReach(f,p.build,near,single);
+  const arm=f.arms?.[near?0:1];
+  return storySleeve(p,sx,sy,arm?.ex??ex,arm?.ey??ey,arm?.wx??wx,arm?.wy??wy);
 }
 
 function storySleeve(p,sx,sy,ex,ey,wx,wy){
   const angle=Math.atan2(wy-ey,wx-ex)*180/Math.PI;
-  const bend=`M${sx} ${sy}Q${sx+(ex-sx)*.22-36} ${sy+(ey-sy)*.7} ${ex} ${ey}L${wx-(wx-ex)*.22} ${wy-(wy-ey)*.22}`;
+  // Round the elbow tangent on both sides, without pulling both sleeves
+  // toward screen left or using a single curve from the neck to the cuff.
+  const bend=`M${sx} ${sy}L${mix(sx,ex,.85)} ${mix(sy,ey,.85)}Q${ex} ${ey} ${mix(ex,wx,.15)} ${mix(ey,wy,.15)}L${mix(ex,wx,.78)} ${mix(ey,wy,.78)}`;
   return `<g>
     <path d="M${ex} ${ey}L${wx} ${wy}" stroke-width="92"/>
     <path d="M${ex} ${ey}L${wx} ${wy}" stroke-width="73" stroke="${p.skin}"/>
-    <path d="${bend}" stroke-width="159"/>
-    <path d="${bend}" stroke-width="139" stroke="${p.cloth}"/>
-    <path d="${bend}" transform="translate(-14 30)" stroke-width="49" stroke="#622337" opacity=".14"/>
+    <path d="${bend}" stroke-width="145"/>
+    <path d="${bend}" stroke-width="125" stroke="${p.cloth}"/>
+    <path d="${bend}" transform="translate(-12 18)" stroke-width="40" stroke="#622337" opacity=".14"/>
     <g transform="translate(${wx-(wx-ex)*.23} ${wy-(wy-ey)*.23}) rotate(${angle})">
       <path d="M-29-64Q4-76 26-60L26 54Q2 68-24 60Z" fill="${p.cloth}"/>
       <path d="M-8-42H14M-9-22H17M-9 26H15M-6 47H15" stroke="#702e40" opacity=".45" stroke-width="6"/>
@@ -90,7 +81,7 @@ function storyHands(f,p,near,single){
 
 function storyPalette(actor){
   const sheet=actor.sheet??{};
-  const build=({regular:1,slim:.85,broad:1.17})[sheet.build??"regular"];
+  const build=storyBuild(sheet);
   return {build,skin:actor.skin?tones[actor.skin][0]:"#ffca9e",cloth:actor.color,hair:sheet.hairColor??"#402438",accent:sheet.accent??"#ffcc51"};
 }
 
@@ -109,7 +100,23 @@ function storyActor(f,s,actor){
     return (f.sideways?arm(1):"")+costume+(f.sideways?"":arm(1))+face+arm(-1)+storyAccent(f);
   }
   const mirror=art=>flip?`<g transform="translate(${2*(783+f.lean)} 0) scale(-1 1)">${art}</g>`:art;
-  const hand=single?{...f,px:Math.max(f.px+70,1152+f.lean)}:f;
+  const hand=f.arms?f:storyHold(f,single);
+  if(f.released!==undefined){
+    // The hands open as the constraints let go. The object continues
+    // along its own trajectory, independent of the actor's next pose.
+    const limbs={...f.limbs};
+    const easeBack=smooth(f.released/.46);
+    f.arms.forEach(({ex,ey,wx,wy},i)=>{
+      const side=single?(flip?-1:1):i===0?-1:1;
+      const rest=limbs[side]??[783+side*222,875,783+side*213,1042,side*5];
+      const local=x=>flip?2*(783+f.lean)-x:x;
+      const start=[local(ex),ey,local(wx),wy,side*(single?-62:62)];
+      const positions=start.map((v,j)=>mix(v,rest[j],easeBack));
+      limbs[side]=[...positions,{fan:1-easeBack*.75},easeBack*(rest[6]??1)];
+    });
+    const free={...f,limbs};
+    return costume+face+storyFreeArm(free,p,-1)+storyFreeArm(free,p,1)+mirror(storyProp(f,s))+storyAccent(f);
+  }
   const back=single?storyFreeArm(f,p,flip?1:-1):storyArm(f,p,false);
   return (single?"":back)+costume+(single?back:"")+face+
     mirror(storyHands(hand,p,false,single)+storyProp(hand,s)+storyArm(hand,p,true,single)+storyHands(hand,p,true,single)+storyAccent(hand));

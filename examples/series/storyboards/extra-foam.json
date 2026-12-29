@@ -117,7 +117,11 @@
                 "effect": "rattle",
                 "sound": "purr"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 0.86,
+              "bounce": 0.12
+            }
           }
         }
       }
@@ -176,7 +180,11 @@
               }
             ],
             "hands": "left",
-            "ballArt": "yarn"
+            "ballArt": "yarn",
+            "dynamics": {
+              "mass": 0.86,
+              "bounce": 0.12
+            }
           },
           "focus": "mae",
           "actors": [
@@ -298,7 +306,11 @@
                 "look": "prop",
                 "reveal": "peek"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 0.86,
+              "bounce": 0.12
+            }
           }
         }
       }
@@ -370,7 +382,11 @@
                 "sound": "squeak",
                 "view": "front"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 1.42,
+              "bounce": 0.12
+            }
           }
         }
       }
@@ -410,24 +426,36 @@
                 "view": "front"
               },
               {
-                "at": 1.7,
+                "at": 1.38,
                 "pose": "show",
-                "face": "tender",
+                "face": "proud",
                 "motion": "ease",
                 "look": "prop",
                 "reveal": "up"
               },
               {
+                "at": 1.92,
+                "pose": "place",
+                "face": "tender",
+                "look": "prop",
+                "reveal": "up"
+              },
+              {
                 "at": 2.34,
-                "pose": "hug",
+                "pose": "rest",
                 "face": "joy",
-                "motion": "anticipate",
+                "motion": "hold",
                 "look": "prop",
                 "reveal": "up",
                 "effect": "hearts",
                 "sound": "purr"
               }
-            ]
+            ],
+            "dynamics": {
+              "mass": 1.42,
+              "bounce": 0.12,
+              "releaseAt": 2.05
+            }
           },
           "focus": "mae",
           "actors": [
@@ -473,7 +501,23 @@
                 }
               ]
             }
-          ]
+          ],
+          "physics": {
+            "preset": "custom",
+            "at": 0,
+            "bodies": [
+              {
+                "id": "counter",
+                "shape": "crate",
+                "x": 943,
+                "y": 780,
+                "width": 250,
+                "height": 200,
+                "fixed": true,
+                "color": "#df9367"
+              }
+            ]
+          }
         }
       }
     }

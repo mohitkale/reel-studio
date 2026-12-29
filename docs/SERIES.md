@@ -2023,9 +2023,29 @@ The ball rolls toward Kai. The time of contact determines when he stumbles.
 `both`. Fingers curl across the visible edges and the thumbs brace the back.
 Choose `left` or `right` for a single hand with a visible thumb. These are the
 actor's sides. When the actor faces you, their left hand appears on your right.
-The drawn object follows the pose. For a physical pickup, pass or release,
-set `storytime.prop` to `none` and use [world.handling](#stage-a-handoff).
-Each performer in a handoff uses one hand.
+For a pickup or pass between actors, set `storytime.prop` to `none` and use
+[world.handling](#stage-a-handoff). Each performer in a handoff uses one hand.
+
+**Put down a mug or box.** Both start in the lead’s hands. Matter.js connects
+the palms to the object and moves the elbows and wrists toward the acting pose.
+The mug’s handle is part of its collision shape. An animal rides with its container.
+The `pot` follows the drawings. Reduced motion and reference sheets skip the simulation.
+
+In **Direct a shot**, edit **Object mass**, **Bounce** and **Release at (s)**.
+The same optional settings live under `staging.world.storytime`. Extra Foam
+uses this combination in its last shot.
+
+```json
+{
+  "prop": "mug",
+  "hands": "both",
+  "dynamics": { "mass": 1.42, "bounce": 0.12, "releaseAt": 2.05 }
+}
+```
+
+- Mass ranges from 0.2 to 5. One hand weighs 1 unit. A mug defaults to 0.85 and a box to 1.55. Bounce ranges from 0 to 0.9 and defaults to 0.16.
+- Use a `place` pose to lower the object. Set `releaseAt` from 0.1 to 29 seconds after the cut. The hands open and the object retains its momentum. Omit the time to keep holding it. A physical fall can also break the grip.
+- In a full shot, add a wide, fixed `crate` or `plank` under the release point in `world.physics.bodies`. The top surface is at `y - height / 2`. Extra Foam uses a counter at 680 and Special Delivery uses a shelf at 622. Without a support, the object can fall to the floor or out of a close-up.
 
 **Add physical action.** Full shots use the same stage coordinates and
 Matter.js solver as illustrated worlds. Use `world.physics` to add loose bodies,

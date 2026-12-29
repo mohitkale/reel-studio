@@ -2669,6 +2669,31 @@
                             ],
                             "description": "Object illustrated with the lead. Use none to leave both hands free for gestures or physics."
                           },
+                          "dynamics": {
+                            "description": "Tune the automatic Matter.js grip for a mug or box. Leave out releaseAt to carry through the cut.",
+                            "type": "object",
+                            "properties": {
+                              "mass": {
+                                "description": "Held object mass in units of one hand. Higher values add more lag.",
+                                "type": "number",
+                                "minimum": 0.2,
+                                "maximum": 5
+                              },
+                              "bounce": {
+                                "description": "Restitution after contact, from zero to 0.9.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 0.9
+                              },
+                              "releaseAt": {
+                                "description": "Open the hands this many seconds after the cut. The object keeps moving under gravity.",
+                                "type": "number",
+                                "minimum": 0.1,
+                                "maximum": 29
+                              }
+                            },
+                            "additionalProperties": false
+                          },
                           "ballArt": {
                             "description": "Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical.",
                             "type": "string",
@@ -2741,7 +2766,8 @@
                                     "flinch",
                                     "brace",
                                     "shrug",
-                                    "hug"
+                                    "hug",
+                                    "place"
                                   ],
                                   "description": "Body pose, arm gesture and held prop position."
                                 },
@@ -2988,7 +3014,8 @@
                                       "flinch",
                                       "brace",
                                       "shrug",
-                                      "hug"
+                                      "hug",
+                                      "place"
                                     ],
                                     "description": "Body pose, arm gesture and held prop position."
                                   },

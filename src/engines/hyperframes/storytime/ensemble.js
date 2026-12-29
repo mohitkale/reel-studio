@@ -17,6 +17,7 @@ function storyEnsemble(shot,sec){
     if(!f.key.view && a.view)f.key={...f.key,view:a.view};
     const held=poses.get(a.actor);
     const {transform,legs,pose,sign,jump}=storyBody(a,shot,f,held);
+    if(main) sampleCarry(shot,f,part,pose,a.scale);
     shadows+=`<ellipse cx="${pose[0]}" cy="883" rx="${166*a.scale*(1-.39*jump)}" ry="${20*a.scale}" fill="#754250" stroke="none" opacity=".23"/>`;
     actors+=`<g transform="${transform}">
       <g transform="rotate(${sign*pose[2]})">${legs}</g>

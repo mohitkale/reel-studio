@@ -125,7 +125,7 @@ function gripGoal(h,a,time,receiver,sharedY){
   return pose;
 }
 
-if(typeof module!=="undefined") module.exports={travelPose,gripGoal,socket};
+if(typeof module!=="undefined") module.exports={travelPose,gripGoal,socket,storyMotion};
 function footPose(pose,s) {
   const {stride,jump,duck,kick,h,contact}=pose;
   const f=stride?.feet[s===1?1:0];
@@ -134,9 +134,43 @@ function footPose(pose,s) {
   const y=h-32-(f?.rise??0)-jump*(s>0?96:52);
   return {
     hip:f?.hip ?? s*32,
-    x:mix(x,contact?.x ?? 211,kickFoot),
-    y:mix(y,contact?.y ?? 35,kickFoot),
+    x:between(x,contact?.x ?? 211,kickFoot),
+    y:between(y,contact?.y ?? 35,kickFoot),
     roll:(f?.roll??0)+jump*(s>0?-14:26)-kickFoot*(contact?0:20),
     bend:.23+.77*Math.max(stride?.weight??0,jump,duck,kickFoot),
   };
+}
+
+// Sample the same shoulder frame for the local motors and for SVG playback.
+function storyMotion(a,t,reduced=false,react=0){
+  const bound=n=>Math.max(0,Math.min(1,n));
+  const sign=a.facing==="left"?-1:1,k=a.scale;
+  const recoil=a.react==="flinch"?react:0;
+  const u=bound((t-a.at)/a.duration);
+  const strength=reduced?0:smooth(Math.min(u,1-u)*6);
+  const action=name=>a.action===name?strength:0;
+  const duck=Math.max(action("duck"),a.react==="duck"?react:0);
+  const cheer=Math.max(action("cheer"),a.react==="cheer"?react:0);
+  const dance=action("dance"), beat=Math.sin((t-a.at)*11);
+  const jump=action("jump")*4*u*(1-u)*bound((846/k-670)/188);
+  const strike=a.strike;
+  const hitTime=strike?smooth((t-strike.at+.24)/.24)*smooth((strike.at+.25-t)/.25):Math.sin(Math.PI*u)**3;
+  const kick=!reduced && a.action==="kick"?hitTime:0;
+  const push=!reduced && a.action==="push"?hitTime:0;
+  const h=224-56*duck-20*recoil-13*dance*Math.max(0,-beat);
+  const lean=duck*13-recoil*17+beat*8*dance-8*kick;
+  const x=between(a.x,a.to,reduced?+(u>=.5):smooth(u));
+  const moving=a.steps && !reduced;
+  const stride=moving?travelPose(a,t):null;
+  const pose=stride??planted(a,x,h,lean);
+  if(!stride){
+    pose[1]-=jump*188+Math.max(0,beat)*(dance*19+cheer*29);
+    for(const side of [-1,1]){
+      const i=side<0?7:17;
+      const foot=footPose({h,jump,kick,duck,contact:strike},side);
+      const [kx,ky]=chainJoint(foot.hip,0,foot.x,foot.y,98,foot.bend);
+      pose.splice(i+5,5,pose[0]+sign*k*kx,pose[1]+k*ky,pose[0]+sign*k*foot.x,pose[1]+k*foot.y,sign*foot.roll);
+    }
+  }
+  return {pose,moving,action,duck,jump,kick,push,cheer,dance,beat,recoil,strike};
 }

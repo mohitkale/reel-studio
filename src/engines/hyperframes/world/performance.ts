@@ -3,7 +3,7 @@ import { designs, handoffTime, moveDuration, releaseTime, strikePose, storyLead,
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
-import type { Grip } from "@/video/world-grip";
+import { storyGrip } from "../storytime/grip";
 import { gripGoal, socket, travelPose } from "./movement.js";
 
 type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
@@ -195,7 +195,12 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const setup=setups[track];
     if(setup) setup.until=end;
     const standalone: (Pick<ReturnType<typeof bakeWorld>,"hits"|"rate"|"poses"> & {at:number})[]=[];
-    let grip:Grip|undefined;
+    let grip:Setup["grips"][number]|undefined;
+    if(beat.storytime && !settings.reduced){
+      const carrier=actors.find(a=>a.actor===lead)!;
+      grip=storyGrip(beat.storytime,carrier,cast.find(c=>c.id===lead)?.sheet,start,end,setup?.at??start);
+      if(grip && setup) setup.grips.push(grip);
+    }
     if(handling && !settings.reduced){
       const base=setup?.at ?? start;
       const arms=actors.filter(a=>a.actor===handling.actor || a.actor===handling.giveTo)
@@ -267,7 +272,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const source=tracks[track] ?? standalone[0];
     const held=localGrip ?? tracks[track]?.grips.find(g=>g.first===Math.round((start-source!.at)*source!.rate));
     const grip=held && source && {...held,at:source.at,rate:source.rate};
-    for(const event of grip?.events ?? []){
+    for(const event of shot.handling?grip?.events ?? []:[]){
       if(event.kind==="miss" || event.kind==="release" || (event.kind==="pickup" && shot.handling?.pickup==="carry")) continue;
       sounds.push({at:grip!.at+event.tick/grip!.rate,kind:event.kind==="pass"?"clink":
         shot.handling?.pickup==="grab"?"step":"impact",gain:.33});

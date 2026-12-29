@@ -107,3 +107,22 @@ function storyBall(b,i,art){
     <path d="M-34-19L-25-29" stroke="#ffefd6" opacity=".7"/>
   </g>`;
 }
+
+// Dress horizontal fixed bodies as furniture without changing their
+// contact planes. Moving crates and planks keep the world prop artwork.
+function storyFixture(b,i,style){
+  if(b.shape==="ball") return storyBall(b,i,style);
+  const {width:w,height:h}=b;
+  if(!b.fixed || w<135 || w<h || !["crate","plank"].includes(b.shape))return propArt(b,i);
+  const shelf=h<66,wood=b.color??"#d7885b";
+  const d=Math.min(h,31);
+  return `<g transform="translate(${-w/2} ${-h/2})" stroke-width="7" stroke="#553449">
+    ${shelf?`<path d="M23 ${h-2}v40l54-40M${w-23} ${h-2}v40l-54-40" fill="${wood}"/>`:`
+      <rect x="8" y="16" width="${w-16}" height="${h-18}" rx="12" fill="${wood}"/>
+      <rect x="22" y="42" width="${w-44}" height="${h-56}" rx="10" fill="#ffbc84"/>
+      <path d="M23 ${h*.58}H${w-23}"/>
+      ${[.38,.75].map(v=>`<rect x="${w/2-27}" y="${h*v-7}" width="54" height="14" rx="7" fill="#ffdf83"/>`).join("")}`}
+    <rect width="${w}" height="${d}" rx="7" fill="#ffcc92"/>
+    <path d="M12 10H${w-12}" stroke="#fff1bf" stroke-width="5"/>
+  </g>`;
+}

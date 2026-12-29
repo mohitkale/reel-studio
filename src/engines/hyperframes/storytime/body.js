@@ -1,13 +1,20 @@
 // The portrait is drawn in a 1920 x 1080 close-up. Map its hips and
 // shoulders into the same units used by travelPose and the Matter rig.
-const portraitScale=.43;
 function storyFreeArm(f,p,side){
   const limb=f.limbs?.[side];
-  const sx=783+f.lean+side*160*p.build, sy=706+f.pose[1]*.5;
-  const [ex,ey,wx,wy,angle,style]=limb??[sx+side*111,sy+187,sx+side*97,sy+329,side*4,{fan:.34}];
+  const sx=783+f.lean+side*177*p.build, sy=721+f.pose[1]*.41;
+  // Keep an unoccupied hand beside the same hip as its shoulder. Open
+  // gradually into a gesture, leaving travelling and simulated wrists alone.
+  const relax=limb?limb[6]??0:1;
+  const drift=f.quiet?0:Math.sin(f.now*3.6+side*.4)*6;
+  const rest=[sx+side*48+drift,sy+163,sx+side*38+drift*1.3,sy+321+side*4,side*5];
+  const [ex,ey,wx,wy,angle]=rest.map((v,i)=>mix(limb?.[i]??v,v,relax));
+  const style=limb?.[5]??{fan:.18};
+  const loose=`<path d="M-14-7Q-22 5-21 20Q-20 31-14 31Q-8 38-2 34Q5 38 10 33Q16 32 17 20L17 7Q15-3 12-7" fill="${p.skin}" stroke-width="5"/>
+    <path d="M-11 6Q-22 12-18 22Q-15 25-9 16L-5 13M-7 26L-9 32M2 26L0 34M10 24L9 32" stroke-width="3.4"/>`;
   return storySleeve(p,sx,sy,ex,ey,wx,wy)+
     `<g transform="translate(${wx} ${wy}) rotate(${angle}) scale(${side/portraitScale} ${1/portraitScale})">
-      ${handArt(p.skin,style)}
+      ${relax>.8?loose:handArt(p.skin,style)}
     </g>`;
 }
 
@@ -41,34 +48,10 @@ function storyBody(a,shot,f,held){
   const fall=reduced?null:sampleBody(shot,a.actor);
   const elapsed=hit?t-hit.at:-1;
   const react=reduced?0:smooth(elapsed*10)*smooth((1.05-elapsed)*3);
-  const recoil=a.react==="flinch"?react:0;
-  const u=phase(a.at,a.at+a.duration);
-  const strength=reduced?0:smooth(Math.min(u,1-u)*6);
-  const action=name=>a.action===name?strength:0;
-  const duck=Math.max(action("duck"),a.react==="duck"?react:0);
-  const cheer=Math.max(action("cheer"),a.react==="cheer"?react:0);
-  const dance=action("dance"), beat=Math.sin((t-a.at)*11);
-  const jump=action("jump")*4*u*(1-u)*clamp((846/k-670)/188);
-  const strike=a.strike;
-  const hitTime=strike?smooth((t-strike.at+.24)/.24)*smooth((strike.at+.25-t)/.25):Math.sin(Math.PI*u)**3;
-  const kick=!reduced && a.action==="kick"?hitTime:0;
-  const push=!reduced && a.action==="push"?hitTime:0;
-  const h=224-56*duck-20*recoil-13*dance*Math.max(0,-beat);
-  const lean=duck*13-recoil*17+beat*8*dance-8*kick;
-  const x=mix(a.x,a.to,reduced?+(u>=.5):smooth(u));
-  const moving=a.steps && !reduced;
-  const stride=moving?travelPose(a,t):null;
-  const pose=held??fall?.pose??stride??planted(a,x,h,lean);
-  const direct=!fall && !held && !stride;
-  if(direct){
-    pose[1]-=jump*188+Math.max(0,beat)*(dance*19+cheer*29);
-    for(const side of [-1,1]){
-      const i=side<0?7:17;
-      const foot=footPose({h,jump,kick,duck,contact:strike},side);
-      const [kx,ky]=chainJoint(foot.hip,0,foot.x,foot.y,98,foot.bend);
-      pose.splice(i+5,5,pose[0]+sign*k*kx,pose[1]+k*ky,pose[0]+sign*k*foot.x,pose[1]+k*foot.y,sign*foot.roll);
-    }
-  }
+  const motion=storyMotion(a,t,reduced,react);
+  const {moving,action,duck,jump,kick,push,cheer,dance,beat,recoil,strike}=motion;
+  const pose=held??fall?.pose??motion.pose;
+  const direct=!fall && !held && !moving;
   function local(i,angle){
     const b=angle*Math.PI/180,c=Math.cos(b),s=Math.sin(b);
     const x=(pose[i]-pose[0])/k,y=(pose[i+1]-pose[1])/k;
@@ -94,11 +77,13 @@ function storyBody(a,shot,f,held){
     let [ex,ey]=local(i,pose[3]), [wx,wy]=local(i+2,pose[3]);
     let angle=(pose[i+4]-pose[3])*sign;
     let style=side===1 && held?.fingers?held.fingers:{fan:.21};
+    let relax=0;
     if(direct){
       const wave=side>0?action("wave"):0;
       const point=side>0?action("point"):0;
       const reach=side>0?Math.max(push,point,wave):0;
       const raise=Math.max(jump*.76,cheer,recoil,dance*(.7+side*beat*.3));
+      relax=1-Math.max(raise,reach,kick,duck);
       const sx=76*side, sy=-105;
       wx=mix(side*(127+kick*21+duck*28),side*181,raise);
       wy=mix(33-44*kick,-201+74*recoil,raise);
@@ -109,7 +94,7 @@ function storyBody(a,shot,f,held){
       style=point>.5?"point":{fan:Math.max(.22,raise,reach)};
     }
     const pixel=v=>v/portraitScale;
-    f.limbs[side]=[783+pixel(ex),977+pixel(ey),783+pixel(wx),977+pixel(wy),angle,style];
+    f.limbs[side]=[783+pixel(ex),977+pixel(ey),783+pixel(wx),977+pixel(wy),angle,style,relax];
   }
   const weight=fall||moving||a.strike?0:1;
   const legs=storyLeg(pose,1,local,f.accent,weight)+storyLeg(pose,-1,local,f.accent,weight);

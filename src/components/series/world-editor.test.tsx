@@ -127,14 +127,23 @@ it("directs a second Storytime actor and edits handedness without losing the col
       choose(field.querySelector("select")!,value);
     };
     byLabel("Hold with","right");
+    const release=box.querySelector<HTMLInputElement>('input[placeholder="Carry through cut"]')!;
+    act(()=>{
+      release.value="1.25";
+      release.dispatchEvent(new Event("focusout",{bubbles:true}));
+    });
+    show();
     byLabel("Expression","joy",true);
     byLabel("Ball artwork","clock");
     const beat=worldBeat.parse(JSON.parse(input).scenes[1].staging.world);
     expect(beat.actors?.[1]?.acting?.[0]?.face).toBe("joy");
     expect(beat.storytime?.hands).toBe("right");
+    expect(beat.storytime?.dynamics).toEqual({mass:.86,bounce:.12,releaseAt:1.25});
     expect(beat.storytime?.ballArt).toBe("clock");
     expect(beat.physics?.preset).toBe("custom");
     expect(checkActors({environment:"cafe"},["mae","kai"],[beat])).toEqual([]);
+    byLabel("Held object","pot");
+    expect(worldBeat.parse(JSON.parse(input).scenes[1].staging.world).storytime?.dynamics).toBeUndefined();
   } finally {
     act(()=>root.unmount());
     vi.unstubAllGlobals();

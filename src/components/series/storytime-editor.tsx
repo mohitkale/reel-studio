@@ -74,12 +74,33 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
       <Choice label="Facing" value={shot.facing??"right"} options={fields.facing.unwrap().options} change={facing=>edit({facing})}/>}
     {!transfer && <>
     <Choice label="Held object" value={shot.prop} options={fields.prop.options} change={prop=>edit(prop==="none"?
-      {prop,animal:undefined,hands:undefined,keys:keys.map(k=>({...k,reveal:undefined}))}:{prop})}/>
+      {prop,animal:undefined,hands:undefined,dynamics:undefined,keys:keys.map(k=>({...k,reveal:undefined}))}:
+      {prop,dynamics:prop==="pot"?undefined:shot.dynamics})}/>
     {shot.prop!=="none" && <>
     <Choice label="Hold with" value={shot.hands??"both"} options={fields.hands.unwrap().options} change={hands=>edit({hands})}/>
     <small className="self-center text-muted-foreground">Left and right refer to the character’s hands.</small>
     <Choice label="Guest" value={shot.animal??"none"} options={fields.animal.unwrap().options}
       change={animal=>edit({animal,keys:animal==="none"?keys.map(k=>({...k,reveal:undefined})):keys})}/>
+    {shot.framing!=="sheet" && (shot.prop==="mug" || shot.prop==="box") && <>
+      {([
+        ["mass","Object mass",.2,5,shot.prop==="mug"?"0.85":"1.55"],
+        ["bounce","Bounce",0,.9,"0.16"],
+        ["releaseAt","Release at (s)",.1,29,"Carry through cut"],
+      ] as const).map(([field,label,min,max,placeholder])=>{
+        const value=shot.dynamics?.[field]??"";
+        return <label key={field}>{label}
+          <input type="number" min={min} max={max} step="any" key={field+value}
+            defaultValue={value} placeholder={placeholder} className="block h-9 w-full rounded-md border px-2"
+            onBlur={e=>{
+              const input=e.currentTarget;
+              const parsed=fields.dynamics.unwrap().shape[field].safeParse(input.value===""?undefined:input.valueAsNumber);
+              if(!parsed.success || input.validity.badInput) input.value=String(value);
+              else if(parsed.data!==shot.dynamics?.[field]) edit({dynamics:{...shot.dynamics,[field]:parsed.data}});
+            }}/>
+        </label>;
+      })}
+      <small className="self-center text-muted-foreground">Time the release from the start of this shot. Use the place pose to lower the object first.</small>
+    </>}
     </>}
     </>}
     <label>Drawings per second

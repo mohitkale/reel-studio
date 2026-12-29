@@ -10,6 +10,7 @@ const drawings = {
   flinch:  [-98,-31,-14, -62, 1243, 810, 10, 1.1],
   brace:   [-35, 68,  5, -20, 1114, 848, -4, .83],
   shrug:   [-16,  8,  8, -12, 1182, 769,  7, .95],
+  place:   [ 72, 38,  9, 38, 1300, 865,  0, .98],
   hug:     [ 47, 41, 11,  22, 1045, 762, -6, 1],
 };
 const heightOf = key => ({hidden:0,ears:.32,peek:.62,up:1})[key.reveal??"hidden"];
@@ -17,6 +18,10 @@ const heightOf = key => ({hidden:0,ears:.32,peek:.62,up:1})[key.reveal??"hidden"
 // Sample keys directly for arbitrary seeks, including the lagging follow-through.
 // Short transitions leave a readable hold. Anticipation goes against the action.
 function sampleDrawing(keys,sec,quiet=false){
+  // Also used by the server-side physics bake, without a browser timeline.
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=x=>clamp(x)**2*(3-2*clamp(x));
+  const mix=(a,b,v)=>a+(b-a)*v;
   const i=Math.max(0,keys.findLastIndex(k=>k.at<=sec));
   const a=keys[i], b=keys[i+1]??a;
   const mode=b.motion??"ease";
@@ -52,4 +57,73 @@ function storyFrame(shot,sec,quiet){
     stretch:sy*(1+frame.squash),foam:s.messy||!!foam && (quiet||now-foam.at>.12),
     cel:s.keys[frame.index].cel,fx:!quiet&&accent?.effect,since:accent?now-accent.at:Infinity,
     blink:!quiet && (Math.abs((now+1.24)%3.67-2.3)<.066 || frame.age<.06&&frame.index>0&&frame.key.face==="flat")};
+}
+
+// Object-space hand sockets match the painted palms. Both the static
+// reference sheet and the solver start from the same projection.
+function storyReach(f,build,near,single){
+  const angle=f.tilt*Math.PI/180;
+  const end=near?-181:142;
+  const wx=f.px+end*Math.cos(angle)-23*Math.sin(angle);
+  const wy=f.py+end*Math.sin(angle)+23*Math.cos(angle);
+  const sx=783+f.lean+(single||!near?1:-1)*177*build,sy=721+f.pose[1]*.41;
+  const dx=wx-sx,dy=wy-sy;
+  const len=Math.max(1,Math.hypot(dx,dy));
+  const reach=near?280:263;
+  const fold=Math.sqrt(Math.max(0,reach*reach-len*len*.25));
+  const ex=single?sx+dx*.54+42:(sx+wx)/2-fold*dy/len;
+  const ey=single?Math.max(sy,wy)+122:(sy+wy)/2+fold*dx/len;
+  return {sx,sy,ex,ey,wx,wy};
+}
+function storyBuild(sheet){
+  return ({regular:1,slim:.85,broad:1.17})[sheet?.build??"regular"];
+}
+function storyHold(f,single){
+  return single?{...f,px:Math.max(f.px+70,1152+f.lean)}:f;
+}
+const portraitScale=.43;
+// Convert a stage contact to the coordinate system of the illustrated
+// artwork, including a one-handed pose on the opposite side of the torso.
+function storySpace(s,root,scale,lean){
+  const face=s.facing==="left"?-1:1;
+  const direction=s.hands==="left"?1:s.hands==="right"?-1:face;
+  const k=root?scale*portraitScale:portraitScale;
+  const x=root?root[0]:960, y=root?root[1]:880-73*k;
+  const tilt=root?root[3]:0;
+  const r=tilt*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
+  const offset=direction===face?0:2*face*lean;
+  function world(u,v){
+    const a=(offset+direction*(u-783))*k,b=(v-977)*k;
+    return {x:x+a*c-b*sn,y:y+a*sn+b*c};
+  }
+  function local(u,v){
+    const a=u-x,b=v-y;
+    return {x:783+direction*((a*c+b*sn)/k-offset),y:977+(b*c-a*sn)/k};
+  }
+  return {world,local,direction,tilt,k};
+}
+if(typeof module!=="undefined")module.exports={sampleDrawing,storyReach,storyBuild,storyHold,storySpace,portraitScale};
+
+// Sample the rigid object, elbows and palms together. This does not
+// integrate during playback, so scrubbing back across a release is exact.
+function sampleCarry(shot,f,s,root,scale){
+  const g=shot.grip;
+  if(!g || shot.handling || (s.prop!=="mug" && s.prop!=="box")) return;
+  const frame=Math.min(g.frames.length-1,Math.max(0,(t-g.at)*g.rate-g.first));
+  const i=Math.floor(frame), a=g.frames[i], b=g.frames[i+1]??a;
+  const get=n=>mix(a[n],b[n],frame-i);
+  const {local,tilt,direction}=storySpace(s,root,scale,f.lean);
+  const point=local(get(0),get(1));
+  f.px=point.x;
+  f.py=point.y;
+  f.tilt=direction*(get(2)-tilt);
+  f.arms=[];
+  const release=g.events.find(e=>e.kind==="release");
+  if(release && frame+g.first>=release.tick){
+    f.released=(frame+g.first-release.tick)/g.rate;
+  }
+  for(let n=4;n<a.length;n+=5){
+    const elbow=local(get(n),get(n+1)),palm=local(get(n+2),get(n+3));
+    f.arms.push({ex:elbow.x,ey:elbow.y,wx:palm.x,wy:palm.y});
+  }
 }

@@ -1,4 +1,5 @@
 import Matter from "matter-js";
+import { illustratedGrip, type IllustratedGrip } from "./illustrated-grip";
 import { physicalGrip, type Grip } from "./world-grip";
 import { ragdoll, type Fall } from "./ragdoll";
 import { ground, dimensions, layout, type WorldPhysics } from "./world-physics";
@@ -8,7 +9,7 @@ const rad = Math.PI / 180;
 
 export type ContactOptions = {
   falls?: Fall[];
-  grips?: Grip[];
+  grips?: (Grip|IllustratedGrip)[];
   strikes?: {body:string; velocity:number}[];
   guards?: {actor:string; x:number; scale:number; from?:number; until:number}[];
 };
@@ -51,9 +52,9 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   }));
   // An upright flinch needs only a temporary surface. Moving characters
   // use the articulated shapes, including when they stay on their feet.
-  const guards=(options.guards ?? []).map(g=>({
+  const guards=(options.guards ?? []).map((g,i)=>({
     ...g, body:Matter.Bodies.rectangle(g.x,ground-182*g.scale,166*g.scale,364*g.scale,
-      {isStatic:true,friction:.32,restitution:.12}), struck:false,
+      {isStatic:true,friction:.32,restitution:.12,collisionFilter:{group:-1-all.length-i}}), struck:false,
   }));
   const boundaries=walls.map(([x,y,w,h])=>Matter.Bodies.rectangle(x,y,w,h,{isStatic:true}));
   const scene=[
@@ -75,7 +76,13 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const frame = () => props.flatMap(({body:b})=>[round(b.position.x),round(b.position.y),round(b.angle/rad)]);
   const frames = [frame()];
   const rate = fps*(cue.preset==="clear" ? 1 : cue.speed ?? 1);
-  const grips=(options.grips??[]).map(plan=>physicalGrip(engine,plan,rate));
+  const grips=(options.grips??[]).map(plan=>{
+    if(!("art" in plan)) return physicalGrip(engine,plan,rate);
+    const carrier=all.find(d=>d.mark.actor===plan.actor);
+    const own=carrier?.pelvis ?? guards.find(g=>g.actor===plan.actor)?.body;
+    return illustratedGrip(engine,plan,rate,own?.collisionFilter.group??0,
+      ()=>!!carrier && carrier.track.first>=0);
+  });
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
   const landed=new Set<typeof all[number]>();
   const struck=new Set<typeof all[number]>();
@@ -129,7 +136,7 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     hits.push({tick,x:round(p.x),y:round(p.y),speed,...(guard?{actor:guard.actor}:{})});
   }
   Matter.Events.on(engine,"collisionStart", event=>{
-    for(const pair of event.pairs) contact(pair.bodyA,pair.bodyB,pair.collision);
+    for(const pair of event.pairs) contact(pair.bodyA.parent,pair.bodyB.parent,pair.collision);
   });
   const fixed=props.filter(p=>p.body.isStatic).map(p=>p.body);
   // A pickup may precede the release of a prop setup. Simulate this
