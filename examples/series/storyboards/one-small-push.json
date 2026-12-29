@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "one-small-push",
+  "title": "One Small Push",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "af_heart",
+        "color": "#0c716b"
+      },
+      {
+        "id": "sol",
+        "name": "Sol",
+        "voiceId": "am_michael",
+        "color": "#bd452d"
+      },
+      {
+        "id": "val",
+        "name": "Val",
+        "voiceId": "bf_emma",
+        "color": "#8d4473"
+      }
+    ],
+    "world": {
+      "environment": "park",
+      "crowd": {
+        "count": 10,
+        "action": "watch",
+        "react": true
+      },
+      "characters": [
+        {
+          "actor": "kit",
+          "design": "curls"
+        },
+        {
+          "actor": "sol",
+          "design": "visor",
+          "scale": 0.86
+        },
+        {
+          "actor": "val",
+          "design": "beret"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Stand back",
+      "narration": "One small push. What could go wrong?",
+      "durationHint": 4.4,
+      "staging": {
+        "speaker": "sol",
+        "world": {
+          "actors": [
+            {
+              "actor": "kit",
+              "x": 219,
+              "react": "duck",
+              "action": "push",
+              "contact": "weight",
+              "view": "profile"
+            },
+            {
+              "actor": "sol",
+              "x": 1670,
+              "react": "stumble",
+              "action": "wave"
+            }
+          ],
+          "physics": {
+            "preset": "pendulum",
+            "at": 0.55
+          },
+          "crowd": {
+            "count": 12,
+            "action": "watch",
+            "mood": "mixed"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Try a tether",
+      "narration": "Perhaps a shorter rope?",
+      "staging": {
+        "speaker": "kit",
+        "world": {
+          "camera": "wide",
+          "physics": {
+            "preset": "clear"
+          },
+          "actors": [
+            {
+              "actor": "kit",
+              "action": "walk",
+              "x": 340,
+              "to": 920,
+              "at": 1.3,
+              "duration": 2,
+              "view": "profile"
+            },
+            {
+              "actor": "val",
+              "x": 1610,
+              "view": "back",
+              "action": "wave",
+              "at": 1.2
+            }
+          ],
+          "crowd": {
+            "count": 9,
+            "action": "walk",
+            "direction": "left",
+            "ragdolls": [
+              1170
+            ],
+            "avoid": true
+          },
+          "handling": {
+            "actor": "kit",
+            "item": "ball",
+            "pickup": "catch",
+            "at": 0.8,
+            "mass": 1.15,
+            "releaseAt": 3.4
+          }
+        }
+      },
+      "durationHint": 4.85
+    },
+    {
+      "type": "statement",
+      "headline": "Double trouble",
+      "narration": "Or two ropes. And a ramp.",
+      "durationHint": 6.05,
+      "staging": {
+        "speaker": "val",
+        "world": {
+          "camera": "wide",
+          "actors": [
+            {
+              "actor": "val",
+              "x": 284,
+              "action": "push",
+              "contact": "weight"
+            },
+            {
+              "actor": "sol",
+              "x": 1690,
+              "to": 1360,
+              "action": "walk",
+              "at": 0.35,
+              "duration": 3,
+              "react": "fall",
+              "recover": 0.58
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "speed": 0.85,
+            "at": 0.57,
+            "bodies": [
+              {
+                "id": "hub",
+                "shape": "wheel",
+                "width": 112,
+                "x": 689,
+                "y": 348
+              },
+              {
+                "id": "weight",
+                "shape": "ball",
+                "width": 138,
+                "x": 493,
+                "y": 498,
+                "density": 3
+              },
+              {
+                "id": "ramp",
+                "shape": "plank",
+                "width": 345,
+                "x": 951,
+                "y": 825,
+                "angle": -14,
+                "fixed": true
+              },
+              {
+                "id": "box",
+                "shape": "crate",
+                "width": 110,
+                "height": 110,
+                "x": 1255,
+                "y": 825
+              },
+              {
+                "id": "top",
+                "shape": "crate",
+                "width": 110,
+                "height": 110,
+                "x": 1255,
+                "y": 713
+              }
+            ],
+            "joints": [
+              {
+                "body": "hub",
+                "x": 950,
+                "y": 132
+              },
+              {
+                "body": "weight",
+                "other": "hub"
+              }
+            ]
+          },
+          "crowd": {
+            "count": 12,
+            "action": "watch",
+            "mood": "concerned"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Just right",
+      "narration": "Can we go back to coffee?",
+      "durationHint": 4.8,
+      "staging": {
+        "speaker": "sol",
+        "world": {
+          "environment": "cafe",
+          "crowd": {
+            "count": 0
+          },
+          "actors": [
+            {
+              "actor": "kit",
+              "x": 240,
+              "to": 690,
+              "at": 1.22,
+              "action": "walk",
+              "duration": 1.86,
+              "view": "profile"
+            },
+            {
+              "actor": "sol",
+              "view": "profile"
+            },
+            {
+              "actor": "val",
+              "x": 1610,
+              "action": "cheer",
+              "at": 4.35,
+              "duration": 0.45
+            }
+          ],
+          "camera": "hands",
+          "handling": {
+            "actor": "kit",
+            "item": "cup",
+            "pickup": "grab",
+            "mass": 0.65,
+            "at": 0.66,
+            "giveTo": "sol",
+            "passAt": 3.65,
+            "grip": "wrap"
+          }
+        }
+      }
+    }
+  ]
+}

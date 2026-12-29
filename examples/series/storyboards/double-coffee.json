@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "double-coffee-20",
+  "title": "Double Coffee",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "directShots": true,
+    "cast": [
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "af_heart",
+        "color": "#00736C",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "coat",
+          "fabric": "#0E625A",
+          "glasses": true
+        }
+      },
+      {
+        "id": "sol",
+        "name": "Sol",
+        "voiceId": "am_michael",
+        "color": "#AC3724",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#C24C24"
+        }
+      },
+      {
+        "id": "guest",
+        "name": "Bea",
+        "voiceId": "bf_emma",
+        "color": "#995c19"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Every sixty seconds",
+      "narration": "It doubles every minute!",
+      "staging": {
+        "key": "double",
+        "speaker": "kit",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "256 cups",
+      "narration": "Plenty of room!",
+      "staging": {
+        "key": "easy",
+        "speaker": "sol",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The red button",
+      "narration": "Hit stop!",
+      "staging": {
+        "key": "stop",
+        "speaker": "kit",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "All clear?",
+      "narration": "There.",
+      "staging": {
+        "key": "safe",
+        "speaker": "sol",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two cycles left",
+      "narration": "It doubles twice after that!",
+      "staging": {
+        "key": "delay",
+        "speaker": "kit",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "512 cups",
+      "narration": "Five hundred and twelve...",
+      "staging": {
+        "key": "half",
+        "speaker": "sol",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "24 too many",
+      "narration": "A thousand and twenty-four!",
+      "staging": {
+        "key": "full",
+        "speaker": "kit",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A clean catch",
+      "narration": "Got it!",
+      "staging": {
+        "key": "catch",
+        "speaker": "sol",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One got away",
+      "narration": "Whoa!",
+      "staging": {
+        "key": "duck",
+        "speaker": "sol",
+        "set": "coffee-shop"
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Tea for one",
+      "narration": "I ordered tea.",
+      "staging": {
+        "key": "tea",
+        "speaker": "guest",
+        "set": "coffee-shop"
+      }
+    }
+  ]
+}

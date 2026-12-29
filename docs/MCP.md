@@ -224,12 +224,13 @@ Clients that support prompts can request `write-storyboard` with `topic`, `workf
 
 Clients with tools alone can use `list_options` directly. Each example returns a compact `storyboard`. Edit that object and send it to the creation tool with `dryRun:true`.
 
-| Request to `list_options`                                                        | Creation tool           | Check after submission                                                                            |
-| -------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
-| `{"workflow":"video","example":"data-story"}`                                    | `create_video`          | Poll `get_job` with `jobId`, then use `review_video` and `revise_video` with `projectId`.         |
-| `{"workflow":"podcast"}`                                                         | `create_podcast`        | Poll `get_job` with both `podcastId` and `jobId` for the episode and package links.               |
-| `{"workflow":"series","format":"quiz","example":"lantern-walk"}`                 | `create_series_episode` | Preview a saved scene, review the edit and render a draft.                                        |
-| `{"workflow":"series","format":"cinematic-edits","example":"from-dew-to-orbit"}` | `create_series_episode` | Inspect shot timing with `brief:true` and use the full response for expanded composition details. |
+| Request to `list_options`                                                        | Creation tool           | Check after submission                                                                                         |
+| -------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `{"workflow":"video","example":"data-story"}`                                    | `create_video`          | Poll `get_job` with `jobId`, then use `review_video` and `revise_video` with `projectId`.                      |
+| `{"workflow":"podcast"}`                                                         | `create_podcast`        | Poll `get_job` with both `podcastId` and `jobId` for the episode and package links.                            |
+| `{"workflow":"series","format":"quiz","example":"lantern-walk"}`                 | `create_series_episode` | Preview a saved scene, review the edit and render a draft.                                                     |
+| `{"workflow":"series","format":"stickman-skit","example":"one-small-push"}`      | `create_series_episode` | Try `the-shortcut` too. On the last shot, edit `staging.world.handling.grip` or omit it for automatic fingers. |
+| `{"workflow":"series","format":"cinematic-edits","example":"from-dew-to-orbit"}` | `create_series_episode` | Inspect shot timing with `brief:true` and use the full response for expanded composition details.              |
 
 1. Choose a pack with `{"workflow":"series"}`. For each pack, `format` is its catalog ID. Read the returned `examples` and select by name. This path supplies Storyboard v1 even when the legacy `list_series_formats` call with `sampleOnly:true` returns an expanded episode. Preserve `staging.compose` or `staging.map` on every scene of those packs.
 2. Call `list_options` separately with `{"field":"index"}`. Request individual JSON Schemas with `{"field":"scene.chart"}`, `{"field":"recipe.quiz"}`, `{"field":"staging.map"}`, `{"field":"staging.shot"}`, `{"field":"pack.cinematic"}` or any listed field. Look at `reel://storyboard/schema` for the full document. The dry run checks cross-field constraints that JSON Schema cannot express.

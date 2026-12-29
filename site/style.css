@@ -787,6 +787,36 @@ summary {
 .landing .band > p:not(.eyebrow) {
   max-width: 50rem;
 }
+.worlds {
+  margin-block: 2rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border-radius: 1.6rem;
+  color: #fffaf0;
+  background: radial-gradient(ellipse at top right, #184e52, transparent 65%), #241d37;
+}
+.worlds :is(.eyebrow, a) { color: #ffdc78; }
+.worlds :is(h2, h3) { margin: 0; color: inherit; }
+.worlds h3 { font-size: 1.35rem; letter-spacing: -0.035em; }
+.worlds p { color: #eeeaf6; }
+.worlds > p:last-child { margin-bottom: 0; }
+.world-films {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+}
+.world-film {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #ffffff38;
+  border-radius: 1rem;
+  background: #ffffff0d;
+}
+.world-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.world-film > div { display: flex; flex: 1; flex-direction: column; padding: 1.1rem; }
+.world-film p { margin: 0.4rem 0 1rem; }
+.world-film a { margin-top: auto; font-weight: 700; }
 .steps {
   list-style: none;
   display: grid;

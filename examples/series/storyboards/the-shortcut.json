@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "the-shortcut",
+  "title": "The Shortcut",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "pip",
+        "name": "Pip",
+        "voiceId": "af_heart",
+        "color": "#087877"
+      },
+      {
+        "id": "ace",
+        "name": "Ace",
+        "voiceId": "am_michael",
+        "color": "#d94835"
+      },
+      {
+        "id": "jun",
+        "name": "Jun",
+        "voiceId": "bf_emma",
+        "color": "#6453ab"
+      },
+      {
+        "id": "nova",
+        "name": "Nova",
+        "voiceId": "af_bella",
+        "color": "#127b91"
+      }
+    ],
+    "world": {
+      "environment": "street",
+      "crowd": {
+        "count": 8,
+        "action": "walk",
+        "direction": "both"
+      },
+      "characters": [
+        {
+          "actor": "pip",
+          "design": "courier",
+          "scale": 0.94
+        },
+        {
+          "actor": "ace",
+          "design": "athlete"
+        },
+        {
+          "actor": "jun",
+          "design": "skater",
+          "scale": 0.85
+        },
+        {
+          "actor": "nova",
+          "design": "inventor",
+          "scale": 1.02
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Special delivery",
+      "narration": "One ball. Courtside delivery. Easy.",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "camera": "wide",
+          "actors": [
+            {
+              "actor": "pip",
+              "x": 250,
+              "to": 912,
+              "action": "walk",
+              "duration": 2.4,
+              "at": 1.42,
+              "view": "profile"
+            },
+            {
+              "actor": "ace",
+              "x": 1500,
+              "action": "wave",
+              "at": 0.55,
+              "view": "back"
+            }
+          ],
+          "handling": {
+            "actor": "pip",
+            "item": "ball",
+            "pickup": "catch",
+            "at": 0.93,
+            "mass": 0.9
+          },
+          "crowd": {
+            "count": 9,
+            "action": "walk",
+            "direction": "left",
+            "ragdolls": [
+              990
+            ],
+            "avoid": true
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A shortcut",
+      "narration": "Go through the market. It's quicker!",
+      "staging": {
+        "speaker": "ace",
+        "world": {
+          "camera": "speaker",
+          "actors": [
+            {
+              "actor": "ace",
+              "action": "point",
+              "facing": "right",
+              "x": 420,
+              "view": "profile"
+            },
+            {
+              "actor": "pip",
+              "action": "run",
+              "to": 2100,
+              "duration": 1.95,
+              "at": 0.39,
+              "view": "profile"
+            }
+          ],
+          "handling": {
+            "actor": "pip",
+            "item": "ball",
+            "pickup": "carry",
+            "mass": 0.9,
+            "at": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Wrong aisle",
+      "narration": "Did you say through the market?",
+      "durationHint": 6.35,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "environment": "market",
+          "crowd": {
+            "count": 18,
+            "action": "watch",
+            "mood": "mixed"
+          },
+          "actors": [
+            {
+              "actor": "pip",
+              "action": "kick",
+              "x": 215,
+              "duration": 0.86,
+              "react": "flinch",
+              "contact": "ball"
+            },
+            {
+              "actor": "jun",
+              "x": 1540,
+              "react": "fall",
+              "expression": "flat",
+              "recover": 0.5
+            }
+          ],
+          "physics": {
+            "preset": "chain",
+            "at": 0.43
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Duck",
+      "narration": "Duck! No, the other way!",
+      "staging": {
+        "speaker": "jun",
+        "world": {
+          "environment": "park",
+          "crowd": {
+            "count": 5,
+            "action": "run",
+            "direction": "left"
+          },
+          "actors": [
+            {
+              "actor": "jun",
+              "action": "duck",
+              "x": 790,
+              "at": 0.5,
+              "duration": 1.4
+            },
+            {
+              "actor": "pip",
+              "action": "jump",
+              "x": 320,
+              "to": 1520,
+              "at": 0.25,
+              "duration": 1.65,
+              "view": "profile"
+            }
+          ],
+          "camera": "wide"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Track two",
+      "narration": "The express leaves in three seconds.",
+      "durationHint": 5.3,
+      "staging": {
+        "speaker": "nova",
+        "world": {
+          "environment": "station",
+          "camera": "wide",
+          "focus": "pip",
+          "crowd": {
+            "count": 22,
+            "action": "walk",
+            "ragdolls": [
+              780,
+              1090,
+              1400
+            ],
+            "direction": "left",
+            "recover": 0.32,
+            "mood": "concerned"
+          },
+          "actors": [
+            {
+              "actor": "pip",
+              "action": "run",
+              "x": -80,
+              "to": 1190,
+              "react": "fall",
+              "duration": 2.4,
+              "recover": 0.62
+            },
+            {
+              "actor": "nova",
+              "action": "wave",
+              "x": 1680,
+              "at": 1.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Express delivery",
+      "narration": "You're sure this is the express?",
+      "durationHint": 4.6,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "environment": "cafe",
+          "crowd": {
+            "count": 6,
+            "action": "watch",
+            "mood": "surprised"
+          },
+          "actors": [
+            {
+              "actor": "pip",
+              "x": 240,
+              "react": "stumble"
+            },
+            {
+              "actor": "nova",
+              "action": "point",
+              "x": 1670,
+              "react": "cheer",
+              "view": "profile"
+            }
+          ],
+          "physics": {
+            "preset": "catapult",
+            "at": 0.8
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Nothing but net",
+      "narration": "It made it! Where's the courier?",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "ace",
+        "world": {
+          "environment": "court",
+          "crowd": {
+            "count": 29,
+            "action": "cheer"
+          },
+          "actors": [
+            {
+              "actor": "ace",
+              "x": 710,
+              "action": "cheer",
+              "duration": 2.5
+            },
+            {
+              "actor": "jun",
+              "x": 1270,
+              "action": "dance",
+              "duration": 2.6,
+              "view": "back"
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "at": 0.21,
+            "bodies": [
+              {
+                "id": "delivery",
+                "shape": "ball",
+                "x": 289,
+                "y": -78,
+                "bounce": 0.76,
+                "vx": 6
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Extra charge",
+      "narration": "Next time, I'm charging for the shortcut.",
+      "durationHint": 5.8,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "environment": "court",
+          "camera": "hands",
+          "crowd": {
+            "count": 29,
+            "action": "watch"
+          },
+          "actors": [
+            {
+              "actor": "ace",
+              "view": "profile"
+            },
+            {
+              "actor": "jun",
+              "x": 1375,
+              "view": "back",
+              "action": "wave",
+              "at": 2
+            },
+            {
+              "actor": "pip",
+              "action": "walk",
+              "view": "profile",
+              "x": 225,
+              "to": 520,
+              "at": 1.16,
+              "duration": 1.63
+            },
+            {
+              "actor": "nova",
+              "x": 1690,
+              "action": "cheer",
+              "at": 2.9
+            }
+          ],
+          "physics": {
+            "preset": "clear"
+          },
+          "handling": {
+            "actor": "pip",
+            "item": "ball",
+            "pickup": "grab",
+            "at": 0.54,
+            "giveTo": "ace",
+            "passAt": 3.42,
+            "mass": 0.9,
+            "releaseAt": 4.14,
+            "grip": "cradle"
+          }
+        }
+      }
+    }
+  ]
+}

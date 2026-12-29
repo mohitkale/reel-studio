@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "seed": "double-coffee-full",
+  "title": "Double Coffee",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kit",
+        "name": "Kit",
+        "voiceId": "af_heart",
+        "color": "#00736C",
+        "appearance": {
+          "hair": "curl",
+          "clothing": "coat",
+          "fabric": "#0E625A",
+          "glasses": true
+        }
+      },
+      {
+        "id": "sol",
+        "name": "Sol",
+        "voiceId": "am_michael",
+        "color": "#AC3724",
+        "appearance": {
+          "hair": "crop",
+          "clothing": "shirt",
+          "fabric": "#C24C24"
+        }
+      },
+      {
+        "id": "guest",
+        "name": "Bea",
+        "voiceId": "bf_emma",
+        "color": "#995c19"
+      }
+    ],
+    "cafe": {
+      "sign": "Double",
+      "subtitle": "COFFEE",
+      "limit": 1000
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One tiny button",
+      "narration": "One wrong move, and this café is buried in coffee.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "gasp",
+          "count": 1,
+          "rows": 0,
+          "look": "viewer",
+          "actions": [
+            {
+              "action": "wave",
+              "actor": "left",
+              "at": 0.38
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A single order",
+      "narration": "Kit, I only ordered one cup.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "look": "cup",
+          "actions": [
+            {
+              "action": "hold",
+              "actor": "right",
+              "at": 0.36
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The new machine",
+      "narration": "You used the new machine?",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "left",
+          "expression": "frown",
+          "look": "right",
+          "actions": [
+            {
+              "action": "react",
+              "actor": "left",
+              "at": 0.42
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The easy part",
+      "narration": "Yeah. What's this big red button for?",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "button",
+          "expression": "smile",
+          "look": "button",
+          "actions": [
+            {
+              "action": "reset",
+              "at": 0
+            },
+            {
+              "action": "reach",
+              "actor": "right",
+              "at": 0.52
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Every sixty seconds",
+      "narration": "Every minute, it doubles the whole order.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "board",
+          "expression": "flat",
+          "card": {
+            "heading": "THE HOUSE RULE",
+            "text": "1 → 2 → 4 → 8",
+            "detail": "EVERY MINUTE  × 2"
+          },
+          "actions": [
+            {
+              "action": "reset",
+              "at": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute one",
+      "narration": "One minute. Two coffees.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "smile",
+          "count": 2,
+          "look": "display"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute two",
+      "narration": "Two minutes. Four cups.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "smile",
+          "count": 4,
+          "look": "display"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute three",
+      "narration": "Now it's eight!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "smile",
+          "count": 8,
+          "look": "display",
+          "tail": 0.1
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "An excellent investment",
+      "narration": "Sixteen! I love this thing!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "count": 16,
+          "look": "display",
+          "actions": [
+            {
+              "action": "wave",
+              "actor": "right",
+              "at": 1.4
+            }
+          ],
+          "rows": 1
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The fine print",
+      "narration": "Read the fine print before you get too excited.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "left",
+          "expression": "frown",
+          "look": "button",
+          "actions": [
+            {
+              "action": "reach",
+              "actor": "left",
+              "at": 0.76
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Two extra rounds",
+      "narration": "After you press stop, it doubles twice more?",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "board",
+          "expression": "gasp",
+          "card": {
+            "heading": "AFTER YOU PRESS STOP",
+            "text": "× 2   THEN   × 2",
+            "detail": "THAT IS FOUR TIMES YOUR ORDER"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The last shelf",
+      "narration": "And we only have room for a thousand cups.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "flat",
+          "count": 32,
+          "rows": 1,
+          "look": "display"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute six",
+      "narration": "Sixty-four already?",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "gasp",
+          "count": 64,
+          "rows": 2,
+          "actions": [
+            {
+              "action": "react",
+              "actor": "right",
+              "at": 0.3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute seven",
+      "narration": "Minute seven. A hundred and twenty-eight.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "frown",
+          "count": 128,
+          "rows": 2
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Your turn",
+      "narration": "Should we stop now, or wait one more minute?",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "board",
+          "expression": "flat",
+          "card": {
+            "heading": "YOU HAVE 1,000 SPACES",
+            "text": "STOP  OR  WAIT?",
+            "detail": "128 NOW   •   256 NEXT"
+          },
+          "tail": 1.15,
+          "look": "viewer"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One more minute",
+      "narration": "Wait! There's plenty of room.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "look": "left",
+          "actions": [
+            {
+              "action": "wave",
+              "actor": "right",
+              "at": 0.46
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Minute eight",
+      "narration": "Two hundred and fifty-six. Hit stop!",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "gasp",
+          "count": 256,
+          "rows": 3,
+          "look": "display",
+          "actions": [
+            {
+              "action": "reach",
+              "actor": "right",
+              "at": 1.65
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Button pressed",
+      "narration": "See? It stopped.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "button",
+          "expression": "smile",
+          "lead": 0.91,
+          "look": "button",
+          "actions": [
+            {
+              "action": "press",
+              "actor": "right",
+              "at": 0.59
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "First extra round",
+      "narration": "Five hundred and twelve cups!",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "gasp",
+          "count": 512,
+          "rows": 4,
+          "look": "display"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Second extra round",
+      "narration": "A thousand and twenty-four!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "gasp",
+          "count": 1024,
+          "rows": 5,
+          "stack": true,
+          "look": "display",
+          "tail": 0.47,
+          "actions": [
+            {
+              "action": "react",
+              "actor": "right",
+              "at": 0.49
+            },
+            {
+              "action": "wave",
+              "actor": "left",
+              "at": 0.44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A clean catch",
+      "narration": "Got it!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "action",
+          "expression": "smile",
+          "lead": 1.13,
+          "look": "cup",
+          "tail": 0.12,
+          "actions": [
+            {
+              "action": "spill",
+              "actor": "right",
+              "at": 0.12
+            },
+            {
+              "action": "catch",
+              "actor": "right",
+              "at": 1.02
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "One got away",
+      "narration": "Whoa!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "action",
+          "expression": "gasp",
+          "lead": 0.95,
+          "tail": 1.03,
+          "actions": [
+            {
+              "action": "miss",
+              "actor": "right",
+              "at": 0.08,
+              "target": "right",
+              "prop": "cup"
+            },
+            {
+              "action": "duck",
+              "actor": "right",
+              "at": 0.61
+            },
+            {
+              "action": "wave",
+              "actor": "right",
+              "at": 0.29
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Twenty-four too many",
+      "narration": "We're twenty-four cups over. Where did we go wrong?",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "frown",
+          "look": "right"
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Go back one minute",
+      "narration": "Let's rewind to minute seven.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "board",
+          "expression": "smile",
+          "card": {
+            "heading": "ONE MINUTE EARLIER",
+            "text": "128 CUPS",
+            "detail": "PRESS STOP NOW"
+          },
+          "actions": [
+            {
+              "action": "rewind",
+              "at": 0.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The safe choice",
+      "narration": "Stop at a hundred and twenty-eight.",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "button",
+          "expression": "flat",
+          "count": 128,
+          "rows": 2,
+          "stack": false,
+          "actions": [
+            {
+              "action": "reset",
+              "at": 0
+            },
+            {
+              "action": "press",
+              "actor": "right",
+              "at": 0.84
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "First doubling",
+      "narration": "Double it once. Two hundred and fifty-six.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "display",
+          "expression": "smile",
+          "count": 256,
+          "rows": 3
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "A perfect fit",
+      "narration": "Double it again. Five hundred and twelve!",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "wide",
+          "expression": "smile",
+          "count": 512,
+          "rows": 4,
+          "actions": [
+            {
+              "action": "wave",
+              "actor": "right",
+              "at": 1.64
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The last safe minute",
+      "narration": "That's the biggest order that fits.",
+      "staging": {
+        "speaker": "kit",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "board",
+          "expression": "smile",
+          "card": {
+            "heading": "LAST SAFE STOP",
+            "text": "128 × 4 = 512",
+            "detail": "WAIT ONE MINUTE  →  1,024"
+          },
+          "tail": 0.6
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Order up",
+      "narration": "Five hundred and twelve coffees. Who ordered them?",
+      "staging": {
+        "speaker": "sol",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "right",
+          "expression": "smile",
+          "look": "viewer",
+          "actions": [
+            {
+              "action": "hold",
+              "actor": "right",
+              "at": 0.44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Tea for one",
+      "narration": "I ordered tea.",
+      "staging": {
+        "speaker": "guest",
+        "set": "coffee-shop",
+        "cafe": {
+          "camera": "guest",
+          "expression": "flat",
+          "lead": 1.23,
+          "tail": 1.62,
+          "actions": [
+            {
+              "action": "ring",
+              "at": 0.19
+            },
+            {
+              "action": "enter",
+              "actor": "guest",
+              "at": 0.06
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

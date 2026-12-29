@@ -1,4 +1,6 @@
 import { openingSchema } from "./opening";
+import { cafeBeat, cafeSettings } from "./cafe";
+import { checkActors, worldBeat, worldSettings } from "./world";
 import { scriptInputSchema } from "./script-sequel";
 import { mixes } from "./audio-direction";
 import { reactionSchema } from "./reaction";
@@ -125,6 +127,8 @@ export const sfxCueSchema = z.union([
 
 export const sceneSchema = z
   .object({
+    cafe: cafeBeat.optional(),
+    world: worldBeat.optional(),
     id: sceneId,
     chapter: z.string().min(1).max(60).optional(),
     slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
@@ -321,6 +325,8 @@ const hudSchema = z.object({
 import { promoSchema } from "./promo";
 export const episodeSchema = z
   .object({
+    cafe: cafeSettings.optional(),
+    world: worldSettings.optional(),
     promo: promoSchema.optional(),
     version: z.literal(1),
     kind: z.literal("series-episode"),
@@ -462,6 +468,18 @@ export const episodeSchema = z
     scenes: z.array(sceneSchema).min(1).max(90),
   })
   .superRefine((ep, ctx) => {
+    if (ep.world) {
+      if (ep.cafe || ep.series !== "stickman" || !ep.cast?.length || ep.scenes.some(s=>s.cafe))
+        ctx.addIssue({code:"custom",path:["world"],message:"Use a Stickman cast with one illustrated stage."});
+      for (const issue of checkActors(ep.world,ep.cast?.map(c=>c.id) ?? [],ep.scenes.map(s=>s.world ?? {})))
+        ctx.addIssue({code:"custom",...issue});
+    } else if (ep.scenes.some(s=>s.world)) {
+      ctx.addIssue({code:"custom",path:["world"],message:"Enable the illustrated world for these scenes."});
+    }
+    if (ep.cafe && (ep.series !== "stickman" || !ep.cast || ep.cast.length < 2 || ep.cast.length > 3))
+      ctx.addIssue({ code: "custom", path: ["cast"], message: "The illustrated café needs two baristas and an optional guest." });
+    if (!ep.cafe && ep.scenes.some(scene => scene.cafe))
+      ctx.addIssue({ code: "custom", path: ["cafe"], message: "Enable the illustrated café for these shots." });
     if (
       ep.score.soundtrack &&
       ep.scenes.some((s) => s.lines.length || s.hold == null)

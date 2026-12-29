@@ -77,7 +77,10 @@ const end = ([x, y]: Point, a: number, l: number): Point => [
 function Figure({ pose: p, ghost }: { pose: PoseKey; ghost?: boolean }) {
   const hip: Point = [150, 217],
     neck = end(hip, 180 - p.lean, 99),
-    head = end(neck, 180 - p.lean, 37);
+    head = end(neck, 180 - p.lean, 37),
+    collar = end(neck, -p.lean, 15),
+    front = end(collar, 90-p.lean, 10),
+    back = end(collar, -90-p.lean, 10);
   const links = (
     [x, y]: Point,
     upper: Joint,
@@ -121,7 +124,8 @@ function Figure({ pose: p, ghost }: { pose: PoseKey; ghost?: boolean }) {
       fill="#15263d"
       pointerEvents={ghost ? "none" : "auto"}
     >
-      {links(neck, "aB", "eB", 51, true)}
+      <path d={`M${back} L${front}`} strokeWidth={7} />
+      {links(back, "aB", "eB", 51, true)}
       {links(hip, "hB", "kB", 62, true)}
       <path d={`M${hip} L${neck}`} strokeWidth={8} />
       <g transform={`translate(${head}) rotate(${p.head + p.lean * 0.4})`}>
@@ -129,7 +133,7 @@ function Figure({ pose: p, ghost }: { pose: PoseKey; ghost?: boolean }) {
         <path d="M-2 -5h1m15 0h1M0 10h12" strokeWidth={5} />
       </g>
       {links(hip, "hF", "kF", 62)}
-      {links(neck, "aF", "eF", 51)}
+      {links(front, "aF", "eF", 51)}
     </g>
   );
 }
@@ -146,7 +150,7 @@ export function StickEditor({
     [selected, select] = useState(""),
     [time, seek] = useState(0);
   const board = read(input);
-  if (!board) return null;
+  if (!board || board.pack.world) return null;
   const index = Math.min(scene, board.scenes.length - 1);
   const current = board.scenes[index],
     s = current.staging;

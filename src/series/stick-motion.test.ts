@@ -42,6 +42,27 @@ it("keeps feet fixed in world space and clamps two-link reach on arbitrary seeks
     ).toBeCloseTo(Math.min(Math.hypot(x, 20), 116), 2);
   }
 });
+it("keeps the two shoes separated at each end and maintains contact across steps", () => {
+  for (const size of [90,130,132,138,142]) {
+    for (const gait of ["brisk","careful","bounce"]) {
+      const feet = (d:number) => w.STICKMAN.stepFeet(d,356,size,gait);
+      const stance=feet(0);
+      expect(stance[0][0]-stance[1][0]).toBeGreaterThan(Math.max(36,size*.32));
+      for (const foot of [0,1]) expect(feet(356)[foot][0]).toBeCloseTo(stance[foot][0]);
+      for (let d=1;d<=356;d++) {
+        const before=feet(d-1), current=feet(d);
+        const planted=current.findIndex(f=>f[1]===0);
+        expect(planted).toBeGreaterThanOrEqual(0);
+        // At a support change the new shoe was still descending one
+        // sample earlier. Check for a continuous landing at the new mark.
+        const drift=Math.abs(current[planted][0]+1-before[planted][0]);
+        if (before[planted][1]===0) expect(drift).toBeLessThan(.001);
+        else expect(drift).toBeLessThan(.5);
+      }
+    }
+  }
+});
+
 it("expands bounded tracks, rejects missing actors and respects reduced motion", () => {
   const track = {
     actor: "kit",

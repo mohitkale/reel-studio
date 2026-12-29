@@ -1929,6 +1929,415 @@ For MCP use `list_options({"workflow":"series","format":"stickman-skit","example
 - In Stickman, set `reaction` to `jump`, `duck` or `fall` to animate the first speaker on the first impact. Set `actor` to another onstage ID to change who responds. The default is `none`. Walks and manual pose tracks take priority. Use a wide shot so the action stays in frame.
 - Matter.js simulates the objects locally for five seconds at 60 steps per second. Preview and export sample the same motion by scene time, then hold the last pose. Reduced motion holds the opening arrangement and skips the impact reaction. Characters use directed poses. They do not act as collision bodies.
 
+### Illustrated worlds
+
+In **Series → New episode → Compact storyboard JSON**, choose an **Illustrated world**
+starter. In **Direct a shot**, select a scene and set the bystander's
+**On impact** menu to **Fall (ragdoll)**. The JSON below the controls
+also lets you design a cast, change the timing and build your own physics setup.
+Preview compilation, save the episode, then preview each scene.
+
+| Starter                                                              | What to change                                                                                                                                        |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [The Shortcut](../examples/series/storyboards/the-shortcut.json)     | Follow a courier across six locations. Change the starting positions of the pedestrians at the station to see how far a collision spreads.            |
+| [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change when Sol starts walking to see whether the falling crate reaches him. |
+
+For MCP, use `list_options({"workflow":"series","format":"stickman-skit","example":"the-shortcut"})`
+or choose `one-small-push`. Use `list_options({"field":"staging.world"})`
+for the shot schema. Pass the edited `storyboard` to `create_series_episode`
+with `dryRun: true` before saving. The CLI accepts the same file.
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
+```
+
+#### Take a character across town
+
+Choose `pack.id` of `stickman-skit`. Give each person a unique ID, name and local voice
+in `pack.cast`. Set their clothing colour with `color` and use the same ID to
+choose a design in `pack.world.characters`. This example is a complete storyboard.
+
+```json
+{
+  "version": 1,
+  "title": "Clear the Path",
+  "seed": "clear-the-path",
+  "format": "16:9",
+  "music": "none",
+  "sfx": "auto",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "cast": [
+      { "id": "pip", "name": "Pip", "voiceId": "af_heart", "color": "#087877" }
+    ],
+    "world": {
+      "environment": "park",
+      "characters": [{ "actor": "pip", "design": "courier", "skin": "honey" }],
+      "crowd": { "count": 12, "action": "watch", "react": true }
+    }
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "Clear the path",
+      "narration": "Did someone order ten dominoes?",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "pip",
+        "world": {
+          "actors": [
+            {
+              "actor": "pip",
+              "x": 220,
+              "action": "kick",
+              "contact": "ball",
+              "react": "cheer"
+            }
+          ],
+          "physics": { "preset": "chain", "at": 0.5 }
+        }
+      }
+    }
+  ]
+}
+```
+
+| Control     | Choices and timing                                                                                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Location    | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard.                                    |
+| Cast        | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16.                                                                                                               |
+| Blocking    | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160.                   |
+| View        | Choose `front` (default), `profile` or `back` on each actor. Use `facing` of `left` or `right` for direction. All seven designs have side and rear artwork. Change the view at a cut.                                                                                                                                           |
+| Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `stumble`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
+| Extras      | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision.                                                                                               |
+| Framing     | Use `camera` of `auto`, `wide`, `speaker`, `follow`, `action` or `hands`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves.                                                             |
+
+#### Stage a handoff
+
+In **One Small Push**, Kit picks a cup up off the ground, walks to Sol
+and lets go as Sol takes its weight. In **Direct a shot**, select the
+**Prop carrier**, **Held prop**, **Pickup** and **Hand over to**.
+Choose **No held prop** to free both actors for other actions.
+To set exact times, use this inside `staging.world`.
+
+```json
+{
+  "camera": "hands",
+  "actors": [
+    {
+      "actor": "kit",
+      "view": "profile",
+      "x": 240,
+      "to": 690,
+      "at": 1.22,
+      "duration": 1.86
+    },
+    { "actor": "sol", "view": "profile" }
+  ],
+  "handling": {
+    "actor": "kit",
+    "item": "cup",
+    "pickup": "grab",
+    "at": 0.66,
+    "giveTo": "sol",
+    "passAt": 3.65,
+    "mass": 0.65,
+    "grip": "wrap"
+  }
+}
+```
+
+Leave **Finger grip** on **Automatic for item** or omit `handling.grip`.
+The hand cradles a ball or parcel (`cradle`), wraps around a cup (`wrap`)
+and pinches the edge of a book (`pinch`). Override the grip for both
+participants with any of those three values. **Camera → hands** moves in
+for a pass, or for pickup when there is no recipient. It stays wide
+without a prop or with reduced motion.
+
+Matter.js simulates the hands and prop. Finger joints animate from the
+contact and release times, so a missed catch leaves the item free. The
+individual fingertips do not have separate collision bodies.
+
+Choose one `ball`, `cup`, `book` or `parcel` per shot. Set `pickup` to
+`grab` for a floor pickup or `catch` for an incoming toss. Allow at least
+0.45 seconds from the cut to pickup and another 0.45 seconds before
+walking or running from an explicit `x`. To begin with an item in hand,
+use `"pickup": "carry", "at": 0`. Repeat that cue to carry it into a new shot.
+
+List both actors in `actors` for a transfer. The receiver stands facing
+the carrier at a reachable distance. Keep both actors in front or profile
+view and leave their impact reactions off. Omit `giveTo` and `passAt` to
+keep the prop. With a recipient, the default handoff follows arrival.
+An explicit `passAt` must be at least 1.3 seconds from the cut, 0.95 seconds
+after pickup and 0.45 seconds after the walk or run ends.
+
+Matter.js simulates the item, elbow and wrist. The storyboard sets the
+shoulder movement and when the hand reaches. The grip closes on contact.
+A pedestrian or obstacle can deflect a toss and spoil a catch. During a
+handoff the giver waits for the receiver to make contact before letting go.
+Pickup and transfer sounds follow the actual grip events.
+
+In **Direct a shot**, choose **Prop mass** and **Release from grip**.
+Use `mass` from 0.2 to 5 in solver units. A heavier item pulls harder on
+the wrist. The defaults are 0.6 for a cup, 0.85 for a ball, 1.25 for a
+book and 1.8 for a parcel. The mass of an unscaled hand is 1.
+
+Set `releaseAt` in seconds from the cut, at least 0.5 seconds after pickup
+or handoff. The current holder opens their hand. The item keeps its velocity
+and can hit the floor, other props or a physical bystander. Omit the field
+to keep holding it. For example, try this cue on the court in **The Shortcut**.
+
+```json
+{
+  "actor": "pip",
+  "item": "ball",
+  "pickup": "grab",
+  "at": 0.54,
+  "giveTo": "ace",
+  "passAt": 3.42,
+  "mass": 0.9,
+  "releaseAt": 4.14
+}
+```
+
+Handling lasts one shot. Clear a previous prop setup with
+`"physics": {"preset": "clear"}` to avoid showing a second copy.
+Reduced motion uses held poses and a stationary item at the release mark.
+
+#### Build a physical gag
+
+Place `physics` under `staging.world`. Try `chain`, `pendulum` or `catapult` first.
+Props appear at the cut and release at `at` seconds (default 0.45). The solver
+uses a 1920 × 1080 stage with the floor at y = 880. Positions are centers,
+positive y points down, velocities are pixels per second, angles are degrees,
+and spin is degrees per second. Use `speed` from 0.35 to 1.5 for playback
+and `gravity` from 0.2 to 3. Add `durationHint` to allow time for the action.
+
+Matter.js simulates the props locally at 60 steps per simulated second. Positions
+carry across cuts in the same location until a new setup, a location change or
+`{"preset":"clear"}`. Free prop motion normally holds its last pose after
+eight seconds. A grip, stumble or recovery can extend the simulation through
+the end of its shot.
+Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `stumble`,
+`fall` or `cheer`. Walking, running and stationary actors set to `flinch`, `stumble` or `fall`
+wait for direct contact. An impact elsewhere in the shot can trigger
+`duck` or `cheer`. Spectators in the background respond in a staggered
+sequence. People walking in opposite directions use separate background lanes.
+
+To knock someone down, put the bystander and the props in the same shot. For
+example, use this as `staging.world` with Jun from **The Shortcut** at scale 0.85.
+
+```json
+{
+  "camera": "wide",
+  "actors": [{ "actor": "jun", "x": 1540, "facing": "left", "react": "fall" }],
+  "physics": { "preset": "chain", "at": 0.43 }
+}
+```
+
+Leave room between the last tile and the actor's shoes and hands. If a
+stationary falling actor overlaps a prop at the start, the renderer looks
+for the nearest clear mark on the stage. Give the
+scene a `durationHint` of 5.5 seconds to see the chain tip and Jun land.
+The actor stays upright if the tiles miss. On contact, Matter.js releases
+15 linked bodies for the head, chest, pelvis and both arms, hands, legs and
+feet. Impact direction and speed affect the fall. The joints limit twisting,
+and the body can deflect a prop or knock down another actor with
+`"react": "fall"`. The first hard landing plays a thud. All seven illustrated
+designs share this rig. Background crowds keep their staggered reactions.
+
+Use `"action": "fall", "at": 1.2` for a timed tumble. The default action
+allows 2.4 seconds for the fall and landing. Even without props, a timed
+tumble can knock over a nearby bystander set to `"react": "fall"`.
+For a smaller hit, use `"react": "stumble"` to stop, take a balancing step
+and steady the arms. Use `"action": "stumble"` for a timed misstep.
+
+After a fall, use **After landing** or set `recover` on the actor or crowd
+to a delay of 0 to 5 seconds. Omit it to stay down. The character plants
+their hands, draws their feet under them and stands. Allow about 1.5 seconds
+after the delay for the motion. Increase `durationHint` for a late impact.
+The same 15 linked bodies stay active throughout recovery. Motors apply
+forces and torque to tuck the legs, brace the arms and shift weight over
+the feet. The knees extend once a shoe reaches the ground. An obstacle
+can interfere with standing up. A recovered character can still stop
+a rolling ball. Use a new shot for another fall. Reduced motion keeps
+actors upright.
+
+#### Stage a moving crowd
+
+In **Direct a shot**, set **Extras on the action floor** to put some of
+the crowd in the same lane as the cast. In JSON, `crowd.ragdolls` gives
+their starting x coordinates. This example sends three pedestrians toward
+Pip. Use a four-second shot and Pip's design from **The Shortcut**.
+
+```json
+{
+  "camera": "wide",
+  "actors": [
+    {
+      "actor": "pip",
+      "action": "run",
+      "x": -80,
+      "to": 1190,
+      "duration": 2.4,
+      "react": "fall"
+    }
+  ],
+  "crowd": {
+    "count": 22,
+    "action": "walk",
+    "direction": "left",
+    "ragdolls": [780, 1090, 1400]
+  }
+}
+```
+
+The three floor extras count toward the total of 22. The other 19 stay
+behind the action. Choose up to nine floor marks between 120 and 1800,
+at least 210 pixels apart. Leave space for cast members and props. Omit
+`ragdolls` for a background-only crowd. Floor extras walk or run with
+the crowd direction and otherwise stand. They can collide with each
+other, props and cast members set to fall. Set `crowd.react` to `false`
+to turn off spectator reactions while keeping floor collisions.
+
+Set `crowd.avoid` to `true` to let floor extras step behind the cast or
+yield to an approaching pedestrian. During that pass they leave the
+collision lane. Omit it for the station pile-up in **The Shortcut**.
+Choose `mixed` (default), `concerned`, `surprised` or `excited` for
+`crowd.mood`. Spectators stagger their response by distance and leave
+space in their row when they step back.
+
+The arm opposite the forward foot swings ahead of the body. The same
+stride positions drive the visible limbs and their collision shapes.
+A direct hit cuts off the remaining footsteps. A flinching walker stops
+upright. A falling walker retains momentum. Props carried across cuts
+can hit a new actor during the remainder of the eight-second simulation.
+If the shot has a physics cue, contacts start at its release time.
+An actor kicking or pushing a contact target or jumping to a destination
+can still use the first impact as a cue for a fall.
+
+For a physical kick or push, set the actor’s `contact` to a free ball or wheel
+in that shot. Use `ball` with the chain preset or `weight` with the pendulum.
+The actor’s starting mark selects the side. The renderer moves the actor into
+reach and aligns their shoe or palm with the prop at `physics.at`. If you omit
+that time, contact happens halfway through the first striking actor’s movement.
+Use one stationary actor per target and omit `to` for that actor. A quicker
+movement transfers more speed, and heavier props travel more slowly. The strike
+supplies horizontal velocity and spin. Omit `contact` for a free gesture.
+
+The camera leaves room above jumps, and stationary actors near a stage edge
+move inward to leave space for gestures and landings. You can still use
+offstage coordinates for deliberate entrances and exits.
+
+For a custom setup, supply up to 24 bodies and 12 joints. Choose `ball`, `wheel`,
+`crate`, `plank` or `tile`. Use `width` as a diameter for round props, and set
+`fixed: true` for stationary obstacles. This example pins a wheel to a point,
+then tethers a ball to the wheel. Omit `length` to keep the starting distance.
+Use a zero-length joint at a plank’s center to make a seesaw.
+
+```json
+{
+  "preset": "custom",
+  "bodies": [
+    { "id": "hub", "shape": "wheel", "x": 689, "y": 348, "width": 112 },
+    {
+      "id": "weight",
+      "shape": "ball",
+      "x": 493,
+      "y": 498,
+      "width": 138,
+      "density": 3
+    }
+  ],
+  "joints": [
+    { "body": "hub", "x": 950, "y": 132 },
+    { "body": "weight", "other": "hub" }
+  ]
+}
+```
+
+### Illustrated cafe
+
+In **Series → New episode → Compact storyboard JSON**, choose **Illustrated café · Double Coffee**
+or **Illustrated café · The Last Bean**. Edit the JSON directly or open **Direct a shot**.
+Preview compilation, save, then preview the performances and render. Both examples
+use the same café, original illustrated characters and stage directions.
+
+| Starter                                                                 | What to try                                                                                       |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Double Coffee](../examples/series/storyboards/double-coffee-full.json) | A 30-shot math story. Change the machine limit, then update the dialogue and chalkboard to match. |
+| [The Last Bean](../examples/series/storyboards/last-bean.json)          | A six-shot handoff. Change the held bean to a cup, or change the speed of the drop.               |
+
+With local voice and rendering dependencies installed, the same storyboard runs from the repository root.
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/double-coffee-full.json -o out/double-coffee/double-coffee-full.mp4
+```
+
+Use `--build-only --project out/cafe` to prepare the project without encoding,
+or `--aspect 9:16` for a vertical cut with a detail view, caption strip and wide view.
+For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"last-bean"})`
+or choose `double-coffee`. Pass the returned storyboard through the normal Series workflow.
+
+#### Direct the cast
+
+Set `pack.id` to `stickman-skit` and add `"cafe": {}` to the pack. The first
+two cast entries play the left and right baristas. An optional third plays
+the customer. Assign names, colors and local voice IDs in the cast. The set
+and three character designs are bundled. The sign, subtitle and cup limit
+are configurable with `pack.cafe.sign`, `subtitle` and `limit`.
+
+Use `staging.speaker` for the cast ID. Put camera and action cues under
+`staging.cafe`. This example sends the bean to the right barista.
+
+```json
+{
+  "type": "statement",
+  "headline": "The handoff",
+  "narration": "Ready? Catch!",
+  "staging": {
+    "speaker": "kit",
+    "cafe": {
+      "camera": "wide",
+      "look": "right",
+      "actions": [
+        {
+          "action": "throw",
+          "actor": "left",
+          "target": "right",
+          "prop": "bean",
+          "at": 0.68
+        },
+        { "action": "catch", "actor": "right", "at": 1.68 }
+      ]
+    }
+  }
+}
+```
+
+| Field or cue                                      | Behavior                                                                                                                                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `camera`                                          | Choose `auto`, `wide`, `left`, `right`, `guest`, `button`, `display`, `action` or `board`. Auto uses the speaker and actions.                                                                                            |
+| `expression`, `look`                              | Choose `smile`, `flat`, `frown` or `gasp`. Look toward a cast slot, `viewer`, `cup`, `display` or `button`.                                                                                                              |
+| `card`                                            | Supply a `heading`, `text` and optional `detail` for a chalkboard insert.                                                                                                                                                |
+| `count`, `rows`, `stack`                          | Change the display and show up to five rows of cups or a stack on the counter. The display reports the excess over the limit. The rows represent scale.                                                                  |
+| `lead`, `tail`                                    | Seconds before and after speech. Local speech timing sets the shot length.                                                                                                                                               |
+| `actions`                                         | Up to ten per shot. `at` is measured in seconds from the cut and defaults to speech onset. `actor` defaults to the speaker's slot.                                                                                       |
+| `look`, `wave`, `reach`, `press`, `react`, `duck` | Direct a barista. A press moves the button and triggers the click. Set later display counts explicitly.                                                                                                                  |
+| `hold`, `throw`, `catch`, `drop`                  | Use a `cup`, `tea` or `bean`. A targeted throw follows an arc to the next matching catch. A loose prop uses Matter.js. Optional `vx`, `vy` are pixels per second, positive right and down. `spin` is degrees per second. |
+| `spill`, `miss`                                   | Build a stack first. Spill the stack and add a catch for the top cup. A miss sends another cup behind the counter. Its floor contact times the sound and reaction.                                                       |
+| `ring`, `enter`, `exit`, `rewind`, `reset`        | Ring the bell, bring the visitor in or out, play a rewind sound, or clear prop ownership and loose bodies. Set counts and rows for the next shot.                                                                        |
+
+Prop state carries across shots. Set `reduceMotion` on the storyboard to
+limit camera movement and show resting poses instead of tumbles. Use
+`"music": "none"` for voices and effects alone. Keep classic Stickman
+physics presets and manual compose scenes in their own storyboards.
+
+The original fixed 20-second [pilot](../examples/series/storyboards/double-coffee.json)
+remains available through `node --import tsx scripts/render-double-coffee.ts`.
+Use the full episode or The Last Bean as a template for new stories.
+
 ## Stickman skits
 
 A stickman episode is a short comedy that explains one tech idea through a

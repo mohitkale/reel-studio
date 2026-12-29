@@ -39,6 +39,18 @@ async function check() {
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",
         /youtube-nocookie\.com\/embed\/ryZNl-6sq8k\?list=PLT835YydSNYk&start=94&/);
       await page.goto(pathToFileURL(path.resolve("dist/site/gallery.html")).href + "#try");
+      const films = page.locator("#illustrated-worlds");
+      await expect(films.locator("video[controls][preload=none]")).toHaveCount(2);
+      for (const id of ["the-shortcut", "one-small-push"]) {
+        const video = films.locator(`video[poster="assets/${id}.jpg"]`);
+        await expect(video).toHaveAttribute("src", new RegExp(`/worlds-v3-1-${id}\\.mp4$`));
+        const saved = page.waitForEvent("download");
+        await films.locator(`a[download="${id}.json"]`).click();
+        const source = readFileSync(await (await saved).path(), "utf8");
+        assert.equal(source, readFileSync(`examples/series/storyboards/${id}.json`, "utf8"));
+        compileSeries(JSON.parse(source));
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       const section = page.locator("#try");
       const line = section.locator("#opening");
       const motion = section.locator("#motion");

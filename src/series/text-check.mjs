@@ -673,7 +673,8 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
   const aspect =
     /<meta name="series-aspect" content="([^"]+)"/.exec(index)?.[1] ?? "16:9";
   const frame = TEXT_CHECK_FRAMES[aspect] ?? TEXT_CHECK_FRAMES["16:9"];
-  const scenes = readdirSync(path.join(dir, "compositions"))
+  const illustrated = index.includes('<meta name="series-art" content="cafe">');
+  const scenes = (illustrated ? [] : readdirSync(path.join(dir, "compositions")))
     .filter((f) => f.endsWith(".html"))
     .map((f) => ({
       id: f.slice(0, 3),
@@ -699,6 +700,40 @@ export async function checkSeriesProjectText(projectDir, options = {}) {
       "window.__name = function (f) { return f; };",
     );
     await page.setViewport({ width: frame.w, height: frame.h });
+    if (illustrated) {
+      // The actors and camera share a single timeline. Seek it in place so
+      // checking a later shot preserves props from the previous shots.
+      await page.goto(pathToFileURL(path.join(dir,"index.html")).href);
+      const guide = options.safe ?? frame.safe ?? { l:0,t:0,r:frame.w,b:frame.h };
+      const rows = await page.evaluate(async (only, guide, width) => {
+        await document.fonts.ready;
+        const k = document.getElementById("root").clientWidth / width;
+        const cap = document.getElementById("caption");
+        return window.CAFE_SHOTS.filter(s => !only.length || only.includes(s.id)).map(s => {
+          const issues = [];
+          for (const line of s.lines) {
+            if (!line.caption) continue;
+            const steps = Math.ceil((line.end-line.at)*5);
+            for (let i=0; i<steps; i++) {
+              const time = line.at+(line.end-line.at)*(i+.5)/steps;
+              window.__timelines.main.seek(time,false);
+              const r = cap.getBoundingClientRect();
+              const rect = { l:r.left/k, r:r.right/k, t:r.top/k, b:r.bottom/k };
+              if (!cap.textContent || rect.l<guide.l-.5 || rect.r>guide.r+.5 || rect.t<guide.t-.5 || rect.b>guide.b+.5) {
+                issues.push({
+                  kind:"caption-outside-safe", message:"Check caption placement for "+line.text.slice(0,52),
+                  t: time-s.start, seen:1, element:null, other:null, text:rect, box:guide,
+                });
+                break;
+              }
+            }
+          }
+          return { id:s.id, file:"index.html", issues };
+        });
+      },only,guide,frame.w);
+      for (const row of rows) options.onScene?.(row.id,row.issues,row.file);
+      return { ...out, scenes: rows };
+    }
     let captions = {};
     // Wide and square reserve a separate caption strip below the scene guides.
     // Measure it for overlap reviews. Only portrait guides cover both layers.

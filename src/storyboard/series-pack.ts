@@ -1,4 +1,6 @@
 import { physicsCueSchema } from "@/video/physics";
+import { cafeBeat, cafeSettings } from "@/series/cafe";
+import { worldBeat, worldSettings } from "@/series/world";
 import { lookNames } from "@/series/stick-looks";
 import { stickSchema } from "@/series/stick-motion";
 import { openingSchema } from "@/series/opening";
@@ -55,6 +57,8 @@ export const packLookSchema = z.strictObject({
     .describe("Accent color in six-digit hexadecimal notation."),
 });
 export const packSceneSchema = packLookSchema.extend({
+  world: worldBeat.optional().describe("Direct full-body actors, background extras and rigid bodies with pack.world."),
+  cafe: cafeBeat.optional().describe("Illustrated café shot, actions and props. Requires pack.cafe."),
   physics: physicsCueSchema.optional().describe(
     "Local rigid bodies in Stickman or an explainer. Stickman can react at first contact.",
   ),
@@ -156,6 +160,8 @@ export const packSceneSchema = packLookSchema.extend({
 });
 import { promoSchema } from "@/series/promo";
 export const seriesPackSchema = z.strictObject({
+  world: worldSettings.optional().describe("Illustrated locations and recurring full-body cast for stickman-skit."),
+  cafe: cafeSettings.optional().describe("Illustrated café for stickman-skit. Cast order is left barista, right barista, optional guest."),
   directShots: z
     .boolean()
     .optional()

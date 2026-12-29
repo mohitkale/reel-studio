@@ -38,7 +38,7 @@ export function PhysicsEditor({ input, busy, onEdit }: {
 }) {
   const [index, setIndex] = useState(0);
   const board = readBoard(input);
-  if (!board?.scenes.length) return null;
+  if (!board?.scenes.length || board.pack.cafe || board.pack.world) return null;
   const selected = Math.min(index, board.scenes.length - 1);
   const scene = board.scenes[selected];
   const staging = scene.staging;

@@ -1,3 +1,5 @@
+import { cafeCamera, cafeTiming } from "./cafe";
+import { worldCamera, worldTiming } from "./world";
 import { createSkitEdit } from "./skit-edit";
 import { mixes } from "./audio-direction";
 import { looks } from "./stick-looks";
@@ -191,6 +193,45 @@ export function compileSeries(input: unknown): CompiledSeries {
       accent: profile.accent,
       ...explicit.profile,
     };
+  }
+  if (pack.world) {
+    if (pack.id !== "stickman-skit" || !pack.cast?.length || pack.cafe)
+      fail("/pack/world", "Choose stickman-skit, supply the cast and choose one illustrated stage.");
+    if (pack.opening || pack.promo || pack.directShots || pack.autoStories || pack.acting || pack.continuity)
+      fail("/pack/world", "Direct full-body shots through staging.world.");
+  }
+  if (pack.cafe) {
+    if (pack.id !== "stickman-skit" || !pack.cast || pack.cast.length < 2 || pack.cast.length > 3)
+      fail("/pack/cafe", "Use stickman-skit with two baristas and an optional guest.");
+    if (pack.opening || pack.promo || pack.directShots || pack.autoStories)
+      fail("/pack/cafe", "Use staging.cafe for the opening, shots and actions.");
+  }
+  for (const [i, scene] of board.scenes.entries()) {
+    const stage = scene.staging;
+    const pointer = "/scenes/" + i + "/staging";
+    if (stage?.world && !pack.world) fail(pointer + "/world", "Enable pack.world first.");
+    if (stage?.cafe && !pack.cafe) fail(pointer + "/cafe", "Enable pack.cafe first.");
+    if (pack.world) {
+      if (stage?.physics || stage?.stick || stage?.compose || stage?.reaction || stage?.direction || stage?.acting || stage?.mediaSlot || stage?.rigActions || stage?.continuity)
+        fail(pointer, "Use staging.world.actors and staging.world.physics on this stage.");
+      continue;
+    }
+    if (!pack.cafe) continue;
+    if (stage?.physics || stage?.stick || stage?.compose || stage?.reaction || stage?.direction || stage?.acting || stage?.mediaSlot)
+      fail(pointer, "Use staging.cafe for illustrated shots and motion.");
+    const shot = stage?.cafe;
+    if (shot?.camera === "board" && !shot.card)
+      fail(pointer + "/cafe/card", "Give the chalkboard a heading and text.");
+    for (const [j,cue] of (shot?.actions ?? []).entries()) {
+      const actor = cue.actor ?? (stage?.speaker === pack.cast?.[2]?.id && stage?.speaker ? "guest" : undefined);
+      if (actor === "guest" && !["enter","exit","ring","rewind","reset"].includes(cue.action))
+        fail(pointer + "/cafe/actions/" + j + "/actor", "Choose the left or right barista to perform this action.");
+      if (cue.action === "throw" && cue.target && !["left","right"].includes(cue.target))
+        fail(pointer + "/cafe/actions/" + j + "/target", "Throw to the left or right barista.");
+    }
+    if (pack.cast?.length === 2 && (shot?.camera === "guest" || shot?.look === "guest" ||
+        shot?.actions?.some(a => a.actor === "guest" || a.target === "guest" || a.action === "enter")))
+      fail(pointer + "/cafe", "Add a third cast member for the guest.");
   }
   if (pack.stickLook && pack.id !== "stickman-skit")
     fail("/pack/stickLook", "Choose the stickman-skit pack.");
@@ -1115,6 +1156,18 @@ export function compileSeries(input: unknown): CompiledSeries {
         : direction?.minHold
           ? Math.max(scene.durationHint ?? 0, direction.minHold)
           : scene.durationHint,
+      ...(pack.world ? {
+        world: { ...staging?.world, camera:worldCamera(staging?.world ?? {},i) },
+        ...worldTiming(staging?.world ?? {},scene.durationHint),
+      } : {}),
+      ...(pack.cafe ? {
+        cafe: {
+          ...staging?.cafe,
+          camera: cafeCamera(staging?.cafe ?? {},
+            cast?.[1]?.id === lines[0]?.who ? "right" : cast?.[2] && cast[2].id === lines[0]?.who ? "guest" : "left", i),
+        },
+        ...cafeTiming(staging?.cafe ?? {}, scene.durationHint),
+      } : {}),
     };
     if (!staging?.reaction || (i === 0 && pack.opening)) return cut;
     const path = at + "/staging/reaction";
@@ -1178,6 +1231,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     artwork: pack.artwork,
     characters,
     series: dialogue || hosted ? "stickman" : "glimpse",
+    ...(pack.world ? { world: { ...pack.world, reduced: !!(pack.world.reduced || pack.motion === "reduced" || board.reduceMotion) } } : {}),
+    ...(pack.cafe ? { cafe: { ...pack.cafe, reduced: !!(pack.cafe.reduced || pack.motion === "reduced" || board.reduceMotion) } } : {}),
     episode: {
       mark: board.title,
       aspect: board.format,

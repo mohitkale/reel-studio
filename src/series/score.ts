@@ -1,4 +1,6 @@
 import { reactionSeconds } from "./reaction";
+import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
+import { foley, type CafeAudio } from "@/engines/hyperframes/double-coffee/foley";
 /**
  * Score a series episode from its JSON: the series synth (vendored unchanged)
  * plays a bed that follows each scene's mood, the story moments the episode
@@ -283,6 +285,7 @@ export async function scoreEpisode(
   timeline: SeriesTimeline,
   dir: string,
   localMusic?: Buffer,
+  previewEffects?: CafeAudio,
 ): Promise<{ cues: number; kept: number }> {
   mkdirSync(dir, { recursive: true });
   // a runtime import the bundler leaves alone, so the studio server can score too
@@ -394,6 +397,11 @@ export async function scoreEpisode(
   const music = path.join(dir, "music.wav");
   if (localMusic) writeFileSync(music, localMusic);
   silenceWav(music, musicMutes(episode, timeline));
+  if (episode.cafe || episode.world) {
+    const plan = previewEffects ?? illustratedPlan(episode, timeline);
+    writeFileSync(path.join(dir,"sfx.wav"),foley(plan));
+    return { cues: plan.sounds.length, kept: plan.sounds.length };
+  }
   return {
     cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
     kept: cues.length,

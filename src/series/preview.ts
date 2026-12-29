@@ -1,4 +1,5 @@
 import { displayCast } from "./rig-runtime";
+import { cafePage } from "@/engines/hyperframes/double-coffee/page";
 /**
  * The series preview: an episode plays in the editor before it is rendered, one
  * scene at a time, like a video buffering chunk by chunk.
@@ -57,7 +58,9 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
         (line.who !== scene.lines[n - 1]!.who
           ? turn + (scene.opening ? 0 : gap * 0.5)
           : gap) + (pauses.get(n - 1) ?? 0);
-    const words = (line.say ?? line.text).split(/\s+/).filter(Boolean).length;
+    const words = (line.say ?? line.text)
+      .split(scene.cafe || scene.world ? /[\s-]+/ : /\s+/)
+      .filter(Boolean).length;
     const dur = Math.max(
       0.8,
       words / PREVIEW_WORDS_PER_SECOND / (scene.opening?.delivery?.speed ?? 1),
@@ -136,6 +139,14 @@ export function sceneAudioKey(
     ),
   ];
   const heard = {
+    ...(episode.world ? {
+      world: episode.world,
+      physicsVersion: 5, // Score actual grip contacts, drops and active recoveries.
+      shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
+    } : {}),
+    ...(episode.cafe ? {
+      cafe: episode.scenes.map(s => [s.id, s.cafe, s.lead, s.tail, s.hold, s.lines]),
+    } : {}),
     promo: episode.promo?.clips?.find(
       (c) => c.scene === scene.slug && !c.fallback && c.volume,
     ),
@@ -254,16 +265,28 @@ function sceneMarkup(
 
 const jsonScript = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
 
-/**
- * The page one scene plays in: the render's head (kit from `kit`), this scene's
- * timing as the whole timeline, the scene inlined under the series furniture,
- * and the root timeline. It scales to its frame and exposes `PREVIEW.seek(t)`,
- * which seeks every timeline on the page to t seconds into the scene.
- */
+/** Keep neighboring action cues on the same clock when previewing a single shot. */
+export function cafePreviewTimeline(
+  episode: SeriesEpisode, sceneId: string, timing: SceneTiming, cached: Map<string, SceneTiming> = new Map(),
+): SeriesTimeline {
+  let cursor = 0;
+  const scenes = episode.scenes.map(s => {
+    const draft = s.id === sceneId ? timing : cached.get(s.id) ?? draftSceneTiming(s);
+    const start = cursor;
+    cursor += draft.dur;
+    return { ...draft, start, lines: draft.lines.map(l => ({
+      ...l, start: start+l.start, end: start+l.end,
+    })) };
+  });
+  return { scenes, total: cursor };
+}
+
+/** The render's scene with a preview clock in seconds from this cut. */
 export function scenePreviewPage(input: {
   episode: SeriesEpisode;
   sceneId: string;
   timing: SceneTiming;
+  cached?: Map<string, SceneTiming>;
   kit: string;
   /** Preview in this frame instead of the episode's own. */
   aspect?: SeriesAspect;
@@ -276,6 +299,12 @@ export function scenePreviewPage(input: {
   const { w: FW, h: FH } = SERIES_FRAMES[aspect];
   const scene = episode.scenes.find((s) => s.id === input.sceneId);
   if (!scene) throw new Error(`No scene ${input.sceneId}`);
+  if (episode.cafe || episode.world) {
+    const full = cafePreviewTimeline(episode, scene.id, timing, input.cached);
+    return cafePage(episode, full, aspect, {
+      preview: { offset: full.scenes.find(s => s.id === scene.id)!.start, length: timing.dur },
+    });
+  }
   const cfg = sceneConfig(episode, scene);
   const timeline: SeriesTimeline = {
     total: timing.dur,

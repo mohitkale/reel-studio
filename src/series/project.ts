@@ -1,4 +1,5 @@
 import { publicCitations, seriesBibliography } from "./evidence";
+import { writeCafeProject } from "@/engines/hyperframes/double-coffee/page";
 import { readVerifiedAtlas } from "./atlas-integrity";
 import { displayCast } from "./rig-runtime";
 /**
@@ -567,6 +568,7 @@ function withCover(
 }
 
 export function writeSeriesProject(input: SeriesProjectInput): string {
+  if (input.episode.cafe || input.episode.world) return writeCafeProject(input);
   const { timeline, dir } = input;
   const slots = resolveSeriesSlots(input.episode, input.episodeDir),
     episode = slots.episode;

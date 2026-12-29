@@ -55,6 +55,23 @@ async function call(
   return text;
 }
 
+it.each(["the-shortcut", "one-small-push"])(
+  "offers an editable close-up via list_options for %s",
+  async (example) => {
+    await connected(async (client) => {
+      const result = JSON.parse(await call(client, "list_options", {
+        workflow: "series", format: "stickman-skit", example,
+      }));
+      expect(result.guide).toContain("handling.grip");
+      const world = result.storyboard.scenes.at(-1).staging.world;
+      expect(world.camera).toBe("hands");
+      expect(world.handling.grip).toBe(example === "the-shortcut" ? "cradle" : "wrap");
+      world.handling.grip = "pinch";
+      expect(() => compileSeries(result.storyboard)).not.toThrow();
+    });
+  },
+);
+
 it.each(["core", "all"])(
   "maps the full feature inventory to tools registered in %s mode",
   async (mode) => {

@@ -201,6 +201,40 @@ function codeBlock(code: string, label = "Copy"): string {
   return `<div class="code"><button type="button" class="copy" data-copy>${label}</button><pre><code>${e(code)}</code></pre></div>`;
 }
 
+const worlds = [
+  {
+    id: "the-shortcut",
+    title: "The Shortcut",
+    prompt: "Follow Pip through six locations. Try moving a commuter into the path of the station crowd.",
+  },
+  {
+    id: "one-small-push",
+    title: "One Small Push",
+    prompt: "Watch Kit trade a runaway pendulum for a cup of coffee. Change the weight of the cup and watch the wrists.",
+  },
+];
+
+function illustratedWorlds(): string {
+  const films = worlds.map(({id, title, prompt}) => `
+    <article class="world-film">
+      <video width="960" height="540" controls playsinline preload="none"
+        poster="assets/${id}.jpg" src="${MEDIA}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
+      <div>
+        <h3>${title}</h3>
+        <p>${prompt}</p>
+        <a download="${id}.json" href="data:application/json;base64,${readFileSync(`examples/series/storyboards/${id}.json`, "base64")}">Download ${title} JSON ↓</a>
+      </div>
+    </article>`).join("");
+  return `
+<section class="band worlds" id="illustrated-worlds">
+  <p class="eyebrow">Illustrated worlds · v3.1</p>
+  <h2>Direct the handoff</h2>
+  <p>Watch the fingers close around a ball or cup. Open either storyboard in <strong>Series → New episode</strong> to change the action, cast or camera.</p>
+  <div class="world-films">${films}</div>
+  <p><a href="docs/SERIES.html#stage-a-handoff">Stage your own handoff</a> · <a href="docs/SERIES.html#illustrated-worlds">Start with JSON or MCP</a></p>
+</section>`;
+}
+
 function landing(): string {
   const tiles = GALLERY.filter(({ name }) => storyboard(name).json.format === "9:16")
     .map(
@@ -211,7 +245,7 @@ function landing(): string {
   return `
 <section class="hero">
   <div class="hero-text">
-    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3 <span>✦</span> Free &amp; open source</a>
+    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3.1 <span>✦</span> Free &amp; open source</a>
     <h1>Your script,<br><em>in motion.</em></h1>
     <p class="lead">Make short videos and podcasts on your computer. Reel Studio adds the voice, animation, captions and music.</p>
     <p class="cta"><a class="button" href="gallery.html#try">Try without installing <span aria-hidden="true">↗</span></a> <a class="button ghost" href="#tutorial">Watch the guide · 2:07</a></p>
@@ -225,6 +259,8 @@ function landing(): string {
   <div class="scene-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
 </section>
+
+${illustratedWorlds()}
 
 ${tutorial()}
 
@@ -335,9 +371,10 @@ function gallery(): string {
   return `
 <section class="page-head">
   <h1>Gallery</h1>
-  <p class="lead"><a href="#try">Try a line</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
+  <p class="lead"><a href="#try">Try a line</a> · <a href="#illustrated-worlds">Illustrated worlds</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
 </section>
 ${linePreview()}
+${illustratedWorlds()}
 ${geoGallery(OUT)}
 <h2 id="video-examples">Videos and podcasts</h2>
 <div class="cards">

@@ -19,6 +19,19 @@ subscription or API key required for local production.**
 
 [Quick start](#quick-start) · [Examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Gallery](https://mohitkale.github.io/reel-studio/) · [Docs](docs/README.md)
 
+## New in v3.1 · Illustrated worlds
+
+[![Scenes from The Shortcut and One Small Push, including a basketball pass and a cup handoff](docs/assets/illustrated-worlds.jpg)](https://mohitkale.github.io/reel-studio/gallery.html#illustrated-worlds)
+
+[Watch both episodes and download the storyboards](https://mohitkale.github.io/reel-studio/gallery.html#illustrated-worlds).
+Open either starter in **Series → New episode**. In **Direct a shot**, try
+**Camera → hands** on a handoff. Fingers close on contact and open on release.
+Choose **Finger grip** to override the automatic pose.
+
+The editor, [Storyboard JSON](docs/SERIES.md#stage-a-handoff) and MCP use the same scene data.
+Try `list_options({"workflow":"series","format":"stickman-skit","example":"one-small-push"})`
+to get an editable episode through MCP.
+
 ## Quick start
 
 Try [a five-second silent preview in your browser](https://mohitkale.github.io/reel-studio/gallery.html#try) with no installation. Type an opening line, choose a motion and save the storyboard to continue locally. Follow the [two-minute walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k) or explore the [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk).
@@ -67,6 +80,29 @@ footage and music, or use the 20 bundled CC0 tracks.
 Try [physics and reactions](docs/SERIES.md#physics-and-reactions) in Series.
 Drop a ball, tip dominoes, knock down towers or swing a pendulum. In Stickman,
 time a jump, duck or fall to the first collision.
+
+**[Illustrated worlds](docs/SERIES.md#illustrated-worlds)** let you direct a cast across
+six locations with Storyboard JSON. In **Series → New episode**, choose
+[The Shortcut](examples/series/storyboards/the-shortcut.json) to follow a courier
+through a crowd and kick a ball into dominoes. In
+[One Small Push](examples/series/storyboards/one-small-push.json), a hand sets
+a pendulum in motion. Set an actor’s `contact` to the ball or wheel ID to time
+the movement, impact sound and release together. Set `"react": "fall"` on a
+walker, runner or bystander to let a collision knock them down. Place extras
+on the action floor with [`crowd.ragdolls`](docs/SERIES.md#build-a-physical-gag)
+to set off a chain reaction like the one at the station in **The Shortcut**.
+Add `"recover": 0.5` to let them push themselves back up. For a near miss,
+set `"avoid": true` on the crowd. Try a profile or rear view and
+[stage a handoff](docs/SERIES.md#stage-a-handoff) with `world.handling`.
+Matter.js keeps the character's joints active while they regain their footing.
+In **One Small Push**, Kit catches a ball, carries it and lets it bounce.
+Try changing its `mass` and `releaseAt` in **Direct a shot** or in the JSON.
+The hand must touch the item for a catch or handoff to succeed.
+
+**[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
+animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)
+for a full story or [The Last Bean](examples/series/storyboards/last-bean.json)
+for a throw, catch and drop. Open either in **Series → New episode**.
 
 ## Examples
 

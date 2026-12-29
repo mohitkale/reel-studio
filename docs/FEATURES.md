@@ -89,6 +89,8 @@ SER01 includes [pose tracks, local choreography, conversation editing, art direc
 
 SER01 also includes [local physics and reactions](SERIES.md#physics-and-reactions) in Stickman and object motion in Recipe Explainer.
 
+SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with front, profile and rear views, physical grips and releases, automatic finger poses, handoff close-ups, linked props, walking and running collisions, crowd avoidance, stumbles and active ragdoll recovery in the Series form, CLI and MCP tools.
+
 ### Cinematic Edits in Series
 
 `SER01` includes [reaction presets](SERIES.md#reaction-presets) under Storyboard → Scene direction, with scoped discovery, audition, apply and undo. [Hook Factory](SERIES.md#hook-factory) compares openings, saves a copy or updates the reviewed revision and restores the original.

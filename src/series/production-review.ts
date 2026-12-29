@@ -69,6 +69,8 @@ type Context = {
   lockedScenes?: string[];
 };
 function framing(scene: SeriesScene) {
+  if (scene.world) return "world-" + (scene.world.camera ?? "auto");
+  if (scene.cafe) return "cafe-" + (scene.cafe.camera ?? "auto");
   return (
     scene.direction?.shot ??
     JSON.stringify([
@@ -97,6 +99,8 @@ function signature(episode: SeriesEpisode) {
   );
 }
 function alternative(scene: SeriesScene) {
+  if (scene.world) return "Vary the camera or focus in “" + scene.slug + "”.";
+  if (scene.cafe) return "Change the café camera on “" + scene.slug + "” to vary the shot.";
   const zoom = scene.direction?.zoom ?? scene.compose?.camera.at(-1)?.zoom ?? 1;
   const change =
     zoom > 1.06
@@ -263,7 +267,7 @@ export function productionFindings(
         2,
         repeats,
         "consecutive shots",
-        s.direction ? "/direction/shot" : "/format",
+        s.world ? "/world/camera" : s.cafe ? "/cafe/camera" : s.direction ? "/direction/shot" : "/format",
       );
     if (i === firstBody) {
       const layout = signature(episode);
