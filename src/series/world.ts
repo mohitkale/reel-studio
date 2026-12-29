@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { modelSheet, storyShot, supportingKeys } from "./storytime";
 import { dimensions, ground, layout, worldPhysics, type PropBody } from "@/video/world-physics";
 
 export const locations = ["street", "park", "market", "station", "court", "cafe"] as const;
@@ -32,6 +33,7 @@ export const worldSettings = z.strictObject({
   characters: z.array(z.strictObject({
     actor: castId.describe("Cast ID to style."),
     design: z.enum(designs).describe("Character artwork and outfit for this cast member."),
+    sheet: modelSheet.optional().describe("Reusable appearance for this cast member in storytime shots."),
     skin: z.enum(["umber","honey","peach","copper","sand"]).optional().describe("Override the skin tone of the design."),
     scale: z.number().min(.65).max(1.16).optional().describe("Size relative to the standard character height."),
   })).max(6).optional().describe("Give each named cast member a recurring design."),
@@ -39,6 +41,7 @@ export const worldSettings = z.strictObject({
 });
 export const blocking = z.strictObject({
   actor: castId.describe("Visible cast ID to position and direct."),
+  acting: supportingKeys.optional().describe("Acting keys for a supporting performer in a full Storytime shot. The lead uses storytime.keys."),
   action: z.enum(moves).optional().describe("Full-body movement for this actor. An explicit destination defaults to walking."),
   contact: castId.optional().describe("Kick or push a moving ball or wheel by ID. The actor lines up at release."),
   x: position.optional().describe("Starting position from the left on the 1920 pixel stage."),
@@ -63,6 +66,7 @@ const transfer = z.strictObject({
   releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({
+  storytime: storyShot.optional().describe("Direct illustrated performances. Use full framing with actors and physics. Focus or the speaker selects the lead."),
   environment: z.enum(locations).optional().describe("Location for this shot. Repeat on the next shot to stay here."),
   camera: z.enum(angles).optional().describe("Choose a shot size or tracking target. Use hands to move in on a pickup or handoff."),
   focus: castId.optional().describe("Visible cast ID for the camera to follow."),
@@ -108,6 +112,14 @@ export function strikePose(body:PropBody,scale:number,kick:boolean) {
 
 export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
+  if(beat.storytime) {
+    end.push(beat.storytime.keys.at(-1)!.at+.1);
+    const release=beat.storytime.dynamics?.releaseAt;
+    if(release!==undefined) end.push(release+.85);
+    for(const animal of [beat.storytime.guest,...(beat.storytime.animals??[])])
+      for(const key of animal?.keys??[]) end.push(key.at+(key.action==="hop"?.65:.25));
+    for(const a of beat.actors??[]) if(a.acting) end.push(a.acting.at(-1)!.at+.1);
+  }
   const h=beat.handling;
   if(h) end.push(h.giveTo?handoffTime(beat)+.85:h.at+.7);
   if(h?.releaseAt!==undefined) end.push(h.releaseAt+1.15);
@@ -119,12 +131,16 @@ export function worldTiming(beat: WorldBeat, hint=0) {
 
 export function worldCamera(beat: WorldBeat, index: number) {
   if (beat.camera && beat.camera !== "auto") return beat.camera;
-  if (beat.physics && beat.physics.preset !== "clear") return "wide";
+  if (beat.storytime?.framing==="full" || (beat.physics && beat.physics.preset !== "clear")) return "wide";
   if (beat.actors?.some(a=>a.to !== undefined)) return "follow";
   return index%3===0 ? "wide" : "speaker";
 }
 
-export function checkActors(settings: WorldSettings, cast: string[], beats: WorldBeat[]) {
+export function storyLead(beat:WorldBeat, visible:string[], speaker?:string) {
+  return beat.focus ?? visible.find(id=>id===speaker) ?? visible[0]!;
+}
+
+export function checkActors(settings: WorldSettings, cast: string[], beats: WorldBeat[], speakers:(string|undefined)[] = []) {
   const issues: { path: (string|number)[]; message: string }[] = [];
   function check(ids: string[], path: (string|number)[]) {
     if (new Set(ids).size !== ids.length || ids.some(id=>!cast.includes(id)))
@@ -133,7 +149,20 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
   check((settings.characters ?? []).map(a=>a.actor),["world","characters"]);
   beats.forEach((beat,index)=>{
     const path=["scenes",index,"world"];
+    const full=beat.storytime?.framing==="full";
     const ids=beat.actors?.map(a=>a.actor) ?? cast;
+    const lead=storyLead(beat,ids,speakers[index]);
+    if(beat.storytime && (beat.crowd || beat.environment || (!full && (beat.handling || beat.physics || beat.actors)) ||
+      (beat.camera && !["auto","wide","speaker"].includes(beat.camera))))
+      issues.push({path,message:"Use full framing for actors and physics. Set the Storytime room and framing instead of a world location, crowd or tracking camera."});
+    if(full && beat.handling && beat.storytime?.prop!=="none")
+      issues.push({path:[...path,"storytime","prop"],message:"Use prop none for a simulated pickup, carry or pass."});
+    for(const [i,a] of (beat.actors??[]).entries()){
+      if(a.acting && (!full || a.actor===lead))
+        issues.push({path:[...path,"actors",i,"acting"],message:"Give acting keys to supporting cast in full Storytime framing. The lead uses storytime.keys."});
+      if(full && a.view==="back")
+        issues.push({path:[...path,"actors",i,"view"],message:"Choose front or profile, or set the angle on a Storytime drawing."});
+    }
     check(ids,[...path,"actors"]);
     const h=beat.handling;
     if(h){

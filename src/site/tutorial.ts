@@ -1,4 +1,4 @@
-const playlist = "PLT835YydSNYk";
+export const playlist = "PLT835YydSNYk";
 const usage = "ryZNl-6sq8k";
 const watch = `https://www.youtube.com/watch?v=${usage}&amp;list=${playlist}`;
 
@@ -17,11 +17,12 @@ export function tutorial() {
     <div class="chapters">${chapters.map(([time, label]) =>
       `<a href="${watch}&amp;t=${time}s" data-start="${time}"><span>${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}</span> ${label}</a>`
     ).join("")}</div>
-    <a class="playlist" href="https://www.youtube.com/playlist?list=${playlist}">Full YouTube playlist ↗</a>
+    <a class="playlist" href="https://www.youtube.com/playlist?list=${playlist}" data-playlist="${playlist}">Play the full Reel Studio playlist ▷</a>
   </div>
   <div>
     <div class="watch" data-embed="https://www.youtube-nocookie.com/embed/${usage}?list=${playlist}">
-      <a href="${watch}" data-start="0" aria-label="Play Make your first Short on YouTube, 2 minutes 7 seconds">
+      <a href="${watch}" data-start="0">
+        <span class="sr-copy">Play Make your first Short on YouTube</span>
         <span class="quiz" aria-hidden="true"><small>QUICK QUIZ</small>I have a space bar but no drinks. What am I?
           <b>A　Keyboard</b><b>B　Piano</b><b>C　Desk</b>
         </span>
@@ -30,7 +31,7 @@ export function tutorial() {
         <span class="runtime">2:07</span>
       </a>
     </div>
-    <p class="source"><a href="https://www.youtube.com/watch?v=${usage}">Open the tutorial on YouTube ↗</a> · Loads on play</p>
+    <p class="source"><a href="${watch}">Quiz demo ↗</a> · <a href="https://www.youtube.com/watch?v=YPa8ZEuMzFI&amp;list=${playlist}">Coffee Trick reel ↗</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">All videos ↗</a></p>
   </div>
 </section>`;
 }

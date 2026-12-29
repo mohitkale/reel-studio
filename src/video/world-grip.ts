@@ -1,8 +1,10 @@
 import Matter from "matter-js";
+import { fingerMotion } from "./finger-motion";
 import { ground } from "./world-physics";
 import { pull, rotateToward } from "./world-motors";
 
 export type Grip = {
+  articulated?:boolean;
   from:number; until:number; at:number; pass:number; releaseAt?:number;
   item:"ball"|"cup"|"parcel"|"book"; radius:number; mass?:number;
   pickup:"grab"|"catch"|"carry";
@@ -51,12 +53,12 @@ export function physicalGrip(engine:Matter.Engine,plan:Grip,rate:number){
     Body.setAngle(palm,pose[21]!*rad);
     const upper=Constraint.create({pointA:{x:shoulder[0]!,y:shoulder[1]!},bodyB:elbow,length:82*k,stiffness:.32,damping:.18});
     const lower=Constraint.create({bodyA:elbow,bodyB:palm,length:82*k,stiffness:.32,damping:.18});
-    return {arm,elbow,palm,upper,lower,joint:undefined as Matter.Constraint|undefined};
+    return {arm,elbow,palm,upper,lower,joint:undefined as Matter.Constraint|undefined,digits:fingerMotion()};
   });
   const parts=hands.flatMap(h=>[h.elbow,h.palm,h.lower,h.upper]);
   const frames:number[][]=[];
   const events:{tick:number;kind:"pickup"|"pass"|"release"|"miss"}[]=[];
-  const track={first,frames,events};
+  const track={first,frames,events,digits:[] as number[][]};
   let spin=0;
   let missed=false;
   let sharedUntil=Infinity;
@@ -111,6 +113,7 @@ export function physicalGrip(engine:Matter.Engine,plan:Grip,rate:number){
     }
     if(hands[1] && tick>=transfer && tick<drop && hands[0]!.joint && !hands[1].joint)close(1,tick);
     const mask=(hands[0]!.joint?1:0)+(hands[1]?.joint?2:0);
+    if(plan.articulated) track.digits.push(hands.flatMap(h=>h.digits(prop,h.joint,h.arm.face,prop.mass/(mask===3?2:1))));
     const frame=[prop.position.x,prop.position.y,prop.angle/rad,mask];
     for(const {elbow,palm} of hands)
       frame.push(elbow.position.x,elbow.position.y,palm.position.x,palm.position.y,palm.angle/rad);

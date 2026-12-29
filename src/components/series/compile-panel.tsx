@@ -170,7 +170,8 @@ export function CompilePanel({
           <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                {"world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
+                {t.id==="extra-foam" || t.id==="special-delivery" ? "Storytime" :
+                  "world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
             ))}
           </optgroup>

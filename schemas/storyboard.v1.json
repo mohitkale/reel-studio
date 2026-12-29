@@ -302,6 +302,68 @@
                         ],
                         "description": "Character artwork and outfit for this cast member."
                       },
+                      "sheet": {
+                        "description": "Reusable appearance for this cast member in storytime shots.",
+                        "type": "object",
+                        "properties": {
+                          "build": {
+                            "description": "Torso and shoulder proportions. Defaults to regular.",
+                            "type": "string",
+                            "enum": [
+                              "regular",
+                              "slim",
+                              "broad"
+                            ]
+                          },
+                          "hair": {
+                            "type": "string",
+                            "enum": [
+                              "bun",
+                              "quiff",
+                              "bob",
+                              "coils",
+                              "braids",
+                              "beanie"
+                            ],
+                            "description": "Hairstyle reused across this actor's storytime shots."
+                          },
+                          "outfit": {
+                            "type": "string",
+                            "enum": [
+                              "hoodie",
+                              "sweater",
+                              "overalls",
+                              "varsity",
+                              "raincoat",
+                              "sailor"
+                            ],
+                            "description": "Clothing cut. The cast color supplies the fabric color."
+                          },
+                          "hairColor": {
+                            "description": "Hair color in six-digit hex, including #.",
+                            "type": "string",
+                            "pattern": "^#[\\da-f]{6}$"
+                          },
+                          "accent": {
+                            "description": "Clip, collar or strap detail in six-digit hex, including #.",
+                            "type": "string",
+                            "pattern": "^#[\\da-f]{6}$"
+                          },
+                          "glasses": {
+                            "description": "Add round glasses that follow the eyes.",
+                            "type": "boolean"
+                          },
+                          "freckles": {
+                            "description": "Draw small marks on both cheeks.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "hair",
+                          "outfit"
+                        ],
+                        "additionalProperties": false
+                      },
                       "skin": {
                         "description": "Override the skin tone of the design.",
                         "type": "string",
@@ -2571,6 +2633,439 @@
                     "description": "Direct full-body actors, background extras and rigid bodies with pack.world.",
                     "type": "object",
                     "properties": {
+                      "storytime": {
+                        "description": "Direct illustrated performances. Use full framing with actors and physics. Focus or the speaker selects the lead.",
+                        "type": "object",
+                        "properties": {
+                          "set": {
+                            "type": "string",
+                            "enum": [
+                              "kitchen",
+                              "study"
+                            ],
+                            "description": "Background for this illustrated acting shot."
+                          },
+                          "framing": {
+                            "type": "string",
+                            "enum": [
+                              "medium",
+                              "close",
+                              "insert",
+                              "reaction",
+                              "full",
+                              "sheet"
+                            ],
+                            "description": "Choose a medium shot, close-up, prop insert, facial reaction, full-body ensemble or a six-pose reference sheet."
+                          },
+                          "facing": {
+                            "description": "Mirror a portrait. In full framing this is the lead’s default orientation.",
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "right"
+                            ]
+                          },
+                          "prop": {
+                            "type": "string",
+                            "enum": [
+                              "mug",
+                              "box",
+                              "pot",
+                              "none"
+                            ],
+                            "description": "Object illustrated with the lead. Use none to leave both hands free for gestures or physics."
+                          },
+                          "dynamics": {
+                            "description": "Tune the automatic Matter.js grip for a mug or box. Leave out releaseAt to carry through the cut.",
+                            "type": "object",
+                            "properties": {
+                              "mass": {
+                                "description": "Held object mass in units of one hand. Higher values add more lag.",
+                                "type": "number",
+                                "minimum": 0.2,
+                                "maximum": 5
+                              },
+                              "bounce": {
+                                "description": "Restitution after contact, from zero to 0.9.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 0.9
+                              },
+                              "releaseAt": {
+                                "description": "Open the hands this many seconds after the cut. The object keeps moving under gravity.",
+                                "type": "number",
+                                "minimum": 0.1,
+                                "maximum": 29
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "ballArt": {
+                            "description": "Artwork for the circular ball bodies in full shots. Shape, size, mass and bounces stay physical.",
+                            "type": "string",
+                            "enum": [
+                              "basketball",
+                              "yarn",
+                              "clock"
+                            ]
+                          },
+                          "hands": {
+                            "description": "Use both hands, or the character's own left or right hand as seen from their perspective.",
+                            "type": "string",
+                            "enum": [
+                              "both",
+                              "left",
+                              "right"
+                            ]
+                          },
+                          "animal": {
+                            "description": "Optional guest in the object or on the stage.",
+                            "type": "string",
+                            "enum": [
+                              "kitten",
+                              "chick",
+                              "puppy",
+                              "rabbit",
+                              "fox",
+                              "panda",
+                              "none"
+                            ]
+                          },
+                          "guest": {
+                            "description": "Direct the lead animal separately from its human co-stars.",
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "description": "Start on the floor here in full framing with prop none. Otherwise start inside the mug or box.",
+                                "type": "number",
+                                "minimum": 64,
+                                "maximum": 1856
+                              },
+                              "mass": {
+                                "description": "Guest mass in hand units.",
+                                "type": "number",
+                                "minimum": 0.08,
+                                "maximum": 2
+                              },
+                              "bounce": {
+                                "description": "Guest restitution on landing.",
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 0.75
+                              },
+                              "keys": {
+                                "description": "Time the animal separately. Hop leaves the container and flutter adds lift.",
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "at": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 29,
+                                      "description": "Seconds from the cut, independent of the human drawings."
+                                    },
+                                    "action": {
+                                      "type": "string",
+                                      "enum": [
+                                        "look-left",
+                                        "look-right",
+                                        "blink",
+                                        "wave",
+                                        "hop",
+                                        "flutter"
+                                      ],
+                                      "description": "Turn the gaze, blink, wave, hop away from a support or flutter for extra lift."
+                                    },
+                                    "vx": {
+                                      "description": "Hop velocity across the stage in pixels per second. Negative goes left.",
+                                      "type": "number",
+                                      "minimum": -950,
+                                      "maximum": 950
+                                    },
+                                    "vy": {
+                                      "description": "Upward hop velocity, in pixels per second.",
+                                      "type": "number",
+                                      "minimum": -900,
+                                      "maximum": -120
+                                    }
+                                  },
+                                  "required": [
+                                    "at",
+                                    "action"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "animals": {
+                            "description": "Additional floor animals with independent actions. Up to six animals total in full framing.",
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": 64,
+                                  "maximum": 1856,
+                                  "description": "Floor position from the left of the full stage, in pixels."
+                                },
+                                "mass": {
+                                  "description": "Guest mass in hand units.",
+                                  "type": "number",
+                                  "minimum": 0.08,
+                                  "maximum": 2
+                                },
+                                "bounce": {
+                                  "description": "Guest restitution on landing.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.75
+                                },
+                                "keys": {
+                                  "description": "Time the animal separately. Hop leaves the container and flutter adds lift.",
+                                  "maxItems": 16,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "at": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 29,
+                                        "description": "Seconds from the cut, independent of the human drawings."
+                                      },
+                                      "action": {
+                                        "type": "string",
+                                        "enum": [
+                                          "look-left",
+                                          "look-right",
+                                          "blink",
+                                          "wave",
+                                          "hop",
+                                          "flutter"
+                                        ],
+                                        "description": "Turn the gaze, blink, wave, hop away from a support or flutter for extra lift."
+                                      },
+                                      "vx": {
+                                        "description": "Hop velocity across the stage in pixels per second. Negative goes left.",
+                                        "type": "number",
+                                        "minimum": -950,
+                                        "maximum": 950
+                                      },
+                                      "vy": {
+                                        "description": "Upward hop velocity, in pixels per second.",
+                                        "type": "number",
+                                        "minimum": -900,
+                                        "maximum": -120
+                                      }
+                                    },
+                                    "required": [
+                                      "at",
+                                      "action"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                  "description": "Stable ID for this animal in the shot."
+                                },
+                                "species": {
+                                  "type": "string",
+                                  "enum": [
+                                    "kitten",
+                                    "chick",
+                                    "puppy",
+                                    "rabbit",
+                                    "fox",
+                                    "panda"
+                                  ],
+                                  "description": "Animal design and articulated body."
+                                },
+                                "scale": {
+                                  "description": "Animal size relative to the default.",
+                                  "type": "number",
+                                  "minimum": 0.65,
+                                  "maximum": 1.6
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "id",
+                                "species"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "fps": {
+                            "description": "Drawings per second. Camera motion and audio keep their original timing.",
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "const": 12
+                              },
+                              {
+                                "type": "number",
+                                "const": 15
+                              },
+                              {
+                                "type": "number",
+                                "const": 24
+                              }
+                            ]
+                          },
+                          "messy": {
+                            "description": "Start the shot with foam on the actor after an earlier splash.",
+                            "type": "boolean"
+                          },
+                          "keys": {
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 29,
+                                  "description": "Time in seconds from the cut when this pose arrives. Start at zero."
+                                },
+                                "pose": {
+                                  "type": "string",
+                                  "enum": [
+                                    "rest",
+                                    "show",
+                                    "sip",
+                                    "listen",
+                                    "inspect",
+                                    "flinch",
+                                    "brace",
+                                    "shrug",
+                                    "hug",
+                                    "place"
+                                  ],
+                                  "description": "Body pose, arm gesture and held prop position."
+                                },
+                                "face": {
+                                  "type": "string",
+                                  "enum": [
+                                    "proud",
+                                    "joy",
+                                    "content",
+                                    "curious",
+                                    "uneasy",
+                                    "shock",
+                                    "squint",
+                                    "flat",
+                                    "angry",
+                                    "tender"
+                                  ],
+                                  "description": "Eye, brow and mouth drawing. Speech follows the recorded line."
+                                },
+                                "view": {
+                                  "description": "Head angle. Defaults to three-quarter. Facing mirrors all three drawings.",
+                                  "type": "string",
+                                  "enum": [
+                                    "front",
+                                    "three-quarter",
+                                    "profile"
+                                  ]
+                                },
+                                "look": {
+                                  "description": "Gaze target. Defaults to the held object.",
+                                  "type": "string",
+                                  "enum": [
+                                    "prop",
+                                    "viewer",
+                                    "away",
+                                    "up"
+                                  ]
+                                },
+                                "motion": {
+                                  "description": "How to enter this drawing. Hold keeps the previous pose until this key.",
+                                  "type": "string",
+                                  "enum": [
+                                    "ease",
+                                    "hold",
+                                    "anticipate",
+                                    "snap",
+                                    "spring"
+                                  ]
+                                },
+                                "reveal": {
+                                  "description": "How far the animal rises from the prop. Defaults to hidden.",
+                                  "type": "string",
+                                  "enum": [
+                                    "hidden",
+                                    "ears",
+                                    "peek",
+                                    "up"
+                                  ]
+                                },
+                                "squeeze": {
+                                  "description": "Grip pressure for the lead’s mug or box, from a light touch to a firm squeeze.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "effect": {
+                                  "description": "Short visual accent at this key. Splash leaves foam until the next cut.",
+                                  "type": "string",
+                                  "enum": [
+                                    "surprise",
+                                    "splash",
+                                    "hearts",
+                                    "rattle",
+                                    "shine"
+                                  ]
+                                },
+                                "sound": {
+                                  "description": "Locally synthesized effect triggered on this key.",
+                                  "type": "string",
+                                  "enum": [
+                                    "clink",
+                                    "purr",
+                                    "pop",
+                                    "splash",
+                                    "squeak",
+                                    "rustle",
+                                    "ring",
+                                    "thud"
+                                  ]
+                                },
+                                "cel": {
+                                  "description": "Optional base64 PNG of your own full 16:9 illustration. Replaces the stage until the next key.",
+                                  "type": "string",
+                                  "minLength": 60,
+                                  "maxLength": 180000,
+                                  "pattern": "^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$"
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "pose",
+                                "face"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Ordered acting drawings. Use repeated poses to leave time for a joke."
+                          }
+                        },
+                        "required": [
+                          "set",
+                          "framing",
+                          "prop",
+                          "keys"
+                        ],
+                        "additionalProperties": false
+                      },
                       "environment": {
                         "description": "Location for this shot. Repeat on the next shot to stay here.",
                         "type": "string",
@@ -2681,6 +3176,116 @@
                               "type": "string",
                               "pattern": "^[a-z][a-z0-9-]{0,23}$",
                               "description": "Visible cast ID to position and direct."
+                            },
+                            "acting": {
+                              "description": "Acting keys for a supporting performer in a full Storytime shot. The lead uses storytime.keys.",
+                              "minItems": 1,
+                              "maxItems": 24,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 29,
+                                    "description": "Time in seconds from the cut when this pose arrives. Start at zero."
+                                  },
+                                  "pose": {
+                                    "type": "string",
+                                    "enum": [
+                                      "rest",
+                                      "show",
+                                      "sip",
+                                      "listen",
+                                      "inspect",
+                                      "flinch",
+                                      "brace",
+                                      "shrug",
+                                      "hug",
+                                      "place"
+                                    ],
+                                    "description": "Body pose, arm gesture and held prop position."
+                                  },
+                                  "face": {
+                                    "type": "string",
+                                    "enum": [
+                                      "proud",
+                                      "joy",
+                                      "content",
+                                      "curious",
+                                      "uneasy",
+                                      "shock",
+                                      "squint",
+                                      "flat",
+                                      "angry",
+                                      "tender"
+                                    ],
+                                    "description": "Eye, brow and mouth drawing. Speech follows the recorded line."
+                                  },
+                                  "view": {
+                                    "description": "Head angle. Defaults to three-quarter. Facing mirrors all three drawings.",
+                                    "type": "string",
+                                    "enum": [
+                                      "front",
+                                      "three-quarter",
+                                      "profile"
+                                    ]
+                                  },
+                                  "look": {
+                                    "description": "Gaze target. Defaults to the held object.",
+                                    "type": "string",
+                                    "enum": [
+                                      "prop",
+                                      "viewer",
+                                      "away",
+                                      "up"
+                                    ]
+                                  },
+                                  "motion": {
+                                    "description": "How to enter this drawing. Hold keeps the previous pose until this key.",
+                                    "type": "string",
+                                    "enum": [
+                                      "ease",
+                                      "hold",
+                                      "anticipate",
+                                      "snap",
+                                      "spring"
+                                    ]
+                                  },
+                                  "effect": {
+                                    "description": "Short visual accent at this key. Splash leaves foam until the next cut.",
+                                    "type": "string",
+                                    "enum": [
+                                      "surprise",
+                                      "splash",
+                                      "hearts",
+                                      "rattle",
+                                      "shine"
+                                    ]
+                                  },
+                                  "sound": {
+                                    "description": "Locally synthesized effect triggered on this key.",
+                                    "type": "string",
+                                    "enum": [
+                                      "clink",
+                                      "purr",
+                                      "pop",
+                                      "splash",
+                                      "squeak",
+                                      "rustle",
+                                      "ring",
+                                      "thud"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "pose",
+                                  "face"
+                                ],
+                                "additionalProperties": false
+                              }
                             },
                             "action": {
                               "description": "Full-body movement for this actor. An explicit destination defaults to walking.",

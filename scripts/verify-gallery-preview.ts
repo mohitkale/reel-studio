@@ -27,6 +27,11 @@ async function check() {
       await expect(page.locator("iframe")).toHaveCount(0);
       await expect(tutorial.locator(".playlist")).toHaveAttribute("href",
         "https://www.youtube.com/playlist?list=PLT835YydSNYk");
+      await expect(page.locator("#storytime video[preload=none]")).toHaveCount(2);
+      for (const id of ["extra-foam","special-delivery"]) {
+        await expect(page.locator(`#${id} a[download]`)).toHaveAttribute("href",`storyboards/${id}.json`);
+        assert.equal(readFileSync(`dist/site/storyboards/${id}.json`,"utf8"),readFileSync(`examples/series/storyboards/${id}.json`,"utf8"));
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       // Scroll the local, lazy-loaded posters into view before recording the full page.
       for (const poster of await page.locator(".tile img").all()) {
@@ -38,6 +43,8 @@ async function check() {
       await tutorial.locator('[data-start="94"]').click();
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",
         /youtube-nocookie\.com\/embed\/ryZNl-6sq8k\?list=PLT835YydSNYk&start=94&/);
+      await tutorial.locator(".playlist").click();
+      await expect(tutorial.locator("iframe")).toHaveAttribute("src",/videoseries\?list=PLT835YydSNYk&autoplay=1/);
       await page.goto(pathToFileURL(path.resolve("dist/site/gallery.html")).href + "#try");
       const films = page.locator("#illustrated-worlds");
       await expect(films.locator("video[controls][preload=none]")).toHaveCount(2);

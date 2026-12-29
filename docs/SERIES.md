@@ -1951,6 +1951,251 @@ with `dryRun: true` before saving. The CLI accepts the same file.
 node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
 ```
 
+#### Storytime cartoons
+
+In **Series → New episode → Compact storyboard JSON**, choose **Storytime · Extra Foam**.
+Open **Illustrated world · Direct a shot**. Pick _Two little ears_ and change
+**Drawing** to the first peek. Try changing **Motion** from spring to hold.
+The kitten now waits for the beat before it appears. Use **Preview compilation**,
+save the episode and preview the scene.
+
+![Frames from the local Extra Foam and Special Delivery exports](assets/storytime.jpg)
+
+The [Extra Foam storyboard](../examples/series/storyboards/extra-foam.json) has
+five cuts. Watch Kai stumble over the yarn as Mae investigates a purring mug.
+In [Special Delivery](../examples/series/storyboards/special-delivery.json),
+Mae passes Kai a parcel, then kicks a clock into a row of tiles.
+Both storyboards target 15 seconds.
+Both include local voice IDs, original vector art and synthesized sound cues.
+After the normal local voice and renderer setup, neither starter needs an API key.
+To export both from the repo root, run
+
+```sh
+node --import tsx scripts/series-render.ts examples/series/storyboards/extra-foam.json -o out/extra-foam.mp4
+node --import tsx scripts/series-render.ts examples/series/storyboards/special-delivery.json -o out/special-delivery.mp4
+```
+
+For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"extra-foam"})`
+or use `special-delivery`. Ask for `list_options({"field":"staging.world"})`
+to see the available controls. Send the edited storyboard to `create_series_episode`
+with `dryRun: true` to check it.
+
+**Keep the same character across shots.** In `pack.world.characters[]` set
+`actor` to a cast ID and keep its full-body `design`. A `sheet` such as
+`{"hair":"bob","outfit":"sweater","build":"slim","glasses":true}` sets the
+Storytime appearance. Mix `bun`, `quiff`, `bob`, `coils`, `braids` or `beanie`
+with `hoodie`, `sweater`, `overalls`, `varsity`, `raincoat` or `sailor`.
+Clothing takes its color from the cast. Try `hairColor`,
+`accent`, `freckles` and the character's `skin` for variations. Set **Framing**
+to **sheet** to inspect six poses together, then switch back to a performance shot.
+The sheet is shared, so edits apply to this character across the episode.
+
+**Stage a group.** Set **Framing** to **full**. Add up to six people to
+`pack.cast` and choose who appears with `staging.world.actors`. Omit that list
+to show everyone. The speaker leads unless `focus` names someone else.
+Direct the lead with `storytime.keys` and give each supporting actor independent
+`acting` keys. In the editor, expand the performer’s **Acting and appearance**.
+Use **Full-body direction** for movement and collisions. Switching to a portrait
+with full-body directions prompts before removing them.
+
+For example, use this as `staging.world` in a three-second shot with Mae and Kai.
+The ball rolls toward Kai. The time of contact determines when he stumbles.
+
+```json
+{
+  "focus": "mae",
+  "storytime": {
+    "set": "kitchen",
+    "framing": "full",
+    "prop": "mug",
+    "hands": "left",
+    "ballArt": "yarn",
+    "keys": [{ "at": 0, "pose": "listen", "face": "curious" }]
+  },
+  "actors": [
+    { "actor": "mae", "x": 440, "facing": "right" },
+    {
+      "actor": "kai",
+      "x": 1630,
+      "to": 1270,
+      "action": "run",
+      "duration": 1.6,
+      "react": "stumble",
+      "acting": [{ "at": 0, "pose": "rest", "face": "uneasy" }]
+    }
+  ],
+  "physics": {
+    "preset": "custom",
+    "at": 0.2,
+    "bodies": [
+      {
+        "id": "toy",
+        "shape": "ball",
+        "x": 855,
+        "y": 775,
+        "width": 92,
+        "vx": 555
+      }
+    ]
+  }
+}
+```
+
+**Pick a grip.** For an illustrated `mug`, `box` or `pot`, `hands` defaults to
+`both`. Fingers curl across the visible edges and the thumbs brace the back.
+Choose `left` or `right` for a single hand with a visible thumb. These are the
+actor's sides. When the actor faces you, their left hand appears on your right.
+For a pickup or pass between actors, set `storytime.prop` to `none` and use
+[world.handling](#stage-a-handoff). Each performer in a handoff uses one hand.
+
+**Put down a mug or box.** Both start in the lead’s hands. Matter.js connects
+the palms to the object and moves the elbows and wrists toward the acting pose.
+The mug’s handle is part of its collision shape. A guest adds its own weight.
+The `pot` follows the drawings. Reduced motion and reference sheets skip the simulation.
+
+In **Direct a shot**, edit **Object mass**, **Bounce** and **Release at (s)**.
+The same optional settings live under `staging.world.storytime`. Extra Foam
+uses this combination in its last shot.
+
+```json
+{
+  "prop": "mug",
+  "hands": "both",
+  "dynamics": { "mass": 0.86, "bounce": 0.12, "releaseAt": 1.65 }
+}
+```
+
+- Mass ranges from 0.2 to 5. One hand weighs 1 unit. A mug defaults to 0.85 and a box to 1.55. Bounce ranges from 0 to 0.9 and defaults to 0.16.
+- Use a `place` pose to lower the object. Set `releaseAt` from 0.1 to 29 seconds after the cut. The hands open and the object retains its momentum. Omit the time to keep holding it. A physical fall can also break the grip.
+- In a full shot, add a wide, fixed `crate` or `plank` under the release point in `world.physics.bodies`. The top surface is at `y - height / 2`. Extra Foam uses a counter at 680 and Special Delivery uses a shelf at 622. Without a support, the object can fall to the floor or out of a close-up.
+
+**Adjust the fingers.** On a mug or box drawing, use **Grip pressure** or
+set `squeeze` between 0 and 1 (default 0.45). Try 0.9 for a startled grip
+and 0.2 just before putting the object down. Two spring joints per digit
+respond to load, rotation and contact. Pressure affects the palm constraint.
+Use `releaseAt` to open the hand. Storytime handoffs drive the fingers from
+actual pickup, transfer and release events.
+
+**Direct an animal.** Choose a kitten, chick, puppy, rabbit, fox or panda
+under **Guest**, then open **Guest actions**. With a mug or box, use the human drawings’ `reveal` to stage the
+entrance. The guest’s own `keys` run in seconds from the cut. Add a `hop`
+to leave the container. The guest now travels under gravity, collides with
+the set and can hop again after landing. The container recoils at takeoff.
+Try changing `vx` in the last shot of Extra Foam to move the landing point.
+
+To start on the floor, use full framing and choose **Held object → none**.
+This complete `staging.world.storytime` example leaves the actor's hands free.
+
+```json
+{
+  "set": "study",
+  "framing": "full",
+  "prop": "none",
+  "animal": "chick",
+  "keys": [{ "at": 0, "pose": "rest", "face": "curious" }],
+  "guest": {
+    "x": 650,
+    "mass": 0.22,
+    "bounce": 0.15,
+    "keys": [
+      { "at": 0, "action": "look-right" },
+      { "at": 0.4, "action": "hop", "vx": 290, "vy": -430 },
+      { "at": 0.55, "action": "flutter" },
+      { "at": 1.55, "action": "wave" }
+    ]
+  }
+}
+```
+
+Use up to 16 actions in increasing time order. `look-left`, `look-right`,
+`blink` and `wave` animate the guest independently of the speaker. A hop
+uses pixels per second. Negative `vx` goes left and negative `vy` goes up.
+`flutter` briefly adds lift in flight. Set `guest.mass` from 0.08 to 2 and
+`guest.bounce` from 0 to 0.75. Use a wide shot to keep the landing visible.
+The head, torso, feet, paws or wings and any moving tail are linked bodies.
+The joints let them react to collisions and settle after landing. Pots and
+reference sheets support the illustrated reveal only.
+
+**Stage several animals.** With **Framing → full**, choose **Add floor animal**.
+Up to six animals can share a shot, including the lead guest. Each floor
+animal needs a distinct ID and its own starting position. Set `scale` from
+0.65 to 1.6 and keep their starting positions apart. Give each animal its
+own action times, mass and bounce. For example, add this `animals` array
+alongside `guest` in the example above to have a rabbit hop toward the chick.
+
+```json
+[
+  {
+    "id": "mochi",
+    "species": "rabbit",
+    "x": 1220,
+    "scale": 1.1,
+    "keys": [{ "at": 0.65, "action": "hop", "vx": -270, "vy": -420 }]
+  },
+  {
+    "id": "pip",
+    "species": "fox",
+    "x": 1540,
+    "keys": [
+      { "at": 0.2, "action": "look-left" },
+      { "at": 1.2, "action": "wave" }
+    ]
+  }
+]
+```
+
+**Add physical action.** Full shots use the same stage coordinates and
+Matter.js solver as illustrated worlds. Use `world.physics` to add loose bodies,
+linked props or a preset. Choose `contact` on a kick or push, `react` for a hit
+and `recover` for a timed get-up. Set `ballArt` to `basketball`, `yarn` or
+`clock` to change the drawing on a circular ball. Physics starts fresh at each
+Storytime cut. For background crowds use a separate illustrated-world shot.
+
+**Time the gag.** Portrait shots feature the lead and an optional animal.
+Try replacing `staging.world.storytime` in the third scene of Extra Foam with
+
+```json
+{
+  "set": "kitchen",
+  "framing": "insert",
+  "prop": "mug",
+  "animal": "kitten",
+  "keys": [
+    { "at": 0, "pose": "inspect", "view": "profile", "face": "curious" },
+    {
+      "at": 0.5,
+      "pose": "inspect",
+      "view": "profile",
+      "face": "uneasy",
+      "reveal": "ears",
+      "sound": "rustle"
+    },
+    {
+      "at": 1.5,
+      "pose": "flinch",
+      "face": "shock",
+      "motion": "snap",
+      "reveal": "up",
+      "sound": "pop"
+    }
+  ]
+}
+```
+
+- Give each shot 1–24 drawings. Start at zero and increase `at` in seconds up to 29. The last drawing holds through the cut. Voice length, lead and tail can extend the shot.
+- Choose a `kitchen` or `study` and optionally a `kitten` or `chick` inside the object. Choose `medium`, `close`, `insert` or `reaction` for a portrait. Use `facing` to mirror a portrait or set each actor’s direction in a full shot.
+- Every key needs a `pose` and `face`. Choose a `view` of `front`, `three-quarter` or `profile`. Direct the gaze with `look`. The eyes, brows and lips follow the expression and speech.
+- `motion` controls the approach to a drawing. Use `anticipate` for a windup, `snap` for a startle, `spring` for overshoot, `ease` for a smooth move or `hold` for a sudden change. The rig adds squash, stretch and hair follow-through. Choose 12, 15 or 24 drawing updates per second with `fps`.
+- Set `reveal` on each key where the guest should stay visible. Add `effect` and `sound` independently. A `splash` leaves foam for the rest of the shot. Set `messy: true` on the next shot for continuity. Reduced motion holds the key poses and skips accents and sound cues.
+
+**Use your own illustrations.** For an optional hand-drawn or locally generated
+frame, open **Use a local drawing** and choose **Use PNG**. The editor embeds
+the image as a bare base64 PNG in that key's `cel` field. Use a 16:9 drawing
+up to 135,000 bytes and 3840 × 2160 pixels. It replaces the whole picture
+until the next key. A key without a cel resumes the built-in drawing. Audio
+continues underneath. This is a sequence of held illustrations. Reel Studio
+does not generate artwork from a prompt or rig imported pixels.
+
 #### Take a character across town
 
 Choose `pack.id` of `stickman-skit`. Give each person a unique ID, name and local voice

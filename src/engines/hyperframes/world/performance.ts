@@ -1,9 +1,9 @@
 import type { SeriesEpisode, SeriesTimeline } from "@/series/schema";
-import { designs, handoffTime, moveDuration, releaseTime, strikePose, worldCamera, type WorldBeat } from "@/series/world";
+import { designs, handoffTime, moveDuration, releaseTime, strikePose, storyLead, worldCamera, type WorldBeat } from "@/series/world";
 import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/video/world-physics";
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
-import type { Grip } from "@/video/world-grip";
+import { storyGrip, storyGuestPlans } from "../storytime/grip";
 import { gripGoal, socket, travelPose } from "./movement.js";
 
 type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
@@ -71,9 +71,18 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const timing = timeline.scenes[index]!;
     const {start,dur} = timing;
     const end = start+dur;
+    const full=beat.storytime?.framing==="full";
+    if(beat.storytime && !settings.reduced){
+      const supporting=(beat.actors??[]).flatMap(a=>a.acting??[]);
+      for(const key of [...beat.storytime.keys,...supporting]){
+        if(key.sound) sounds.push({at:start+key.at,kind:key.sound,gain:.72});
+      }
+    }
     const actor = timing.lines[0]?.who ?? scene.lines[0]?.who ?? cast[0]!.id;
     const environment = beat.environment ?? settings.environment;
-    if (environment!==location) {
+    // A Storytime cut starts a drawn set. Keep the previous physics track
+    // and floor extras from triggering invisible collisions and sound cues.
+    if (beat.storytime || environment!==location) {
       marks.clear();
       track = -1;
       location = environment;
@@ -83,17 +92,18 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const bodies=cue ? layout(cue).bodies : [];
     const hasProps=cue ? cue.preset!=="clear" : track>=0;
     const visible: NonNullable<WorldBeat["actors"]> = beat.actors ?? cast.map(c=>({actor:c.id}));
-    const crowd=beat.crowd ?? settings.crowd ?? {count:0};
+    const lead=storyLead(beat,visible.map(a=>a.actor),actor);
+    const crowd:Crowd=beat.storytime ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
     const actors = visible.map((a,i)=>{
       const previous = marks.get(a.actor);
-      const slot = visible.length===1 ? hasProps ? 280 : 960 : 265+1390*i/(visible.length-1);
+      const slot = full ? 1920*(i+.5)/visible.length : visible.length===1 ? hasProps ? 280 : 960 : 265+1390*i/(visible.length-1);
       const scale = cast.find(c=>c.id===a.actor)!.scale;
       const mark = a.x ?? previous?.x ?? Math.round(slot);
       const action = a.action ?? (a.to===undefined || mark===a.to ? "stand" : "walk");
       const prop = bodies.find(b=>b.id===a.contact);
-      const facing = a.facing ?? (prop ? (mark>prop.x?"left":"right") :
+      const facing = a.facing ?? (full && a.actor===lead ? beat.storytime?.facing : undefined) ?? (prop ? (mark>prop.x?"left":"right") :
         a.to!==undefined && mark!==a.to ? (mark<a.to?"right":"left") :
         a.x===undefined && previous ? previous.facing : mark>960?"left":"right");
       const sign=facing==="left"?-1:1;
@@ -117,7 +127,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
         if(falling && !settings.reduced) x=clearMark(x,scale,bodies);
       }
       const to = a.to ?? x;
-      marks.set(a.actor,{x:to,facing});
+      if(!beat.storytime) marks.set(a.actor,{x:to,facing});
       const at = start+(a.at ?? 0);
       const steps = action==="walk" || action==="run" ?
         stepsFor(to-x,scale,duration,action==="run") : 0;
@@ -180,12 +190,20 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if (cue?.preset==="clear") track=-1;
     else if(cue) {
       track=setups.push({cue,at:release,until:end,strikes:actors.flatMap(a=>a.strike?[a.strike]:[]),
-        guards:[],falls:[],grips:[]})-1;
+        guards:[],falls:[],grips:[],guests:[]})-1;
     }
     const setup=setups[track];
     if(setup) setup.until=end;
     const standalone: (Pick<ReturnType<typeof bakeWorld>,"hits"|"rate"|"poses"> & {at:number})[]=[];
-    let grip:Grip|undefined;
+    let grip:Setup["grips"][number]|undefined;
+    let guests:Setup["guests"]=[];
+    if(beat.storytime && !settings.reduced){
+      const carrier=actors.find(a=>a.actor===lead)!;
+      grip=storyGrip(beat.storytime,carrier,cast.find(c=>c.id===lead)?.sheet,start,end,setup?.at??start);
+      guests=storyGuestPlans(beat.storytime,carrier,start,end,setup?.at??start);
+      if(setup) setup.guests.push(...guests);
+      if(grip && setup) setup.grips.push(grip);
+    }
     if(handling && !settings.reduced){
       const base=setup?.at ?? start;
       const arms=actors.filter(a=>a.actor===handling.actor || a.actor===handling.giveTo)
@@ -197,7 +215,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
             return {pose,shoulder:socket(pose,1,a.scale,face)};
           }};
         });
-      grip={...handling,arms,from:start-base,until:end-base,at:handling.at-base,pass:handling.pass-base,
+      grip={...handling,arms,articulated:!!beat.storytime,from:start-base,until:end-base,at:handling.at-base,pass:handling.pass-base,
         releaseAt:handling.releaseAt===undefined?undefined:handling.releaseAt-base};
       if(setup) setup.grips.push(grip);
     }
@@ -220,15 +238,17 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       } else if(!settings.reduced) separate.push(a);
     }
     let localGrip:ReturnType<typeof bakeWorld>["grips"][number]|undefined;
-    if(grip && !setup){
-      const {hits,poses,rate,grips}=bakeWorld({preset:"clear"},dur,{
-        falls:separate.map(a=>participant(a,start)),grips:[grip],
+    let localGuest:ReturnType<typeof bakeWorld>["guests"]|undefined;
+    if((grip || guests.length) && !setup){
+      const {hits,poses,rate,grips,guests:motion}=bakeWorld({preset:"clear"},dur,{
+        falls:separate.map(a=>participant(a,start)),grips:grip?[grip]:[],guests,
       });
       standalone.push({at:start,hits,poses,rate});
       localGrip=grips[0];
+      localGuest=motion;
     }
     // Without a prop cue, walkers and timed falls can still hit one another.
-    const triggers=localGrip?[]:separate.filter(a=>a.action==="fall" || a.action==="stumble" || a.steps).sort((a,b)=>a.at-b.at);
+    const triggers=localGrip || localGuest?[]:separate.filter(a=>a.action==="fall" || a.action==="stumble" || a.steps).sort((a,b)=>a.at-b.at);
     for(const trigger of triggers){
       if(standalone.some(s=>trigger.at<s.at+8)) continue;
       const at=Math.max(start,trigger.at);
@@ -237,11 +257,11 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const {hits,poses,rate}=bakeWorld({preset:"clear"},end-at,{falls});
       standalone.push({at,hits,poses,rate});
     }
-    const focus = beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
+    const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
-      crowd,handling,localGrip,
+      crowd,handling,localGrip,localGuest,storytime:beat.storytime,
       camera:worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,
@@ -252,12 +272,15 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
   // Collect every cut first so a carried prop meets the next shot's actor
   // at the correct position, without respawning or duplicating an impulse.
   const tracks=setups.map(({cue,at,until,...contacts})=>({...bakeWorld(cue,until-at,contacts),at}));
-  const shots=staged.map(({footsteps,localGrip,...shot})=>{
+  const shots=staged.map(({footsteps,localGrip,localGuest,...shot})=>{
     const {start,end,track,standalone}=shot;
     const source=tracks[track] ?? standalone[0];
     const held=localGrip ?? tracks[track]?.grips.find(g=>g.first===Math.round((start-source!.at)*source!.rate));
     const grip=held && source && {...held,at:source.at,rate:source.rate};
-    for(const event of grip?.events ?? []){
+    const animals=source && shot.storytime?(localGuest??tracks[track]?.guests??[])
+      .map(animal=>({...animal,at:source.at,rate:source.rate})):[];
+    const guest=animals.find(a=>a.id===undefined);
+    for(const event of shot.handling?grip?.events ?? []:[]){
       if(event.kind==="miss" || event.kind==="release" || (event.kind==="pickup" && shot.handling?.pickup==="carry")) continue;
       sounds.push({at:grip!.at+event.tick/grip!.rate,kind:event.kind==="pass"?"clink":
         shot.handling?.pickup==="grab"?"step":"impact",gain:.33});
@@ -291,9 +314,9 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       else if(hit.actor || hit.landing) sounds.push({at:hit.at,kind:"impact",gain:hit.landing ? .74 : .56});
       else sounds.push({at:hit.at,kind:hit.speed>730?"impact":"clink",gain:Math.min(.94,hit.speed/900)});
     }
-    return {...shot,impacts,grip};
+    return {...shot,impacts,grip,guest,animals:animals.filter(a=>a.id!==undefined)};
   });
   // Grip samples now live on their owning shots. Avoid serializing them twice.
-  return {settings,cast,shots,tracks:tracks.map(({grips:_,...track})=>track),
+  return {settings,cast,shots,tracks:tracks.map(({grips:_,guests:_guests,...track})=>track),
     duration:timeline.total,sounds:sounds.sort((a,b)=>a.at-b.at)};
 }

@@ -32,6 +32,25 @@ export function foley({ duration, sounds }: CafeAudio) {
 
   for (const { at, kind, gain } of sounds) {
     switch (kind) {
+      case "purr":
+        layer(at,.94,s=>.23*gain*Math.sin(Math.PI*s/.94)*
+          (.55+.45*Math.cos(6.283*25*s))*(Math.sin(6.283*112*s)+noise()*.22));
+        break;
+      case "pop":
+        layer(at,.16,s=>.44*gain*Math.sin(6.283*(190+1350*s)*s)*Math.exp(-20*s));
+        break;
+      case "splash":
+        steam(at,.34,.69*gain);
+        for(let i=0;i<9;i++) impact(at+i*.041,179+(i*127)%400,.14*gain,36);
+        break;
+      case "squeak":
+        layer(at,.28,s=>.16*gain*Math.sin(Math.PI*s/.28)*
+          Math.sin(6.283*(512*s+1.6*Math.sin(s*21))));
+        break;
+      case "rustle":
+        steam(at,.18,.32*gain);
+        steam(at+.14,.19,.2*gain);
+        break;
       case "count":
         steam(at-.2,.23,.05);
         impact(at,145,.16);

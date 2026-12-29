@@ -471,7 +471,7 @@ export const episodeSchema = z
     if (ep.world) {
       if (ep.cafe || ep.series !== "stickman" || !ep.cast?.length || ep.scenes.some(s=>s.cafe))
         ctx.addIssue({code:"custom",path:["world"],message:"Use a Stickman cast with one illustrated stage."});
-      for (const issue of checkActors(ep.world,ep.cast?.map(c=>c.id) ?? [],ep.scenes.map(s=>s.world ?? {})))
+      for (const issue of checkActors(ep.world,ep.cast?.map(c=>c.id) ?? [],ep.scenes.map(s=>s.world ?? {}),ep.scenes.map(s=>s.lines[0]?.who)))
         ctx.addIssue({code:"custom",...issue});
     } else if (ep.scenes.some(s=>s.world)) {
       ctx.addIssue({code:"custom",path:["world"],message:"Enable the illustrated world for these scenes."});

@@ -18,22 +18,50 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
   });
 });
 
-// The hero video starts by itself only where that costs little: a wide screen, no
-// reduced-motion or data-saver setting, and after the page has finished loading.
-// Elsewhere it shows its poster and the player's own controls.
-const hero = document.querySelector(".hero-video");
-if (
-  hero &&
-  matchMedia("(min-width: 900px)").matches &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-  !(navigator.connection && navigator.connection.saveData)
-) {
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      if (!document.querySelector(".watch iframe")) hero.play().catch(() => {});
-    }, 1500);
+// Only a deliberate play request should fetch an episode or YouTube.
+const hero=document.querySelector(".hero-video");
+const playHero=document.querySelector(".premiere");
+if(hero && playHero){
+  hero.controls=false;
+  playHero.hidden=false;
+  playHero.addEventListener("click",()=>{
+    playHero.hidden=true;
+    hero.controls=true;
+    hero.play().catch(()=>{hero.controls=true;});
+    hero.focus({preventScroll:true});
   });
 }
+document.querySelectorAll("video").forEach(video=>video.addEventListener("play",()=>{
+  document.querySelectorAll("video").forEach(other=>{if(other!==video) other.pause();});
+}));
+const posters="IntersectionObserver" in window?new IntersectionObserver((entries,observer)=>{
+  for(const entry of entries)if(entry.isIntersecting){
+    entry.target.poster=entry.target.dataset.poster;
+    observer.unobserve(entry.target);
+  }
+},{rootMargin:"160px"}):null;
+document.querySelectorAll("[data-poster]").forEach(video=>{
+  if(posters) posters.observe(video);
+  else video.poster=video.dataset.poster;
+});
+document.querySelectorAll("button[data-share]").forEach(button=>{
+  button.hidden=false;
+  button.addEventListener("click",async()=>{
+    const url=new URL(location.href);
+    url.search="";
+    url.hash=button.dataset.share;
+    try{
+      if(navigator.share)await navigator.share({title:button.closest("article").querySelector("h3").textContent,url:url.href});
+      else {
+        await navigator.clipboard.writeText(url.href);
+        button.textContent="Link copied";
+        setTimeout(()=>button.textContent="Share ↗",2000);
+      }
+    }catch(error){
+      if(error.name!=="AbortError")window.prompt("Copy this link",url.href);
+    }
+  });
+});
 
 // These templates contain only bundled, build-time Series previews. Loading
 // them on demand keeps the initial page still and the kit off the network.
@@ -275,17 +303,19 @@ document.querySelectorAll(".line-preview").forEach((section) => {
 
 document.querySelectorAll(".tutorial").forEach((section) => {
   const player = section.querySelector("[data-embed]");
-  section.querySelectorAll("a[data-start]").forEach((link) => {
+  section.querySelectorAll("a[data-start], a[data-playlist]").forEach((link) => {
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      hero?.pause();
-      const url = new URL(player.dataset.embed);
-      url.searchParams.set("start", link.dataset.start);
+      document.querySelectorAll("video").forEach(video=>video.pause());
+      const list=link.dataset.playlist;
+      const url=new URL(list?"https://www.youtube-nocookie.com/embed/videoseries":player.dataset.embed);
+      if(list) url.searchParams.set("list",list);
+      else url.searchParams.set("start",link.dataset.start);
       url.searchParams.set("autoplay", "1");
       url.searchParams.set("playsinline", "1");
       const frame = document.createElement("iframe");
-      frame.title = "Make your first Short · Reel Studio tutorials";
+      frame.title = list?"Reel Studio playlist":"Make your first Short · Reel Studio tutorials";
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";

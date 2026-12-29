@@ -55,6 +55,25 @@ async function call(
   return text;
 }
 
+it.each(["extra-foam", "special-delivery"])(
+  "round-trips Storytime drawings via list_options for %s",
+  async (example) => {
+    await connected(async (client) => {
+      const result = JSON.parse(await call(client, "list_options", {
+        workflow: "series", format: "stickman-skit", example,
+      }));
+      expect(result.guide).toContain("staging.world.storytime");
+      expect(result.guide).toContain("storytime.guest.keys");
+      result.storyboard.scenes[0].staging.world.storytime.keys[0].face = "angry";
+      const {episode} = compileSeries(result.storyboard);
+      expect(episode.scenes[0]!.world?.storytime?.keys[0]!.face).toBe("angry");
+      const last=episode.scenes.at(-1)!.world!.storytime!;
+      expect(last.guest?.keys?.some(key=>key.action==="hop")).toBe(true);
+      expect(last.keys[0]!.squeeze).toBeGreaterThan(0);
+    });
+  },
+);
+
 it.each(["the-shortcut", "one-small-push"])(
   "offers an editable close-up via list_options for %s",
   async (example) => {

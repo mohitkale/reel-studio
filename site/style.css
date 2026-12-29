@@ -681,14 +681,15 @@ summary {
 .landing h1 {
   font-size: clamp(2.85rem, 6.3vw, 5.1rem);
   font-weight: 850;
-  letter-spacing: -0.077em;
+  letter-spacing: -0.05em;
+  word-spacing: 0.045em;
   line-height: 0.99;
   margin: 1.15rem 0 1.6rem;
 }
 .landing h1 em {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: bold;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.05em;
   font-size: 1.06em;
   color: var(--accent);
   position: relative;
@@ -738,6 +739,47 @@ summary {
   box-shadow: 7px 8px 0 #a694ff, 0 22px 40px #28195326;
   margin: 0.25rem 0.65rem 0.5rem 0;
 }
+.sr-copy { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.landing .hero-video { aspect-ratio:16/9; }
+.screen { position:relative; }
+.premiere {
+  position:absolute;
+  bottom:6%;
+  left:4%;
+  font:750 clamp(.85rem,1.2vw,1rem)/1.2 system-ui;
+  border:2px solid #241734;
+  padding:.8em 1.2em;
+  border-radius:3rem;
+  box-shadow:0 4px #241734;
+  color:#211936;
+  background:#ffdf54;
+  cursor:pointer;
+}
+.premiere:hover { background:white; }
+.premiere span { margin-left:.65rem; padding-left:.65rem; border-left:1px solid #24173466; }
+.top .star-link { font-weight:750; color:var(--accent); }
+.premieres { margin-block:1.25rem 3rem; }
+.premieres > p { max-width:65ch; }
+.premieres h2 { letter-spacing:-.045em; font-size:clamp(2rem,3.4vw,3.2rem); }
+.premieres .cartoon {
+  background:#fff1d1;
+  color:#211833;
+  border:2px solid #241b35;
+  box-shadow:0 5px #241b35;
+}
+.premieres .cartoon:nth-child(even) { background:#eae4ff; }
+.cartoon video { background:#211933; }
+.cartoon h3 { font-size:1.65rem; line-height:1.1; letter-spacing:-.04em; margin:0 0 .65rem; }
+.cartoon p { color:#423456; }
+.film-actions { margin-top:auto; display:flex; gap:.8rem; flex-wrap:wrap; align-items:center; }
+.cartoon .film-actions :is(a,button) { margin:0; color:#40209d; font:700 .94rem/1.5 system-ui; }
+.cartoon .film-actions a:first-child { background:#241b35; color:white; border-radius:2rem; padding:.6rem 1rem; text-decoration:none; }
+.film-actions button { background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
+.voice-pair { margin:2.8rem 0; padding:clamp(1.35rem,4vw,3rem); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; background:#d2f6ea; border-radius:1.6rem; color:#152739; }
+.voice-pair div { flex:1 1 30rem; max-width:62ch; }
+.voice-pair :is(.eyebrow,p a) { color:#126054; }
+.voice-pair .button { background:#142f38; color:white; border-color:#142f38; }
+.voice-pair p { margin-bottom:0; }
 .demo-reel::before {
   content: "✳";
   font: bold clamp(3.5rem, 6vw, 5.75rem)/1 system-ui;
@@ -853,8 +895,20 @@ summary {
   .landing .code pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (max-width: 560px) {
-  .top nav { gap: 0.1rem 0.9rem; font-size: 0.875rem; }
+  .landing .top { position:relative; padding-block:.8rem .4rem; }
+  .top nav { gap: 0.1rem 0.7rem; font-size: 0.875rem; }
+  .landing .hero { gap:0; padding-block:1.65rem 2.5rem; }
+  .hero-text { display:contents; }
+  .hero-text .release { margin:0; font-size:clamp(.65rem, 3vw, .78rem); }
+  .landing .hero h1 { margin:.9rem 0 1.2rem; }
+  .hero-text .lead { margin:0 0 1.45rem; }
+  .hero-text .cta { order:1; margin:1.7rem 0 .85rem; }
+  .hero-links { order:2; }
   .line-preview form input { font-size: 1rem; }
+}
+@media (min-width: 340px) and (max-width: 560px) {
+  .landing .top .star-link { position:absolute; right:1.1rem; top:.95rem; }
+  .landing .top nav { width:100%; justify-content:space-between; }
 }
 .landing .tiles {
   grid-template-columns: repeat(6, minmax(0, 1fr));

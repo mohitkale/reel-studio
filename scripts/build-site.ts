@@ -22,7 +22,7 @@ import path from "node:path";
 
 import { quickstart } from "../src/site/quickstart";
 import { linePreview } from "../src/site/line-preview";
-import { tutorial } from "../src/site/tutorial";
+import { playlist, tutorial } from "../src/site/tutorial";
 import { escapeHtml, renderMarkdown } from "../src/site/markdown";
 import { geoGallery } from "./geo-site";
 
@@ -164,8 +164,8 @@ function layout(args: {
 <meta property="og:image" content="${e(SITE_URL)}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Reel Studio: type an idea, get a finished short video or podcast, free, on your own computer.">
-${args.video ? `<meta property="og:video" content="${e(MEDIA)}/hero.mp4">\n<meta property="og:video:type" content="video/mp4">` : ""}
+<meta property="og:image:alt" content="Reel Studio cartoons featuring a kitten in a coffee mug and a chick in a gift box.">
+${args.video ? `<meta property="og:video" content="${e(MEDIA)}/storytime-v3-2-extra-foam.mp4">\n<meta property="og:video:type" content="video/mp4">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${root}style.css">
 ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetchpriority="high">` : ""}
@@ -179,8 +179,8 @@ ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetch
     <a href="${root}index.html#tutorial">Tutorial</a>
     ${link("showcase.html", "Showcase", "showcase")}
     ${link("docs/index.html", "Docs", "docs")}
-    ${link("mcp.html", "Use with an agent", "mcp")}
-    <a href="${REPO}">GitHub</a>
+    ${link("mcp.html", "AI agents", "mcp")}
+    <a class="star-link" href="${REPO}">☆ Star on GitHub</a>
   </nav>
 </header>
 <main id="main">
@@ -214,11 +214,11 @@ const worlds = [
   },
 ];
 
-function illustratedWorlds(): string {
+function illustratedWorlds(defer = false): string {
   const films = worlds.map(({id, title, prompt}) => `
     <article class="world-film">
       <video width="960" height="540" controls playsinline preload="none"
-        poster="assets/${id}.jpg" src="${MEDIA}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
+        ${defer?"data-poster":"poster"}="assets/${id}.jpg" src="${MEDIA}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
       <div>
         <h3>${title}</h3>
         <p>${prompt}</p>
@@ -235,39 +235,75 @@ function illustratedWorlds(): string {
 </section>`;
 }
 
+const cartoons = [
+  {id:"extra-foam",title:"Extra Foam",poster:"extra-foam-cast",hook:"Did my coffee just purr?",
+    edit:"Make the kitten jump farther. In the final shot, change the horizontal speed of its hop."},
+  {id:"special-delivery",title:"Special Delivery",poster:"special-delivery",hook:"An alarm clock with a beak.",
+    edit:"Change the punchline. Swap the chick for a panda, then adjust the timing of the reveal."},
+];
+
+function storytime(): string {
+  return `<section class="band premieres" id="storytime">
+  <p class="eyebrow">Storytime · Two 15-second cartoons</p>
+  <h2>Give the story a different ending.</h2>
+  <p>Play a short, then open its storyboard in <strong>Series → New episode</strong>. The cast, voices, camera cuts and physics are all in the file.</p>
+  <div class="world-films">${cartoons.map(({id,title,poster,hook,edit})=>`
+    <article class="world-film cartoon" id="${id}">
+      <video controls playsinline preload="none" data-poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${MEDIA}/storytime-v3-2-${id}.mp4">
+        <track kind="captions" src="assets/${id}.vtt" srclang="en" label="English">
+      </video>
+      <div><h3>${title}</h3><strong>${hook}</strong><p>${edit}</p>
+      <div class="film-actions"><a href="storyboards/${id}.json" download="${id}.json">Download JSON ↓</a>
+        <a href="${MEDIA}/storytime-v3-2-${id}.mp4">MP4</a>
+        <button type="button" data-share="${id}" hidden>Share ↗</button></div></div>
+    </article>`).join("")}</div>
+  <p><a href="docs/SERIES.html#storytime-cartoons">Direct your first cartoon →</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">Reels and tutorials on YouTube ↗</a></p>
+</section>`;
+}
+
 function landing(): string {
   const tiles = GALLERY.filter(({ name }) => storyboard(name).json.format === "9:16")
     .map(
       ({ name }) =>
-        `<a class="tile" href="gallery.html#${name}"><img src="${poster(`gallery-${name}.jpg`, "")}" alt="${e(storyboardTitle(name))}" width="320" height="568" loading="lazy" decoding="async"><span>${e(storyboardTitle(name))}</span></a>`,
+        `<a class="tile" href="gallery.html#${name}"><img src="${poster(`gallery-${name}.jpg`, "")}" alt="" width="320" height="568" loading="lazy" decoding="async"><span>${e(storyboardTitle(name))}</span></a>`,
     )
     .join("");
   return `
 <section class="hero">
   <div class="hero-text">
-    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3.1 <span>✦</span> Free &amp; open source</a>
-    <h1>Your script,<br><em>in motion.</em></h1>
-    <p class="lead">Make short videos and podcasts on your computer. Reel Studio adds the voice, animation, captions and music.</p>
-    <p class="cta"><a class="button" href="gallery.html#try">Try without installing <span aria-hidden="true">↗</span></a> <a class="button ghost" href="#tutorial">Watch the guide · 2:07</a></p>
-    <a class="install" href="#try-it">Install for macOS, Windows or Linux ↓</a>
+    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3.2 <span>✦</span> Free &amp; open source</a>
+    <h1>Make your<br>story <em>move.</em></h1>
+    <p class="lead">Turn a script into a narrated cartoon, a YouTube Short or a podcast on your computer. No account, API key or watermark.</p>
+    <p class="cta"><a class="button" href="gallery.html#try">Try a line for free →</a> <a class="button ghost" href="#try-it">Get Reel Studio</a></p>
+    <div class="hero-links"><a class="install" href="#tutorial">Watch the 2-minute walkthrough</a> · <a class="install" href="#storytime">Remix a cartoon</a></div>
   </div>
   <div class="demo-reel">
-  <video class="hero-video" width="1080" height="640" controls muted loop playsinline preload="none" poster="${poster("hero-poster.jpg", "")}" aria-label="Three videos made by Reel Studio, side by side">
-    <source src="${MEDIA}/hero.webm" type="video/webm">
-    <source src="${MEDIA}/hero.mp4" type="video/mp4">
-  </video>
+  <div class="screen">
+    <video class="hero-video" width="1152" height="648" controls playsinline preload="none" poster="assets/extra-foam.webp" aria-label="Extra Foam" src="${MEDIA}/storytime-v3-2-extra-foam.mp4">
+      <track kind="captions" src="assets/extra-foam.vtt" srclang="en" label="English">
+    </video>
+    <button class="premiere" type="button" hidden>▶ Play Extra Foam <span>0:15</span></button>
+  </div>
   <div class="scene-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
 </section>
 
-${illustratedWorlds()}
+${storytime()}
 
 ${tutorial()}
+
+<section class="voice-pair">
+  <div><p class="eyebrow">Optional · Local narration</p><h2>Find a voice for your cast.</h2>
+  <p>Start with the included Kokoro voices. For a voice you own or have permission to use, connect a local <a href="https://github.com/mohitkale/voiceforge/blob/main/docs/REEL_STUDIO.md">VoiceForge server</a>.</p></div>
+  <a class="button" href="https://mohitkale.github.io/voiceforge/">Hear VoiceForge samples ↗</a>
+</section>
+
+${illustratedWorlds(true)}
 
 <section class="band examples">
   <p class="eyebrow">Made with Reel Studio</p>
   <h2>Pick a short to remix</h2>
-  <p>Play a video, download its <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
+  <p><a href="${MEDIA}/hero.mp4">Watch three formats side by side</a>, download a <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
   <div class="tiles">${tiles}</div>
   <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
 </section>
@@ -371,9 +407,10 @@ function gallery(): string {
   return `
 <section class="page-head">
   <h1>Gallery</h1>
-  <p class="lead"><a href="#try">Try a line</a> · <a href="#illustrated-worlds">Illustrated worlds</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
+  <p class="lead"><a href="#try">Try a line</a> · <a href="#storytime">Storytime cartoons</a> · <a href="#illustrated-worlds">Illustrated worlds</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
 </section>
 ${linePreview()}
+${storytime()}
 ${illustratedWorlds()}
 ${geoGallery(OUT)}
 <h2 id="video-examples">Videos and podcasts</h2>
@@ -657,6 +694,9 @@ function main(): void {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(path.resolve("site"), OUT, { recursive: true });
+  for(const {id} of cartoons) {
+    cpSync(path.resolve(`examples/series/storyboards/${id}.json`),path.join(OUT,"storyboards",id+".json"));
+  }
   cpSync(path.resolve("src/series/compose/physics.js"), path.join(OUT, "assets/physics.js"));
   cpSync(
     path.resolve("docs/assets/how-it-works.svg"),
@@ -670,14 +710,14 @@ function main(): void {
   write(
     "index.html",
     layout({
-      title: "Reel Studio · Make short videos and podcasts locally",
+      title: "Reel Studio · Free, open-source cartoon and short video maker",
       description:
-        "A free, local-first video and podcast factory. An AI model or you writes a small JSON storyboard; voice, scenes, captions, music and the MP4 are made on your own computer.",
+        "Turn scripts into narrated cartoons, YouTube Shorts, Reels and podcasts locally. Watch two 15-second films, download their storyboards or try a line in your browser.",
       page: "index.html",
       body: landing(),
       nav: "home",
       video: true,
-      preload: poster("hero-poster.jpg", ""),
+      preload: "assets/extra-foam.webp",
     }),
   );
   write(

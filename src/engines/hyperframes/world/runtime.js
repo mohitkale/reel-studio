@@ -39,7 +39,7 @@ function apparatus(shot){
     el("apparatus").innerHTML=sim?sim.links.map((l,i)=>`<path id="rope${i}" stroke-width="13"/>
       ${l.b>=0?"":`<g transform="translate(${l.x} ${l.y})">${l.length===0?'<path d="M0 0L-83 166H83Z" fill="#407484"/>':""}
       <circle r="19" fill="#ffc456"/></g>`}`).join("")+
-      sim.props.map((b,i)=>`<g id="body${i}">${propArt(b,i)}</g>`).join(""):"";
+      sim.props.map((b,i)=>`<g id="body${i}">${shot.storytime?storyFixture(b,i,shot.storytime.ballArt):propArt(b,i)}</g>`).join(""):"";
   }
   el("fx").innerHTML="";
   const hit=shot.impacts.findLast(h=>h.at<=t);
@@ -61,11 +61,17 @@ function apparatus(shot){
 function draw(seconds){
   t=seconds;
   const shot=data.shots.findLast(s=>s.start<=t) ?? data.shots[0];
+  line=shot.lines.find(l=>t>=l.at && t<l.end);
+  el("storytime").setAttribute("display",shot.storytime?"inline":"none");
+  if(shot.storytime){
+    drawStory(shot);
+    caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
+    return;
+  }
   if(place!==shot.environment){
     place=shot.environment;
     el("backdrop").innerHTML=scenery(place);
   }
-  line=shot.lines.find(l=>t>=l.at && t<l.end);
   const first=shot.impacts[0];
   crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},first);
   const handled=handleProp(shot);
