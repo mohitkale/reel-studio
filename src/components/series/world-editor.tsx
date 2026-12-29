@@ -75,16 +75,30 @@ export function WorldEditor({ input, busy, onEdit }: {
                 {crowdActions.map(v=><option key={v}>{v}</option>)}
               </NativeSelect>
             </label>
-            {actors.map((actor,i)=>(
-              <label key={actor.actor}>{board.pack.cast.find(c=>c.id===actor.actor)?.name ?? actor.actor}
-                <NativeSelect value={actor.action ?? ""} onChange={e=>edit({
-                  actors:actors.map((a,j)=>i===j ? {...a,contact:undefined,action:blocking.shape.action.parse(e.target.value || undefined)} : a),
-                })}>
-                  <option value="">Automatic</option>
-                  {moves.map(v=><option key={v}>{v}</option>)}
-                </NativeSelect>
-              </label>
-            ))}
+            {actors.map((actor,i)=>{
+              const name=board.pack.cast.find(c=>c.id===actor.actor)?.name ?? actor.actor;
+              return (
+                <div key={actor.actor} className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+                  <label>{name}
+                    <NativeSelect value={actor.action ?? ""} onChange={e=>edit({
+                      actors:actors.map((a,j)=>i===j ? {...a,contact:undefined,action:blocking.shape.action.parse(e.target.value || undefined)} : a),
+                    })}>
+                      <option value="">Automatic</option>
+                      {moves.map(v=><option key={v}>{v}</option>)}
+                    </NativeSelect>
+                  </label>
+                  <label>{name} · On impact
+                    <NativeSelect value={actor.react ?? "none"} disabled={actor.action==="fall"} onChange={e=>edit({
+                      actors:actors.map((a,j)=>i===j ? {...a,react:blocking.shape.react.parse(e.target.value)} : a),
+                    })}>
+                      {blocking.shape.react.unwrap().options.map(v=>(
+                        <option key={v} value={v}>{v==="fall"?"Fall (ragdoll)":v}</option>
+                      ))}
+                    </NativeSelect>
+                  </label>
+                </div>
+              );
+            })}
             {beat.physics?.preset==="custom" ?
               <p className="sm:col-span-2">Custom physics · Edit the bodies and joints in the JSON below.</p> :
               <label>Physics

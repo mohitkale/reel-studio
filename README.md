@@ -74,7 +74,9 @@ six locations with Storyboard JSON. In **Series → New episode**, choose
 through a crowd and kick a ball into dominoes. In
 [One Small Push](examples/series/storyboards/one-small-push.json), a hand sets
 a pendulum in motion. Set an actor’s `contact` to the ball or wheel ID to time
-the movement, impact sound and release together.
+the movement, impact sound and release together. Give a stationary bystander
+`"react": "fall"` to let a collision knock them down. Their [jointed ragdoll](docs/SERIES.md#build-a-physical-gag)
+can brace against the ground, bump into other actors and move the props.
 
 **[Illustrated café](docs/SERIES.md#illustrated-cafe)** lets you direct an
 animated episode with Storyboard JSON. Try [Double Coffee](examples/series/storyboards/double-coffee-full.json)

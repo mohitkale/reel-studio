@@ -1,0 +1,129 @@
+import Matter from "matter-js";
+import { ground } from "./world-physics";
+
+export type Fall = {
+  actor: string;
+  x: number;
+  scale: number;
+  facing: string;
+  until: number;
+  // Absent for an impact-triggered fall. Times are relative to the simulation.
+  at?: number;
+};
+
+const rad = Math.PI / 180;
+const { Bodies, Body, Constraint, Vector } = Matter;
+type Point = [number,number];
+
+// Match the standing sockets in world/rig.js. All offsets are in the
+// unmirrored drawing's pixels. Only the simulation uses stage coordinates.
+export function ragdoll(mark: Fall, group: number) {
+  const { scale, x } = mark;
+  const face = mark.facing==="left" ? -1 : 1;
+  const stage = ([u,v]:Point) => ({x:x+face*scale*u, y:ground+(v-224)*scale});
+  const bodies: Matter.Body[] = [];
+  const joints: Matter.Constraint[] = [];
+  const limits: (()=>void)[] = [];
+  const options = {collisionFilter:{group}, friction:.66, frictionAir:.016, restitution:.08};
+  function part(body:Matter.Body, mass:number) {
+    Body.setMass(body,mass*scale*scale);
+    Body.setStatic(body,true);
+    bodies.push(body);
+    return body;
+  }
+  function box(center:Point, w:number, h:number, mass:number, angle=0) {
+    const p=stage(center);
+    return part(Bodies.rectangle(p.x,p.y,w*scale,h*scale,{
+      ...options,angle,chamfer:{radius:Math.min(w,h)*scale*.29},
+    }),mass);
+  }
+  function disc(center:Point,r:number,mass:number) {
+    const p=stage(center);
+    return part(Bodies.circle(p.x,p.y,r*scale,options),mass);
+  }
+  function bone(a:Point,b:Point,w:number,mass:number) {
+    const dx=b[0]-a[0], dy=b[1]-a[1];
+    return box([(a[0]+b[0])/2,(a[1]+b[1])/2],w,Math.hypot(dx,dy)+w*.54,mass,
+      Math.atan2(-face*dx,dy));
+  }
+  function pin(a:Matter.Body,b:Matter.Body,anchor:Point,min:number,max:number) {
+    const p=stage(anchor);
+    const link=Constraint.create({
+      bodyA:a, bodyB:b, pointA:Vector.sub(p,a.position), pointB:Vector.sub(p,b.position),
+      length:0, stiffness:.88, damping:.16,
+    });
+    joints.push(link);
+    // Share each angular correction by inverse inertia. Moving just the
+    // child can drive a planted foot through the floor and launch the rig.
+    limits.push(()=>{
+      const angle=(b.angle-a.angle)*face;
+      const error=face*(angle-Math.min(max*rad,Math.max(min*rad,angle)));
+      if (!error) return;
+      const weight=a.inverseInertia/(a.inverseInertia+b.inverseInertia);
+      Body.rotate(a,error*weight);
+      Body.rotate(b,-error*(1-weight));
+      const relative=b.angularVelocity-a.angularVelocity;
+      if (relative*error>0) {
+        Body.setAngularVelocity(a,a.angularVelocity+relative*weight);
+        Body.setAngularVelocity(b,b.angularVelocity-relative*(1-weight));
+      }
+    });
+    return ()=>Vector.add(a.position,link.pointA);
+  }
+
+  const pelvis=box([0,0],113,58,6);
+  const chest=box([0,-91],140,116,10);
+  // Include the hair above the face, keeping the chin at its resting height.
+  const head=disc([4,-282],151,7);
+  pin(pelvis,chest,[0,0],-68,50);
+  pin(chest,head,[0,-154],-25,24);
+  const limbs=[-1,1].map(s=>{
+    const shoulder:Point=[76*s,-105], elbow:Point=[106*s,-33], wrist:Point=[110*s,44];
+    const hip:Point=[32*s,0], knee:Point=[46*s+3,96], ankle:Point=[61*s,192];
+    const arm=bone(shoulder,elbow,44,2.2), forearm=bone(elbow,wrist,39,1.65);
+    const hand=disc([110*s,54],22,1);
+    const thigh=bone(hip,knee,56,4), shin=bone(knee,ankle,52,2.9);
+    const shoe=box([61*s+15,201],90,45,1.6);
+    pin(chest,arm,shoulder,-138,94);
+    const elbowAt=pin(arm,forearm,elbow,-135,26);
+    const wristAt=pin(forearm,hand,wrist,-44,44);
+    pin(pelvis,thigh,hip,-115,35);
+    const kneeAt=pin(thigh,shin,knee,-9,135);
+    const ankleAt=pin(shin,shoe,ankle,-38,45);
+    return {s,arm,forearm,hand,thigh,shin,shoe,elbowAt,wristAt,kneeAt,ankleAt};
+  });
+
+  const frames:number[][]=[];
+  const track={actor:mark.actor,first:-1,frames};
+  function release(tick:number, velocity:number) {
+    track.first=tick;
+    // Break balance in the direction of the incoming blow. Feet start
+    // planted. The solver transfers the contact impulse to the struck limb.
+    for(const body of bodies){
+      Body.setStatic(body,false);
+      const height=(ground-body.position.y)/scale;
+      Body.setVelocity(body,{x:velocity*Math.min(1.7,(height/370)**2),y:0});
+    }
+    const spin=velocity/scale;
+    Body.setAngularVelocity(chest,spin/90);
+    Body.setAngularVelocity(head,spin*Math.abs(spin)/610);
+    for(const {s,arm,forearm,hand} of limbs){
+      for(const b of [arm,forearm,hand]) {
+        Body.setVelocity(b,{x:velocity*.24+s*face*4.6*scale,y:-4.4*scale});
+      }
+      Body.setAngularVelocity(arm,-s*face*.067);
+    }
+  }
+  // Flat pose samples keep the embedded preview small. See world/ragdoll.js.
+  function record() {
+    for(let pass=0;pass<3;pass++) for(const limit of limits) limit();
+    const point=(v:Matter.Vector)=>[v.x,v.y];
+    const angle=(b:Matter.Body)=>b.angle/rad;
+    const faceCenter=Vector.add(head.position,Vector.rotate({x:0,y:19*scale},head.angle));
+    const sample=[...point(pelvis.position),angle(pelvis),angle(chest),...point(faceCenter),angle(head)];
+    for(const l of limbs) sample.push(...point(l.elbowAt()),...point(l.wristAt()),angle(l.hand),
+      ...point(l.kneeAt()),...point(l.ankleAt()),angle(l.shoe));
+    frames.push(sample.map(n=>Math.round(n*100)/100));
+  }
+  return {mark, bodies, joints, track, release, record, chest, head, pelvis};
+}

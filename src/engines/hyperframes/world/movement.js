@@ -39,7 +39,7 @@ function chainJoint(x,y,u,v,r,bend) {
   return [(x+u)/2+dy*offset,(y+v)/2-dx*offset];
 }
 function footPose(pose,s) {
-  const {stride,jump,duck,kick,fall,h,contact}=pose;
+  const {stride,jump,duck,kick,h,contact}=pose;
   const f=stride?.feet[s===1?1:0];
   const kickFoot=s===1?kick:0;
   const x=(f?.x ?? s*61)+s*duck*16;
@@ -47,8 +47,8 @@ function footPose(pose,s) {
   return {
     hip:f?.hip ?? s*32,
     x:mix(x,contact?.x ?? 211,kickFoot),
-    y:mix(y+fall*(72+s*16),contact?.y ?? 35,kickFoot),
-    roll:(f?.roll??0)+jump*(s>0?-14:26)-kickFoot*(contact?0:20)-fall*18,
-    bend:.23+.77*Math.max(stride?.weight??0,jump,duck,fall,kickFoot),
+    y:mix(y,contact?.y ?? 35,kickFoot),
+    roll:(f?.roll??0)+jump*(s>0?-14:26)-kickFoot*(contact?0:20),
+    bend:.23+.77*Math.max(stride?.weight??0,jump,duck,kickFoot),
   };
 }

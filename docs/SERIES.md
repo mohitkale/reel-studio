@@ -1932,7 +1932,8 @@ For MCP use `list_options({"workflow":"series","format":"stickman-skit","example
 ### Illustrated worlds
 
 In **Series → New episode → Compact storyboard JSON**, choose an **Illustrated world**
-starter. **Direct a shot** edits individual scenes. The JSON below the controls
+starter. In **Direct a shot**, select a scene and set the bystander's
+**On impact** menu to **Fall (ragdoll)**. The JSON below the controls
 also lets you design a cast, change the timing and build your own physics setup.
 Preview compilation, save the episode, then preview each scene.
 
@@ -2018,6 +2019,36 @@ Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `fall` or
 `flinch` or `fall` responds when a prop hits their collision surface. Other
 reactions use the first substantial impact. The crowd responds in a staggered
 sequence. People walking in opposite directions use separate lanes.
+
+To knock someone down, put the bystander and the props in the same shot. For
+example, use this as `staging.world` with Jun from **The Shortcut** at scale 0.85.
+
+```json
+{
+  "camera": "wide",
+  "actors": [{ "actor": "jun", "x": 1540, "facing": "left", "react": "fall" }],
+  "physics": { "preset": "chain", "at": 0.43 }
+}
+```
+
+Leave room between the last tile and the actor's shoes and hands. If a
+stationary falling actor overlaps a prop at the start, the renderer looks
+for the nearest clear mark on the stage. Give the
+scene a `durationHint` of 5.5 seconds to see the chain tip and Jun land.
+The actor stays upright if the tiles miss. On contact, Matter.js releases
+15 linked bodies for the head, chest, pelvis and both arms, hands, legs and
+feet. Impact direction and speed affect the fall. The joints limit twisting,
+and the body can deflect a prop or knock down another stationary actor with
+`"react": "fall"`. The first hard landing plays a thud. All seven illustrated
+designs share this rig. Background crowds keep their staggered reactions.
+
+Use `"action": "fall", "at": 1.2` for a timed tumble. The default action
+allows 2.4 seconds for the fall and landing. Even without props, a timed
+tumble can knock over a nearby bystander set to `"react": "fall"`.
+Moving actors and actors reacting to props carried over from another shot
+use the first impact in the shot as a timing cue. Their falls run separately
+from the props. Start a new shot to pose the actor again. Reduced motion
+keeps the actor upright.
 
 For a physical kick or push, set the actor’s `contact` to a free ball or wheel
 in that shot. Use `ball` with the chain preset or `weight` with the pendulum.

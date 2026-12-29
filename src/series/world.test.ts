@@ -18,6 +18,64 @@ function fixture(board: unknown) {
 }
 
 describe("illustrated world",()=>{
+  it("uses joined falls in both stories and cues one thud at each landing",()=>{
+    for(const board of [shortcut,push]){
+      const {plan}=fixture(board);
+      const shot=plan.shots[2]!;
+      const sim=plan.tracks[shot.track]!;
+      const pose=sim.poses[0]!;
+      const hit=shot.impacts.find(h=>h.actor===pose.actor)!;
+      const landing=shot.impacts.find(h=>h.landing===pose.actor)!;
+      expect(sim.at+pose.first/sim.rate).toBeCloseTo(hit.at);
+      expect(landing.at).toBeGreaterThan(hit.at);
+      expect(landing.at).toBeLessThan(shot.end-.5);
+      expect(plan.sounds.filter(s=>s.kind==="impact"&&s.at===landing.at)).toHaveLength(1);
+      const scale=shot.actors.find(a=>a.actor===pose.actor)!.scale;
+      expect(Math.max(...pose.frames.map(f=>f[4]!+155*scale))).toBeLessThan(1920);
+    }
+  });
+
+  it("clears the last domino before releasing a bystander at different cast scales",()=>{
+    const {episode}=compileSeries(shortcut);
+    for(const scale of [.65,.9,1,1.16]){
+      episode.world!.characters!.find(c=>c.actor==="jun")!.scale=scale;
+      episode.scenes[2]!.world!.actors![1]!.x=1490;
+      const plan=worldPlan(episode,draftTimeline(episode));
+      const shot=plan.shots[2]!, sim=plan.tracks[shot.track]!;
+      const hit=sim.hits.find(h=>h.actor==="jun")!;
+      expect(hit.tick).toBeGreaterThan(sim.hits[0]!.tick);
+      expect(sim.poses[0]!.frames.every(f=>f[0]!>0 && f[0]!<1920 && f[1]!<=880)).toBe(true);
+    }
+  });
+
+  it("samples a timed fall without props, including after a long lead-in and reverse seeks",()=>{
+    const board={...shortcut,scenes:[{...shortcut.scenes[0],durationHint:13,
+      staging:{speaker:"pip",world:{actors:[{actor:"pip",action:"fall",at:10}]}}}]};
+    const {plan}=fixture(board);
+    const shot=plan.shots[0]!;
+    const runtime=readFileSync("src/engines/hyperframes/world/ragdoll.js","utf8");
+    const seek=runInNewContext(runtime+"\n;time=>{t=time;return sampleBody(shot,'pip')}",{
+      shot,data:plan,mix:(a:number,b:number,p:number)=>a+(b-a)*p,
+    }) as (time:number)=>{pose:number[]}|undefined;
+    const late=seek(11.5)!.pose;
+    expect(seek(9.9)).toBeUndefined();
+    expect(seek(10.1)!.pose[1]).toBeLessThan(late[1]!);
+    expect(seek(11.5)!.pose).toEqual(late);
+    expect(fixture({...board,reduceMotion:true}).plan.shots[0]!.standalone).toEqual([]);
+  });
+
+  it("allows a timed tumble to knock a neighbour down without props or a duration hint",()=>{
+    const {plan}=fixture({...shortcut,scenes:[{...shortcut.scenes[0],durationHint:undefined,
+      staging:{speaker:"pip",world:{actors:[
+        {actor:"pip",x:700,facing:"left",action:"fall"},
+        {actor:"ace",x:1060,react:"fall"},
+      ]}}}]});
+    const shot=plan.shots[0]!;
+    expect(shot.end).toBeGreaterThanOrEqual(2.4);
+    expect(shot.impacts.some(h=>h.actor==="ace")).toBe(true);
+    expect(shot.standalone[0]!.poses.map(p=>p.actor)).toEqual(["pip","ace"]);
+  });
+
   it("plants the support foot and returns to a separated resting stance",()=>{
     const motion=readFileSync("src/engines/hyperframes/world/movement.js","utf8");
     const {stridePose,chainJoint}=runInNewContext(motion+"\n;({stridePose,chainJoint})",{

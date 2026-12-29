@@ -43,7 +43,8 @@
         },
         {
           "actor": "sol",
-          "design": "visor"
+          "design": "visor",
+          "scale": 0.86
         },
         {
           "actor": "val",
@@ -122,7 +123,7 @@
             },
             {
               "actor": "sol",
-              "x": 1460,
+              "x": 1470,
               "react": "fall"
             }
           ],

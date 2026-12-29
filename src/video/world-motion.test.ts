@@ -6,6 +6,47 @@ const ball:PropBody = {id:"ball",shape:"ball",x:365,y:290};
 const wheel:PropBody = {id:"wheel",shape:"wheel",x:590,y:290};
 
 describe("world rigid bodies",()=>{
+  const target={actor:"jun",x:960,scale:1,until:4,facing:"left"};
+  const strike={...ball,x:610,y:680,vx:950,density:3};
+
+  it("releases only on contact and keeps the props and joined body on one reproducible clock",()=>{
+    const options={falls:[target]};
+    const cue={preset:"custom" as const,bodies:[strike]};
+    const sim=bakeWorld(cue,4,options);
+    const pose=sim.poses[0]!;
+    const hit=sim.hits.find(h=>h.actor==="jun")!;
+    expect(pose.first).toBe(hit.tick);
+    expect(sim.hits.filter(h=>h.landing==="jun")).toHaveLength(1);
+    expect(sim.hits.find(h=>h.landing)!.tick).toBeGreaterThan(hit.tick);
+    expect(pose.frames.every(f=>f.length===27 && f.every(Number.isFinite))).toBe(true);
+    expect(pose.frames.at(-1)![0]).toBeGreaterThan(target.x+100);
+    expect(pose.frames.at(-1)![1]).toBeGreaterThan(810);
+    expect(pose.frames.every(f=>f[1]!<880 && Math.abs(f[3]!-f[6]!)<27)).toBe(true);
+    expect(pose.frames.some(f=>Math.abs(f[3]!-f[2]!)>12)).toBe(true);
+    for(const i of [7,17]) {
+      const lengths=pose.frames.map(f=>Math.hypot(f[i]!-f[i+2]!,f[i+1]!-f[i+3]!));
+      expect(Math.min(...lengths)).toBeGreaterThan(72);
+      expect(Math.max(...lengths)).toBeLessThan(83);
+    }
+    expect(bakeWorld(cue,4,options)).toEqual(sim);
+    expect(bakeWorld(cue,4).frames.at(-1)).not.toEqual(sim.frames.at(-1));
+    expect(bakeWorld({...cue,bodies:[{...strike,vx:-950}]},4,options).poses).toEqual([]);
+    const mirror=bakeWorld({...cue,bodies:[{...strike,x:1310,vx:-950}]},4,
+      {falls:[{...target,facing:"right"}]});
+    expect(mirror.poses[0]!.frames.at(-1)![0]).toBeLessThan(target.x-100);
+  });
+
+  it("lets a falling body knock another actor down regardless of cast order",()=>{
+    const pair=[{...target,x:800},{...target,actor:"sol",x:1130}];
+    for(const falls of [pair,[...pair].reverse()]){
+      const sim=bakeWorld({preset:"custom",bodies:[{...strike,x:450}]},2,{falls});
+      const hits=sim.hits.filter(h=>h.actor);
+      expect(hits.map(h=>h.actor)).toEqual(["jun","sol"]);
+      expect(hits[1]!.tick).toBeGreaterThan(hits[0]!.tick);
+      expect(sim.frames[hits[1]!.tick]![0]).toBeLessThan(800);
+    }
+  });
+
   it("transfers momentum through a domino chain and reports reproducible impacts",()=>{
     const sim=bakeWorld({preset:"chain"},4);
     expect(sim.frames[0]!.at(-1)).toBe(0);

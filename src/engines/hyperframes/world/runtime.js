@@ -68,13 +68,14 @@ function draw(seconds){
     el(rig.id+"Shadow").setAttribute("display",a?"inline":"none");
     if(a){
       const hit=a.guarded?shot.impacts.find(h=>h.actor===key):first;
-      const layer=el(a.guarded?"foreground":"cast");
+      const body=!reduced && sampleBody(shot,key);
+      const layer=el(a.guarded||body?"foreground":"cast");
       // Use cast order even when a seek switches an actor between layers.
       if(rig.node.parentNode!==layer){
         const next=Array.from(layer.children).find(child=>child.id>rig.id);
         layer.insertBefore(rig.node,next??null);
       }
-      positions.set(key,puppet(rig,a,hit));
+      positions.set(key,puppet(rig,a,hit,body));
     }
   }
   const action=apparatus(shot);

@@ -51,7 +51,7 @@ export type WorldBeat = z.infer<typeof worldBeat>;
 export type WorldSettings = z.infer<typeof worldSettings>;
 
 export function moveDuration(a: z.infer<typeof blocking>) {
-  return a.duration ?? (a.to !== undefined ? 1.6 : a.action === "stand" ? .4 : 1);
+  return a.duration ?? (a.action === "fall" ? 2.4 : a.to !== undefined ? 1.6 : a.action === "stand" ? .4 : 1);
 }
 
 export function releaseTime(beat:WorldBeat) {
