@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Amount, GuestEditor } from "./guest-editor";
+import { StoryPerformance } from "./story-performance";
 import { NativeSelect } from "@/components/ui/native-select";
 import { builds, cel, drawingKey, effects, expressions, framings, hairstyles, poses, reveals,
   storyShot, transitions, wardrobes, type ModelSheet, type StoryShot } from "@/series/storytime";
@@ -61,7 +62,21 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
   const i=Math.min(index,keys.length-1);
   const key=keys[i]!;
   const last=keys[keys.length-1]!;
-  const edit=(change:Partial<StoryShot>)=>onChange({...shot,...change});
+  const edit=(change:Partial<StoryShot>)=>{
+    const next={...shot,...change};
+    if(next.prop!=="box") delete next.boxStyle;
+    if(next.prop!=="none") delete next.present;
+    if(next.animal!=="kitten") delete next.meowAt;
+    if(next.set!=="kitchen") delete next.counter;
+    if(next.prop==="none" && next.pushIn?.target!=="face") delete next.pushIn;
+    if(next.framing==="full" || next.framing==="sheet"){
+      delete next.present;
+      delete next.pushIn;
+      delete next.counter;
+      delete next.meowAt;
+    }
+    onChange(next);
+  };
   const style=(change:Partial<ModelSheet>)=>onStyle({...sheet,...change});
   const update=(change:Partial<Key>)=>edit({keys:keys.map((k,n)=>n===i?{...k,...change}:k)});
   const fields=storyShot.shape;
@@ -96,6 +111,7 @@ export function StorytimeEditor({shot, sheet, name, busy, locked, supporting, tr
     </>}
     </>}
     {(shot.prop!=="none" || shot.framing==="full") && <GuestEditor shot={shot} edit={edit}/>}
+    <StoryPerformance shot={shot} edit={edit}/>
     <label>Drawings per second
       <NativeSelect value={shot.fps??12} onChange={e=>edit({fps:fields.fps.parse(Number(e.target.value))})}>
         {[12,15,24].map(n=><option key={n}>{n}</option>)}

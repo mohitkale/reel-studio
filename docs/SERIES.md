@@ -1976,9 +1976,55 @@ node --import tsx scripts/series-render.ts examples/series/storyboards/special-d
 ```
 
 For MCP, call `list_options({"workflow":"series","format":"stickman-skit","example":"extra-foam"})`
-or use `special-delivery`. Ask for `list_options({"field":"staging.world"})`
+or use `special-delivery` or `they-need-the-box`. Ask for `list_options({"field":"staging.world"})`
 to see the available controls. Send the edited storyboard to `create_series_episode`
 with `dryRun: true` to check it.
+
+**Direct a reaction and a punchline.** In [They Need the Box](../examples/series/storyboards/they-need-the-box.json),
+Mae points out an $80 cat bed. Kai shows her the shipping box. Open **Direct a shot → Performance**
+to change the kitchen counter, hand gesture, camera target or recording. Times are seconds
+from the start of the shot. To render a phone version from the same JSON, run
+
+```sh
+npm run series:render -- examples/series/storyboards/they-need-the-box.json --aspect 9:16 -o out/box.mp4
+```
+
+![Frames from They Need the Box showing the gesture, close-up and end card](assets/they-need-the-box-frames.jpg)
+
+Try these edits under `staging.world.storytime` to change the shots above.
+
+- `"counter": {"item":"pet-bed","price":"$80"}` adds a pet bed in the kitchen. Omit the price for no tag or use `{"item":"clear"}` to clear the counter.
+- `"present": {"at":0.2,"until":1.5,"side":"right"}` raises an open hand with `prop: "none"`. The side is relative to the drawing before mirroring.
+- `"boxStyle":"shipping"` uses cardboard and tape with the existing box grip. The default is gift wrap.
+- `"pushIn":{"at":2.49,"duration":0.35,"target":"animal","zoom":2.55}` moves the camera toward the kitten. Other targets are `face` and `prop`. Use medium, close, insert or reaction framing.
+- `"meowAt":2.78` opens the kitten’s mouth and cues a local meow. A recorded shot supplies its own sound.
+- `"outro":2.8` adds a 2.8-second end card after this shot, using the world credit.
+
+**Phone layout and branding.** Set `pack.world.portrait` to `"fill"` for a single
+vertical portrait. Full-body scenes, sheets and replacement artwork keep the split
+overview. Omit the setting for the original layout. Set `pack.world.credit` to
+`{"name":"Your studio","link":"your.site/project"}` for an episode-wide watermark.
+The optional **Logo** control embeds a transparent PNG up to 270 KB. The link
+appears as text on the end card. Remove the credit and any `outro` fields to
+export without branding.
+
+**Recordings and lip sync.** The starter uses local `af_heart` and `am_fenrir`.
+The selected voice determines delivery and timing. To preserve an exact performance,
+choose a local audio file and click **Use recording** for each shot. Include its pauses
+and any recorded effects. A recording takes precedence over the selected voice, so
+remove it or replace it when changing the dialogue. Files stay inside the storyboard.
+Only share JSON containing recordings and artwork you intend to distribute.
+
+For a single spoken line per shot, `take.pcm` holds up to 30 seconds of base64
+mono signed 16-bit little-endian PCM at 24 kHz, without a WAV header. The editor
+converts audio locally. `take.start` and `take.end` mark the speech interval in the
+recording. The rest of the clip plays with the mouth at rest. Optionally set
+`take.mouth` to 24 shapes per second of speech, starting at `take.start`.
+Use `a e i o u` for vowels, `m` or a space for closure and `f l s r j` for
+consonants. Omit it to follow the recording’s volume. The local voice path uses
+phonemes. A longer duration hint or later movement can extend a cut.
+Use `--no-score` for recordings already mixed with effects. The Studio request
+limit is 4 MiB. For large self-contained boards use the CLI.
 
 **Keep the same character across shots.** In `pack.world.characters[]` set
 `actor` to a cast ID and keep its full-body `design`. A `sheet` such as

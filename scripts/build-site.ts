@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import pkg from "../package.json";
 import { quickstart } from "../src/site/quickstart";
 import { linePreview } from "../src/site/line-preview";
 import { playlist, tutorial } from "../src/site/tutorial";
@@ -167,8 +168,8 @@ function layout(args: {
 <meta property="og:image" content="${e(SITE_URL)}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Reel Studio cartoons featuring a kitten in a coffee mug and a chick in a gift box.">
-${args.video ? `<meta property="og:video" content="${e(new URL(`${PREVIEWS}/storytime-v3-2-extra-foam.mp4`, SITE_URL).href)}">\n<meta property="og:video:type" content="video/mp4">` : ""}
+<meta property="og:image:alt" content="Reel Studio cartoons featuring a kitten in a cardboard box and a chick in a gift box.">
+${args.video ? `<meta property="og:video" content="${e(new URL(`${PREVIEWS}/storytime-v3-2-${featured.id}.mp4`, SITE_URL).href)}">\n<meta property="og:video:type" content="video/mp4">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${root}style.css">
 ${args.preload ? `<link rel="preload" as="image" href="${e(args.preload)}" fetchpriority="high">` : ""}
@@ -240,26 +241,34 @@ function illustratedWorlds(defer = false): string {
 }
 
 const cartoons = [
+  {id:"they-need-the-box",title:"They Need the Box",poster:"they-need-the-box",hook:"An $80 cat bed. A free box. One very picky customer.",
+    edit:"Try a different punchline or switch to portrait. The starter uses local Kokoro voices, so the delivery differs from the recorded demo."},
   {id:"extra-foam",title:"Extra Foam",poster:"extra-foam-cast",hook:"Did my coffee just purr?",
     edit:"Make the kitten jump farther. In the final shot, change the horizontal speed of its hop."},
   {id:"special-delivery",title:"Special Delivery",poster:"special-delivery",hook:"An alarm clock with a beak.",
     edit:"Change the punchline. Swap the chick for a panda, then adjust the timing of the reveal."},
 ];
 
-function storytime(): string {
+const featured = cartoons[0];
+
+function filmActions(id: string): string {
+  return `<div class="film-actions"><a href="storyboards/${id}.json" download="${id}.json">Download JSON ↓</a>
+    <a href="${MEDIA}/storytime-v3-2-${id}.mp4">1080p MP4 ↓</a>
+    <button type="button" data-share="${id}" hidden>Share ↗</button></div>`;
+}
+
+function storytime(films = cartoons): string {
   return `<section class="band premieres" id="storytime">
-  <p class="eyebrow">Storytime · Two 15-second cartoons</p>
+  <p class="eyebrow">Storytime · Animated shorts</p>
   <h2>Give the story a different ending.</h2>
   <p>Play a short, then open its storyboard in <strong>Series → New episode</strong>. The cast, voices, camera cuts and physics are all in the file.</p>
-  <div class="world-films">${cartoons.map(({id,title,poster,hook,edit})=>`
+  <div class="world-films">${films.map(({id,title,poster,hook,edit})=>`
     <article class="world-film cartoon" id="${id}">
       <video controls playsinline preload="none" data-poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${PREVIEWS}/storytime-v3-2-${id}.mp4">
         <track kind="captions" src="assets/${id}.vtt" srclang="en" label="English">
       </video>
       <div><h3>${title}</h3><strong>${hook}</strong><p>${edit}</p>
-      <div class="film-actions"><a href="storyboards/${id}.json" download="${id}.json">Download JSON ↓</a>
-        <a href="${MEDIA}/storytime-v3-2-${id}.mp4">1080p MP4 ↓</a>
-        <button type="button" data-share="${id}" hidden>Share ↗</button></div></div>
+      ${filmActions(id)}</div>
     </article>`).join("")}</div>
   <p><a href="docs/SERIES.html#storytime-cartoons">Direct your first cartoon →</a> · <a href="https://www.youtube.com/playlist?list=${playlist}">Reels and tutorials on YouTube ↗</a></p>
 </section>`;
@@ -275,24 +284,29 @@ function landing(): string {
   return `
 <section class="hero">
   <div class="hero-text">
-    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v3.2 <span>✦</span> Free &amp; open source</a>
+    <a class="eyebrow release" href="${REPO}/releases/latest">Reel Studio v${pkg.version} <span>✦</span> Free &amp; open source</a>
     <h1>Make your<br>story <em>move.</em></h1>
-    <p class="lead">Turn a script into a narrated cartoon, a YouTube Short or a podcast on your computer. No account, API key or watermark.</p>
+    <p class="lead">Turn a script into a narrated cartoon, a YouTube Short or a podcast on your computer. No account or API key required. Add your own branding if you like.</p>
     <p class="cta"><a class="button" href="gallery.html#try">Try a line for free →</a> <a class="button ghost" href="#try-it">Get Reel Studio</a></p>
     <div class="hero-links"><a class="install" href="#tutorial">Watch the 2-minute walkthrough</a> · <a class="install" href="#storytime">Remix a cartoon</a></div>
   </div>
-  <div class="demo-reel">
+  <article class="demo-reel" id="${featured.id}">
   <div class="screen">
-    <video class="hero-video" width="1152" height="648" controls playsinline preload="none" poster="assets/extra-foam.webp" aria-label="Extra Foam" src="${PREVIEWS}/storytime-v3-2-extra-foam.mp4">
-      <track kind="captions" src="assets/extra-foam.vtt" srclang="en" label="English">
+    <video class="hero-video" width="1152" height="648" controls playsinline preload="none" poster="assets/${featured.poster}.webp" aria-label="${featured.title}" src="${PREVIEWS}/storytime-v3-2-${featured.id}.mp4">
+      <track kind="captions" src="assets/${featured.id}.vtt" srclang="en" label="English">
     </video>
-    <button class="premiere" type="button" hidden>▶ Play Extra Foam <span>0:15</span></button>
+    <button class="premiere" type="button" hidden>▶ Play cartoon <span>0:17</span></button>
   </div>
   <div class="scene-track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="film-info">
+    <h2>${featured.title}</h2>
+    <p>${featured.hook}</p>
+    ${filmActions(featured.id)}
   </div>
+  </article>
 </section>
 
-${storytime()}
+${storytime(cartoons.slice(1))}
 
 ${tutorial()}
 
@@ -718,12 +732,12 @@ function main(): void {
     layout({
       title: "Reel Studio · Free, open-source cartoon and short video maker",
       description:
-        "Turn scripts into narrated cartoons, YouTube Shorts, Reels and podcasts locally. Watch two 15-second films, download their storyboards or try a line in your browser.",
+        "Make cartoons, YouTube Shorts and podcasts locally. Watch They Need the Box, download the storyboard or try a line in your browser for free.",
       page: "index.html",
       body: landing(),
       nav: "home",
       video: true,
-      preload: "assets/extra-foam.webp",
+      preload: `assets/${featured.poster}.webp`,
     }),
   );
   write(

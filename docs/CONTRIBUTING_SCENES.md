@@ -187,11 +187,17 @@ release. An explicit `--media-base` can point both at a local media server.
 The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. Add future reels to that public playlist on YouTube. The playlist player picks them up without a site rebuild. It connects only after the visitor selects play, a chapter or the playlist. Direct links work without JavaScript.
 
 The [Storytime exports](SERIES.md#storytime-cartoons) are separate from the gallery generator.
-The site copies both JSON starters directly from `examples/series/storyboards/`.
-Keep the matching WebP posters and VTT captions in `site/assets/`. Run `npm run site:og`
-after changing posters. The two MP4s and the README highlight GIF use the
-`storytime-v3-2-` prefix on the `demo-assets` release. Update the media and
-storyboards together so visitors can reproduce what they see.
+The site copies all three JSON starters from `examples/series/storyboards/`.
+The first cartoon in `scripts/build-site.ts` opens the homepage and also appears in the gallery.
+Keep matching WebP posters and VTT captions in `site/assets/`. Run `npm run site:og`
+after changing the featured posters. The README links a short animated GIF in `docs/assets/`
+to the featured player. Use the same fragment ID as the storyboard filename without `.json`.
+
+Before opening the site PR, attach the approved landscape master to the `demo-assets` release
+as `storytime-v3-2-they-need-the-box.mp4`. Pages generates the compact preview from it.
+The [publishing example](../examples/series/publishing/they-need-the-box.md) pairs the portrait
+cut with Shorts metadata and includes social captions. The starter uses Kokoro voices in
+place of the demo’s recorded dialogue.
 
 **Try a line** on `gallery.html#try` plays five seconds of silent motion without a server. The site build samples the four Series presets in `src/site/line-preview.ts` and copies the same SVG player used in exports. The visitor’s text stays in the browser. **Save storyboard** creates a compact JSON file for Series. Run `node --import tsx scripts/verify-gallery-preview.ts` after building to check playback and editable downloads with Chrome.
 

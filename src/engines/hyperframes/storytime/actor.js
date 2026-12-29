@@ -17,7 +17,7 @@ function storyCostume(f,actor,p){
       <path d="M13 194L12 217M101 176L106 197" stroke-width="15" stroke="${accent}"/>`:
       `<path d="M-87-28Q3 82 107-25" stroke="${accent}" stroke-width="34"/>
       <path d="M-81-8Q1 102 113-4" stroke-width="7"/>`}
-    ${style==="varsity"?`<path d="M0 41V375M-208 324H209M-211 353H209" stroke="#fff3da" stroke-width="17"/>
+    ${style==="varsity"?`<path d="M0 41V375M-179 324H204M-179 353H204" stroke="#fff3da" stroke-width="17"/>
       <path d="M68 79H151V148L112 174L68 148Z" fill="${accent}"/><path d="M88 111L115 132L136 102"/>`:""}
     ${style==="raincoat"?`<path d="M-153-6L0 54L154-8L96 106L0 54L-97 107Z" fill="${accent}"/>
       <path d="M0 62V381M-186 238H-70M63 238H180"/>${repeat(3,i=>`<circle cx="26" cy="${115+i*79}" r="13" fill="#fff4ca"/>`)}`:""}
@@ -128,7 +128,7 @@ function storyActor(f,s,actor){
   const costume=f.full?`<g clip-path="url(#shirt32)">${shirt}</g>
     <path d="M${783+f.lean-192*p.build} 1019q${192*p.build} 6 ${396*p.build} 0" stroke-width="13"/>`:shirt;
   if(!holding) {
-    const arm=side=>storyFreeArm(f,p,side);
+    const arm=side=>presentArm(f,p,side,s.present);
     return (f.sideways?arm(1):"")+costume+(f.sideways?"":arm(1))+face+arm(-1)+storyAccent(f);
   }
   const mirror=art=>flip?`<g transform="translate(${2*(783+f.lean)} 0) scale(-1 1)">${art}</g>`:art;
@@ -152,4 +152,17 @@ function storyActor(f,s,actor){
   const back=single?storyFreeArm(f,p,flip?1:-1):storyArm(f,p,false);
   return (single?"":back)+costume+(single?back:"")+face+
     mirror(storyHands(hand,p,false,single)+storyProp(hand,s)+storyArm(hand,p,true,single)+storyHands(hand,p,true,single)+storyAccent(hand));
+}
+
+function presentArm(f,p,side,cue) {
+  if(!cue || f.sheet || f.full || side!==(cue.side==="left"?-1:1)) return storyFreeArm(f,p,side);
+  const span=Math.min(.46,(cue.until-cue.at)*.43);
+  const lift=f.quiet?1:smooth((f.now-cue.at)/span)-smooth((f.now-cue.until+span)/span);
+  if(lift<=0)return storyFreeArm(f,p,side);
+  const sx=783+f.lean+side*177*p.build, sy=721+f.pose[1]*.41;
+  const angle=1.33-(f.phone?.58:1.04)*lift, swing=1.66-(f.phone?2.8:2.35)*lift;
+  const ex=sx+side*Math.cos(angle)*177, ey=sy+Math.sin(angle)*177;
+  const wx=ex+side*Math.cos(swing)*155, wy=ey+Math.sin(swing)*155;
+  const limb=[ex,ey,wx,wy,side*(swing*180/Math.PI-90+13*lift),{fan:.15+lift*.49},1-smooth(lift/.36)];
+  return storyFreeArm({...f,limbs:{[side]:limb}},p,side);
 }

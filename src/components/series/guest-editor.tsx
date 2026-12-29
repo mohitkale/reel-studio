@@ -48,8 +48,13 @@ export function GuestEditor({shot,edit}:Props){
     <label>Guest
       <NativeSelect value={animal??"none"} onChange={e=>{
         const next=storyShot.shape.animal.unwrap().parse(e.target.value);
-        save(next==="none"?{animal:next,guest:undefined,keys:shot.keys.map(k=>({...k,reveal:undefined}))}:
-          {animal:next,guest:prop==="none"?{...guest,x:guest?.x??mark()}:guest});
+        save({
+          animal:next,
+          ...(next!=="kitten"?{meowAt:undefined}:{}),
+          ...(next==="none" ? {guest:undefined,keys:shot.keys.map(k=>({...k,reveal:undefined})),
+            ...(shot.pushIn?.target==="animal"?{pushIn:undefined}:{})} :
+            {guest:prop==="none"?{...guest,x:guest?.x??mark()}:guest}),
+        });
       }}>
         {storyShot.shape.animal.unwrap().options.map(v=><option key={v}>{v}</option>)}
       </NativeSelect>

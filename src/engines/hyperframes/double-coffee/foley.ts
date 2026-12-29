@@ -32,6 +32,14 @@ export function foley({ duration, sounds }: CafeAudio) {
 
   for (const { at, kind, gain } of sounds) {
     switch (kind) {
+      case "meow":
+        layer(at,.86,s=>{
+          const u=s/.86;
+          const phase=2*Math.PI*(415*s+44*(1-Math.cos(Math.PI*u))-42*s*s);
+          return .27*gain*Math.sin(Math.PI*u)*(
+            Math.sin(phase)+.51*Math.sin(2*phase)+.23*Math.sin(3*phase));
+        });
+        break;
       case "purr":
         layer(at,.94,s=>.23*gain*Math.sin(Math.PI*s/.94)*
           (.55+.45*Math.cos(6.283*25*s))*(Math.sin(6.283*112*s)+noise()*.22));

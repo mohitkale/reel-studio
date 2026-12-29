@@ -30,11 +30,11 @@ export function cafePage(
   let svg = source(world ? "../world/world.svg" : "cafe.svg");
   if (vertical) {
     svg = svg.replace('viewBox="0 0 1920 1080"', 'viewBox="0 0 1080 1920"')
-      .replace('<g id="camera">','<g clip-path="url(#detailMask)"><g id="camera">')
+      .replace('<g id="camera">','<g id="detailView" clip-path="url(#detailMask)"><g id="camera">')
       .replace('<g id="lesson"', `</g>
-        <rect y="1056" width="1080" height="864" fill="#193d44" stroke="none"/>
+        <g id="overview"><rect y="1056" width="1080" height="864" fill="#193d44" stroke="none"/>
         <use href="#world" transform="translate(0 1312) scale(.5625)"/>
-        <path d="M0 1060H1080M0 1312H1080" stroke="#ffbd6c" stroke-width="9"/>
+        <path d="M0 1060H1080M0 1312H1080" stroke="#ffbd6c" stroke-width="9"/></g>
         <g id="lesson"`);
   }
   // Data is serialized once, never inserted as markup by the animation.
@@ -57,6 +57,7 @@ export function cafePage(
       #caption::before { content:""; flex:none; width:18px; height:18px; border-radius:50%;
         margin-right:20px; background:var(--accent); }
       #caption:empty { display:none; }
+      ${episode.world?.credit ? source("../world/credit.css") : ""}
     </style>${gsap}</head><body>
     <main id="root" data-composition-id="main" data-width="${width}" data-height="${height}" data-start="0" data-duration="${length}">
       <section>${svg}<div id="caption"></div></section>
@@ -67,6 +68,7 @@ export function cafePage(
       window.CAFE_SHOTS=data.shots;
       ${source("cast.js")}
       ${source("shared.js")}
+      ${episode.world?.credit ? source("../world/credit.js") : ""}
       ${story}
       ${world ? ["sets","movement","views","hands","rig","ragdoll","handling","crowd","runtime"].map(name=>source("../world/"+name+".js")).join("\n") : source("runtime.js")}
       ${source("timeline.js")}

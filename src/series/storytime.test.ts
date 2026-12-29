@@ -3,6 +3,8 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import foam from "../../examples/series/storyboards/extra-foam.json";
 import delivery from "../../examples/series/storyboards/special-delivery.json";
+import box from "../../examples/series/storyboards/they-need-the-box.json";
+import { voiceEpisode } from "./voice";
 import { cafePage } from "@/engines/hyperframes/double-coffee/page";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
 import { compileSeries } from "./compile";
@@ -11,7 +13,7 @@ import { cel, storyShot, type StoryShot } from "./storytime";
 import { checkActors, worldTiming, type WorldBeat } from "./world";
 
 const script=["double-coffee/shared", "world/movement", "world/sets", "world/rig", "world/hands", "world/ragdoll", "world/handling",
-  "storytime/motion", "storytime/portrait", "storytime/props", "storytime/actor", "storytime/body", "storytime/ensemble", "storytime/stage"]
+  "storytime/motion", "storytime/rooms", "storytime/portrait", "storytime/props", "storytime/actor", "storytime/body", "storytime/ensemble", "storytime/stage"]
   .map(name=>readFileSync("src/engines/hyperframes/"+name+".js","utf8")).join("\n");
 
 const sample=runInNewContext(script+`
@@ -29,6 +31,61 @@ const actor={id:"mae",color:"#ef4021"};
 const shot=storyShot.parse(foam.scenes[3]!.staging.world.storytime);
 
 describe("Storytime",()=>{
+  it("keeps recorded pauses, mouth timing and outro identical in a draft and a voiced cut",async()=>{
+    const pcm=Buffer.alloc(48000);
+    pcm.writeInt16LE(16384,12000);
+    const take={pcm:pcm.toString("base64"),start:.25,end:.75,mouth:"maae   ummmm"};
+    const first=box.scenes[0]!;
+    const board={...box,scenes:[{...first,durationHint:undefined,staging:{speaker:"mae",world:{
+      storytime:{set:"kitchen",framing:"medium",prop:"none",keys:[{at:0,face:"flat",pose:"rest"}],outro:2,take},
+    }}}]};
+    const {episode}=compileSeries(board);
+    const {timeline,voice}=await voiceEpisode(episode,async()=>{throw Error("Unexpected speech request");});
+    expect(timeline).toEqual(draftTimeline(episode));
+    expect(voice[6000]).toBe(.5);
+    expect(timeline.total).toBe(3);
+    expect(timeline.scenes[0]!.lines[0]).toMatchObject({start:.25,end:.75,vis:take.mouth});
+    const html=cafePage(episode,timeline,"9:16");
+    expect(html).not.toContain(take.pcm);
+    expect(html).toContain("drawCredit(shot)");
+    expect(html).toContain("phoneCounter");
+    expect(()=>compileSeries({...board,pack:{...box.pack,world:{environment:"cafe"}}})).toThrow(/credit/);
+    const drawing=episode.scenes[0]!.world!.storytime!;
+    for(const invalid of [{pcm:"file:///record.wav"},{end:2},{mouth:"mmm"},{start:.8}]){
+      expect(storyShot.safeParse({...drawing,take:{...take,...invalid}}).success).toBe(false);
+    }
+  });
+
+  it("directs a shipping box, open hand and kitten from the portable starter",()=>{
+    const {episode}=compileSeries(box);
+    const plan=worldPlan(episode,draftTimeline(episode));
+    const last=plan.shots.at(-1)!;
+    expect(plan.sounds.find(s=>s.kind==="meow")?.at).toBeCloseTo(last.start+2.78);
+    const scene=plan.shots[0]!.storytime!;
+    const free=sample(scene,1.5,false,actor).art;
+    expect(free).not.toEqual(sample({...scene,present:undefined},1.5,false,actor).art);
+    expect(sample(last.storytime!,1.4,false,actor).art).toContain("#d79256");
+    expect(storyShot.safeParse({...scene,boxStyle:"shipping"}).success).toBe(false);
+    expect(storyShot.safeParse({...scene,present:{at:2,until:1}}).success).toBe(false);
+    expect(storyShot.safeParse({...scene,pushIn:last.storytime!.pushIn}).success).toBe(false);
+    const tag=runInNewContext(script+';storyBed({price:"<g>&"},true,false)');
+    expect(tag).toContain("&lt;g&gt;&amp;");
+    expect(tag).not.toContain("<g>&");
+  });
+
+  it("closes the lips on a recorded pause and follows the angle of the head",()=>{
+    const draw=runInNewContext(script+`
+      const data={visRate:24};
+      line={at:0,mouth:"a m"};
+      ((time,view)=>{t=time;return storyMouth({key:{face:"flat",view}},true)})
+    `) as (time:number,view:string)=>string;
+    expect(draw(0,"front")).toContain("translate(0 138)");
+    expect(draw(0,"profile")).toContain("translate(138 134)");
+    expect(draw(0,"front")).toContain("#49213a");
+    expect(draw(1/24,"front")).not.toContain("#49213a");
+    expect(draw(1/48,"front")).not.toBe(draw(0,"front"));
+  });
+
   it("plans the five cuts, local foley and reusable artwork in the same preview and export",()=>{
     const {episode}=compileSeries(foam);
     const timing=draftTimeline(episode);

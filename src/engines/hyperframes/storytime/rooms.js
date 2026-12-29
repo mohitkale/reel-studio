@@ -1,6 +1,6 @@
 // Fixed artwork for two sets. Window light and foreground objects frame the
 // playable area. The scene is redrawn from a key, never stretched as a bitmap.
-function storyRoom(set){
+function storyRoom(set,clear=false){
   const kitchen=set==="kitchen";
   const wood=kitchen?"#de9570":"#956565";
   const pots=(x,y,size)=>`<g transform="translate(${x} ${y}) scale(${size})">
@@ -59,7 +59,7 @@ function storyRoom(set){
     ${kitchen?jars:books}
     <rect x="1209" y="335" width="651" height="42" rx="9" fill="${wood}"/>
     <path d="M1228 347H1842" stroke="#ffdaa0"/>
-    ${kitchen?`
+    ${kitchen&&clear?"":kitchen?`
       <path d="M1432 379V426Q1406 478 1374 447M1599 379V426Q1571 473 1546 450M1762 379V426Q1740 470 1712 452" stroke-width="9"/>
       ${repeat(3,i=>`<g transform="translate(${1404+i*163} 473) rotate(${i===1?-9:12})">
         <path d="M-35-32Q-62-78-83-38T-36-5" stroke-width="14"/>
@@ -90,4 +90,23 @@ function storyWideRoom(set){
       ${repeat(10,i=>`<path d="M${i*240-120} 793L${i*333-538} 1080" stroke="#dfac88"/>`)}
       <path d="M0 793H1920" stroke-width="11"/>
     </g><rect width="1920" height="1080" stroke="none" fill="#fff3d8" opacity=".18"/>`;
+}
+
+function storyBed(counter,mirror,quiet){
+  const price=(counter.price??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const angle=11+(quiet?0:Math.sin(9*t)*Math.exp(-1.35*t)*13);
+  return '<g transform="translate(1480 668)" stroke="#34243b" stroke-width="9">'+
+    '<ellipse cx="6" cy="109" rx="313" ry="25" stroke="none" fill="#a95946" opacity=".27"/>'+
+    '<path d="M-300 8Q-326-90-245-117L-235-191Q-231-218-199-202L-122-153Q-3-176 120-153L207-208Q238-222 238-180L248-111Q319-86 301 14Z" fill="#45bdb4"/>'+
+    '<path d="M-212-143L-209-180L-161-150M174-149L213-178V-137" fill="#ffc997" stroke-width="6"/>'+
+    '<ellipse cy="-15" rx="277" ry="106" fill="#177b82"/>'+
+    '<path d="M-260 7Q-213-94-109-68Q-43-94 48-73Q186-103 270-8L260 48H-260Z" fill="#fff1bc"/>'+
+    '<path d="M-146-32Q-103-58-29-40M97-30L147-22" stroke="#e0b87b" stroke-width="7"/>'+
+    '<path d="M-315-9Q-324-80-246-50Q-109 40 39 21Q161 13 244-51Q304-90 315-13L299 53C286 163-278 161-303 54Z" fill="#34aaa7"/>'+
+    '<path d="M-287 40Q-296-1-298-22M-266 61Q-55 151 261 64" stroke="#b5f2cc" stroke-width="6" stroke-dasharray="11 16" fill="none"/>'+
+    '<g transform="translate(-51 81)" fill="#fff0bd" stroke="none"><path d="M-27-3Q0-43 27-3Q39 20 2 13Q-37 21-27-3"/><ellipse cx="-35" cy="-25" rx="10" ry="13"/><ellipse cy="-40" rx="11" ry="15"/><ellipse cx="33" cy="-26" rx="10" ry="13"/></g>'+
+    (price?'<g transform="translate(177 -52) rotate('+angle+')"><path d="M0-24Q-39 21 2 46Q38 22 0-24Z" fill="none" stroke-width="7"/>'+
+    '<path d="M-87 63L-24 13H24L91 63V146Q91 162 76 162H-69Q-87 162-87 146Z" fill="#ffca48"/>'+
+    '<circle cy="41" r="7" fill="#fff4cb" stroke-width="6"/>'+
+    '<text text-anchor="middle" y="133" font-family="Arial" transform="scale('+(mirror?-1:1)+' 1)" font-size="'+Math.min(77,225/counter.price.length)+'" font-weight="900" stroke="none" fill="#31223a">'+price+'</text></g>':'')+'</g>';
 }

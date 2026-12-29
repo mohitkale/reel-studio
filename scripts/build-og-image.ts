@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { chromium } from "@playwright/test";
 
-const posters = ["extra-foam", "special-delivery"].map((name) => {
+const posters = ["they-need-the-box", "special-delivery"].map((name) => {
   const file = path.resolve("site/assets", `${name}.webp`);
   return `data:image/webp;base64,${readFileSync(file).toString("base64")}`;
 });
