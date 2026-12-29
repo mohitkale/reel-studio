@@ -234,6 +234,16 @@
                     },
                     "react": {
                       "type": "boolean"
+                    },
+                    "ragdolls": {
+                      "description": "Starting x marks for extras on the action floor. They collide with props and other physical characters.",
+                      "maxItems": 36,
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 80,
+                        "maximum": 1840
+                      }
                     }
                   },
                   "required": [
@@ -2577,6 +2587,16 @@
                           },
                           "react": {
                             "type": "boolean"
+                          },
+                          "ragdolls": {
+                            "description": "Starting x marks for extras on the action floor. They collide with props and other physical characters.",
+                            "maxItems": 36,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": 80,
+                              "maximum": 1840
+                            }
                           }
                         },
                         "required": [
@@ -2657,7 +2677,7 @@
                               "maximum": 20
                             },
                             "react": {
-                              "description": "React to an impact. A stationary fall waits for the prop to hit the actor.",
+                              "description": "Fall or flinch on direct contact while standing, walking or running. Duck and cheer use the first impact.",
                               "type": "string",
                               "enum": [
                                 "flinch",

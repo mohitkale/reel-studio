@@ -13,6 +13,12 @@ const crowd = z.strictObject({
   action: z.enum(crowdActions).optional(),
   direction: z.enum(["left","right","both"]).optional(),
   react: z.boolean().optional(),
+  ragdolls: z.array(z.number().min(120).max(1800)).max(9).optional()
+    .describe("Starting x marks for extras on the action floor. They collide with props and other physical characters."),
+}).superRefine((c,ctx)=>{
+  const marks=c.ragdolls ?? [];
+  if(marks.length>c.count || marks.some((x,i)=>marks.slice(0,i).some(u=>Math.abs(x-u)<210)))
+    ctx.addIssue({code:"custom",path:["ragdolls"],message:"Use at most one floor mark per extra and space marks at least 210 pixels apart."});
 });
 export const worldSettings = z.strictObject({
   environment: z.enum(locations),
@@ -35,7 +41,7 @@ export const blocking = z.strictObject({
   expression: z.enum(["smile","flat","gasp","frown"]).optional(),
   at: z.number().min(0).max(24).optional(),
   duration: z.number().min(.35).max(20).optional(),
-  react: z.enum(["flinch","duck","fall","cheer","none"]).optional().describe("React to an impact. A stationary fall waits for the prop to hit the actor."),
+  react: z.enum(["flinch","duck","fall","cheer","none"]).optional().describe("Fall or flinch on direct contact while standing, walking or running. Duck and cheer use the first impact."),
 });
 export const worldBeat = z.strictObject({
   environment: z.enum(locations).optional(),

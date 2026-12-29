@@ -5,19 +5,20 @@ import { ground, dimensions, layout, type WorldPhysics } from "./world-physics";
 const fps = 60;
 const rad = Math.PI / 180;
 
-type ContactOptions = {
+export type ContactOptions = {
   falls?: Fall[];
   strikes?: {body:string; velocity:number}[];
-  guards?: {actor:string; x:number; scale:number; until:number}[];
+  guards?: {actor:string; x:number; scale:number; from?:number; until:number}[];
 };
 
 // Bake in stage pixels at a fixed step. No wall clock, callbacks or solver state
 // are needed in a preview, even for a seek into the middle of a chain reaction.
 export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOptions = {}) {
   const {bodies,joints} = layout(cue);
-  const dolls=(options.falls ?? []).map((f,i)=>ragdoll(f,-1-i));
+  const all=(options.falls ?? []).map((f,i)=>ragdoll(f,-1-i));
+  const dolls=all.filter(d=>!d.mark.from);
   const owner=new Map(dolls.flatMap(d=>d.bodies.map(b=>[b,d] as const)));
-  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!dolls.length});
+  const engine = Matter.Engine.create({positionIterations:10, constraintIterations:6, enableSleeping:!all.length});
   engine.gravity.y = cue.preset==="clear" ? 1.45 : cue.gravity ?? 1.45;
   const walls = [[960,ground+60,2400,120],[-60,0,120,2200],[1980,0,120,2200]] as const;
   const props = bodies.map(b => {
@@ -46,15 +47,15 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
     a:index(j.body), b:"other" in j ? index(j.other) : -1,
     x:"x" in j ? j.x : 0, y:"y" in j ? j.y : 0, length:j.length,
   }));
-  // Standing collision surfaces exist until the actor is knocked down
-  // or leaves the shot. They are never part of the rendered prop list.
+  // An upright flinch needs only a temporary surface. Moving characters
+  // use the articulated shapes, including when they stay on their feet.
   const guards=(options.guards ?? []).map(g=>({
     ...g, body:Matter.Bodies.rectangle(g.x,ground-182*g.scale,166*g.scale,364*g.scale,
       {isStatic:true,friction:.32,restitution:.12}), struck:false,
   }));
   const boundaries=walls.map(([x,y,w,h])=>Matter.Bodies.rectangle(x,y,w,h,{isStatic:true}));
   Matter.Composite.add(engine.world, [
-    ...guards.map(g=>g.body),
+    ...guards.filter(g=>!g.from).map(g=>g.body),
     ...boundaries,
     ...props.map(p=>p.body),
     ...dolls.flatMap(d=>[...d.bodies,...d.joints]),
@@ -69,67 +70,100 @@ export function bakeWorld(cue: WorldPhysics, seconds: number, options:ContactOpt
   const frames = [frame()];
   const rate = fps*(cue.preset==="clear" ? 1 : cue.speed ?? 1);
   const hits: {tick:number;x:number;y:number;speed:number;actor?:string;landing?:string}[] = [];
-  const landed=new Set<string>();
+  const landed=new Set<typeof all[number]>();
+  const struck=new Set<typeof all[number]>();
   let tick = 0;
-  Matter.Events.on(engine,"collisionStart", event=>{
-    for (const {bodyA:a,bodyB:b,collision} of event.pairs) {
-      const p = collision.supports[0] ?? a.position;
-      const velocity = (body:Matter.Body)=>({
-        x:body.velocity.x-(p.y-body.position.y)*body.angularVelocity,
-        y:body.velocity.y+(p.x-body.position.x)*body.angularVelocity,
-      });
-      const speed = Math.round(fps*Math.abs(Matter.Vector.dot(
-        Matter.Vector.sub(velocity(a),velocity(b)),collision.normal,
-      )));
-      // In a chain reaction either half of the pair can be the next
-      // standing actor. Matter pair order depends on body creation order.
-      const first=owner.get(a), second=owner.get(b);
-      const doll=first && a.isStatic ? first : second ?? first;
-      if (doll) {
-        const other=first===doll?b:a;
-        const limb=other===a?b:a;
-        const {actor,x,scale,at}=doll.mark;
-        const contact={tick,x:round(p.x),y:round(p.y),speed};
-        if (doll.track.first<0 && at===undefined && !other.isStatic && speed>=17) {
-          const dir=Math.sign(velocity(other).x) || Math.sign(x-p.x) || 1;
-          doll.release(tick,dir*Math.min(630,122+speed*1.12)*scale/fps);
-          hits.push({...contact,actor});
-        } else if (other===boundaries[0] && !landed.has(actor) && speed>90 &&
-            (limb===doll.pelvis || limb===doll.chest || limb===doll.head)) {
-          hits.push({...contact,landing:actor});
-          landed.add(actor);
+  function contact(a:Matter.Body,b:Matter.Body,collision:Matter.Collision){
+    const p = collision.supports[0] ?? a.position;
+    const velocity = (body:Matter.Body)=>({
+      x:body.velocity.x-(p.y-body.position.y)*body.angularVelocity,
+      y:body.velocity.y+(p.x-body.position.x)*body.angularVelocity,
+    });
+    const speed = Math.round(fps*Math.abs(Matter.Vector.dot(
+      Matter.Vector.sub(velocity(a),velocity(b)),collision.normal,
+    )));
+    const first=owner.get(a), second=owner.get(b);
+    if(first || second){
+      const va=velocity(a), vb=velocity(b);
+      function respond(d:typeof first,limb:Matter.Body,other:Matter.Body,incoming:number) {
+        if(!d) return;
+        const {actor,scale,at,flinch}=d.mark;
+        const hit={tick,x:round(p.x),y:round(p.y),speed};
+        if(d.track.first<0 && at===undefined && !struck.has(d) && speed>=17){
+          const dir=Math.sign(incoming) || Math.sign(d.pelvis.position.x-p.x) || 1;
+          if(!flinch) d.release(tick,dir*Math.min(630,122+speed*1.12)*scale/fps);
+          struck.add(d);
+          hits.push({...hit,actor});
+        } else if(other===boundaries[0] && !landed.has(d) && speed>90 &&
+            d.landingParts.includes(limb)){
+          hits.push({...hit,landing:actor});
+          landed.add(d);
         }
-        continue;
       }
-      const guard=guards.find(g=>g.body===a || g.body===b);
-      if (guard) {
-        if (guard.struck || speed<17) continue;
-        guard.struck=true;
-      } else if (speed<175 || tick-(hits.at(-1)?.tick ?? -fps)<rate*.09) continue;
-      hits.push({tick,x:round(p.x),y:round(p.y),speed,...(guard?{actor:guard.actor}:{})});
+      respond(first,a,b,vb.x);
+      respond(second,b,a,va.x);
+      return;
     }
+    const guard=guards.find(g=>g.body===a || g.body===b);
+    if (guard) {
+      if (guard.struck || speed<17) return;
+      guard.struck=true;
+    } else if (speed<175 || tick-(hits.at(-1)?.tick ?? -fps)<rate*.09) return;
+    hits.push({tick,x:round(p.x),y:round(p.y),speed,...(guard?{actor:guard.actor}:{})});
+  }
+  Matter.Events.on(engine,"collisionStart", event=>{
+    for(const pair of event.pairs) contact(pair.bodyA,pair.bodyB,pair.collision);
   });
+  const fixed=props.filter(p=>p.body.isStatic).map(p=>p.body);
   const count = Math.ceil(Math.min(8,Math.max(0,seconds))*rate);
   for (tick=1;tick<=count;tick++) {
-    for (const d of dolls) {
-      if (tick===Math.ceil(d.mark.until*rate)) {
+    for (const d of all) {
+      if(d.mark.from && tick===Math.ceil(d.mark.from*rate)){
+        dolls.push(d);
+        for(const body of d.bodies) owner.set(body,d);
+        Matter.Composite.add(engine.world,[...d.bodies,...d.joints]);
+      }
+    }
+    for (let i=dolls.length-1;i>=0;i--) {
+      const d=dolls[i]!;
+      if(tick/rate<d.mark.until) d.place(tick/rate);
+      if (tick/rate>=d.mark.until || (d.mark.flinch && struck.has(d))) {
         for (const item of [...d.joints,...d.bodies]) Matter.Composite.remove(engine.world,item);
+        dolls.splice(i,1);
       } else if (d.mark.at!==undefined && d.track.first<0 && tick/rate<d.mark.until && tick>=d.mark.at*rate) {
         d.release(tick,(d.mark.facing==="left"?1:-1)*6*d.mark.scale);
       }
     }
     for (let i=guards.length-1;i>=0;i--) {
       const g=guards[i]!;
+      if(g.from && tick===Math.ceil(g.from*rate)) Matter.Composite.add(engine.world,g.body);
       if(g.struck || tick/rate>=g.until){
         Matter.Composite.remove(engine.world,g.body);
         guards.splice(i,1);
       }
     }
+    // Matter skips static/static pairs. Check the moving, still-posed rigs
+    // against fixed scenery and each other before handing them to the solver.
+    const posed=dolls.filter(d=>d.track.first<0);
+    for(const d of posed){
+      if(!d.mark.motion || !d.pelvis.isStatic) continue;
+      const targets=fixed.concat(...posed.filter(o=>o!==d && o.pelvis.isStatic &&
+        Math.abs(d.pelvis.position.x-o.pelvis.position.x)<240*(d.mark.scale+o.mark.scale))
+        .map(o=>o.bodies));
+      if(!targets.length) continue;
+      for(const limb of d.bodies){
+        for(const hit of Matter.Query.collides(limb,targets)){
+          contact(hit.bodyA,hit.bodyB,hit);
+          if(struck.has(d)) break;
+        }
+        if(struck.has(d)) break;
+      }
+    }
     Matter.Engine.update(engine,1000/fps);
     for (const d of dolls) if(d.track.first>=0 && tick/rate<d.mark.until) d.record();
     frames.push(frame());
-    if (!dolls.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
+    if (!all.length && props.every(p=>p.body.isSleeping || p.body.isStatic)) break;
   }
-  const poses=dolls.map(d=>d.track).filter(d=>d.frames.length);
+  const poses=all.map(d=>d.track).filter(d=>d.frames.length);
   return {props:props.map(p=>p.art),links,frames,hits,poses,rate};
 }

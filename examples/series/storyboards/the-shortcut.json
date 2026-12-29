@@ -192,17 +192,18 @@
       "type": "statement",
       "headline": "Track two",
       "narration": "The express leaves in three seconds.",
-      "durationHint": 3,
+      "durationHint": 4,
       "staging": {
         "speaker": "nova",
         "world": {
           "environment": "station",
-          "camera": "follow",
+          "camera": "wide",
           "focus": "pip",
           "crowd": {
             "count": 22,
             "action": "walk",
-            "direction": "right"
+            "ragdolls": [780, 1090, 1400],
+            "direction": "left"
           },
           "actors": [
             {
@@ -210,12 +211,13 @@
               "action": "run",
               "x": -80,
               "to": 1190,
+              "react": "fall",
               "duration": 2.4
             },
             {
               "actor": "nova",
               "action": "wave",
-              "x": 1495,
+              "x": 1680,
               "at": 1.7
             }
           ]

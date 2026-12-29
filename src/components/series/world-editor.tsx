@@ -66,7 +66,10 @@ export function WorldEditor({ input, busy, onEdit }: {
               </NativeSelect>
             </label>
             <label>Extras
-              <NativeSelect value={crowd.count} onChange={e=>edit({crowd:{...crowd,count:Number(e.target.value)}})}>
+              <NativeSelect value={crowd.count} onChange={e=>{
+                const count=Number(e.target.value);
+                edit({crowd:{...crowd,count,ragdolls:crowd.ragdolls?.slice(0,count)}});
+              }}>
                 {Array.from({length:37},(_,n)=><option key={n}>{n}</option>)}
               </NativeSelect>
             </label>
@@ -75,6 +78,19 @@ export function WorldEditor({ input, busy, onEdit }: {
                 {crowdActions.map(v=><option key={v}>{v}</option>)}
               </NativeSelect>
             </label>
+            {!!crowd.count && <>
+              <label>Extras on the action floor
+                <NativeSelect value={crowd.ragdolls?.length ?? 0} onChange={e=>{
+                  const n=Number(e.target.value);
+                  const spacing=Math.min(310,1680/Math.max(1,n-1));
+                  const ragdolls=Array.from({length:n},(_,i)=>960+(i-(n-1)/2)*spacing);
+                  edit({crowd:{...crowd,ragdolls:n?ragdolls:undefined}});
+                }}>
+                  {Array.from({length:Math.min(9,crowd.count)+1},(_,n)=><option key={n}>{n}</option>)}
+                </NativeSelect>
+              </label>
+              <p className="self-center text-muted-foreground">Floor extras can fall on contact. Adjust their starting positions in <code>crowd.ragdolls</code> in the JSON.</p>
+            </>}
             {actors.map((actor,i)=>{
               const name=board.pack.cast.find(c=>c.id===actor.actor)?.name ?? actor.actor;
               return (

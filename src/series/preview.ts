@@ -141,7 +141,7 @@ export function sceneAudioKey(
   const heard = {
     ...(episode.world ? {
       world: episode.world,
-      physicsVersion: 2, // Re-score old world previews with body contacts and landings.
+      physicsVersion: 3, // Re-score moving contacts, footsteps and crowd landings.
       shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
     } : {}),
     ...(episode.cafe ? {

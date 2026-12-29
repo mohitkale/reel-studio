@@ -2,9 +2,16 @@ const reduced=data.settings.reduced;
 const rigs=new Map();
 let place, currentTrack, audience;
 function setup(){
-  el("cast").innerHTML=repeat(data.cast.length,i=>`<g id="hero${i}"/>`);
-  el("shadows").innerHTML=repeat(data.cast.length,i=>`<ellipse id="hero${i}Shadow" rx="148" ry="23" fill="#723948" opacity=".29"/>`);
-  data.cast.forEach((m,i)=>rigs.set(m.id,rig(m,i)));
+  // Floor extras share the full articulated rig. Reuse the slots on cuts.
+  const extras=Array.from({length:Math.max(...data.shots.map(s=>s.extras.length))},(_,i)=>({
+    id:"@"+i,design:["skater","athlete","visor","beret","courier","inventor","curls"][i%7],
+    color:["#864cb8","#16798b","#e57534","#267751","#a93261"][i%5],
+    skin:["peach","umber","copper","sand","honey"][i%5],
+  }));
+  const members=[...data.cast,...extras];
+  el("cast").innerHTML=repeat(members.length,i=>`<g id="hero${i}"/>`);
+  el("shadows").innerHTML=repeat(members.length,i=>`<ellipse id="hero${i}Shadow" rx="148" ry="23" fill="#723948" opacity=".29"/>`);
+  members.forEach((m,i)=>rigs.set(m.id,rig(m,i)));
 }
 function propArt(b,i){
   const w=b.width,h=b.height,shade=b.color??paint[i%paint.length];
@@ -35,7 +42,13 @@ function apparatus(shot){
       sim.props.map((b,i)=>`<g id="body${i}">${propArt(b,i)}</g>`).join(""):"";
   }
   el("fx").innerHTML="";
-  if(!sim)return 960;
+  const hit=shot.impacts.findLast(h=>h.at<=t);
+  if(hit&&!reduced&&t-hit.at<.24){
+    const p=(t-hit.at)/.24;
+    el("fx").innerHTML=`<g opacity="${1-p}" transform="translate(${hit.x} ${hit.y}) scale(${.7+p})">
+      ${repeat(6,i=>`<path d="M0-49v-37" transform="rotate(${i*60-23})" stroke="#fff5b1" stroke-width="13"/>`)}</g>`;
+  }
+  if(!sim)return hit?.x??960;
   const frame=Math.min(sim.frames.length-1,Math.max(0,(t-sim.at)*sim.rate));
   const step=reduced?(frame>0?sim.frames.length-1:0):Math.floor(frame);
   const a=sim.frames[step], b=sim.frames[step+1]??a;
@@ -43,12 +56,6 @@ function apparatus(shot){
   sim.props.forEach((_,i)=>move("body"+i,v(i*3),v(i*3+1),v(i*3+2)));
   sim.links.forEach((l,i)=>el("rope"+i).setAttribute("d",
     `M${v(l.a*3)} ${v(l.a*3+1)}L${l.b<0?l.x:v(l.b*3)} ${l.b<0?l.y:v(l.b*3+1)}`));
-  const hit=shot.impacts.findLast(h=>h.at<=t);
-  if(hit&&!reduced&&t-hit.at<.24){
-    const p=(t-hit.at)/.24;
-    el("fx").innerHTML=`<g opacity="${1-p}" transform="translate(${hit.x} ${hit.y}) scale(${.7+p})">
-      ${repeat(6,i=>`<path d="M0-49v-37" transform="rotate(${i*60-23})" stroke="#fff5b1" stroke-width="13"/>`)}</g>`;
-  }
   return hit?.x ?? v(0);
 }
 function draw(seconds){
@@ -60,10 +67,10 @@ function draw(seconds){
   }
   line=shot.lines.find(l=>t>=l.at && t<l.end);
   const first=shot.impacts[0];
-  crowd(shot.crowd,first);
+  crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},first);
   const positions=new Map();
   for(const [key,rig] of rigs){
-    const a=shot.actors.find(c=>c.actor===key);
+    const a=shot.actors.find(c=>c.actor===key)??shot.extras.find(c=>c.actor===key);
     rig.node.setAttribute("display",a?"inline":"none");
     el(rig.id+"Shadow").setAttribute("display",a?"inline":"none");
     if(a){

@@ -64,9 +64,11 @@ function crowd(c,hit){
       const foot=s*(walk?8+stride:21);
       feet+=`M${s*14} -74L${(s*14+foot)*.5+13*swing} ${ -43-swing*9}L${foot} ${-10-23*swing}h12`;
       const raised=reach*(i%3===0&&s<0?.22:1);
-      const dx=s*(51+raised*(29+15*Math.sin(cycle)))-s*.64*stride;
-      const dy=mix(-64,-209+23*Math.cos(cycle+s),raised);
-      arms+=`M${s*29} -126L${s*(51+raised*23)} ${-102-50*raised}L${dx} ${dy}`;
+      const swingX=walk?-s*stride:0;
+      const dx=mix(walk?s*28+1.32*swingX:s*51,s*(80+15*Math.sin(cycle)),raised);
+      const dy=mix(-64-(walk?stride*stride*.011:0),-209+23*Math.cos(cycle+s),raised);
+      const elbow=mix(walk?s*26+swingX*.57-8:s*51,s*74,raised);
+      arms+=`M${s*29} -126L${elbow} ${-99-50*raised}L${dx} ${dy}`;
       hands+=`M${dx} ${dy}v1`;
     }
     el("steps"+i).setAttribute("d",feet);

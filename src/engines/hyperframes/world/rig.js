@@ -47,7 +47,7 @@ function rig(member,i){
     <g id="${id}Leg-1"/><g id="${id}Leg1"/>
     <g id="${id}Torso">
       <path d="M-31-187V-124H31V-187Z" fill="${tone[0]}"/>
-      ${wardrobe(design,color)}<g id="${id}Arm-1"/><g id="${id}Arm1"/>
+      <g id="${id}Shirt">${wardrobe(design,color)}</g><g id="${id}Arm-1"/><g id="${id}Arm1"/>
     </g></g>`;
   el(id+"Torso").append(head);
   return {id,node,tone,member,i};
@@ -76,20 +76,18 @@ function handArt(tone,gesture){
 }
 function armPose(id,s,tone,color,a){
   const front=s>0;
-  const {wave,point,up,duck,flinch,kick,swing,run,gesture,push,contact}=a;
+  const {wave,point,up,duck,flinch,kick,gesture,push,contact}=a;
   const x=s*76, y=-105;
   // Two independent shoulder sockets, with the sleeve aligned to the
   // upper arm. A resting elbow stays outside the seam on either side.
   const lift=front?Math.max(wave,point,gesture,push):0;
-  let u=s*(110+kick*46+duck*28)-s*swing*(41+run*19);
-  // One hand rises across the chest as the opposite foot comes forward.
-  const forward=Math.max(0,-s*swing);
-  let v=44-20*Math.abs(swing)-run*49-forward*(40+run*31)-48*kick-49*duck;
+  let u=s*(110+kick*46+duck*28);
+  let v=44-48*kick-49*duck;
   const raised=Math.max(up,flinch);
   u=mix(u,s*(188+9*flinch),raised);
   v=mix(v,-216+87*flinch,raised);
   if(front){
-    const tx=push?(contact?.x??224):wave?182+24*Math.sin(t*17):point?217:210;
+    const tx=push?(contact?.x??224):wave?182+37*Math.sin(t*12):point?217:198+38*Math.sin(t*6);
     const ty=push?(contact?.y??-99):wave?-209:point?-103:-81;
     u=mix(u,tx,lift);
     v=mix(v,ty,lift);
@@ -99,15 +97,14 @@ function armPose(id,s,tone,color,a){
   u=x+dx*reach; v=y+dy*reach;
   // Keep the elbows outside the ribs through a passing stride. The
   // forearms can move toward the chest without crossing at the wrists.
-  const flex=Math.max(raised,lift,Math.max(0,-swing));
-  const bend=mix(.42,-1,flex)+Math.max(0,swing)*.4;
+  const bend=mix(.42,-1,Math.max(raised,lift));
   const [jx,jy]=chainJoint(x,y,u,v,83,s*bend);
   const angle=front&&point>.52?-94:front&&push>.65?-90:Math.atan2(jx-u,v-jy)*180/Math.PI;
   const style=front&&point>.52?"point":Math.max(up,lift,flinch)>.5?"open":"rest";
   paintArm(id,s,tone,color,jx,jy,u,v,angle,style);
 }
-function paintArm(id,s,tone,color,jx,jy,u,v,angle,style){
-  const x=s*76,y=-105;
+function paintArm(id,s,tone,color,jx,jy,u,v,angle,style,shoulder=76){
+  const x=s*shoulder,y=-105;
   const d=`M${x} ${y}L${jx} ${jy}L${u} ${v}`;
   const sleeve=Math.atan2(x-jx,jy-y)*180/Math.PI;
   el(id+"Arm"+s).innerHTML=`<path d="${d}" stroke-width="50"/>
@@ -121,9 +118,10 @@ function paintArm(id,s,tone,color,jx,jy,u,v,angle,style){
 function puppet(rig,a,impact,body){
   const {id,member,tone,i}=rig;
   const p=phase(a.at,a.at+a.duration);
-  const face=a.facing==="left"?-1:1, scale=member.scale;
-  const stride=!reduced && a.steps?stridePose(p,a.steps,(a.to-a.x)*face/scale,a.action==="run"):null;
-  const progress=reduced ? +(p>=.5) : stride?.progress ?? ease(a.at,a.at+a.duration);
+  const face=a.facing==="left"?-1:1, scale=a.scale;
+  const stopped=a.react==="flinch" && impact && impact.at<=t;
+  const stride=!reduced && a.steps && !body ? travelPose(a,stopped?impact.at:t) : null;
+  const progress=reduced ? +(p>=.5) : ease(a.at,a.at+a.duration);
   const active=reduced?0:smooth(Math.min(p,1-p)*5);
   const pose=name=>a.action===name?active:0;
   const react=impact && !reduced ? smooth((t-impact.at)*9)*smooth((impact.at+1.13-t)*3) : 0;
@@ -136,40 +134,45 @@ function puppet(rig,a,impact,body){
   const strike=contact?smooth((t-contact.at+.27)/.27)*smooth((contact.at+.28-t)/.28):Math.sin(Math.PI*p)**3;
   const kick=!reduced&&a.action==="kick"?strike:0;
   const push=!reduced&&a.action==="push"?strike:0;
-  const run=pose("run");
   const beat=reduced?0:Math.sin(10*t+i);
   const talk=line?.speaker===member.id;
   const nod=reduced?0:Math.sin(t*3.4+i)*3+(talk?Math.sin(t*17)*3:0);
-  const stand=224;
-  const height=stride?Math.min(stand,...stride.feet.map(foot=>
-    32+foot.rise+Math.sqrt(Math.max(0,195**2-(foot.x-foot.hip)**2)))):stand;
-  const h=height-74*duck-17*flinch-11*dance*Math.max(0,-beat);
-  const bounce=(stride?.flight??0)+Math.max(0,beat)*(dance*23+cheer*32);
-  let x=mix(a.x,a.to,progress);
+  const h=224-74*duck-17*flinch-11*dance*Math.max(0,-beat);
+  const bounce=Math.max(0,beat)*(dance*23+cheer*32);
+  const turn=body?(76-(body.pose[28]??76))/44*(1-smooth(body.elapsed*4)):
+    stride && !stopped && !cheer && !duck?(76-stride[28])/44:0;
+  const far=el(id+"Arm1"), shirt=el(id+"Shirt");
+  if(turn>.1 && far.nextElementSibling!==shirt) shirt.before(far);
+  else if(turn<=.1 && far.nextElementSibling!==el(id+"Head")) el(id+"Head").before(far);
+  move(id+"Shirt",0,0,0,1-.23*turn,1);
+  let x=stride?stride[0]:mix(a.x,a.to,progress);
   if(body){
     x=drawBody(rig,body.pose,face,scale);
+  }else if(stride && !stopped && !duck && !cheer){
+    drawBody(rig,stride,face,scale);
   }else{
     move(id,x,880,0,scale*face,scale);
     move(id+"Hip",0,-h-jump*196-bounce,0);
-    const lean=10*run+4*pose("walk")+19*duck-9*kick-19*flinch+beat*10*dance;
+    const lean=19*duck-9*kick-19*flinch+beat*10*dance;
     move(id+"Torso",0,0,lean);
     for(const s of [-1,1]){
-      const foot=footPose({stride,jump,duck,kick,h,contact},s);
+      const foot=footPose({jump,duck,kick,h,contact},s);
       leg(id,s,foot,member.color);
-      const gesture=talk&&!reduced&&!stride&&a.action==="stand"?.53+beat*.15:0;
+      const gesture=talk&&!reduced&&!stride&&a.action==="stand"?.56+beat*.04:0;
       armPose(id,s,tone[0],member.color,{
-        wave:pose("wave"),point:pose("point"),gesture,kick,duck,flinch,run,push,contact,
-        up:Math.max(cheer,jump*.7,dance*(.65+s*beat*.35)),swing:stride?.swing??0,
+        wave:pose("wave"),point:pose("point"),gesture,kick,duck,flinch,push,contact,
+        up:Math.max(cheer,jump*.7,dance*(.65+s*beat*.35)),
       });
     }
     move(id+"Head",4,-263+nod,-lean*.59+6*beat*dance,.64);
     move(id+"Shadow",x,880,0,(1-.41*jump)*scale,scale);
   }
-  move(id+"Face",14,3+duck*10);
+  move(id+"Face",14+38*turn,3+duck*10,0,1-.16*turn,1);
   const landing=body && body.landing;
   const squeeze=landing ? clamp((Math.abs(t-landing.at)-.048)*16) : 1;
   const blink=reduced?1:Math.max(.045,Math.min(squeeze,clamp(Math.abs(((t+.54*i)%3.1)-2.43)*13)));
-  const mood=landing && t>landing.at+.36?"frown":flinch>.1||body?"gasp":cheer?"smile":a.expression ?? "smile";
+  const settled=body && (landing?t>landing.at+.36:body.elapsed>1.25);
+  const mood=settled?"frown":flinch>.1||body?"gasp":cheer?"smile":a.expression ?? "smile";
   for(const s of [-1,1]){
     move(id+"Eye"+s,0,0,0,1,blink);
     move(id+"Iris"+s,9-s*3,5+duck*6);

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import shortcut from "../../examples/series/storyboards/the-shortcut.json";
 import push from "../../examples/series/storyboards/one-small-push.json";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
+import { travelPose } from "@/engines/hyperframes/world/movement.js";
 import { cafePage } from "@/engines/hyperframes/double-coffee/page";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
@@ -116,10 +117,125 @@ describe("illustrated world",()=>{
       const target=shot.actors.find(actor=>actor.guarded)!;
       const local=shot.impacts.find(h=>h.actor===target.actor)!;
       expect(local.at).toBeGreaterThan(shot.impacts[0]!.at);
-      expect(Math.abs(local.x-target.x)).toBeLessThan(120);
+      const xAtHit=target.steps?travelPose(target,local.at)[0]!:target.x;
+      expect(Math.abs(local.x-xAtHit)).toBeLessThan(120);
       return a.action;
     }));
     expect(launches).toEqual(["kick","push","push"]);
+  });
+
+  it("swings each wrist primarily along the stride, opposite the foot on that side",()=>{
+    for(const action of ["walk","run"]){
+      const actor={action,x:0,to:800,steps:6,facing:"right",scale:1,duration:2,at:0};
+      const frames=Array.from({length:61},(_,i)=>travelPose(actor,.5+i/60));
+      const range=(ns:number[])=>Math.max(...ns)-Math.min(...ns);
+      for(const i of [7,17]){
+        const dx=frames.map(f=>f[i+2]!-f[0]!);
+        const dy=frames.map(f=>f[i+3]!-f[1]!);
+        expect(range(dx)).toBeGreaterThan(3*range(dy));
+        const forward=frames[dx.indexOf(Math.max(...dx))]!;
+        expect(forward[i+7]!).toBeLessThan(forward[0]!);
+      }
+    }
+  });
+
+  it("ignores a missed prop and transfers a moving contact into the same physical scene",()=>{
+    for(const action of ["walk","run"]){
+      const scene=(x:number,react="fall")=>fixture({...shortcut,scenes:[{...shortcut.scenes[0],
+        staging:{speaker:"pip",world:{
+          actors:[{actor:"pip",action,x:260,to:1200,react,duration:2}],
+          physics:{preset:"custom",at:0,bodies:[
+            {id:"ball",shape:"ball",x:1750,y:500},
+            {id:"post",shape:"crate",fixed:true,x,y:820},
+          ]},
+        }},
+      }]}).plan;
+      const miss=scene(1520);
+      expect(miss.shots[0]!.impacts.length).toBeGreaterThan(0);
+      expect(miss.tracks[0]!.poses).toEqual([]);
+      expect(miss.shots[0]!.impacts.some(h=>h.actor)).toBe(false);
+      const hit=scene(975), shot=hit.shots[0]!;
+      const impact=shot.impacts.find(h=>h.actor==="pip")!;
+      expect(impact.at).toBeGreaterThan(shot.impacts[0]!.at);
+      const pose=hit.tracks[0]!.poses[0]!;
+      expect(pose.first).toBe(impact.tick);
+      const root=travelPose(shot.actors[0]!,impact.at)[0]!;
+      expect(Math.abs(pose.frames[0]![0]!-root)).toBeLessThan(22);
+      expect(hit.sounds.some(s=>s.kind==="step" && s.at>impact.at)).toBe(false);
+      const flinch=scene(975,"flinch");
+      expect(flinch.shots[0]!.impacts.some(h=>h.actor==="pip")).toBe(true);
+      expect(flinch.tracks[0]!.poses).toEqual([]);
+    }
+  });
+
+  it("lets the runner knock down only floor extras and scrubs the crowd backwards",()=>{
+    const board={...shortcut,scenes:[shortcut.scenes[4]]};
+    const {plan}=fixture(board);
+    const shot=plan.shots[0]!;
+    const impacts=shot.impacts.filter(h=>h.actor);
+    expect(impacts.map(h=>h.actor)).toEqual(["pip","@0","@1","@2"]);
+    expect(impacts[3]!.at).toBeGreaterThan(impacts[1]!.at+.25);
+    expect(shot.extras).toHaveLength(3);
+    expect(shot.crowd.count).toBe(22);
+    for(const pose of shot.standalone[0]!.poses){
+      expect(pose.frames.every(f=>f.every(Number.isFinite) && f[1]!<=880)).toBe(true);
+    }
+    const runtime=readFileSync("src/engines/hyperframes/world/ragdoll.js","utf8");
+    const seek=runInNewContext(runtime+"\n;time=>{t=time;return sampleBody(shot,'@2')}",{
+      shot,data:plan,mix:(a:number,b:number,p:number)=>a+(b-a)*p,
+    }) as (time:number)=>{pose:number[]}|undefined;
+    const end=seek(3.9);
+    expect(end).toBeDefined();
+    expect(seek(impacts[3]!.at-.05)).toBeUndefined();
+    expect(seek(3.9)).toEqual(end);
+    expect(fixture({...board,reduceMotion:true}).plan.shots[0]!.standalone).toEqual([]);
+    for(const ragdolls of [[250,660,1200],[120,140],[10],[1880]]){
+      expect(worldBeat.safeParse({crowd:{count:2,ragdolls}}).success).toBe(false);
+    }
+  });
+
+  it("still cues a tumble for the actor who released the ball",()=>{
+    const {episode}=compileSeries(shortcut);
+    episode.scenes=episode.scenes.slice(2,3);
+    episode.scenes[0]!.world!.actors![0]!.react="fall";
+    const {shots}=worldPlan(episode,draftTimeline(episode));
+    const track=shots[0]!.standalone[0]!;
+    expect(track.at).toBe(shots[0]!.impacts[0]!.at);
+    expect(track.poses[0]!.actor).toBe("pip");
+  });
+
+  it("accepts a full floor row and hits only the bystanders reached by a ball",()=>{
+    const {episode}=compileSeries(shortcut);
+    episode.scenes=episode.scenes.slice(0,1);
+    const marks=Array.from({length:9},(_,i)=>120+i*210);
+    const world:NonNullable<typeof episode.scenes[number]["world"]>={
+      actors:[{actor:"pip",x:200}],
+      crowd:{count:36,action:"run",direction:"both",ragdolls:marks},
+    };
+    episode.scenes[0]!.world=world;
+    expect(worldBeat.safeParse(world).success).toBe(true);
+    const full=worldPlan(episode,draftTimeline(episode)).shots[0]!;
+    expect(full.extras).toHaveLength(9);
+    expect(full.standalone[0]!.poses).toHaveLength(8);
+    world.crowd={count:12,action:"watch",ragdolls:[230,1090,1380]};
+    world.physics={preset:"custom",at:0,bodies:[
+      {id:"ball",shape:"ball",x:500,y:780,vx:780,density:2},
+    ]};
+    const scene=worldPlan(episode,draftTimeline(episode)).shots[0]!;
+    expect(scene.impacts.filter(h=>h.actor).map(h=>h.actor)).toEqual(["@1","@2"]);
+  });
+
+  it("gives a carried prop direct contact only after the new actor enters",()=>{
+    const {episode}=compileSeries(shortcut);
+    episode.scenes=episode.scenes.slice(0,2);
+    episode.scenes[0]!.world={physics:{preset:"custom",at:2.9,
+      bodies:[{id:"ball",shape:"ball",x:300,y:830,vx:800}]}};
+    episode.scenes[1]!.world={actors:[{actor:"pip",x:1350,to:640,action:"run",react:"fall"}]};
+    const {shots,tracks}=worldPlan(episode,draftTimeline(episode));
+    expect(shots[0]!.impacts.some(h=>h.actor)).toBe(false);
+    const hit=shots[1]!.impacts.find(h=>h.actor==="pip")!;
+    expect(hit.at).toBeGreaterThan(shots[1]!.start);
+    expect(tracks[0]!.poses[0]!.first).toBe(hit.tick);
   });
 
   it("rejects missing or unreachable strike targets and reserves landing space",()=>{

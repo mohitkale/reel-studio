@@ -1939,8 +1939,8 @@ Preview compilation, save the episode, then preview each scene.
 
 | Starter | What to change |
 | --- | --- |
-| [The Shortcut](../examples/series/storyboards/the-shortcut.json) | Follow a courier across six locations. In the market shot, try a different crowd size or change the skater’s reaction from `fall` to `duck`. |
-| [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change the angle of the ramp or the density of the ball. |
+| [The Shortcut](../examples/series/storyboards/the-shortcut.json) | Follow a courier across six locations. Change the starting positions of the pedestrians at the station to see how far a collision spreads. |
+| [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change when Sol starts walking to see whether the falling crate reaches him. |
 
 For MCP, use `list_options({"workflow":"series","format":"stickman-skit","example":"the-shortcut"})`
 or choose `one-small-push`. The CLI accepts the same file.
@@ -2015,10 +2015,10 @@ Matter.js simulates the props locally at 60 steps per simulated second. Position
 carry across cuts in the same location until a new setup, a location change or
 `{"preset":"clear"}`. Each setup holds its last pose after eight seconds of playback.
 Impacts drive sound and an optional actor `react` of `flinch`, `duck`, `fall` or
-`cheer`. In a shot that starts a simulation, a stationary bystander set to
-`flinch` or `fall` responds when a prop hits their collision surface. Other
-reactions use the first substantial impact. The crowd responds in a staggered
-sequence. People walking in opposite directions use separate lanes.
+`cheer`. Walking, running and stationary actors set to `flinch` or `fall`
+wait for direct contact. An impact elsewhere in the shot can trigger
+`duck` or `cheer`. Spectators in the background respond in a staggered
+sequence. People walking in opposite directions use separate background lanes.
 
 To knock someone down, put the bystander and the props in the same shot. For
 example, use this as `staging.world` with Jun from **The Shortcut** at scale 0.85.
@@ -2038,17 +2038,51 @@ scene a `durationHint` of 5.5 seconds to see the chain tip and Jun land.
 The actor stays upright if the tiles miss. On contact, Matter.js releases
 15 linked bodies for the head, chest, pelvis and both arms, hands, legs and
 feet. Impact direction and speed affect the fall. The joints limit twisting,
-and the body can deflect a prop or knock down another stationary actor with
+and the body can deflect a prop or knock down another actor with
 `"react": "fall"`. The first hard landing plays a thud. All seven illustrated
 designs share this rig. Background crowds keep their staggered reactions.
 
 Use `"action": "fall", "at": 1.2` for a timed tumble. The default action
 allows 2.4 seconds for the fall and landing. Even without props, a timed
 tumble can knock over a nearby bystander set to `"react": "fall"`.
-Moving actors and actors reacting to props carried over from another shot
-use the first impact in the shot as a timing cue. Their falls run separately
-from the props. Start a new shot to pose the actor again. Reduced motion
-keeps the actor upright.
+Start a new shot to pose the actor again. Reduced motion keeps actors upright.
+
+#### Stage a moving crowd
+
+In **Direct a shot**, set **Extras on the action floor** to put some of
+the crowd in the same lane as the cast. In JSON, `crowd.ragdolls` gives
+their starting x coordinates. This example sends three pedestrians toward
+Pip. Use a four-second shot and Pip's design from **The Shortcut**.
+
+```json
+{
+  "camera": "wide",
+  "actors": [
+    { "actor": "pip", "action": "run", "x": -80, "to": 1190, "duration": 2.4, "react": "fall" }
+  ],
+  "crowd": {
+    "count": 22, "action": "walk", "direction": "left",
+    "ragdolls": [780, 1090, 1400]
+  }
+}
+```
+
+The three floor extras count toward the total of 22. The other 19 stay
+behind the action. Choose up to nine floor marks between 120 and 1800,
+at least 210 pixels apart. Leave space for cast members and props. Omit
+`ragdolls` for a background-only crowd. Floor extras walk or run with
+the crowd direction and otherwise stand. They can collide with each
+other, props and cast members set to fall. Set `crowd.react` to `false`
+to turn off spectator reactions while keeping floor collisions.
+
+The arm opposite the forward foot swings ahead of the body. The same
+stride positions drive the visible limbs and their collision shapes.
+A direct hit cuts off the remaining footsteps. A flinching walker stops
+upright. A falling walker retains momentum. Props carried across cuts
+can hit a new actor during the remainder of the eight-second simulation.
+If the shot has a physics cue, contacts start at its release time.
+An actor kicking or pushing a contact target or jumping to a destination
+can still use the first impact as a cue for a fall.
 
 For a physical kick or push, set the actor’s `contact` to a free ball or wheel
 in that shot. Use `ball` with the chain preset or `weight` with the pendulum.

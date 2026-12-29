@@ -7,6 +7,10 @@ export type Fall = {
   scale: number;
   facing: string;
   until: number;
+  from?: number;
+  // Optional kinematic pose in stage pixels, sampled on the solver clock.
+  motion?: (seconds:number)=>number[];
+  flinch?: boolean;
   // Absent for an impact-triggered fall. Times are relative to the simulation.
   at?: number;
 };
@@ -85,31 +89,76 @@ export function ragdoll(mark: Fall, group: number) {
     const thigh=bone(hip,knee,56,4), shin=bone(knee,ankle,52,2.9);
     const shoe=box([61*s+15,201],90,45,1.6);
     pin(chest,arm,shoulder,-138,94);
+    const sleeve=joints[joints.length-1]!;
     const elbowAt=pin(arm,forearm,elbow,-135,26);
     const wristAt=pin(forearm,hand,wrist,-44,44);
     pin(pelvis,thigh,hip,-115,35);
+    const socket=joints[joints.length-1]!;
     const kneeAt=pin(thigh,shin,knee,-9,135);
     const ankleAt=pin(shin,shoe,ankle,-38,45);
-    return {s,arm,forearm,hand,thigh,shin,shoe,elbowAt,wristAt,kneeAt,ankleAt};
+    return {s,arm,forearm,hand,thigh,shin,shoe,sleeve,socket,elbowAt,wristAt,kneeAt,ankleAt};
   });
 
   const frames:number[][]=[];
   const track={actor:mark.actor,first:-1,frames};
+  let span=32, shoulder=76;
+  // Follow both ends of every moving limb up to the actual contact. Static
+  // bodies need explicit velocities for relative impact speed and direction.
+  function place(seconds:number) {
+    if(!mark.motion || track.first>=0) return;
+    const f=mark.motion(seconds);
+    const point=(i:number)=>({x:f[i]!,y:f[i+1]!});
+    const offset=(p:Matter.Vector,u:number,v:number,angle=0)=>
+      Vector.add(p,Vector.rotate({x:face*scale*u,y:scale*v},angle));
+    function move(b:Matter.Body,p:Matter.Vector,angle:number){
+      const v=Vector.sub(p,b.position);
+      const spin=angle-b.angle;
+      Body.setPosition(b,p);
+      Body.setAngle(b,angle);
+      Body.setVelocity(b,seconds?v:{x:0,y:0});
+      Body.setAngularVelocity(b,seconds?spin:0);
+    }
+    function segment(b:Matter.Body,a:Matter.Vector,z:Matter.Vector){
+      move(b,Vector.mult(Vector.add(a,z),.5),Math.atan2(a.x-z.x,z.y-a.y));
+    }
+    const root=point(0), torso=f[3]!*rad, tilt=f[6]!*rad;
+    span=f[27]!;
+    shoulder=f[28]!;
+    move(pelvis,root,0);
+    move(chest,offset(root,0,-91,torso),torso);
+    move(head,offset(point(4),0,-19,tilt),tilt);
+    for(const l of limbs){
+      const i=l.s===-1?7:17, wrist=f[i+4]!*rad, roll=f[i+9]!*rad;
+      const elbow=point(i), palm=point(i+2), knee=point(i+5), ankle=point(i+7);
+      l.sleeve.pointA.x=face*scale*shoulder*l.s;
+      segment(l.arm,offset(root,shoulder*l.s,-105,torso),elbow);
+      segment(l.forearm,elbow,palm);
+      move(l.hand,offset(palm,0,10,wrist),wrist);
+      l.socket.pointA.x=face*scale*span*l.s;
+      segment(l.thigh,offset(root,span*l.s,0),knee);
+      segment(l.shin,knee,ankle);
+      move(l.shoe,offset(ankle,15,9,roll),roll);
+    }
+  }
+  place(mark.from ?? 0);
   function release(tick:number, velocity:number) {
     track.first=tick;
     // Break balance in the direction of the incoming blow. Feet start
     // planted. The solver transfers the contact impulse to the struck limb.
+    const momentum=Math.max(-12,Math.min(12,pelvis.velocity.x));
     for(const body of bodies){
       Body.setStatic(body,false);
       const height=(ground-body.position.y)/scale;
-      Body.setVelocity(body,{x:velocity*Math.min(1.7,(height/370)**2),y:0});
+      const carry=mark.motion ? momentum*.55+Math.max(-6,Math.min(6,body.velocity.x))*.3 : 0;
+      const y=mark.motion ? Math.max(-4,Math.min(4,body.velocity.y))*.55 : 0;
+      Body.setVelocity(body,{x:carry+velocity*Math.min(1.7,(height/370)**2),y});
     }
     const spin=velocity/scale;
     Body.setAngularVelocity(chest,spin/90);
     Body.setAngularVelocity(head,spin*Math.abs(spin)/610);
     for(const {s,arm,forearm,hand} of limbs){
       for(const b of [arm,forearm,hand]) {
-        Body.setVelocity(b,{x:velocity*.24+s*face*4.6*scale,y:-4.4*scale});
+        Body.setVelocity(b,{x:momentum*.55+velocity*.24+s*face*4.6*scale,y:-4.4*scale});
       }
       Body.setAngularVelocity(arm,-s*face*.067);
     }
@@ -123,7 +172,9 @@ export function ragdoll(mark: Fall, group: number) {
     const sample=[...point(pelvis.position),angle(pelvis),angle(chest),...point(faceCenter),angle(head)];
     for(const l of limbs) sample.push(...point(l.elbowAt()),...point(l.wristAt()),angle(l.hand),
       ...point(l.kneeAt()),...point(l.ankleAt()),angle(l.shoe));
+    if(mark.motion) sample.push(span,shoulder);
     frames.push(sample.map(n=>Math.round(n*100)/100));
   }
-  return {mark, bodies, joints, track, release, record, chest, head, pelvis};
+  const landingParts=[chest,head,pelvis,...limbs.map(l=>l.hand)];
+  return {mark, bodies, joints, track, place, release, record, landingParts, pelvis};
 }

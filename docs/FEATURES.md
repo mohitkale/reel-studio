@@ -89,7 +89,7 @@ SER01 includes [pose tracks, local choreography, conversation editing, art direc
 
 SER01 also includes [local physics and reactions](SERIES.md#physics-and-reactions) in Stickman and object motion in Recipe Explainer.
 
-SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with full-body acting, crowds, linked props and ragdoll collision reactions in the Series form, CLI and MCP tools.
+SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with walking and running collisions, linked props and ragdoll reactions for cast members and crowd extras in the Series form, CLI and MCP tools.
 
 ### Cinematic Edits in Series
 
