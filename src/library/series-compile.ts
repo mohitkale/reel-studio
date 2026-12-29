@@ -184,6 +184,9 @@ export async function runSeriesCompile(
   };
   const timeline = draftTimeline(episode);
   const illustrated = episode.cafe || episode.world ? illustratedPlan(episode,timeline) : undefined;
+  const soundCues = illustrated
+    ? { kept: illustrated.sounds, suppressed: [] }
+    : compiled.reactions?.length ? cueReport(episode, timeline) : undefined;
   const promoMedia = checkPromoFiles(
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,
@@ -261,15 +264,15 @@ export async function runSeriesCompile(
           },
         }
       : {}),
-    ...(illustrated ? {
-      illustratedStage: episode.world ? "world" : "cafe",
-      cafeShots: illustrated.shots.map(({id,start,end,camera,actions,actor}) => ({
-        id,start,end,camera,actions,actor,
-      })),
-      soundCues: { kept: illustrated.sounds, suppressed: [] },
-    } : compiled.reactions?.length
-      ? { soundCues: cueReport(episode, timeline) }
+    ...(illustrated
+      ? {
+          illustratedStage: episode.world ? "world" : "cafe",
+          cafeShots: illustrated.shots.map(({ id, start, end, camera, actions, actor }) => ({
+            id, start, end, camera, actions, actor,
+          })),
+        }
       : {}),
+    ...(soundCues ? { soundCues } : {}),
     ...(compiled.reactions?.length
       ? {
           reactionGuide: {

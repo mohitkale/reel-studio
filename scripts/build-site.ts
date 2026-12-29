@@ -222,7 +222,7 @@ function illustratedWorlds(): string {
       <div>
         <h3>${title}</h3>
         <p>${prompt}</p>
-        <a href="storyboards/${id}.json" download>Download ${title} JSON ↓</a>
+        <a download="${id}.json" href="data:application/json;base64,${readFileSync(`examples/series/storyboards/${id}.json`, "base64")}">Download ${title} JSON ↓</a>
       </div>
     </article>`).join("");
   return `
@@ -657,9 +657,6 @@ function main(): void {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   cpSync(path.resolve("site"), OUT, { recursive: true });
-  for (const {id} of worlds) {
-    write(`storyboards/${id}.json`, readFileSync(`examples/series/storyboards/${id}.json`, "utf8"));
-  }
   cpSync(path.resolve("src/series/compose/physics.js"), path.join(OUT, "assets/physics.js"));
   cpSync(
     path.resolve("docs/assets/how-it-works.svg"),

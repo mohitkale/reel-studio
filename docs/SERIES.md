@@ -1937,9 +1937,9 @@ starter. In **Direct a shot**, select a scene and set the bystander's
 also lets you design a cast, change the timing and build your own physics setup.
 Preview compilation, save the episode, then preview each scene.
 
-| Starter | What to change |
-| --- | --- |
-| [The Shortcut](../examples/series/storyboards/the-shortcut.json) | Follow a courier across six locations. Change the starting positions of the pedestrians at the station to see how far a collision spreads. |
+| Starter                                                              | What to change                                                                                                                                        |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [The Shortcut](../examples/series/storyboards/the-shortcut.json)     | Follow a courier across six locations. Change the starting positions of the pedestrians at the station to see how far a collision spreads.            |
 | [One Small Push](../examples/series/storyboards/one-small-push.json) | Swing a wheel into crates, then try two linked weights and a fixed ramp. Change when Sol starts walking to see whether the falling crate reaches him. |
 
 For MCP, use `list_options({"workflow":"series","format":"stickman-skit","example":"the-shortcut"})`
@@ -1986,7 +1986,15 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
       "staging": {
         "speaker": "pip",
         "world": {
-          "actors": [{ "actor": "pip", "x": 220, "action": "kick", "contact": "ball", "react": "cheer" }],
+          "actors": [
+            {
+              "actor": "pip",
+              "x": 220,
+              "action": "kick",
+              "contact": "ball",
+              "react": "cheer"
+            }
+          ],
           "physics": { "preset": "chain", "at": 0.5 }
         }
       }
@@ -1995,15 +2003,15 @@ choose a design in `pack.world.characters`. This example is a complete storyboar
 }
 ```
 
-| Control | Choices and timing |
-| --- | --- |
-| Location | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard. |
-| Cast | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16. |
-| Blocking | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160. |
-| View | Choose `front` (default), `profile` or `back` on each actor. Use `facing` of `left` or `right` for direction. All seven designs have side and rear artwork. Change the view at a cut. |
+| Control     | Choices and timing                                                                                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Location    | Set `pack.world.environment` to `street`, `park`, `market`, `station`, `court` or `cafe`. An override in `staging.world.environment` applies to one shot. Repeat it on the next shot to stay there. The café here is an exterior. Use `pack.cafe` separately for the counter and chalkboard.                                    |
+| Cast        | Up to six speakers. Choose `curls`, `visor`, `beret`, `courier`, `athlete`, `inventor` or `skater`. Optional `skin` values are `umber`, `honey`, `peach`, `copper` and `sand`. Set `scale` between 0.65 and 1.16.                                                                                                               |
+| Blocking    | Omit `staging.world.actors` to show the whole cast, or list just the visible actors. The speaker can be offscreen. Use `x` for a starting mark and `to` for a destination in stage pixels. The last position and facing carry across cuts at the same location. Entrances and exits can go from −240 to 2160.                   |
+| View        | Choose `front` (default), `profile` or `back` on each actor. Use `facing` of `left` or `right` for direction. All seven designs have side and rear artwork. Change the view at a cut.                                                                                                                                           |
 | Performance | Each visible actor can `stand`, `walk`, `run`, `jump`, `wave`, `point`, `duck`, `kick`, `push`, `cheer`, `stumble`, `fall` or `dance`. Set `at` in seconds from the cut and `duration` in seconds. A destination alone starts a walk. Use another shot to sequence actions. Expressions are `smile`, `flat`, `gasp` or `frown`. |
-| Extras | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision. |
-| Framing | Use `camera` of `auto`, `wide`, `speaker`, `follow`, `action` or `hands`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves. |
+| Extras      | Set `crowd.count` from 0 to 36, `action` to `watch`, `cheer`, `walk` or `run`, and `direction` to `left`, `right` or `both`. A scene crowd replaces the pack crowd. Use `react: false` to turn off their response to a collision.                                                                                               |
+| Framing     | Use `camera` of `auto`, `wide`, `speaker`, `follow`, `action` or `hands`. Set `focus` to a visible actor ID to choose whom to follow. Portrait keeps a wide view below the detail view. Top-level `reduceMotion: true` uses held poses and simplified camera moves.                                                             |
 
 #### Stage a handoff
 
@@ -2017,12 +2025,25 @@ To set exact times, use this inside `staging.world`.
 {
   "camera": "hands",
   "actors": [
-    { "actor": "kit", "view": "profile", "x": 240, "to": 690, "at": 1.22, "duration": 1.86 },
+    {
+      "actor": "kit",
+      "view": "profile",
+      "x": 240,
+      "to": 690,
+      "at": 1.22,
+      "duration": 1.86
+    },
     { "actor": "sol", "view": "profile" }
   ],
   "handling": {
-    "actor": "kit", "item": "cup", "pickup": "grab", "at": 0.66,
-    "giveTo": "sol", "passAt": 3.65, "mass": 0.65, "grip": "wrap"
+    "actor": "kit",
+    "item": "cup",
+    "pickup": "grab",
+    "at": 0.66,
+    "giveTo": "sol",
+    "passAt": 3.65,
+    "mass": 0.65,
+    "grip": "wrap"
   }
 }
 ```
@@ -2069,8 +2090,14 @@ to keep holding it. For example, try this cue on the court in **The Shortcut**.
 
 ```json
 {
-  "actor": "pip", "item": "ball", "pickup": "grab", "at": 0.54,
-  "giveTo": "ace", "passAt": 3.42, "mass": 0.9, "releaseAt": 4.14
+  "actor": "pip",
+  "item": "ball",
+  "pickup": "grab",
+  "at": 0.54,
+  "giveTo": "ace",
+  "passAt": 3.42,
+  "mass": 0.9,
+  "releaseAt": 4.14
 }
 ```
 
@@ -2148,10 +2175,19 @@ Pip. Use a four-second shot and Pip's design from **The Shortcut**.
 {
   "camera": "wide",
   "actors": [
-    { "actor": "pip", "action": "run", "x": -80, "to": 1190, "duration": 2.4, "react": "fall" }
+    {
+      "actor": "pip",
+      "action": "run",
+      "x": -80,
+      "to": 1190,
+      "duration": 2.4,
+      "react": "fall"
+    }
   ],
   "crowd": {
-    "count": 22, "action": "walk", "direction": "left",
+    "count": 22,
+    "action": "walk",
+    "direction": "left",
     "ragdolls": [780, 1090, 1400]
   }
 }
@@ -2205,7 +2241,14 @@ Use a zero-length joint at a plank’s center to make a seesaw.
   "preset": "custom",
   "bodies": [
     { "id": "hub", "shape": "wheel", "x": 689, "y": 348, "width": 112 },
-    { "id": "weight", "shape": "ball", "x": 493, "y": 498, "width": 138, "density": 3 }
+    {
+      "id": "weight",
+      "shape": "ball",
+      "x": 493,
+      "y": 498,
+      "width": 138,
+      "density": 3
+    }
   ],
   "joints": [
     { "body": "hub", "x": 950, "y": 132 },
@@ -2221,10 +2264,10 @@ or **Illustrated café · The Last Bean**. Edit the JSON directly or open **Dire
 Preview compilation, save, then preview the performances and render. Both examples
 use the same café, original illustrated characters and stage directions.
 
-| Starter | What to try |
-| --- | --- |
+| Starter                                                                 | What to try                                                                                       |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [Double Coffee](../examples/series/storyboards/double-coffee-full.json) | A 30-shot math story. Change the machine limit, then update the dialogue and chalkboard to match. |
-| [The Last Bean](../examples/series/storyboards/last-bean.json) | A six-shot handoff. Change the held bean to a cup, or change the speed of the drop. |
+| [The Last Bean](../examples/series/storyboards/last-bean.json)          | A six-shot handoff. Change the held bean to a cup, or change the speed of the drop.               |
 
 With local voice and rendering dependencies installed, the same storyboard runs from the repository root.
 
@@ -2259,7 +2302,13 @@ Use `staging.speaker` for the cast ID. Put camera and action cues under
       "camera": "wide",
       "look": "right",
       "actions": [
-        { "action": "throw", "actor": "left", "target": "right", "prop": "bean", "at": 0.68 },
+        {
+          "action": "throw",
+          "actor": "left",
+          "target": "right",
+          "prop": "bean",
+          "at": 0.68
+        },
         { "action": "catch", "actor": "right", "at": 1.68 }
       ]
     }
@@ -2267,18 +2316,18 @@ Use `staging.speaker` for the cast ID. Put camera and action cues under
 }
 ```
 
-| Field or cue | Behavior |
-| --- | --- |
-| `camera` | Choose `auto`, `wide`, `left`, `right`, `guest`, `button`, `display`, `action` or `board`. Auto uses the speaker and actions. |
-| `expression`, `look` | Choose `smile`, `flat`, `frown` or `gasp`. Look toward a cast slot, `viewer`, `cup`, `display` or `button`. |
-| `card` | Supply a `heading`, `text` and optional `detail` for a chalkboard insert. |
-| `count`, `rows`, `stack` | Change the display and show up to five rows of cups or a stack on the counter. The display reports the excess over the limit. The rows represent scale. |
-| `lead`, `tail` | Seconds before and after speech. Local speech timing sets the shot length. |
-| `actions` | Up to ten per shot. `at` is measured in seconds from the cut and defaults to speech onset. `actor` defaults to the speaker's slot. |
-| `look`, `wave`, `reach`, `press`, `react`, `duck` | Direct a barista. A press moves the button and triggers the click. Set later display counts explicitly. |
-| `hold`, `throw`, `catch`, `drop` | Use a `cup`, `tea` or `bean`. A targeted throw follows an arc to the next matching catch. A loose prop uses Matter.js. Optional `vx`, `vy` are pixels per second, positive right and down. `spin` is degrees per second. |
-| `spill`, `miss` | Build a stack first. Spill the stack and add a catch for the top cup. A miss sends another cup behind the counter. Its floor contact times the sound and reaction. |
-| `ring`, `enter`, `exit`, `rewind`, `reset` | Ring the bell, bring the visitor in or out, play a rewind sound, or clear prop ownership and loose bodies. Set counts and rows for the next shot. |
+| Field or cue                                      | Behavior                                                                                                                                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `camera`                                          | Choose `auto`, `wide`, `left`, `right`, `guest`, `button`, `display`, `action` or `board`. Auto uses the speaker and actions.                                                                                            |
+| `expression`, `look`                              | Choose `smile`, `flat`, `frown` or `gasp`. Look toward a cast slot, `viewer`, `cup`, `display` or `button`.                                                                                                              |
+| `card`                                            | Supply a `heading`, `text` and optional `detail` for a chalkboard insert.                                                                                                                                                |
+| `count`, `rows`, `stack`                          | Change the display and show up to five rows of cups or a stack on the counter. The display reports the excess over the limit. The rows represent scale.                                                                  |
+| `lead`, `tail`                                    | Seconds before and after speech. Local speech timing sets the shot length.                                                                                                                                               |
+| `actions`                                         | Up to ten per shot. `at` is measured in seconds from the cut and defaults to speech onset. `actor` defaults to the speaker's slot.                                                                                       |
+| `look`, `wave`, `reach`, `press`, `react`, `duck` | Direct a barista. A press moves the button and triggers the click. Set later display counts explicitly.                                                                                                                  |
+| `hold`, `throw`, `catch`, `drop`                  | Use a `cup`, `tea` or `bean`. A targeted throw follows an arc to the next matching catch. A loose prop uses Matter.js. Optional `vx`, `vy` are pixels per second, positive right and down. `spin` is degrees per second. |
+| `spill`, `miss`                                   | Build a stack first. Spill the stack and add a catch for the top cup. A miss sends another cup behind the counter. Its floor contact times the sound and reaction.                                                       |
+| `ring`, `enter`, `exit`, `rewind`, `reset`        | Ring the bell, bring the visitor in or out, play a rewind sound, or clear prop ownership and loose bodies. Set counts and rows for the next shot.                                                                        |
 
 Prop state carries across shots. Set `reduceMotion` on the storyboard to
 limit camera movement and show resting poses instead of tumbles. Use

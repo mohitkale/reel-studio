@@ -45,7 +45,7 @@ async function check() {
         const video = films.locator(`video[poster="assets/${id}.jpg"]`);
         await expect(video).toHaveAttribute("src", new RegExp(`/worlds-v3-1-${id}\\.mp4$`));
         const saved = page.waitForEvent("download");
-        await films.locator(`a[download][href="storyboards/${id}.json"]`).click();
+        await films.locator(`a[download="${id}.json"]`).click();
         const source = readFileSync(await (await saved).path(), "utf8");
         assert.equal(source, readFileSync(`examples/series/storyboards/${id}.json`, "utf8"));
         compileSeries(JSON.parse(source));
