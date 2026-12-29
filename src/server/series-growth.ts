@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { marketingActions, highlights } from "./marketing-growth";
+import { adTranscript, marketingActions, highlights } from "./marketing-growth";
 import { marketingPlan } from "@/series/marketing";
 import { compileSeries } from "@/series/compile";
 import { ProviderError } from "@/providers/voice/types";
@@ -70,6 +70,7 @@ export async function growthAction(req: Request, raw: unknown) {
   if (x.action === "campaignBoard") return campaignBoard(x.id, cap);
   if (x.action === "schema") return z.toJSONSchema(actions);
   if (x.action === "marketingStarter") return { storyboard: marketingStarter };
+  if (x.action === "adTranscript") return adTranscript(req, x.recordingId);
   if (x.action === "highlights" || x.action === "highlightStatus") return highlights(req, x);
   if (x.action === "marketing") {
     try {

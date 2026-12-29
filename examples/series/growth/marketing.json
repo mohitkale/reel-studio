@@ -82,12 +82,11 @@
         "What goes on your list today?"
       ],
       "calls": [
-        "Give One Tray a try.",
+        "Try it with your next task.",
         "Which task would you pick first?"
       ],
       "tags": [
-        "TaskPlanning",
-        "OneTray"
+        "TaskPlanning"
       ],
       "clipper": {
         "topics": [

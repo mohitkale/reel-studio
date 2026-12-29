@@ -69,7 +69,10 @@ export function MarketingEditor({ input, onEdit, busy, saved }: {
         <strong>{p.label}</strong> · {p.words} words · {p.opening} · {p.evidence} · {p.close}
         {!!p.overlaps.length && <p role="alert">Check repeated wording in scenes {p.overlaps.join(", ")}.</p>}
       </div>)}
-      {plan.inspiration.suggestions.map(s=><p key={s}>{s}</p>)}
+      {plan.inspiration.briefs.map(b=><details key={b.direction}>
+        <summary className="cursor-pointer font-medium">{b.direction}</summary>
+        <p>{b.audience} · {b.hook}</p><p>{b.demonstrate.join(" → ")}</p><p>{b.call}</p>
+      </details>)}
       <label>Social copy<NativeSelect value={active.platform} disabled={pending}
         onChange={e=>void preview(input,plan.cut.day,e.target.value)}>
         {plan.posts.map(p=><option key={p.platform}>{p.platform}</option>)}

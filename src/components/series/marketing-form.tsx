@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { z } from "zod";
+import { apiGet } from "@/lib/api-client";
+import { growth } from "./remix";
 import { marketingSchema, channels, treatments } from "@/storyboard/marketing";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -45,7 +48,9 @@ function revise(source: Master, form: FormData) {
   for (const actor of pack.cast) {
     actor.name = text("name-" + actor.id);
     actor.voiceId = text("voice-" + actor.id);
-    actor.style = z.enum(styles).parse(text("style-" + actor.id));
+    const style = text("style-" + actor.id);
+    if (style) actor.style = z.enum(styles).parse(style);
+    else delete actor.style;
   }
   const refs = Array.from({length:8},(_,i) => ({
     label:text("label"+i) || "Ad " + (i+1), text:text("reference"+i),
@@ -76,6 +81,44 @@ function revise(source: Master, form: FormData) {
 const grid = "grid min-w-0 gap-3 sm:grid-cols-2";
 const group = "grid min-w-0 gap-3 rounded-lg border p-3";
 const labels = ["Opening", "First step", "Second step", "Result", "Call to action"];
+
+function ReferenceText({ index, initial, dirty }: {index:number; initial?:string; dirty:()=>void}) {
+  const [text, setText] = useState(initial ?? "");
+  const [files, setFiles] = useState<{id:string; name:string}[]>();
+  const [busy, wait] = useState(false);
+  const [note, tell] = useState("");
+  async function load(id?:string) {
+    wait(true);
+    tell("");
+    try {
+      if (!id) {
+        const {recordings} = await apiGet<{recordings:{id:string;name:string;status:string}[]}>("/api/recordings");
+        const ready = recordings.filter(f=>f.status === "ready");
+        setFiles(ready);
+        if (!ready.length) tell("Import an ad in Recordings and finish local transcription first.");
+      } else {
+        const result = await growth<{text:string;truncated:boolean}>({action:"adTranscript",recordingId:id});
+        setText(result.text);
+        dirty();
+        if (result.truncated) tell("Showing the first 3,000 characters. Review the excerpt.");
+      }
+    } catch (e) { tell(e instanceof Error ? e.message : "Unable to read this recording."); }
+    finally { wait(false); }
+  }
+  return <>
+    <label>Ad {index+1} transcript<Textarea name={"reference"+index} readOnly={busy} maxLength={3000}
+      value={text} onChange={e=>setText(e.target.value)}/></label>
+    {!text && (!files?.length
+      ? <Button variant="outline" type="button" disabled={busy} onClick={()=>void load()}>Use a local ad transcript</Button>
+      : <NativeSelect value="" aria-label={"Choose recording for ad "+(index+1)} disabled={busy}
+          onChange={e=>void load(e.target.value)}>
+          <option value="">Choose a recording</option>
+          {files.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
+        </NativeSelect>)}
+    {note && <p role="status">{note}</p>}
+  </>;
+}
+
 export function MarketingForm({ source, apply, dirty, busy, error }: {
   source: Master; apply:(board:Master)=>void; dirty:()=>void; busy:boolean; error:(message:string)=>void;
 }) {
@@ -104,7 +147,8 @@ export function MarketingForm({ source, apply, dirty, busy, error }: {
             <label>{actor.id===source.pack.promo.character ? "Reactor" : "Creator"}
               <Input name={"name-"+actor.id} required maxLength={24} defaultValue={actor.name}/></label>
             <label>Kokoro voice<Input name={"voice-"+actor.id} required defaultValue={actor.voiceId}/></label>
-            <label>Style<NativeSelect name={"style-"+actor.id} defaultValue={actor.style ?? "classic"}>
+            <label>Style<NativeSelect name={"style-"+actor.id} defaultValue={actor.style ?? ""}>
+              <option value="">Use episode style</option>
               {styles.map(s=><option key={s}>{s}</option>)}</NativeSelect></label>
           </div>)}
           {reaction && <label>Opening reaction<NativeSelect name="reaction" defaultValue={reaction.id}>
@@ -146,7 +190,7 @@ export function MarketingForm({ source, apply, dirty, busy, error }: {
         {Array.from({length:Math.max(2, Math.min(8,(m.references?.length ?? 0)+1))},(_,i)=>
           <div key={i}>
             <label>Ad {i+1} label<Input name={"label"+i} maxLength={60} defaultValue={m.references?.[i]?.label}/></label>
-            <label>Ad {i+1} transcript<Textarea name={"reference"+i} maxLength={3000} defaultValue={m.references?.[i]?.text}/></label>
+            <ReferenceText index={i} dirty={dirty} initial={m.references?.[i]?.text}/>
           </div>)}
       </details>
       <details className={group}>

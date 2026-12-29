@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SeriesPreviewPlayer } from "./preview-player";
 import { ReactionShelf } from "./reaction-shelf";
+import { readMarketing } from "./marketing-form";
 import type { runSeriesCompile } from "@/library/series-compile";
 
 const source = z.looseObject({
@@ -56,6 +57,7 @@ export function PromoControls({
     [current, seek] = React.useState("s01");
   const board = readPromo(input);
   if (!board) return null;
+  const marketing = readMarketing(input);
   const p = board.pack.promo,
     first = board.scenes[0]!,
     last = board.scenes.at(-1)!;
@@ -120,7 +122,7 @@ export function PromoControls({
       className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border p-3 text-sm"
     >
       <legend className="px-1 font-semibold">Reaction promo</legend>
-      {!board.pack.opening && first.staging.reaction && (
+      {!marketing && !board.pack.opening && first.staging.reaction && (
         <label>
           Opening reaction · Animated preset
           <NativeSelect
@@ -140,7 +142,7 @@ export function PromoControls({
           </NativeSelect>
         </label>
       )}
-      {board.scenes.map((s, i) => (
+      {!marketing && board.scenes.map((s, i) => (
         <label key={s.staging.key}>
           {i === 0
             ? "Opening line"

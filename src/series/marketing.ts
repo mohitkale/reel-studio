@@ -16,17 +16,19 @@ function socialCopy(platform: Channel, cut: Cut, source: VideoStoryboard, m: Mar
   const proof = cut.treatment === "testimonial" && m.quote
     ? "“" + m.quote.words + "” — " + m.quote.credit
     : outcome;
-  const title = shorten(source.title + " · " + cut.hook, 100);
+  const angle = {demo:"Demo",cartoon:"Cartoon",lesson:"How to",testimonial:"In their words"}[cut.treatment];
+  const title = shorten(cut.hook + " | " + source.title + " · " + angle, 100);
   const topic = source.title.replace(/[^\p{L}\p{N}_]/gu, "");
-  const tags = unique([...(m.tags ?? []), topic, "ProductDemo"]).filter(t => t.length >= 2 && t.length <= 40);
+  const tags = unique([topic, ...(m.tags ?? []), {demo:"ProductDemo",cartoon:"Cartoon",lesson:"Tutorial",testimonial:"CustomerStory"}[cut.treatment]])
+    .filter(t => t.length >= 2 && t.length <= 40);
   const platformTags = { shorts: ["Shorts"], reels: ["Reels"], tiktok: ["LearnOnTikTok"], x: [], linkedin: [] };
   const hashtags = unique([...platformTags[platform], ...tags]).slice(0, platform === "x" ? 1 : 4).map(t => "#" + t);
   const summary = {
     shorts: [cut.hook, first, next, proof, cut.call].join("\n"),
     reels: [cut.hook, "Save these steps for later.", "1. " + first, "2. " + next, proof, cut.call].join("\n"),
-    tiktok: [cut.hook, proof, cut.call].join(" "),
+    tiktok: [cut.hook, "Watch the " + source.title + " " + cut.treatment + ".", cut.call].join(" "),
     linkedin: [cut.hook, source.title + " for " + m.audience, first + "\n" + next, proof, cut.call].join("\n\n"),
-    x: [cut.hook, proof, cut.call].join("\n"),
+    x: [cut.hook, proof, cut.call].join("\n\n"),
   }[platform];
   return { platform, title, description: summary, tags, hashtags,
     caption: [summary, hashtags.join(" ")].join("\n\n"), thumbnailText: shorten(cut.hook, 40) };
@@ -51,12 +53,14 @@ function calendar(board: VideoStoryboard, m: Marketing) {
   for (let i = 0; i < m.days; i++) {
     const cycle = Math.floor(i / m.mix.length);
     const treatment = m.mix[i % m.mix.length]!;
-    const pick = m.test ? i % 2 : cycle;
+    // Offset the opening within each cycle so adjacent posts don't repeat it.
+    const slot = i % m.mix.length;
+    const pick = m.test ? i % 2 : cycle + Math.floor(slot * hooks.length / m.mix.length);
     const date = new Date(start + i * 86400000).toISOString().slice(0, 10);
     rows.push({ day: i + 1, date, treatment, version: m.test ? (pick ? "B" : "A") : String(i + 1),
       hook: hooks[m.test === "cta" ? 0 : pick % hooks.length]!,
-      call: calls[m.test === "opening" ? 0 : m.test ? pick : Math.floor(pick / hooks.length) % calls.length]!,
-      reaction: reactions[m.test || promo.clips?.some(c => c.scene === promo.opening) ? 0 : cycle % reactions.length]!,
+      call: calls[m.test === "opening" ? 0 : m.test ? pick : (i + Math.floor(cycle / hooks.length)) % calls.length]!,
+      reaction: reactions[m.test || promo.clips?.some(c => c.scene === promo.opening) ? 0 : i % reactions.length]!,
     });
   }
   return rows;
@@ -79,19 +83,23 @@ function direct(source: VideoStoryboard, cut: Cut, m: Marketing) {
   reaction.id = cut.reaction;
   if (cut.treatment === "cartoon") {
     // Keep the timing, words and cast. Let the second character answer the host.
-    delete pack.promo;
+    if (!promo.clips?.length) delete pack.promo;
     pack.stickLook = "cartoon";
     for (const i of [1, 3]) lines[i]!.staging!.speaker = promo.character;
   } else if (cut.treatment === "lesson") {
     for (const i of [1, 2]) {
       promo.demo[i - 1]!.label = "Step " + i;
-      say(i, (i === 1 ? "First. " : "Next. ") + lines[i]!.narration);
+      const instruction = (i === 1 ? "First. " : "Next. ") + lines[i]!.narration;
+      if (instruction.length <= 60) say(i, instruction);
     }
     promo.demo[2]!.label = "Result";
   } else if (cut.treatment === "testimonial") {
     const quote = m.quote!;
     promo.demo[2]!.label = quote.credit;
-    say(3, "From " + quote.credit + ". “" + quote.words + "”");
+    const spoken = "From " + quote.credit + ". “" + quote.words + "”";
+    if (spoken.length > 60 && promo.clips?.some(c => !c.fallback && c.scene === promo.demo[2]!.scene))
+      throw new Error("With recorded footage, keep the spoken quote and credit together under 60 characters.");
+    say(3, spoken.length <= 60 ? spoken : quote.words);
   }
   return board;
 }
@@ -108,8 +116,6 @@ export function marketingPlan(input: unknown, day = 1, destination?: Channel) {
     throw new Error("Use the Marketing starter with a product name up to 26 characters and five unlocked lines up to 60 characters each.");
   if (!Number.isInteger(day) || day < 1 || day > m.days || (destination && !m.platforms.includes(destination)))
     throw new Error("Choose a scheduled day and platform.");
-  if (m.mix.includes("cartoon") && pack.promo.clips?.length)
-    throw new Error("Remove cartoon from the mix before using pinned media. Cartoon cuts replace the demo with dialogue.");
   const days = calendar(board, m);
   const cut = days[day - 1]!;
   const storyboard = direct(board, cut, m);
@@ -118,6 +124,13 @@ export function marketingPlan(input: unknown, day = 1, destination?: Channel) {
   const {title, description, hashtags, thumbnailText} = selected;
   storyboard.publish = { title, description, hashtags, thumbnailText };
   const inspiration = studyAds(m.references, storyboard.scenes.map(s => s.narration));
-  return { days, cut, posts, inspiration, insights: resultsByWindow(m),
+  const briefs = inspiration.suggestions.map((direction, index) => {
+    const alternate = days[(day + index) % days.length]!;
+    const hook = !inspiration.patterns.some(p => p.opening === "question") && !alternate.hook.endsWith("?")
+      ? "How does " + board.title + " work?" : alternate.hook;
+    return { direction, audience:m.audience, hook, call:alternate.call,
+      demonstrate: board.scenes.slice(1,4).map(s => s.narration) };
+  });
+  return { days, cut, posts, inspiration:{ ...inspiration, briefs }, insights: resultsByWindow(m),
     storyboard: videoStoryboardSchema.parse(storyboard) };
 }

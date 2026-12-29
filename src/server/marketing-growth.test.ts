@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import storyboard from "../../examples/series/growth/marketing.json";
-import { highlights, marketingAction } from "./marketing-growth";
+import { adTranscript, highlights, marketingAction } from "./marketing-growth";
 
 const { start, policy } = vi.hoisted(() => ({
   start: vi.fn().mockResolvedValue({state:"running"}),
@@ -10,11 +10,17 @@ vi.mock("./auth", () => ({authorize: vi.fn(), authorizeRequest: vi.fn()}));
 vi.mock("./series-render-access", () => ({ seriesRenderAccess:policy }));
 vi.mock("@/library/series-episodes", () => ({episodeRevision:()=> "a".repeat(64)}));
 vi.mock("@/library/recording-repurpose", () => ({
-  getRecording: async () => ({status:"ready"}),
+  getRecording: async () => ({status:"ready",words:[{text:"Test"},{text:"recording"}]}),
   suggestRecordingClips: async () => [{title:"Try this",startWord:12,endWord:38,seconds:16}],
   getClipJob: () => undefined,
   startClips: start,
 }));
+
+it("returns only bounded ad copy from an explicitly selected ready recording", async () => {
+  expect(await adTranscript(new Request("http://localhost"), "local-demo-123")).toEqual({
+    text:"Test recording",truncated:false,
+  });
+});
 
 it("binds recording export to a review and respects production limits", async () => {
   const request = new Request("http://localhost");

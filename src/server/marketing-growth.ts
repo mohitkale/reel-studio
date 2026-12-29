@@ -12,6 +12,7 @@ const storyboard = z.record(z.string(), z.unknown());
 const recordingId = z.string().regex(/^[a-z0-9-]{8,40}$/);
 export const marketingActions = [
   z.strictObject({ action: z.literal("marketingStarter") }),
+  z.strictObject({ action: z.literal("adTranscript"), recordingId }),
   z.strictObject({
     action: z.literal("marketing"), storyboard,
     day: z.number().int().min(1).max(30).optional(),
@@ -24,6 +25,16 @@ export const marketingActions = [
   z.strictObject({ action: z.literal("highlightStatus"), recordingId }),
 ] as const;
 export const marketingAction = z.discriminatedUnion("action", marketingActions);
+
+/** Read only the reference explicitly selected in the user's local library. */
+export async function adTranscript(req: Request, id: string) {
+  authorizeRequest(req, "artifacts:read");
+  const recording = await getRecording(id);
+  if (recording.status !== "ready") throw new ProviderError("Wait for a ready local transcript.", 409);
+  const text = recording.words.map(word => word.text).join(" ").trim();
+  if (!text) throw new ProviderError("No speech detected. Supply the ad copy or a description.", 400);
+  return { text:text.slice(0,3000).replace(/[\uD800-\uDBFF]$/, ""), truncated:text.length > 3000 };
+}
 
 export async function highlights(req: Request,
   input: Extract<z.infer<typeof marketingAction>, { action: "highlights" | "highlightStatus" }>,
