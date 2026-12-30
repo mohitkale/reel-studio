@@ -9,8 +9,25 @@ import {
   effects, formations, holds, preset, rates, routine, routineGrid, shots, steps, styles,
   type Phrase, type Routine,
 } from "@/video/routine";
-import { footwork } from "@/video/routine-plan";
+import { routinePlan, type Performer } from "@/video/routine-plan";
 import { CinematicSoundtrack } from "./cinematic-soundtrack";
+
+// Recast a slot without leaving a throw, cut or move override attached to
+// the old actor. The identities and appearance sheets remain episode-wide.
+export function swapPerformers(shot:WorldBeat,ids:string[],from:string,to:string):Partial<WorldBeat>{
+  const r=shot.routine!;
+  const swap=(id:string)=>id===from?to:id===to?from:id;
+  return {
+    focus:shot.focus && swap(shot.focus),
+    actors:(shot.actors??ids.map(actor=>({actor}))).map(a=>({...a,actor:swap(a.actor)})),
+    routine:{
+      ...r,lead:swap(r.lead),partner:r.partner && swap(r.partner),
+      moves:r.moves?.map(m=>({...m,parts:m.parts?.map(p=>({...p,actor:swap(p.actor)}))})),
+      effects:r.effects?.map(e=>({...e,from:swap(e.from),target:e.target && swap(e.target)})),
+      camera:r.camera?.map(c=>({...c,actor:c.actor && swap(c.actor)})),
+    },
+  };
+}
 
 type Cast = {id:string;name:string;color?:string}[];
 type Options = {
@@ -66,11 +83,12 @@ const group="grid min-w-0 gap-3 rounded-md border p-3";
 const row="flex flex-wrap items-end gap-2";
 const hands=["left","right"] as const;
 
-function BeatStrip({r,at,seek,name}:{r:Routine;at:number;seek:(n:number)=>void;name:(id:string)=>string}){
+function BeatStrip({r,at,seek,name,actors}:{r:Routine;at:number;seek:(n:number)=>void;name:(id:string)=>string;actors:Performer[]}){
   const grid=routineGrid(r);
   const position=Math.min(at,grid.total);
-  const move=grid.moves.findLast(m=>m.at<=position)!;
-  const roles=[r.lead,...r.partner?[r.partner]:[]];
+  const index=grid.moves.findLastIndex(m=>m.at<=position);
+  const move=grid.moves[index]!;
+  const plan=grid.total<=512 && actors.some(a=>a.actor===r.lead)?routinePlan(r,actors):undefined;
   const camera=r.camera?.findLast(c=>c.at<=position);
   return <div className={group}>
     <div className="flex flex-wrap justify-between gap-1 font-medium tabular-nums">
@@ -86,15 +104,15 @@ function BeatStrip({r,at,seek,name}:{r:Routine;at:number;seek:(n:number)=>void;n
     <input className="w-full" type="range" aria-label="Routine beat" min={0} max={grid.total}
       step={.25} value={position} onChange={e=>seek(e.currentTarget.valueAsNumber)}/>
     <p>{move.hold} hold · {camera?.shot??"wide"} · {r.effects?.filter(e=>Math.abs(e.at-position)<.13).map(e=>e.kind).join(", ")||"no contact cue"}</p>
-    {roles.map((id,i)=>{
-      const override=move.parts?.find(p=>p.actor===id);
-      const step=override?.step??(r.partner && !i && ["underarm","double-turn"].includes(move.step)?"basic":move.step);
-      const travel=override?.to!==undefined || step==="approach" || step==="cross-body";
-      const marks=footwork(r.style,step,move.beats,!!i,0,travel?100:0,1);
+    {plan?.roles.map(({actor:id,delay},i)=>{
+      if(delay>position)return <p key={id}>{name(id)} · enters on beat {delay}</p>;
+      const current=plan.moves.findLast(m=>m.at<=position-delay)!;
+      const {step,feet:marks}=current.parts[i]!;
+      const interval=marks.length>Math.ceil(current.beats)?current.beats/marks.length:1;
       return <div key={id} className="grid gap-1 text-xs">{name(id)} · {step}
         <div className={row}>{marks.map(({swing},j)=><button type="button" key={j}
-          className={"rounded border px-2 py-1 "+(j===Math.min(marks.length-1,Math.floor(position-move.at))?"bg-primary text-primary-foreground":"")}
-          onClick={()=>seek(move.at+j)}>{j+1} {swing>0?"L":swing<0?"R":"·"}</button>)}</div>
+          className={"rounded border px-2 py-1 "+(j===Math.min(marks.length-1,Math.floor((position-delay-current.at)/interval))?"bg-primary text-primary-foreground":"")}
+          onClick={()=>seek(current.at+delay+j*interval)}>{j+1} {swing>0?"L":swing<0?"R":"·"}</button>)}</div>
       </div>;
     })}
     <p className="text-xs text-muted-foreground">Cues start at beat 0. L or R steps while the opposite foot supports. A dot holds both feet.</p>
@@ -150,6 +168,7 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
   }
   const byBeat=(a:{at:number},b:{at:number})=>a.at-b.at;
   const pair=ids.filter(id=>id!==r.lead);
+  const physics=shot.physics?.preset!=="clear"?shot.physics:undefined;
   return <div className={group}>
     {picker}
     <p className="text-xs text-muted-foreground">Choosing a preset replaces the move list. Keep camera and effects cues in range. Use manual direction for separate walks and prop transfers.</p>
@@ -192,7 +211,7 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
       onChange={(bpm,soundtrack)=>change({routine:{...r,bpm}},{...world,soundtrack},{music:"auto"})}/>:
       <p className="text-xs text-muted-foreground">Save a silent draft and reopen Storyboard to estimate beats and attach local audio. Choose a tempo or tap along if the pulse is uncertain.</p>}
     {issues?.map((issue,i)=><p key={i} role="alert">{issue.path.join(" / ")} · {issue.message}</p>)}
-    <BeatStrip r={r} at={at} seek={seek} name={name}/>
+    <BeatStrip r={r} at={at} seek={seek} name={name} actors={actors.map(a=>({...a,scale:(world.characters?.find(c=>c.actor===a.actor)?.scale??1)*(cast.length>4?.84:1)}))}/>
     <details>
       <summary className="cursor-pointer">Timing markers · {markers.length}</summary>
       <div className="mt-2 grid gap-2">
@@ -216,7 +235,8 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
         }
         const set=(p:Partial<NonNullable<WorldBeat["actors"]>[number]>)=>change({actors:replaced(actors,i,p)});
         return <div className={group} key={actor}>
-          <p>{name(actor)}</p>
+          <Choice label={"Perform "+name(actor)+"’s part"} items={cast.map(c=>c.id)} name={name} value={actor}
+            set={next=>change(swapPerformers(shot,ids,actor,next))}/>
           <div className={columns}>
             <NumberField label="Starting mark" min={-240} max={2160} value={a?.x} set={x=>set({x})} clear={()=>set({x:undefined})}/>
             <Choice label="Facing" items={hands} value={a?.facing} set={facing=>set({facing})} empty={()=>set({facing:undefined})}/>
@@ -239,6 +259,14 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
         </div>;
       })}
     </details>
+    {physics && <details>
+      <summary className="cursor-pointer">Prop physics · {physics.preset}</summary>
+      <div className={columns}>
+        <NumberField label="Release (s)" max={24} value={physics.at??.45} set={at=>change({physics:{...physics,at}})}/>
+        <NumberField label="Gravity" min={.2} max={3} value={physics.gravity??1.45} set={gravity=>change({physics:{...physics,gravity}})}/>
+        <NumberField label="Simulation speed" min={.35} max={1.5} value={physics.speed??1} set={speed=>change({physics:{...physics,speed}})}/>
+      </div>
+    </details>}
     <details>
       <summary className="cursor-pointer">Move sequence · {moves.length}</summary>
       {moves.map((m,i)=>{

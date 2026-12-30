@@ -6,6 +6,7 @@ import type { Fall } from "@/video/ragdoll";
 import { storyGrip, storyGuestPlans } from "../storytime/grip";
 import { chainJoint, gripGoal, reachHand, socket, travelPose } from "./movement.js";
 import { storyBuild } from "../storytime/motion.js";
+import { routineGrid } from "@/video/routine";
 import { routinePlan } from "@/video/routine-plan";
 import { dancePose, routineClock } from "@/video/routine-motion.js";
 
@@ -100,8 +101,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const lead=storyLead(beat,visible.map(a=>a.actor),actor);
     const routine=beat.routine && routinePlan(beat.routine,visible.map(a=>{
       const member=cast.find(c=>c.id===a.actor)!;
-      return {...a,scale:member.scale,build:full?storyBuild(member.sheet):1};
+      return {actor:a.actor,x:a.x,facing:a.facing,scale:member.scale,build:full?storyBuild(member.sheet):1};
     }));
+    if(routine && !routine.camera.length && beat.camera && beat.camera!=="auto"){
+      const shot=beat.camera==="wide" || beat.camera==="hands"?beat.camera:
+        beat.camera==="speaker"?"reaction":"track";
+      routine.camera.push({shot,actor:beat.focus,at:0,seconds:0,end:2,rejoin:2});
+    }
     const crowd:Crowd=beat.storytime && !routine ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
@@ -158,10 +164,16 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       return {...a,action,x,to,facing,at,duration,steps,scale,strike,guarded};
     });
     // The same stage-space channels drive collision bodies and both SVG rigs.
+    // Solver time is already on the visual clock. Sample the straight grid
+    // here so a speed ramp is applied only once, by the playback clock.
+    let lastTime=-1, lastPose:ReturnType<typeof dancePose>|undefined;
     function routinePose(key:string, seconds:number) {
-      const clock=routineClock(routine!,seconds);
-      const frame=dancePose(routine!,clock.beat,false,chainJoint,reachHand,socket);
-      return frame.find(body=>body.actor===key)!.pose;
+      if(!lastPose || lastTime!==seconds){
+        lastTime=seconds;
+        const {beat}=routineClock(routine!,seconds,true);
+        lastPose=dancePose(routine!,beat,false,chainJoint,reachHand,socket);
+      }
+      return lastPose.find(body=>body.actor===key)!.pose;
     }
     // Anchor emissions and impacts at the actual joint positions once.
     const emissions=routine?.effects.map(e=>{
@@ -222,8 +234,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if(crowd.avoid && !settings.reduced){
       // Reserve a passing lane before projected silhouettes intersect.
       // Once a pedestrian yields, others retain right of way.
+      const positions=new Map<number,number[]>();
       const xAt=(a:typeof actors[number]|typeof extras[number],time:number)=>
-        a.steps?travelPose(a,time)[0]!:a.x;
+        routine && !("passes" in a)?positions.get(time)![actors.indexOf(a)]!:
+          a.steps?travelPose(a,time)[0]!:a.x;
+      if(routine && extras.length)
+        for(let time=start;time<=end;time+=1/24)
+          positions.set(time,actors.map(a=>routinePose(a.actor,time-start)[0]!));
       extras.forEach((a,i)=>{
         const obstacles=[...actors,...extras.slice(0,i)];
         for(let time=start;time<=end;time+=1/24){
@@ -270,7 +287,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const participants=[...actors,...extras].filter(a=>a.guarded || a.action==="fall" || a.action==="stumble");
     const separate:typeof participants=[];
     function participant(a:typeof participants[number],base:number):Fall {
-      return {actor:a.actor,x:a.x,scale:a.scale,facing:a.facing,
+      return {actor:a.actor,x:a.x,scale:a.scale,facing:routine && !("passes" in a)?"right":a.facing,
         from:Math.max(0,start-base),until:end-base,at:a.action==="fall" || a.action==="stumble"?a.at-base:undefined,
         motion:routine && !("passes" in a) ? seconds=>routinePose(a.actor,base+seconds-start) :
           a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
@@ -282,7 +299,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const timed=a.action==="fall" || a.action==="stumble";
       if(setup && (timed?a.at:start)<setup.at+8 && (!timed || a.at>=setup.at)){
         const mark=participant(a,setup.at);
-        if(settings.reduced || mark.flinch && !a.steps) setup.guards.push(mark);
+        if(settings.reduced || mark.flinch && !a.steps && !routine) setup.guards.push(mark);
         else setup.falls.push(mark);
       } else if(!settings.reduced) separate.push(a);
     }
@@ -309,12 +326,14 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if(routine && !settings.reduced){
       // Isolate deliberate falls from ordinary partner contact. Limit each
       // recovery bake to the existing free-body window, even after long rests.
+      const grid=routineGrid(beat.routine!);
       for(const move of routine.moves){
         const falls=move.parts.flatMap((p,i)=>{
           if(p.step!=="fall")return [];
           const role=routine.roles[i]!;
           const actor=actors.find(a=>a.actor===role.actor)!;
-          const at=move.seconds+role.delay*60/routine.bpm;
+          const at=grid.time(move.at+role.delay);
+          if(at>=dur)return [];
           return [{actor:actor.actor,x:p.x,scale:actor.scale,facing:"right",at:at-move.seconds,
             recover:actor.recover??.15,until:Math.min(8,dur-move.seconds),
             motion:(seconds:number)=>routinePose(actor.actor,move.seconds+seconds)}];

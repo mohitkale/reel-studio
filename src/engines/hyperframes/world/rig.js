@@ -62,7 +62,7 @@ function leg(id,s,f,accent){
   const rear=el(id).dataset.view==="back";
   el(id+"Leg"+s).innerHTML=`<path d="${d}" stroke-width="59"/>
     <path d="${d}" stroke="${pants}" stroke-width="46"/>
-    <g transform="translate(${x} ${y}) rotate(${roll})">
+    <g transform="translate(${x} ${y}) rotate(${roll})${f.pivot?` translate(${f.pivot*18} 0) scale(${1-.3*Math.abs(f.pivot)} 1)`:""}">
       ${rear?`<rect x="-30" y="-13" width="60" height="42" rx="10" fill="${accent}"/>
       <path d="M-31 21H31V31H-31Z" fill="#ffeed2"/><path d="M-14 2H14" stroke="#fff3d6"/>`:`
       <path d="M-27-13L19-13Q29-1 47 2Q65 6 58 28H-30Z" fill="${accent}"/>
@@ -108,7 +108,7 @@ function paintArm(id,s,tone,color,jx,jy,u,v,angle,style,shoulder=76){
       <path d="M-16-22Q21-26 26 4L29 35Q0 47-27 36L-26 7" fill="${color}"/>
       <path d="M-22 26Q0 33 24 25" stroke="#fff4ca" stroke-width="5" opacity=".83"/>
     </g>
-    <g transform="translate(${u} ${v}) rotate(${angle}) scale(${s} 1)">${handArt(tone,style)}</g>`;
+    <g transform="translate(${u} ${v}) rotate(${angle}) scale(${style?.reverse?-s:s} 1)">${handArt(tone,style)}</g>`;
 }
 function puppet(rig,a,impact,body,held){
   const {id,member,tone,i}=rig;

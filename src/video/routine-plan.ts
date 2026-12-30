@@ -6,7 +6,9 @@ const clamp = (n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 /** Shoe contacts are stored in stage coordinates. Only a swing can change a mark. */
 export function footwork(style:Routine["style"], step:Phrase["step"], beats:number, mirror:boolean,
   from:number, to:number, scale:number) {
-  const steps = Math.ceil(beats);
+  // Insert passing steps for a long override instead of stretching a shin
+  // across the stage to finish a one-count dash.
+  const steps = Math.max(Math.ceil(beats),Math.ceil(Math.abs(to-from)/(74*scale))+1);
   const turning = ["spin","underarm","double-turn"].includes(step);
   const dancing = ["basic","side","open-break","approach","cross-body"].includes(step);
   const traveling = Math.abs(to-from) > .01;
@@ -42,7 +44,7 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
     }
     if (swing) {
       const last = i>=steps-2 || (salsa && i>=steps-3);
-      const progress = last ? 1 : (i+1)/steps;
+      const progress = last ? 1 : (i+1)/(steps-1);
       marks[foot] = from+(to-from)*progress+swing*(last?52*scale:width)+(last || traveling?0:distance*scale);
     }
     return {swing,start,left:marks[1]!,right:marks[0]!,lift:turning?18:lift};
@@ -91,7 +93,8 @@ export function routinePlan(r:Routine, members:Performer[]) {
       else if (step==="approach" && !pair) to = x+Math.sign(960-x)*Math.min(152,Math.abs(960-x));
       to = part?.to ?? to;
       const hand = part?.hand ? part.hand==="left"?1:-1 : undefined;
-      return {x,to,hand,step,follower,feet:footwork(r.style,step,m.beats,a.mirror,x,to,a.scale)};
+      const face=pair && !a.facing ? (follower?-1:1)*facing : a.face;
+      return {x,to,hand,face,step,follower,feet:footwork(r.style,step,m.beats,a.mirror,x,to,a.scale)};
     });
     parts.forEach((p,i)=>{positions[i]=p.to;});
     return {...m,parts};
@@ -101,7 +104,7 @@ export function routinePlan(r:Routine, members:Performer[]) {
   const camera = (r.camera??[]).map(c=>{
     const end = c.at+(c.beats??2);
     // Stop a visual slowdown at the first explicit sync point, even inside the shot.
-    const rejoin = Math.min(end,...[...effects,...grid.anchors].filter(e=>e.at>c.at).map(e=>e.at));
+    const rejoin = Math.min(end,...[...effects,...grid.anchors,...moves.filter(m=>m.parts.some(p=>p.step==="impact" || p.step==="fall"))].filter(e=>e.at>c.at).map(e=>e.at));
     return {...c,seconds:time(c.at),end,rejoin};
   });
   return {...grid,moves,roles,style:r.style,paired:!!partner,effects,camera,

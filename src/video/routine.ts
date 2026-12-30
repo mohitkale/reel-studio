@@ -62,7 +62,7 @@ export function preset(style: Style): Phrase[] {
   return combinations[style].map(step => ({ step, beats: style === "action" ? 4 : 8 }));
 }
 
-export const routine = z.strictObject({
+const routineFields = z.strictObject({
   style: z.enum(styles), lead: actor, partner: actor.optional(),
   bpm: z.number().min(60).max(180).optional().describe("Beats per minute. Defaults to 120."),
   offset: z.number().min(0).max(30).optional().describe("Scene seconds before beat zero."),
@@ -76,12 +76,16 @@ export const routine = z.strictObject({
   effects: z.array(effect).max(96).optional(),
   quality: z.enum(["off", "light", "full"]).optional(),
   seed: z.number().int().min(0).max(2147483647).optional(),
-}).superRefine((r,ctx) => {
+});
+export type Routine = z.infer<typeof routineFields>;
+export const routine = routineFields.superRefine((r,ctx) => {
   const issue = (path: (string|number)[], message: string) =>
     ctx.addIssue({code:"custom",path,message});
   const grid = routineGrid(r);
   if (grid.total > 512 || grid.seconds > 180)
     issue(["loops"], "Shorten the sequence or use fewer loops. Allow at most 512 beats and 180 seconds.");
+  if (grid.moves.filter(m=>m.step==="fall" || m.parts?.some(p=>p.step==="fall")).length>8)
+    issue(["moves"],"Keep at most eight fall cues including loops per routine. Use impact for a standing recoil.");
   if (r.partner === r.lead) issue(["partner"], "Choose a different dancer or leave the partner empty.");
   if (r.formation === "pair" && !r.partner) issue(["partner"], "Choose a partner for pair direction.");
   if (r.partner && r.formation === "solo") issue(["formation"], "Use pair or remove the partner for solo direction.");
@@ -116,7 +120,6 @@ export const routine = z.strictObject({
       issue(["effects",i,"stain"], "Choose a character contact for a clothing mark.");
   }
 });
-export type Routine = z.infer<typeof routine>;
 
 export function routineGrid(r: Routine) {
   const bpm = r.bpm ?? 120;
@@ -127,7 +130,10 @@ export function routineGrid(r: Routine) {
     return a.seconds + (at-a.at)*(b ? (b.seconds-a.seconds)/(b.at-a.at) : 60/bpm);
   }
   let total = 0;
-  const moves = Array.from({length:r.loops ?? 1},()=>r.moves ?? preset(r.style)).flat().map(m=>{
+  // A failed bounds check can still enter a Zod refinement. Never expand
+  // an untrusted loop count or an oversized list during validation.
+  const phrases=(r.moves ?? preset(r.style)).slice(0,64);
+  const moves = Array.from({length:Math.min(16,r.loops ?? 1)},()=>phrases).flat().map(m=>{
     const at = total, beats = m.beats ?? 8;
     total += beats;
     const hold = m.hold ?? (!r.partner ? "free" : m.step === "dip" ? "support" :

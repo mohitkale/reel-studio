@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { runInNewContext } from "node:vm";
+import { readFileSync } from "node:fs";
+import { chainJoint, reachHand, socket } from "@/engines/hyperframes/world/movement.js";
+import { routine, routineGrid, styles, type Routine } from "./routine";
+import { dancePose, routineClock } from "./routine-motion.js";
+import { routinePlan, type RoutinePlan } from "./routine-plan";
+import { compileSeries } from "@/series/compile";
+import { draftTimeline } from "@/series/draft";
+import { worldPlan } from "@/engines/hyperframes/world/performance";
+import shortcut from "../../examples/series/storyboards/the-shortcut.json";
+import push from "../../examples/series/storyboards/one-small-push.json";
+import box from "../../examples/series/storyboards/they-need-the-box.json";
+import delivery from "../../examples/series/storyboards/special-delivery.json";
+import turn from "../../examples/series/storyboards/one-more-turn.json";
+
+const duo: Routine={style:"salsa",lead:"one",partner:"two",moves:[{step:"basic"}]};
+const cast=[{actor:"one",scale:1.05},{actor:"two",scale:.87}];
+const pose=(plan:RoutinePlan,beat:number,quiet=false)=>dancePose(plan,beat,quiet,chainJoint,reachHand,socket);
+const shot=(board:unknown)=>{
+  const {episode}=compileSeries(board);
+  return worldPlan(episode,draftTimeline(episode)).shots[0]!;
+};
+
+describe("shared stage motion",()=>{
+  it("keeps existing illustrated boards and the legacy dance on the original path",()=>{
+    for(const board of [shortcut,push,box,delivery])expect(shot(board).routine).toBeUndefined();
+    const board={...shortcut,scenes:[{...shortcut.scenes[0],staging:{speaker:"pip",world:{actors:[{actor:"pip",action:"dance"}]}}}]};
+    expect(shot(board).actors[0]).toMatchObject({action:"dance"});
+    expect(shot(board).routine).toBeUndefined();
+  });
+  it("reports field conflicts before constructing a world plan",()=>{
+    for(const patch of [
+      {partner:"one"},{loops:17},{moves:[{step:"basic",beats:.1}]},
+      {camera:[{at:7,shot:"wide",time:"slow"}]},
+      {markers:[{at:2,seconds:2},{at:3,seconds:1}]},
+      {effects:[{at:0,from:"one",kind:"jet",flight:1}]},
+    ])expect(routine.safeParse({...duo,...patch}).success).toBe(false);
+    const board=structuredClone(turn);
+    board.scenes[0]!.staging.world.routine.lead="absent";
+    expect(()=>compileSeries(board)).toThrow("/scenes/0/staging/world/routine/lead");
+  });
+  it("inverts explicit anchors, subdivisions, rests and 16 loops within 1e-8 beats",()=>{
+    const r:Routine={...duo,bpm:137,offset:.23,loops:16,markers:[{at:4,seconds:2.14},{at:13.5,seconds:6.4}],
+      moves:[{step:"basic",beats:7.5},{step:"rest",beats:.5}]};
+    const plan=routinePlan(r,cast),grid=routineGrid(r);
+    expect(plan.total).toBe(128);
+    expect(plan.moves[1]!.parts[0]!.feet[0]!.swing).toBe(0);
+    expect(routineClock(plan,.1).audio).toBe(0);
+    for(const beat of [0,.25,4,7.5,13.5,127.75,128])
+      expect(routineClock(plan,grid.time(beat)).beat).toBeCloseTo(beat,8);
+    const time=11.5;
+    const sample=(seconds:number)=>pose(plan,routineClock(plan,seconds).beat);
+    const expected=sample(time);
+    sample(48.25);
+    sample(1);
+    for(const fps of [24,30,60])expect(sample(Math.round(time*fps)/fps)).toEqual(expected);
+  });
+  it("steps on 123 and 567 and locks the supporting ankle to 0.001 stage pixels",()=>{
+    const plan=routinePlan(duo,cast);
+    const feet=plan.moves[0]!.parts.map(p=>p.feet.map(f=>f.swing));
+    expect(feet).toEqual([[1,-1,1,0,-1,1,-1,0],[-1,1,-1,0,1,-1,1,0]]);
+    const before=pose(plan,.1),during=pose(plan,.62);
+    for(const [i,j] of [[0,14],[1,24]] as const){
+      for(const n of [j,j+1])expect(before[i]!.pose[n]).toBeCloseTo(during[i]!.pose[n]!,3);
+    }
+    expect(during[0]!.pose[25]).toBeLessThan(before[0]!.pose[25]!);
+  });
+  it("uses distinct arm, leg and posture channels with joint reach within 0.01 px",()=>{
+    const poses=new Set<string>();
+    for(const style of styles){
+      const plan=routinePlan({...duo,style,moves:[{step:"basic",hold:"free"}]},cast);
+      const samples=pose(plan,1.45);
+      poses.add(JSON.stringify(samples[0]!.pose));
+      for(const {pose:p,k} of samples){
+        for(const s of [-1,1]){
+          const i=s<0?7:17;
+          const [x,y]=socket(p,s,k,1);
+          expect(Math.hypot(p[i]!-x,p[i+1]!-y)).toBeLessThanOrEqual(83*k+.01);
+          expect(Math.hypot(p[i+2]!-p[i]!,p[i+3]!-p[i+1]!)).toBeLessThanOrEqual(83*k+.01);
+          expect(Math.hypot(p[i+7]!-p[i+5]!,p[i+8]!-p[i+6]!)).toBeLessThanOrEqual(98*k+.01);
+        }
+      }
+    }
+    expect(poses.size).toBeGreaterThanOrEqual(6);
+  });
+  it("joins wrists across unequal heights and holds through a cut without a phase reset",()=>{
+    const plan=routinePlan({...duo,camera:[{shot:"wide",at:0},{shot:"hands",at:2}]},cast);
+    const [a,b]=pose(plan,2);
+    expect(a!.grip).toBeCloseTo(1);
+    expect(a!.pose[19]).toBeCloseTo(b!.pose[9]!,3);
+    expect(a!.pose[20]).toBeCloseTo(b!.pose[10]!,3);
+    const before=pose(plan,1.99999)[0]!.pose,after=pose(plan,2.00001)[0]!.pose;
+    expect(Math.abs(before[19]!-after[19]!)).toBeLessThan(.05);
+    expect(pose(routinePlan(duo,[{...cast[0]!,x:300},{...cast[1]!,x:1590}]),2)[0]!.grip).toBe(0);
+  });
+  it("retimes only visuals and rejoins at explicit contacts with a wide reduced fallback",()=>{
+    for(const time of ["pause","slow","ramp"] as const){
+      const plan=routinePlan({...duo,camera:[{at:1,shot:"push-in",beats:4,time}],
+        effects:[{kind:"powder",from:"one",at:3}]},cast);
+      const clock=routineClock(plan,.65);
+      expect(clock.beat).toBeLessThan(clock.audio);
+      expect(routineClock(plan,1.5).beat).toBeCloseTo(3,8);
+      expect(routineClock(plan,.65,true)).toMatchObject({cue:undefined,beat:clock.audio});
+    }
+  });
+  it("separates lanes, mirrors a line and delays entrances without changing the master tempo",()=>{
+    const group=[...cast,{actor:"three",scale:.72},{actor:"four",scale:.95}];
+    const plan=routinePlan({...duo,partner:undefined,formation:"mirror",stagger:.5},group);
+    expect(plan.roles.map(r=>r.mirror)).toEqual([false,true,false,true]);
+    expect(pose(plan,.7).map(b=>b.active)).toEqual([true,true,false,false]);
+    expect(plan.roles[1]!.x-plan.roles[0]!.x).toBeGreaterThan(300);
+    const circle=routinePlan({...duo,partner:undefined,formation:"circle"},group);
+    expect(Math.abs(circle.roles[0]!.depth-circle.roles[1]!.depth)).toBeGreaterThan(140);
+  });
+  it("releases a choreographed fall to Matter and schedules a powered recovery",()=>{
+    const source={...turn,scenes:[{...turn.scenes[0],staging:{world:{actors:[{actor:"iza",x:900}],
+      routine:{style:"action",lead:"iza",moves:[{step:"rest",beats:2},{step:"fall",beats:10},{step:"recover"}]}}}}]};
+    const fall=shot(source).standalone[0]!;
+    expect(fall.at).toBe(1);
+    expect(fall.poses[0]!.rise).toBeGreaterThan(fall.poses[0]!.first);
+    expect(fall.poses[0]!.steady).toBeGreaterThan(fall.poses[0]!.rise!);
+    expect(shot({...source,reduceMotion:true}).standalone).toHaveLength(0);
+  });
+});
+
+it("fits the full-body two-shot above captions in portrait and landscape",()=>{
+  const lens=runInNewContext(["double-coffee/shared","world/movement","world/routine"]
+    .map(file=>readFileSync("src/engines/hyperframes/"+file+".js","utf8")).join("\n")+"\n;routineCamera") as (clock:ReturnType<typeof routineClock>,bodies:ReturnType<typeof pose>,w:number,h:number,captions:boolean)=>
+      {x:number;y:number;z:number;safe:number};
+  const plan=routinePlan({...duo,camera:[{at:0,shot:"two-shot"}]},cast);
+  const bodies=pose(plan,1.25);
+  for(const [w,h] of [[1080,1056],[1920,1080]] as const){
+    const {x,y,z,safe}=lens(routineClock(plan,.625),bodies,w,h,true);
+    for(const {pose:p} of bodies){
+      for(const i of [4,9,14,19,24]){
+        expect(x+z*p[i]!).toBeGreaterThan(0);
+        expect(x+z*p[i]!).toBeLessThan(w);
+        expect(y+z*p[i+1]!).toBeGreaterThan(0);
+        expect(y+z*p[i+1]!).toBeLessThan(safe);
+      }
+    }
+  }
+});

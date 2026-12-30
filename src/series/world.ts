@@ -142,13 +142,13 @@ export function worldTiming(beat: WorldBeat, hint=0) {
 
 export function worldCamera(beat: WorldBeat, index: number) {
   if (beat.camera && beat.camera !== "auto") return beat.camera;
-  if (beat.storytime?.framing==="full" || (beat.physics && beat.physics.preset !== "clear")) return "wide";
+  if (beat.routine || beat.storytime?.framing==="full" || (beat.physics && beat.physics.preset !== "clear")) return "wide";
   if (beat.actors?.some(a=>a.to !== undefined)) return "follow";
   return index%3===0 ? "wide" : "speaker";
 }
 
 export function storyLead(beat:WorldBeat, visible:string[], speaker?:string) {
-  return beat.focus ?? visible.find(id=>id===speaker) ?? visible[0]!;
+  return beat.focus ?? beat.routine?.lead ?? visible.find(id=>id===speaker) ?? visible[0]!;
 }
 
 export function checkActors(settings: WorldSettings, cast: string[], beats: WorldBeat[], speakers:(string|undefined)[] = []) {
@@ -167,6 +167,8 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
     const lead=storyLead(beat,ids,speakers[index]);
     if(beat.routine){
       const r=beat.routine;
+      if(r.stagger && (ids.length-1)*r.stagger>=routineGrid(r).total)
+        issues.push({path:[...path,"routine","stagger"],message:"Reduce the delay so everyone enters before the end."});
       for(const issue of routineActors(r,ids)) issues.push({...issue,path:[...path,"routine",...issue.path]});
       if(beat.storytime && (!full || beat.storytime.prop!=="none"))
         issues.push({path:[...path,"storytime"],message:"Choose full framing and prop none for a routine."});

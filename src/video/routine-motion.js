@@ -31,14 +31,15 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const move=plan.moves[m], part=move.parts[index];
     const {step,feet,follower}=part;
     const age=Math.min(move.beats,local-move.at), p=age/move.beats;
-    const n=Math.min(Math.floor(age),feet.length-1), foot=feet[n];
-    const u=unit((age-n)/Math.min(1,move.beats-n));
+    const stride=feet.length>Math.ceil(move.beats)?p*feet.length:age;
+    const n=Math.min(Math.floor(stride),feet.length-1), foot=feet[n];
+    const u=unit((stride-n)/(stride===age?Math.min(1,move.beats-n):1));
     const direction=role.mirror?-1:1;
-    const face=role.face;
+    const face=part.face;
     const hand=part.hand??face;
     const active=beat>=role.delay;
     const envelope=smooth(age/.56)*smooth((move.beats-age)/.56);
-    const accent=quiet?1:envelope;
+    const accent=quiet?.7:envelope;
     const pulse=quiet?0:Math.sin(2*pi*local);
     const sway=quiet?0:Math.sin(pi*local)*direction;
     const dance=["basic","side","open-break","approach","cross-body","spin","double-turn","underarm"].includes(step);
@@ -48,7 +49,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const rear=Math.cos(rot), profile=Math.sin(rot);
     const project=1-.64*profile**2;
     const dip=step==="dip"?(quiet?.55:smooth(p*1.6)*(1-smooth((p-.78)/.22))):0;
-    const supported=dip*(plan.paired && !follower?.27:1);
+    const supported=dip*(plan.paired && !follower?.36:1);
     const kneel=during("kneel");
     const lunge=during("slide");
     const recoil=during("impact")*(quiet?.4:1-smooth((p-.42)/.58));
@@ -57,7 +58,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const settle=during("recover");
     const laughing=during("laugh");
     const flourish=step==="finish"?(quiet?1:smooth(p*2)):0;
-    const weight=quiet?0:(foot.swing || feet[n-1]?.swing || 0)*(foot.swing?2*smooth((u-.18)/.55)-1:1)*envelope;
+    const weight=quiet?0:turn?-foot.swing*envelope:(foot.swing || feet[n-1]?.swing || 0)*(foot.swing?2*smooth((u-.18)/.55)-1:1)*envelope;
     const swing=quiet?+(u>=.5):smooth((u-.14)/.72);
     const air=quiet?0:Math.sin(pi*swing)**2;
     const crossing=step==="cross-body" && !quiet;
@@ -91,13 +92,16 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           hipShift+=sway*7; lean=-5*sway-9*face*during("open-break"); drop=8+5*pulse; nod=3*weight/14;
       }
     }
-    hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil);
-    lean=lean*accent+face*(supported*51+gather*17-28*dodge+21*lunge+13*kneel-29*recoil+10*settle+12*plotLaugh());
+    // In a change of hands both dancers close the gap before the far arm reaches.
+    const close=move.hold==="change" && index<2?accent*smooth((p-.22)/.22):0;
+    const brace=move.hold==="support" && index<2?accent:0;
+    hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*26);
+    lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+21*lunge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
     const x=(ankles[0].x+ankles[1].x)/2+k*hipShift;
     const pelvis=31*project;
-    const shoulder=76*(role.build??1)*project;
+    const shoulder=76*(role.build??1)*project*(1-(index===0?.36:0)*close);
     // Solve hip height against both ankle circles, before bending either knee.
     let y=ground-(224-drop)*k;
     ankles.forEach((a,i)=>{
@@ -144,20 +148,43 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const wx=sx+k*lerp(side*33,dx,amount),wy=sy+k*lerp(147,dy,amount);
       const angle=Math.atan2(sx-wx,wy-sy)*180/pi+side*12*pulse*amount;
       reachHand(pose,side,k,1,wx,wy,angle);
+      // Resting arms project out from the seams. Lifted elbows fold under
+      // the wrists. Interpolate the bend through depth between the two.
+      const j=side<0?7:17;
+      const bend=side*lerp(.62,-1,smooth((119-dy)/115)*amount);
+      pose.splice(j,2,...chainJoint(sx,sy,pose[j+2],pose[j+3],83*k,bend));
       const grasp=front?during("umbrella"):0;
       fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
-    return {actor:role.actor,pose,k,face,hand,fingers,depth,active,move,step,age,
+    return {actor:role.actor,pose,k,face,hand,fingers,depth,active,move,step,age,index:m,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(7*sway+6*profile+9*lunge),
       umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });
+  // Give crossing performers a separate lane. Only move the upstage
+  // silhouette and shadow, leaving the downstage pair's marks untouched.
+  for(let i=plan.paired?2:1;i<sample.length;i++){
+    const a=sample[i];
+    let lane=a.depth;
+    for(const b of sample.slice(0,i)){
+      const gap=Math.abs(a.pose[0]-b.pose[0])/(a.k+b.k);
+      if(!b.active || gap>=154)continue;
+      lane=Math.max(lane,lerp(a.depth,b.depth+143,smooth((154-gap)/72)));
+    }
+    const rise=Math.min(258,lane)-a.depth;
+    a.depth+=rise;
+    for(const j of [1,5,8,10,13,15,18,20,23,25])a.pose[j]-=rise;
+  }
   if(plan.paired){
     const [a,b]=sample, {hold,beats,step}=a.move;
     if(hold!=="free"){
       const side=Math.sign(b.pose[0]-a.pose[0])||1;
       const u=a.age/beats;
-      const reach=smooth(a.age/.52)*smooth((beats-a.age)/.52);
-      const lift=step==="underarm"?Math.sin(pi*u)**2:0;
+      const carries=m=>m && m.hold!=="free" && m.hold!=="change" &&
+        m.step!=="cross-body" && step!=="cross-body" && hold!=="change";
+      const reach=(carries(plan.moves[a.index-1])?1:smooth(a.age/.52))*
+        (carries(plan.moves[a.index+1])?1:smooth((beats-a.age)/.52))*
+        (step==="cross-body"?1-smooth((.32-Math.abs(u-.5))/.16):1);
+      const lift=step==="underarm" && !quiet?Math.sin(pi*u)**2:0;
       const change=hold==="change"?smooth((u-.41)/.18):0;
       const join=(s,other,amount,level)=>{
         const A=socket(a.pose,s,a.k,1),B=socket(b.pose,other,b.k,1);
@@ -169,8 +196,9 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         if(!strength)return;
         const f=a.k/(a.k+b.k);
         const x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f);
-        const height=Math.min(1,(room-distance)/Math.max(1,2*Math.abs(level)));
-        const target=y+level*height;
+        const reachY=(joint,k)=>Math.sqrt(Math.max(0,(165*k)**2-(x-joint[0])**2));
+        const dyA=reachY(A,a.k),dyB=reachY(B,b.k);
+        const target=Math.min(A[1]+dyA,B[1]+dyB,Math.max(A[1]-dyA,B[1]-dyB,y+level));
         for(const [body,socketSide,sign] of [[a,s,side],[b,other,-side]]){
           const angle=Math.atan2(-sign*65,target-body.pose[1]+105*body.k)*180/pi;
           reachHand(body.pose,socketSide,body.k,1,x,target,angle,strength);
@@ -182,8 +210,9 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       };
       const identity=a.move.parts[0].hand??side;
       const other=a.move.parts[1].hand??-side;
-      join(identity,other,1-change,32-158*lift);
-      if(change)join(-identity,other,change,-57*lift);
+      const level=hold==="support"?-12:32-158*lift;
+      join(identity,other,1-change,level);
+      if(change)join(-identity,other,change,level);
       if(hold==="closed" || hold==="support"){
         // A free arm braces the near shoulder in the closed frame.
         const support=hold==="support";

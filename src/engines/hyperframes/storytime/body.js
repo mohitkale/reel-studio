@@ -2,7 +2,7 @@
 // shoulders into the same units used by travelPose and the Matter rig.
 function storyFreeArm(f,p,side){
   const limb=f.limbs?.[side];
-  const sx=783+f.lean+side*177*p.build*(f.dance?.project??1), sy=f.dance?977-105/portraitScale:721+f.pose[1]*.41;
+  const sx=783+f.lean+side*(f.dance?f.dance.pose[28]/portraitScale:177*p.build), sy=f.dance?977-105/portraitScale:721+f.pose[1]*.41;
   // Keep an unoccupied hand beside the same hip as its shoulder. Open
   // gradually into a gesture, leaving travelling and simulated wrists alone.
   const relax=limb?limb[6]??0:1;
@@ -13,7 +13,7 @@ function storyFreeArm(f,p,side){
   const loose=`<path d="M-14-7Q-22 5-21 20Q-20 31-14 31Q-8 38-2 34Q5 38 10 33Q16 32 17 20L17 7Q15-3 12-7" fill="${p.skin}" stroke-width="5"/>
     <path d="M-11 6Q-22 12-18 22Q-15 25-9 16L-5 13M-7 26L-9 32M2 26L0 34M10 24L9 32" stroke-width="3.4"/>`;
   return storySleeve(p,sx,sy,ex,ey,wx,wy)+
-    `<g transform="translate(${wx} ${wy}) rotate(${angle}) scale(${side/portraitScale} ${1/portraitScale})">
+    `<g transform="translate(${wx} ${wy}) rotate(${angle}) scale(${(style?.reverse?-side:side)/portraitScale} ${1/portraitScale})">
       ${relax>.8?loose:handArt(p.skin,style)}
     </g>`;
 }
@@ -24,7 +24,7 @@ function storyLeg(pose,side,local,accent,weight){
   const [kx,ky]=local(i+5,pose[2]),[ax,ay]=local(i+7,pose[2]);
   const leg=`M${hip} -9L${kx} ${ky}L${ax} ${ay}`;
   const near=side<0;
-  const toe=near?1-2*weight:1;
+  const toe=pose.pivot!==undefined?1+1.5*pose.pivot:near?1-2*weight:1;
   return `<g stroke-width="6">
     <path d="${leg}" stroke-width="76"/>
     <path d="${leg}" stroke-width="64" stroke="${near?"#515473":"#363955"}"/>

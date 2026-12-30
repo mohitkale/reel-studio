@@ -6,7 +6,7 @@ function routineCamera(clock,bodies,width,height,captioned){
   const safe=height-(captioned?196:54);
   const u=c?smooth((clock.audio-c.at)/(c.end-c.at)):0;
   const centered=shot==="track" || shot==="reaction" || shot==="whip";
-  const group=centered?[subject]:bodies.slice(0,2);
+  const group=centered?[subject]:[subject,...bodies.filter(b=>b!==subject).slice(0,1)];
   const points=[];
   for(const b of group){
     const p=b.pose,k=b.k;
@@ -48,6 +48,13 @@ function umbrellaArt(body){
       <path d="M-194 50C-163-109 163-109 194 50Q147 14 96 50Q49 14 0 50Q-49 14-96 50Q-147 14-194 50Z" fill="#ed4270"/>
       <path d="M-96 50Q-98-21 0-70Q98-21 96 50Q49 14 0 50Q-49 14-96 50Z" fill="#ffc338"/>
       <path d="M0-69V48M-144-6Q-77-75 9-52" stroke="#fff8c1" stroke-width="9"/>
+      ${repeat(6,j=>{
+        const yaw=body.spin*Math.PI/180+j*Math.PI/3;
+        if(Math.cos(yaw)<0)return "";
+        const x=181*Math.sin(yaw);
+        return `<path d="M0-67Q${x*.84} -49 ${x} 28" stroke="#803750" stroke-width="5" opacity=".62"/>
+          <circle cx="${x}" cy="29" r="7" fill="#fffac9" stroke="none"/>`;
+      })}
       <circle cy="-72" r="13" fill="#366977"/>
     </g></g>`;
 }
@@ -161,9 +168,11 @@ function drawRoutine(shot){
       d.profile=0;d.rear=1;d.depth=0;
     }
     d.pose.digits=d.fingers;
+    d.pose.pivot=d.profile;
+    for(const hand of d.fingers)hand.reverse=d.rear<0;
   }
   const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced);
-  const reaction=plan.effects.findLastIndex(e=>e.at<=clock.beat);
+  const reaction=plan.effects.reduce((last,e,i)=>e.at<=clock.beat && (last<0 || e.at>plan.effects[last].at)?i:last,-1);
   const hit=shot.impacts.findLast(h=>h.at<=t);
   const gag=sample.find(d=>d.step==="impact" || d.step==="laugh");
   const cue=gag?{at:shot.start+gag.move.seconds,x:gag.pose[0]}:reaction>=0?
@@ -181,7 +190,15 @@ function drawRoutine(shot){
     const visible=extra || (!shot.storytime && cast.some(a=>a.actor===rig.member.id));
     rig.node.setAttribute("display",visible?"inline":"none");
     el(rig.id+"Shadow").setAttribute("display",visible?"inline":"none");
-    if(extra)puppet(rig,extra,hit,!reduced&&sampleBody(shot,extra.actor));
+    if(extra){
+      const center=puppet(rig,extra,hit,!reduced&&sampleBody(shot,extra.actor));
+      const pass=extra.passes?.find(p=>t>=p.enter && t<=p.exit);
+      if(pass){
+        const amount=smooth(Math.min(t-pass.enter,pass.exit-t)/.38),k=1-.16*amount;
+        for(const node of [rig.node,el(rig.id+"Shadow")])
+          node.setAttribute("transform",`translate(${center*(1-k)} ${880*(1-k)-amount*132}) scale(${k}) `+node.getAttribute("transform"));
+      }
+    }
   }
   t=audioTime;
   el("routineNear").innerHTML=fx.front;
@@ -193,7 +210,7 @@ function drawRoutine(shot){
       stage.dataset.set=set;
       stage.innerHTML=`<defs><clipPath id="shirt32"><path d="M100 400H1600V998Q783 1050 100 998Z"/></clipPath></defs>
         ${shot.outdoor?scenery(shot.environment):storyWideRoom(shot.storytime.set)}
-        <use href="#crowd"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
+        <use href="#crowd"/><use href="#passing"/><use href="#cast"/><use href="#foreground"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
     }
     el("storyBack").innerHTML=fx.back;
     el("storyCast").innerHTML=storyEnsemble({...shot,actors:cast},clock.seconds);

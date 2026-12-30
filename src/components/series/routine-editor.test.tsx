@@ -7,7 +7,21 @@ import { draftTimeline } from "@/series/draft";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
 import salsa from "../../../examples/series/storyboards/one-more-turn.json";
 import holi from "../../../examples/series/storyboards/the-last-white-kurta.json";
+import { swapPerformers } from "./routine-editor";
 import { WorldEditor } from "./world-editor";
+
+it("swaps two performers without losing the throw, reaction or painted shirt",()=>{
+  const source=compileSeries(holi).episode.scenes[0]!.world!;
+  const ids=source.actors!.map(a=>a.actor);
+  const next={...source,...swapPerformers(source,ids,"dev","tuli")};
+  expect(next.focus).toBe("tuli");
+  expect(next.routine!.lead).toBe("tuli");
+  expect(next.routine!.camera!.find(c=>c.at===43)!.actor).toBe("dev");
+  expect(next.routine!.effects!.find(e=>e.at===45)).toMatchObject({from:"dev",target:"tuli",stain:true});
+  expect(next.routine!.moves![7]!.parts![0]!.actor).toBe("dev");
+  expect(next.actors![0]).toMatchObject({actor:"tuli",x:880});
+  expect(JSON.parse(JSON.stringify({...next,...swapPerformers(next,ids,"dev","tuli")}))).toEqual(source);
+});
 
 it.each([salsa,holi])("round trips $title through a camera edit and a beat marker",board=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);

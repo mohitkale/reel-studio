@@ -321,6 +321,14 @@ export function CompilePanel({
               </pre>
             </details>
           )}
+          {report.routines?.map(r=>(
+            <details key={r.scene} className="rounded-md border p-3">
+              <summary>{r.scene} · {r.beats} beats at {r.bpm} BPM · {r.seconds.toFixed(2)} s</summary>
+              <ol className="grid max-h-60 gap-1 overflow-auto text-sm tabular-nums">
+                {r.moves.map(m=><li key={m.at}>{m.seconds.toFixed(2)} s · {m.step} · {m.beats} beats · {m.hold}</li>)}
+              </ol>
+            </details>
+          ))}
           {report.cafeShots && (
             <details>
               <summary>{report.illustratedStage === "world" ? "Illustrated world" : "Illustrated café"} · {report.cafeShots.length} planned shots</summary>
