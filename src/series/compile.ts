@@ -1,5 +1,6 @@
 import { cafeCamera, cafeTiming } from "./cafe";
-import { worldCamera, worldTiming } from "./world";
+import { routineGrid } from "@/video/routine";
+import { checkActors, worldCamera, worldTiming } from "./world";
 import { createSkitEdit } from "./skit-edit";
 import { mixes } from "./audio-direction";
 import { looks } from "./stick-looks";
@@ -205,6 +206,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (pack.opening || pack.promo || pack.directShots || pack.autoStories || pack.acting || pack.continuity)
       fail("/pack/world", "Direct full-body shots through staging.world.");
   }
+  const routines = board.scenes.flatMap(s=>s.staging?.world?.routine ?? []);
+  if (pack.world && routines.length) {
+    const errors = checkActors(pack.world, pack.cast!.map(c=>c.id), board.scenes.map(s=>s.staging?.world ?? {}), board.scenes.map(s=>s.staging?.speaker));
+    if (errors.length) throw new SeriesCompileError(errors.map(({path,message})=>({
+      path:"/"+(path[0]==="world"?["pack",...path]:[...path.slice(0,2),"staging",...path.slice(2)]).join("/"),message,
+    })));
+  }
+  if (pack.world?.soundtrack && (!routines.length || board.voice?.enabled !== false))
+    fail("/pack/world/soundtrack", "Use a routine with voice.enabled false for a local beat grid.");
   if (pack.cafe) {
     if (pack.id !== "stickman-skit" || !pack.cast || pack.cast.length < 2 || pack.cast.length > 3)
       fail("/pack/cafe", "Use stickman-skit with two baristas and an optional guest.");
@@ -318,7 +328,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   } else if (pack.essayCut || board.scenes.some((s) => s.staging?.essayBeat))
     fail("/pack/id", "Choose the question-led essay format.");
   const silent =
-    Boolean(definition.performance) &&
+    (Boolean(definition.performance) || !!pack.world) &&
     (board.voice?.enabled === false ||
       (definition.performance === "silent" && board.voice?.enabled !== true));
   if (board.voice?.enabled === false && !silent)
@@ -466,7 +476,7 @@ export function compileSeries(input: unknown): CompiledSeries {
     const lines: Array<{ text: string; who?: string; say?: string }> = [
       {
         text: scene.narration,
-        who: staging?.speaker ?? (child || host ? cast?.[0]?.id : undefined),
+        who: staging?.speaker ?? (silent && pack.world ? staging?.world?.routine?.lead ?? cast?.[0]?.id : child || host ? cast?.[0]?.id : undefined),
       },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,
@@ -1272,7 +1282,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     ),
     language: board.language,
     score: {
-      musicVolume: board.music === "none" ? 0 : mixes.Balanced.musicVolume,
+      ...(routines.length ? { bpm:routineGrid(routines[0]!).bpm, soundtrack:pack.world?.soundtrack } : {}),
+      musicVolume: board.music === "none" ? 0 : pack.world?.soundtrack ? .75 : mixes.Balanced.musicVolume,
       sfxVolume: board.sfx === "off" ? 0 : 0.62,
     },
   });

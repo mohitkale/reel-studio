@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { routine, routineActors, routineGrid } from "@/video/routine";
+import { cinematicTrack } from "./cinematic-track";
 import { credit, modelSheet, storyShot, supportingKeys } from "./storytime";
 import { dimensions, ground, layout, worldPhysics, type PropBody } from "@/video/world-physics";
 
@@ -28,6 +30,7 @@ const crowd = z.strictObject({
     ctx.addIssue({code:"custom",path:["ragdolls"],message:"Use at most one floor mark per extra and space marks at least 210 pixels apart."});
 });
 export const worldSettings = z.strictObject({
+  soundtrack: cinematicTrack.optional().describe("Local episode track. Trim to its first downbeat, then start at the routine offset."),
   credit: credit.optional().describe("Opt-in watermark throughout the episode and identity for Storytime end cards."),
   portrait: z.enum(["split","fill"]).optional().describe("Fill a phone frame with one Storytime portrait or retain the two-panel overview."),
   environment: z.enum(locations).describe("Starting location for the cast."),
@@ -68,6 +71,7 @@ const transfer = z.strictObject({
   releaseAt:z.number().min(.6).max(30).optional().describe("Open the current grip this many seconds from the cut and let the item fall."),
 });
 export const worldBeat = z.strictObject({
+  routine: routine.optional().describe("One continuous beat grid for full-body movement, camera cuts and effects."),
   storytime: storyShot.optional().describe("Direct illustrated performances. Use full framing with actors and physics. Focus or the speaker selects the lead."),
   environment: z.enum(locations).optional().describe("Location for this shot. Repeat on the next shot to stay here."),
   camera: z.enum(angles).optional().describe("Choose a shot size or tracking target. Use hands to move in on a pickup or handoff."),
@@ -114,6 +118,7 @@ export function strikePose(body:PropBody,scale:number,kick:boolean) {
 
 export function worldTiming(beat: WorldBeat, hint=0) {
   const end = (beat.actors ?? []).map(a => (a.at ?? 0)+moveDuration(a)+(a.action==="fall" && a.recover!==undefined?a.recover+1.25:0));
+  if(beat.routine) end.push(routineGrid(beat.routine).seconds);
   if(beat.storytime) {
     const {present,pushIn,meowAt}=beat.storytime;
     if(present) end.push(present.until);
@@ -160,7 +165,18 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
     const full=beat.storytime?.framing==="full";
     const ids=beat.actors?.map(a=>a.actor) ?? cast;
     const lead=storyLead(beat,ids,speakers[index]);
-    if(beat.storytime && (beat.crowd || beat.environment || (!full && (beat.handling || beat.physics || beat.actors)) ||
+    if(beat.routine){
+      const r=beat.routine;
+      for(const issue of routineActors(r,ids)) issues.push({...issue,path:[...path,"routine",...issue.path]});
+      if(beat.storytime && (!full || beat.storytime.prop!=="none"))
+        issues.push({path:[...path,"storytime"],message:"Choose full framing and prop none for a routine."});
+      if(beat.handling) issues.push({path:[...path,"handling"],message:"Give handoffs their own shot. Use routine holds during dance steps."});
+      for(const [i,a] of (beat.actors??[]).entries()){
+        if(a.contact || a.to!==undefined || (a.action && !["stand","dance"].includes(a.action)))
+          issues.push({path:[...path,"actors",i],message:"Keep the starting x. Direct travel and steps in routine.moves[].parts or use a separate shot."});
+      }
+    }
+    if(beat.storytime && ((beat.crowd && !beat.routine) || beat.environment || (!full && (beat.handling || beat.physics || beat.actors)) ||
       (beat.camera && !["auto","wide","speaker"].includes(beat.camera))))
       issues.push({path,message:"Use full framing for actors and physics. Set the Storytime room and framing instead of a world location, crowd or tracking camera."});
     if(full && beat.handling && beat.storytime?.prop!=="none")

@@ -328,7 +328,13 @@ export async function scoreEpisode(
           0.016,
         );
       }
-      if (s.mood) {
+      const routine = s.world?.routine;
+      if (routine && episode.score.musicVolume) {
+        const tempo = routine.bpm ?? 120;
+        const first = sc.start + (routine.offset ?? 0);
+        A.pads(tempo, first, sc.start + sc.dur, .45, A.PROG.warm);
+        A.groove(tempo, first, sc.start + sc.dur, 2, A.PROG.warm, .8);
+      } else if (s.mood) {
         const prog = A.PROG[s.mood.progression];
         const a = sc.start;
         const b = sc.start + sc.dur - 0.05;

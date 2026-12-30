@@ -804,6 +804,28 @@
               "description": "Illustrated locations and recurring full-body cast for stickman-skit.",
               "type": "object",
               "properties": {
+                "soundtrack": {
+                  "description": "Local episode track. Trim to its first downbeat, then start at the routine offset.",
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^media\\/beat-[a-f0-9]{64}\\.wav$",
+                      "description": "The pinned WAV src returned by add_series_media on this episode."
+                    },
+                    "downbeat": {
+                      "default": 0,
+                      "description": "Seconds into the local recording to begin beat one. Review the suggestion before applying it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 180
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ],
+                  "additionalProperties": false
+                },
                 "credit": {
                   "description": "Opt-in watermark throughout the episode and identity for Storytime end cards.",
                   "type": "object",
@@ -980,7 +1002,8 @@
                               "overalls",
                               "varsity",
                               "raincoat",
-                              "sailor"
+                              "sailor",
+                              "kurta"
                             ],
                             "description": "Clothing cut. The cast color supplies the fabric color."
                           },
@@ -3278,6 +3301,364 @@
                     "description": "Direct full-body actors, background extras and rigid bodies with pack.world.",
                     "type": "object",
                     "properties": {
+                      "routine": {
+                        "description": "One continuous beat grid for full-body movement, camera cuts and effects.",
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "salsa",
+                              "bachata",
+                              "bollywood",
+                              "bhangra",
+                              "hip-hop",
+                              "freestyle",
+                              "action"
+                            ]
+                          },
+                          "lead": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          },
+                          "partner": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                          },
+                          "bpm": {
+                            "description": "Beats per minute. Defaults to 120.",
+                            "type": "number",
+                            "minimum": 60,
+                            "maximum": 180
+                          },
+                          "offset": {
+                            "description": "Scene seconds before beat zero.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 30
+                          },
+                          "markers": {
+                            "description": "Explicit timing anchors, interpolated between markers. Use offset for beat zero.",
+                            "maxItems": 128,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 512,
+                                  "description": "Beat from the first downbeat, starting at zero."
+                                },
+                                "seconds": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 180
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "seconds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "moves": {
+                            "minItems": 1,
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "step": {
+                                  "type": "string",
+                                  "enum": [
+                                    "approach",
+                                    "basic",
+                                    "side",
+                                    "open-break",
+                                    "cross-body",
+                                    "underarm",
+                                    "double-turn",
+                                    "dip",
+                                    "recover",
+                                    "finish",
+                                    "rest",
+                                    "anticipate",
+                                    "dodge",
+                                    "spin",
+                                    "slide",
+                                    "block",
+                                    "impact",
+                                    "throw",
+                                    "umbrella",
+                                    "offer",
+                                    "kneel",
+                                    "laugh",
+                                    "cheer",
+                                    "fall"
+                                  ]
+                                },
+                                "beats": {
+                                  "description": "Length including settles. Defaults to eight beats.",
+                                  "type": "number",
+                                  "minimum": 0.25,
+                                  "maximum": 64,
+                                  "multipleOf": 0.25
+                                },
+                                "hold": {
+                                  "type": "string",
+                                  "enum": [
+                                    "free",
+                                    "open",
+                                    "closed",
+                                    "change",
+                                    "support"
+                                  ]
+                                },
+                                "parts": {
+                                  "description": "Override individual steps, travel or hands, including spectators.",
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "actor": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                      },
+                                      "step": {
+                                        "type": "string",
+                                        "enum": [
+                                          "approach",
+                                          "basic",
+                                          "side",
+                                          "open-break",
+                                          "cross-body",
+                                          "underarm",
+                                          "double-turn",
+                                          "dip",
+                                          "recover",
+                                          "finish",
+                                          "rest",
+                                          "anticipate",
+                                          "dodge",
+                                          "spin",
+                                          "slide",
+                                          "block",
+                                          "impact",
+                                          "throw",
+                                          "umbrella",
+                                          "offer",
+                                          "kneel",
+                                          "laugh",
+                                          "cheer",
+                                          "fall"
+                                        ]
+                                      },
+                                      "to": {
+                                        "description": "End mark on the 1920-unit stage.",
+                                        "type": "number",
+                                        "minimum": 120,
+                                        "maximum": 1800
+                                      },
+                                      "hand": {
+                                        "description": "Performer's own active hand.",
+                                        "type": "string",
+                                        "enum": [
+                                          "left",
+                                          "right"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "actor"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "step"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "loops": {
+                            "description": "Repeat the move list. Cues stay on the continuous grid.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 16
+                          },
+                          "formation": {
+                            "type": "string",
+                            "enum": [
+                              "solo",
+                              "pair",
+                              "line",
+                              "mirror",
+                              "circle"
+                            ]
+                          },
+                          "stagger": {
+                            "description": "Entrance delay per group member in beats.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 8
+                          },
+                          "camera": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 512,
+                                  "description": "Beat from the first downbeat, starting at zero."
+                                },
+                                "shot": {
+                                  "type": "string",
+                                  "enum": [
+                                    "wide",
+                                    "track",
+                                    "two-shot",
+                                    "feet",
+                                    "hands",
+                                    "reaction",
+                                    "push-in",
+                                    "whip"
+                                  ]
+                                },
+                                "actor": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                },
+                                "beats": {
+                                  "description": "Travel or time effect length. Defaults to two beats.",
+                                  "type": "number",
+                                  "minimum": 0.25,
+                                  "maximum": 64,
+                                  "multipleOf": 0.25
+                                },
+                                "shake": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "time": {
+                                  "description": "Visual time only. Catch up by the end of this window.",
+                                  "type": "string",
+                                  "enum": [
+                                    "pause",
+                                    "slow",
+                                    "ramp"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "shot"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "effects": {
+                            "maxItems": 96,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 512,
+                                  "description": "Contact beat. The projectile leaves the hand before this beat."
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "powder",
+                                    "jet",
+                                    "balloon",
+                                    "splash",
+                                    "trail"
+                                  ]
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                },
+                                "target": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                },
+                                "hand": {
+                                  "type": "string",
+                                  "enum": [
+                                    "left",
+                                    "right"
+                                  ]
+                                },
+                                "hit": {
+                                  "type": "string",
+                                  "enum": [
+                                    "shirt",
+                                    "hand",
+                                    "umbrella",
+                                    "miss"
+                                  ]
+                                },
+                                "flight": {
+                                  "description": "Travel in beats. Defaults to one beat or less.",
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 8
+                                },
+                                "color": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                "layer": {
+                                  "type": "string",
+                                  "enum": [
+                                    "front",
+                                    "back"
+                                  ]
+                                },
+                                "stain": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "kind",
+                                "from"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "quality": {
+                            "type": "string",
+                            "enum": [
+                              "off",
+                              "light",
+                              "full"
+                            ]
+                          },
+                          "seed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          }
+                        },
+                        "required": [
+                          "style",
+                          "lead"
+                        ],
+                        "additionalProperties": false
+                      },
                       "storytime": {
                         "description": "Direct illustrated performances. Use full framing with actors and physics. Focus or the speaker selects the lead.",
                         "type": "object",

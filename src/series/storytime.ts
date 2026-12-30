@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const builds = ["regular", "slim", "broad"] as const;
 export const hairstyles = ["bun", "quiff", "bob", "coils", "braids", "beanie"] as const;
-export const wardrobes = ["hoodie", "sweater", "overalls", "varsity", "raincoat", "sailor"] as const;
+export const wardrobes = ["hoodie", "sweater", "overalls", "varsity", "raincoat", "sailor", "kurta"] as const;
 export const species = ["kitten","chick","puppy","rabbit","fox","panda"] as const;
 export const expressions = ["proud", "joy", "content", "curious", "uneasy", "shock", "squint", "flat", "angry", "tender"] as const;
 export const poses = ["rest", "show", "sip", "listen", "inspect", "flinch", "brace", "shrug", "hug", "place"] as const;
