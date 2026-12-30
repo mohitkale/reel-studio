@@ -5,11 +5,108 @@ import path from "node:path";
 import { chromium, expect, type Page } from "@playwright/test";
 import { compileSeries } from "../src/series/compile";
 
+const creative = [
+  "special-delivery","they-need-the-box","double-coffee","what-did-i-miss","five-stars",
+  "the-new-hire","the-forecast-said-sunny","extra-foam","last-bean","one-more-turn",
+  "the-last-white-kurta","the-shortcut","one-small-push","vinyl-to-saturn",
+  "universe-in-a-drop","impossible-transitions","they-need-the-box-portrait","coffee-refill","suitcase-holiday",
+];
+const oldIds = (JSON.parse(readFileSync("examples/niches.json","utf8")) as {
+  entries: {file: string}[];
+}).entries.map(({file}) => file.replace(/\.json$/, ""));
+const entry = (page: string) => pathToFileURL(path.resolve("dist/site/"+page+".html")).href;
+
+async function checkFilmCards(page: Page) {
+  await expect(page.locator(".film video[controls][preload=none]")).toHaveCount(19);
+  for (const id of creative) {
+    const card = page.locator(".film#"+id);
+    const film = card.locator("video");
+    const world = ["one-small-push","the-shortcut"].includes(id);
+    const story = ["special-delivery","they-need-the-box","extra-foam"].includes(id);
+    const file = (world ? "worlds-v3-1-" : story ? "storytime-v3-2-" : "films-v1-") + id;
+    const poster = id === "extra-foam" ? "extra-foam-cast.webp" : id + (world ? ".jpg" : ".webp");
+    await expect(film).toHaveAttribute("poster", "assets/"+poster);
+    await expect(film).toHaveAttribute("src", new RegExp("/"+file+"\\.mp4$"));
+    assert(readFileSync("dist/site/assets/"+poster).length > 0);
+    if (!["vinyl-to-saturn","universe-in-a-drop","impossible-transitions"].includes(id)) {
+      await expect(film.locator("track[kind=captions]")).toHaveAttribute("src","assets/"+id+".vtt");
+      assert.match(readFileSync("dist/site/assets/"+id+".vtt","utf8"),/^WEBVTT[\s\S]*-->/);
+    }
+    if (["coffee-refill","suitcase-holiday"].includes(id)) {
+      await expect(card.getByText("Watch only")).toHaveCount(1);
+      await expect(card.locator("a[download]")).toHaveCount(0);
+    } else {
+      await expect(card.locator("a[download]")).toHaveAttribute("href","storyboards/"+id+".json");
+    }
+  }
+}
+
+async function checkPublicPages(page: Page) {
+  await page.goto(entry("showcase"));
+  await checkFilmCards(page);
+  await expect(page.locator("video")).toHaveCount(19);
+  await expect(page.locator(".spotlight .film-play")).toBeInViewport();
+  await expect(page.locator('.billboard a[href="gallery.html#try"]')).toBeVisible();
+  if (requirePreviews && page.viewportSize()?.width === 390) {
+    for (const id of creative) {
+      const card = page.locator(".film#"+id);
+      const video = card.locator("video");
+      await video.evaluate((v: HTMLVideoElement) => {
+        v.muted = true;
+        if (v.textTracks[0]) v.textTracks[0].mode = "showing";
+      });
+      await card.locator(".film-play").press("Enter");
+      await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
+        v.error?.message ?? v.currentTime), { timeout: 8000 }).toBeGreaterThan(.1);
+      if (await video.locator("track").count()) {
+        await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
+          v.textTracks[0]?.cues?.length ?? 0)).toBeGreaterThan(0);
+      }
+      const dimensions = await video.evaluate((v: HTMLVideoElement) => {
+        v.pause();
+        return [v.videoWidth, v.videoHeight];
+      });
+      assert(dimensions.every(n => n > 0 && n <= 960));
+      const [w,h] = (await card.locator(".film-title span").innerText()).split(":").map(Number);
+      assert(Math.abs(dimensions[0]! / dimensions[1]! - w! / h!) < .01);
+    }
+  }
+  await page.locator('[data-filter="cinematic"]').click();
+  await expect(page.locator("[data-kind]:visible video")).toHaveCount(3);
+  await page.locator('.ideas a[href="#five-stars"]').click();
+  await expect(page.locator("#five-stars")).toBeVisible();
+  await page.locator('[data-filter="all"]').click();
+  await expect(page.locator(".film:visible")).toHaveCount(19);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.equal(oldIds.length,30);
+  for (const id of oldIds)
+    await expect(page.locator(".old-film#"+id)).toHaveAttribute("href","explainers.html#"+id);
+  await page.goto(entry("showcase")+"#"+oldIds[0]);
+  await expect(page).toHaveURL(entry("explainers")+"#"+oldIds[0]);
+  await expect(page.locator("video[controls][preload=none]")).toHaveCount(30);
+  for (const id of oldIds) {
+    const card = page.locator("article#"+id);
+    const poster = await card.locator("video").getAttribute("poster");
+    assert(poster?.endsWith("/niche-"+id+".jpg"));
+    await expect(card.locator("video")).toHaveAttribute("src",new RegExp("/niche-"+id+"\\.mp4$"));
+    await expect(card.locator("a[download]")).toHaveAttribute("href","storyboards/"+id+".json");
+    assert.equal(readFileSync("dist/site/storyboards/"+id+".json","utf8"),readFileSync("examples/niches/"+id+".json","utf8"));
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.goto(entry("mcp"));
+  await expect(page.locator("#special-delivery video")).toHaveCount(1);
+  await expect(page.locator("#setup details[open]")).toHaveCount(0);
+  await page.locator("#setup summary").first().press("Enter");
+  await expect(page.locator("#setup details[open] code")).toBeVisible();
+  await page.goto(entry("docs/index"));
+  await expect(page.locator(".doc-paths a > img")).toHaveCount(4);
+}
+
 const requirePreviews = process.argv.includes("--require-previews");
 
 function checkMediaFiles() {
   const checked = new Set<string>();
-  for (const name of ["index", "gallery", "showcase"]) {
+  for (const name of ["index", "gallery", "showcase", "explainers", "mcp"]) {
     const html = readFileSync(`dist/site/${name}.html`, "utf8");
     const players = [...html.matchAll(/<(?:video|audio)\b[^>]*>/g)];
     assert(players.length > 0, `No players found on ${name}`);
@@ -70,9 +167,18 @@ async function check() {
   assert.match(home, /\/blob\/main\/CONTRIBUTING\.md/);
   assert.doesNotMatch(home, /Good first issues|plan to v1\.0/);
   if (requirePreviews) checkMediaFiles();
+  for (const id of creative.slice(0, -2)) {
+    compileSeries(JSON.parse(readFileSync("dist/site/storyboards/"+id+".json","utf8")));
+  }
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [390, 1280]) {
+    const plain = await browser.newPage({javaScriptEnabled:false, viewport:{width:360,height:844}});
+    await plain.route(/^https?:/, route => route.abort());
+    await plain.goto(entry("showcase"));
+    await expect(plain.locator(".film:visible video[controls]")).toHaveCount(19);
+    await expect(plain.locator(".filters")).toBeHidden();
+    await plain.close();
+    for (const width of [390, 1280, 1440]) {
       const page = await browser.newPage({
         viewport: { width, height: 920 },
         reducedMotion: width === 390 ? "reduce" : "no-preference",
@@ -111,7 +217,25 @@ async function check() {
       await tutorial.locator(".playlist").click();
       await expect(tutorial.locator("iframe")).toHaveAttribute("src",/videoseries\?list=PLT835YydSNYk&autoplay=1/);
       await page.goto(pathToFileURL(path.resolve("dist/site/gallery.html")).href + "#try");
-      await expect(page.locator("#storytime video[controls][preload=none]")).toHaveCount(3);
+      await checkFilmCards(page);
+      await expect(page.locator("#storytime video[controls][preload=none]")).toHaveCount(9);
+      await expect(page.locator("#video-examples .template")).toHaveCount(12);
+      await expect(page.locator("#video-examples video")).toHaveCount(11);
+      await expect(page.locator("#video-examples audio")).toHaveCount(1);
+      await expect(page.locator("#video-examples details[open]")).toHaveCount(0);
+      await expect(page.locator("video")).toHaveCount(30);
+      for (const id of ["listicle", "product-launch", "how-to", "explainer", "data-story",
+        "developer-demo", "comparison", "motivation", "myth-vs-fact", "news-recap", "story", "podcast"]) {
+        const card = page.locator("#video-examples .template#" + id);
+        const player = card.locator("[controls][preload=none]");
+        const file = "/gallery-" + id;
+        if (id !== "podcast") {
+          assert((await player.getAttribute("poster"))?.endsWith(file + ".jpg"));
+        }
+        assert((await player.getAttribute("src"))?.endsWith(file + (id === "podcast" ? ".mp3" : ".mp4")));
+        await expect(card.locator("a[download]")).toHaveAttribute("href", "storyboards/" + id + ".json");
+        await expect(card.locator("[data-board]")).toHaveCount(1);
+      }
       await expect(page.locator("#storytime #they-need-the-box a[download]")).toHaveAttribute("href","storyboards/they-need-the-box.json");
       const films = page.locator("#illustrated-worlds");
       await expect(films.locator("video[controls][preload=none]")).toHaveCount(2);
@@ -163,6 +287,7 @@ async function check() {
       const { episode } = compileSeries(board);
       assert.equal(board.scenes[0].headline, title);
       assert.equal(episode.scenes[0].compose?.physics?.preset, preset);
+      await checkPublicPages(page);
       assert.deepEqual(errors, []);
       await page.close();
     }
