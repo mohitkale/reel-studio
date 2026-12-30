@@ -16,7 +16,8 @@ function routineClock(plan, seconds, quiet=false) {
       cue.time==="slow"?u*(.32+.68*u):u-Math.sin(u*2*Math.PI)*.78/(2*Math.PI);
     beat=cue.at+v*width;
   }
-  return {audio,beat,cue:quiet?undefined:cue,seconds:seconds+(beat-audio)/rate};
+  const previous=cue?.shot==="whip"?plan.camera[plan.camera.indexOf(cue)-1]:undefined;
+  return {audio,beat,cue:quiet?undefined:cue,previous,seconds:seconds+(beat-audio)/rate};
 }
 
 /** @param {import("./routine-plan").RoutinePlan} plan */
@@ -170,8 +171,9 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
     return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
-      headProfile:Math.sin(headTurn),headRear:Math.cos(headTurn),kneel,
+      headProfile:Math.sin(headTurn),headRear:Math.cos(headTurn),kneel,accent,
       lifts:ankles.map(a=>a.lift),
+      followX:lerp(part.x,part.to,lerp(p,smooth(p),.35)),floor:880-role.depth,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(
         7*Math.sin(pi*local-.42)*direction+8*Math.sin(rot-.48)*unit(Math.abs(rot)*2)+9*lunge),
       dip,umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
@@ -284,7 +286,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         const support=hold==="support";
         for(const [body,s] of [[a,-identity],[b,-other]]){
           const x=body.pose[0]+s*body.k*(support?137:76);
-          guide(body,s,x,body.pose[1]-(support?182:34)*body.k,s*53,reach*accent);
+          guide(body,s,x,body.pose[1]-(support?182:34)*body.k,s*53,reach*body.accent);
         }
         if(support && b.dip && identity===side){
           const angle=b.pose[3]*pi/180;

@@ -190,6 +190,13 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
       <NumberField label="First beat (s)" max={30} value={r.offset??0} set={offset=>update({offset})}/>
       <NumberField label="Loops" min={1} max={16} step={1} value={r.loops??1} set={loops=>update({loops})}/>
       <Choice label="Frame" items={["16:9","9:16","1:1"]} value={format} set={format=>change({},world,{format})}/>
+      {!shot.storytime && <label>9:16 phone layout
+        <NativeSelect disabled={locked} value={world.portrait??"split"} onChange={e=>
+          change({},{...world,portrait:e.target.value==="fill"?"fill":"split"})}>
+          <option value="split">Detail and overview</option>
+          <option value="fill">Fill the screen</option>
+        </NativeSelect>
+      </label>}
       <Choice label="Effects quality" items={["full","light","off"] as const} value={r.quality??"full"} set={quality=>update({quality})}/>
       <NumberField label="Particle seed" value={r.seed??1} max={2147483647} step={1} set={seed=>update({seed})}/>
       <label><input type="checkbox" disabled={locked} checked={!!world.reduced} onChange={e=>change({},{...world,reduced:e.target.checked})}/> Reduced motion</label>

@@ -63,7 +63,7 @@ function draw(seconds){
   const shot=data.shots.findLast(s=>s.start<=t) ?? data.shots[0];
   if(data.vertical && data.settings.portrait==="fill"){
     const s=shot.storytime;
-    const tall=s && s.framing!=="full" && s.framing!=="sheet" && !s.keys.some(k=>k.cel);
+    const tall=shot.routine || (s && s.framing!=="full" && s.framing!=="sheet" && !s.keys.some(k=>k.cel));
     el("overview").setAttribute("display",tall?"none":"inline");
     el("detailView").setAttribute("clip-path",tall?"none":"url(#detailMask)");
   }

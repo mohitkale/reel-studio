@@ -181,10 +181,39 @@ describe("shared stage motion",()=>{
   });
 });
 
-it("fits the full-body two-shot above captions in portrait and landscape",()=>{
-  const lens=runInNewContext(["double-coffee/shared","world/movement","world/routine"]
+function routineLens(){
+  return runInNewContext(["double-coffee/shared","world/movement","world/routine"]
     .map(file=>readFileSync("src/engines/hyperframes/"+file+".js","utf8")).join("\n")+"\n;routineCamera") as (clock:ReturnType<typeof routineClock>,bodies:ReturnType<typeof pose>,w:number,h:number,captions:boolean)=>
       {x:number;y:number;z:number;safe:number};
+}
+
+it("keeps the feet insert fixed on the floor while the shoe rises",()=>{
+  const lens=routineLens();
+  const plan=routinePlan({...duo,camera:[{at:0,shot:"feet"}]},cast);
+  const frame=(beat:number)=>lens(routineClock(plan,beat/2),pose(plan,beat),1080,1920,true);
+  const start=frame(.1),lift=frame(.52);
+  expect(lift).toEqual(start);
+  expect(lift.z).toBeGreaterThan(1.25);
+  expect(lift.y+880*lift.z).toBeLessThan(lift.safe);
+});
+
+it("starts a whip in the current two-shot and fits the tall close-up above captions",()=>{
+  const lens=routineLens();
+  const plan=routinePlan({...duo,camera:[{at:0,shot:"two-shot"},{at:2,shot:"whip",actor:"two"}]},cast);
+  const frame=(beat:number)=>lens(routineClock(plan,beat/2),pose(plan,beat),1080,1920,true);
+  expect(frame(2).x).toBeCloseTo(frame(1.999999).x,3);
+  const end=frame(4);
+  expect(end.z).toBeGreaterThan(frame(2).z);
+  const person=pose(plan,4)[1]!;
+  for(const j of [4,9,14,19,24]){
+    expect(end.y+end.z*person.pose[j+1]!).toBeLessThan(end.safe);
+    expect(end.x+end.z*person.pose[j]!).toBeGreaterThan(0);
+    expect(end.x+end.z*person.pose[j]!).toBeLessThan(1080);
+  }
+});
+
+it("fits the full-body two-shot above captions in portrait and landscape",()=>{
+  const lens=routineLens();
   const plan=routinePlan({...duo,camera:[{at:0,shot:"two-shot"}]},cast);
   const bodies=pose(plan,1.25);
   for(const [w,h] of [[1080,1056],[1920,1080]] as const){

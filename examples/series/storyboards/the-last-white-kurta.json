@@ -17,6 +17,7 @@
     ],
     "world": {
       "environment": "market",
+      "portrait": "fill",
       "characters": [
         { "actor": "dev", "design": "beret", "skin": "honey", "scale": 1.08, "sheet": { "hair": "quiff", "outfit": "kurta", "accent": "#2e617f" } },
         { "actor": "rina", "design": "athlete", "skin": "copper", "scale": 0.87, "sheet": { "hair": "braids", "outfit": "varsity", "accent": "#ffdc71" } },
@@ -72,18 +73,19 @@
             "camera": [
               { "at": 0, "shot": "push-in" },
               { "at": 4, "shot": "wide" },
+              { "at": 6, "shot": "track", "actor": "dev" },
               { "at": 10, "shot": "track", "time": "ramp", "beats": 5 },
-              { "at": 16, "shot": "wide" },
               { "at": 20, "shot": "track", "time": "slow", "beats": 4 },
-              { "at": 26, "shot": "wide" },
+              { "at": 27, "shot": "reaction", "actor": "om" },
               { "at": 30, "shot": "reaction" },
               { "at": 34, "shot": "wide" },
               { "at": 38, "shot": "reaction", "actor": "tuli" },
               { "at": 40, "shot": "track" },
               { "at": 43, "shot": "hands", "actor": "tuli" },
               { "at": 46, "shot": "reaction" },
-              { "at": 48, "shot": "wide", "time": "pause", "shake": 0.4 },
-              { "at": 52, "shot": "push-in", "beats": 4 },
+              { "at": 48, "shot": "wide", "time": "pause", "beats": 1, "shake": 0.4 },
+              { "at": 49, "shot": "track", "actor": "dev" },
+              { "at": 52, "shot": "reaction", "actor": "dev" },
               { "at": 58, "shot": "wide" }
             ],
             "effects": [

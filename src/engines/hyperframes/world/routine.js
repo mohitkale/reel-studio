@@ -1,42 +1,70 @@
 // Composition time belongs to speech and captions. Only choreography, props,
 // effects and the lens sample the retimed visual clock.
-function routineCamera(clock,bodies,width,height,captioned){
+function routineCamera(clock,bodies,width,height,captioned,split=false,brand=false){
   const c=clock.cue, shot=c?.shot??"wide";
-  const subject=bodies.find(b=>b.actor===c?.actor)??bodies[0];
-  const safe=height-(captioned?196:54);
+  const tall=height>width, top=tall?112:38;
+  const safe=height-(tall?(brand?(captioned?690:438):captioned?375:156):captioned?216:48);
+  const base=Math.min(width/1920,safe/926,1);
+  const master={x:(width-1920*base)/2,y:(safe-926*base)/2,z:base,safe};
+  if(shot==="wide" && !split){
+    const jolt=(c?.shake??0)*12*(1-smooth((clock.audio-(c?.at??0))/Math.max(.25,(c?.end??2)-(c?.at??0))))**2;
+    return {...master,x:master.x+jolt*Math.sin(47*clock.beat),y:master.y+jolt*Math.cos(37*clock.beat)};
+  }
+  const visible=bodies.filter(b=>b.active);
+  const subject=visible.find(b=>b.actor===c?.actor)??visible[0];
   const u=c?smooth((clock.audio-c.at)/(c.end-c.at)):0;
-  const centered=shot==="track" || shot==="reaction" || shot==="whip";
-  const group=centered?[subject]:[subject,...bodies.filter(b=>b!==subject).slice(0,1)];
+  const single=shot==="track" || shot==="reaction" || shot==="whip";
+  const group=single?[subject]:[subject,...visible.filter(b=>b!==subject).slice(0,1)];
   const points=[];
+  let cx=0,cy=0;
+  const scale=Math.max(...group.map(b=>b.k));
   for(const b of group){
     const p=b.pose,k=b.k;
     const point=(i,margin)=>points.push([p[i],p[i+1],margin*k]);
+    // Follow the path of travel, not the bounce at each individual step.
+    // The actual joints constrain the crop when someone leaves that path.
+    let x=b.followX,y=b.floor-356*k;
     if(shot==="hands"){
-      point((b.contact||b.hand)>0?19:9,88);
+      const wrist=(b.contact||b.hand)>0?19:9;
+      point(wrist,85);
+      x=p[wrist];y=p[wrist+1];
     }else if(shot==="feet"){
-      point(14,105);point(24,105);
+      point(14,82);point(24,82);
+      y=b.floor-85*k;
     }else if(shot==="reaction"){
-      point(4,208);
+      point(4,207);
+      x=mix(x,p[4],.64);y=mix(b.floor-485*k,p[5],.68);
     }else{
-      point(4,203);point(14,71);point(24,71);point(9,62);point(19,62);
-      if(b.umbrella)points.push([p[b.hand>0?19:9],p[b.hand>0?20:10]-181*k,199*k]);
+      point(4,202);point(14,61);point(24,61);point(9,56);point(19,56);
+      if(b.umbrella)points.push([p[b.hand>0?19:9],p[b.hand>0?20:10]-181*k,200*k]);
     }
+    cx+=x/group.length;cy+=y/group.length;
   }
   const left=Math.min(...points.map(p=>p[0]-p[2]));
   const right=Math.max(...points.map(p=>p[0]+p[2]));
-  const top=Math.min(...points.map(p=>p[1]-p[2]));
-  const bottom=Math.max(...points.map(p=>p[1]+p[2]));
-  const max=shot==="reaction"?2.05:shot==="hands"?3.45:shot==="feet"?2.76:1.42;
-  const fit=Math.min(max,(width-92)/(right-left),(safe-46)/(bottom-top));
-  const base=Math.min(width/1920,safe/926,1);
-  const travel=shot==="whip"?smooth((u-.15)/.7):shot==="push-in"?u:1;
-  const z=shot==="wide"?base:mix(base,fit,travel);
-  const cx=mix(960,(left+right)/2,travel),cy=mix(463,(top+bottom)/2,travel);
-  const bound=(target,size,limit)=>limit>=size?Math.min(0,Math.max(size-limit,target)):target;
-  const dx=shot==="wide"?(width-1920*z)/2:bound(width/2-cx*z,width,1920*z);
-  const dy=shot==="wide"?(safe-926*z)/2:bound(safe/2-cy*z,safe,1080*z);
+  const high=Math.min(...points.map(p=>p[1]-p[2]));
+  const low=Math.max(...points.map(p=>p[1]+p[2]));
+  const spread=group.length>1?Math.abs(group[0].followX-group[1].followX):0;
+  const room=safe-top;
+  const limit=shot==="hands"?3.48:shot==="feet"?2.85:shot==="reaction"?(tall?2.7:2.08):tall?2.18:1.42;
+  const envelope=shot==="feet"?spread+365*scale:shot==="hands"?268*scale:
+    shot==="reaction"?424*scale:spread+474*scale;
+  const span=shot==="feet"?310:shot==="hands"?265:shot==="reaction"?430:772;
+  const z=Math.min(limit,(width-88)/Math.max(1,right-left,envelope),
+    room/Math.max(1,low-high,span*scale));
+  const safety=(value,start,end)=>Math.max(start,Math.min(end,value));
   const shake=(c?.shake??0)*14*(1-u)**2;
-  return {x:dx+shake*Math.sin(47*clock.beat),y:dy+shake*Math.cos(37*clock.beat),z,safe};
+  const aimX=width/2-cx*z+shake*Math.sin(47*clock.beat);
+  const aimY=top+room/2-cy*z+shake*Math.cos(37*clock.beat);
+  const bound=(value,size,extent)=>extent>size?safety(value,size-extent,0):value;
+  const x=safety(bound(aimX,width,1920*z),44-left*z,width-44-right*z);
+  const y=safety(bound(aimY,height,1080*z),top-high*z,safe-low*z);
+  if(shot!=="whip" && shot!=="push-in")return {x,y,z,safe};
+  const travel=shot==="whip"?smooth((u-.15)/.7):u;
+  const before=clock.previous;
+  const start=before && !["whip","push-in"].includes(before.shot)
+    ?routineCamera({...clock,cue:before,previous:undefined},bodies,width,height,captioned,split,brand):master;
+  return {x:mix(start.x,x,travel),y:mix(start.y,y,travel),z:mix(start.z,z,travel),safe};
 }
 
 // A shared perspective shoe for both full-body rigs. Keep the ankle
@@ -163,11 +191,63 @@ function routineHead(rig,d){
   move(id+"Shadow",d.pose[0],880-d.depth,0,d.k,d.k);
 }
 
+// Extend the stage in its own coordinates so the full-height lens can
+// open to a wide master without stretching the original scenery.
+function dressRoutine(shot){
+  const room=shot.storytime && !shot.outdoor;
+  const location=room?"room":shot.environment;
+  const set=el("routineSet");
+  if(set.dataset.location===location)return;
+  set.dataset.location=location;
+  const inside=room || location==="station";
+  const night=location==="court" || location==="cafe";
+  const sky=room?"#eac39e":inside?"#36516b":night?"#7976af":"#6ed5db";
+  const floor=room?"#f9dba9":location==="court"?"#dd8060":"#e7a675";
+  set.innerHTML=`<defs>
+    <linearGradient id="stageSky" x2="0" y2="1">
+      <stop stop-color="${inside?"#5d455b":night?"#29294f":"#358ba9"}"/><stop offset="1" stop-color="${sky}"/>
+    </linearGradient>
+    <linearGradient id="stageFloor" x2="0" y2="1">
+      <stop stop-color="${floor}"/><stop offset="1" stop-color="#ac5660"/>
+    </linearGradient>
+    <radialGradient id="stagePool" cx=".5" cy=".48" r=".68">
+      <stop stop-color="#fff6cc" stop-opacity=".26"/><stop offset=".75" stop-color="#fff0cd" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#60395f" stop-opacity=".16"/>
+    </radialGradient>
+  </defs>
+  <g stroke="none">
+    <path d="M-550-1750H2470V72H-550Z" fill="url(#stageSky)"/>
+    <path d="M-550 72H2470V1080H-550Z" fill="${sky}"/>
+    <path d="M-550 678H2470V1090H-550Z" fill="${floor}"/>
+    <path d="M-550 1075H2470V3100H-550Z" fill="url(#stageFloor)"/>
+    ${inside?`<path d="M0-932H1920M0-184H1920" stroke="#886361" stroke-width="24"/>
+      ${repeat(4,i=>`<rect x="${i*525+60}" y="-440" width="225" height="84" rx="38" fill="#ffefc4"/>`)}`:
+      placeSymbol("cloud",100,-537,1.7)+placeSymbol("cloud",1210,-782,1.25)+placeSymbol("cloud",860,-203,.65)}
+    ${night || location==="market"?`<path d="M-10-483Q960 79 1930-483" stroke="#51344e" stroke-width="9"/>
+      ${repeat(14,i=>{
+        const q=(i+.5)/14;
+        return `<g transform="translate(${1940*q-10} ${-466+1124*q*(1-q)})">
+          <circle r="41" fill="#ffde80" opacity=".18"/><circle r="17" fill="#fff1a3" stroke="#6d4148" stroke-width="5"/>
+        </g>`;
+      })}`:""}
+    <g stroke="#773f49" stroke-width="7" opacity=".17">
+      ${repeat(6,i=>`<path d="M-300 ${1190+150*i+23*i*i}H2220"/>`)}
+      ${repeat(9,i=>`<path d="M${(i-4)*338+960} 1080l${(i-4)*432} 1950"/>`)}
+    </g>
+    <path d="M0 1100L1184 2430H0Z" opacity=".09" fill="#622b50"/>
+    <path d="M1920 1080L790 2300H1920Z" opacity=".14" fill="#ffedc6"/>
+  </g>`;
+  el("routineLight").innerHTML='<rect x="-48" y="-50" width="2016" height="1210" fill="url(#stagePool)" stroke="none"/>';
+}
+
 let performing=false;
 function clearRoutine(){
   if(!performing)return;
   performing=false;
   el("routineFar").innerHTML=el("routineNear").innerHTML="";
+  el("routineSet").innerHTML=el("routineLight").innerHTML="";
+  delete el("routineSet").dataset.location;
+  el("caption").style.removeProperty("top");
   for(const {id,member,node} of rigs.values()){
     for(const key of ["Front","Profile","Back"])el(id+key).removeAttribute("opacity");
     el(id+"Profile").removeAttribute("transform");
@@ -181,6 +261,7 @@ function clearRoutine(){
 
 function drawRoutine(shot){
   performing=true;
+  dressRoutine(shot);
   const plan=shot.routine, audioTime=t;
   const clock=routineClock(plan,t-shot.start,reduced);
   const sample=dancePose(plan,clock.beat,reduced,chainJoint,reachHand,socket);
@@ -236,7 +317,7 @@ function drawRoutine(shot){
       stage.dataset.set=set;
       stage.innerHTML=`<defs><clipPath id="shirt32"><path d="M100 400H1600V998Q783 1050 100 998Z"/></clipPath></defs>
         ${shot.outdoor?scenery(shot.environment):storyWideRoom(shot.storytime.set)}
-        <use href="#crowd"/><use href="#passing"/><use href="#cast"/><use href="#foreground"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
+        <use href="#crowd"/><use href="#routineLight"/><use href="#passing"/><use href="#cast"/><use href="#foreground"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
     }
     el("storyBack").innerHTML=floor;
     el("storyCast").innerHTML=storyEnsemble({...shot,actors:cast},clock.seconds);
@@ -252,7 +333,10 @@ function drawRoutine(shot){
       routineHead(rig,a.dance);
     }
   }
-  const camera=routineCamera(clock,sample,data.vertical?1080:1920,data.vertical?1056:1080,
-    !data.vertical && shot.lines.some(l=>l.caption));
+  const tall=data.vertical && data.settings.portrait==="fill";
+  const split=data.vertical && !tall;
+  if(tall)el("caption").style.top=data.settings.credit?"1365px":"1650px";
+  const camera=routineCamera(clock,sample,data.vertical?1080:1920,tall?1920:split?1056:1080,
+    !split && shot.lines.some(l=>l.caption),split && !reduced,!!data.settings.credit);
   move("camera",camera.x,camera.y,0,camera.z);
 }

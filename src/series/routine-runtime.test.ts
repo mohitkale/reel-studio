@@ -70,6 +70,23 @@ it("places a zero-flight burst on a turning shirt and keeps the patch after the 
   expect(document.getElementById("storyCast")!.innerHTML).toContain(patch);
 });
 
+it("switches between full-height and split staging without leaking the routine camera into a manual cut",()=>{
+  const manual={...holi.scenes[0]!,staging:{key:"outside",world:{environment:"park",actors:[{actor:"dev",action:"wave"}]}}};
+  const board={...holi,scenes:[...holi.scenes,manual]};
+  const seek=player(board,"9:16");
+  seek(11);
+  const overview=document.getElementById("overview")!;
+  expect(overview.getAttribute("display")).toBe("none");
+  expect(document.getElementById("routineSet")!.dataset.location).toBe("market");
+  expect(document.getElementById("detailView")!.getAttribute("clip-path")).toBe("none");
+  seek(30.2);
+  expect(overview.getAttribute("display")).toBe("inline");
+  expect(document.getElementById("routineSet")!.childElementCount).toBe(0);
+  expect(document.getElementById("caption")!.style.top).toBe("");
+  seek(11);
+  expect(overview.getAttribute("display")).toBe("none");
+});
+
 it("retains the blocking prop without particles",()=>{
   const source=structuredClone(holi);
   Object.assign(source.scenes[0]!.staging.world.routine,{quality:"off"});
