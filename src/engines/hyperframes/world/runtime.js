@@ -70,6 +70,12 @@ function draw(seconds){
   if(data.settings.credit) drawCredit(shot);
   line=shot.lines.find(l=>t>=l.at && t<l.end);
   el("storytime").setAttribute("display",shot.storytime?"inline":"none");
+  if(shot.routine){
+    drawRoutine(shot);
+    caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
+    return;
+  }
+  if(typeof clearRoutine==="function")clearRoutine();
   if(shot.storytime){
     drawStory(shot);
     caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");

@@ -144,10 +144,12 @@ function storyHead(f,actor,palette){
     ${sheet.hair==="braids"?[-1,1].map(side=>`<g transform="translate(${side*192} 44) rotate(${f.bounce+side*-8})">
       ${repeat(4,i=>`<ellipse cx="${i%2?8:-8}" cy="${i*46}" rx="${53-i*4}" ry="43" fill="${hair}"/>`)}
       <path d="M-36 155L39 160L32 184L-33 180Z" fill="${accent}"/></g>`).join(""):""}
+    <g opacity="${f.dance?smooth((f.dance.rear+.2)/.45):1}">
     ${storyFace(f,sheet,palette)}
     ${storyEyes(f,sheet)}
     ${f.key.view==="profile"?"":`<path d="${f.key.view==="front"?"M-9 72Q3 84 13 70":"M39 54Q43 71 55 73Q70 80 44 87"}" stroke-width="6" stroke="#a54742"/>`}
     ${storyMouth(f,!f.sheet && line?.speaker===actor.id)}
+    </g>
     <g transform="rotate(${f.bounce*.22} 0 -190)">
       <path d="${quiff?"M-192 46Q-252-15-225-145L-268-190L-200-188L-212-252Q-144-217-75-248Q8-300 89-237Q159-270 210-216Q297-164 207-72Q128-30 62-108Q-29-54-126-88L-141 59Z":
         "M-163 45Q-232 16-225-88Q-217-193-91-228Q-16-252 28-218Q100-253 182-181Q223-165 224-92Q228-59 208-32Q145-49 99-126Q79-73-27-47L-15-81Q-67-39-131-38L-134 58Z"}" fill="${hair}"/>

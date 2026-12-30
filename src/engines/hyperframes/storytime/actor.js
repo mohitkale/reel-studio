@@ -17,6 +17,8 @@ function storyCostume(f,actor,p){
       <path d="M13 194L12 217M101 176L106 197" stroke-width="15" stroke="${accent}"/>`:
       `<path d="M-87-28Q3 82 107-25" stroke="${accent}" stroke-width="34"/>
       <path d="M-81-8Q1 102 113-4" stroke-width="7"/>`}
+    ${style==="kurta"?`<path d="M-69-34L0 52 69-34M0 52V224M-186 300H191" stroke="${accent}" stroke-width="12"/>
+      ${repeat(3,i=>`<circle cy="${70+i*58}" r="9" fill="${accent}"/>`)}`:""}
     ${style==="varsity"?`<path d="M0 41V375M-179 324H204M-179 353H204" stroke="#fff3da" stroke-width="17"/>
       <path d="M68 79H151V148L112 174L68 148Z" fill="${accent}"/><path d="M88 111L115 132L136 102"/>`:""}
     ${style==="raincoat"?`<path d="M-153-6L0 54L154-8L96 106L0 54L-97 107Z" fill="${accent}"/>
@@ -127,6 +129,24 @@ function storyActor(f,s,actor){
   const shirt=storyCostume(f,actor,p);
   const costume=f.full?`<g clip-path="url(#shirt32)">${shirt}</g>
     <path d="M${783+f.lean-192*p.build} 1019q${192*p.build} 6 ${396*p.build} 0" stroke-width="13"/>`:shirt;
+  if(f.dance){
+    const d=f.dance, far=d.profile<0?-1:1;
+    const x=783+f.lean, width=.68+.32*d.project;
+    const hem=actor.sheet?.outfit==="kurta"?138:31;
+    const clothes=`<g transform="translate(${x} 977) scale(${width} 1)">
+      <path d="M-192-116H190L${196+d.cloth*3} ${hem}Q0 ${hem+22}-199 ${hem}Z" fill="${p.cloth}"/>
+      <path d="M-192 ${hem-18}Q0 ${hem+1}192 ${hem-18}" stroke="${p.accent}" stroke-width="9"/>
+      <g transform="translate(${-x} -977)">${costume}</g>
+      <g transform="scale(${1/portraitScale})">${d.marks}</g>
+    </g>`;
+    const turn=Math.abs(d.profile);
+    const gaze=turn>.1?far:d.face;
+    const headArt=`<g transform="translate(${f.x} 0) scale(${gaze} 1) translate(${-f.x} 0)">
+      ${face}
+    </g>`;
+    const arm=side=>storyFreeArm(f,p,side);
+    return (turn>.22?arm(far):"")+clothes+(turn>.22?"":arm(far))+headArt+arm(-far)+storyAccent(f);
+  }
   if(!holding) {
     const arm=side=>presentArm(f,p,side,s.present);
     return (f.sideways?arm(1):"")+costume+(f.sideways?"":arm(1))+face+arm(-1)+storyAccent(f);

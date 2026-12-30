@@ -1,0 +1,215 @@
+// Composition time belongs to speech and captions. Only choreography, props,
+// effects and the lens sample the retimed visual clock.
+function routineCamera(clock,bodies,width,height,captioned){
+  const c=clock.cue, shot=c?.shot??"wide";
+  const subject=bodies.find(b=>b.actor===c?.actor)??bodies[0];
+  const safe=height-(captioned?196:54);
+  const u=c?smooth((clock.audio-c.at)/(c.end-c.at)):0;
+  const centered=shot==="track" || shot==="reaction" || shot==="whip";
+  const group=centered?[subject]:bodies.slice(0,2);
+  const points=[];
+  for(const b of group){
+    const p=b.pose,k=b.k;
+    const point=(i,margin)=>points.push([p[i],p[i+1],margin*k]);
+    if(shot==="hands"){
+      point((b.contact||b.hand)>0?19:9,88);
+    }else if(shot==="feet"){
+      point(14,105);point(24,105);
+    }else if(shot==="reaction"){
+      point(4,208);
+    }else{
+      point(4,203);point(14,71);point(24,71);point(9,62);point(19,62);
+      if(b.umbrella)points.push([p[b.hand>0?19:9],p[b.hand>0?20:10]-181*k,199*k]);
+    }
+  }
+  const left=Math.min(...points.map(p=>p[0]-p[2]));
+  const right=Math.max(...points.map(p=>p[0]+p[2]));
+  const top=Math.min(...points.map(p=>p[1]-p[2]));
+  const bottom=Math.max(...points.map(p=>p[1]+p[2]));
+  const max=shot==="reaction"?2.05:shot==="hands"?3.45:shot==="feet"?2.76:1.42;
+  const fit=Math.min(max,(width-92)/(right-left),(safe-46)/(bottom-top));
+  const base=Math.min(width/1920,safe/926,1);
+  const travel=shot==="whip"?smooth((u-.15)/.7):shot==="push-in"?u:1;
+  const z=shot==="wide"?base:mix(base,fit,travel);
+  const cx=mix(960,(left+right)/2,travel),cy=mix(463,(top+bottom)/2,travel);
+  const bound=(target,size,limit)=>limit>=size?Math.min(0,Math.max(size-limit,target)):target;
+  const dx=shot==="wide"?(width-1920*z)/2:bound(width/2-cx*z,width,1920*z);
+  const dy=shot==="wide"?(safe-926*z)/2:bound(safe/2-cy*z,safe,1080*z);
+  const shake=(c?.shake??0)*14*(1-u)**2;
+  return {x:dx+shake*Math.sin(47*clock.beat),y:dy+shake*Math.cos(37*clock.beat),z,safe};
+}
+
+function umbrellaArt(body){
+  if(!body.umbrella)return "";
+  const i=body.hand>0?19:9,p=body.pose;
+  return `<g transform="translate(${p[i]} ${p[i+1]}) scale(${body.k*body.umbrella})" stroke="#372639" stroke-width="8">
+    <path d="M-32 16Q-23 55 0 24V-247" stroke-width="13"/>
+    <g transform="translate(0 -193) rotate(${Math.sin(body.spin*Math.PI/180)*11})">
+      <path d="M-194 50C-163-109 163-109 194 50Q147 14 96 50Q49 14 0 50Q-49 14-96 50Q-147 14-194 50Z" fill="#ed4270"/>
+      <path d="M-96 50Q-98-21 0-70Q98-21 96 50Q49 14 0 50Q-49 14-96 50Z" fill="#ffc338"/>
+      <path d="M0-69V48M-144-6Q-77-75 9-52" stroke="#fff8c1" stroke-width="9"/>
+      <circle cy="-72" r="13" fill="#366977"/>
+    </g></g>`;
+}
+
+// No particle pool or previous-frame state. A backward seek also unwinds stains.
+function routineEffects(plan,origins,beat,bodies,quiet){
+  let front="",back="";
+  for(const body of bodies){body.marks="";front+=umbrellaArt(body);}
+  if(plan.quality==="off")return {front,back};
+  const count=plan.quality==="light"?9:24;
+  for(const [i,e] of plan.effects.entries()){
+    const age=beat-e.at;
+    const target=bodies.find(b=>b.actor===e.target);
+    const color=e.color??(e.kind==="powder"?"#fa4082":"#42ccfc");
+    const rand=j=>{
+      let x=Math.imul(plan.seed+97*i+13*j+7,0x45d9f3b);
+      x=Math.imul(x^(x>>>16),0x45d9f3b);
+      return ((x^(x>>>16))>>>0)/4294967296;
+    };
+    if(target && e.stain && age>=0){
+      target.marks+=`<g fill="${color}" opacity=".87" stroke="none" transform="translate(${(rand(1)-.5)*72} ${-34-rand(2)*63})">
+        <path d="M-14-9Q-7-31 6-16Q32-18 19-2Q32 19 7 12L0 27L-5 8Q-37 11-14-9Z"/>
+        <circle cx="19" cy="-21" r="6"/><circle cx="-19" cy="17" r="4"/></g>`;
+    }
+    if(quiet || beat<e.launch || age>2)continue;
+    const {x,y,tx,ty,depth}=origins[i];
+    const u=clamp((beat-e.launch)/Math.max(.001,e.at-e.launch));
+    const arc=e.kind==="balloon"?168:e.kind==="trail"?55:27;
+    const position=v=>[mix(x,tx,v),mix(y,ty,v)-4*arc*v*(1-v)];
+    const [px,py]=position(u);
+    let art="";
+    if(age<0 && e.kind==="balloon"){
+      art=`<g transform="translate(${px} ${py}) rotate(${u*240})" stroke="#47314a">
+        <path d="M-6 30C-68-2-9-71 26-25Q48 4 6 30L14 43H-13Z" fill="${color}"/>
+        <path d="M-20-4q0-15 13-18" stroke="#fff" stroke-width="7"/></g>`;
+    }else if(e.kind==="jet" || e.kind==="trail"){
+      const start=Math.max(0,u-(e.kind==="trail"?.56:1)+Math.max(0,age)*2);
+      const d=Array.from({length:13},(_,j)=>position(mix(start,u,j/12)).join(" ")).join("L");
+      art=`<g opacity="${.89*clamp(1-age*2)}"><path d="M${d}" stroke="${color}" stroke-width="19"/><path d="M${d}" stroke="#fff" stroke-width="5"/></g>`;
+    }
+    if(e.kind!=="trail" && (age>=0 || e.kind==="powder" || e.kind==="splash")){
+      const chalk=e.kind==="powder";
+      art+=repeat(count,j=>{
+        const theta=rand(j*4)*Math.PI*2;
+        const speed=41+rand(j*4+1)*163;
+        const life=.65+rand(j*4+2)*1.28;
+        const v=clamp(age/life),r=rand(j*4+3);
+        const spread=age<0?u*.17:.12+v;
+        const dx=Math.cos(theta)*speed*spread;
+        const dy=(Math.sin(theta)*speed-113)*spread+(chalk?93:274)*v*v;
+        const size=(chalk?18+r*33:5+r*9)*(1-v);
+        return `<ellipse cx="${px+dx}" cy="${Math.min(876-depth,py+dy)}" rx="${size}" ry="${size*(chalk?.85:1.54)}" opacity="${(chalk?.48:.94)*(1-v)}" fill="${j%7===0?"#fffde5":color}" stroke="none"/>`;
+      });
+    }
+    if(e.layer==="back" || (!e.layer && depth>(target?.depth??0) && age<0))back+=art;
+    else front+=art;
+  }
+  return {front,back};
+}
+
+function routineHead(rig,d){
+  const {id,member}=rig;
+  const side=d.profile<0?-1:1, turn=Math.abs(d.profile);
+  const behind=smooth((.13-d.rear)/.46);
+  const front=el(id+"Front"),profile=el(id+"Profile"),rear=el(id+"Back");
+  for(const item of [front,profile,rear])item.setAttribute("display","inline");
+  front.setAttribute("opacity",1-smooth((turn-.45)/.46));
+  profile.setAttribute("opacity",smooth((turn-.45)/.46));
+  rear.setAttribute("opacity",behind);
+  move(id+"Profile",0,0,0,side,1);
+  move(id+"Face",d.face*13+d.profile*38,0,0,1-.2*turn,1);
+  for(const s of [-1,1])move(id+"Iris"+s,d.face*9-s*3,3);
+  el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
+  const shirt=el(id+"Shirt");
+  shirt.innerHTML=(d.rear<0?wardrobeBack:wardrobe)(member.design,member.color)+d.marks;
+  move(id+"Shirt",0,0,d.cloth*.27,.72+.28*d.project,1);
+  const far=el(id+"Arm"+side),near=el(id+"Arm"+(-side));
+  if(turn>.22)shirt.before(far);else el(id+"Head").before(far);
+  el(id+"Torso").append(near);
+  el(id+"Leg"+(-side)).before(el(id+"Leg"+side));
+  move(id+"Shadow",d.pose[0],880-d.depth,0,d.k,d.k);
+}
+
+let performing=false;
+function clearRoutine(){
+  if(!performing)return;
+  performing=false;
+  el("routineFar").innerHTML=el("routineNear").innerHTML="";
+  for(const {id,member,node} of rigs.values()){
+    for(const key of ["Front","Profile","Back"])el(id+key).removeAttribute("opacity");
+    el(id+"Profile").removeAttribute("transform");
+    node.dataset.view="";
+    setView(rigs.get(member.id),"front");
+    el(id+"Head").before(el(id+"Arm-1"),el(id+"Arm1"));
+    el(id+"Leg1").before(el(id+"Leg-1"));
+    el("cast").append(node);
+  }
+}
+
+function drawRoutine(shot){
+  performing=true;
+  const plan=shot.routine, audioTime=t;
+  const clock=routineClock(plan,t-shot.start,reduced);
+  const sample=dancePose(plan,clock.beat,reduced,chainJoint,reachHand,socket);
+  t=shot.start+clock.seconds;
+  for(const d of sample){
+    const fall=!reduced && sampleBody(shot,d.actor);
+    if(fall){
+      const blend=smooth((fall.steady??0)/.65);
+      d.pose=d.pose.map((v,i)=>mix(fall.pose[i]??v,v,blend));
+      d.profile=0;d.rear=1;d.depth=0;
+    }
+    d.pose.digits=d.fingers;
+  }
+  const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced);
+  const reaction=plan.effects.findLastIndex(e=>e.at<=clock.beat);
+  const hit=shot.impacts.findLast(h=>h.at<=t);
+  const gag=sample.find(d=>d.step==="impact" || d.step==="laugh");
+  const cue=gag?{at:shot.start+gag.move.seconds,x:gag.pose[0]}:reaction>=0?
+    {at:shot.start+plan.effects[reaction].seconds,x:shot.emissions[reaction].tx}:hit;
+  crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},cue);
+  apparatus(shot);
+  handleProp(shot);
+  fingerLayer(new Map());
+  const cast=sample.filter(d=>d.active).sort((a,b)=>b.depth-a.depth).map(d=>({
+    ...shot.actors.find(a=>a.actor===d.actor),dance:d,facing:"right",view:"front",
+    expression:d.step==="impact"?"gasp":d.step==="laugh"?"smile":shot.actors.find(a=>a.actor===d.actor).expression,
+  }));
+  for(const rig of rigs.values()){
+    const extra=shot.extras.find(a=>a.actor===rig.member.id);
+    const visible=extra || (!shot.storytime && cast.some(a=>a.actor===rig.member.id));
+    rig.node.setAttribute("display",visible?"inline":"none");
+    el(rig.id+"Shadow").setAttribute("display",visible?"inline":"none");
+    if(extra)puppet(rig,extra,hit,!reduced&&sampleBody(shot,extra.actor));
+  }
+  t=audioTime;
+  el("routineNear").innerHTML=fx.front;
+  el("routineFar").innerHTML=shot.storytime?"":fx.back;
+  if(shot.storytime){
+    const stage=el("storytime");
+    const set=shot.environment+"-"+shot.storytime.set+"-"+shot.outdoor;
+    if(stage.dataset.set!==set || !el("storyCast")){
+      stage.dataset.set=set;
+      stage.innerHTML=`<defs><clipPath id="shirt32"><path d="M100 400H1600V998Q783 1050 100 998Z"/></clipPath></defs>
+        ${shot.outdoor?scenery(shot.environment):storyWideRoom(shot.storytime.set)}
+        <use href="#crowd"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
+    }
+    el("storyBack").innerHTML=fx.back;
+    el("storyCast").innerHTML=storyEnsemble({...shot,actors:cast},clock.seconds);
+  }else{
+    if(place!==shot.environment){
+      place=shot.environment;
+      el("backdrop").innerHTML=scenery(place);
+    }
+    for(const a of cast){
+      const rig=rigs.get(a.actor);
+      el("cast").append(rig.node);
+      puppet(rig,a,null,null,a.dance.pose);
+      routineHead(rig,a.dance);
+    }
+  }
+  const camera=routineCamera(clock,sample,data.vertical?1080:1920,data.vertical?1056:1080,
+    !data.vertical && shot.lines.some(l=>l.caption));
+  move("camera",camera.x,camera.y,0,camera.z);
+}

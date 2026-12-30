@@ -2,7 +2,7 @@
 // shoulders into the same units used by travelPose and the Matter rig.
 function storyFreeArm(f,p,side){
   const limb=f.limbs?.[side];
-  const sx=783+f.lean+side*177*p.build, sy=721+f.pose[1]*.41;
+  const sx=783+f.lean+side*177*p.build*(f.dance?.project??1), sy=f.dance?977-105/portraitScale:721+f.pose[1]*.41;
   // Keep an unoccupied hand beside the same hip as its shoulder. Open
   // gradually into a gesture, leaving travelling and simulated wrists alone.
   const relax=limb?limb[6]??0:1;
@@ -45,7 +45,7 @@ function storyLeg(pose,side,local,accent,weight){
 function storyBody(a,shot,f,held){
   const sign=a.facing==="left"?-1:1, k=a.scale;
   const hit=shot.impacts.find(h=>a.guarded?h.actor===a.actor:true);
-  const fall=reduced?null:sampleBody(shot,a.actor);
+  const fall=reduced||a.dance?null:sampleBody(shot,a.actor);
   const elapsed=hit?t-hit.at:-1;
   const react=reduced?0:smooth(elapsed*10)*smooth((1.05-elapsed)*3);
   const motion=storyMotion(a,t,reduced,react);
@@ -58,13 +58,13 @@ function storyBody(a,shot,f,held){
     return [sign*(c*x+s*y),c*y-s*x];
   }
   local.sign=sign;
-  if(fall && !fall.balanced){
+  if(a.dance || (fall && !fall.balanced)){
     const [hx,hy]=local(4,pose[3]);
     f.x=783+hx/portraitScale;
     f.y=977+hy/portraitScale;
     f.rot=sign*(pose[6]-pose[3]);
     f.lean=0;
-    f.key={...f.key,face:fall.landing && t>=fall.landing.at?"squint":"shock"};
+    if(!a.dance)f.key={...f.key,face:fall.landing && t>=fall.landing.at?"squint":"shock"};
   } else {
     f.y-=40;
     f.rot+=recoil*-11+dance*beat*6;
@@ -76,7 +76,7 @@ function storyBody(a,shot,f,held){
     const i=side===-1?7:17;
     let [ex,ey]=local(i,pose[3]), [wx,wy]=local(i+2,pose[3]);
     let angle=(pose[i+4]-pose[3])*sign;
-    let style=side===1 && held?.fingers?held.fingers:{fan:.21};
+    let style=a.dance?.fingers[side<0?0:1]??(side===1 && held?.fingers?held.fingers:{fan:.21});
     let relax=0;
     if(direct){
       const wave=side>0?action("wave"):0;
@@ -97,7 +97,8 @@ function storyBody(a,shot,f,held){
     f.limbs[side]=[783+pixel(ex),977+pixel(ey),783+pixel(wx),977+pixel(wy),angle,style,relax];
   }
   const weight=fall||moving||a.strike?0:1;
-  const legs=storyLeg(pose,1,local,f.accent,weight)+storyLeg(pose,-1,local,f.accent,weight);
+  const far=a.dance?.profile<0?-1:1;
+  const legs=storyLeg(pose,far,local,f.accent,weight)+storyLeg(pose,-far,local,f.accent,weight);
   const transform=`translate(${pose[0]} ${pose[1]}) scale(${sign*k} ${k})`;
   return {transform,legs,pose,sign,jump};
 }

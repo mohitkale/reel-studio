@@ -4,7 +4,7 @@ function sampleBody(shot,key){
   for(const track of [...shot.standalone,data.tracks[shot.track]]){
     if(!track)continue;
     const pose=track.poses.find(p=>p.actor===key && track.at+p.first/track.rate>=shot.start);
-    if(!pose)continue;
+    if(!pose || (shot.routine && pose.steady!==undefined && (t-track.at)*track.rate>pose.steady+.65*track.rate))continue;
     const frame=Math.min(pose.frames.length-1,(t-track.at)*track.rate-pose.first);
     if(frame<0)continue;
     const i=Math.floor(frame), next=pose.frames[i+1]??pose.frames[i];
@@ -12,6 +12,7 @@ function sampleBody(shot,key){
       pose:pose.frames[i].map((v,k)=>mix(v,next[k],frame-i)),
       elapsed:t-track.at-pose.first/track.rate,
       rise:pose.rise===undefined?undefined:t-track.at-pose.rise/track.rate,
+      steady:pose.steady===undefined?undefined:t-track.at-pose.steady/track.rate,
       balanced:pose.steady!==undefined && (t-track.at)*track.rate>=pose.steady,
       landing:shot.impacts.find(h=>h.landing===key),
     };
@@ -35,7 +36,7 @@ function drawBody({id,tone,member},pose,face,scale){
   for(const s of [-1,1]){
     const i=s<0?7:17;
     paintArm(id,s,tone[0],member.color,...local(i,torso),...local(i+2,torso),
-      face*(pose[i+4]-torso),s===1 && pose.fingers?pose.fingers:"rest",pose[28]);
+      face*(pose[i+4]-torso),pose.digits?.[s<0?0:1]??(s===1 && pose.fingers?pose.fingers:"rest"),pose[28]);
     const [u,v]=local(i+7,hip);
     leg(id,s,{hip:(pose[27]??32)*s,x:u,y:v,knee:local(i+5,hip),roll:face*(pose[i+9]-hip)},member.color);
     left=Math.min(left,pose[i+7]-40*scale);

@@ -176,7 +176,7 @@ export function checkActors(settings: WorldSettings, cast: string[], beats: Worl
           issues.push({path:[...path,"actors",i],message:"Keep the starting x. Direct travel and steps in routine.moves[].parts or use a separate shot."});
       }
     }
-    if(beat.storytime && ((beat.crowd && !beat.routine) || beat.environment || (!full && (beat.handling || beat.physics || beat.actors)) ||
+    if(beat.storytime && (((beat.crowd || beat.environment) && !beat.routine) || (!full && (beat.handling || beat.physics || beat.actors)) ||
       (beat.camera && !["auto","wide","speaker"].includes(beat.camera))))
       issues.push({path,message:"Use full framing for actors and physics. Set the Storytime room and framing instead of a world location, crowd or tracking camera."});
     if(full && beat.handling && beat.storytime?.prop!=="none")

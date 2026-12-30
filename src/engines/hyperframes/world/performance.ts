@@ -4,7 +4,10 @@ import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
 import { storyGrip, storyGuestPlans } from "../storytime/grip";
-import { gripGoal, socket, travelPose } from "./movement.js";
+import { chainJoint, gripGoal, reachHand, socket, travelPose } from "./movement.js";
+import { storyBuild } from "../storytime/motion.js";
+import { routinePlan } from "@/video/routine-plan";
+import { dancePose, routineClock } from "@/video/routine-motion.js";
 
 type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
 type Crowd = NonNullable<WorldBeat["crowd"]>;
@@ -95,7 +98,11 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const hasProps=cue ? cue.preset!=="clear" : track>=0;
     const visible: NonNullable<WorldBeat["actors"]> = beat.actors ?? cast.map(c=>({actor:c.id}));
     const lead=storyLead(beat,visible.map(a=>a.actor),actor);
-    const crowd:Crowd=beat.storytime ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
+    const routine=beat.routine && routinePlan(beat.routine,visible.map(a=>{
+      const member=cast.find(c=>c.id===a.actor)!;
+      return {...a,scale:member.scale,build:full?storyBuild(member.sheet):1};
+    }));
+    const crowd:Crowd=beat.storytime && !routine ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
     const actors = visible.map((a,i)=>{
@@ -150,6 +157,45 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       }
       return {...a,action,x,to,facing,at,duration,steps,scale,strike,guarded};
     });
+    // The same stage-space channels drive collision bodies and both SVG rigs.
+    function routinePose(key:string, seconds:number) {
+      const clock=routineClock(routine!,seconds);
+      const frame=dancePose(routine!,clock.beat,false,chainJoint,reachHand,socket);
+      return frame.find(body=>body.actor===key)!.pose;
+    }
+    // Anchor emissions and impacts at the actual joint positions once.
+    const emissions=routine?.effects.map(e=>{
+      const sample=(at:number,id:string)=>dancePose(routine,at,!!settings.reduced,chainJoint,reachHand,socket).find(d=>d.actor===id)!;
+      const from=sample(e.launch,e.from);
+      const dest=sample(e.at,e.target??e.from);
+      const i=(e.hand?e.hand==="left"?1:-1:from.hand)>0?19:9;
+      const j=dest.hand>0?19:9;
+      const x=from.pose[i]!,y=from.pose[i+1]!;
+      const sign=Math.sign(dest.pose[0]!-x)||from.face;
+      const hand=e.hit==="hand" || !e.target;
+      const tx=e.hit==="miss"?dest.pose[0]!+sign*218*dest.k:
+        e.hit==="umbrella" || hand ? dest.pose[j]! : dest.pose[0]!;
+      const ty=e.hit==="miss"?866:e.hit==="umbrella"?dest.pose[j+1]!-208*dest.k:
+        hand?dest.pose[j+1]!:dest.pose[1]!-66*dest.k;
+      return {x,y,tx,ty,depth:from.depth};
+    });
+    if(routine){
+      const last=routine.moves.at(-1)!;
+      for(const [i,role] of routine.roles.entries()){
+        const actor=actors.find(a=>a.actor===role.actor)!;
+        actor.x=role.x;
+        actor.to=last.parts[i]!.to;
+        if(!full)marks.set(actor.actor,{x:actor.to,facing:actor.facing});
+      }
+      if(!settings.reduced){
+        for(const e of routine.effects)
+          sounds.push({at:start+e.seconds,kind:e.kind==="trail"?"throw":e.kind==="powder"?"pop":"splash",gain:.46});
+        for(const move of routine.moves){
+          if(move.parts.some(p=>p.step==="impact"))
+            sounds.push({at:start+move.seconds,kind:"impact",gain:.48});
+        }
+      }
+    }
     const h=beat.handling;
     const handling=h && {...h,at:start+h.at,pass:start+handoffTime(beat),
       releaseAt:h.releaseAt===undefined?undefined:start+h.releaseAt,
@@ -226,7 +272,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     function participant(a:typeof participants[number],base:number):Fall {
       return {actor:a.actor,x:a.x,scale:a.scale,facing:a.facing,
         from:Math.max(0,start-base),until:end-base,at:a.action==="fall" || a.action==="stumble"?a.at-base:undefined,
-        motion:a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
+        motion:routine && !("passes" in a) ? seconds=>routinePose(a.actor,base+seconds-start) :
+          a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
         passing:"passes" in a ? seconds=>a.passes.some(p=>base+seconds>=p.enter && base+seconds<=p.exit):undefined,
         recover:a.recover,flinch:a.react==="flinch" && a.action!=="fall" && a.action!=="stumble",
         stumble:a.action==="stumble"?a.duration:a.react==="stumble" && a.action!=="fall"?1.35:undefined};
@@ -259,10 +306,29 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const {hits,poses,rate}=bakeWorld({preset:"clear"},end-at,{falls});
       standalone.push({at,hits,poses,rate});
     }
+    if(routine && !settings.reduced){
+      // Isolate deliberate falls from ordinary partner contact. Limit each
+      // recovery bake to the existing free-body window, even after long rests.
+      for(const move of routine.moves){
+        const falls=move.parts.flatMap((p,i)=>{
+          if(p.step!=="fall")return [];
+          const role=routine.roles[i]!;
+          const actor=actors.find(a=>a.actor===role.actor)!;
+          const at=move.seconds+role.delay*60/routine.bpm;
+          return [{actor:actor.actor,x:p.x,scale:actor.scale,facing:"right",at:at-move.seconds,
+            recover:actor.recover??.15,until:Math.min(8,dur-move.seconds),
+            motion:(seconds:number)=>routinePose(actor.actor,move.seconds+seconds)}];
+        });
+        if(falls.length){
+          const {hits,poses,rate}=bakeWorld({preset:"clear"},Math.min(8,dur-move.seconds),{falls});
+          standalone.push({at:start+move.seconds,hits,poses,rate});
+        }
+      }
+    }
     const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
-      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
+      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,outdoor:!!(routine && beat.environment),
       // Never ship raw recordings to the drawing script.
       crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},
       camera:worldCamera(beat,index), actions:actors,

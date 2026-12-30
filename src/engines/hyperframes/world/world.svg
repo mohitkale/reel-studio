@@ -36,6 +36,7 @@
   <g id="camera"><g id="world">
     <g id="backdrop"/>
     <g id="crowd"/>
+    <g id="routineFar"/>
     <g id="passing"/>
     <g id="shadows" stroke="none"/>
     <g id="cast"/>
@@ -45,6 +46,7 @@
     <g id="fingerPads"/>
     <g id="fx"/>
     <g id="storytime" display="none"/>
+    <g id="routineNear"/>
   </g></g>
   <g id="lesson"/>
 </svg>
