@@ -75,7 +75,65 @@
       group("highlight1", rect(156, 166, 187, 42, 7, sun)) + word(250, 187) +
       group("highlight2", rect(55, 241, 187, 42, 7, sun)) + word(149, 262);
   };
+  // Local story props share the opener palette. Each articulated part is
+  // evaluated at the current time, including the skyline and clock hands.
+  const coin = (x, y, r) => dot(x,y,r,sun,5) + dot(x,y,r*.7,"none",3,"#c57332") +
+    path(`M${x-r*.24} ${y-r*.23}l${r*.48} ${-r*.22}`,"none",4,paper);
+  const city = (x,y,paint) => repeat(6, i => {
+    const h = [45,72,41,96,66,47][i];
+    const left = x + i * 41;
+    return rect(left, y-h, 42, h, 1, paint) + repeat(3, n =>
+      path(`M${left+10+n*10} ${y-h+12}v7`,"none",4,n===i%3?sun:paper));
+  });
+  const carriage = (x,y) => rect(x,y,91,73,12,paper) +
+    rect(x+1,y+3,89,17,6,coral) + rect(x+4,y+57,83,10,4,accent) +
+    repeat(3,i=>rect(x+9+26*i,y+27,21,19,3,blue)) +
+    repeat(2,i=>dot(x+20+49*i,y+75,10,ink));
+  const stack = (x,y,n) => repeat(n,i=>rect(x+(i%3)*2,y-14*i,79,17,7,sun) +
+    path(`M${x+13} ${y+9-i*14}h16`,"none",3,paper));
+  const seat = (x,color) => rect(x+9,221,68,66,9,ink) +
+    rect(x,139,86,100,23,color) + rect(x+9,137,68,33,8,paper) +
+    path(`M${x+16} 185v23m54-23v23`,"none",5,paper) +
+    rect(x-4,219,94,43,16,color) + rect(x-9,256,104,20,6,ink);
   const subjects = {
+    "rail-ticket": () => group("ticket",
+      '<g transform="rotate(-12 200 180)">' +
+      path("M54 83H346Q362 83 362 99V154a25 25 0 0 0 0 50v51q0 17-16 17H54q-17 0-17-17v-51a25 25 0 0 0 0-50V99Q37 83 54 83Z",paper) +
+      rect(53,98,217,38,9,coral) + dot(76,117,7,sun,4) +
+      dot(247,117,7,mint,4) + path("M87 117h151","none",4,paper) +
+      rect(75,154,77,77,18,accent) + rect(86,165,55,29,6,ink) +
+      dot(94,213,7,sun,3) + dot(132,213,7,sun,3) +
+      path("M94 232l-12 16m49-16 12 16M176 159h79m-79 21h48m-48 19h77") +
+      repeat(16,i=>path(`M${175+i*5} 219v27`,"none",i%3?2:5)) +
+      repeat(8,i=>path(`M285 ${97+i*22}v10`,"none",3)) +
+      path("M305 112h34m-34 14h34m-34 14h22") +
+      group("stamp",dot(318,216,29,mint,5)+path("M305 216l9 9 17-20")) +
+      "</g>"),
+    savings: () => rect(94,97,212,207,45,"#c8f8ed") +
+      rect(107,84,186,39,12,accent) + path("M147 85h106") +
+      path("M115 165v-13q0-10 14-10","none",9,paper) +
+      group("deposit",coin(207,61,25)) +
+      stack(132,262,4)+stack(197,263,6)+coin(160,241,38)+coin(231,248,31)+
+      rect(146,132,100,52,8,paper)+path("M197 172l-19-16a10 10 0 0 1 19-7a10 10 0 0 1 19 7Z",coral,4),
+    coins: () => stack(74,267,5)+stack(242,268,9)+stack(159,272,7)+
+      group("toss",coin(178,123,48))+coin(262,250,47)+glint(284,92,21),
+    clock: () => path("M68 44h253M207 48v36m-44-36v36","none",12) +
+      dot(186,187,126,coral)+dot(186,187,109,paper,5) +
+      repeat(12,i=>`<g transform="rotate(${i*30} 186 187)">`+
+        path("M186 91v10","none",i%3?4:8)+"</g>") +
+      path("M186 187l-46-34m46 34 40-66","none",12) +
+      group("secondHand",path("M186 210V106","none",5,coral)) +
+      dot(186,187,10,sun,4)+glint(318,103,23),
+    "window-seats": () => rect(42,53,316,248,33,paper)+
+      rect(65,72,270,146,20,blue)+dot(271,112,28,sun,5)+
+      path("M66 175l60-62 56 52 34-27 42 24 39-26 36 35v44H66Z",mint)+
+      path("M200 78v115","none",10)+seat(85,accent)+group("unfold",seat(228,coral)),
+    train: () => dot(269,113,53,sun,5) + group("skyline",city(92,204,blue)) +
+      group("trainRide",carriage(42,171)+carriage(138,171)+
+        path("M230 173h65q21 0 33 19l35 40q9 16-14 16H230Z",paper) +
+        path("M276 184h44l25 30h-58Z",accent,5) + rect(235,188,23,42,5,coral) +
+        path("M273 232h71","none",7,coral)+dot(254,248,11,ink)+dot(326,248,11,ink)) +
+      path("M29 263h340")+group("tracks",path("M66 280h99m35 0h28m23 0h79","none",7,sun)),
     "tab-close": () => tabs(false),
     "tab-restore": () => tabs(true),
     "page-highlight": highlightedPage,
@@ -315,6 +373,15 @@
   const flip = (t, x) =>
     `translate(${x} 0) scale(${0.02 + 0.98 * progress(t, 0)} 1) translate(${-x} 0)`;
   const motion = {
+    ticket: t => `rotate(${3*Math.sin(2.1*t)} 200 180)`,
+    stamp: t => `translate(318 216) scale(${progress(t,.18)}) translate(-318 -216)`,
+    deposit: t => `translate(0 ${165*progress(t,.38)**2 - 8*Math.sin(Math.PI*progress(t,.72))})`,
+    toss: t => `translate(178 ${113-25*Math.sin(3*t)}) scale(${.19+.81*Math.abs(Math.cos(3*t))} 1) translate(-178 -123)`,
+    secondHand: t => `rotate(${(Math.floor(t)+progress(t%1,0))*6+78} 186 187)`,
+    unfold: t => `translate(271 271) scale(1 ${.12+.88*(1-(1-progress(t,.15))**3)}) translate(-271 -271)`,
+    skyline: t => `translate(${-32*Math.sin(t*.67)} 0)`,
+    trainRide: t => `translate(${8*Math.sin(t*1.5)} ${1.8*Math.sin(t*12)})`,
+    tracks: t => `translate(${28*Math.cos(t*3)} 0)`,
     click: (t) => `translate(${-74 * (1 - progress(t, 0.36))} ${84 * (1 - progress(t, 0.36))})`,
     closing: (t) => `translate(326 95) scale(${1 - progress(t, 0.72)}) translate(-326 -95)`,
     restoring: (t) => `translate(326 95) scale(${progress(t, 0.52)}) translate(-326 -95)`,
@@ -359,6 +426,37 @@
       `translate(${20 * Math.sin(4 * t)} ${-12 * Math.abs(Math.sin(8 * t))})`,
   };
   ext["illustrated-title"] = {
+    // Reuse the episode clock across shots so the city keeps moving through
+    // a cut. Overscan keeps all three aspect ratios covered on a camera push.
+    storySet: () => {
+      const skyline = (near) => repeat(58, column => {
+        const i = column % 12;
+        const x = 48*column, y = (near ? 980 : 914) - ((i*37+13)%72);
+        const windows = repeat(6,j =>
+          (i*13+j*7)%5 < 2 ? "" :
+            `<rect x="${x+9+10*(j%3)}" y="${y+12+16*Math.floor(j/3)}" width="5" height="8" rx="1" fill="${(i+j)%4 ? "#ffd284" : "#8bd8e9"}" opacity="${near?.7:.39}"/>`);
+        return `<rect x="${x}" y="${y}" width="49" height="320" fill="${near?"#0d162f":"#253057"}"/>`+windows;
+      });
+      const stars = repeat(95,i =>
+        `<circle cx="${i*347%1920}" cy="${i*137%770}" r="${1+i%3*.55}" opacity="${.22+.065*(i%6)}" fill="#ffe5b1"/>`);
+      return {
+        bg: "#0c122c", screen: "", css: "",
+        world: `<div style="position:absolute;inset:-120px;background:radial-gradient(ellipse at 52% 82%,#ef9063 0%,#72466a 12%,#242950 28%,#111d3b 60%,#090e21 92%)"></div>
+          <svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;overflow:visible" aria-hidden="true">
+            ${stars}<g data-skyline="far">${skyline(false)}</g><g data-skyline="near">${skyline(true)}</g>
+            <path d="M-100 1022H2020m-2120 20H2020" stroke="#38456a" fill="none" stroke-width="6"/>
+          </svg>`,
+        setup(root,{sceneStart}) {
+          const far = root.querySelector('[data-skyline="far"]');
+          const near = root.querySelector('[data-skyline="near"]');
+          return t => {
+            const time = sceneStart+t;
+            far.setAttribute("transform",`translate(${-60-(time*9)%576})`);
+            near.setAttribute("transform",`translate(${-60-(time*29)%576})`);
+          };
+        },
+      };
+    },
     css: (p) => `
  .${p}-opener {display:grid;align-items:center;box-sizing:border-box;font:700 1em "DM Sans",sans-serif;color:#fff9ef;text-shadow:0 .07em .35em #050819;isolation:isolate;}
  .${p}-opener figure {position:relative; margin:0;display:grid;align-items:center;justify-items:center;height:100%;width:100%;min-height:0}
@@ -433,7 +531,12 @@
         const entry = e.illustration.still
           ? 1
           : 1 - Math.pow(1 - Math.min(t / 0.46, 1), 3);
-        figure.style.transform = `translateY(${(1 - entry) * e.h * 0.09}px) scale(${0.83 + 0.17 * entry})`;
+        const travel = Math.min(1,t/Math.max(.1,c.DUR));
+        const eased = travel*travel*(3-2*travel);
+        const lens = e.illustration.still ? undefined : c.director?.camera;
+        const camera = lens === "push" ? eased : lens === "release" ? 1-eased : 0;
+        const size = (0.83 + 0.17 * entry) * (1 + .08 * camera);
+        figure.style.transform = `translateY(${(1 - entry) * e.h * 0.09}px) scale(${size})`;
         rule.style.transform = `scaleX(${entry})`;
         copy.style.transform = `translateY(${(1 - entry) * e.h * 0.035}px)`;
         for (const part of parts) {

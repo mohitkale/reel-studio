@@ -1,3 +1,4 @@
+import { storyIllustrations } from "@/video/visual-director";
 import { sceneFlowSchema } from "@/video/motion-flow";
 import { physicsCueSchema } from "@/video/physics";
 import { siteColor, sitePicture } from "../site-promo";
@@ -415,6 +416,7 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
 }
 const illustrationSchema = z.strictObject({
   subject: z.enum([
+    ...storyIllustrations,
     "tech",
     "food",
     "travel",

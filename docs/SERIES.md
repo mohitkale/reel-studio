@@ -78,6 +78,16 @@ to remove the automatic setting.
   Repeated café angles share one push. Compatible dance shots ease between
   live poses while close inserts and whip moves keep their cues.
 
+For a plain title card, Auto director can use the headline and narration to
+choose an animated ticket, savings jar, coins, clock, window seats or train.
+The default blueprint set gives these drawings a moving dusk skyline.
+Existing illustrations, highlighted text and supporting copy take priority.
+Choose **Explode** to turn a directed recipe into editable elements.
+
+For eligible recipe episodes without a mood, track or authored score, Auto
+director uses the local warm music preset. Set `"music": "none"` to silence
+it or `"sfx": "off"` to mute just the effects. Timed mutes still apply.
+
 Open **Auto director** in the compilation report to inspect each decision,
 including repeated headlines or adjacent shots with the same template.
 Try [The last seat](../examples/direction/the-last-seat.json). In Preview,

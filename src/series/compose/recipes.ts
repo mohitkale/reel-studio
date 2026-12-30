@@ -7,6 +7,7 @@
  * what the build renders.
  */
 import type { z } from "zod";
+import { directorShotSchema } from "@/video/visual-director";
 
 import { skitPlacement, type SeriesAspect } from "../aspect";
 import { expandRecipeColumn } from "./recipes-column";
@@ -1432,6 +1433,19 @@ interface SceneLike {
   compose?: { elements?: unknown[] } | null;
 }
 
+function directedRecipe(recipe: RecipeElement, shot: SceneLike["director"]): RecipeElement {
+  if (!shot || shot.keep) return recipe;
+  // Auto-generated cards should already be visible as the wipe clears.
+  // Keep explicit timing and never replace existing artwork or supporting copy.
+  const layout = shot.arrange === 2 ? 2 : 1;
+  if (recipe.recipe !== "title-card") return { ...recipe, layout };
+  const card = { ...recipe, layout, in: recipe.in ?? 0 } as const;
+  if (!shot.illustration || recipe.illustration || recipe.sub || recipe.highlight) return card;
+  const framing = shot.beat === "opening" || shot.beat === "close" ? "focus" :
+    layout === 2 ? "reverse" : undefined;
+  return { ...card, illustration: { subject: shot.illustration, framing } };
+}
+
 /** Whether a scene's visuals hold a recipe. */
 export function hasRecipes(scene: SceneLike): boolean {
   return (scene.compose?.elements ?? []).some(
@@ -1455,9 +1469,7 @@ export function expandSceneRecipes<C extends { elements?: unknown[] }>(
   const elements = (scene.compose.elements ?? []).flatMap((e) =>
     (e as { type?: unknown }).type === "recipe"
       ? expandRecipe(
-          scene.director && !scene.director.keep && !(e as RecipeElement).layout
-            ? { ...(e as RecipeElement), layout: scene.director.arrange === 2 ? 2 : 1 }
-            : e as RecipeElement,
+          directedRecipe(e as RecipeElement, scene.director),
           { id: scene.id, lines: scene.lines.length, noCaps: hidden },
           k++,
           aspect,
@@ -1496,6 +1508,7 @@ export function explodeRecipes(
   scene: {
     id: string;
     lines?: unknown[];
+    director?: unknown;
     compose?: unknown;
   },
   aspect: SeriesAspect = "16:9",
@@ -1504,6 +1517,7 @@ export function explodeRecipes(
   const compose = scene.compose as { elements?: unknown[] } | undefined;
   if (!compose || !Array.isArray(compose.elements))
     return { compose: scene.compose, exploded: 0, problems: [] };
+  const shot = scene.director ? directorShotSchema.safeParse(scene.director).data : undefined;
   let exploded = 0;
   const problems: string[] = [];
   const elements = compose.elements.flatMap((e, i) => {
@@ -1517,7 +1531,7 @@ export function explodeRecipes(
       return [e];
     }
     return expandRecipe(
-      parsed.data,
+      directedRecipe(parsed.data, shot),
       { id: scene.id, lines: scene.lines?.length ?? 0, noCaps },
       exploded++,
       aspect,

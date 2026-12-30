@@ -24,7 +24,9 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 Select **Customize video → Motion flow → Auto director** or set
 `"motionFlow": "auto"` in a video storyboard. The local director reads the
 whole script, varies framing, holds on detailed shots and times a few sound
-accents to the action. Open the shot list to inspect repeated visuals and
+accents to the action. In Series it can illustrate travel, money and time
+on plain title cards and fill an empty score with quiet backing music.
+Open the shot list to inspect repeated visuals and
 jump to a scene. Turning off effects leaves the picture plan in place.
 
 Try [The last seat](examples/direction/the-last-seat.json) in **Series →

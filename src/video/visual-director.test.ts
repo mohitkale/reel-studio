@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import story from "../../examples/direction/the-last-seat.json";
 import dance from "../../examples/series/storyboards/one-more-turn.json";
+import { explodeRecipes } from "@/series/compose/recipes";
+import { reelAdvice } from "@/series/reel-review";
 import { compileSeries } from "@/series/compile";
 import { creatorFormats, creatorReel, reelExample } from "@/series/creator-reel";
 import { draftTimeline } from "@/series/draft";
@@ -94,7 +96,12 @@ it("applies the Series plan, keeps original compositions and caches only audible
   const markup = formatComposition(ep.scenes[2]!, "9:16", { prev: ep.scenes[1], next: ep.scenes[3] });
   expect(markup).toContain('"beat":"turn"');
   expect(sceneAudioKey(ep, ep.scenes[2]!)).not.toBe(sceneAudioKey(base, base.scenes[2]!));
-  expect(sceneAudioKey(ep, ep.scenes[1]!)).toBe(sceneAudioKey(base, base.scenes[1]!));
+  expect(ep.scenes[1]!.director?.musicBed).toBe(true);
+  expect(sceneAudioKey(ep, ep.scenes[1]!)).not.toBe(sceneAudioKey(base, base.scenes[1]!));
+  const noMusic = compileSeries({ ...story, music: "none" }).episode;
+  expect(noMusic.scenes.every(s => !s.director?.musicBed)).toBe(true);
+  const dry = compileSeries({ ...story, music: "none", motionFlow: undefined }).episode;
+  expect(sceneAudioKey(noMusic, noMusic.scenes[1]!)).toBe(sceneAudioKey(dry, dry.scenes[1]!));
   const clock = draftTimeline(ep);
   expect(episodeCues(ep, clock).some(c => c.type === "whoosh" &&
     c.t === clock.scenes[2]!.start + ep.scenes[2]!.director!.land)).toBe(true);
@@ -104,6 +111,28 @@ it("applies the Series plan, keeps original compositions and caches only audible
   expect(transitionInto(locked.scenes[3])).toBeUndefined();
   const silent = compileSeries({ ...story, sfx: "off" }).episode;
   expect(episodeCues(silent, draftTimeline(silent))).toEqual([]);
+});
+
+it("illustrates plain story cards on the first frame and leaves explicit copy alone", () => {
+  const ep = compileSeries(story).episode;
+  expect(ep.scenes.map(s => s.director?.illustration)).toEqual([
+    "rail-ticket", "savings", "coins", "clock", "window-seats", "train",
+  ]);
+  const shot = formatComposition(ep.scenes[2]!, "9:16", { prev: ep.scenes[1], next: ep.scenes[3] });
+  expect(shot).toContain('"type":"illustrated-title"');
+  expect(shot).toContain('"in":0');
+  const withBody = compileSeries({ ...story, scenes: story.scenes.map(s =>
+    ({ ...s, body: "An authored detail" })) }).episode;
+  expect(withBody.scenes.every(s => !s.director?.illustration)).toBe(true);
+  expect(formatComposition(withBody.scenes[1]!, "9:16", {})).toContain("An authored detail");
+});
+
+it("keeps illustrated scenes and music in sync with Explode and editor advice", () => {
+  const ep = compileSeries({ ...story, sfx: "off" }).episode;
+  expect(explodeRecipes(ep.scenes[3]!, "9:16").compose).toMatchObject({
+    elements: [{ type: "illustrated-title", illustration: { subject: "clock" } }],
+  });
+  expect(reelAdvice(ep).join(" ")).not.toContain("No backing music");
 });
 
 it.each([...creatorFormats, "board" as const])("directs %s without changing the script or overwriting the mix", (format) => {

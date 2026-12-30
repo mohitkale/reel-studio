@@ -74,7 +74,7 @@ interface SeriesSynth {
   alarm(t0: number, t1: number, gain: number): void;
   errBeep(t: number, gain: number): void;
   cue(t: number, type: string, gain: number, dur: number): void;
-  finish(dir: string, fadeFrom: number): void;
+  finish(dir: string, fadeFrom: number, trim?: { music?: number; sfx?: number }): void;
 }
 
 const SYNTH = path.resolve("src/series/glimpse/kit/tools/audio.mjs");
@@ -305,8 +305,26 @@ export async function scoreEpisode(
   const scene = (id: string) => timeline.scenes.find((s) => s.id === id)!;
   const end = (id: string) => scene(id).start + scene(id).dur;
 
+  const bed = !localMusic && !episode.score.soundtrack && episode.score.musicVolume > 0 &&
+    !episode.scenes.some(s => s.mood || s.world || s.cafe || s.format !== "compose") &&
+    moments.every(m => m.type === "mute") && episode.scenes.some(s => s.director?.musicBed);
   A.music(() => {
     if (localMusic) return;
+    if (bed) {
+      // Use the local warm preset. Carry the same bar clock through adjacent
+      // shots, leaving gaps wherever a creator kept their original direction.
+      let start: number | undefined;
+      episode.scenes.forEach((s,i) => {
+        if (!s.director?.musicBed) return;
+        const sc = timeline.scenes[i]!;
+        start ??= sc.start;
+        if (episode.scenes[i+1]?.director?.musicBed) return;
+        const until = sc.start + sc.dur;
+        A.pads(bpm, start, until, 0.55, A.PROG.warm);
+        A.groove(bpm, start, until, 1, A.PROG.warm, 0.35);
+        start = undefined;
+      });
+    }
     // A single pulse bridges speech-led cuts, including a short last shot.
     if (episode.score.musicVolume && episode.scenes.every(s =>
       s.compose?.elements.some(e => e.type === "site-card" && e.tour))) {
@@ -451,7 +469,13 @@ export async function scoreEpisode(
   const log = console.log;
   console.log = () => {};
   try {
-    A.finish(dir, timeline.total - 1.5);
+    // The synth normalizes each stem separately. A lone quiet accent would
+    // otherwise be promoted to the same peak as a full-scale authored hit.
+    const accentsOnly = cues.length > 0 && episode.scenes.every(s => !s.sfx.length && s.format === "compose");
+    A.finish(dir, timeline.total - 1.5, {
+      ...(bed ? { music: 0.49 } : {}),
+      ...(accentsOnly ? { sfx: 0.37 } : {}),
+    });
   } finally {
     console.log = log;
   }

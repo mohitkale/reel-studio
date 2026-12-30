@@ -243,17 +243,24 @@ function routineEffects(plan,origins,beat,bodies,quiet,carried=[]){
         const speed=41+rand(j*4+1)*163;
         const life=.65+rand(j*4+2)*1.28;
         const v=clamp(age/life),r=rand(j*4+3);
-        const spread=age<0?u*.17:.12+v;
+        // A thrown pinch separates into grains in flight and blooms only
+        // on impact, keeping the hand and the point of contact legible.
+        const dust=chalk && e.at>e.launch;
+        const spread=dust?(age<0?.045+.1*u:.145+v):age<0?u*.17:.12+v;
         const drift=reflected && age>=0?reflected*139*v:0;
         const dx=Math.cos(theta)*speed*spread+drift;
         const dy=(Math.sin(theta)*speed-113)*spread+(chalk?93:274)*v*v-Math.abs(drift)*.55;
-        const size=(chalk?18+r*33:5+r*9)*(1-v);
+        const bloom=dust?smooth(Math.max(0,age)/.27):1;
+        const size=(chalk?mix(3+r*10,18+r*33,bloom):5+r*9)*(1-v);
         return `<ellipse cx="${px+dx}" cy="${Math.min(876-lane,py+dy)}" rx="${size}" ry="${size*(chalk?.85:1.54)}" opacity="${(chalk?.48:.94)*(1-v)}" fill="${j%7===0?"#fffde5":color}" stroke="none"/>`;
       });
     }
     // Paint a flying object just behind the closest intervening actor.
     // Explicit overrides keep the same behaviour for staged reveals.
-    const mask=!e.layer && lane>0 && bodies.filter(b=>b.active && b.depth<lane)
+    // A projectile aimed at the front of a shirt must remain in front of
+    // its recipient. Otherwise it vanishes behind the actor until impact.
+    const mask=!e.layer && lane>0 && bodies.filter(b=>b.active && b.depth<lane &&
+      !(e.hit==="shirt" && e.target===b.actor))
       .sort((a,b)=>b.depth-a.depth)[0];
     if(e.layer==="back")back+=art;
     else if(mask)mask.behind+=art;

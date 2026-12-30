@@ -233,7 +233,10 @@
     };
 
     const setType = spec.set && spec.set.type;
+    const storySet = spec.director?.illustration && setType === "blueprint" &&
+      !spec.set.then?.length && XT()["illustrated-title"]?.storySet;
     const set = (
+      storySet ||
       SETS[setType] ||
       (window.COMPOSE_SETS || {})[setType] ||
       SETS.dark
@@ -471,6 +474,7 @@
               r,
               DUR,
               frame: spec.frame,
+              director,
               tIn,
               tOut,
               p,
@@ -777,7 +781,9 @@
     };
 
     const cinematic = els.some(({ e }) => e.type === "cinematic");
-    const hideAt = cinematic ? DUR : DUR - 0.01;
+    // A cut at a fractional frame still needs its last sample. Hiding
+    // even 10 ms early can expose a black frame before the next host starts.
+    const hideAt = cinematic || spec.fadeOut === 0 ? DUR : DUR - 0.01;
     const draw = (t) => {
       fitText();
       // draw(0) also runs for future scenes. Respect the timed host above us.

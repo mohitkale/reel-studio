@@ -182,6 +182,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       }
     }
     // In a change of hands both dancers close the gap before the far arm reaches.
+    const arch=move.step==="underarm" && move.hold!=="free" && index<2 && !quiet?
+      smooth((p-.09)/.25)*smooth((.91-p)/.26):0;
     const close=move.hold==="change" && index<2?accent*smooth((p-.22)/.22):0;
     const pass=crossing && follower?Math.sin(pi*p)**4:0;
     const brace=move.hold==="support" && index<2?accent:0;
@@ -189,12 +191,15 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     lean=lean*accent+face*((follower?-1:1)*supported*51+close*5+gather*17-28*dodge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     lean+=(gliding?travel:face)*lunge*(21-30*smooth((p-.6)/.28));
     lean+=hand*(14*extend-10*wind+4*follow);
-    hipShift+=hand*(12*extend-17*wind);
+    // Bring the supporting shoulder in towards the pivot and soften the
+    // follower's knees. Keep the planted ankle fixed throughout the turn.
+    hipShift+=hand*(12*extend-17*wind)+face*arch*(follower?8:17);
+    lean+=face*arch*(follower?-4:3);
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     const breath=quiet?0:Math.sin(pi*local);
     // Keep weight moving through long held poses, with an extra duck
     // on the downstage pass and a small recoil when the canopy is hit.
-    drop=drop*accent+44*pass+95*kneel+(61+9*breath)*dodge+(54+8*breath)*lunge+
+    drop=drop*accent+(follower?30*arch:0)+44*pass+95*kneel+(61+9*breath)*dodge+(54+8*breath)*lunge+
       (7*breath+13*Math.abs(deflect))*during("umbrella")+33*gather+29*dip+22*recoil+11*plotLaugh();
     if(carry){
       const steps=[step,neighbor.step];
@@ -387,12 +392,15 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const reach=(carries(plan.moves[a.index-1])?1:smooth(a.age/.52))*
         (carries(plan.moves[a.index+1])?1:smooth((beats-a.age)/.52))*
         (step==="cross-body"?1-smooth((.32-Math.abs(u-.5))/.16):1);
-      const lift=step==="underarm" && !quiet?Math.sin(pi*u)**2:0;
+      // Lead the rotation, sustain the arch through the back view and
+      // lower the joined palms before they separate. The reach circles
+      // below cap the lift for each build without elongating either arm.
+      const lift=step==="underarm" && !quiet?smooth((u-.07)/.25)*smooth((.91-u)/.25):0;
       const transfer=hold==="change";
       const change=transfer?smooth((u-.27)/.31):0;
       const identity=a.move.parts[0].hand??side;
       const other=a.move.parts[1].hand??-side;
-      const level=(hold==="support"?-12:32)-(transfer?70:116)*lift;
+      const level=(hold==="support"?-12:32)-202*lift;
       // Use a single meeting point for the follower throughout a change.
       // Bring the second hand in before letting the first one go.
       const join=()=>{
@@ -401,7 +409,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         const distance=Math.hypot(A[0]-B[0],A[1]-B[1]);
         // Finger pads meet across the gap. The wrists stay a palm apart
         // and the follower stays connected while the far arm comes across.
-        const pad=transfer?24:0;
+        const pad=transfer?24+7*lift:0;
         const room=(165+pad)*(a.k+b.k);
         // Join within the intersection of reach circles. Fade out before the
         // circles separate, including when the partners pass each other.
@@ -409,10 +417,16 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           (transfer?smooth(u/.16)*smooth((1-u)/.29):1);
         if(!strength)return;
         const f=a.k/(a.k+b.k);
-        const x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f);
+        // A hand change swaps the active shoulder. Let the wrists follow
+        // a shorter arc between the faces instead of crossing the lead's jaw.
+        const center=(a.pose[4]+b.pose[4])*.5;
+        const x=lerp(lerp(A[0],B[0],f),center,transfer?.65*lift:0);
+        const y=lerp(A[1],B[1],f);
         const reachY=(joint,k,sign)=>Math.sqrt(Math.max(0,(165*k)**2-(x-sign*pad*k-joint[0])**2));
         const dyA=reachY(A,a.k,side),dyB=reachY(B,b.k,-side);
-        const target=Math.min(A[1]+dyA,B[1]+dyB,Math.max(A[1]-dyA,B[1]-dyB,y+level));
+        const clearance=body=>smooth((193-Math.abs(x-body.pose[4])/body.k)/92);
+        const lower=transfer?lift*Math.max(clearance(a),clearance(b))*54:0;
+        const target=Math.min(A[1]+dyA,B[1]+dyB,Math.max(A[1]-dyA,B[1]-dyB,y+level+lower));
         const arriving=transfer?smooth((u-.19)/.31):0;
         const leaving=transfer?smooth((u-.51)/.25):0;
         for(const [body,socketSide,sign,amount,lane] of [
@@ -420,7 +434,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         ]){
           if(!amount)continue;
           const weight=strength*amount;
-          const angle=transfer?-sign*(90+9*Math.sin(2*pi*u)+lane*21):
+          const angle=transfer?-sign*(90+23*lift+9*Math.sin(2*pi*u)+lane*21):
             Math.atan2(-sign*65,target-body.pose[1]+105*body.k)*180/pi;
           // Arrive underneath the guide hand, then uncurl before drawing
           // the old hand away. The two forearms never chase a single wrist.

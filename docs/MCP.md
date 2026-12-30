@@ -260,9 +260,11 @@ Use [The last seat](../examples/direction/the-last-seat.json) with
 omit `pack` and use `dryRun: true`. The `director` array lists scene IDs,
 labels and planned shots. Inspect `shot.beat`, `shot.camera`, `shot.cut`,
 `shot.repeated` and `shot.reason`. An optional `framing` describes a specialist
-camera. A missing shot or `shot.keep` preserves existing direction. The
-optional `shot.sound` targets `shot.land` seconds into the scene, subject to
-mix settings. Standard video timings are estimates until a take is selected.
+camera. A missing shot or `shot.keep` preserves existing direction. Series
+can return `shot.illustration` for an animated title and `shot.musicBed`
+when the director supplies local accompaniment. The optional `shot.sound`
+targets `shot.land` seconds into the scene, subject to mix settings.
+Standard video timings are estimates until a take is selected.
 
 For fixed Series styles, use the same dry run to inspect the `motionFlow`
 rows for affected scenes. Each row names the scene,

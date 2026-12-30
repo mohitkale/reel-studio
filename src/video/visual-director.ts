@@ -2,9 +2,15 @@ import { z } from "zod";
 import type { ReelBeat, ReelScene } from "./types";
 import { sceneFlowSchema } from "./motion-flow";
 
+export const storyIllustrations = [
+  "rail-ticket", "savings", "coins", "clock", "window-seats", "train",
+] as const;
+
 /** A small, serializable shot list. Timings are local seconds, never wall time. */
 export const directorShotSchema = z.object({
   beat: z.enum(["opening", "setup", "question", "turn", "proof", "reveal", "close"]),
+  illustration: z.enum(storyIllustrations).optional(),
+  musicBed: z.boolean().optional(),
   layout: z.enum(["open", "panel", "band", "hero"]),
   arrange: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   camera: z.enum(["hold", "push", "release", "pan"]),

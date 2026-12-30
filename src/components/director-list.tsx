@@ -14,6 +14,7 @@ export function DirectorList({ rows, onSelect }: { rows: DirectorRow[]; onSelect
       <p className="text-muted-foreground my-2 text-xs">
         {onSelect && "Select a shot to inspect it. "}Sound accents are planned relative to the cut.
         The mix respects existing cues and mute settings.
+        {rows.some(row => row.shot?.musicBed) && " The director plans quiet backing music for eligible shots."}
       </p>
       <ol className="max-h-72 divide-y overflow-y-auto">
         {rows.map(({ id, label, shot, framing }, index) => {
@@ -29,6 +30,7 @@ export function DirectorList({ rows, onSelect }: { rows: DirectorRow[]; onSelect
                 <>
                   <div className="flex flex-wrap items-center gap-x-2 text-xs">
                     <span className="bg-muted rounded px-1.5 py-0.5 font-medium capitalize">{shot.beat}</span>
+                    {shot.illustration && <span>{shot.illustration.replaceAll("-", " ")}</span>}
                     <span>{framing ?? shot.camera}</span>
                     <span>{framing ? shot.flow : shot.cut}</span>
                     {shot.sound && <span>{shot.sound} +{shot.land.toFixed(2)}s</span>}

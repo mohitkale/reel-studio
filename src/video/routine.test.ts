@@ -146,6 +146,18 @@ describe("shared stage motion",()=>{
       expect(Math.hypot(p[j]!-p[j+2]!,p[j+1]!-p[j+3]!)).toBeLessThanOrEqual(83*after[0]!.k+.01);
     }
   });
+  it("raises joined palms before the underarm turn without stretching the wrists",()=>{
+    const plan=shot(turn).routine!;
+    const [lead,follower]=pose(plan,34.5);
+    for(const body of [lead!,follower!]){
+      const side=body.contact;
+      expect(Math.abs(side)).toBe(1);
+      const p=body.pose, j=side<0?9:19;
+      const [x,y]=socket(p,side,body.k,1);
+      expect(y!-p[j+1]!).toBeGreaterThan(70*body.k);
+      expect(Math.hypot(x!-p[j]!,y!-p[j+1]!)).toBeLessThanOrEqual(166*body.k+.01);
+    }
+  });
   it("keeps the elbows outside the shirt when the hands return to the waist",()=>{
     for(const step of ["basic","laugh"] as const){
       const plan=routinePlan({...duo,moves:[{step}]},cast);

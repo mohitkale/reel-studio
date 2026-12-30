@@ -102,7 +102,7 @@
               { "at": 48, "shot": "wide", "time": "pause", "beats": 1, "shake": 0.4 },
               { "at": 49, "shot": "two-shot", "actor": "tuli" },
               { "at": 52, "shot": "reaction", "actor": "dev" },
-              { "at": 58, "shot": "two-shot", "actor": "tuli" }
+              { "at": 56, "shot": "two-shot", "actor": "tuli" }
             ],
             "effects": [
               { "at": 7, "kind": "balloon", "from": "rina", "target": "dev", "hit": "miss", "color": "#fa3287", "flight": 2 },

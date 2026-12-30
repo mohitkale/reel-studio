@@ -184,6 +184,8 @@ export function sceneAudioKey(
     turnGap: scene.data.turnGap,
     mood: scene.mood,
     sfx: directorSound(scene),
+    ...(scene.director?.musicBed ? { musicBed: true } : {}),
+    ...(scene.director?.sound && !scene.sfx.length ? { directorMix: 1 } : {}),
     voice: episode.voice,
     cast: (episode.cast ?? [])
       .filter((c) => speakers.has(c.id))
