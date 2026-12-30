@@ -39,6 +39,9 @@ to current templates; saved historical provenance and existing MP4s remain intac
   `npm run production:worker` is for explicitly managed deployments only.
 - Projects, revisions and jobs live in SQLite (WAL mode, five-second busy
   timeout); takes, uploads, caches and outputs live under `media/`.
+- If a concurrent write blocks a worker checkpoint, the worker tries the
+  database write once more in a fresh transaction. It checks ownership, lease
+  expiry and cancellation again. This never repeats a render or provider call.
 - Voice, editor export, podcast and production work share persisted job state.
   Submission locks the script, brand, caption, take and eligible media inputs, so
   editing cannot change a submitted output. Reconnecting reads saved progress.

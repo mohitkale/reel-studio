@@ -91,6 +91,10 @@ See [Getting started](docs/GETTING_STARTED.md) for setup options or
 Export videos in vertical, square or widescreen formats. Bring your own
 footage and music, or use the 20 bundled CC0 tracks.
 
+If SQLite is busy while saving an export step, the worker can retry the
+[checkpoint write](docs/ARCHITECTURE.md#runtime-jobs-and-recovery) once
+without repeating the render.
+
 Try [physics and reactions](docs/SERIES.md#physics-and-reactions) in Series.
 Drop a ball, tip dominoes, knock down towers or swing a pendulum. In Stickman,
 time a jump, duck or fall to the first collision.
