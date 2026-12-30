@@ -61,7 +61,7 @@
               { "at": 16, "shot": "wide" },
               { "at": 24, "shot": "track" },
               { "at": 32, "shot": "hands" },
-              { "at": 35, "shot": "two-shot" },
+              { "at": 38, "shot": "two-shot" },
               { "at": 40, "shot": "wide" },
               { "at": 47, "shot": "whip", "actor": "gus", "beats": 1 },
               { "at": 48, "shot": "reaction", "actor": "gus", "shake": 0.35, "time": "pause" },

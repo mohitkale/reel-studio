@@ -57,6 +57,8 @@ it("reconstructs the turning cheek and limb layers when scrubbing backwards",()=
   const projected=cheek.getAttribute("transform");
   expect(document.getElementById("hero1Profile")!.getAttribute("display")).toBe("inline");
   expect(document.getElementById("hero1SideHair")!.getAttribute("display")).toBe("inline");
+  expect(document.getElementById("hero1SideFace")!.getAttribute("clip-path")).toBe("url(#hero1Window)");
+  expect(document.getElementById("hero1SideEar")!.getAttribute("transform")).not.toBe(projected);
   seek(16.5);
   expect(cheek.getAttribute("transform")).not.toBe(projected);
   expect(seek(15.77)).toBe(profile);

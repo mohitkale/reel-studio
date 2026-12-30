@@ -146,6 +146,36 @@ describe("shared stage motion",()=>{
       expect(Math.hypot(p[j]!-p[j+2]!,p[j+1]!-p[j+3]!)).toBeLessThanOrEqual(83*after[0]!.k+.01);
     }
   });
+  it("keeps the elbows outside the shirt when the hands return to the waist",()=>{
+    for(const step of ["basic","laugh"] as const){
+      const plan=routinePlan({...duo,moves:[{step}]},cast);
+      for(const {pose:p,k} of pose(plan,2)){
+        const tilt=p[3]!*Math.PI/180;
+        for(const side of [-1,1]){
+          const j=side<0?7:17;
+          const [x,y]=socket(p,side,k,1);
+          const dx=p[j]!-x,dy=p[j+1]!-y;
+          if(step==="laugh" || side*Math.sign(p[0]!-960)>0)
+            expect(side*(dx*Math.cos(tilt)+dy*Math.sin(tilt))).toBeGreaterThan(12*k);
+          expect(Math.hypot(dx,dy)).toBeLessThanOrEqual(83*k+.01);
+          expect(Math.hypot(p[j+2]!-p[j]!,p[j+3]!-p[j+1]!)).toBeLessThanOrEqual(83*k+.01);
+        }
+      }
+    }
+  });
+  it("separates palms and avoids elbow flips through the cross-body reach and release",()=>{
+    const plan=shot(turn).routine!;
+    const lead=(frame:number)=>pose(plan,32+frame*8/90)[0]!.pose;
+    const p=lead(45);
+    expect(Math.hypot(p[9]!-p[19]!,p[10]!-p[20]!)).toBeGreaterThan(28);
+    let prev=lead(0);
+    for(let frame=1;frame<=90;frame++){
+      const now=lead(frame);
+      for(const j of [7,9,17,19])
+        expect(Math.hypot(now[j]!-prev[j]!,now[j+1]!-prev[j+1]!)).toBeLessThan(35);
+      prev=now;
+    }
+  });
   it("uses distinct arm, leg and posture channels with joint reach within 0.01 px",()=>{
     const poses=new Set<string>();
     for(const style of styles){

@@ -262,6 +262,17 @@ function routineEffects(plan,origins,beat,bodies,quiet,carried=[]){
   return {front,back};
 }
 
+// Occlude the near cheek between the hairline and the far silhouette.
+// Both rigs use the same turn, with different skull radii and ear pivots.
+function profileWindow(away,r){
+  const hair=r*(-1.4+2.54*away);
+  const edge=r*(1.58-.64*away);
+  if(hair>=edge)return "M0 0Z";
+  const curve=Math.min(r*.15,(edge-hair)*.35);
+  return `M${hair} ${-r} Q${hair+curve} 0 ${hair-curve} ${1.22*r}
+    H${edge-curve} Q${edge+curve} 0 ${edge-curve} ${-r}Z`;
+}
+
 function routineHead(rig,d){
   const {id,member}=rig;
   el(id+"Behind").innerHTML=stageArt(d,d.behind);
@@ -271,13 +282,23 @@ function routineHead(rig,d){
   // and hair layers makes the scenery visible through a spinning face.
   const view=d.headRear<-.56?"back":turn>.79?"profile":"front";
   setView(rig,view);
-  const away=smooth((.38-d.headRear)/.99);
+  const away=smooth((.45-d.headRear)/1.01);
+  const toward=smooth(d.headRear/.64);
   const dir=d.headProfile<0?-1:1;
   // Project the cheek towards the silhouette, then let the near ear
   // move across it as the head turns away. Keep the skull at full width.
   move(id+"Profile",0,0,0,dir,1);
   el(id+"SideHair").setAttribute("display",away>0?"inline":"none");
-  for(const group of ["Cheek","Temple"])move(id+group,away*134,0,0,1-.89*away,1-.24*away);
+  // The hair highlights keep their handedness as the head crosses the back.
+  move(id+"SideHair",-13*turn*away,0,2*turn*away,dir,1);
+  el(id+"Edge").setAttribute("d",profileWindow(away,170));
+  for(const group of ["SideFace","SideDetails"])
+    el(id+group).setAttribute("clip-path","url(#"+id+"Window)");
+  move(id+"Cheek",away*24,0,0,1-.21*away,1-.09*away);
+  move(id+"Temple",away*83-31*toward,0,0,1-.36*away,1);
+  const tuck=smooth((away-.69)/.31);
+  move(id+"SideEar",172*away-59*toward,7*away,0,1-.33*away-.28*tuck,1-.12*away-.34*tuck);
+  move(id+"SideIris",-10+7*dir*d.gaze,10*d.lookY);
   move(id+"Face",d.gaze*13*d.headRear+d.headProfile*79,0,0,1-.47*turn**2,1);
   move(id+"Back",-d.headProfile*13,0,2*d.headProfile);
   for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3+11*d.lookY);
@@ -381,7 +402,9 @@ function clearRoutine(){
   if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1920 1080");
   for(const {id,member,node} of rigs.values()){
     el(id+"SideHair").setAttribute("display","none");
-    for(const group of ["Profile","Cheek","Temple","Back"])el(id+group).removeAttribute("transform");
+    for(const group of ["Profile","Cheek","Temple","SideEar","SideHair","SideIris","Back"])
+      el(id+group).removeAttribute("transform");
+    for(const group of ["SideFace","SideDetails"])el(id+group).removeAttribute("clip-path");
     el(id+"Behind").innerHTML=el(id+"Cargo").innerHTML="";
     node.dataset.view="";
     setView(rigs.get(member.id),"front");

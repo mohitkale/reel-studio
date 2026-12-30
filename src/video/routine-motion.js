@@ -299,13 +299,9 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       }
       const wx=sx+k*dx,wy=sy+k*dy;
       const drag=front?side*(23*wind-14*follow):0;
-      const angle=Math.atan2(-dx,dy)*180/pi+side*12*pulse*(amount+carry)+drag;
+      const swingAngle=Math.atan2(-dx,dy)*180/pi+side*12*pulse*(amount+carry)+drag;
+      const angle=lerp(swingAngle,side*(68+6*pulse),during("laugh"));
       reachHand(pose,side,k,1,wx,wy,angle);
-      // Resting arms project out from the seams. Lifted elbows fold under
-      // the wrists. Interpolate the bend through depth between the two.
-      const j=side<0?7:17;
-      const bend=side*lerp(.62,-1,smooth((119-dy)/115))*(freeTurn?Math.cos(armTurn):1);
-      pose.splice(j,2,...chainJoint(sx,sy,pose[j+2],pose[j+3],83*k,bend));
       const grasp=front?Math.max(during("umbrella"),cue?.kind==="balloon"?
         smooth((release+1.25)/.58)*(1-smooth((release+.19)/.19)):0):0;
       fingers.push({fan:.16+(amount+carry)*(.45+.21*side*sway)-.12*speed,hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
@@ -347,22 +343,13 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     body.lookY=Math.max(-1,Math.min(1,angle*1.7));
     body.pose[6]+=body.lookY*body.gaze*5;
   }
-  // Blend the elbow's bend as well as the wrist. Switching inverse
-  // kinematics branches for a tiny grip weight would pop the whole sleeve.
-  function guide(body,s,x,y,angle,amount){
+  // Finish positioning wrists before solving elbows. The crossing wrist
+  // turns palm-up through neutral instead of switching direction mid-reach.
+  function guide(body,s,x,y,angle,amount,transfer=false){
     if(amount<=0)return;
-    const {pose,k}=body;
-    const j=s<0?7:17;
-    const [ax,ay]=socket(pose,s,k,1);
-    const dx=pose[j+2]-ax,dy=pose[j+3]-ay;
-    const length=Math.hypot(dx,dy);
-    const height=Math.sqrt(Math.max(0,(83*k)**2-length**2/4));
-    const bend=((pose[j]-ax)*dy-(pose[j+1]-ay)*dx)/Math.max(.001,length*height);
-    const wrist=pose[j+4];
-    const turn=angle-360*Math.round((angle-wrist)/360);
-    reachHand(pose,s,k,1,x,y,turn,amount);
-    if(amount<1)pose.splice(j,2,...chainJoint(ax,ay,pose[j+2],pose[j+3],83*k,
-      lerp(Math.min(1,Math.max(-1,bend)),-s,smooth(amount))));
+    const wrist=body.pose[s<0?11:21];
+    const turn=transfer?angle:angle-360*Math.round((angle-wrist)/360);
+    reachHand(body.pose,s,body.k,1,x,y,turn,amount);
   }
   // Meet the offered palm with the receiving hand. The shared point
   // must be inside both reach circles, including for a much shorter actor.
@@ -401,35 +388,49 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         (carries(plan.moves[a.index+1])?1:smooth((beats-a.age)/.52))*
         (step==="cross-body"?1-smooth((.32-Math.abs(u-.5))/.16):1);
       const lift=step==="underarm" && !quiet?Math.sin(pi*u)**2:0;
-      const change=hold==="change"?smooth((u-.36)/.2):0;
+      const transfer=hold==="change";
+      const change=transfer?smooth((u-.27)/.31):0;
       const identity=a.move.parts[0].hand??side;
       const other=a.move.parts[1].hand??-side;
-      const level=(hold==="support"?-12:32)-116*lift;
+      const level=(hold==="support"?-12:32)-(transfer?70:116)*lift;
       // Use a single meeting point for the follower throughout a change.
       // Bring the second hand in before letting the first one go.
       const join=()=>{
         const start=socket(a.pose,identity,a.k,1),end=socket(a.pose,-identity,a.k,1);
         const A=start.map((v,i)=>lerp(v,end[i],change)),B=socket(b.pose,other,b.k,1);
         const distance=Math.hypot(A[0]-B[0],A[1]-B[1]);
-        const room=165*(a.k+b.k);
+        // Finger pads meet across the gap. The wrists stay a palm apart
+        // and the follower stays connected while the far arm comes across.
+        const pad=transfer?24:0;
+        const room=(165+pad)*(a.k+b.k);
         // Join within the intersection of reach circles. Fade out before the
         // circles separate, including when the partners pass each other.
-        const strength=reach*smooth((room-distance)/35);
+        const strength=reach*smooth((room-distance)/35)*
+          (transfer?smooth(u/.16)*smooth((1-u)/.29):1);
         if(!strength)return;
         const f=a.k/(a.k+b.k);
         const x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f);
-        const reachY=(joint,k)=>Math.sqrt(Math.max(0,(165*k)**2-(x-joint[0])**2));
-        const dyA=reachY(A,a.k),dyB=reachY(B,b.k);
+        const reachY=(joint,k,sign)=>Math.sqrt(Math.max(0,(165*k)**2-(x-sign*pad*k-joint[0])**2));
+        const dyA=reachY(A,a.k,side),dyB=reachY(B,b.k,-side);
         const target=Math.min(A[1]+dyA,B[1]+dyB,Math.max(A[1]-dyA,B[1]-dyB,y+level));
-        const arriving=hold==="change"?smooth((u-.28)/.24):0;
-        const leaving=hold==="change"?smooth((u-.52)/.17):0;
-        for(const [body,socketSide,sign,amount] of [[a,identity,side,1-leaving],[a,-identity,side,arriving],[b,other,-side,1]]){
+        const arriving=transfer?smooth((u-.19)/.31):0;
+        const leaving=transfer?smooth((u-.51)/.25):0;
+        for(const [body,socketSide,sign,amount,lane] of [
+          [a,identity,side,1-leaving,-arriving],[a,-identity,side,arriving,1-leaving],[b,other,-side,1,0],
+        ]){
           if(!amount)continue;
-          const angle=Math.atan2(-sign*65,target-body.pose[1]+105*body.k)*180/pi;
-          const grip=strength*amount;
-          guide(body,socketSide,x,target,angle,grip);
+          const weight=strength*amount;
+          const angle=transfer?-sign*(90+9*Math.sin(2*pi*u)+lane*21):
+            Math.atan2(-sign*65,target-body.pose[1]+105*body.k)*180/pi;
+          // Arrive underneath the guide hand, then uncurl before drawing
+          // the old hand away. The two forearms never chase a single wrist.
+          const arc=transfer?body.k*(lane*19+Math.sin(pi*weight)*(socketSide===sign?22:71)):0;
+          const drawBack=body===a && socketSide===identity?116*Math.sin(pi*leaving):0;
+          guide(body,socketSide,x-sign*(pad+drawBack)*body.k,target+arc,angle,weight,transfer);
           const fingers=body.fingers[socketSide>0?1:0];
-          fingers.hold=grip;fingers.thumb=grip;
+          const grip=transfer?smooth((weight-.38)/.62):weight;
+          if(transfer)fingers.fan=lerp(fingers.fan,.21,weight);
+          fingers.hold=grip;fingers.thumb=transfer?smooth(grip):grip;
           fingers.curl=[.45,.58,.67,.75].map(v=>v*grip);
           if(grip>body.grip){body.grip=grip;body.contact=socketSide;}
         }
@@ -466,6 +467,30 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           fingers.hold=lerp(fingers.hold,.25,weight);
         }
       }
+    }
+  }
+  // Keep bent elbows outside the shirt when a hand comes back to the
+  // waist. Rotate the target with the shoulders, including through a spin.
+  // A reaching arm gradually unfolds into a bend below the wrist.
+  for(const {pose,k,freeTurn,rear} of sample){
+    const angle=pose[3]*pi/180,c=Math.cos(angle),s=Math.sin(angle);
+    for(const side of [-1,1]){
+      const j=side<0?7:17;
+      const [ax,ay]=socket(pose,side,k,1);
+      const dx=pose[j+2]-ax,dy=pose[j+3]-ay;
+      const flank=side*(freeTurn?rear:1);
+      const reach=flank*(c*dx+s*dy),down=c*dy-s*dx;
+      const bend=Math.max(-.32,-down/Math.max(1,Math.hypot(dx,dy)));
+      const flare=lerp(.96,bend,smooth((reach/k-5)/78));
+      const out=flank*flare,low=Math.sqrt(Math.max(0,1-flare*flare));
+      const ex=c*out-s*low,ey=s*out+c*low;
+      // Project from the midpoint toward the elbow target. Stop at the
+      // first reach circle so neither bone stretches, even across the chest.
+      const gap=Math.max(0,(83*k)**2-(dx*dx+dy*dy)/4);
+      const dot=Math.abs(dx*ex+dy*ey),norm=ex*ex+ey*ey;
+      const radius=Math.min(Math.sqrt(gap),2*gap/Math.max(.001,dot+Math.sqrt(dot*dot+4*norm*gap)));
+      pose[j]=ax+dx/2+radius*ex;
+      pose[j+1]=ay+dy/2+radius*ey;
     }
   }
   return sample;
