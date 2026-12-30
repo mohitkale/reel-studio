@@ -476,7 +476,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     const lines: Array<{ text: string; who?: string; say?: string }> = [
       {
         text: scene.narration,
-        who: staging?.speaker ?? (silent && pack.world ? staging?.world?.routine?.lead ?? cast?.[0]?.id : child || host ? cast?.[0]?.id : undefined),
+        who: staging?.speaker ?? staging?.world?.routine?.lead ??
+          ((silent && pack.world) || child || host ? cast?.[0]?.id : undefined),
       },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,

@@ -1,3 +1,4 @@
+import { routineGrid } from "@/video/routine";
 import { reactionSeconds } from "./reaction";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import { foley, type CafeAudio } from "@/engines/hyperframes/double-coffee/foley";
@@ -330,10 +331,18 @@ export async function scoreEpisode(
       }
       const routine = s.world?.routine;
       if (routine && episode.score.musicVolume) {
-        const tempo = routine.bpm ?? 120;
-        const first = sc.start + (routine.offset ?? 0);
-        A.pads(tempo, first, sc.start + sc.dur, .45, A.PROG.warm);
-        A.groove(tempo, first, sc.start + sc.dur, 2, A.PROG.warm, .8);
+        // The usual groove quantizes to episode zero. Schedule the same local
+        // instruments on the shot's explicit anchors, including a late downbeat.
+        const grid = routineGrid(routine);
+        for (let k=0;k<grid.total;k++) {
+          const at=sc.start+grid.time(k);
+          const next=sc.start+grid.time(Math.min(k+1,grid.total));
+          const [bass,chord]=A.PROG.warm[Math.floor(k/4)%A.PROG.warm.length]!;
+          if(k%4===0) A.pad(at,sc.start+grid.time(Math.min(k+4,grid.total)),chord,.43,.12,.2,.025);
+          A.kick(at,k%4===0?.6:.37,Math.min(.24,next-at));
+          A.pluck(at,bass,.43,0,Math.min(.28,next-at));
+          if(k+.5<grid.total) A.tom(sc.start+grid.time(k+.5),.16,k%2?206:280);
+        }
       } else if (s.mood) {
         const prog = A.PROG[s.mood.progression];
         const a = sc.start;

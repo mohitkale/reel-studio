@@ -178,7 +178,8 @@ export function CompilePanel({
           <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.id==="extra-foam" || t.id==="special-delivery" || t.id==="they-need-the-box" ? "Storytime" :
+                {t.id==="one-more-turn" || t.id==="the-last-white-kurta" ? "Dance & action" :
+                  t.id==="extra-foam" || t.id==="special-delivery" || t.id==="they-need-the-box" ? "Storytime" :
                   "world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
             ))}
@@ -199,7 +200,7 @@ export function CompilePanel({
       <MarketingEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <StickEditor input={input} busy={busy} onEdit={editStoryboard} />
       <CafeEditor input={input} busy={busy} onEdit={editStoryboard} />
-      <WorldEditor input={input} busy={busy} onEdit={editStoryboard} />
+      <WorldEditor episodeId={id} input={input} busy={busy} onEdit={editStoryboard} />
       <PhysicsEditor input={input} busy={busy} onEdit={editStoryboard} />
       <PromoControls
         id={id}

@@ -5,19 +5,28 @@ import { z } from "zod";
 import { NativeSelect } from "@/components/ui/native-select";
 import { angles, blocking, checkActors, crowdActions, handoffTime, locations, moods, moves, storyLead, views, worldBeat, worldSettings, type WorldBeat } from "@/series/world";
 import type { ModelSheet } from "@/series/storytime";
+import { routine } from "@/video/routine";
+import { RoutineEditor } from "./routine-editor";
 import { StorytimeEditor } from "./storytime-editor";
 import { StoryCredit } from "./story-performance";
 import { worldPresets, worldPhysics } from "@/video/world-physics";
 
+// Retain temporarily out-of-order cues while rearranging moves. The editor
+// shows cross-field errors inline and the compiler enforces the full contract.
+const editableBeat = worldBeat.extend({routine:z.strictObject(routine.shape).optional()});
 const boardSchema = z.looseObject({
+  voice:z.looseObject({enabled:z.boolean().optional()}).optional(),
+  music:z.string().optional(),
+  sfx:z.string().optional(),
+  format:z.string().optional(),
   pack: z.looseObject({
     id: z.literal("stickman-skit"),
     world: worldSettings,
-    cast: z.array(z.looseObject({ id:z.string(), name:z.string() })),
+    cast: z.array(z.looseObject({ id:z.string(), name:z.string(), color:z.string().optional() })),
   }),
   scenes:z.array(z.looseObject({
     headline:z.string(),
-    staging:z.looseObject({ speaker:z.string().optional(), world:worldBeat.optional(), locked:z.boolean().optional() }).optional(),
+    staging:z.looseObject({ speaker:z.string().optional(), world:editableBeat.optional(), locked:z.boolean().optional() }).optional(),
   })),
 });
 
@@ -44,7 +53,8 @@ function Recovery({ name, delay, change }: {
   </label>;
 }
 
-export function WorldEditor({ input, busy, onEdit }: {
+export function WorldEditor({ input, busy, onEdit, episodeId }: {
+  episodeId?: string;
   input: string;
   busy: boolean;
   onEdit: (text:string) => void;
@@ -87,10 +97,18 @@ export function WorldEditor({ input, busy, onEdit }: {
       },
     };
   }
-  function edit(change:Partial<WorldBeat>, world=defaults) {
+  function edit(change:Partial<WorldBeat>, world=defaults, patch?:{
+    format?:string;music?:string;silent?:boolean;sound?:boolean;cast?:{id:string;name:string;color?:string}[];
+  }) {
     if (!board || busy || scene.staging?.locked) return;
     const next = { ...scene, staging:{ ...scene.staging, world:{ ...beat,...change } } };
-    onEdit(JSON.stringify({...board, pack:{...board.pack,world}, scenes:board.scenes.map((s,i)=>i===selected ? next : s)},null,2));
+    onEdit(JSON.stringify({...board,
+      ...(patch?.format && {format:patch.format}),
+      ...(patch?.music && {music:patch.music}),
+      ...(patch?.sound!==undefined && {sfx:patch.sound?"auto":"off"}),
+      ...(patch?.silent!==undefined && {voice:{...board.voice,enabled:!patch.silent}}),
+      pack:{...board.pack,world,...(patch?.cast && {cast:patch.cast})},
+      scenes:board.scenes.map((s,i)=>i===selected ? next : s)},null,2));
   }
   return (
     <details className="rounded-md border p-3 text-sm">
@@ -101,6 +119,12 @@ export function WorldEditor({ input, busy, onEdit }: {
         </NativeSelect>
         {scene.staging?.locked ? <p>Unlock this scene to edit the performance.</p> :
           <>
+          {(!beat.storytime || full || beat.routine) && <fieldset className="min-w-0" disabled={busy}>
+            <RoutineEditor key={selected} shot={beat} world={defaults} cast={board.pack.cast}
+              episodeId={episodeId} change={edit} format={board.format??"16:9"}
+              locked={board.scenes.some(s=>!!s.staging?.locked)} music={board.music??"auto"}
+              silent={board.voice?.enabled===false} sound={board.sfx!=="off"}/>
+          </fieldset>}
           {beat.storytime && <>
             <StoryCredit key={selected+"-"+Boolean(defaults.credit)} settings={defaults} shot={beat.storytime}
               locked={busy || board.scenes.some(s=>!!s.staging?.locked)}
@@ -133,18 +157,18 @@ export function WorldEditor({ input, busy, onEdit }: {
           </>}
           {(!beat.storytime || full) && <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
             {full && <legend className="mb-2 font-semibold">Full-body direction</legend>}
-            {!full && <>
+            {(!full || beat.routine) && <>
             <label>Location
               <NativeSelect value={beat.environment ?? ""} onChange={e=>edit({environment:worldBeat.shape.environment.parse(e.target.value || undefined)})}>
                 <option value="">Default · {defaults.environment}</option>
                 {locations.map(v=><option key={v}>{v}</option>)}
               </NativeSelect>
             </label>
-            <label>Camera
+            {!full && <label>Camera
               <NativeSelect value={beat.camera ?? "auto"} onChange={e=>edit({camera:worldBeat.shape.camera.parse(e.target.value)})}>
                 {angles.map(v=><option key={v}>{v}</option>)}
               </NativeSelect>
-            </label>
+            </label>}
             <label>Extras
               <NativeSelect value={crowd.count} onChange={e=>{
                 const count=Number(e.target.value);

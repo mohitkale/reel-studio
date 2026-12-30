@@ -84,6 +84,10 @@ function ReviewTrack({
         </label>
       </div>
       <div className="flex flex-wrap gap-2">
+        {[.5,2].map(factor=><Button key={factor} type="button" size="sm" variant="outline"
+          disabled={rate*factor<60 || rate*factor>180} onClick={()=>setTempo(String(rate*factor))}>
+          {factor===.5?"Half time":"Double time"}
+        </Button>)}
         <Button
           size="sm"
           variant="outline"
