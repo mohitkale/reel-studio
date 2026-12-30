@@ -62,6 +62,19 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const recoil=during("impact")*(quiet?.4:1-smooth((p-.42)/.58));
     const dodge=during("dodge");
     const gather=during("anticipate");
+    let deflect=0;
+    if(step==="umbrella" && !quiet && plan.quality!=="off"){
+      for(const e of plan.effects){
+        if(e.target!==role.actor || e.hit!=="umbrella")continue;
+        const delta=beat-e.at;
+        if(delta<-.8 || delta>1)continue;
+        const source=plan.roles.find(r=>r.actor===e.from);
+        const side=Math.sign((source?.x??part.x)-part.x)||hand;
+        // Lean toward the approaching balloon, compress on contact and spring back.
+        deflect+=side*(delta<0?smooth(1+delta/.8):Math.cos(delta*pi*2)*(1-smooth(delta)));
+      }
+    }
+    deflect=Math.max(-1,Math.min(1,deflect));
     const settle=during("recover");
     const laughing=during("laugh");
     const flourish=step==="finish"?(quiet?1:smooth(p*2)):0;
@@ -150,8 +163,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       }
       if(turn){dx=side*(51+24*rear);dy=front?-118:24;}
       if(step==="throw" || step==="offer" || step==="umbrella" || step==="block"){
-        dx=front?(step==="umbrella"?91:141)*side:side*50;
-        dy=front?(step==="umbrella"?-50:step==="offer"?11:step==="throw"?-20-56*pulse:-71):80;
+        dx=front?(step==="umbrella"?80+hand*deflect*21:141)*side:side*50;
+        dy=front?(step==="umbrella"?-88:step==="offer"?11:step==="throw"?-20-56*pulse:-71):80;
       }
       if(step==="impact" || step==="dodge" || step==="slide"){dx=side*118;dy=front?-87:42;}
       if(step==="anticipate" || step==="recover" || step==="laugh"){dx=side*(step==="laugh"?-20:50);dy=59+24*pulse;}
@@ -176,7 +189,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       followX:lerp(part.x,part.to,lerp(p,smooth(p),.35)),floor:880-role.depth,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(
         7*Math.sin(pi*local-.42)*direction+8*Math.sin(rot-.48)*unit(Math.abs(rot)*2)+9*lunge),
-      dip,umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
+      dip,umbrella:step==="umbrella" && quiet?1:during("umbrella"),
+      tilt:13*deflect,spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });
   // Give crossing performers a separate lane. Only move the upstage
   // silhouette and shadow, leaving the downstage pair's marks untouched.
@@ -306,4 +320,21 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
   return sample;
 }
 
-if(typeof module!=="undefined") module.exports={dancePose,routineClock};
+// The canopy and the projectile use this same wrist transform, including
+// the lean from impact and the rocking edge of the spinning canopy.
+function canopyPoint(body,side){
+  const i=body.hand>0?19:9;
+  const t=side>0?.82:.18;
+  const v=1-t;
+  const localX=-194*v**3-489*v*v*t+489*v*t*t+194*t**3;
+  const localY=50-477*v*t;
+  const tilt=body.tilt*Math.PI/180;
+  const angle=tilt+Math.sin(body.spin*Math.PI/180)*11*Math.PI/180;
+  const k=body.k*body.umbrella;
+  return [
+    body.pose[i]+k*(226*Math.sin(tilt)+Math.cos(angle)*localX-Math.sin(angle)*localY),
+    body.pose[i+1]+k*(-226*Math.cos(tilt)+Math.sin(angle)*localX+Math.cos(angle)*localY),
+  ];
+}
+
+if(typeof module!=="undefined") module.exports={dancePose,routineClock,canopyPoint};

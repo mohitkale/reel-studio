@@ -198,6 +198,8 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
         </NativeSelect>
       </label>}
       <Choice label="Effects quality" items={["full","light","off"] as const} value={r.quality??"full"} set={quality=>update({quality})}/>
+      <label><input type="checkbox" checked={!!r.keepStains}
+        onChange={e=>update({keepStains:e.target.checked||undefined})}/> Keep stains from previous scene</label>
       <NumberField label="Particle seed" value={r.seed??1} max={2147483647} step={1} set={seed=>update({seed})}/>
       <label><input type="checkbox" disabled={locked} checked={!!world.reduced} onChange={e=>change({},{...world,reduced:e.target.checked})}/> Reduced motion</label>
     </div>

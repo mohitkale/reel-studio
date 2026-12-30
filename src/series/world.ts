@@ -32,7 +32,7 @@ const crowd = z.strictObject({
 export const worldSettings = z.strictObject({
   soundtrack: cinematicTrack.optional().describe("Local episode track. Trim to its first downbeat, then start at the routine offset."),
   credit: credit.optional().describe("Opt-in watermark throughout the episode and identity for Storytime end cards."),
-  portrait: z.enum(["split","fill"]).optional().describe("Fill a phone frame with one Storytime portrait or retain the two-panel overview."),
+  portrait: z.enum(["split","fill"]).optional().describe("Fill the phone frame with a routine or Storytime portrait, or retain the two-panel overview."),
   environment: z.enum(locations).describe("Starting location for the cast."),
   crowd: crowd.optional().describe("Default background extras and floor participants."),
   characters: z.array(z.strictObject({

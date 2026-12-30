@@ -94,7 +94,7 @@
               { "at": 18, "kind": "trail", "from": "dev", "color": "#ffc720" },
               { "at": 23, "kind": "jet", "from": "om", "target": "dev", "hit": "umbrella", "color": "#50c7fe" },
               { "at": 26, "kind": "balloon", "from": "rina", "target": "dev", "hit": "umbrella", "color": "#ff5875", "flight": 2 },
-              { "at": 28, "kind": "splash", "from": "dev", "target": "om", "hit": "shirt", "color": "#ff5875", "stain": true },
+              { "at": 28, "kind": "splash", "flight": 2, "from": "dev", "target": "om", "hit": "shirt", "color": "#ff5875", "stain": true },
               { "at": 45, "kind": "powder", "from": "tuli", "target": "dev", "hit": "shirt", "flight": 0.5, "color": "#f55397", "stain": true },
               { "at": 48, "kind": "jet", "from": "rina", "target": "dev", "color": "#11c4de", "stain": true },
               { "at": 49, "kind": "balloon", "from": "om", "target": "dev", "color": "#ff8624", "stain": true },

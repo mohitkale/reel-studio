@@ -8,7 +8,7 @@ import { chainJoint, gripGoal, reachHand, socket, travelPose } from "./movement.
 import { storyBuild } from "../storytime/motion.js";
 import { routineGrid } from "@/video/routine";
 import { routinePlan } from "@/video/routine-plan";
-import { dancePose, routineClock } from "@/video/routine-motion.js";
+import { canopyPoint, dancePose, routineClock } from "@/video/routine-motion.js";
 
 type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
 type Crowd = NonNullable<WorldBeat["crowd"]>;
@@ -69,6 +69,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
   const setups:Setup[]=[];
   const marks = new Map<string,{x:number;facing:string}>();
   let location = settings.environment;
+  type Mark = { actor:string; color:string; markX:number; markY:number };
+  const wardrobe = new Map<string,Mark[]>();
   let track = -1;
   const staged = episode.scenes.map((scene,index)=>{
     const beat = scene.world ?? {};
@@ -183,6 +185,12 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const i=(e.hand?e.hand==="left"?1:-1:from.hand)>0?19:9;
       const j=dest.hand>0?19:9;
       const x=from.pose[i]!,y=from.pose[i+1]!;
+      const trace=e.kind==="trail" && !e.target && routine.quality!=="off" && !settings.reduced?
+        Array.from({length:routine.quality==="light"?5:9},(_,j)=>{
+          const n=routine.quality==="light"?4:8;
+          const wrist=sample(e.launch+(e.at-e.launch)*j/n,e.from).pose;
+          return [wrist[i]!,wrist[i+1]!];
+        }):undefined;
       const sign=Math.sign(dest.pose[0]!-x)||from.face;
       const hand=e.hit==="hand" || !e.target;
       // Choose one local patch, then project it through the same costume
@@ -192,13 +200,42 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const markY=e.stain?-64+29*Math.sin(theta):-66;
       const turn=(dest.pose[3]!+(full?0:.27*dest.cloth))*Math.PI/180;
       const projected=markX*(full?.68+.32*dest.project:.72+.28*dest.project);
+      const rim=e.hit==="umbrella" && dest.umbrella?canopyPoint(dest,-sign):undefined;
       const tx=e.hit==="miss"?dest.pose[0]!+sign*218*dest.k:
-        e.hit==="umbrella" || hand ? dest.pose[j]! :
+        rim?rim[0]!:hand ? dest.pose[j]! :
           dest.pose[0]!+dest.k*(projected*Math.cos(turn)-markY*Math.sin(turn));
-      const ty=e.hit==="miss"?866:e.hit==="umbrella"?dest.pose[j+1]!-208*dest.k:
+      const ty=e.hit==="miss"?866:rim?rim[1]!:
         hand?dest.pose[j+1]!:dest.pose[1]!+dest.k*(projected*Math.sin(turn)+markY*Math.cos(turn));
-      return {x,y,tx,ty,depth:from.depth,markX,markY};
+      const color=e.color??(e.kind==="powder"?"#fa4082":"#42ccfc");
+      return {x,y,tx,ty,depth:from.depth,endDepth:dest.depth,markX,markY,trace,color,
+        reflected:rim?-sign:0};
     });
+    // Resolve continuity in storyboard order once. Playback can jump
+    // directly into the next scene without replaying the previous one.
+    if(!beat.routine?.keepStains)wardrobe.clear();
+    const carried=routine && beat.routine?.keepStains?
+      routine.roles.flatMap(role=>wardrobe.get(role.actor)??[]):undefined;
+    if(routine && emissions){
+      for(const [i,e] of routine.effects.entries()){
+        const point=emissions[i]!;
+        if(e.kind==="splash" && !e.hand){
+          const impact=routine.effects.findIndex(other=>other.hit==="umbrella" &&
+            other.target===e.from && Math.abs(other.at-e.launch)<1e-6);
+          const rim=emissions[impact];
+          if(rim?.reflected){
+            point.x=rim.tx;
+            point.y=rim.ty;
+            point.depth=rim.endDepth;
+          }
+        }
+      }
+      for(const {e,i} of routine.effects.map((e,i)=>({e,i})).sort((a,b)=>a.e.at-b.e.at)){
+        if(!e.stain || !e.target || routine.quality==="off")continue;
+        const {color,markX,markY}=emissions[i]!;
+        const marks=wardrobe.get(e.target)??[];
+        wardrobe.set(e.target,[...marks,{actor:e.target,color,markX,markY}].slice(-12));
+      }
+    }
     if(routine){
       const last=routine.moves.at(-1)!;
       for(const [i,role] of routine.roles.entries()){
@@ -355,7 +392,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
-      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,outdoor:!!(routine && beat.environment),
+      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,carried,outdoor:!!(routine && beat.environment),
       // Never ship raw recordings to the drawing script.
       crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},
       camera:worldCamera(beat,index), actions:actors,

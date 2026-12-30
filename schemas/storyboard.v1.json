@@ -856,7 +856,7 @@
                   "additionalProperties": false
                 },
                 "portrait": {
-                  "description": "Fill a phone frame with one Storytime portrait or retain the two-panel overview.",
+                  "description": "Fill the phone frame with a routine or Storytime portrait, or retain the two-panel overview.",
                   "type": "string",
                   "enum": [
                     "split",
@@ -3646,6 +3646,10 @@
                               "light",
                               "full"
                             ]
+                          },
+                          "keepStains": {
+                            "description": "Bring the most recent 12 clothing marks per actor from the previous routine scene. Omit to start clean.",
+                            "type": "boolean"
                           },
                           "seed": {
                             "type": "integer",

@@ -45,12 +45,12 @@ function rig(member,i){
   const head=el(id+"Head");
   head.innerHTML=`<g id="${id}Front">${head.innerHTML}</g>`+alternateHead(id,member,tone);
   node.dataset.view="front";
-  node.innerHTML=`<g id="${id}Hip">
+  node.innerHTML=`<g id="${id}Behind"/><g id="${id}Hip">
     <g id="${id}Leg-1"/><g id="${id}Leg1"/>
     <g id="${id}Torso">
       <path d="M-31-187V-124H31V-187Z" fill="${tone[0]}"/>
       <g id="${id}Shirt">${wardrobe(design,color)}</g><g id="${id}Arm-1"/><g id="${id}Arm1"/>
-    </g></g>`;
+    </g></g><g id="${id}Cargo"/>`;
   el(id+"Torso").append(head);
   return {id,node,tone,member,i};
 }

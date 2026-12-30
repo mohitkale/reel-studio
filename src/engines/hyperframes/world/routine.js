@@ -36,7 +36,12 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,brand=fal
       x=mix(x,p[4],.64);y=mix(b.floor-485*k,p[5],.68);
     }else{
       point(4,202);point(14,61);point(24,61);point(9,56);point(19,56);
-      if(b.umbrella)points.push([p[b.hand>0?19:9],p[b.hand>0?20:10]-181*k,200*k]);
+      if(b.umbrella){
+        const i=b.hand>0?19:9,tilt=b.tilt*Math.PI/180;
+        const size=k*b.umbrella;
+        const center=p[i]+226*size*Math.sin(tilt),rise=p[i+1]-226*size*Math.cos(tilt);
+        points.push([center-139*size,rise,105*size],[center+139*size,rise,105*size]);
+      }
     }
     cx+=x/group.length;cy+=y/group.length;
   }
@@ -92,11 +97,13 @@ function soleShadows(bodies){
 function umbrellaArt(body){
   if(!body.umbrella)return "";
   const i=body.hand>0?19:9,p=body.pose;
-  return `<g transform="translate(${p[i]} ${p[i+1]}) scale(${body.k*body.umbrella})" stroke="#372639" stroke-width="8">
-    <path d="M-32 16Q-23 55 0 24V-247" stroke-width="13"/>
-    <g transform="translate(0 -193) rotate(${Math.sin(body.spin*Math.PI/180)*11})">
+  return `<g transform="translate(${p[i]} ${p[i+1]}) scale(${body.k*body.umbrella}) rotate(${body.tilt})" stroke="#372639" stroke-width="8">
+    <path d="M-32 16Q-23 55 0 24V-269" stroke-width="13"/>
+    <path d="M-32 16Q-23 55 0 24V-24" stroke="#ffc338" stroke-width="8"/>
+    <g transform="translate(0 -226) rotate(${Math.sin(body.spin*Math.PI/180)*11})">
       <path d="M-194 50C-163-109 163-109 194 50Q147 14 96 50Q49 14 0 50Q-49 14-96 50Q-147 14-194 50Z" fill="#ed4270"/>
       <path d="M-96 50Q-98-21 0-70Q98-21 96 50Q49 14 0 50Q-49 14-96 50Z" fill="#ffc338"/>
+      <path d="M-192 47Q0-45 192 47Q147 14 96 50Q49 14 0 50Q-49 14-96 50Q-147 14-192 47Z" fill="#851a4a" opacity=".33" stroke="none"/>
       <path d="M0-69V48M-144-6Q-77-75 9-52" stroke="#fff8c1" stroke-width="9"/>
       ${repeat(6,j=>{
         const yaw=body.spin*Math.PI/180+j*Math.PI/3;
@@ -110,41 +117,87 @@ function umbrellaArt(body){
 }
 
 // No particle pool or previous-frame state. A backward seek also unwinds stains.
-function routineEffects(plan,origins,beat,bodies,quiet){
+function stageArt(body,art){
+  if(!art)return "";
+  return `<g transform="scale(${1/body.k}) translate(${-body.pose[0]} ${-body.pose[1]})">${art}</g>`;
+}
+function stainArt({color,markX,markY},size){
+  return `<g fill="${color}" opacity=".87" stroke="none" transform="translate(${markX} ${markY})">
+    <g transform="scale(${size})">
+      <path d="M-14-9Q-7-31 6-16Q32-18 19-2Q32 19 7 12L0 27L-5 8Q-37 11-14-9Z"/>
+      <circle cx="19" cy="-21" r="6"/><circle cx="-19" cy="17" r="4"/>
+      <path d="M-12 6Q-13 23-10 27Q-7 29-8 18L-7 5Z"/>
+    </g></g>`;
+}
+function balloonArt(x,y,color,scale,angle){
+  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" stroke="#47314a">
+    <path d="M-6 30C-68-2-9-71 26-25Q48 4 6 30L14 43H-13Z" fill="${color}"/>
+    <path d="M-20-4q0-15 13-18" stroke="#fff" stroke-width="7"/></g>`;
+}
+function routineEffects(plan,origins,beat,bodies,quiet,carried=[]){
   let front="",back="";
-  for(const body of bodies){body.marks="";front+=umbrellaArt(body);}
+  for(const body of bodies){
+    body.marks="";
+    body.behind=umbrellaArt(body);
+    body.cargo="";
+  }
   if(plan.quality==="off")return {front,back};
+  for(const mark of carried){
+    const body=bodies.find(b=>b.actor===mark.actor);
+    if(body)body.marks+=stainArt(mark,1);
+  }
   const count=plan.quality==="light"?9:24;
   for(const [i,e] of plan.effects.entries()){
     const age=beat-e.at;
     const target=bodies.find(b=>b.actor===e.target);
-    const color=e.color??(e.kind==="powder"?"#fa4082":"#42ccfc");
+    const origin=origins[i];
+    const {color,x,y,tx,ty,depth,endDepth,trace,reflected}=origin;
     const rand=j=>{
       let x=Math.imul(plan.seed+97*i+13*j+7,0x45d9f3b);
       x=Math.imul(x^(x>>>16),0x45d9f3b);
       return ((x^(x>>>16))>>>0)/4294967296;
     };
-    if(target && e.stain && age>=0){
-      const {markX,markY}=origins[i];
-      target.marks+=`<g fill="${color}" opacity=".87" stroke="none" transform="translate(${markX} ${markY})">
-        <path d="M-14-9Q-7-31 6-16Q32-18 19-2Q32 19 7 12L0 27L-5 8Q-37 11-14-9Z"/>
-        <circle cx="19" cy="-21" r="6"/><circle cx="-19" cy="17" r="4"/></g>`;
+    if(target && e.stain && age>=0)
+      target.marks+=stainArt(origin,quiet?1:.42+.58*smooth(age/.22));
+    if(quiet || age>2 || beat<e.launch-1.25)continue;
+    const thrower=bodies.find(b=>b.actor===e.from);
+    const wrist=(e.hand?e.hand==="left":thrower.hand>0)?19:9;
+    if(beat<e.launch){
+      const ready=smooth((beat-e.launch+1.25)/.58);
+      if(e.kind==="balloon")
+        thrower.cargo+=balloonArt(thrower.pose[wrist],thrower.pose[wrist+1]-24*ready,color,ready,0);
+      if(e.kind==="powder" && thrower.step==="offer")
+        thrower.cargo+=`<g transform="translate(${thrower.pose[wrist]} ${thrower.pose[wrist+1]}) scale(${ready})" stroke="none" fill="${color}">
+          <path d="M-21 2Q-17-12-8-10Q5-28 12-10L23 2Z"/><circle cx="12" cy="-22" r="3"/></g>`;
+      continue;
     }
-    if(quiet || beat<e.launch || age>2)continue;
-    const {x,y,tx,ty,depth}=origins[i];
     const u=age>=0?1:clamp((beat-e.launch)/Math.max(.001,e.at-e.launch));
-    const arc=e.kind==="balloon"?168:e.kind==="trail"?55:27;
-    const position=v=>[mix(x,tx,v),mix(y,ty,v)-4*arc*v*(1-v)];
+    const arc=e.kind==="balloon"?168:e.kind==="splash"?117:27;
+    const position=v=>{
+      if(trace){
+        const n=v*(trace.length-1),j=Math.min(Math.floor(n),trace.length-2);
+        return trace[j].map((p,k)=>mix(p,trace[j+1][k],n-j));
+      }
+      const jet=e.kind==="jet";
+      return [mix(jet?thrower.pose[wrist]:x,tx,v),
+        mix(jet?thrower.pose[wrist+1]:y,ty,v)-4*arc*v*(1-v)-(e.kind==="balloon"?24*(1-v):0)];
+    };
     const [px,py]=position(u);
+    const lane=mix(depth,endDepth,u);
     let art="";
     if(age<0 && e.kind==="balloon"){
-      art=`<g transform="translate(${px} ${py}) rotate(${u*240})" stroke="#47314a">
-        <path d="M-6 30C-68-2-9-71 26-25Q48 4 6 30L14 43H-13Z" fill="${color}"/>
-        <path d="M-20-4q0-15 13-18" stroke="#fff" stroke-width="7"/></g>`;
+      art=balloonArt(px,py,color,1,u*240);
     }else if(e.kind==="jet" || e.kind==="trail"){
-      const start=Math.max(0,u-(e.kind==="trail"?.56:1)+Math.max(0,age)*2);
+      const start=Math.min(u,Math.max(0,u-(e.kind==="trail"?.56:1)+Math.max(0,age)*2));
       const d=Array.from({length:13},(_,j)=>position(mix(start,u,j/12)).join(" ")).join("L");
-      art=`<g opacity="${.89*clamp(1-age*2)}"><path d="M${d}" stroke="${color}" stroke-width="19"/><path d="M${d}" stroke="#fff" stroke-width="5"/></g>`;
+      art=`<g opacity="${.89*clamp(1-age*2)}" fill="none">
+        <path d="M${d}" stroke="${color}" stroke-width="${trace?29:19}" opacity="${trace?.44:1}"/>
+        <path d="M${d}" stroke="${trace?color:"#fff"}" stroke-width="${trace?9:5}"/></g>`;
+    }
+    if(reflected && age>=0 && age<.44){
+      const ring=smooth(age/.44);
+      art+=`<ellipse cx="${tx}" cy="${ty}" rx="${12+80*ring}" ry="${7+29*ring}"
+        stroke="#fffcdf" stroke-width="${8*(1-ring)}" opacity="${1-ring}"/>`;
     }
     if(e.kind!=="trail" && (age>=0 || e.kind==="powder" || e.kind==="splash")){
       const chalk=e.kind==="powder";
@@ -154,13 +207,19 @@ function routineEffects(plan,origins,beat,bodies,quiet){
         const life=.65+rand(j*4+2)*1.28;
         const v=clamp(age/life),r=rand(j*4+3);
         const spread=age<0?u*.17:.12+v;
-        const dx=Math.cos(theta)*speed*spread;
-        const dy=(Math.sin(theta)*speed-113)*spread+(chalk?93:274)*v*v;
+        const drift=reflected && age>=0?reflected*139*v:0;
+        const dx=Math.cos(theta)*speed*spread+drift;
+        const dy=(Math.sin(theta)*speed-113)*spread+(chalk?93:274)*v*v-Math.abs(drift)*.55;
         const size=(chalk?18+r*33:5+r*9)*(1-v);
-        return `<ellipse cx="${px+dx}" cy="${Math.min(876-depth,py+dy)}" rx="${size}" ry="${size*(chalk?.85:1.54)}" opacity="${(chalk?.48:.94)*(1-v)}" fill="${j%7===0?"#fffde5":color}" stroke="none"/>`;
+        return `<ellipse cx="${px+dx}" cy="${Math.min(876-lane,py+dy)}" rx="${size}" ry="${size*(chalk?.85:1.54)}" opacity="${(chalk?.48:.94)*(1-v)}" fill="${j%7===0?"#fffde5":color}" stroke="none"/>`;
       });
     }
-    if(e.layer==="back" || (!e.layer && depth>(target?.depth??0) && age<0))back+=art;
+    // Paint a flying object just behind the closest intervening actor.
+    // Explicit overrides keep the same behaviour for staged reveals.
+    const mask=!e.layer && lane>0 && bodies.filter(b=>b.active && b.depth<lane)
+      .sort((a,b)=>b.depth-a.depth)[0];
+    if(e.layer==="back")back+=art;
+    else if(mask)mask.behind+=art;
     else front+=art;
   }
   return {front,back};
@@ -168,6 +227,8 @@ function routineEffects(plan,origins,beat,bodies,quiet){
 
 function routineHead(rig,d){
   const {id,member}=rig;
+  el(id+"Behind").innerHTML=stageArt(d,d.behind);
+  el(id+"Cargo").innerHTML=stageArt(d,d.cargo);
   const side=d.profile<0?-1:1, turn=Math.abs(d.headProfile);
   const behind=smooth((.13-d.headRear)/.46);
   const front=el(id+"Front"),profile=el(id+"Profile"),rear=el(id+"Back");
@@ -251,6 +312,7 @@ function clearRoutine(){
   for(const {id,member,node} of rigs.values()){
     for(const key of ["Front","Profile","Back"])el(id+key).removeAttribute("opacity");
     el(id+"Profile").removeAttribute("transform");
+    el(id+"Behind").innerHTML=el(id+"Cargo").innerHTML="";
     node.dataset.view="";
     setView(rigs.get(member.id),"front");
     el(id+"Head").before(el(id+"Arm-1"),el(id+"Arm1"));
@@ -277,7 +339,7 @@ function drawRoutine(shot){
     d.pose.pivot={profile:d.profile,rear:d.rear,gaze:d.gaze};
     for(const hand of d.fingers)hand.reverse=d.rear<0;
   }
-  const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced);
+  const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced,shot.carried);
   const reaction=plan.effects.reduce((last,e,i)=>e.at<=clock.beat && (last<0 || e.at>plan.effects[last].at)?i:last,-1);
   const hit=shot.impacts.findLast(h=>h.at<=t);
   const gag=sample.find(d=>d.step==="impact" || d.step==="laugh");

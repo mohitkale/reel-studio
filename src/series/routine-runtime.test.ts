@@ -87,6 +87,64 @@ it("switches between full-height and split staging without leaking the routine c
   expect(overview.getAttribute("display")).toBe("none");
 });
 
+it("deflects the balloon from the moving canopy into a single continuous reflected splash",()=>{
+  const {episode}=compileSeries(holi);
+  const shot=worldPlan(episode,draftTimeline(episode)).shots[0]!;
+  const hit=shot.emissions![shot.routine!.effects.findIndex(e=>e.kind==="balloon" && e.hit==="umbrella")]!;
+  const rebound=shot.emissions![shot.routine!.effects.findIndex(e=>e.kind==="splash" && e.at===28)]!;
+  expect(hit.reflected).toBe(-1);
+  expect(rebound.x).toBeCloseTo(hit.tx,6);
+  expect(rebound.y).toBeCloseTo(hit.ty,6);
+  const seek=player(holi,"9:16");
+  seek(13);
+  const stage=document.getElementById("storyCast")!;
+  expect(stage.innerHTML).toContain("#ed4270");
+  expect(document.getElementById("routineNear")!.innerHTML).not.toContain("#ed4270");
+  const ring=document.querySelector('#routineNear ellipse[stroke="#fffcdf"]')!;
+  expect(Number(ring.getAttribute("cx"))).toBeCloseTo(hit.tx,5);
+  expect(Number(ring.getAttribute("cy"))).toBeCloseTo(hit.ty,5);
+  const camera=document.getElementById("camera")!.getAttribute("transform")!;
+  const [,x,y,,,scale]=camera.match(/translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\) scale\(([^ ]+) ([^)]+)\)/)!;
+  expect(Number(x)+hit.tx*Number(scale)).toBeGreaterThan(0);
+  expect(Number(x)+hit.tx*Number(scale)).toBeLessThan(1080);
+  expect(Number(y)+hit.ty*Number(scale)).toBeGreaterThan(0);
+});
+
+it("reconstructs clothing on a direct seek across rigs, then clears on a clean scene",()=>{
+  const follow=(key:string,keepStains:boolean)=>({
+    type:"statement",headline:"The next morning",narration:"The colours survived.",
+    staging:{key,world:{actors:[{actor:"rina"},{actor:"dev"}],routine:{
+      style:"action",lead:"dev",keepStains,moves:[{step:"rest",beats:8}],
+    }}},
+  });
+  const seek=player({...holi,scenes:[...holi.scenes,follow("again",true),follow("clean",false)]},"16:9");
+  const shirt=()=>document.getElementById("hero0Shirt")!.innerHTML;
+  seek(31);
+  const initial=shirt();
+  expect(initial).toContain("#be46e3");
+  expect(initial).not.toContain("#18dfa9");
+  seek(35);
+  expect(shirt()).not.toContain("#be46e3");
+  seek(31);
+  expect(shirt()).toEqual(initial);
+});
+
+it("samples the turning wrist for the trail and keeps props attached without particle art",()=>{
+  const {episode}=compileSeries(salsa);
+  const track=worldPlan(episode,draftTimeline(episode)).shots[0]!.emissions![0]!;
+  expect(track.trace?.[0]).toEqual([track.x,track.y]);
+  expect(track.trace?.at(-1)).toEqual([track.tx,track.ty]);
+  const seek=player(salsa,"16:9");
+  seek(17);
+  expect(document.getElementById("routineNear")!.innerHTML).toContain("#fff5bc");
+  const source=structuredClone(holi);
+  Object.assign(source.scenes[0]!.staging.world.routine,{quality:"off"});
+  const quiet=player(source,"16:9");
+  quiet(13);
+  expect(document.getElementById("storyCast")!.innerHTML).toContain("#ed4270");
+  expect(document.getElementById("routineNear")!.childElementCount).toBe(0);
+});
+
 it("retains the blocking prop without particles",()=>{
   const source=structuredClone(holi);
   Object.assign(source.scenes[0]!.staging.world.routine,{quality:"off"});

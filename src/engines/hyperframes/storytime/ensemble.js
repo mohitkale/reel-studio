@@ -33,10 +33,12 @@ function storyEnsemble(shot,sec){
     }
     shadows+=`<ellipse cx="${pose[0]}" cy="${883-(a.dance?.depth??0)}" rx="${166*a.scale*(1-.39*jump)}" ry="${20*a.scale}" fill="#754250" stroke="none" opacity=".23"/>`;
     actors+=`<g transform="${transform}">
+      ${a.dance?stageArt(a.dance,a.dance.behind):""}
       <g transform="rotate(${sign*pose[2]})">${legs}</g>
       <g transform="rotate(${sign*pose[3]}) scale(${portraitScale}) translate(-783 -977)">
         ${storyActor(f,part,actor)}
       </g>
+      ${a.dance?stageArt(a.dance,a.dance.cargo):""}
     </g>`;
     if(held?.fingers?.active){
       thumbs+=`<g transform="translate(${pose[19]} ${pose[20]}) rotate(${pose[21]}) scale(${sign*a.scale} ${a.scale})">

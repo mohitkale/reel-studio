@@ -75,6 +75,7 @@ const routineFields = z.strictObject({
   camera: z.array(camera).max(64).optional(),
   effects: z.array(effect).max(96).optional(),
   quality: z.enum(["off", "light", "full"]).optional(),
+  keepStains: z.boolean().optional().describe("Bring the most recent 12 clothing marks per actor from the previous routine scene. Omit to start clean."),
   seed: z.number().int().min(0).max(2147483647).optional(),
 });
 export type Routine = z.infer<typeof routineFields>;
