@@ -1,0 +1,27 @@
+import { expect, it } from "vitest";
+import { z } from "zod";
+import { authoringOptions } from "../../mcp/src/authoring";
+import { compileSeries } from "@/series/compile";
+import { worldPlan } from "@/engines/hyperframes/world/performance";
+import { draftTimeline } from "@/series/draft";
+import { runSeriesCompile } from "./series-compile";
+import salsa from "../../examples/series/storyboards/one-more-turn.json";
+import holi from "../../examples/series/storyboards/the-last-white-kurta.json";
+
+it.each([
+  {example:"one-more-turn",board:salsa,seconds:24,beats:64},
+  {example:"the-last-white-kurta",board:holi,seconds:30,beats:60},
+])("discovers and dry runs $example without saving or voicing",async ({example,board,seconds,beats})=>{
+  const options=await authoringOptions({workflow:"series",format:"stickman-skit",example},false);
+  const {storyboard}=z.object({storyboard:z.record(z.string(),z.unknown())}).parse(options);
+  expect(options).toMatchObject({routinePresets:expect.arrayContaining([expect.objectContaining({style:"salsa"})])});
+  expect(storyboard).toEqual(board);
+  const report=await runSeriesCompile({storyboard,dryRun:true});
+  expect(report).not.toHaveProperty("id");
+  expect(report).toMatchObject({duration:seconds,routines:[{beats,seconds,start:0}]});
+  expect(report.episode.scenes[0]!.lines).toEqual([]);
+  const {episode}=compileSeries(board);
+  const timeline=draftTimeline(episode);
+  expect(worldPlan(report.episode,timeline)).toEqual(worldPlan(episode,timeline));
+  expect(compileSeries(JSON.parse(JSON.stringify(episode))).episode).toEqual(episode);
+});

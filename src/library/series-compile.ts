@@ -1,4 +1,5 @@
 import { productionFindings } from "@/series/production-review";
+import { routineGrid } from "@/video/routine";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import { checkPromoFiles } from "./series-promo-media";
 import { resolveSiteCapture } from "./site-captures";
@@ -196,7 +197,7 @@ export async function runSeriesCompile(
   if (episode.score.soundtrack && episode.score.musicVolume) {
     if (!input.id)
       problem(
-        "/pack/cinematic/soundtrack",
+        episode.world ? "/pack/world/soundtrack" : "/pack/cinematic/soundtrack",
         "Save the draft first. Import a track into that episode and supply its id.",
       );
     resolveSeriesTrack(episode, seriesEpisodeDir(input.id));
@@ -226,7 +227,17 @@ export async function runSeriesCompile(
     episode.series === "stickman"
       ? productionFindings(episode, { lockedScenes })
       : undefined;
+  const routines=episode.scenes.flatMap((scene,i)=>{
+    const r=scene.world?.routine;
+    if(!r)return [];
+    const {time,bpm,total,seconds,moves}=routineGrid(r);
+    const timed=(cue:{at:number})=>({...cue,seconds:time(cue.at)});
+    return [{scene:scene.slug,start:timeline.scenes[i]!.start,bpm,beats:total,seconds,
+      moves:moves.map(({at,seconds,beats,step,hold})=>({at,seconds,beats,step,hold})),
+      camera:r.camera?.map(timed),effects:r.effects?.map(timed)}];
+  });
   const report = {
+    ...(routines.length?{routines}:{}),
     ...(animationReview ? { animationReview } : {}),
     ...(episode.channel ? { channel: episode.channel } : {}),
     ...(geography.length ? { geography } : {}),

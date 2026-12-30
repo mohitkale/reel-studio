@@ -1,3 +1,5 @@
+import turn from "../../examples/series/storyboards/one-more-turn.json";
+import kurta from "../../examples/series/storyboards/the-last-white-kurta.json";
 import foam from "../../examples/series/storyboards/extra-foam.json";
 import delivery from "../../examples/series/storyboards/special-delivery.json";
 import box from "../../examples/series/storyboards/they-need-the-box.json";
@@ -18,6 +20,8 @@ import example7 from "../../examples/series/stickman-2/paper-cut.json";
 export const stickExamples = [
   { id: "stick-rooftop", board: rooftop },
   { id: "stick-physics", board: physics },
+  { id: "one-more-turn", board: turn },
+  { id: "the-last-white-kurta", board: kurta },
   { id: "extra-foam", board: foam },
   { id: "special-delivery", board: delivery },
   { id: "they-need-the-box", board: box },

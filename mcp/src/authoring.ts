@@ -8,6 +8,7 @@ import gallery from "../../examples/series/gallery/catalog.json";
 import { parseFeatures } from "../../src/production/feature-inventory";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { starters } from "@/series/channel-starters";
+import { styles, steps, routine, preset } from "@/video/routine";
 import { stickExamples } from "@/series/stick-examples";
 import { cinematicTemplates } from "@/series/cinematic-templates";
 import {
@@ -146,6 +147,7 @@ function featureIndex(all: boolean) {
 function fields() {
   const schemas = new Map<string, z.ZodType>([
     ["podcast", podcastStoryboardSchema],
+    ["staging.world.routine", routine],
   ]);
   for (const [prefix, shape] of [
     ["video", videoStoryboardSchema.shape],
@@ -262,7 +264,11 @@ function seriesOptions(format?: string, example?: string) {
     example: selected,
     examples,
     storyboard,
+    ...(format==="stickman-skit"?{routinePresets:styles.map(style=>({style,moves:preset(style)})),steps}:{}),
     guide:
+      selected==="one-more-turn" || selected==="the-last-white-kurta"
+        ? "Set scenes[].staging.world.routine style, lead, optional partner and bpm. Omit moves for the preset. Camera and effects share zero-based beat positions. Use markers to pin exact seconds. Choose visible actor IDs for parts, targets and holds. Use list_options field staging.world.routine, then create_series_episode dryRun:true for timing. Use pack.world.soundtrack for imported audio with voice disabled and music auto."
+        :
       selected === "they-need-the-box"
         ? "Use staging.world.storytime for each shot. Direct an open hand with present.at and until, a kitchen counter with counter.item and price, or a shipping box with boxStyle. Use storytime.guest.keys for the animal, meowAt for a kitten, and pushIn to follow a face, prop or animal. Times are seconds from the cut. Use pack.world.portrait fill for 9:16. Set pack.world.credit for a watermark and storytime.outro for end card seconds. The cast voices run locally. Only use take or logo for assets a creator supplied."
         : selected === "extra-foam" || selected === "special-delivery"

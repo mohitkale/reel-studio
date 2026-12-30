@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "format": "16:9",
+  "title": "One More Turn",
+  "voice": { "enabled": false },
+  "music": "none",
+  "sfx": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      { "id": "iza", "name": "Iza", "voiceId": "af_heart", "color": "#d82d5b" },
+      { "id": "teo", "name": "Teo", "voiceId": "am_michael", "color": "#126d86" },
+      { "id": "gus", "name": "Gus", "voiceId": "am_fenrir", "color": "#8544aa" }
+    ],
+    "world": {
+      "environment": "court",
+      "characters": [
+        { "actor": "iza", "design": "curls", "scale": 1.04, "skin": "umber" },
+        { "actor": "teo", "design": "beret", "scale": 0.91, "skin": "honey" },
+        { "actor": "gus", "design": "skater", "scale": 0.74 }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "A little too much spin",
+      "narration": "Iza offers a hand. Teo asks for one more turn. From the sidelines Gus tries two.",
+      "staging": {
+        "key": "court",
+        "world": {
+          "crowd": { "count": 14, "mood": "excited", "react": true },
+          "actors": [
+            { "actor": "iza", "x": 505 },
+            { "actor": "teo", "x": 1390 },
+            { "actor": "gus", "x": 1700, "facing": "left" }
+          ],
+          "routine": {
+            "style": "salsa",
+            "lead": "iza",
+            "partner": "teo",
+            "bpm": 160,
+            "moves": [
+              { "step": "approach", "beats": 8 },
+              { "step": "basic", "beats": 8, "hold": "closed" },
+              { "step": "side", "beats": 4 },
+              { "step": "open-break", "beats": 4 },
+              { "step": "cross-body", "beats": 8 },
+              { "step": "underarm", "beats": 8, "hold": "change" },
+              { "step": "double-turn", "beats": 8, "parts": [{ "actor": "gus", "step": "spin" }] },
+              { "step": "recover", "beats": 4, "parts": [{ "actor": "gus", "step": "impact" }] },
+              { "step": "laugh", "beats": 4, "parts": [{ "actor": "gus", "step": "recover" }] },
+              { "step": "dip", "beats": 6, "hold": "support", "parts": [{ "actor": "gus", "step": "cheer" }] },
+              { "step": "finish", "beats": 2, "hold": "support" }
+            ],
+            "camera": [
+              { "at": 0, "shot": "wide" },
+              { "at": 12, "shot": "feet" },
+              { "at": 16, "shot": "wide" },
+              { "at": 24, "shot": "track" },
+              { "at": 32, "shot": "hands" },
+              { "at": 35, "shot": "two-shot" },
+              { "at": 40, "shot": "wide" },
+              { "at": 47, "shot": "whip", "actor": "gus", "beats": 1 },
+              { "at": 48, "shot": "reaction", "actor": "gus", "shake": 0.35, "time": "pause" },
+              { "at": 52, "shot": "wide" },
+              { "at": 56, "shot": "push-in", "beats": 6 }
+            ],
+            "effects": [{ "at": 46, "kind": "trail", "from": "teo", "color": "#fff5bc" }]
+          }
+        }
+      }
+    }
+  ]
+}
