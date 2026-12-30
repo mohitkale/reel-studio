@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import story from "../../examples/direction/the-last-seat.json";
 import dance from "../../examples/series/storyboards/one-more-turn.json";
 import { explodeRecipes } from "@/series/compose/recipes";
 import { reelAdvice } from "@/series/reel-review";
@@ -17,6 +16,22 @@ import { lintStoryboard } from "@/storyboard/lint";
 import { storyboardToReelProps } from "@/production/storyboard-reel";
 import { directReel, planVisualDirection } from "./visual-director";
 import { defaultBrandTokens } from "./tokens";
+
+// Keep the timing and subject cues under test independent of starter content.
+const story = {
+  version: 1, title: "Director timing", format: "9:16", motionFlow: "auto",
+  pack: { id: "recipe-explainer", version: 1 },
+  scenes: [
+    ["Train ticket", "A train ticket is on the desk."],
+    ["Ticket savings", "The savings cover the price of a ticket."],
+    ["But the fare changed", "But there are only a few coins left."],
+    ["How much time remains?", "Look at the clock on the wall."],
+    ["Window seats", "Two seats are available by the window."],
+    ["Departure", "The train has left the station."],
+  ].map(([headline, narration], i) => ({
+    type: i ? "statement" : "hook", headline: headline!, narration: narration!,
+  })),
+};
 
 const scenes = story.scenes.map((s, index) => ({
   id: "s" + index, templateId: "hf-statement", text: s.headline,

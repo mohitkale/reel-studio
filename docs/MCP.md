@@ -255,8 +255,8 @@ top-level `motionFlow` to `"auto"` for Auto director, or use `"smooth"` or
 Individual manual compositions accept only the two fixed styles. Inspect
 those with `{"field":"compose.motionFlow"}`.
 
-Use [The last seat](../examples/direction/the-last-seat.json) with
-`create_series_episode`, `dryRun: true` and `brief: true`. For `create_video`,
+For a Series pack, use `create_series_episode` with `dryRun: true` and
+`brief: true`. For `create_video`,
 omit `pack` and use `dryRun: true`. The `director` array lists scene IDs,
 labels and planned shots. Inspect `shot.beat`, `shot.camera`, `shot.cut`,
 `shot.repeated` and `shot.reason`. An optional `framing` describes a specialist

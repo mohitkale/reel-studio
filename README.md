@@ -29,9 +29,9 @@ on plain title cards and fill an empty score with quiet backing music.
 Open the shot list to inspect repeated visuals and
 jump to a scene. Turning off effects leaves the picture plan in place.
 
-Try [The last seat](examples/direction/the-last-seat.json) in **Series →
-Compact storyboard JSON → Preview compilation**. For a standard reel, omit
-`pack`. The creator reel form also has an **Auto director** checkbox.
+In **Series → Compact storyboard JSON**, choose **Auto director** and select
+**Preview compilation** to inspect the plan. The creator reel form also
+has an **Auto director** checkbox.
 
 In the video editor or a [compact Series storyboard](docs/SERIES.md#motion-flow-and-cut-review),
 choose **Smooth** for gentler movement or **Punchy** for fast cuts with occasional
@@ -43,6 +43,8 @@ to repeat the moment under the playhead. Slow down to **0.5×** and step through
 individual frames. Preview speed and looping leave the export unchanged.
 
 ## Dance and cinematic action
+
+![Exported frames from One More Turn and The Last White Kurta](docs/assets/dance-and-action.jpg)
 
 In **Series → New episode → Compact storyboard JSON**, pick a **Dance & action**
 starter and open **Illustrated world · Direct a shot**. Choose a lead, partner

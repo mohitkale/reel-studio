@@ -46,8 +46,7 @@ narration, timing and neighboring templates. It can move closer for a
 question, hold on a chart and accent the answer. A repeated headline or
 adjacent matching template is flagged in the shot list. The rules use
 text and metadata, with most phrase cues in English. They do not inspect
-the pixels of uploaded footage. See [The last seat](../examples/direction/the-last-seat.json)
-for a compact example. Omit `pack` to use it in a standard reel.
+the pixels of uploaded footage. Omit `pack` for a standard reel.
 
 Standard reels recalculate the plan using the selected voice take when
 available. The director leaves locked scenes and authored motion alone.

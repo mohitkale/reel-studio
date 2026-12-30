@@ -90,8 +90,7 @@ it or `"sfx": "off"` to mute just the effects. Timed mutes still apply.
 
 Open **Auto director** in the compilation report to inspect each decision,
 including repeated headlines or adjacent shots with the same template.
-Try [The last seat](../examples/direction/the-last-seat.json). In Preview,
-select an entry to visit that shot. **Edit scene → Restore scene** removes
+In Preview, select an entry to visit that shot. **Edit scene → Restore scene** removes
 its plan and returns both edges to the existing transitions. Recompiling
 replans unlocked scenes. Lock a scene to keep its edits across recompiles.
 
