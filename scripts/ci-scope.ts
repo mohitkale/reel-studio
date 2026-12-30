@@ -4,16 +4,20 @@ import { readFileSync } from "node:fs";
 // Keep the PR checks independent of npm installation and the fast job.
 export function prScope(files: string[], full: boolean) {
   const touches = (pattern: RegExp) => files.some((file) => pattern.test(file));
+  const nodeSetup = touches(
+    /^(\.github\/actions\/setup-cached-node\/|scripts\/ci-cache-key\.mjs$|\.nvmrc$)/,
+  );
   return {
     quality:
       full ||
+      nodeSetup ||
       touches(
         /^(prisma\/|scripts\/|e2e\/|src\/(library|series|server)\/|vendor\/|\.github\/workflows\/|package(-lock)?\.json$|vitest\.config\.mts$|(next|playwright)\.config\.ts$|Dockerfile$|docker-compose\.yml$)/,
       ),
-    website: touches(
+    website: nodeSetup || touches(
       /^(site\/|docs\/|examples\/(series\/)?storyboards\/|scripts\/(build-site\.ts|site-previews\.sh|verify-gallery-preview\.ts)$|src\/(video\/physics[^/]*\.ts$|series\/compose\/physics\.js$|site\/)|\.github\/workflows\/pages(-build)?\.yml$)/,
     ),
-    visual: touches(
+    visual: nodeSetup || touches(
       /^(src\/series\/|examples\/series\/|tests\/visual\/series\/|scripts\/series-visual\.ts$|\.github\/workflows\/series-visual\.yml$)/,
     ),
     phonemizer: touches(

@@ -34,6 +34,19 @@ it.each([
   expect(prScope([file], false).quality).toBe(true);
 });
 
+it.each([
+  ".github/actions/setup-cached-node/action.yml",
+  "scripts/ci-cache-key.mjs",
+  ".nvmrc",
+])("checks every cached Node consumer for %s", (file) => {
+  expect(prScope([file], false)).toEqual({
+    quality: true,
+    website: true,
+    visual: true,
+    phonemizer: false,
+  });
+});
+
 it("includes overlapping checks and the phonemizer fixture", () => {
   expect(
     prScope(

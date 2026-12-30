@@ -130,8 +130,14 @@ Release and on PRs that touch risky paths (including browser tests) or carry
 
 Full verification includes native Linux and Windows builds, process cancellation
 checks on both platforms and a dedicated Windows integration runner with one
-SQLite worker. Next.js reuses its compiler cache. Every build compiles the app.
-Full video matrices are manual.
+SQLite worker. Every build compiles the app. Full video matrices are manual.
+
+The [Node setup action](.github/actions/setup-cached-node/action.yml) keys npm
+downloads and the Next.js compiler cache on a copy of the lockfile that omits
+only the two matching app versions. Dependency versions and integrity hashes
+remain in the key. Every install uses the original lockfile. Windows and one
+Linux job save compiler inputs immediately after a successful build so later
+test failures do not discard them. Cold builds follow the same steps.
 
 CI splits the [browser files](scripts/e2e-groups.ts) by elapsed time.
 Each Linux job has its own checkout, build, migrated database, writer, voice

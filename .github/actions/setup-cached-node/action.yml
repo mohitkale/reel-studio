@@ -1,0 +1,23 @@
+name: Set up Node with the dependency cache
+description: Share npm downloads across app version bumps without editing the lockfile
+outputs:
+  node-version:
+    description: Resolved Node version for the compiler cache
+    value: ${{ steps.node.outputs.node-version }}
+runs:
+  using: composite
+  steps:
+    - name: Prepare cache input with the hosted runner's Node
+      shell: bash
+      run: |
+        mkdir -p .artifacts
+        node scripts/ci-cache-key.mjs > .artifacts/ci-lock.json
+        test -s .artifacts/ci-lock.json
+    - id: node
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+        cache-dependency-path: |
+          .nvmrc
+          .artifacts/ci-lock.json
