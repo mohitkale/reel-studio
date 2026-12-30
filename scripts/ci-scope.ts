@@ -26,9 +26,19 @@ export function prScope(files: string[], full: boolean) {
   };
 }
 
+// The revision run already owns every path-required check, regardless of
+// label delivery order. Only schedule another gate when the scope expands.
+export function fullLabelScope(files: string[]) {
+  const paths = prScope(files, false);
+  return paths.quality ? { redundant: true } : { ...paths, quality: true };
+}
+
 if (import.meta.main) {
   const files = readFileSync(0, "utf8").split("\0").filter(Boolean);
-  const scope = prScope(files, process.env.FULL_LABEL === "true");
+  const scope =
+    process.env.FULL_LABEL_EVENT === "true"
+      ? fullLabelScope(files)
+      : prScope(files, process.env.FULL_LABEL === "true");
   for (const [job, required] of Object.entries(scope)) {
     console.log(`${job}=${required}`);
   }

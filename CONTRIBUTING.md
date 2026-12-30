@@ -126,7 +126,10 @@ applicable Quality, Website, Series visual and Phonemizer job on that revision.
 Only jobs excluded by [the PR path rules](scripts/ci-scope.ts) may skip.
 The full Linux and Windows checks run on `main`, nightly, for tags through
 Release and on PRs that touch risky paths (including browser tests) or carry
-`ci:full`. Other labels leave running checks alone.
+`ci:full`. GitHub can deliver labels separately from PR creation. A `ci:full`
+event checks the changed paths first. If they already require Quality, the
+revision run owns the only `gate`. Otherwise the label requests full verification
+including all applicable path checks. Labels never cancel the revision run.
 
 Full verification includes native builds, process cancellation checks and
 separate unit and integration jobs on Linux and Windows. Linux integration
@@ -136,7 +139,7 @@ both shards for the same revision. Every build compiles the app. Full video
 matrices are manual.
 
 Keep CI within GitHub's free allowances. Use standard GitHub-hosted runners
-for this public repository and keep the default cache storage limit. Report
+for this public repository and keep the default 10 GiB cache limit. Report
 elapsed time and total runner minutes separately from billable usage.
 
 The [Node setup action](.github/actions/setup-cached-node/action.yml) keys npm
@@ -145,6 +148,20 @@ only the two matching app versions. Dependency versions and integrity hashes
 remain in the key. Every app install uses the original lockfile. Windows and
 one Linux job save compiler inputs immediately after a successful build so
 later test failures do not discard them. Cold builds follow the same steps.
+
+[Cache maintenance](.github/workflows/cache-maintenance.yml) runs separately
+from verification. When a same-repository PR closes or merges into `main`,
+the close handler removes only its `refs/pull/<number>/merge` caches without
+checking out code. After Quality succeeds on a push to `main` or a nightly run,
+a second pass covers earlier closures, forks, Dependabot PRs and late cache
+uploads. Both paths check the live PR state and skip open or reopened PRs.
+
+The second pass also retains the two newest Next.js compiler caches per OS and
+architecture on `main`. It retires the old compiler key format only after a
+replacement exists for that platform. GitHub's normal eviction policy handles
+npm downloads and website previews on `main`, unknown keys on `main` and tags.
+The sweep checks [synthetic records](scripts/ci-cache-plan.test.jq) before
+deleting by cache ID. The workflow summary records the number removed.
 
 CI splits the [browser files](scripts/e2e-groups.ts) across three Linux jobs.
 Each Linux job has its own checkout, build, migrated database, writer, voice
